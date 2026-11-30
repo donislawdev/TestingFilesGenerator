@@ -90,7 +90,7 @@
 											</container>
 											<container pos="0,52" size="788x228">
 												<container size="185x83">
-													<container size="185x58">
+													<container size="185x60">
 														<container size="185x24">
 															<text color="rgba(211,211,215,255)" pos="0,3" size="46x16">Format</text>
 															<widget pos="54,0" size="24x24" type="*parts.DetailButton">
@@ -99,20 +99,20 @@
 																<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
 															</widget>
 														</container>
-														<container pos="0,32" size="185x26">
-															<container size="185x26">
-																<widget size="185x26" type="*parts.Chooser">
-																	<rectangle fillColor="inputBackground" radius="6" size="185x26"/>
+														<container pos="0,32" size="185x28">
+															<container size="185x28">
+																<widget size="185x28" type="*parts.Chooser">
+																	<rectangle fillColor="inputBackground" radius="6" size="185x28"/>
 																	<rectangle size="0x0"/>
-																	<widget pos="32,3" size="127x20" type="*widget.RichText">
-																		<text pos="2,2" size="25x16">png</text>
+																	<widget pos="31,3" size="128x22" type="*widget.RichText">
+																		<text pos="3,3" size="25x16">png</text>
 																	</widget>
-																	<widget pos="159,3" size="20x20" type="*widget.Icon">
+																	<widget pos="159,4" size="20x20" type="*widget.Icon">
 																		<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="primary"/>
 																	</widget>
-																	<image fillMode="contain" pos="8,3" rsc="media-photo.svg" size="iconInlineSize" themed="foreground"/>
+																	<image fillMode="contain" pos="6,4" rsc="media-photo.svg" size="iconInlineSize" themed="foreground"/>
 																</widget>
-																<rectangle radius="6" size="185x26" strokeColor="hyperlink" strokeWidth="2"/>
+																<rectangle radius="6" size="185x28" strokeColor="hyperlink" strokeWidth="2"/>
 															</container>
 														</container>
 													</container>
@@ -202,7 +202,7 @@
 													</container>
 												</container>
 												<container pos="0,99" size="185x60">
-													<container size="185x58">
+													<container size="185x60">
 														<container size="185x24">
 															<text color="rgba(211,211,215,255)" pos="0,3" size="54x16">Damage</text>
 															<widget pos="62,0" size="24x24" type="*parts.DetailButton">
@@ -211,19 +211,19 @@
 																<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
 															</widget>
 														</container>
-														<container pos="0,32" size="185x26">
-															<container size="185x26">
-																<widget size="185x26" type="*parts.Chooser">
-																	<rectangle fillColor="inputBackground" radius="6" size="185x26"/>
+														<container pos="0,32" size="185x28">
+															<container size="185x28">
+																<widget size="185x28" type="*parts.Chooser">
+																	<rectangle fillColor="inputBackground" radius="6" size="185x28"/>
 																	<rectangle size="0x0"/>
-																	<widget pos="4,3" size="155x20" type="*widget.RichText">
-																		<text pos="2,2" size="33x16">none</text>
+																	<widget pos="3,3" size="156x22" type="*widget.RichText">
+																		<text pos="3,3" size="33x16">none</text>
 																	</widget>
-																	<widget pos="159,3" size="20x20" type="*widget.Icon">
+																	<widget pos="159,4" size="20x20" type="*widget.Icon">
 																		<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="primary"/>
 																	</widget>
 																</widget>
-																<rectangle radius="6" size="185x26" strokeColor="inputBorder" strokeWidth="1"/>
+																<rectangle radius="6" size="185x28" strokeColor="inputBorder" strokeWidth="1"/>
 															</container>
 														</container>
 													</container>

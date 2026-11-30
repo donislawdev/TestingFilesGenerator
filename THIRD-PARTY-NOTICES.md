@@ -121,7 +121,7 @@ Source: <https://go.googlesource.com/text>
 
 ## github.com/gen2brain/gav1d
 
-Version 0.2.7. Codes and reads AV1, which is what the picture inside an
+Version 0.2.10. Codes and reads AV1, which is what the picture inside an
 AVIF is. It is written in Go and assembly with no C in it and no module
 of its own behind it, so it brings nothing else along.
 
@@ -163,7 +163,7 @@ Source: <https://github.com/gen2brain/gav1d>
 
 ## github.com/gen2brain/jxl
 
-Version 0.2.1. Codes JPEG XL. It is written in Go and assembly with no C in
+Version 0.2.2. Codes JPEG XL. It is written in Go and assembly with no C in
 it and no module of its own behind it, so it brings nothing else along.
 
 ```
@@ -243,6 +243,11 @@ at v0.60.0, and no module entered or left the graph.
 patent files of all four are byte for byte the ones at the versions before,
 and no module entered or left the graph.
 
+The toolkit went to v2.8.3 on 2026-11-30, on the same day as
+`github.com/gen2brain/jxl` v0.2.2 and `github.com/gen2brain/gav1d` v0.2.10.
+The licence and patent files of all three are byte for byte the ones at the
+versions before, and no module entered or left the graph.
+
 Two arrived later than the rest. `github.com/FyshOS/fancyfs` came in on the
 same day with the folder picker, because the toolkit's dialog package
 imports it to decorate folder icons. Its licence was read before it was
@@ -271,7 +276,7 @@ is the module's own MIT, carried unchanged.
 
 | module | version | licence | copyright |
 |---|---|---|---|
-| `fyne.io/fyne/v2` | v2.8.2 | BSD-3-Clause | (C) 2018 Fyne.io developers (see AUTHORS) |
+| `fyne.io/fyne/v2` | v2.8.3 | BSD-3-Clause | (C) 2018 Fyne.io developers (see AUTHORS) |
 | `fyne.io/systray` | v1.12.3-0.20260810170012-af4e8e793ec4 | Apache-2.0 | 2014 Brave New Software Project, Inc. |
 | `github.com/BurntSushi/toml` | v1.6.0 | MIT | (c) 2013 TOML authors |
 | `github.com/FyshOS/fancyfs` | v0.0.1 | BSD-3-Clause | (C) 2025 FyshOS developers (see AUTHORS) |

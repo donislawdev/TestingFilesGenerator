@@ -62,10 +62,10 @@
 										</widget>
 									</container>
 								</container>
-								<container pos="0,73" size="820x728">
-									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x728" strokeColor="button" strokeWidth="1"/>
-									<container size="820x728">
-										<container pos="16,16" size="788x696">
+								<container pos="0,73" size="820x730">
+									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x730" strokeColor="button" strokeWidth="1"/>
+									<container size="820x730">
+										<container pos="16,16" size="788x698">
 											<container size="788x36">
 												<container pos="-8,0" size="796x36">
 													<container size="792x36">
@@ -88,9 +88,9 @@
 													</container>
 												</container>
 											</container>
-											<container pos="0,52" size="788x644">
+											<container pos="0,52" size="788x646">
 												<container size="185x83">
-													<container size="185x58">
+													<container size="185x60">
 														<container size="185x24">
 															<text color="rgba(211,211,215,255)" pos="0,3" size="46x16">Format</text>
 															<widget pos="54,0" size="24x24" type="*parts.DetailButton">
@@ -99,20 +99,20 @@
 																<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
 															</widget>
 														</container>
-														<container pos="0,32" size="185x26">
-															<container size="185x26">
-																<widget size="185x26" type="*parts.Chooser">
-																	<rectangle fillColor="inputBackground" radius="6" size="185x26"/>
+														<container pos="0,32" size="185x28">
+															<container size="185x28">
+																<widget size="185x28" type="*parts.Chooser">
+																	<rectangle fillColor="inputBackground" radius="6" size="185x28"/>
 																	<rectangle size="0x0"/>
-																	<widget pos="32,3" size="127x20" type="*widget.RichText">
-																		<text pos="2,2" size="22x16">pdf</text>
+																	<widget pos="31,3" size="128x22" type="*widget.RichText">
+																		<text pos="3,3" size="22x16">pdf</text>
 																	</widget>
-																	<widget pos="159,3" size="20x20" type="*widget.Icon">
+																	<widget pos="159,4" size="20x20" type="*widget.Icon">
 																		<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="primary"/>
 																	</widget>
-																	<image fillMode="contain" pos="8,3" rsc="documentIcon" size="iconInlineSize" themed="foreground"/>
+																	<image fillMode="contain" pos="6,4" rsc="documentIcon" size="iconInlineSize" themed="foreground"/>
 																</widget>
-																<rectangle radius="6" size="185x26" strokeColor="inputBorder" strokeWidth="1"/>
+																<rectangle radius="6" size="185x28" strokeColor="inputBorder" strokeWidth="1"/>
 															</container>
 														</container>
 													</container>
@@ -182,7 +182,7 @@
 													</container>
 												</container>
 												<container pos="603,0" size="185x83">
-													<container size="185x58">
+													<container size="185x60">
 														<container size="185x24">
 															<text color="rgba(211,211,215,255)" pos="0,3" size="54x16">Damage</text>
 															<widget pos="62,0" size="24x24" type="*parts.DetailButton">
@@ -191,19 +191,19 @@
 																<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
 															</widget>
 														</container>
-														<container pos="0,32" size="185x26">
-															<container size="185x26">
-																<widget size="185x26" type="*parts.Chooser">
-																	<rectangle fillColor="inputBackground" radius="6" size="185x26"/>
+														<container pos="0,32" size="185x28">
+															<container size="185x28">
+																<widget size="185x28" type="*parts.Chooser">
+																	<rectangle fillColor="inputBackground" radius="6" size="185x28"/>
 																	<rectangle size="0x0"/>
-																	<widget pos="4,3" size="155x20" type="*widget.RichText">
-																		<text pos="2,2" size="33x16">none</text>
+																	<widget pos="3,3" size="156x22" type="*widget.RichText">
+																		<text pos="3,3" size="33x16">none</text>
 																	</widget>
-																	<widget pos="159,3" size="20x20" type="*widget.Icon">
+																	<widget pos="159,4" size="20x20" type="*widget.Icon">
 																		<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="primary"/>
 																	</widget>
 																</widget>
-																<rectangle radius="6" size="185x26" strokeColor="inputBorder" strokeWidth="1"/>
+																<rectangle radius="6" size="185x28" strokeColor="inputBorder" strokeWidth="1"/>
 															</container>
 														</container>
 													</container>
@@ -270,15 +270,15 @@
 														</container>
 													</container>
 												</container>
-												<container pos="0,184" size="788x459">
-													<container size="788x459">
-														<container size="788x459">
-															<rectangle radius="8" size="788x459" strokeColor="button" strokeWidth="1"/>
-															<container size="788x459">
-																<rectangle fillColor="rgba(211,211,215,255)" radius="4" size="4x459"/>
+												<container pos="0,184" size="788x461">
+													<container size="788x461">
+														<container size="788x461">
+															<rectangle radius="8" size="788x461" strokeColor="button" strokeWidth="1"/>
+															<container size="788x461">
+																<rectangle fillColor="rgba(211,211,215,255)" radius="4" size="4x461"/>
 															</container>
-															<container size="788x459">
-																<container pos="12,4" size="764x451">
+															<container size="788x461">
+																<container pos="12,4" size="764x453">
 																	<container size="764x36">
 																		<container pos="-8,0" size="772x36">
 																			<container size="768x36">
@@ -301,7 +301,7 @@
 																			</container>
 																		</container>
 																	</container>
-																	<container pos="0,52" size="764x399">
+																	<container pos="0,52" size="764x401">
 																		<container size="179x60">
 																			<container size="179x60">
 																				<container size="179x24">
@@ -334,7 +334,7 @@
 																			</container>
 																		</container>
 																		<container pos="195,0" size="179x60">
-																			<container size="179x58">
+																			<container size="179x60">
 																				<container size="179x24">
 																					<text color="rgba(211,211,215,255)" pos="0,3" size="64x16">Page size</text>
 																					<widget pos="72,0" size="24x24" type="*parts.DetailButton">
@@ -343,25 +343,25 @@
 																						<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
 																					</widget>
 																				</container>
-																				<container pos="0,32" size="179x26">
-																					<container size="179x26">
-																						<widget size="179x26" type="*parts.Chooser">
-																							<rectangle fillColor="inputBackground" radius="6" size="179x26"/>
+																				<container pos="0,32" size="179x28">
+																					<container size="179x28">
+																						<widget size="179x28" type="*parts.Chooser">
+																							<rectangle fillColor="inputBackground" radius="6" size="179x28"/>
 																							<rectangle size="0x0"/>
-																							<widget pos="4,3" size="149x20" type="*widget.RichText">
-																								<text pos="2,2" size="16x16">a4</text>
+																							<widget pos="3,3" size="150x22" type="*widget.RichText">
+																								<text pos="3,3" size="16x16">a4</text>
 																							</widget>
-																							<widget pos="153,3" size="20x20" type="*widget.Icon">
+																							<widget pos="153,4" size="20x20" type="*widget.Icon">
 																								<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="primary"/>
 																							</widget>
 																						</widget>
-																						<rectangle radius="6" size="179x26" strokeColor="inputBorder" strokeWidth="1"/>
+																						<rectangle radius="6" size="179x28" strokeColor="inputBorder" strokeWidth="1"/>
 																					</container>
 																				</container>
 																			</container>
 																		</container>
 																		<container pos="390,0" size="179x60">
-																			<container size="179x58">
+																			<container size="179x60">
 																				<container size="179x24">
 																					<text color="rgba(211,211,215,255)" pos="0,3" size="72x16">Orientation</text>
 																					<widget pos="80,0" size="24x24" type="*parts.DetailButton">
@@ -370,25 +370,25 @@
 																						<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
 																					</widget>
 																				</container>
-																				<container pos="0,32" size="179x26">
-																					<container size="179x26">
-																						<widget size="179x26" type="*parts.Chooser">
-																							<rectangle fillColor="inputBackground" radius="6" size="179x26"/>
+																				<container pos="0,32" size="179x28">
+																					<container size="179x28">
+																						<widget size="179x28" type="*parts.Chooser">
+																							<rectangle fillColor="inputBackground" radius="6" size="179x28"/>
 																							<rectangle size="0x0"/>
-																							<widget pos="4,3" size="149x20" type="*widget.RichText">
-																								<text pos="2,2" size="47x16">portrait</text>
+																							<widget pos="3,3" size="150x22" type="*widget.RichText">
+																								<text pos="3,3" size="47x16">portrait</text>
 																							</widget>
-																							<widget pos="153,3" size="20x20" type="*widget.Icon">
+																							<widget pos="153,4" size="20x20" type="*widget.Icon">
 																								<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="primary"/>
 																							</widget>
 																						</widget>
-																						<rectangle radius="6" size="179x26" strokeColor="inputBorder" strokeWidth="1"/>
+																						<rectangle radius="6" size="179x28" strokeColor="inputBorder" strokeWidth="1"/>
 																					</container>
 																				</container>
 																			</container>
 																		</container>
 																		<container pos="585,0" size="179x60">
-																			<container size="179x58">
+																			<container size="179x60">
 																				<container size="179x24">
 																					<text color="rgba(211,211,215,255)" pos="0,3" size="54x16">Rotation</text>
 																					<widget pos="62,0" size="24x24" type="*parts.DetailButton">
@@ -397,25 +397,25 @@
 																						<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
 																					</widget>
 																				</container>
-																				<container pos="0,32" size="179x26">
-																					<container size="179x26">
-																						<widget size="179x26" type="*parts.Chooser">
-																							<rectangle fillColor="inputBackground" radius="6" size="179x26"/>
+																				<container pos="0,32" size="179x28">
+																					<container size="179x28">
+																						<widget size="179x28" type="*parts.Chooser">
+																							<rectangle fillColor="inputBackground" radius="6" size="179x28"/>
 																							<rectangle size="0x0"/>
-																							<widget pos="4,3" size="149x20" type="*widget.RichText">
-																								<text pos="2,2" size="67x16">0 degrees</text>
+																							<widget pos="3,3" size="150x22" type="*widget.RichText">
+																								<text pos="3,3" size="67x16">0 degrees</text>
 																							</widget>
-																							<widget pos="153,3" size="20x20" type="*widget.Icon">
+																							<widget pos="153,4" size="20x20" type="*widget.Icon">
 																								<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="primary"/>
 																							</widget>
 																						</widget>
-																						<rectangle radius="6" size="179x26" strokeColor="inputBorder" strokeWidth="1"/>
+																						<rectangle radius="6" size="179x28" strokeColor="inputBorder" strokeWidth="1"/>
 																					</container>
 																				</container>
 																			</container>
 																		</container>
-																		<container pos="0,76" size="179x58">
-																			<container size="179x58">
+																		<container pos="0,76" size="179x60">
+																			<container size="179x60">
 																				<container size="179x24">
 																					<text color="rgba(211,211,215,255)" pos="0,3" size="79x16">PDF version</text>
 																					<widget pos="87,0" size="24x24" type="*parts.DetailButton">
@@ -424,31 +424,31 @@
 																						<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
 																					</widget>
 																				</container>
-																				<container pos="0,32" size="179x26">
-																					<container size="179x26">
-																						<widget size="179x26" type="*parts.Chooser">
-																							<rectangle fillColor="inputBackground" radius="6" size="179x26"/>
+																				<container pos="0,32" size="179x28">
+																					<container size="179x28">
+																						<widget size="179x28" type="*parts.Chooser">
+																							<rectangle fillColor="inputBackground" radius="6" size="179x28"/>
 																							<rectangle size="0x0"/>
-																							<widget pos="4,3" size="149x20" type="*widget.RichText">
-																								<text pos="2,2" size="17x16">1.7</text>
+																							<widget pos="3,3" size="150x22" type="*widget.RichText">
+																								<text pos="3,3" size="17x16">1.7</text>
 																							</widget>
-																							<widget pos="153,3" size="20x20" type="*widget.Icon">
+																							<widget pos="153,4" size="20x20" type="*widget.Icon">
 																								<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="primary"/>
 																							</widget>
 																						</widget>
-																						<rectangle radius="6" size="179x26" strokeColor="inputBorder" strokeWidth="1"/>
+																						<rectangle radius="6" size="179x28" strokeColor="inputBorder" strokeWidth="1"/>
 																					</container>
 																				</container>
 																			</container>
 																		</container>
-																		<container pos="0,151" size="764x16">
+																		<container pos="0,153" size="764x16">
 																			<widget pos="-6,-6" size="776x28" type="*widget.Label">
 																				<widget size="776x28" type="*widget.RichText">
 																					<text bold pos="6,6" size="145x16">Document properties</text>
 																				</widget>
 																			</widget>
 																		</container>
-																		<container pos="0,184" size="179x60">
+																		<container pos="0,186" size="179x60">
 																			<container size="179x60">
 																				<container size="179x24">
 																					<text color="rgba(211,211,215,255)" pos="0,3" size="28x16">Title</text>
@@ -479,7 +479,7 @@
 																				</container>
 																			</container>
 																		</container>
-																		<container pos="195,184" size="179x60">
+																		<container pos="195,186" size="179x60">
 																			<container size="179x60">
 																				<container size="179x24">
 																					<text color="rgba(211,211,215,255)" pos="0,3" size="44x16">Author</text>
@@ -510,7 +510,7 @@
 																				</container>
 																			</container>
 																		</container>
-																		<container pos="390,184" size="179x60">
+																		<container pos="390,186" size="179x60">
 																			<container size="179x60">
 																				<container size="179x24">
 																					<text color="rgba(211,211,215,255)" pos="0,3" size="49x16">Subject</text>
@@ -541,7 +541,7 @@
 																				</container>
 																			</container>
 																		</container>
-																		<container pos="585,184" size="179x60">
+																		<container pos="585,186" size="179x60">
 																			<container size="179x60">
 																				<container size="179x24">
 																					<text color="rgba(211,211,215,255)" pos="0,3" size="66x16">Keywords</text>
@@ -572,7 +572,7 @@
 																				</container>
 																			</container>
 																		</container>
-																		<container pos="0,261" size="179x60">
+																		<container pos="0,263" size="179x60">
 																			<container size="179x60">
 																				<container size="179x24">
 																					<text color="rgba(211,211,215,255)" pos="0,3" size="49x16">Creator</text>
@@ -603,7 +603,7 @@
 																				</container>
 																			</container>
 																		</container>
-																		<container pos="195,261" size="374x60">
+																		<container pos="195,263" size="374x60">
 																			<container size="374x60">
 																				<container size="374x24">
 																					<text color="rgba(211,211,215,255)" pos="0,3" size="60x16">Producer</text>
@@ -634,7 +634,7 @@
 																				</container>
 																			</container>
 																		</container>
-																		<container pos="0,338" size="374x60">
+																		<container pos="0,340" size="374x60">
 																			<container size="374x60">
 																				<container size="374x24">
 																					<text color="rgba(211,211,215,255)" pos="0,3" size="52x16">Created</text>
@@ -665,7 +665,7 @@
 																				</container>
 																			</container>
 																		</container>
-																		<container pos="390,338" size="179x60">
+																		<container pos="390,340" size="179x60">
 																			<container size="179x60">
 																				<container size="179x24">
 																					<text color="rgba(211,211,215,255)" pos="0,3" size="58x16">Modified</text>
@@ -708,7 +708,7 @@
 										</container>
 									</container>
 								</container>
-								<container pos="0,825" size="820x222">
+								<container pos="0,827" size="820x222">
 									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x222" strokeColor="button" strokeWidth="1"/>
 									<container size="820x222">
 										<container pos="16,16" size="788x190">
