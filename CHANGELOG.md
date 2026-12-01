@@ -27,6 +27,10 @@ because it turns other people's test suites red.
   "the system refused it (system error 1)" and ended with exit code 5. It now
   says the path is a folder and shows the recipe file to name instead, and ends
   with exit code 2, as `validate` already did.
+- **The `docker run` line in the README and on the install page works in Git
+  Bash.** Git Bash turns `/work` into a Windows path, so the current folder was
+  not mounted and the run ended with exit code 5. Both now say to put
+  `MSYS_NO_PATHCONV=1` before `docker`.
 
 ## [0.6.0] - 2026-11-28
 

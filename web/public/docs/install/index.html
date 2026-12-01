@@ -221,8 +221,10 @@ gh attestation verify "$archive" --repo donislawdev/TestingFilesGenerator --pred
   <pre><code>docker run --rm --network none -v "${PWD}:/work" ghcr.io/donislawdev/tfg:0.6.0 generate --format pdf --size 1mb</code></pre>
   <p>
     The files land in the current directory. On Linux add <code>--user "$(id -u):$(id -g)"</code>, so
-    the image may write there and the files belong to you. With no directory mounted, the run stops
-    with exit code 5 rather than writing files that disappear with the container.
+    the image may write there and the files belong to you. In Git Bash on Windows put
+    <code>MSYS_NO_PATHCONV=1</code> before <code>docker</code>, because Git Bash otherwise turns
+    <code>/work</code> into a Windows path and the directory is not mounted. With no directory mounted,
+    the run stops with exit code 5 rather than writing files that disappear with the container.
   </p>
 </section>
 

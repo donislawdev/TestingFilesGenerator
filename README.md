@@ -149,8 +149,10 @@ docker run --rm --network none -v "${PWD}:/work" ghcr.io/donislawdev/tfg:0.6.0 g
 
 The files land in the current directory. On Linux add
 `--user "$(id -u):$(id -g)"`, so the image may write there and the files
-belong to you. With no directory mounted the run stops with exit code 5
-instead of writing files that disappear with the container.
+belong to you. In Git Bash on Windows put `MSYS_NO_PATHCONV=1` before
+`docker`, because Git Bash otherwise turns `/work` into a Windows path and
+the directory is not mounted. With no directory mounted the run stops with
+exit code 5 instead of writing files that disappear with the container.
 
 **With npm, for tests in Node.** The
 [testing-files-generator](npm/testing-files-generator/README.md) package
