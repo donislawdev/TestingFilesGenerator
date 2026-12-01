@@ -119,21 +119,58 @@ func systemReason(errno syscall.Errno) string {
 	return fmt.Sprintf("%s (system error %d)", reason, uintptr(errno))
 }
 
-// mustBeFile turns the likeliest mistake into a sentence of ours.
+// mustBeFile turns the two likeliest mistakes into a sentence of ours.
 //
 // Every command below takes a file and the neighbouring ones take directories,
 // so pointing one at a directory is the mistake somebody actually makes. Left
 // alone it surfaces as whatever the system says about reading a directory,
-// which on Windows is "Incorrect function." and says nothing to anybody.
+// which on Windows is "Incorrect function." and says nothing to anybody. The
+// other is a pattern no shell turned into file names - see patternGiven.
 func mustBeFile(path, kind, command string) error {
 	info, err := os.Stat(path)
-	if err != nil || !info.IsDir() {
-		// Anything else is left to the read that follows, so one fault gives
-		// one message.
+	if err != nil {
+		// Anything but a pattern is left to the read that follows, so one
+		// fault gives one message.
+		return patternGiven(path, command, "reads one file", "Run it once for each file, for example: tfg "+command+" "+kind)
+	}
+	if !info.IsDir() {
 		return nil
 	}
 	return fmt.Errorf("%s is a directory and %s reads a file. Name the one inside it, for example: tfg %s %s",
 		path, command, command, filepath.Join(path, kind))
+}
+
+// patternGiven is the refusal for a path from the command line that holds a *
+// or ? and names nothing, nil for any other path (O375).
+//
+// PowerShell and cmd hand a pattern to a program as it was typed, and a Go
+// program on Windows does not turn it into names the way a C program's start
+// up code can - so "tfg tool checksum *.txt" arrived as the one name "*.txt".
+// Windows allows neither character in a name, and what came back was the
+// system's "refused it (system error 123)" with the code of a failed read,
+// while the same line in bash, which turns the pattern into names, got the
+// sentence about how many files the command takes and the usage code. bash
+// passes a pattern on as typed too when no file matches it, so this is not
+// about Windows alone.
+//
+// Asked only of a path that is not there, because on Linux and macOS a name
+// may hold * and ?, and a file called that is read like any other. Any error
+// counts as not there - Windows answers *.txt with "the syntax is incorrect"
+// and C:\a\*.txt, with no C:\a, with "the path was not found", measured on
+// 2026-12-01. And only after the volume, because \\?\C:\ is how Windows
+// writes a long path, and its ? is no pattern.
+//
+// takes is what the command does with its path, said as a verb - "reads one
+// file", "works on one folder" - and instead what to type in its place.
+func patternGiven(path, command, takes, instead string) error {
+	if !strings.ContainsAny(path[len(filepath.VolumeName(path)):], "*?") {
+		return nil
+	}
+	if _, err := os.Lstat(path); err == nil {
+		return nil
+	}
+	return fmt.Errorf("%s is a pattern, and %s %s. PowerShell and cmd hand a * or ? to tfg as typed, "+
+		"and bash does the same when no file matches it. %s", core.Shown(path), command, takes, instead)
 }
 
 // classify turns an error into an exit code.

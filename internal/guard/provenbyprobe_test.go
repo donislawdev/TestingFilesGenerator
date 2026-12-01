@@ -511,4 +511,12 @@ var provenByProbe = map[string]string{
 		"the refusal first.",
 	"TestAnOfferWiderThanTheRunButtonsStaysInsideTheBar": "broken on 2026-11-26 by leaving the widest offer out of " +
 		"the row's minimum: red, the offer ended at 423 px in a window 107 px wide.",
+	// O375, 2026-12-01. Each broken once through go test -overlay, the tree
+	// untouched.
+	"TestAPatternNoShellTurnedIntoNamesIsRefusedWithAdvice": "its own canary - the answer PowerShell got before the " +
+		"fix, code 5 and the system's error 123, must fail the check - and broken on 2026-12-01 by no longer asking " +
+		"the tools: red for all four, code 5. And by no longer asking generate: red, code 5.",
+	"TestAPathThatOnlyLooksLikeAPatternIsRead": "broken on 2026-12-01 by looking for the * or ? in the whole path, " +
+		"volume included: red on Windows, a long path to nothing was called a pattern. The row with a file that is " +
+		"there stayed green under that break, which is why the row to nothing is there.",
 }

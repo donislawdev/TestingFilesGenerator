@@ -236,6 +236,10 @@ func toolRun(ctx context.Context, id string, args []string, out, errOut io.Write
 
 	req := tool.Request{Inputs: map[string]string{}, Values: map[string]string{}}
 	for i, path := range given {
+		if err := patternGiven(path, d.ID, "works on "+inputCount(d), toolInstead(d.Inputs[i].Kind)+toolExample(d)); err != nil {
+			fmt.Fprintf(errOut, "tfg: %s\n", err)
+			return ExitUsage
+		}
 		req.Inputs[d.Inputs[i].Name] = path
 	}
 	fs.Visit(func(f *flag.Flag) {
@@ -258,6 +262,15 @@ func inputCount(d tool.Descriptor) string {
 		return "one " + string(d.Inputs[0].Kind)
 	}
 	return fmt.Sprintf("%d inputs", len(d.Inputs))
+}
+
+// toolInstead is what to do in place of naming files by a pattern, by what the
+// tool works on: a run for each file, or the folder that holds them.
+func toolInstead(kind tool.InputKind) string {
+	if kind == tool.Folder {
+		return "Name the folder the files are in, for example: "
+	}
+	return "Run it once for each file, for example: "
 }
 
 // parseAround reads flags wherever they stand among the paths.
