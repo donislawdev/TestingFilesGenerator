@@ -154,11 +154,15 @@ func mustBeFile(path, kind, command string) error {
 // about Windows alone.
 //
 // Asked only of a path that is not there, because on Linux and macOS a name
-// may hold * and ?, and a file called that is read like any other. Any error
-// counts as not there - Windows answers *.txt with "the syntax is incorrect"
-// and C:\a\*.txt, with no C:\a, with "the path was not found", measured on
-// 2026-12-01. And only after the volume, because \\?\C:\ is how Windows
-// writes a long path, and its ? is no pattern.
+// may hold * and ?, and a file called that is read like any other. Not there
+// is what the system says in two ways, measured on Windows on 2026-12-01:
+// *.txt gets "the syntax is incorrect" (nameNotAllowed) and C:\a\*.txt, with
+// no C:\a, gets "the path was not found". Any other refusal is left to the
+// read, permission above all: on Linux a folder that cannot be searched
+// answers EACCES for a name that may well be in it, and "the system refused
+// permission" is true there and is what to fix (the review of #274). And only
+// after the volume, because \\?\C:\ is how Windows writes a long path, and its
+// ? is no pattern.
 //
 // takes is what the command does with its path, said as a verb - "reads one
 // file", "works on one folder" - and instead what to type in its place.
@@ -166,7 +170,7 @@ func patternGiven(path, command, takes, instead string) error {
 	if !strings.ContainsAny(path[len(filepath.VolumeName(path)):], "*?") {
 		return nil
 	}
-	if _, err := os.Lstat(path); err == nil {
+	if _, err := os.Lstat(path); err == nil || !errors.Is(err, os.ErrNotExist) && !nameNotAllowed(err) {
 		return nil
 	}
 	return fmt.Errorf("%s is a pattern, and %s %s. PowerShell and cmd hand a * or ? to tfg as typed, "+

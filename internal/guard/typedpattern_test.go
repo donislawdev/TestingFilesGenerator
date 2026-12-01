@@ -3,7 +3,9 @@ package guard
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -78,6 +80,43 @@ func TestAPatternNoShellTurnedIntoNamesIsRefusedWithAdvice(t *testing.T) {
 	}
 	if !slices.Equal(left, []string{"a.txt", "b.txt"}) {
 		t.Errorf("the folder held a.txt and b.txt and after the refusals it holds %v", left)
+	}
+}
+
+// TestAFolderThatCannotBeSearchedIsSaidAndNotCalledAPattern holds a refused
+// lookup to the answer of a refused read. On Linux and macOS a folder without
+// the right to search it answers EACCES for every name in it, a name with a *
+// too, and a file of that name may be there. "The system refused permission",
+// exit code 5, is true and says what to fix. The sentence about a pattern
+// would not be (the review of #274).
+func TestAFolderThatCannotBeSearchedIsSaidAndNotCalledAPattern(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("a folder's permissions are asked on Linux and macOS - on Windows no name may hold a *, " +
+			"and TestAPatternNoShellTurnedIntoNamesIsRefusedWithAdvice asks what that gets")
+	}
+	locked := filepath.Join(t.TempDir(), "locked")
+	if err := os.Mkdir(locked, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(locked, "*.txt"), []byte("abc"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(locked, 0); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(locked, 0o755) })
+	path := filepath.Join(locked, "*.txt")
+	// Asserted rather than assumed: as root the folder lets everybody in, the
+	// file is read, and nothing here would be refused.
+	if _, err := os.Lstat(path); !errors.Is(err, fs.ErrPermission) {
+		t.Skipf("this user is let into a folder with no permissions (%v), so nothing here is refused - "+
+			"asked on a machine that runs the tests as somebody other than root", err)
+	}
+	var out, errOut bytes.Buffer
+	code := cli.Run(context.Background(), []string{"tool", checksum.ID, path}, &out, &errOut)
+	if said := errOut.String(); code != cli.ExitIO || strings.Contains(said, "pattern") {
+		t.Errorf("tfg tool checksum %s was refused permission and ended with %d, where a refused read ends with %d. It said: %s",
+			path, code, cli.ExitIO, said)
 	}
 }
 

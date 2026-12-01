@@ -519,4 +519,8 @@ var provenByProbe = map[string]string{
 	"TestAPathThatOnlyLooksLikeAPatternIsRead": "broken on 2026-12-01 by looking for the * or ? in the whole path, " +
 		"volume included: red on Windows, a long path to nothing was called a pattern. The row with a file that is " +
 		"there stayed green under that break, which is why the row to nothing is there.",
+	"TestAFolderThatCannotBeSearchedIsSaidAndNotCalledAPattern": "broken on 2026-12-01 by counting any refused " +
+		"lookup as nothing there, the first version of #274: a probe calling cli.Run the way this guard does got " +
+		"code 2 and the sentence about a pattern on Linux (WSL, uid 1000) and macOS (uid 501), and code 5 with " +
+		"permission refused once fixed. It skips on Windows, and loudly when the system lets this user in anyway.",
 }
