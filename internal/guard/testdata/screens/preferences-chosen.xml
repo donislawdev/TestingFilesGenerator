@@ -61,26 +61,26 @@
 								</widget>
 							</container>
 						</container>
-						<container pos="0,90" size="820x238">
-							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x238" strokeColor="button" strokeWidth="1"/>
-							<container size="820x238">
-								<container pos="16,16" size="788x206">
+						<container pos="0,90" size="820x240">
+							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x240" strokeColor="button" strokeWidth="1"/>
+							<container size="820x240">
+								<container pos="16,16" size="788x208">
 									<text bold size="788x20" textSize="17">Language</text>
-									<container pos="0,36" size="788x169">
-										<container size="788x58">
-											<container size="386x58">
-												<container size="386x58">
+									<container pos="0,36" size="788x171">
+										<container size="788x60">
+											<container size="386x60">
+												<container size="386x60">
 													<container size="386x24">
 														<text color="rgba(211,211,215,255)" pos="0,3" size="118x16">Window language</text>
 													</container>
-													<container pos="0,32" size="386x26">
-														<widget size="386x26" type="*parts.Chooser">
-															<rectangle fillColor="inputBackground" radius="6" size="386x26"/>
+													<container pos="0,32" size="386x28">
+														<widget size="386x28" type="*parts.Chooser">
+															<rectangle fillColor="inputBackground" radius="6" size="386x28"/>
 															<rectangle size="0x0"/>
-															<widget pos="4,3" size="356x20" type="*widget.RichText">
-																<text pos="2,2" size="39x16">Polski</text>
+															<widget pos="3,3" size="357x22" type="*widget.RichText">
+																<text pos="3,3" size="39x16">Polski</text>
 															</widget>
-															<widget pos="360,3" size="20x20" type="*widget.Icon">
+															<widget pos="360,4" size="20x20" type="*widget.Icon">
 																<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="primary"/>
 															</widget>
 														</widget>
@@ -88,21 +88,21 @@
 												</container>
 											</container>
 										</container>
-										<container pos="0,74" size="788x16">
+										<container pos="0,76" size="788x16">
 											<widget pos="-6,-6" size="800x28" type="*widget.Label">
 												<widget size="800x28" type="*widget.RichText">
 													<text pos="6,6" size="689x16">Only the window changes language. The files it makes, recipes, manifests and the command line do not.</text>
 												</widget>
 											</widget>
 										</container>
-										<container pos="0,107" size="788x28">
+										<container pos="0,109" size="788x28">
 											<widget size="93x28" type="*parts.Button">
 												<rectangle pos="-2,-2" radius="6" size="97x32" strokeColor="hyperlink"/>
 												<rectangle fillColor="hyperlink" radius="6" size="93x28"/>
 												<text alignment="center" bold color="foregroundOnError" pos="6,6" size="81x16">Restart now</text>
 											</widget>
 										</container>
-										<widget pos="0,152" size="788x16" type="*parts.QuietText">
+										<widget pos="0,154" size="788x16" type="*parts.QuietText">
 											<container size="788x16">
 												<widget pos="-6,-6" size="800x28" type="*widget.RichText">
 													<text color="placeholder" pos="6,6" size="619x16">Restarting closes this window and opens it again. Anything typed on the other tabs is cleared.</text>
@@ -113,7 +113,7 @@
 								</container>
 							</container>
 						</container>
-						<container pos="0,352" size="820x262">
+						<container pos="0,354" size="820x262">
 							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x262" strokeColor="button" strokeWidth="1"/>
 							<container size="820x262">
 								<container pos="16,16" size="788x230">
@@ -161,7 +161,7 @@
 								</container>
 							</container>
 						</container>
-						<container pos="0,638" size="820x280">
+						<container pos="0,640" size="820x280">
 							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x280" strokeColor="button" strokeWidth="1"/>
 							<container size="820x280">
 								<container pos="16,16" size="788x248">

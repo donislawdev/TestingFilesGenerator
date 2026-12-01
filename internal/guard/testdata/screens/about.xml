@@ -1187,8 +1187,8 @@
 				<widget pos="0,1221" size="1092x0" type="*widget.Shadow">
 					<linearGradient pos="0,-8" size="1092x8"/>
 				</widget>
-				<widget pos="1086,0" size="6x1221" type="*widget.scrollBarArea">
-					<widget pos="3,0" size="3x653" type="*widget.scrollBar">
+				<widget pos="1080,0" size="12x1221" type="*widget.scrollBarArea">
+					<widget pos="9,0" size="3x653" type="*widget.scrollBar">
 						<rectangle fillColor="scrollbar" radius="3" size="3x653"/>
 					</widget>
 				</widget>

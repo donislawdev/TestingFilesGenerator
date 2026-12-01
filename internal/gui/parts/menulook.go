@@ -112,19 +112,19 @@ func (m *menuLook) showKind() {
 // placeKind stands the picture where the toolkit starts the value's words and
 // moves the words along by the picture and a gap. The words are found by type,
 // the way accent finds the arrow: the toolkit's renderer holds exactly one
-// RichText (fyne v2.8.2 widget/select.go, CreateRenderer).
+// RichText (fyne v2.8.3 widget/select.go, CreateRenderer).
 //
 // Placed by the toolkit's own arithmetic rather than by moving whatever is
-// there, so running it twice gives the same picture: the words start at the
-// padding and end at the arrow, which stands the inner padding in from the
-// right edge (selectRenderer.Layout, same file), and the words draw their
-// own inset of the padding inside that.
+// there, so running it twice gives the same picture: the words start at half
+// the inner padding and end at the arrow, which stands the inner padding in
+// from the right edge (selectRenderer.Layout, same file), and the words draw
+// their own inset of half the inner padding inside that.
 func (m *menuLook) placeKind(size fyne.Size) {
 	if m.kind == nil || !m.kind.Visible() {
 		return
 	}
 	icon := Theme().Size(theme.SizeNameInlineIcon)
-	pad := Theme().Size(theme.SizeNamePadding)
+	pad := Theme().Size(theme.SizeNameInnerPadding) / 2
 	arrow := size.Width - icon - Theme().Size(theme.SizeNameInnerPadding)
 	for _, o := range m.WidgetRenderer.Objects() {
 		words, ok := o.(*widget.RichText)

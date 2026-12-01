@@ -62,10 +62,10 @@
 										</widget>
 									</container>
 								</container>
-								<container pos="0,73" size="820x193">
-									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x193" strokeColor="button" strokeWidth="1"/>
-									<container size="820x193">
-										<container pos="16,16" size="788x161">
+								<container pos="0,73" size="820x195">
+									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x195" strokeColor="button" strokeWidth="1"/>
+									<container size="820x195">
+										<container pos="16,16" size="788x163">
 											<container size="788x36">
 												<container pos="-8,0" size="796x36">
 													<container size="792x36">
@@ -88,9 +88,9 @@
 													</container>
 												</container>
 											</container>
-											<container pos="0,52" size="788x108">
-												<container size="587x58">
-													<container size="587x58">
+											<container pos="0,52" size="788x110">
+												<container size="587x60">
+													<container size="587x60">
 														<container size="587x24">
 															<text color="rgba(211,211,215,255)" pos="0,3" size="29x16">Tool</text>
 															<widget pos="37,0" size="24x24" type="*parts.DetailButton">
@@ -99,24 +99,24 @@
 																<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
 															</widget>
 														</container>
-														<container pos="0,32" size="587x26">
-															<container size="587x26">
-																<widget size="587x26" type="*parts.Chooser">
-																	<rectangle fillColor="inputBackground" radius="6" size="587x26"/>
+														<container pos="0,32" size="587x28">
+															<container size="587x28">
+																<widget size="587x28" type="*parts.Chooser">
+																	<rectangle fillColor="inputBackground" radius="6" size="587x28"/>
 																	<rectangle size="0x0"/>
-																	<widget pos="4,3" size="557x20" type="*widget.RichText">
-																		<text pos="2,2" size="424x16">checksum-check - Is every file still what its checksum file says?</text>
+																	<widget pos="3,3" size="558x22" type="*widget.RichText">
+																		<text pos="3,3" size="424x16">checksum-check - Is every file still what its checksum file says?</text>
 																	</widget>
-																	<widget pos="561,3" size="20x20" type="*widget.Icon">
+																	<widget pos="561,4" size="20x20" type="*widget.Icon">
 																		<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="primary"/>
 																	</widget>
 																</widget>
-																<rectangle radius="6" size="587x26" strokeColor="inputBorder" strokeWidth="1"/>
+																<rectangle radius="6" size="587x28" strokeColor="inputBorder" strokeWidth="1"/>
 															</container>
 														</container>
 													</container>
 												</container>
-												<container pos="0,74" size="788x33">
+												<container pos="0,76" size="788x33">
 													<container size="788x33">
 														<widget pos="-6,-6" size="800x45" type="*widget.Label">
 															<widget size="800x45" type="*widget.RichText">
@@ -130,7 +130,7 @@
 										</container>
 									</container>
 								</container>
-								<container pos="0,290" size="820x145">
+								<container pos="0,292" size="820x145">
 									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x145" strokeColor="button" strokeWidth="1"/>
 									<container size="820x145">
 										<container pos="16,16" size="788x113">
@@ -198,7 +198,7 @@
 										</container>
 									</container>
 								</container>
-								<container pos="0,460" size="820x179">
+								<container pos="0,462" size="820x179">
 									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x179" strokeColor="button" strokeWidth="1"/>
 									<container size="820x179">
 										<container pos="16,16" size="788x147">
