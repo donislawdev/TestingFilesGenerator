@@ -14,6 +14,20 @@ because it turns other people's test suites red.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A `*` or `?` that the shell did not turn into file names is refused with
+  advice.** PowerShell and cmd pass `tfg tool checksum *.txt` to the program as
+  it was typed, and so does bash when no file matches. tfg answered "the system
+  refused it (system error 123)" with exit code 5. It now says the path is a
+  pattern and what to run instead, and ends with exit code 2. The same goes for
+  `verify`, `cleanup`, `validate`, `recipe fmt` and the recipe given to
+  `generate`.
+- **`tfg generate` given a folder instead of a recipe says so.** It answered
+  "the system refused it (system error 1)" and ended with exit code 5. It now
+  says the path is a folder and shows the recipe file to name instead, and ends
+  with exit code 2, as `validate` already did.
+
 ## [0.6.0] - 2026-11-28
 
 ### Breaking

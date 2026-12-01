@@ -89,7 +89,7 @@ func TestASystemErrorReachesTheUserInOurWords(t *testing.T) {
 }
 
 // TestPointingACommandAtADirectorySaysSo covers the mistake somebody actually
-// makes. Four commands take a file while the ones beside them take directories,
+// makes. Five commands take a file while the ones beside them take directories,
 // and left alone the mistake surfaces as whatever the system says about reading
 // a directory - "Incorrect function." on Windows, which reads as a defect in
 // this tool rather than as a wrong argument.
@@ -105,6 +105,7 @@ func TestPointingACommandAtADirectorySaysSo(t *testing.T) {
 		{"cleanup", []string{"cleanup", dir, "--yes"}, "manifest.json"},
 		{"validate", []string{"validate", dir}, "recipe.yaml"},
 		{"recipe fmt", []string{"recipe", "fmt", dir}, "recipe.yaml"},
+		{"generate", []string{"generate", dir, "--out", filepath.Join(dir, "out")}, "recipe.yaml"},
 	}
 
 	for _, c := range cases {

@@ -200,6 +200,10 @@ func generate(ctx context.Context, args []string, out, errOut io.Writer) int {
 
 // targetsFromRecipe reads the recipe and settles what the flags override.
 func targetsFromRecipe(path string, g *generateOpts, given map[string]bool, opt *engine.Options, errOut io.Writer) ([]engine.Target, int) {
+	if err := mustBeFile(path, "recipe.yaml", "generate"); err != nil {
+		fmt.Fprintf(errOut, "tfg: %s\n", err)
+		return nil, ExitUsage
+	}
 	read, hash, code := loadRecipe(path, errOut)
 	if code != ExitOK {
 		return nil, code
