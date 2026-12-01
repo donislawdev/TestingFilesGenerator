@@ -1074,8 +1074,8 @@ MUTATIONS = [
         # left alone it surfaces as "Incorrect function." from Windows.
         "a command pointed at a directory falls through to the system error",
         "internal/cli/errors.go",
-        "if err != nil || !info.IsDir() {",
-        "if err != nil || !info.IsDir() || true {",
+        "if !info.IsDir() {",
+        "if !info.IsDir() || true {",
         "TestPointingACommandAtADirectorySaysSo",
     ),
     (
