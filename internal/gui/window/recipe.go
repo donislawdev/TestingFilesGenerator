@@ -64,6 +64,10 @@ type Recipe struct {
 
 	batches []*batch
 
+	// removed is the batch the last press of Remove took away, for Undo -
+	// see removal. Nil when there is nothing to put back.
+	removed *removal
+
 	// baseBox, batchBox and outBox are refilled together by rebuild, and they have to be:
 	// the address of a setting carries the position of its batch, so the whole
 	// registry is built again whenever the list changes. A section built once and
@@ -323,6 +327,7 @@ func (r *Recipe) rebuild() {
 	for i, b := range r.batches {
 		panels = append(panels, r.batchBlock(i, b))
 	}
+	panels = withRemoval(r, panels)
 	// Adding a batch is NOT in this list any more, as of 2026-08-19. It sat at
 	// the end of it - under the output section before that - and one batch is
 	// already taller than the window, so the only control that makes this

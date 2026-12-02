@@ -187,7 +187,7 @@ func newFolding(title string, titled fyne.CanvasObject, head []fyne.CanvasObject
 }
 
 // NewGroupFolding is a block of a format's settings that starts folded - the
-// pitfalls of OTLP, the metadata of a PDF - inside the section of settings,
+// edge cases of OTLP, the metadata of a PDF - inside the section of settings,
 // which already has the frame and the rail of NewInnerFolding.
 //
 // No frame and no rail of its own, for the reason NewInnerFolding draws no

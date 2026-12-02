@@ -73,7 +73,7 @@ func Entries() []Entry {
 	return []Entry{
 		button(), chooser(), entry(), pathBox(), toggle(), segments(),
 		openList(), tabs(),
-		fields(), propertyField(), byteCount(), tips(), errorArea(), verdict(), progress(), folding(),
+		fields(), propertyField(), byteCount(), tips(), errorArea(), verdict(), progress(), folding(), removed(),
 		textRanks(), structure(), swatch(),
 	}
 }

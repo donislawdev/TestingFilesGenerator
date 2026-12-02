@@ -74,6 +74,16 @@
     "hash": "sha256-f26edb187ab1",
     "other": "Batch {{.Number}}"
   },
+  "BatchRemoved": {
+    "description": "Shown in the window.",
+    "hash": "sha256-8775de34a65b",
+    "other": "Batch removed"
+  },
+  "BatchRemovedSaying": {
+    "description": "Shown in the window. Carries one value, {{.Summary}}, which has to stay spelled exactly that way.",
+    "hash": "sha256-fe120b6383a1",
+    "other": "Batch removed: {{.Summary}}"
+  },
   "ButtonAddBatch": {
     "description": "The words on a button.",
     "hash": "sha256-cf795e51114f",
@@ -173,6 +183,11 @@
     "description": "The words on a button.",
     "hash": "sha256-00d60e31a4e6",
     "other": "Run"
+  },
+  "ButtonUndo": {
+    "description": "The words on a button.",
+    "hash": "sha256-a8283ade3185",
+    "other": "Undo"
   },
   "ChoiceSameAsSystem": {
     "description": "An entry in a list somebody chooses from. Carries one value, {{.Language}}, which has to stay spelled exactly that way.",

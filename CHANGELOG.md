@@ -22,6 +22,11 @@ because it turns other people's test suites red.
   `only_when` keeps the meaning it had. `tfg formats <format>` prints the same
   as `only when ...` beside the setting and an `and required:` line.
 
+- **Removing a batch on Several batches can be undone.** Where the batch
+  stood, a line names it with an Undo button, which puts it back as it was,
+  with everything typed in it. The line stays until another batch is added,
+  copied or removed.
+
 ### Changed
 
 - **The window shows a format's settings only while they change the file.**
