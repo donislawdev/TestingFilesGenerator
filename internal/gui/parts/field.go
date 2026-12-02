@@ -134,7 +134,7 @@ func shapedForItsValues(control fyne.CanvasObject) fyne.CanvasObject {
 // widget.LowImportance draws in ColorNameDisabled, #C2C8CD at 80 L*, a step
 // brighter than the hint a caption is meant to be. QuietText draws the
 // placeholder, #9DA3A8 at 66.7 L*, 5.61:1 on a panel. O70 and O71.
-func Note(content string) fyne.CanvasObject {
+func Note(content string) *QuietText {
 	note := NewQuietText(content)
 	note.Wrapping = fyne.TextWrapWord
 	note.SizeName = theme.SizeNameCaptionText

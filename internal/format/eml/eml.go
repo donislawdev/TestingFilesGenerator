@@ -127,6 +127,13 @@ func aboveLargest(asked int64) error {
 	}
 }
 
+// carriedInBase64 is why a message that carries files is as large as it is,
+// for the refusal of a size below it and of one below its pictures' floor.
+func carriedInBase64() core.Said {
+	return core.Says("eml.AMessageHoldsItsHeaderLines", "a message holds its header lines, its parts and every file it carries in base64, "+
+		"which is about a third larger than the file itself")
+}
+
 // fit makes room for the label in a message of the size asked for, or says
 // why the size is too small. A label that does not fit is left out with a
 // note, as txt leaves it out - the minimum is the message without it.
@@ -141,8 +148,7 @@ func fit(m *message, r format.Request) ([]format.Note, error) {
 			reason = core.Says("eml.ANewsletterHoldsItsHeaderLinesAndFrame", "a newsletter holds its header lines and the frame around its text")
 		}
 		if len(m.children)+len(m.pictures) > 0 {
-			reason = core.Says("eml.AMessageHoldsItsHeaderLines", "a message holds its header lines, its parts and every file it carries in base64, "+
-				"which is about a third larger than the file itself")
+			reason = carriedInBase64()
 		}
 		return nil, &format.BelowMinimumError{
 			Format:    "EML",

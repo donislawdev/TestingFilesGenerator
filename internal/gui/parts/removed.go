@@ -1,0 +1,33 @@
+package parts
+
+import (
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/layout"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
+)
+
+// Removed is what stands where something was taken away from a list, until
+// the next change to it: what went, and Undo, which puts it back as it was.
+//
+// Instead of a question before removing, which the audit of 2026-12-01 weighed
+// (UX-GUI-007 in docs/UX-AUDIT-GUI-2026-12-01.md): a question makes every
+// press of Remove answer it to protect the rare one that was a slip, and Undo
+// costs a press only to the slip.
+//
+// On a panel's surface, so the place the batch stood stays visible and Undo
+// sits at its right edge, about where Remove was. The words wrap and stand
+// level with the middle of the button, as BesideFields holds a button level
+// with the boxes beside it.
+//
+// The button comes back as well, for the screen to freeze with its form
+// while a run owns it (FreezeWith).
+func Removed(said string, undo func()) (fyne.CanvasObject, *Button) {
+	line := NewQuietText(said)
+	line.Wrapping = fyne.TextWrapWord
+	middle := container.NewVBox(layout.NewSpacer(), line, layout.NewSpacer())
+	button := NewButton(Secondary, text.ButtonUndo(), undo)
+	back := ButtonRow(button)
+	return container.NewStack(panelSurface(), Padded(Inset, container.NewBorder(nil, nil, nil, back, Padded(TabInset, middle)))), button
+}

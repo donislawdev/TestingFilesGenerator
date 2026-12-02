@@ -862,6 +862,15 @@ type BelowMinimumError struct {
 	Minimum   int64
 	Reason    core.Said
 	Hint      core.Said
+
+	// AtLeast says Minimum is a floor rather than the smallest size: what the
+	// format can say without making every part, when making them is what is
+	// slow. A size at or above it may still be refused, with the exact
+	// minimum then. Whoever turns Minimum into a size to offer leaves it
+	// alone - a button putting it in the box would lead to another refusal -
+	// while a search for the smallest size jumps to it as to any minimum.
+	// picture.BelowFloor, O376.
+	AtLeast bool
 }
 
 // What happened, why the minimum exists, and what to do instead.

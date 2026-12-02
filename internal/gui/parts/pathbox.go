@@ -30,27 +30,41 @@ const (
 // that replaced typing would take away pasting a path somebody sent you, which
 // is how most of these get filled in.
 //
-// choose opens the picker for what the box takes and calls back with the path
-// picked, or with nothing when the person changed their mind - which leaves the
-// box as it was.
+// choose opens the picker for what the box takes, beside the path the box
+// holds, and calls back with the path picked, or with nothing when the person
+// changed their mind - which leaves the box as it was.
 //
 // One box and one button for every path on every screen, so a path field looks
 // and behaves the same whatever it names (GUI rule 2). Moved here from the
 // window on 2026-11-14 so that it is a part the catalogue draws and the box can
 // say what it takes.
-func NewPathBox(box *Entry, takes Takes, choose func(func(string))) *fyne.Container {
+func NewPathBox(box *Entry, takes Takes, choose func(from string, chosen func(string))) *fyne.Container {
 	box.takes = takes
 	if box.PlaceHolder == "" {
 		box.SetPlaceHolder(pathHint(takes))
 	}
-	pick := NewButton(Secondary, text.ButtonChoose(), func() {
-		choose(func(path string) {
-			if path != "" {
-				box.SetText(path)
-			}
-		})
+	var pick *Button
+	pick = NewButton(Secondary, text.ButtonChoose(), func() {
+		pick.Disable()
+		choose(box.Text, func(path string) { answered(box, pick, path) })
 	})
 	return container.NewBorder(nil, nil, nil, pick, box)
+}
+
+// answered is the picker's answer reaching its box. The button is off from
+// the press until then: finding the folder to open in can take seconds on a
+// share that is not there, and a second press meanwhile opened a second
+// picker (review of #276). A box frozen in between belongs to a run, which
+// gives the button back when it thaws the form, and a path picked then would
+// change a box the run is not reading - so nothing is taken.
+func answered(box *Entry, pick *Button, path string) {
+	if box.Disabled() {
+		return
+	}
+	pick.Enable()
+	if path != "" {
+		box.SetText(path)
+	}
 }
 
 // pathHint is what an empty path box says, which is also the one place on the

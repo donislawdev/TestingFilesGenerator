@@ -67,7 +67,7 @@ func init() {
 		// The deliberately broken spellings start folded: most files need none
 		// of them, and drawn open they were nine of the twenty three settings
 		// a person had to read past (UX-GUI-002).
-		Properties:       format.Folding(properties(), pitfallsGroup),
+		Properties:       format.Folding(properties(), edgeCasesGroup),
 		GeneratorVersion: generatorVersion,
 		Generator:        generator{},
 	})

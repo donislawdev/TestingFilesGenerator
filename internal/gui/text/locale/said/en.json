@@ -1063,6 +1063,11 @@
     "hash": "sha256-2174959715d1",
     "other": "Ask for {{.Size}} or less."
   },
+  "engine.DamagedSizeMoreThan": {
+    "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Size}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-a8e05814f333",
+    "other": "Ask for more than {{.Size}}."
+  },
   "engine.EveryFileIsDifferent": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Files}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-ce926e40d0f8",
@@ -2720,6 +2725,11 @@
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-a566d1539507",
     "other": "the document properties that were set"
+  },
+  "picture.FloorHint": {
+    "description": "Said by internal/format/picture - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, {{.Size}}, {{.Floor}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-bc55b07afdbb",
+    "other": "Lower {{.Count}} or {{.Size}}, or ask for more than {{.Floor}}."
   },
   "placeholder.ColourIsEmpty": {
     "description": "Said by internal/format/placeholder - a refusal under the box it is about or at the foot of the form, or a note after a run.",

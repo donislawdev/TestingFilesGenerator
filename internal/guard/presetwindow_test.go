@@ -558,6 +558,12 @@ func TestBrowsingForADirectoryPutsItInTheField(t *testing.T) {
 		if host.asked == asked {
 			t.Fatalf("the %s screen has a browse button that asks nobody", screenName)
 		}
+		// Where the picker opens is the folder nearest to this - see
+		// TestThePickerStartsInTheFolderNearestToTheBox for the walk.
+		if host.askedFrom != before {
+			t.Errorf("the %s screen opened its picker beside %q and the box held %q",
+				screenName, host.askedFrom, before)
+		}
 		after := entryUnder(t, content, text.FieldOutputDir()).Text
 		if after == before {
 			t.Errorf("the %s screen dropped the directory that was chosen, so the button does nothing",

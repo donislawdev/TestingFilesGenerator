@@ -3,6 +3,7 @@ package core
 import (
 	"math"
 	"math/big"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -208,29 +209,45 @@ func plainDecimal(s string) bool {
 	return digits > 0
 }
 
+// sizeUnit is one unit a size is written in: the name the window offers, the
+// spellings a size may use for it, lower case, and the bytes it stands for.
+type sizeUnit struct {
+	name      string
+	spellings []string
+	bytes     int64
+}
+
+// sizeUnits are every unit, smallest first. The two spellings mean the same
+// thing. kib and mib exist because people who know the difference reach for
+// them, not because they behave differently here.
+//
+// One table for the parser and for the explanation beside the size box
+// (SizeUnits), so a unit added here is offered there without a second list.
+var sizeUnits = []sizeUnit{
+	{"b", []string{"", "b"}, 1},
+	{"kb", []string{"k", "kb", "ki", "kib"}, 1 << 10},
+	{"mb", []string{"m", "mb", "mi", "mib"}, 1 << 20},
+	{"gb", []string{"g", "gb", "gi", "gib"}, 1 << 30},
+	{"tb", []string{"t", "tb", "ti", "tib"}, 1 << 40},
+}
+
 func unitBytes(unit string) (int64, bool) {
-	const (
-		ki = 1024
-		mi = ki * 1024
-		gi = mi * 1024
-		ti = gi * 1024
-	)
-	// The two spellings mean the same thing. kib and mib exist because people
-	// who know the difference reach for them, not because they behave
-	// differently here.
-	switch unit {
-	case "", "b":
-		return 1, true
-	case "k", "kb", "ki", "kib":
-		return ki, true
-	case "m", "mb", "mi", "mib":
-		return mi, true
-	case "g", "gb", "gi", "gib":
-		return gi, true
-	case "t", "tb", "ti", "tib":
-		return ti, true
+	for _, u := range sizeUnits {
+		if slices.Contains(u.spellings, unit) {
+			return u.bytes, true
+		}
 	}
 	return 0, false
+}
+
+// SizeUnits is the name of every unit a size can be written in, smallest
+// first: b, kb, mb, gb, tb.
+func SizeUnits() []string {
+	names := make([]string, len(sizeUnits))
+	for i, u := range sizeUnits {
+		names[i] = u.name
+	}
+	return names
 }
 
 // ParseSizeRange reads the two ends of "1kb-8kb".

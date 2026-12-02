@@ -304,6 +304,14 @@ func RowGutter() float32 { return rowGutter }
 // does out of the box.
 const WheelLinesDefault = 3
 
+// RunLines is how many whole lines of what a run says stay in view under the
+// buttons that run it, whether or not there is a run (WithRoomForARun). Three
+// holds the longest message the ordinary path writes in English at the
+// readable column, measured on 2026-12-02: a second run into one folder says
+// what it wrote and then, in two lines, that its names carry the number 2
+// (UX-GUI-005). A longer one scrolls, and is cut between two lines.
+const RunLines = 3
+
 // NoteItemsShown is how many items of one note of a tool's result the window
 // lists before it says how many more there are. Each item is a line drawn on
 // the canvas, and a checksum file of a folder that moved can have a hundred

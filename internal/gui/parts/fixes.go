@@ -85,7 +85,9 @@ type Remedy struct {
 // building a window for each (picturefixes_test.go).
 func Remedies(err error, held string) []Remedy {
 	var below *format.BelowMinimumError
-	if !errors.As(err, &below) || below.Minimum <= 0 || strings.Contains(held, "-") {
+	// No button for a floor: the size it names may be refused in turn
+	// (format.BelowMinimumError.AtLeast).
+	if !errors.As(err, &below) || below.Minimum <= 0 || below.AtLeast || strings.Contains(held, "-") {
 		return nil
 	}
 	if asked, parsed := core.ParseSize(held); parsed != nil || asked != below.Requested {

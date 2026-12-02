@@ -324,9 +324,14 @@ func TestTheToolsScreenTakesAChosenFileAndCopiesTheChecksum(t *testing.T) {
 	screen := selectTab(t, host.content, text.TabTools())
 	chooseTool(t, screen, checksum.ID)
 
+	typed := filepath.Dir(path)
+	entryUnder(t, screen, text.SettingLabel(checksum.InputFile)).SetText(typed)
 	pressNamed(t, screen, text.ButtonChoose())
 	if host.askedFile == 0 {
 		t.Fatal("the browse button of the Tools tab asked nobody for a file")
+	}
+	if host.askedFrom != typed {
+		t.Errorf("the file picker of the Tools tab opened beside %q and the box held %q", host.askedFrom, typed)
 	}
 	if got := entryUnder(t, screen, text.SettingLabel(checksum.InputFile)).Text; got != path {
 		t.Fatalf("%s was chosen and the box holds %q", path, got)

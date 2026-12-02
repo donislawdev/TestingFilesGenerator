@@ -2514,6 +2514,11 @@
     "hash": "sha256-f4b24fed0274",
     "other": "Placeholder"
   },
+  "Group.format/otlp.Edge cases": {
+    "description": "The heading over a block of settings of the otlp format.",
+    "hash": "sha256-d38813eff4f7",
+    "other": "Edge cases"
+  },
   "Group.format/otlp.Log records": {
     "description": "The heading over a block of settings of the otlp format.",
     "hash": "sha256-1eb4f5f3f4e1",
@@ -2523,11 +2528,6 @@
     "description": "The heading over a block of settings of the otlp format.",
     "hash": "sha256-a58da793c725",
     "other": "Metrics"
-  },
-  "Group.format/otlp.Pitfalls": {
-    "description": "The heading over a block of settings of the otlp format.",
-    "hash": "sha256-24f33462a118",
-    "other": "Pitfalls"
   },
   "Group.format/otlp.Spans": {
     "description": "The heading over a block of settings of the otlp format.",

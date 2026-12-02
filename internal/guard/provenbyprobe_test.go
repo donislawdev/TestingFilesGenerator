@@ -229,6 +229,30 @@ var provenByProbe = map[string]string{
 		"the folded pitfalls still said \"ID encoding base64\".",
 	"TestJoiningTheConditionThatAlwaysHoldsKeepsWhatItMeans": "red on 2026-12-02 before the fix in all four joins: " +
 		"And with the empty condition on either side applied beside the test pattern, and Or did not.",
+	// Written on 2026-12-02 with the line naming hidden settings
+	// (docs/USTAWIENIA-WARUNKOWE-2026-12-01.md section 10).
+	"TestTheChangeALineNamesBringsTheSettingBack": "a canary of its own - a line saying the depth of otlp appears " +
+		"when the signal is logs has to be caught - and a floor of 500 hidden settings asked about.",
+	"TestEveryHiddenSettingIsNamedOnTheScreen": "broken by hand on 2026-12-02 by leaving every line empty: red in 202 " +
+		"places, each a hidden setting no line named.",
+	"TestAFileTooSmallForItsPicturesIsRefusedBeforeAnyIsMade": "broken by hand on 2026-12-02 three times: without the " +
+		"check in rtf the plan ran into the deadline, a floor twice too high was accepted at the floor in all three " +
+		"formats, and the floor applied to every count lost the exact refusal at 16 pictures.",
+	"TestASecondRunIntoOneFolderIsSaidWholeUnderTheButtons": "broken by hand on 2026-12-02 with two lines kept " +
+		"instead of three: red, 51 px of words in 34 px of room.",
+	"TestADamagedFileTooSmallForItsPicturesIsRefusedAtTheirFloor": "broken by hand on 2026-12-02 by walking from " +
+		"the floor again: red in rtf, eml and html, each with the exact refusal after 3.5 s of pictures.",
+	"TestChooseIsOffUntilThePickerAnswers": "broken by hand on 2026-12-02 by leaving the button on: red, two " +
+		"pickers asked for and the button live.",
+	"TestAPickerDoesNotOpenInAFolderTooLargeToListAtOnce": "broken by hand on 2026-12-02 by opening in the " +
+		"nearest folder whatever it holds: red on the crowded folder and on the path under it.",
+	"TestNothingChangesTheListOfBatchesWhileARunOwnsTheScreen": "a canary of its own for the check of live " +
+		"controls, and broken by hand on 2026-12-02 by leaving Undo out of the freeze: red on Undo.",
+	"TestARemovedBatchComesBackWithUndo": "broken by hand on 2026-12-02 twice: Undo putting the batch back at the " +
+		"end went red on the order, and the line left out of the screen went red on the missing sentence.",
+	"TestThePickerStartsInTheFolderNearestToTheBox": "a canary of its own - the box handed on as it is, without " +
+		"the walk up, has to miss. The button handing the box over was broken by hand on 2026-12-02: the two " +
+		"window guards that press Choose went red on all three screens.",
 	"TestAskingForDirectoryEntriesInAFlatArchiveNamesBothSettings": "broken by hand on 2026-12-01 by taking the condition " +
 		"off directory_entries (format.AtLeast on depth) in the archive declaration: red, the pair was accepted.",
 	"TestARegistryRefusesAConditionItCannotKeep": "a canary of its own - a condition on a choice declared before it has to be " +

@@ -22,15 +22,21 @@ because it turns other people's test suites red.
   `only_when` keeps the meaning it had. `tfg formats <format>` prints the same
   as `only when ...` beside the setting and an `and required:` line.
 
+- **Removing a batch on Several batches can be undone.** Where the batch
+  stood, a line names it with an Undo button, which puts it back as it was,
+  with everything typed in it. The line stays until another batch is added,
+  copied or removed.
+
 ### Changed
 
 - **The window shows a format's settings only while they change the file.**
   OTLP listed the settings of spans, log records and metrics together, and one
-  chosen for the wrong signal was refused only after Generate. Log, the
-  archives, PDF and XML had the same kind of rule. Such a setting now appears
-  when it applies, and a value one setting needs because of another is shown
-  under its box straight away. The deliberately broken spellings of OTLP and
-  the PDF metadata start folded, saying what was chosen in them.
+  chosen for the wrong signal was refused only after Generate. Such a setting
+  now appears when it applies, and until then a line under its block names it
+  and what brings it back, for example "Available when Signal is traces: Depth
+  and Status mix". A value one setting needs because of another is shown under
+  its box at once. The PDF metadata and the OTLP block once called Pitfalls,
+  now Edge cases, start folded.
 - **A refusal about two settings says which one to change.** It reads, for
   example, "depth cannot be "5" - it shapes spans, and it changes nothing while
   signal is logs. Change signal, or leave depth out". A refusal about a pair
@@ -42,9 +48,29 @@ because it turns other people's test suites red.
   is not a choice.
 - **In a ZIP, encryption is listed above password**, in the window and in
   `tfg formats zip`, because the password applies only once a method is chosen.
+- **The explanation beside Size names every unit**, b, kb, mb, gb and tb, and
+  says that a fraction such as 1.5gb works. It gave only 10mb before.
+- **Choose opens its picker in the folder the box names.** For a file it opens
+  in the folder the file is in, and for a folder not made yet in the nearest
+  folder above it. A folder of more than 2000 files, such as the output of
+  earlier runs, opens it one folder up, so the window does not stop while the
+  picker reads them all. With an empty box it opens where it did before.
 
 ### Fixed
 
+- **Duplicate and Remove on Several batches are off while a run goes**, as Add
+  a batch already was. Pressed during a run, they changed the list of batches
+  while the run made the files it described.
+- **Many pictures in an RTF, EML or HTML file too small for them are refused
+  at once.** The refusal came only after every picture was made, 38 seconds
+  for 1000 of them. With more than 16 pictures it now comes before, naming the
+  least the pictures take and asking for more than that. Up to 16 it still
+  names the exact smallest size.
+- **What a second run into the same folder says fits under the buttons.** The
+  room for a run's messages held about two and a third lines, so the line
+  saying the new files carry the number 2 was cut through the middle. It now
+  holds three whole lines and keeps one height whatever is said. A longer
+  message scrolls and is cut between two lines.
 - **A password is not repeated in a refusal.** A refusal about the password of
   an archive names the setting and leaves its value out, because the message
   reaches terminals, CI logs and shared screens.

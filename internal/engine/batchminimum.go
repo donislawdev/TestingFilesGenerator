@@ -39,8 +39,10 @@ import (
 //
 // first is the place in the target of the file that refused, from nought.
 func refusedForTheBatch(ctx context.Context, walk batchWalk, first int, err error) error {
+	// A floor goes out as it is: walking from it makes every part the format
+	// said it could not afford to make (format.BelowMinimumError.AtLeast).
 	var below *format.BelowMinimumError
-	if !errors.As(err, &below) || below.Minimum <= 0 || !oneSize(walk.t) {
+	if !errors.As(err, &below) || below.Minimum <= 0 || below.AtLeast || !oneSize(walk.t) {
 		return err
 	}
 	got, walkErr := walk.sizeEveryFileTakes(ctx, first, below)

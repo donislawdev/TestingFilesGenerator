@@ -178,8 +178,10 @@ func (g *damagedGenerator) Write(ctx context.Context, w io.Writer, p format.Plan
 // the file and more, so it is refused instead, naming the smallest size that
 // works.
 func (g *damagedGenerator) stretch(ctx context.Context, r format.Request, first error) (format.Plan, error) {
+	// Not from a floor either: finding the format's floor walks from nought
+	// through it and makes every part (format.BelowMinimumError.AtLeast).
 	var below *format.BelowMinimumError
-	if !errors.As(first, &below) || below.Minimum <= r.Bytes {
+	if !errors.As(first, &below) || below.Minimum <= r.Bytes || below.AtLeast {
 		return format.Plan{}, first
 	}
 	want := r.Bytes
@@ -230,15 +232,25 @@ func (g *damagedGenerator) firstWritable(ctx context.Context, r format.Request, 
 // naming 98 - so the way out is walked to a size it really writes first.
 // Translated after one step, the refusal named a size that was refused in
 // turn.
+//
+// A floor (format.BelowMinimumError.AtLeast) is not walked: walking from it
+// makes every part the format said it could not afford to make, so it is said
+// on disk as the smallest size whose damage needs that much, still a floor.
 func (g *damagedGenerator) inSizeOnDisk(ctx context.Context, r format.Request, size int64, err error) error {
 	var below *format.BelowMinimumError
+	if errors.As(err, &below) && below.AtLeast {
+		least := g.smallestReaching(below.Minimum)
+		return &format.BelowMinimumError{
+			Format: g.format, Requested: size, Minimum: least, AtLeast: true,
+			Reason: g.startsFrom(below.Minimum),
+			Hint:   core.Says("engine.DamagedSizeMoreThan", "Ask for more than %s.", core.A("Size", core.ExactBytes(least)))}
+	}
 	if errors.As(err, &below) {
 		first, least := g.floorOnDisk(ctx, r, below.Minimum)
 		return &format.BelowMinimumError{
 			Format: g.format, Requested: size, Minimum: least,
-			Reason: core.Says("engine.DamagedBelowWhy", "%s has to start from a %s file of at least %s",
-				core.A("Damage", g.names()), core.A("Format", g.format), core.A("Minimum", core.ExactBytes(first))),
-			Hint: g.askFor(least, true)}
+			Reason: g.startsFrom(first),
+			Hint:   g.askFor(least, true)}
 	}
 	var above *format.AboveMaximumError
 	if errors.As(err, &above) {
@@ -328,6 +340,13 @@ func (g *damagedGenerator) names() string {
 		names = append(names, s.String())
 	}
 	return strings.Join(names, ", ")
+}
+
+// startsFrom is why a damaged file has a floor: the file its damage starts
+// from cannot be smaller than first.
+func (g *damagedGenerator) startsFrom(first int64) core.Said {
+	return core.Says("engine.DamagedBelowWhy", "%s has to start from a %s file of at least %s",
+		core.A("Damage", g.names()), core.A("Format", g.format), core.A("Minimum", core.ExactBytes(first)))
 }
 
 // askFor is the way out, in the size on disk.

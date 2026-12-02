@@ -41,8 +41,8 @@
 			</container>
 			<container pos="0,70" size="1092x1221">
 				<container size="1092x1221">
-					<widget size="1092x1115" type="*parts.Scroll">
-						<container pos="0,-317" size="1092x1432">
+					<widget size="1092x1105" type="*parts.Scroll">
+						<container pos="0,-327" size="1092x1432">
 							<container pos="136,0" size="820x1432">
 								<container size="820x49">
 									<container pos="16,0" size="788x49">
@@ -920,19 +920,19 @@
 						<widget size="1092x0" type="*widget.Shadow">
 							<linearGradient size="1092x8"/>
 						</widget>
-						<widget pos="1080,0" size="12x1115" type="*widget.scrollBarArea">
-							<widget pos="9,247" size="3x867" type="*widget.scrollBar">
-								<rectangle fillColor="scrollbar" radius="3" size="3x867"/>
+						<widget pos="1080,0" size="12x1105" type="*widget.scrollBarArea">
+							<widget pos="9,252" size="3x852" type="*widget.scrollBar">
+								<rectangle fillColor="scrollbar" radius="3" size="3x852"/>
 							</widget>
 						</widget>
 					</widget>
-					<container pos="0,1119" size="1092x101">
-						<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="1092x101" strokeColor="button" strokeWidth="1"/>
-						<container size="1092x101">
-							<container pos="12,12" size="1068x77">
-								<container pos="124,0" size="820x77">
-									<container pos="16,0" size="788x77">
-										<container size="788x77">
+					<container pos="0,1109" size="1092x111">
+						<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="1092x111" strokeColor="button" strokeWidth="1"/>
+						<container size="1092x111">
+							<container pos="12,12" size="1068x87">
+								<container pos="124,0" size="820x87">
+									<container pos="16,0" size="788x87">
+										<container size="788x87">
 											<container size="788x28">
 												<widget pos="317,0" size="87x28" type="*parts.Button">
 													<rectangle pos="-2,-2" radius="6" size="91x32" strokeColor="hyperlink"/>
@@ -945,9 +945,9 @@
 													<text alignment="center" bold color="foregroundOnError" pos="16,6" size="63x16">Generate</text>
 												</widget>
 											</container>
-											<container pos="0,36" size="788x40">
-												<widget size="788x40" type="*parts.Scroll">
-													<container size="788x40">
+											<container pos="0,36" size="788x50">
+												<widget size="788x50" type="*parts.Scroll">
+													<container size="788x50">
 														<container size="788x16">
 															<widget pos="-6,-6" size="800x28" type="*widget.Label">
 																<widget size="800x28" type="*widget.RichText">
@@ -959,7 +959,7 @@
 												</widget>
 											</container>
 										</container>
-										<container size="788x77">
+										<container size="788x87">
 											<container size="788x28">
 												<container pos="-16,0" size="804x28">
 													<widget size="96x28" type="*parts.Button">
@@ -983,7 +983,7 @@
 												</container>
 											</container>
 										</container>
-										<container size="788x77">
+										<container size="788x87">
 											<container size="788x28">
 												<widget pos="648,0" size="139x28" type="*parts.Button">
 													<rectangle pos="-2,-2" radius="6" size="143x32" strokeColor="hyperlink"/>

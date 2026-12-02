@@ -150,3 +150,20 @@ func tabs() Entry {
 		}},
 	}}
 }
+
+// removed is the line that stands where a batch was removed, with Undo: a
+// short summary, a long one that wraps, and the plain line of a batch whose
+// head said nothing.
+func removed() Entry {
+	return Entry{Name: "Removed", States: []State{
+		{"a batch removed", func() fyne.CanvasObject { return removedSaying("Batch removed: invoices · pdf · 10 files · 1mb") }},
+		{"long summary", func() fyne.CanvasObject { return removedSaying("Batch removed: " + longText + " · png · 1000 files") }},
+		{"nothing said", func() fyne.CanvasObject { return removedSaying("Batch removed") }},
+	}}
+}
+
+// removedSaying is the line with Undo pressing nothing.
+func removedSaying(said string) fyne.CanvasObject {
+	line, _ := parts.Removed(said, func() {})
+	return line
+}

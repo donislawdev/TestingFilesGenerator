@@ -288,10 +288,21 @@ func (s *Fields) register(setting, label string, detail Detail, control fyne.Can
 // arrive for, and every guard comparing the registry with what a run refuses
 // would have an entry to explain.
 func (s *Fields) Named(label string, detail Detail, control fyne.CanvasObject) fyne.CanvasObject {
+	FreezeWith(s, control)
+	return cellOf(FieldStack(headingRow(label, detail, false), control))
+}
+
+// FreezeWith has a control that is no field freeze and thaw with the form:
+// Duplicate and Remove in the head of a batch, and Undo where one was
+// removed. Each changes the list of batches, which a run owns while it goes
+// - the reason Add a batch is off then too - and until a review of #276 they
+// stayed live through a run. Registered like the switch Named draws, so a
+// rebuild that keeps fewer fields lets them go with the rest. A function
+// rather than a method, because Fields stands at its ceiling of methods.
+func FreezeWith(s *Fields, control fyne.CanvasObject) {
 	if d, ok := control.(fyne.Disableable); ok {
 		s.bare = append(s.bare, bareControl{control: d, after: len(s.list)})
 	}
-	return cellOf(FieldStack(headingRow(label, detail, false), control))
 }
 
 // AddToggle is a switch, and since 2026-09-15 it is a field like any other: its

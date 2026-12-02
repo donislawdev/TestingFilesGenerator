@@ -231,7 +231,7 @@ func pathBox() Entry {
 	build := func(takes parts.Takes, path string) *fyne.Container {
 		e := parts.NewEntry()
 		e.SetText(path)
-		return parts.NewPathBox(e, takes, func(func(string)) {})
+		return parts.NewPathBox(e, takes, func(string, func(string)) {})
 	}
 	return Entry{Name: "PathBox", Covers: []string{"Takes"}, States: []State{
 		{"a folder, empty, with its hint", func() fyne.CanvasObject { return build(parts.TakesFolder, "") }},

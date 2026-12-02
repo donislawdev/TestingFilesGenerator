@@ -101,6 +101,29 @@ func (p pictureLine) dataBytes() int64 {
 	return hexLength(p.plan.Bytes)
 }
 
+// beforeThePictures refuses a document the pictures cannot fit in, from their
+// floor and before any is made: above the largest document this counts in, or
+// below the size asked for (picture.Floor, O376).
+func beforeThePictures(s settings, requested, fixed int64) error {
+	floor := s.pictures.Floor(fixed, s.pictureData)
+	if floor > maxDocument {
+		return documentTooLarge(floor)
+	}
+	if s.pictures.RefusedAtFloor() && requested < floor {
+		return picture.AtFloor(belowMinimum(s, requested, floor))
+	}
+	return nil
+}
+
+// pictureData is what n bytes of a picture take in the document, byte for
+// byte or in hex as the settings ask - dataBytes before the picture is made.
+func (s settings) pictureData(n int64) int64 {
+	if s.binary {
+		return n
+	}
+	return hexLength(n)
+}
+
 // bytes is what the paragraph takes in the document.
 func (p pictureLine) bytes() int64 {
 	return int64(len(p.open)) + p.dataBytes() + int64(len(p.close))
@@ -118,9 +141,15 @@ func hexLength(n int64) int64 {
 // RTF can carry it even when none are asked for: a value the setting cannot
 // take is a mistake either way, and a page and a message refuse it the same
 // way.
-func planPictures(ctx context.Context, r format.Request, s settings) ([]pictureLine, int64, error) {
+//
+// A document too small for its pictures alone, the fixed bytes beside them, is
+// refused before any picture is made (picture.BelowFloor).
+func planPictures(ctx context.Context, r format.Request, s settings, fixed int64) ([]pictureLine, int64, error) {
 	desc, blip, err := pictureFormat(s.pictures.Format)
 	if err != nil {
+		return nil, 0, err
+	}
+	if err := beforeThePictures(s, r.Bytes, fixed); err != nil {
 		return nil, 0, err
 	}
 	out := make([]pictureLine, 0, s.pictures.Count)

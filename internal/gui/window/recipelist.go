@@ -3,7 +3,11 @@ package window
 import (
 	"slices"
 
+	"fyne.io/fyne/v2"
+
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 )
 
 // The list of batches on the recipe screen, and the list of what each batch
@@ -14,6 +18,7 @@ import (
 // addBatch puts another batch at the end of the list, open under the ones
 // before it, which fold - see foldAbove.
 func (r *Recipe) addBatch() {
+	r.removed = nil
 	foldAbove(r, len(r.batches))
 	newBatchAtTheEnd(r)
 	afterAPress(r)
@@ -68,6 +73,7 @@ func (r *Recipe) duplicateBatch(index int) {
 	if index < 0 || index >= len(r.batches) {
 		return
 	}
+	r.removed = nil
 	from := r.batches[index]
 	to := r.newBatch()
 
@@ -99,10 +105,54 @@ func (r *Recipe) removeBatch(index int) {
 	if len(r.batches) <= 1 && !r.base.carriesTheRun() {
 		return
 	}
+	r.removed = &removal{batch: r.batches[index], at: index}
 	// slices.Delete rather than append of the two halves, because it clears the
 	// place the last batch stood in: the halves glued together leave it
 	// holding that batch, boxes and all, until something is written over it.
 	r.batches = slices.Delete(r.batches, index, index+1)
+	afterAPress(r)
+}
+
+// removal is a batch Remove took away and the place it stood in, kept so
+// that Undo can put it back - parts.Removed stands in that place meanwhile.
+//
+// The batch itself rather than a copy of its values: its boxes are the same
+// widgets, so what comes back is everything that was typed, the settings of
+// its format, what it holds and whether it was folded, with nothing a copy
+// could forget (duplicateBatch copies a chosen few on purpose).
+//
+// One removal, the last. Removing another replaces it, and adding or copying
+// a batch ends it: Undo is for the press just made, and a line offering to
+// bring back a batch from three changes ago would put it among batches that
+// moved since.
+type removal struct {
+	batch *batch
+	at    int
+}
+
+// withRemoval is the panels with the line about the removed batch where it
+// stood, or as they are when nothing was removed. Past the end, which the
+// last batch removed with a preset carrying the run leaves, it goes last.
+func withRemoval(r *Recipe, panels []fyne.CanvasObject) []fyne.CanvasObject {
+	gone := r.removed
+	if gone == nil {
+		return panels
+	}
+	line, undo := parts.Removed(text.BatchRemoved(gone.batch.summary()), func() { undoRemoval(r) })
+	parts.FreezeWith(r.fields, undo)
+	return slices.Insert(panels, min(gone.at, len(panels)), line)
+}
+
+// undoRemoval puts the removed batch back where it stood. A second press,
+// queued while the first was rebuilding the screen, finds nothing to put
+// back and does nothing.
+func undoRemoval(r *Recipe) {
+	gone := r.removed
+	if gone == nil {
+		return
+	}
+	r.removed = nil
+	r.batches = slices.Insert(r.batches, min(gone.at, len(r.batches)), gone.batch)
 	afterAPress(r)
 }
 

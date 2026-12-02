@@ -21,6 +21,9 @@
 package parts
 
 import (
+	"slices"
+	"strings"
+
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
@@ -872,12 +875,21 @@ func WithRoomForARun(content fyne.CanvasObject) fyne.CanvasObject {
 	// own track name the same constant. The mutation runner is what said so:
 	// taking the wrapper off the bar on the screen broke nothing, because our
 	// track had stopped needing it.
-	sample := container.NewVBox(NewProgress(), widget.NewLabel("Ag"))
+	//
+	// RunLines whole lines of the words as the screen draws them since
+	// 2026-12-02, or the bar and one line when that is more. The bar and a
+	// label with its padding came to about two lines and a third, so the
+	// third line of a second run into one folder - the one saying its names
+	// carry the number 2 - stood cut through its middle (UX-GUI-005). The
+	// height stays the same whatever is said: a bar that grew with its message
+	// moved the form, which is what this exists to stop.
+	running := container.NewVBox(NewProgress(), Flush(widget.NewLabel("Ag"))).MinSize().Height
+	lines := Flush(widget.NewLabel(strings.Join(slices.Repeat([]string{"Ag"}, RunLines), "\n"))).MinSize().Height
 
 	// Scrolled rather than clipped, and vertical only - a status line that
 	// scrolled sideways would hide the start of its own sentence.
 	inside := VScroll(content)
-	return container.New(&reserving{height: sample.MinSize().Height}, inside)
+	return container.New(&reserving{height: max(running, lines)}, inside)
 }
 
 // reserving is a layout that never reports less height than it was asked to

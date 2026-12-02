@@ -17,7 +17,8 @@ import (
 // here names a format. Hidden rather than disabled, for the reason the switch
 // between the ways of giving a size gives: a disabled box holding a value
 // still reads as something the run will use. A hidden box keeps what was typed
-// in it, so choosing the placeholder again gives it back.
+// in it, so choosing the placeholder again gives it back. Hidden is not gone:
+// a line at the end of the block names it and what shows it - see hiddenLine.
 
 // applying keeps the rows of one declaration on the screen exactly while
 // their settings change anything. One row for each field, in the same order.
@@ -41,6 +42,9 @@ type applying struct {
 	// every change of what applies, so a folded line does not go on naming a
 	// setting the screen has hidden. See foldBlock.
 	summaries []func()
+	// lines name the settings of each block that are hidden now, and what
+	// would show them - see hiddenLine.
+	lines []*hiddenLine
 }
 
 // applyingRow is one field as the form holds it.
@@ -124,6 +128,12 @@ func (a *applying) show() {
 		r.put(on)
 		if r.heading != nil {
 			headings[r.heading] = headings[r.heading] || on
+		}
+	}
+	for _, l := range a.lines {
+		said := l.say(a.fields)
+		if l.heading != nil {
+			headings[l.heading] = headings[l.heading] || said
 		}
 	}
 	for heading, on := range headings {
