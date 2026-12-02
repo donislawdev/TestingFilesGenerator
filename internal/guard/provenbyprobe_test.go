@@ -235,6 +235,9 @@ var provenByProbe = map[string]string{
 		"when the signal is logs has to be caught - and a floor of 500 hidden settings asked about.",
 	"TestEveryHiddenSettingIsNamedOnTheScreen": "broken by hand on 2026-12-02 by leaving every line empty: red in 202 " +
 		"places, each a hidden setting no line named.",
+	"TestThePickerStartsInTheFolderNearestToTheBox": "a canary of its own - the box handed on as it is, without " +
+		"the walk up, has to miss. The button handing the box over was broken by hand on 2026-12-02: the two " +
+		"window guards that press Choose went red on all three screens.",
 	"TestAskingForDirectoryEntriesInAFlatArchiveNamesBothSettings": "broken by hand on 2026-12-01 by taking the condition " +
 		"off directory_entries (format.AtLeast on depth) in the archive declaration: red, the pair was accepted.",
 	"TestARegistryRefusesAConditionItCannotKeep": "a canary of its own - a condition on a choice declared before it has to be " +

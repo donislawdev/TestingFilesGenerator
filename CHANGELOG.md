@@ -43,6 +43,9 @@ because it turns other people's test suites red.
   is not a choice.
 - **In a ZIP, encryption is listed above password**, in the window and in
   `tfg formats zip`, because the password applies only once a method is chosen.
+- **Choose opens its picker in the folder the box names.** For a file it opens
+  in the folder the file is in, and for a folder not made yet in the nearest
+  folder above it. With an empty box it opens where it did before.
 
 ### Fixed
 

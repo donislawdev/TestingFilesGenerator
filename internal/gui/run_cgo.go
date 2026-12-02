@@ -15,6 +15,7 @@ import (
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/dialog"
 	"fyne.io/fyne/v2/lang"
+	"fyne.io/fyne/v2/storage"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/catalogue"
@@ -215,8 +216,8 @@ func (d desktop) rememberThisSize() {
 	d.Remembered().RememberSize(size)
 }
 
-func (d desktop) ChooseDirectory(chosen func(string)) {
-	dialog.ShowFolderOpen(func(dir fyne.ListableURI, err error) {
+func (d desktop) ChooseDirectory(from string, chosen func(string)) {
+	showBeside(dialog.NewFolderOpen(func(dir fyne.ListableURI, err error) {
 		// Nothing chosen and nothing to say. Cancelling a picker is an
 		// ordinary answer rather than a failure, and an error here is the
 		// toolkit failing to read a directory - which the field the person
@@ -228,7 +229,47 @@ func (d desktop) ChooseDirectory(chosen func(string)) {
 		// The system's spelling, the same text a drop of this folder puts in
 		// the box - see window.PathOf.
 		chosen(window.PathOf(dir))
-	}, d.Window)
+	}, d.Window), from)
+}
+
+// showBeside shows a picker in the folder nearest to from, the path its box
+// holds, or where the toolkit opens one when the box is empty or names nothing
+// on a disk that is there.
+//
+// The folder is looked for on a worker and the picker shown from the
+// interface thread after it: a box may name a share that is not there, and
+// the system can take seconds to say so - a window that stops drawing for
+// that long after a press looks hung. A second press while the first is
+// still looking opens a second picker, which is the cost of not holding the
+// button for a wait that is nearly always nothing.
+func showBeside(picker *dialog.FileDialog, from string) {
+	go func() {
+		start := folderNearest(from)
+		fyne.Do(func() { showAt(picker, start) })
+	}()
+}
+
+// folderNearest is the folder nearest to from as the toolkit names one, or
+// nil for the toolkit's own start. A folder found and gone before the toolkit
+// asked about it is refused, and leaves that start too.
+func folderNearest(from string) fyne.ListableURI {
+	dir := core.NearestFolder(from)
+	if dir == "" {
+		return nil
+	}
+	start, err := storage.ListerForURI(storage.NewFileURI(dir))
+	if err != nil {
+		return nil
+	}
+	return start
+}
+
+// showAt shows the picker in start, or where it opens by itself for nil.
+func showAt(picker *dialog.FileDialog, start fyne.ListableURI) {
+	if start != nil {
+		picker.SetLocation(start)
+	}
+	picker.Show()
 }
 
 // ChooseFile is ChooseDirectory for one file. The toolkit's picker hands back
@@ -242,10 +283,10 @@ func (d desktop) ChooseDirectory(chosen func(string)) {
 // open inside when the open failed (internal/repository/file.go:337), so no
 // handle leaked before 2026-09-30 - the order follows the rule rather than
 // that detail, which a review of #157 asked for.
-func (d desktop) ChooseFile(chosen func(string)) {
-	dialog.ShowFileOpen(func(file fyne.URIReadCloser, err error) {
+func (d desktop) ChooseFile(from string, chosen func(string)) {
+	showBeside(dialog.NewFileOpen(func(file fyne.URIReadCloser, err error) {
 		chosen(pickedPath(file, err))
-	}, d.Window)
+	}, d.Window), from)
 }
 
 // pickedPath is the path of what the picker handed over, or nothing, with the

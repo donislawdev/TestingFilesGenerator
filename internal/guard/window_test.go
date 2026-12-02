@@ -81,6 +81,9 @@ type fakeHost struct {
 	letGo  chan struct{}
 	picked string
 	asked  int
+	// askedFrom is what the box held when a picker was last asked for, the
+	// path the picker is to open beside.
+	askedFrom string
 	// pickedFile is what ChooseFile answers, askedFile how often it was asked,
 	// and copied the last text Copy was given - the things only the Tools tab
 	// asks of a window. Counted apart from asked, so a guard about the
@@ -452,16 +455,18 @@ func (h *fakeHost) RestartWhenClosed() { h.restarts++ }
 
 const fakeSettingsFolder = `C:\settings\of\the\window`
 
-func (h *fakeHost) ChooseDirectory(chosen func(string)) {
+func (h *fakeHost) ChooseDirectory(from string, chosen func(string)) {
 	h.asked++
+	h.askedFrom = from
 	// Always, including the empty answer that means somebody changed their
 	// mind. Staying silent here would make the caller's handling of that answer
 	// unreachable from any test.
 	chosen(h.picked)
 }
 
-func (h *fakeHost) ChooseFile(chosen func(string)) {
+func (h *fakeHost) ChooseFile(from string, chosen func(string)) {
 	h.askedFile++
+	h.askedFrom = from
 	chosen(h.pickedFile)
 }
 

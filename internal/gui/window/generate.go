@@ -40,6 +40,9 @@ type Host interface {
 	Close()
 	// ChooseDirectory asks the person where the files should go and calls back
 	// with what they picked, or with nothing at all if they changed their mind.
+	// from is what the box holds, and the picker opens in the folder nearest
+	// to it (core.NearestFolder), so a person who typed part of a path or
+	// picked a folder before starts there rather than where the toolkit starts.
 	//
 	// It always calls back, and that is the contract rather than an accident.
 	// An implementation that stays silent on cancel leaves the caller unable to
@@ -50,12 +53,12 @@ type Host interface {
 	// Here rather than in the screens because it is the one thing a screen
 	// needs that only a real window can do. A stand in answers it with a path,
 	// which is what lets a guard press the button on a machine with no screen.
-	ChooseDirectory(func(string))
+	ChooseDirectory(from string, chosen func(string))
 
 	// ChooseFile asks the person for one existing file, for a tool on the Tools
 	// tab to read, and calls back with its path or with nothing - always, for
-	// the reason ChooseDirectory gives.
-	ChooseFile(func(string))
+	// the reason ChooseDirectory gives. It opens beside from as that does.
+	ChooseFile(from string, chosen func(string))
 
 	// SetOnDropped takes the one function the toolkit calls when folders or
 	// files are dropped onto the window, with where they landed. fyne.Window
