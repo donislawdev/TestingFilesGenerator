@@ -61,6 +61,11 @@ because it turns other people's test suites red.
   for 1000 of them. With more than 16 pictures it now comes before, naming the
   least the pictures take and asking for more than that. Up to 16 it still
   names the exact smallest size.
+- **What a second run into the same folder says fits under the buttons.** The
+  room for a run's messages held about two and a third lines, so the line
+  saying the new files carry the number 2 was cut through the middle. It now
+  holds three whole lines and keeps one height whatever is said. A longer
+  message scrolls and is cut between two lines.
 - **A password is not repeated in a refusal.** A refusal about the password of
   an archive names the setting and leaves its value out, because the message
   reaches terminals, CI logs and shared screens.
