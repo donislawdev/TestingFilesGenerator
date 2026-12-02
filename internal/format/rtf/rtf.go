@@ -75,11 +75,12 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 	if err != nil {
 		return format.Plan{}, err
 	}
-	pictures, pictureBytes, err := planPictures(ctx, r, s)
+	fixed := s.layout().fixedBytes()
+	pictures, pictureBytes, err := planPictures(ctx, r, s, fixed)
 	if err != nil {
 		return format.Plan{}, err
 	}
-	min := s.layout().fixedBytes() + pictureBytes
+	min := fixed + pictureBytes
 	if r.Bytes < min {
 		return format.Plan{}, belowMinimum(s, r.Bytes, min)
 	}

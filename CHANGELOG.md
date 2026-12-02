@@ -56,6 +56,11 @@ because it turns other people's test suites red.
 
 ### Fixed
 
+- **Many pictures in an RTF, EML or HTML file too small for them are refused
+  at once.** The refusal came only after every picture was made, 38 seconds
+  for 1000 of them. With more than 16 pictures it now comes before, naming the
+  least the pictures take and asking for more than that. Up to 16 it still
+  names the exact smallest size.
 - **A password is not repeated in a refusal.** A refusal about the password of
   an archive names the setting and leaves its value out, because the message
   reaches terminals, CI logs and shared screens.

@@ -542,6 +542,7 @@
   "pdf.Size": { "hash": "sha256-a7df568dcb25", "other": "{{.Size}}" },
   "pdf.TheLabel": { "hash": "sha256-a51c21f8bbe2", "other": "samoopisującą etykietą" },
   "pdf.TheProperties": { "hash": "sha256-a566d1539507", "other": "ustawionymi właściwościami dokumentu" },
+  "picture.FloorHint": { "hash": "sha256-bc55b07afdbb", "other": "Zmniejsz {{.Count}} albo {{.Size}} albo poproś o więcej niż {{.Floor}}." },
   "placeholder.ColourIsEmpty": { "hash": "sha256-0b898348eb71", "other": "jest pusty, a w przepisie # zaczyna komentarz, więc kolor zapisany po nim nie jest czytany" },
   "placeholder.ItOnlyChangesAPlaceholder": { "hash": "sha256-62e87932a025", "other": "zmienia tylko obraz zastępczy" },
   "placeholder.LabelOmitted": { "hash": "sha256-b4119aa85256", "other": "Obrazek ma {{.Width}} na {{.Height}} px, a etykieta potrzebuje więcej miejsca, więc ten plik nie ma widocznej etykiety. Nadal identyfikują go nazwa i manifest." },

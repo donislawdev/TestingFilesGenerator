@@ -63,7 +63,10 @@ func (p pictureLine) bytes(lead int64) int64 {
 // asking for one more changes none of the others. The format is asked whether
 // it is a picture even when none are asked for: a value the setting cannot
 // take is a mistake either way, and eml refuses it the same way.
-func planPictures(ctx context.Context, r format.Request, page settings) ([]pictureLine, int64, error) {
+//
+// A page too small for its pictures alone, the fixed bytes beside them, is
+// refused before any picture is made (picture.BelowFloor).
+func planPictures(ctx context.Context, r format.Request, page settings, fixed int64) ([]pictureLine, int64, error) {
 	s, m := page.pictures, page.spelling()
 	desc, ok, err := picture.Of(s.Format)
 	if err != nil {
@@ -75,6 +78,14 @@ func planPictures(ctx context.Context, r format.Request, page settings) ([]pictu
 			Reason: core.Says("html.APictureInThePageIs", "a picture in the page has to be a file of a picture format"),
 			Remedy: core.Says("html.UseOneOfThePictureFormats", "Use one of: %s.", core.A("Formats", strings.Join(picture.Formats(), ", "))),
 		}
+	}
+	lead := page.leadBytes()
+	floor := s.Floor(fixed, func(n int64) int64 { return lead + base64Length(n) })
+	if floor > maxPage {
+		return nil, 0, pageTooLarge(floor)
+	}
+	if s.RefusedAtFloor() && r.Bytes < floor {
+		return nil, 0, picture.AtFloor(belowMinimum(page, r.Bytes, floor))
 	}
 	out := make([]pictureLine, 0, s.Count)
 	var sum int64

@@ -235,6 +235,9 @@ var provenByProbe = map[string]string{
 		"when the signal is logs has to be caught - and a floor of 500 hidden settings asked about.",
 	"TestEveryHiddenSettingIsNamedOnTheScreen": "broken by hand on 2026-12-02 by leaving every line empty: red in 202 " +
 		"places, each a hidden setting no line named.",
+	"TestAFileTooSmallForItsPicturesIsRefusedBeforeAnyIsMade": "broken by hand on 2026-12-02 three times: without the " +
+		"check in rtf the plan ran into the deadline, a floor twice too high was accepted at the floor in all three " +
+		"formats, and the floor applied to every count lost the exact refusal at 16 pictures.",
 	"TestARemovedBatchComesBackWithUndo": "broken by hand on 2026-12-02 twice: Undo putting the batch back at the " +
 		"end went red on the order, and the line left out of the screen went red on the missing sentence.",
 	"TestThePickerStartsInTheFolderNearestToTheBox": "a canary of its own - the box handed on as it is, without " +

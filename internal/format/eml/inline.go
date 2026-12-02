@@ -62,9 +62,16 @@ func pictureFormat(id string) (format.Descriptor, error) {
 // The format is asked whether it is a picture even when none is asked for: a
 // value the setting cannot take is a mistake either way, and accepting it in
 // silence would hand back a message the recipe did not describe.
+//
+// A message too small for the files planned so far and its pictures alone is
+// refused before any picture is made (picture.BelowFloor). Not a message sized
+// from what it carries, which has no size to be too small for.
 func (p *planner) addPictures(s settings) ([]child, error) {
 	desc, err := pictureFormat(s.pictures.Format)
 	if err != nil || s.pictures.Count == 0 {
+		return nil, err
+	}
+	if err := p.beforeThePictures(s); err != nil {
 		return nil, err
 	}
 	out := make([]child, 0, s.pictures.Count)
@@ -84,6 +91,23 @@ func (p *planner) addPictures(s settings) ([]child, error) {
 		out = append(out, c)
 	}
 	return out, nil
+}
+
+// beforeThePictures refuses a message the pictures cannot fit in, from their
+// floor beside the files planned before them and before any picture is made:
+// above the largest message this counts in, or below the size asked for - not
+// for a message sized from what it carries, which has no size to be below
+// (picture.Floor, O376).
+func (p *planner) beforeThePictures(s settings) error {
+	eol := len(s.eol)
+	floor := s.pictures.Floor(p.sum, func(n int64) int64 { return encodedLength(n, eol) })
+	if floor > maxMessage {
+		return tooLarge(floor)
+	}
+	if p.r.SizeFromContents || !s.pictures.RefusedAtFloor() || p.r.Bytes >= floor {
+		return nil
+	}
+	return picture.AtFloor(&format.BelowMinimumError{Format: "EML", Requested: p.r.Bytes, Minimum: floor, Reason: carriedInBase64()})
 }
 
 // contentID is a picture's Content-ID without its angle brackets: its number

@@ -2721,6 +2721,11 @@
     "hash": "sha256-a566d1539507",
     "other": "the document properties that were set"
   },
+  "picture.FloorHint": {
+    "description": "Said by internal/format/picture - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, {{.Size}}, {{.Floor}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-bc55b07afdbb",
+    "other": "Lower {{.Count}} or {{.Size}}, or ask for more than {{.Floor}}."
+  },
   "placeholder.ColourIsEmpty": {
     "description": "Said by internal/format/placeholder - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-0b898348eb71",
