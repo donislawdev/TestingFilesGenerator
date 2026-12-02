@@ -48,6 +48,8 @@ because it turns other people's test suites red.
   is not a choice.
 - **In a ZIP, encryption is listed above password**, in the window and in
   `tfg formats zip`, because the password applies only once a method is chosen.
+- **The explanation beside Size names every unit**, b, kb, mb, gb and tb, and
+  says that a fraction such as 1.5gb works. It gave only 10mb before.
 - **Choose opens its picker in the folder the box names.** For a file it opens
   in the folder the file is in, and for a folder not made yet in the nearest
   folder above it. With an empty box it opens where it did before.

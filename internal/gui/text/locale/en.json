@@ -365,9 +365,9 @@
     "other": "For a name no disk stores, such as ../climbed_out.jpg. The files keep their own names in the folder and the manifest carries this one, so a test can upload each file under it. It changes no byte of any file."
   },
   "DetailSize": {
-    "description": "The longer explanation behind the button beside a field name.",
-    "hash": "sha256-2e35fc88491e",
-    "other": "Units count in 1024s, so `10mb` is 10485760 bytes. A plain number is a count of bytes."
+    "description": "The longer explanation behind the button beside a field name. Carries one value, {{.Units}}, which has to stay spelled exactly that way.",
+    "hash": "sha256-e169a0aa6dbf",
+    "other": "The units are {{.Units}}, and each counts in 1024s, so `10mb` is 10485760 bytes. A fraction such as `1.5gb` works when it comes to whole bytes. A plain number is a count of bytes."
   },
   "DetailSizeRange": {
     "description": "The longer explanation behind the button beside a field name.",

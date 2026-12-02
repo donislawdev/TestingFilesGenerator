@@ -226,9 +226,6 @@ func HintPreset() string    { return say("HintPreset", "What you are testing.") 
 // about a list somebody is looking at - and every other one here says something
 // the field cannot show. The button is still there, carrying the line that says
 // what the setting does.
-func DetailSize() string {
-	return say("DetailSize", "Units count in 1024s, so `10mb` is 10485760 bytes. A plain number is a count of bytes.")
-}
 func DetailTargetID() string {
 	return say("DetailTargetID", "It reaches the manifest and the file names, so a test can tell these files from the rest of the run. The seeds are derived from it, so changing it changes the bytes.")
 }
