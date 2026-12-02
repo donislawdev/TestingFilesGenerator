@@ -17553,8 +17553,8 @@ MUTATIONS = [
         # and every line parses. The checker finds a trace opened a tick late.
         "an otlp record thrown away is not undone, so the clock and the traces skip",
         "internal/format/otlp/records.go",
-        "func (r *records) Discard() { r.st = r.before }",
-        "func (r *records) Discard() {}",
+        "func (r *records) Discard() {\n\tr.st = r.before\n",
+        "func (r *records) Discard() {\n",
         "TestAnOTLPFileIsWhatItsSettingsSay",
     ),
     (
@@ -17580,8 +17580,8 @@ MUTATIONS = [
         # until it learned to advance.
         "otlp log records all carry the moment the file starts at",
         "internal/format/otlp/logs.go",
-        "\t\tat:       r.s.start + n*r.s.step(),",
-        "\t\tat:       r.s.start + 0*n*r.s.step(),",
+        "\t\tat:       r.s.start + r.s.order(n)*r.s.step(),",
+        "\t\tat:       r.s.start + 0*r.s.order(n)*r.s.step(),",
         "TestAnOTLPFileIsWhatItsSettingsSay",
     ),
     (
@@ -17603,19 +17603,9 @@ MUTATIONS = [
     ),
     (
         "otlp takes a setting that shapes spans beside signal logs",
-        "internal/format/otlp/settings.go",
-        "\t\tif s.signal != Traces {",
-        "\t\tif s.signal != Traces && false {",
-        "TestOTLPRefusesASettingThatHasNothingToShape",
-    ),
-    (
-        # The other half of the same guard: a default that arrived is refused
-        # as if it had been chosen, which is what puts a signal out of reach
-        # from a window that sends every setting it draws.
-        "otlp refuses a misplaced setting that was sent at its default",
-        "internal/format/otlp/settings.go",
-        "\t\tif !chosen || v == \"\" || v == p.Default {",
-        "\t\tif !chosen || v == \"\" {",
+        "internal/format/otlp/conditions.go",
+        "\tonlySpans = format.When(Signal, Traces).",
+        "\tonlySpans = format.When(Signal, Traces, Logs).",
         "TestOTLPRefusesASettingThatHasNothingToShape",
     ),
     (
@@ -17666,7 +17656,7 @@ MUTATIONS = [
     ),
     (
         "otlp in a layout of one request keeps the .jsonl ending",
-        "internal/format/otlp/settings.go",
+        "internal/format/otlp/properties.go",
         "\t\t\tExtensions: map[string]string{Indented: \".json\", Minified: \".json\"},\n",
         "",
         "TestEveryEndingASettingGivesIsDeclaredSoItCanBeTrusted",
