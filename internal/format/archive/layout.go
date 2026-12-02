@@ -177,16 +177,6 @@ func ReadLayout(id string, r format.Request) (Layout, error) {
 	if err != nil {
 		return Layout{}, err
 	}
-	if dirs && depth == 0 {
-		return Layout{}, &format.PropertyValueError{
-			Format: id,
-			Key:    DirectoryEntries,
-			Value:  "true",
-			Reason: core.Says("archive.FlatNoDirectories", "a flat archive has no directories to list, and %s is 0", core.A("Depth", core.LabelTerm(Depth))),
-			Remedy: core.Says("archive.FlatNoDirectoriesFix", "Ask for %s of 1 or more, or leave %s off.",
-				core.A("Depth", core.LabelTerm(Depth)), core.A("Directories", core.LabelTerm(DirectoryEntries))),
-		}
-	}
 	return Layout{Depth: depth, DirEntries: dirs}, nil
 }
 

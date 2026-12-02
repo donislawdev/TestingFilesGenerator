@@ -228,6 +228,8 @@ func severalIn(v any, label string) (string, bool) {
 		return Formats(eachIn(v, label)), true
 	case core.Conjoined:
 		return Joined(eachIn(v, label), true), true
+	case core.Disjoined:
+		return Joined(eachIn(v, label), false), true
 	case core.Lines:
 		return strings.Join(eachIn(v, label), "\n  "), true
 	case core.Choices:

@@ -111,7 +111,7 @@ func init() {
 		// Depth, element counts, namespaces, CDATA and an internal DTD come
 		// later. Declaring only what is here is what makes a recipe asking for
 		// them fail loudly instead of quietly producing something else.
-		Properties:       textenc.Axes(textenc.Setting, textenc.SettingBOM),
+		Properties:       format.Requiring(textenc.Axes(textenc.Setting, textenc.SettingBOM), markForUTF16),
 		GeneratorVersion: generatorVersion,
 		Generator:        generator{},
 	})
@@ -135,10 +135,6 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 	if err != nil {
 		return format.Plan{}, err
 	}
-	if err := checkMark(codec); err != nil {
-		return format.Plan{}, err
-	}
-
 	min := minimumFor(codec)
 	if r.Bytes < min {
 		return format.Plan{}, &format.BelowMinimumError{
@@ -343,24 +339,21 @@ func declarationFor(c textenc.Codec) string {
 	return declarationUTF16
 }
 
-// checkMark refuses UTF-16 without a byte order mark.
+// markForUTF16 is a byte order mark in front of every document in UTF-16.
 //
 // The specification requires one for a UTF-16 entity and this format is
 // declared at full fidelity, so writing a document without it would be a breach
 // nothing here would notice: expat ACCEPTS such a file and reads it correctly,
 // measured 2026-09-08, so the oracle cannot go red on it. A file that breaks
 // the specification on purpose belongs to the chaos lab, which does not exist.
-func checkMark(c textenc.Codec) error {
-	if c.Name() == textenc.UTF8 || c.HasBOM() {
-		return nil
-	}
-	return &format.PropertyValueError{
-		Format: "xml",
-		Key:    textenc.SettingBOM,
-		Value:  "false",
-		Reason: core.Says("xml.NeedsBOM", "XML in %s has to open with a byte order mark, so this needs bom=true or encoding=%s",
-			core.A("Encoding", c.Name()), core.A("UTF8", textenc.UTF8)),
-	}
+//
+// Declared rather than refused in Plan since 2026-12-01, so a window sets the
+// switch and holds it while UTF-16 is chosen, instead of offering a document
+// the run then refuses (docs/USTAWIENIA-WARUNKOWE-2026-12-01.md).
+var markForUTF16 = format.Requirement{
+	When:    format.When(textenc.Setting, textenc.UTF16BE, textenc.UTF16LE),
+	Must:    format.Is{Setting: textenc.SettingBOM, Values: []string{"true"}},
+	Because: core.Says("xml.UTF16OpensWithAMark", "XML in UTF-16 has to open with a byte order mark"),
 }
 
 // minimumBytes is the smallest file in the default encoding, which is the one

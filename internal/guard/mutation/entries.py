@@ -190,8 +190,8 @@ MUTATIONS = [
     (
         "the archive password stops being declared a credential",
         "internal/format/archive/archive.go",
-        "Secret: true,",
-        "Secret: false,",
+        "Secret:   true,",
+        "Secret:   false,",
         "TestTheRecordAndTheRegistryAgreeOnWhatIsACredential",
     ),
     # --- the build tags reach every build, including the ones people type (2026-09-06) ---
@@ -5799,8 +5799,8 @@ MUTATIONS = [
     (
         "one container declares a shared setting its own way instead of the shared way",
         "internal/format/zip/zip.go",
-        "\t\tProperties: archive.Axes(archive.Entries, archive.EntryFormat, archive.EntrySize,\n\t\t\tarchive.Compression, archive.Depth, archive.DirectoryEntries,\n\t\t\tarchive.Password, archive.Encryption),",
-        '\t\tProperties: append(archive.Axes(archive.Entries, archive.EntryFormat,\n\t\t\tarchive.Compression, archive.Depth, archive.DirectoryEntries,\n\t\t\tarchive.Password, archive.Encryption), ''format.Property{Name: archive.EntrySize, Kind: format.PropertySize, Default: "4kb"}),',
+        "\t\tProperties: archive.Axes(archive.Entries, archive.EntryFormat, archive.EntrySize,\n\t\t\tarchive.Compression, archive.Depth, archive.DirectoryEntries,\n\t\t\t// The method first, because the password says something only\n\t\t\t// once there is one, and a condition names what is above it.\n\t\t\tarchive.Encryption, archive.Password),",
+        '\t\tProperties: append(archive.Axes(archive.Entries, archive.EntryFormat,\n\t\t\tarchive.Compression, archive.Depth, archive.DirectoryEntries,\n\t\t\tarchive.Encryption, archive.Password), ''format.Property{Name: archive.EntrySize, Kind: format.PropertySize, Default: "4kb"}),',
         "TestEveryContainerDeclaresTheSharedAxesAsTheyAreDeclaredOnce",
     ),
     (
@@ -6114,13 +6114,6 @@ MUTATIONS = [
         "\tauthLen    = 10\n",
         "\tauthLen    = 9\n",
         "TestTheCostOfALockIsTheMeasuredCost",
-    ),
-    (
-        "a password with the lock switched off is accepted, and the archive comes out open",
-        "internal/format/archive/lock.go",
-        "\tcase password != \"\" && !locked:\n",
-        "\tcase false && password != \"\" && !locked:\n",
-        "TestTheTwoHalvesOfALockHaveToAgree",
     ),
     (
         "the salt is derived from the entry alone, so two seeds give one file",
@@ -7458,13 +7451,6 @@ MUTATIONS = [
         "TestTheFormatAScreenOpensOnIsTheFirstOneRegistered",
     ),
     (
-        "a log setting arriving at its default counts as one somebody asked for, which puts every shape but the default out of reach from a window",
-        "internal/format/logfile/options.go",
-        "\tif !ok || v == def {",
-        "\tif !ok {",
-        "TestEveryLogShapeIsReachableWithEverySettingSent",
-    ),
-    (
         "the syslog process id is counted as four digits always, so one closing entry in ten is a byte short",
         "internal/format/logfile/shapes.go",
         "pidWidth(pid)+len(\"]: \")",
@@ -7498,13 +7484,6 @@ MUTATIONS = [
         "if o.advancing {",
         "if true {",
         "TestALogWithFixedTimestampsHoldsOneInstant",
-    ),
-    (
-        "a log setting that can do nothing for the chosen shape is accepted in silence instead of refused",
-        "internal/format/logfile/options.go",
-        "\tif s.web {\n\t\treturn nil\n\t}",
-        "\tif true {\n\t\treturn nil\n\t}",
-        "TestALogRefusesASettingThatWouldChangeNothing",
     ),
     (
         "the JSON log label goes back to a hash comment, the one line no JSON reader will take",
@@ -7591,13 +7570,6 @@ MUTATIONS = [
         "TestAnArchiveNobodyAskedToNestIsStillFlat",
     ),
     (
-        "asking for directory entries in a flat archive stops being refused and quietly does nothing",
-        "internal/format/archive/layout.go",
-        "if dirs && depth == 0 {",
-        "if dirs && depth == 0 && false {",
-        "TestAskingForDirectoryEntriesInAFlatArchiveNamesBothSettings",
-    ),
-    (
         "the directories an archive names come innermost first, so a reader meets a child before its parent",
         "internal/format/archive/layout.go",
         "Layout{Depth: i}.Path(\"\")",
@@ -7666,13 +7638,6 @@ MUTATIONS = [
         "func longestLevel(o options) int  { return longest(o.levels) }",
         "func longestLevel(o options) int  { return longest(levelSets[\"realistic\"]) }",
         "TestTheLogSeverityMixIsDrawnAndSetsTheMinimum",
-    ),
-    (
-        "a severity mix asked for beside a shape that carries no severity is accepted and then does nothing",
-        "internal/format/logfile/options.go",
-        "chosen && !o.shape.levelled",
-        "chosen && !o.shape.levelled && false",
-        "TestALogRefusesASettingThatWouldChangeNothing",
     ),
     (
         "the padding drops a comma whatever the dialect, so a semicolon table never exercises its own quoting",
@@ -8642,13 +8607,6 @@ MUTATIONS = [
         "\treturn declarationUTF16",
         "\treturn declarationUTF8",
         "TestTheXMLDeclarationNamesTheEncodingTheBytesAreIn",
-    ),
-    (
-        "XML stops requiring a byte order mark in a wide encoding",
-        "internal/format/xmlfile/xml.go",
-        "\tif c.Name() == textenc.UTF8 || c.HasBOM() {",
-        "\tif true {",
-        "TestXMLRefusesAWideEncodingWithoutAMark",
     ),
     (
         "the smallest XML file stops depending on the encoding it is written in",
@@ -12910,13 +12868,6 @@ MUTATIONS = [
         "TestEveryPdfSettingSurvivesItsReferenceTool",
     ),
     (
-        "a mixed PDF of one page is written as a uniform page instead of refused",
-        "internal/format/pdf/settings.go",
-        "\t\tif raw == mixed && pages < 2 {\n",
-        "\t\tif false && raw == mixed && pages < 2 {\n",
-        "TestABadPropertyValueIsTheCallersMistakeNotOurs",
-    ),
-    (
         "a PDF page that asks to be turned never says so",
         "internal/format/pdf/document.go",
         "\tif m.opts.rotate != 0 {\n",
@@ -12954,8 +12905,8 @@ MUTATIONS = [
     (
         "the machine readable list stops saying which block a setting is in",
         "internal/cli/formats.go",
-        "Group: p.Group, OnlyWhen: conditionOf(p.OnlyWhen),",
-        "Group: \"\", OnlyWhen: conditionOf(p.OnlyWhen),",
+        "Group: p.Group, OnlyWhen: conditionOf(p, d.Properties),",
+        "Group: \"\", OnlyWhen: conditionOf(p, d.Properties),",
         "TestASettingsBlockIsNamedWhereItStartsOnBothOutputs",
     ),
     (
@@ -17754,5 +17705,41 @@ MUTATIONS = [
         "for _, h := range held {",
         "for _, h := range held[:0] {",
         "TestANameAnEarlierRecordStillListsIsNotWrittenAgain",
+    ),
+    # --- rules between settings, declared once for every format (2026-12-01) ---
+    # Seven entries guarded refusals written by hand into otlp, log, the
+    # archives, xml and pdf. The declaration makes them all now, in one place,
+    # so the entries stand on that place (docs/USTAWIENIA-WARUNKOWE-2026-12-01.md).
+    (
+        "a setting asked for where it changes nothing is accepted in silence",
+        "internal/format/requirement.go",
+        "\t\tif v == \"\" || v == p.Default || p.Applies(d.Properties, value) {\n",
+        "\t\tif v == \"\" || v == p.Default || p.Applies(d.Properties, value) || true {\n",
+        "TestALogRefusesASettingThatWouldChangeNothing",
+    ),
+    (
+        # The log format learned it from a screenshot on 2026-08-31: a window
+        # sends every field it draws, so a default that arrived was not asked for.
+        "a setting a window sends at its default counts as one somebody asked for, so every value but the default is out of reach from a window",
+        "internal/format/requirement.go",
+        "\t\tif v == \"\" || v == p.Default || p.Applies(d.Properties, value) {\n",
+        "\t\tif v == \"\" || p.Applies(d.Properties, value) {\n",
+        "TestEveryLogShapeIsReachableWithEverySettingSent",
+    ),
+    (
+        "a requirement of a format stops being kept, so an archive locked with no password is built",
+        "internal/format/requirement.go",
+        "\tif r.Must.heldBy(v) {\n",
+        "\tif r.Must.heldBy(v) || true {\n",
+        "TestXMLRefusesAWideEncodingWithoutAMark",
+    ),
+    (
+        # A credential (rule 26 b): the refusal goes to a terminal, CI logs and
+        # a screen somebody may be sharing.
+        "a password refused for changing nothing is printed in the refusal",
+        "internal/format/requirement.go",
+        "Hidden: p.Secret,",
+        "Hidden: false,",
+        "TestTheTwoHalvesOfALockHaveToAgree",
     ),
 ]

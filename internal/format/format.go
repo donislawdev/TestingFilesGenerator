@@ -233,6 +233,21 @@ type Property struct {
 	// The engine names every file by Descriptor.ExtensionFor. Ignored by every
 	// kind but choice. docs/ROZSZERZENIE-UKLADU-2026-11-11.md.
 	Extensions map[string]string
+
+	// Requires is what this setting has to hold while others hold theirs (see
+	// Requirement) - on the setting rather than on the format, since a
+	// requirement is always about one setting. A format attaches it with
+	// Requiring, because shared declarations such as the text encodings are
+	// the same for every format and only XML requires the mark.
+	Requires []Requirement
+
+	// Folded is a block of settings (Group) a window shows folded until
+	// somebody opens it: settings most people never change, such as the
+	// deliberately broken spellings of OTLP, rather than a list three screens
+	// long where the four a person came for are lost (UX-GUI-002,
+	// docs/UX-AUDIT-GUI-2026-12-01.md). Every setting of the block says the
+	// same - see Folding, which sets it on all of them.
+	Folded bool
 }
 
 // Descriptor is everything a format announces about itself. A format missing
@@ -579,7 +594,13 @@ func (d Descriptor) CheckEachProperty(props map[string]string) []error {
 			}
 		}
 	}
-	return bad
+	// A value that cannot be read says nothing about the settings beside it,
+	// so what the declaration makes of the whole is asked only of a request
+	// whose every value can be.
+	if len(bad) > 0 {
+		return bad
+	}
+	return d.misapplied(props)
 }
 
 // Instead is what to do about a value this property will not take, built from
@@ -596,6 +617,22 @@ func (p Property) Instead() core.Said {
 		return core.Says("format.WriteAValueSuchAs", "write a value it takes, such as %s, or leave the line out", core.A("Default", p.Default))
 	}
 	return core.Says("format.WriteAValue", "write a value it takes, or leave the line out and the format works it out")
+}
+
+// Plan is what the format makes of a request: the declaration's answer about
+// its settings first, then the generator's plan - the order the engine keeps.
+//
+// For a caller outside the engine that asks a format whether it would take
+// some settings, as a preset does when it lays out a set. Since 2026-12-01 a
+// rule between two settings is the declaration's to refuse (Condition,
+// Requirement), and a generator asked on its own takes a request the run then
+// refuses: the text-encoding preset offered XML in UTF-16 without a byte order
+// mark that way, and its own recipe came back refused.
+func (d Descriptor) Plan(r Request) (Plan, error) {
+	if err := d.CheckProperties(r.Properties); err != nil {
+		return Plan{}, err
+	}
+	return d.Generator.Plan(r)
 }
 
 // CheckProperties refuses any key the format does not declare, and any value

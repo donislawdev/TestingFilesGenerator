@@ -17,7 +17,6 @@ import (
 	"io"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
-	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 )
 
 // Locking an archive, and the two settings that say so together.
@@ -176,21 +175,11 @@ func (l Lock) Extra() []byte {
 	return out
 }
 
-// ReadLock reads the two settings that say how an archive is locked, and
-// refuses the two states where they disagree.
+// ReadLock reads the two settings that say how an archive is locked.
 //
-// The pair rule is forced by the window rather than chosen. A menu cannot be
-// empty - it opens on its declared default and sends it - so encryption arrives
-// as "none" on every run from a window, whether or not anybody looked at it. A
-// box somebody types in arrives empty and is left out. So "password given,
-// encryption none" cannot be told apart from "password given, encryption not
-// considered", and guessing between them would either lock an archive nobody
-// asked to lock or hand back an open one to somebody who asked for a locked
-// one. The second is what 7-Zip does with a tar, silently, and it is the reason
-// this refuses instead.
-//
-// Both refusals name both halves, the way a log setting that can do nothing for
-// the chosen shape does.
+// The two states where they disagree - a password with nothing to lock, a
+// lock with no password - are refused before this runs, from whileLocked and
+// LockNeedsAPassword, so a window can show both before Generate.
 func ReadLock(id string, props map[string]string) (Lock, error) {
 	password := props[Password]
 	method := props[Encryption]
@@ -198,24 +187,8 @@ func ReadLock(id string, props map[string]string) (Lock, error) {
 		method = NoEncryption
 	}
 
-	locked := method != NoEncryption
-	switch {
-	case password == "" && !locked:
+	if method == NoEncryption {
 		return Lock{Method: NoEncryption}, nil
-	case password != "" && !locked:
-		return Lock{}, &format.PropertyValueError{
-			Format: id, Key: Encryption, Value: NoEncryption,
-			Reason: core.Says("format.APasswordWasGivenAndThis", "a password was given and this says the archive is not locked, so one of the two is not what you meant"),
-			Remedy: core.Says("archive.SetEncryption", "Set encryption to %s to lock the archive, or remove the password to leave it open.",
-				core.A("Method", core.Choice{Of: Encryption, Value: AES256})),
-		}
-	case password == "" && locked:
-		return Lock{}, &format.PropertyValueError{
-			Format: id, Key: Password, Value: "",
-			Reason: core.Says("archive.LockedWithoutPassword", "the archive is set to be locked with %s and there is no password to lock it with",
-				core.A("Method", core.Choice{Of: Encryption, Value: method})),
-			Remedy: core.Says("archive.GiveAPassword", "Give a password, or set encryption to %s.", core.A("None", core.Choice{Of: Encryption, Value: NoEncryption})),
-		}
 	}
 	return Lock{Method: method, Password: password}, nil
 }

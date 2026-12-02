@@ -62,10 +62,10 @@
 										</widget>
 									</container>
 								</container>
-								<container pos="0,73" size="820x730">
-									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x730" strokeColor="button" strokeWidth="1"/>
-									<container size="820x730">
-										<container pos="16,16" size="788x698">
+								<container pos="0,73" size="820x518">
+									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x518" strokeColor="button" strokeWidth="1"/>
+									<container size="820x518">
+										<container pos="16,16" size="788x486">
 											<container size="788x36">
 												<container pos="-8,0" size="796x36">
 													<container size="792x36">
@@ -88,7 +88,7 @@
 													</container>
 												</container>
 											</container>
-											<container pos="0,52" size="788x646">
+											<container pos="0,52" size="788x434">
 												<container size="185x83">
 													<container size="185x60">
 														<container size="185x24">
@@ -270,15 +270,15 @@
 														</container>
 													</container>
 												</container>
-												<container pos="0,184" size="788x461">
-													<container size="788x461">
-														<container size="788x461">
-															<rectangle radius="8" size="788x461" strokeColor="button" strokeWidth="1"/>
-															<container size="788x461">
-																<rectangle fillColor="rgba(211,211,215,255)" radius="4" size="4x461"/>
+												<container pos="0,184" size="788x249">
+													<container size="788x249">
+														<container size="788x249">
+															<rectangle radius="8" size="788x249" strokeColor="button" strokeWidth="1"/>
+															<container size="788x249">
+																<rectangle fillColor="rgba(211,211,215,255)" radius="4" size="4x249"/>
 															</container>
-															<container size="788x461">
-																<container pos="12,4" size="764x453">
+															<container size="788x249">
+																<container pos="12,4" size="764x241">
 																	<container size="764x36">
 																		<container pos="-8,0" size="772x36">
 																			<container size="768x36">
@@ -301,7 +301,7 @@
 																			</container>
 																		</container>
 																	</container>
-																	<container pos="0,52" size="764x401">
+																	<container pos="0,52" size="764x189">
 																		<container size="179x60">
 																			<container size="179x60">
 																				<container size="179x24">
@@ -441,257 +441,26 @@
 																				</container>
 																			</container>
 																		</container>
-																		<container pos="0,153" size="764x16">
-																			<widget pos="-6,-6" size="776x28" type="*widget.Label">
-																				<widget size="776x28" type="*widget.RichText">
-																					<text bold pos="6,6" size="145x16">Document properties</text>
-																				</widget>
-																			</widget>
-																		</container>
-																		<container pos="0,186" size="179x60">
-																			<container size="179x60">
-																				<container size="179x24">
-																					<text color="rgba(211,211,215,255)" pos="0,3" size="28x16">Title</text>
-																					<widget pos="36,0" size="24x24" type="*parts.DetailButton">
-																						<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
-																						<rectangle radius="6" size="24x24"/>
-																						<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
-																					</widget>
-																				</container>
-																				<container pos="0,32" size="179x28">
-																					<container size="179x28">
-																						<widget size="179x28" type="*parts.Entry">
-																							<rectangle fillColor="inputBackground" pos="1,1" radius="6" size="177x26"/>
-																							<rectangle radius="6" size="177x27" strokeColor="inputBorder" strokeWidth="1"/>
-																							<widget pos="0,1" size="179x26" type="*widget.Scroll">
-																								<widget size="179x26" type="*widget.entryContent">
-																									<widget size="179x26" type="*widget.RichText">
-																										<text color="placeholder" pos="6,5" size="45x16">not set</text>
-																									</widget>
-																									<widget size="179x26" type="*widget.RichText">
-																										<text pos="6,5" size="0x16"></text>
-																									</widget>
-																								</widget>
-																							</widget>
+																		<container pos="0,153" size="764x36">
+																			<container size="764x36">
+																				<container pos="-8,0" size="772x36">
+																					<container size="768x36">
+																						<widget size="768x36" type="*parts.FoldHead">
+																							<rectangle radius="6" size="189x36"/>
+																							<rectangle radius="6" size="189x36" strokeColor="hyperlink"/>
 																						</widget>
-																						<rectangle radius="6" size="179x28"/>
+																						<container size="768x36">
+																							<container pos="8,8" size="752x20">
+																								<widget size="20x20" type="*widget.Icon">
+																									<image fillMode="contain" rsc="menuExpandIcon" size="iconInlineSize" themed="placeholder"/>
+																								</widget>
+																								<text bold pos="24,0" size="145x20">Document properties</text>
+																								<container pos="173,0" size="0x20">
+																								</container>
+																							</container>
+																						</container>
 																					</container>
-																				</container>
-																			</container>
-																		</container>
-																		<container pos="195,186" size="179x60">
-																			<container size="179x60">
-																				<container size="179x24">
-																					<text color="rgba(211,211,215,255)" pos="0,3" size="44x16">Author</text>
-																					<widget pos="52,0" size="24x24" type="*parts.DetailButton">
-																						<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
-																						<rectangle radius="6" size="24x24"/>
-																						<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
-																					</widget>
-																				</container>
-																				<container pos="0,32" size="179x28">
-																					<container size="179x28">
-																						<widget size="179x28" type="*parts.Entry">
-																							<rectangle fillColor="inputBackground" pos="1,1" radius="6" size="177x26"/>
-																							<rectangle radius="6" size="177x27" strokeColor="inputBorder" strokeWidth="1"/>
-																							<widget pos="0,1" size="179x26" type="*widget.Scroll">
-																								<widget size="179x26" type="*widget.entryContent">
-																									<widget size="179x26" type="*widget.RichText">
-																										<text color="placeholder" pos="6,5" size="45x16">not set</text>
-																									</widget>
-																									<widget size="179x26" type="*widget.RichText">
-																										<text pos="6,5" size="0x16"></text>
-																									</widget>
-																								</widget>
-																							</widget>
-																						</widget>
-																						<rectangle radius="6" size="179x28"/>
-																					</container>
-																				</container>
-																			</container>
-																		</container>
-																		<container pos="390,186" size="179x60">
-																			<container size="179x60">
-																				<container size="179x24">
-																					<text color="rgba(211,211,215,255)" pos="0,3" size="49x16">Subject</text>
-																					<widget pos="57,0" size="24x24" type="*parts.DetailButton">
-																						<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
-																						<rectangle radius="6" size="24x24"/>
-																						<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
-																					</widget>
-																				</container>
-																				<container pos="0,32" size="179x28">
-																					<container size="179x28">
-																						<widget size="179x28" type="*parts.Entry">
-																							<rectangle fillColor="inputBackground" pos="1,1" radius="6" size="177x26"/>
-																							<rectangle radius="6" size="177x27" strokeColor="inputBorder" strokeWidth="1"/>
-																							<widget pos="0,1" size="179x26" type="*widget.Scroll">
-																								<widget size="179x26" type="*widget.entryContent">
-																									<widget size="179x26" type="*widget.RichText">
-																										<text color="placeholder" pos="6,5" size="45x16">not set</text>
-																									</widget>
-																									<widget size="179x26" type="*widget.RichText">
-																										<text pos="6,5" size="0x16"></text>
-																									</widget>
-																								</widget>
-																							</widget>
-																						</widget>
-																						<rectangle radius="6" size="179x28"/>
-																					</container>
-																				</container>
-																			</container>
-																		</container>
-																		<container pos="585,186" size="179x60">
-																			<container size="179x60">
-																				<container size="179x24">
-																					<text color="rgba(211,211,215,255)" pos="0,3" size="66x16">Keywords</text>
-																					<widget pos="74,0" size="24x24" type="*parts.DetailButton">
-																						<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
-																						<rectangle radius="6" size="24x24"/>
-																						<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
-																					</widget>
-																				</container>
-																				<container pos="0,32" size="179x28">
-																					<container size="179x28">
-																						<widget size="179x28" type="*parts.Entry">
-																							<rectangle fillColor="inputBackground" pos="1,1" radius="6" size="177x26"/>
-																							<rectangle radius="6" size="177x27" strokeColor="inputBorder" strokeWidth="1"/>
-																							<widget pos="0,1" size="179x26" type="*widget.Scroll">
-																								<widget size="179x26" type="*widget.entryContent">
-																									<widget size="179x26" type="*widget.RichText">
-																										<text color="placeholder" pos="6,5" size="45x16">not set</text>
-																									</widget>
-																									<widget size="179x26" type="*widget.RichText">
-																										<text pos="6,5" size="0x16"></text>
-																									</widget>
-																								</widget>
-																							</widget>
-																						</widget>
-																						<rectangle radius="6" size="179x28"/>
-																					</container>
-																				</container>
-																			</container>
-																		</container>
-																		<container pos="0,263" size="179x60">
-																			<container size="179x60">
-																				<container size="179x24">
-																					<text color="rgba(211,211,215,255)" pos="0,3" size="49x16">Creator</text>
-																					<widget pos="57,0" size="24x24" type="*parts.DetailButton">
-																						<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
-																						<rectangle radius="6" size="24x24"/>
-																						<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
-																					</widget>
-																				</container>
-																				<container pos="0,32" size="179x28">
-																					<container size="179x28">
-																						<widget size="179x28" type="*parts.Entry">
-																							<rectangle fillColor="inputBackground" pos="1,1" radius="6" size="177x26"/>
-																							<rectangle radius="6" size="177x27" strokeColor="inputBorder" strokeWidth="1"/>
-																							<widget pos="0,1" size="179x26" type="*widget.Scroll">
-																								<widget size="179x26" type="*widget.entryContent">
-																									<widget size="179x26" type="*widget.RichText">
-																										<text color="placeholder" pos="6,5" size="45x16">not set</text>
-																									</widget>
-																									<widget size="179x26" type="*widget.RichText">
-																										<text pos="6,5" size="0x16"></text>
-																									</widget>
-																								</widget>
-																							</widget>
-																						</widget>
-																						<rectangle radius="6" size="179x28"/>
-																					</container>
-																				</container>
-																			</container>
-																		</container>
-																		<container pos="195,263" size="374x60">
-																			<container size="374x60">
-																				<container size="374x24">
-																					<text color="rgba(211,211,215,255)" pos="0,3" size="60x16">Producer</text>
-																					<widget pos="68,0" size="24x24" type="*parts.DetailButton">
-																						<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
-																						<rectangle radius="6" size="24x24"/>
-																						<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
-																					</widget>
-																				</container>
-																				<container pos="0,32" size="374x28">
-																					<container size="374x28">
-																						<widget size="374x28" type="*parts.Entry">
-																							<rectangle fillColor="inputBackground" pos="1,1" radius="6" size="372x26"/>
-																							<rectangle radius="6" size="372x27" strokeColor="inputBorder" strokeWidth="1"/>
-																							<widget pos="0,1" size="374x26" type="*widget.Scroll">
-																								<widget size="374x26" type="*widget.entryContent">
-																									<widget size="374x26" type="*widget.RichText">
-																										<text color="placeholder" pos="6,5" size="208x16">default: Testing Files Generator</text>
-																									</widget>
-																									<widget size="374x26" type="*widget.RichText">
-																										<text pos="6,5" size="0x16"></text>
-																									</widget>
-																								</widget>
-																							</widget>
-																						</widget>
-																						<rectangle radius="6" size="374x28"/>
-																					</container>
-																				</container>
-																			</container>
-																		</container>
-																		<container pos="0,340" size="374x60">
-																			<container size="374x60">
-																				<container size="374x24">
-																					<text color="rgba(211,211,215,255)" pos="0,3" size="52x16">Created</text>
-																					<widget pos="60,0" size="24x24" type="*parts.DetailButton">
-																						<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
-																						<rectangle radius="6" size="24x24"/>
-																						<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
-																					</widget>
-																				</container>
-																				<container pos="0,32" size="374x28">
-																					<container size="374x28">
-																						<widget size="374x28" type="*parts.Entry">
-																							<rectangle fillColor="inputBackground" pos="1,1" radius="6" size="372x26"/>
-																							<rectangle radius="6" size="372x27" strokeColor="inputBorder" strokeWidth="1"/>
-																							<widget pos="0,1" size="374x26" type="*widget.Scroll">
-																								<widget size="374x26" type="*widget.entryContent">
-																									<widget size="374x26" type="*widget.RichText">
-																										<text color="placeholder" pos="6,5" size="209x16">default: 2020-01-01T00:00:00Z</text>
-																									</widget>
-																									<widget size="374x26" type="*widget.RichText">
-																										<text pos="6,5" size="0x16"></text>
-																									</widget>
-																								</widget>
-																							</widget>
-																						</widget>
-																						<rectangle radius="6" size="374x28"/>
-																					</container>
-																				</container>
-																			</container>
-																		</container>
-																		<container pos="390,340" size="179x60">
-																			<container size="179x60">
-																				<container size="179x24">
-																					<text color="rgba(211,211,215,255)" pos="0,3" size="58x16">Modified</text>
-																					<widget pos="66,0" size="24x24" type="*parts.DetailButton">
-																						<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
-																						<rectangle radius="6" size="24x24"/>
-																						<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
-																					</widget>
-																				</container>
-																				<container pos="0,32" size="179x28">
-																					<container size="179x28">
-																						<widget size="179x28" type="*parts.Entry">
-																							<rectangle fillColor="inputBackground" pos="1,1" radius="6" size="177x26"/>
-																							<rectangle radius="6" size="177x27" strokeColor="inputBorder" strokeWidth="1"/>
-																							<widget pos="0,1" size="179x26" type="*widget.Scroll">
-																								<widget size="179x26" type="*widget.entryContent">
-																									<widget size="179x26" type="*widget.RichText">
-																										<text color="placeholder" pos="6,5" size="45x16">not set</text>
-																									</widget>
-																									<widget size="179x26" type="*widget.RichText">
-																										<text pos="6,5" size="0x16"></text>
-																									</widget>
-																								</widget>
-																							</widget>
-																						</widget>
-																						<rectangle radius="6" size="179x28"/>
+																					<container pos="772,0" size="0x36">
 																					</container>
 																				</container>
 																			</container>
@@ -708,7 +477,7 @@
 										</container>
 									</container>
 								</container>
-								<container pos="0,827" size="820x222">
+								<container pos="0,615" size="820x222">
 									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x222" strokeColor="button" strokeWidth="1"/>
 									<container size="820x222">
 										<container pos="16,16" size="788x190">

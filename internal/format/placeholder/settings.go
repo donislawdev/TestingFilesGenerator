@@ -65,9 +65,10 @@ const Group = "Placeholder"
 
 // onlyOnAPlaceholder is the condition the four settings of a placeholder
 // share: each changes a picture only while content is placeholder. A window
-// hides them until then, and Read refuses them on the test pattern - both from
-// this one declaration.
-var onlyOnAPlaceholder = format.Condition{Setting: SettingContent, Values: []string{ContentPlaceholder}}
+// hides them until then, and the format package refuses them on the test
+// pattern - both from this one declaration.
+var onlyOnAPlaceholder = format.When(SettingContent, ContentPlaceholder).
+	For(core.Says("placeholder.ItOnlyChangesAPlaceholder", "it only changes a placeholder"))
 
 // Content is the setting that chooses between the test pattern and a
 // placeholder, on its own. A preset that asks the same question of every
@@ -135,10 +136,11 @@ func (s Settings) Placeholder() bool { return s.Content == ContentPlaceholder }
 // where it is left out. owner is the format that refuses a value.
 //
 // The declaration checks what it can say on its own - the two words content
-// takes, true or false. The rest is checked here because it is more than a
-// shape: whether the typeface has the letters, whether a token exists, whether
-// a setting that changes nothing was set. The engine asks the declaration and
-// then the plan, so a recipe gets both before any file exists.
+// takes, true or false, and a setting asked for on the test pattern, where it
+// changes nothing (format.Condition). The rest is checked here because it is
+// more than a shape: whether the typeface has the letters, whether a token
+// exists. The engine asks the declaration and then the plan, so a recipe gets
+// both before any file exists.
 func Read(owner string, props map[string]string) (Settings, error) {
 	s := Settings{Content: ContentTest, Text: DefaultText}
 	if v := props[SettingContent]; v != "" {
@@ -148,7 +150,7 @@ func Read(owner string, props map[string]string) (Settings, error) {
 		s.Content = v
 	}
 	if !s.Placeholder() {
-		return s, nothingToChange(owner, props)
+		return s, nil
 	}
 	if v := props[SettingText]; v != "" {
 		if err := checkText(owner, v); err != nil {
@@ -184,34 +186,6 @@ func allowed(owner, name, v string) error {
 		}
 	}
 	return core.Defect(fmt.Errorf("placeholder: %q is not one of its settings", name))
-}
-
-// nothingToChange refuses a placeholder setting on a test picture. It would be
-// read, accepted and ignored, and somebody would wait for a colour that never
-// comes - a setting that does nothing has to say so.
-//
-// Which settings those are is read off the declaration, so the four a window
-// hides and the four refused here cannot be two lists.
-//
-// guides is refused only when it asks for guides. guides=false asks for
-// exactly what a test picture has, and a recipe written while the switch was
-// on the screen says it.
-func nothingToChange(owner string, props map[string]string) error {
-	declared := Properties()
-	for _, p := range declared {
-		if p.Applies(declared, func(name string) string { return props[name] }) {
-			continue
-		}
-		v, ok := props[p.Name]
-		if ok && !(p.Name == SettingGuides && v == "false") {
-			return &format.PropertyValueError{
-				Format: owner, Key: p.Name, Value: v,
-				Reason: core.Says("placeholder.OnlyOnAPlaceholder", "it only changes a placeholder, and content is test"),
-				Remedy: core.Says("placeholder.SetContentPlaceholder", "Set content to placeholder, or leave the line out"),
-			}
-		}
-	}
-	return nil
 }
 
 // colourOf reads one colour, or its default when it is left out.

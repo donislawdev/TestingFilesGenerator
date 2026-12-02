@@ -30,9 +30,12 @@ func init() {
 			Where:    format.PlacementEnd,
 			Capacity: 0,
 		},
-		Label:            format.LabelVisible,
-		Oracle:           "pdftotext",
-		Properties:       properties,
+		Label:  format.LabelVisible,
+		Oracle: "pdftotext",
+		// The metadata of the document starts folded: eight boxes of title,
+		// author and dates most runs leave as they are (UX-GUI-002).
+		Properties: format.Folding(format.Requiring(properties,
+			twoPagesForMixed("page_size"), twoPagesForMixed("orientation")), documentProperties),
 		GeneratorVersion: generatorVersion,
 		Generator:        generator{},
 	})

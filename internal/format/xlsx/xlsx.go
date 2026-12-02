@@ -163,12 +163,8 @@ func checkJointLimits(rows, columns int) error {
 		return err
 	}
 	for _, j := range d.JointLimits {
-		if bad := j.Allows("xlsx", int64(rows), int64(columns)); !bad.IsZero() {
-			return &format.PropertyValueError{
-				Format: "xlsx", Key: j.Of + " and " + j.By,
-				Value:  fmt.Sprintf("%dx%d", rows, columns),
-				Reason: core.Says("xlsx.JointFewer", "%s. Ask for fewer rows or fewer columns", core.A("Why", bad)),
-			}
+		if refused := j.Refusal("xlsx", int64(rows), int64(columns)); refused != nil {
+			return refused
 		}
 	}
 	return nil

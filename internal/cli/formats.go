@@ -42,8 +42,11 @@ type formatEntry struct {
 	// JointLimits are the rules binding two settings that neither can state on
 	// its own, so a script or a window sees them without reading prose.
 	JointLimits []jointLimitEntry `json:"joint_limits,omitempty"`
-	Oracle      string            `json:"oracle"`
-	Version     string            `json:"generator_version"`
+	// Requirements are values a setting has to hold while others hold theirs
+	// - XML in UTF-16 opens with a byte order mark. Added on 2026-12-01.
+	Requirements []requirementEntry `json:"requirements,omitempty"`
+	Oracle       string             `json:"oracle"`
+	Version      string             `json:"generator_version"`
 }
 
 // jointLimitEntry is a rule binding two settings, as a script sees it.
@@ -78,22 +81,83 @@ type propertyEntry struct {
 	// anything - a placeholder's colours while content is placeholder. Absent
 	// for a setting that always does. Added on 2026-11-17, widening this
 	// output the way extensions did.
+	//
+	// It keeps the meaning it had then: one setting, which itself always
+	// applies, and its values. A condition of any other shape leaves it out
+	// rather than putting a part of itself here, because a script reading
+	// only_when as it was written would take the part for the whole.
 	OnlyWhen *conditionEntry `json:"only_when,omitempty"`
+	// AppliesWhen is the whole condition: any of the lists, each list
+	// holding when every test in it does, a test of a setting that itself
+	// changes nothing never holding. Present for every setting with a
+	// condition, the simple ones too, so a script needs to read one key.
+	// Added on 2026-12-01 (docs/USTAWIENIA-WARUNKOWE-2026-12-01.md).
+	AppliesWhen [][]conditionEntry `json:"applies_when,omitempty"`
 }
 
-// conditionEntry is format.Condition as --json writes it.
+// conditionEntry is one test of a format.Condition as --json writes it: the
+// values of a choice or a switch, the floor of a number, or that a text is
+// given - exactly one of the three.
 type conditionEntry struct {
 	Setting string   `json:"setting"`
-	Values  []string `json:"values"`
+	Values  []string `json:"values,omitempty"`
+	AtLeast int64    `json:"at_least,omitempty"`
+	Given   bool     `json:"given,omitempty"`
 }
 
-// conditionOf is a condition for --json, or nothing for a setting that has
-// none, so the key is absent rather than empty.
-func conditionOf(c format.Condition) *conditionEntry {
+// requirementEntry is a format.Requirement as --json writes it.
+type requirementEntry struct {
+	When [][]conditionEntry `json:"when"`
+	Must conditionEntry     `json:"must"`
+}
+
+// entryOf is one test for --json.
+func entryOf(is format.Is) conditionEntry {
+	return conditionEntry{Setting: is.Setting, Values: is.Values, AtLeast: is.AtLeast, Given: is.Given}
+}
+
+// conditionOf is a condition for only_when, or nothing - for a setting that
+// has none, and for a condition only_when cannot say without saying less than
+// it is. See OnlyWhen.
+func conditionOf(p format.Property, declared []format.Property) *conditionEntry {
+	is, single := p.OnlyWhen.Single()
+	if !single || len(is.Values) == 0 {
+		return nil
+	}
+	for _, q := range declared {
+		if q.Name == is.Setting && !q.OnlyWhen.IsZero() {
+			return nil
+		}
+	}
+	return &conditionEntry{Setting: is.Setting, Values: is.Values}
+}
+
+// alternativesOf is a condition as applies_when writes it, or nothing for a
+// setting that has none, so the key is absent rather than empty.
+func alternativesOf(c format.Condition) [][]conditionEntry {
 	if c.IsZero() {
 		return nil
 	}
-	return &conditionEntry{Setting: c.Setting, Values: c.Values}
+	out := make([][]conditionEntry, len(c.Any))
+	for i, all := range c.Any {
+		for _, is := range all {
+			out[i] = append(out[i], entryOf(is))
+		}
+	}
+	return out
+}
+
+// requirementsOf is what a format requires, for --json.
+func requirementsOf(d format.Descriptor) []requirementEntry {
+	reqs := d.Requirements()
+	if len(reqs) == 0 {
+		return nil
+	}
+	out := make([]requirementEntry, len(reqs))
+	for i, r := range reqs {
+		out[i] = requirementEntry{When: alternativesOf(r.When), Must: entryOf(r.Must)}
+	}
+	return out
 }
 
 // allowedWithCondition is what a setting takes, and after it when it changes
@@ -138,7 +202,7 @@ func entryFor(d format.Descriptor) formatEntry {
 		props = append(props, propertyEntry{
 			Name: p.Name, Kind: string(p.Kind), Min: p.Min, Max: p.Max, Extensions: p.Extensions,
 			Unit: p.Unit, Choices: p.Choices, Default: p.Default, Detail: p.Detail,
-			Group: p.Group, OnlyWhen: conditionOf(p.OnlyWhen),
+			Group: p.Group, OnlyWhen: conditionOf(p, d.Properties), AppliesWhen: alternativesOf(p.OnlyWhen),
 		})
 	}
 	return formatEntry{
@@ -147,7 +211,7 @@ func entryFor(d format.Descriptor) formatEntry {
 		Fidelity: string(d.Fidelity), Determinism: string(d.Determinism),
 		MinBytes: d.MinBytes, SmallestAccepted: smallestAccepted(d),
 		Padding: d.Padding.Name, PaddingCap: d.Padding.Capacity,
-		Label: string(d.Label), Properties: props, JointLimits: jointsOf(d),
+		Label: string(d.Label), Properties: props, JointLimits: jointsOf(d), Requirements: requirementsOf(d),
 		Oracle: d.Oracle, Version: d.GeneratorVersion,
 	}
 }
@@ -189,6 +253,11 @@ func describeOne(d format.Descriptor, out io.Writer) {
 	// twenty thousand by twenty thousand and the run refused the pair.
 	for _, j := range d.JointLimits {
 		fmt.Fprintf(out, "\n  and together:  %s\n", j.Describe())
+	}
+	// A value one setting has to hold beside others, on a line of its own for
+	// the same reason.
+	for _, r := range d.Requirements() {
+		fmt.Fprintf(out, "\n  and required:  %s %s\n", r.Must.Describe(), strings.Replace(r.When.Describe(), "only when", "when", 1))
 	}
 }
 

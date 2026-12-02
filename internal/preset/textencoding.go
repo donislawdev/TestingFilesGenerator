@@ -288,7 +288,7 @@ func lineEndingCells() []textFile {
 func refusedOutright(desc format.Descriptor, props map[string]string) core.Said {
 	r := format.Request{Label: true, Properties: props}
 	r.Bytes = format.SmallestRemembered(desc, r)
-	_, err := desc.Generator.Plan(r)
+	_, err := desc.Plan(r)
 	var bad *format.PropertyValueError
 	if errors.As(err, &bad) {
 		return bad.Reason
@@ -360,7 +360,7 @@ func roomEnough(files []textFile, size int64) error {
 	for _, f := range files {
 		r := format.Request{Label: true, Properties: f.props}
 		r.Bytes = size
-		if _, err := f.desc.Generator.Plan(r); err == nil {
+		if _, err := f.desc.Plan(r); err == nil {
 			continue
 		}
 		if need := format.SmallestRemembered(f.desc, r); need > floor {

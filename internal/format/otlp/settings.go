@@ -283,7 +283,7 @@ func parse(props map[string]string) (settings, error) {
 		// points as a collection holds rather than a number anybody chose.
 		s.batch = s.points()
 	}
-	return s, misplaced(props, s)
+	return s, nil
 }
 
 func valueOf(props map[string]string, p format.Property) (string, error) {

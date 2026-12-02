@@ -62,9 +62,12 @@ func init() {
 		// The label never reaches the content. An attribute more on every
 		// record changes what a receiver stores, so the file name and the
 		// manifest carry it instead.
-		Label:            format.LabelExternalOnly,
-		Oracle:           "otelcol",
-		Properties:       properties(),
+		Label:  format.LabelExternalOnly,
+		Oracle: "otelcol",
+		// The deliberately broken spellings start folded: most files need none
+		// of them, and drawn open they were nine of the twenty three settings
+		// a person had to read past (UX-GUI-002).
+		Properties:       format.Folding(properties(), pitfallsGroup),
 		GeneratorVersion: generatorVersion,
 		Generator:        generator{},
 	})

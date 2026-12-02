@@ -80,7 +80,9 @@ func init() {
 		// the axes it can actually carry.
 		Properties: archive.Axes(archive.Entries, archive.EntryFormat, archive.EntrySize,
 			archive.Compression, archive.Depth, archive.DirectoryEntries,
-			archive.Password, archive.Encryption),
+			// The method first, because the password says something only
+			// once there is one, and a condition names what is above it.
+			archive.Encryption, archive.Password),
 		Container:        &archive.ArchiveMembers,
 		GeneratorVersion: generatorVersion,
 		Generator:        generator{},

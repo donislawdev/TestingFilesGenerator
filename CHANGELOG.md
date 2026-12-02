@@ -14,7 +14,40 @@ because it turns other people's test suites red.
 
 ## [Unreleased]
 
+### Added
+
+- **`tfg formats --json` describes when a setting does something and what one
+  setting requires of another.** Each setting with a condition carries
+  `applies_when`, a list of alternatives, and a format carries `requirements`.
+  `only_when` keeps the meaning it had. `tfg formats <format>` prints the same
+  as `only when ...` beside the setting and an `and required:` line.
+
+### Changed
+
+- **The window shows a format's settings only while they change the file.**
+  OTLP listed the settings of spans, log records and metrics together, and one
+  chosen for the wrong signal was refused only after Generate. Log, the
+  archives, PDF and XML had the same kind of rule. Such a setting now appears
+  when it applies, and a value one setting needs because of another is shown
+  under its box straight away. The deliberately broken spellings of OTLP and
+  the PDF metadata start folded, saying what was chosen in them.
+- **A refusal about two settings says which one to change.** It reads, for
+  example, "depth cannot be "5" - it shapes spans, and it changes nothing while
+  signal is logs. Change signal, or leave depth out". A refusal about a pair
+  whose product is limited, such as width and height, marks both boxes and ends
+  with "Lower width or height".
+- **A setting stated at its default is no longer refused where it changes
+  nothing.** A recipe giving a placeholder colour equal to its default beside
+  the test pattern was refused. A window sends every box it draws, so a default
+  is not a choice.
+- **In a ZIP, encryption is listed above password**, in the window and in
+  `tfg formats zip`, because the password applies only once a method is chosen.
+
 ### Fixed
+
+- **A password is not repeated in a refusal.** A refusal about the password of
+  an archive names the setting and leaves its value out, because the message
+  reaches terminals, CI logs and shared screens.
 
 - **A `*` or `?` that the shell did not turn into file names is refused with
   advice.** PowerShell and cmd pass `tfg tool checksum *.txt` to the program as

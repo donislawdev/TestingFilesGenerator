@@ -203,7 +203,9 @@ func cellsOf(desc format.Descriptor, encoding format.Property) []map[string]stri
 func formatRefuses(desc format.Descriptor, cell map[string]string) bool {
 	r := format.Request{Label: true, Properties: cell}
 	r.Bytes = desc.SmallestAccepted(r)
-	_, err := desc.Generator.Plan(r)
+	// The declaration first, as a run asks it: XML in UTF-16 without a byte
+	// order mark is the declaration's to refuse since 2026-12-01.
+	_, err := desc.Plan(r)
 	return err != nil
 }
 

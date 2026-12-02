@@ -2,8 +2,11 @@ package guard
 
 import (
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
+
+	"fyne.io/fyne/v2"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
@@ -103,23 +106,53 @@ func TestTheWindowSaysASwitchAsOnOrOff(t *testing.T) {
 	}
 }
 
-// meetCondition sets the setting a switch depends on to the first value under
-// which it applies, so the folded line has a reason to name it.
+// meetCondition sets the settings of the first alternative of a condition to
+// the first value under which each holds - and first the ones those depend on,
+// since a test of a setting that changes nothing does not hold - so the folded
+// line has a reason to name the switch.
 func meetCondition(t *testing.T, where string, fields []parts.PropertyField, c format.Condition) {
 	t.Helper()
 	if c.IsZero() {
 		return
 	}
-	for _, f := range fields {
-		if f.Name != c.Setting {
-			continue
+	for _, is := range c.Any[0] {
+		f, found := fieldNamed(fields, is.Setting)
+		if !found {
+			t.Fatalf("%s applies %s, and nothing beside it declares %s", where, c.Describe(), is.Setting)
 		}
-		menu, isMenu := f.Control.(*parts.Chooser)
-		if !isMenu || len(c.Values) == 0 {
-			t.Fatalf("%s applies only when %s, which this guard cannot set", where, c.Describe())
+		meetCondition(t, where, fields, f.Declared.OnlyWhen)
+		if !meetTest(f.Control, is) {
+			t.Fatalf("%s applies %s, which this guard cannot set", where, c.Describe())
 		}
-		menu.SetSelected(c.Values[0])
-		return
 	}
-	t.Fatalf("%s applies only when %s, and nothing beside it declares %s", where, c.Describe(), c.Setting)
+}
+
+// meetTest puts in a control a value under which one test holds, and says
+// whether it could: a value of a list, a switch, a number at its floor, a text.
+func meetTest(control fyne.CanvasObject, is format.Is) bool {
+	switch control := control.(type) {
+	case *parts.Chooser:
+		control.SetSelected(is.Values[0])
+	case *parts.Toggle:
+		control.SetChecked(is.Values[0] == "true")
+	case *parts.Entry:
+		if is.Given {
+			control.SetText("x")
+		} else {
+			control.SetText(strconv.FormatInt(is.AtLeast, 10))
+		}
+	default:
+		return false
+	}
+	return true
+}
+
+// fieldNamed is the field of one setting.
+func fieldNamed(fields []parts.PropertyField, name string) (parts.PropertyField, bool) {
+	for _, f := range fields {
+		if f.Name == name {
+			return f, true
+		}
+	}
+	return parts.PropertyField{}, false
 }

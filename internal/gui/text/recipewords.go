@@ -90,12 +90,6 @@ var inTheScreensWords = []phrase{
 	{"add outcome: accept, reject, sanitize or unspecified", func() string { return "choose one under " + FieldExpected() }},
 	{"ask for compression: none", func() string { return "set " + setTo("compression", "none") }},
 	{"or for compression: none", func() string { return "or set " + setTo("compression", "none") }},
-	{"timestamps=fixed puts them", func() string {
-		return SettingLabel("timestamps") + " set to " + ChoiceName("timestamps", "fixed") + " puts them"
-	}},
-	{"so this needs bom=true or encoding=%s", func() string {
-		return "so this needs " + SettingLabel("bom") + " " + SwitchState(true) + ", or " + SettingLabel("encoding") + " set to %s"
-	}},
 	{"leave the line out", as("leave the box empty")},
 	{"remove the line", as("empty the box")},
 

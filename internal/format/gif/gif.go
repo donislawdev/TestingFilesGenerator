@@ -188,13 +188,8 @@ func checkJointLimits(w, h int) error {
 		return err
 	}
 	for _, j := range d.JointLimits {
-		if bad := j.Allows("gif", int64(w), int64(h)); !bad.IsZero() {
-			return &format.PropertyValueError{
-				Format: "gif", Key: j.Of + " and " + j.By, Subject: j.Subject(),
-				Value: fmt.Sprintf("%dx%d", w, h),
-				Reason: core.Says("format.JointEachSide", "%s. Each side may go up to %d, but not both at once - ask for a smaller pair",
-					core.A("Why", bad), core.A("Most", maxDimension)),
-			}
+		if refused := j.Refusal("gif", int64(w), int64(h)); refused != nil {
+			return refused
 		}
 	}
 	return nil

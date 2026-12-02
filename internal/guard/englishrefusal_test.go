@@ -251,6 +251,17 @@ func windowWordsIn(err error) []string {
 				}
 			case core.Said:
 				walk(v)
+			// A list of sentences holds names the same way one does - "while
+			// signal is logs and exemplars is false, change signal or
+			// exemplars" since 2026-12-01.
+			case core.Conjoined:
+				for _, s := range v {
+					walk(s)
+				}
+			case core.Disjoined:
+				for _, s := range v {
+					walk(s)
+				}
 			case interface{ Said() core.Said }:
 				walk(v.Said())
 			}

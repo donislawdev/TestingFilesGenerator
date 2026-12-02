@@ -132,7 +132,7 @@ func propertyField() Entry {
 	shown := []format.Property{
 		{Name: "content", Kind: format.PropertyChoice, Choices: []string{"placeholder", "test"}, Default: "test", Detail: "What the picture shows."},
 		{Name: "background", Kind: format.PropertyText, Shape: "a colour such as cccccc", Default: "cccccc", Detail: "The colour of a placeholder.",
-			Group: "Placeholder", OnlyWhen: format.Condition{Setting: "content", Values: []string{"placeholder"}}},
+			Group: "Placeholder", OnlyWhen: format.When("content", "placeholder")},
 	}
 	for _, c := range []struct{ caption, value string }{
 		{"a block shown while the choice above it has one value", "placeholder"},
@@ -147,7 +147,37 @@ func propertyField() Entry {
 			return tips.Over(parts.FieldColumn(objects...))
 		}})
 	}
-	return Entry{Name: "PropertyField", Covers: []string{"FromProperty", "DeclaredFields", "DeclaredRows", "PropertyFields", "ShapedFor", "PropertyDetail"}, States: states}
+	states = append(states, requiredAndFolded())
+	return Entry{Name: "PropertyField", Covers: []string{"FromProperty", "DeclaredFields", "DeclaredRows", "DeclaredRowsWith", "PropertyFields", "ShapedFor", "PropertyDetail"}, States: states}
+}
+
+// requiredAndFolded is a list of settings drawn with what a format adds to
+// it: a block it folds, and a box a requirement marks the moment the choice
+// above it starts to need it.
+func requiredAndFolded() State {
+	// What a format adds to a list of settings: a block it folds, and a box a
+	// requirement marks the moment the choice above it starts to need it.
+	required := format.Descriptor{ID: "catalogue",
+		Properties: []format.Property{
+			{Name: "encoding", Kind: format.PropertyChoice, Choices: []string{"utf-16le", "utf-8"}, Default: "utf-8", Detail: "How the characters are written."},
+			{Name: "bom", Kind: format.PropertyBool, Default: "false", Detail: "Whether the file opens with a byte order mark."},
+			{Name: "key_case", Kind: format.PropertyChoice, Choices: []string{"camel", "snake"}, Default: "camel", Detail: "How keys are spelled.", Group: "Pitfalls", Folded: true},
+			{Name: "time_order", Kind: format.PropertyChoice, Choices: []string{"in-order", "out-of-order"}, Default: "in-order", Detail: "Whether times go forward.", Group: "Pitfalls", Folded: true},
+		},
+	}
+	required.Properties = format.Requiring(required.Properties, format.Requirement{When: format.When("encoding", "utf-16le"),
+		Must: format.Is{Setting: "bom", Values: []string{"true"}}})
+	return State{"a box a requirement marks, and a block the format folds", func() fyne.CanvasObject {
+		s := form()
+		tips := parts.NewTips()
+		fields := make([]parts.PropertyField, 0, len(required.Properties))
+		for _, p := range required.Properties {
+			fields = append(fields, parts.FromProperty(p))
+		}
+		objects := parts.DeclaredRowsWith("format/catalogue", fields, s, tips, func(name string) string { return name }, required)
+		fields[0].Control.(*parts.Chooser).SetSelected("utf-16le")
+		return tips.Over(parts.FieldColumn(objects...))
+	}}
 }
 
 // The count of bytes beside a size, which the row shows when the field is one
@@ -266,7 +296,17 @@ func folding() Entry {
 	// keyboard states a control has - and FoldHead is covered here rather
 	// than as an entry of its own, because it is never on a screen without
 	// the fold it heads.
-	return Entry{Name: "Folding", Covers: []string{"InnerFolding", "FoldHead"}, States: []State{
+	return Entry{Name: "Folding", Covers: []string{"InnerFolding", "GroupFolding", "FoldHead"}, States: []State{
+		{"a block of settings, folded, saying what was chosen", func() fyne.CanvasObject {
+			f := parts.NewGroupFolding("Pitfalls", parts.Prose("inside the block"))
+			f.Say("ID encoding base64")
+			return f.Object()
+		}},
+		{"a block of settings, opened, inside the settings of a format", func() fyne.CanvasObject {
+			f := parts.NewGroupFolding("Pitfalls", parts.Prose("inside the block"))
+			f.Set(true)
+			return parts.NewInnerFolding("Settings for otlp", parts.Prose("above the block"), f.Object()).Object()
+		}},
 		{"open", func() fyne.CanvasObject {
 			return parts.NewFolding("Notes for the manifest", nil, parts.Prose("inside the fold")).Object()
 		}},

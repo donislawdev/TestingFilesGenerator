@@ -165,13 +165,6 @@ func readRate(props map[string]string, o *options) error {
 	if n < minRate || n > maxRate {
 		return core.Defect(fmt.Errorf("log: rate must be between %d and %d entries per second, got %d", minRate, maxRate, n))
 	}
-	// A rate somebody CHOSE while the clock is held still would change nothing
-	// at all, so it is said out loud rather than ignored. A rate sitting at its
-	// default was not chosen - see asked.
-	if _, chosen := asked(props, "rate", strconv.Itoa(defaultRate)); chosen && !o.advancing {
-		return conflict("rate", "timestamps", v,
-			core.Says("format.ARateSaysHowFastEntries", "a rate says how fast entries arrive and timestamps=fixed puts them all at one instant"))
-	}
 	o.rate = n
 	return nil
 }
@@ -185,9 +178,6 @@ func readMethods(props map[string]string, o *options) error {
 	if !known {
 		return badValue("methods", v, core.Says("format.ItHasToBeGetRead", "it has to be get, read or mixed"))
 	}
-	if err := refuseUnlessWeb(props, o.shape, "methods", "get", v, core.Says("log.RequestMethod", "request method")); err != nil {
-		return err
-	}
 	o.methodMix, o.methods = v, set
 	return nil
 }
@@ -200,13 +190,6 @@ func readStatusMix(props map[string]string, o *options) error {
 	set, known := statusSets[v]
 	if !known {
 		return badValue("status_mix", v, core.Says("format.ItHasToBeRealisticSuccess", "it has to be realistic, success, client-errors or server-errors"))
-	}
-	// JSON lines carry a status of their own, so this one applies there too - it
-	// is the address and the method that have no place outside a web shape.
-	if _, chosen := asked(props, "status_mix", "realistic"); chosen &&
-		!o.shape.web && o.shape.id != "json-lines" {
-		return conflict("status_mix", "entry_format", v,
-			core.Says("log.ShapeNoResponseCode", "the %s shape carries no response code", core.A("Shape", core.Choice{Of: "entry_format", Value: o.shape.id})))
 	}
 	o.statusMix, o.statuses = v, set
 	return nil
@@ -228,14 +211,6 @@ func readLevelMix(props map[string]string, o *options) error {
 	if !known {
 		return badValue("level_mix", v, core.Says("format.ItHasToBeRealisticQuiet", "it has to be realistic, quiet, errors or debug"))
 	}
-	// Only a real choice can disagree with the shape - see asked. A window
-	// sends this key on every run, so refusing whenever it arrived would put
-	// the four shapes without a level out of reach from the window entirely,
-	// which is the defect reported from a screenshot on 2026-08-31.
-	if _, chosen := asked(props, "level_mix", "realistic"); chosen && !o.shape.levelled {
-		return conflict("level_mix", "entry_format", v,
-			core.Says("log.ShapeNoSeverity", "the %s shape carries no severity", core.A("Shape", core.Choice{Of: "entry_format", Value: o.shape.id})))
-	}
 	o.levelMix, o.levels = v, set
 	return nil
 }
@@ -254,31 +229,8 @@ func readIPVersion(props map[string]string, o *options) error {
 	default:
 		return badValue("ip_version", v, core.Says("format.ItHasToBeV4V6", "it has to be v4, v6 or mixed"))
 	}
-	if err := refuseUnlessWeb(props, o.shape, "ip_version", "v4", v, core.Says("log.ClientAddress", "client address")); err != nil {
-		return err
-	}
 	o.ipVersion = v
 	return nil
-}
-
-// refuseUnlessWeb refuses a CHOSEN setting that only means something for a
-// shape carrying a request. A value left at its default was not chosen and so
-// cannot disagree with anything - see asked.
-func refuseUnlessWeb(props map[string]string, s *shape, key, def, val string, what core.Said) error {
-	if _, chosen := asked(props, key, def); !chosen {
-		return nil
-	}
-	return needsWeb(s, key, val, what)
-}
-
-// needsWeb refuses a setting that only means something for a shape carrying a
-// request.
-func needsWeb(s *shape, key, val string, what core.Said) error {
-	if s.web {
-		return nil
-	}
-	return conflict(key, "entry_format", val, core.Says("log.ShapeCarriesNo", "the %s shape carries no %s",
-		core.A("Shape", core.Choice{Of: "entry_format", Value: s.id}), core.A("What", what)))
 }
 
 func value(props map[string]string, key string) (string, bool) {
@@ -289,41 +241,6 @@ func value(props map[string]string, key string) (string, bool) {
 	return v, true
 }
 
-// asked says whether somebody actually asked for this, which is not the same
-// question as whether the key arrived.
-//
-// A window sends every setting it draws, and a menu always carries a value
-// because it opens on its declared default - measured and written down in
-// internal/gui/parts/property.go on 2026-08-27, and safe there because for a
-// format setting a default present and a default absent mean the same thing.
-//
-// The first version of this file broke that. It refused a setting that could
-// do nothing for the chosen shape whenever the KEY was present, so the window,
-// which always sends methods, could not reach syslog or JSON lines at all -
-// every attempt came back refused for a setting the person had never touched.
-// The command line never showed it, because there an unset flag is an absent
-// key. Reported from a screenshot on 2026-08-31.
-//
-// So a value equal to the default was not stated, and only a real choice can
-// disagree with the shape.
-func asked(props map[string]string, key, def string) (string, bool) {
-	v, ok := value(props, key)
-	if !ok || v == def {
-		return v, false
-	}
-	return v, true
-}
-
 func badValue(key, val string, why core.Said) error {
 	return &format.PropertyValueError{Format: "log", Key: key, Value: val, Reason: why}
-}
-
-// conflict names both settings, because naming one of a pair leaves the reader
-// to guess which of the two to change.
-func conflict(one, other, val string, why core.Said) error {
-	return &format.PropertyValueError{
-		Format: "log", Key: one + " and " + other, Value: val,
-		Subject: core.Says("format.TwoSettings", "%s and %s", core.A("Of", core.LabelTerm(one)), core.A("By", core.LabelTerm(other))),
-		Reason:  core.Says("log.ConflictDrop", "%s. Drop one of the two, or change the other", core.A("Why", why)),
-	}
 }

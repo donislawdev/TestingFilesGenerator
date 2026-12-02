@@ -71,6 +71,10 @@ func TestEveryTextFormatDeclaresTheEncodingSettingsAsTheyAreDeclaredOnce(t *test
 			}
 			compared++
 			want := textenc.Axes(axis)[0]
+			// What a format adds to a shared declaration is its own and is
+			// not a second way of describing the setting: XML requires the
+			// mark in UTF-16 (format.Requiring), nothing else does.
+			p.Requires = nil
 			if !reflect.DeepEqual(p, want) {
 				t.Errorf("%s declares %q its own way rather than the way textenc declares it\n"+
 					"  format: %+v\n"+

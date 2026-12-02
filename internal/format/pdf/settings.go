@@ -8,8 +8,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/donislawdev/TestingFilesGenerator/internal/format"
-
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
 
@@ -88,10 +86,6 @@ func readOptions(props map[string]string) (options, error) {
 		return options{}, err
 	}
 	if raw := props["orientation"]; raw != "" {
-		if raw == mixed && pages < 2 {
-			return options{}, needsTwoPages("orientation", core.Says("pdf.ChooseOneWay", "choose %s or %s",
-				core.A("Portrait", core.Choice{Of: "orientation", Value: orientPortrait}), core.A("Landscape", core.Choice{Of: "orientation", Value: orientLandscape})))
-		}
 		o.orientation = raw
 	}
 	if o.rotate, err = rotation(props); err != nil {
@@ -129,9 +123,6 @@ func paperSizes(props map[string]string, pages int) ([]pageSize, string, error) 
 		return []pageSize{pageSizes["a4"]}, pageSizes["a4"].name, nil
 	}
 	if raw == mixed {
-		if pages < 2 {
-			return nil, "", needsTwoPages("page_size", core.Says("pdf.ChooseOneSize", "choose one size such as a4"))
-		}
 		cycle := make([]pageSize, 0, len(mixedSizes))
 		for _, k := range mixedSizes {
 			cycle = append(cycle, pageSizes[k])
@@ -147,22 +138,6 @@ func paperSizes(props map[string]string, pages int) ([]pageSize, string, error) 
 		return nil, "", core.Defect(fmt.Errorf("pdf: page_size %q is not one of: %s", raw, strings.Join(sorted(names), ", ")))
 	}
 	return []pageSize{s}, s.name, nil
-}
-
-// needsTwoPages refuses "mixed" in a document of one page.
-//
-// Refused rather than written, because the file would be a single page of one
-// size and one way up, with a manifest saying it is mixed. Somebody testing how
-// a reader copes with pages that differ would get a pass from a document where
-// nothing differs.
-func needsTwoPages(key string, other core.Said) *format.PropertyValueError {
-	return &format.PropertyValueError{
-		Format: "pdf",
-		Key:    key,
-		Value:  mixed,
-		Reason: core.Says("format.MixedPagesNeedAtLeastTwo", "mixed pages need at least two pages and this document has one"),
-		Remedy: core.Says("format.SetPagesTo2OrMore", "Set pages to 2 or more, or %s.", core.A("Other", other)),
-	}
 }
 
 // rotation is the turn every page asks the reader for, in degrees.

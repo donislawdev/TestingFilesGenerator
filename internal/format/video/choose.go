@@ -1,9 +1,6 @@
 package video
 
 import (
-	"fmt"
-
-	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/imagedim"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/imagelabel"
@@ -306,12 +303,8 @@ func checkJointLimits(formatID string, w, h int) error {
 		return err
 	}
 	for _, j := range d.JointLimits {
-		if bad := j.Allows(formatID, int64(w), int64(h)); !bad.IsZero() {
-			return &format.PropertyValueError{
-				Format: formatID, Key: j.Of + " and " + j.By, Subject: j.Subject(),
-				Value:  fmt.Sprintf("%dx%d", w, h),
-				Reason: core.Says("format.JointSmallerPair", "%s. Ask for a smaller pair", core.A("Why", bad)),
-			}
+		if refused := j.Refusal(formatID, int64(w), int64(h)); refused != nil {
+			return refused
 		}
 	}
 	return nil

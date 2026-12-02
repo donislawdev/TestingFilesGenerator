@@ -128,7 +128,7 @@ func settled(layout string, args []Arg) []Arg {
 // keeps is whether a value can be held as it is until the sentence is read.
 func keeps(v any) bool {
 	switch v.(type) {
-	case nil, Said, error, Bytes, Term, Choice, Choices, Joined, Sentences, Conjoined, Lines, fmt.Formatter, interface{ Said() Said }:
+	case nil, Said, error, Bytes, Term, Choice, Choices, Joined, Sentences, Conjoined, Disjoined, Lines, fmt.Formatter, interface{ Said() Said }:
 		return true
 	}
 	switch reflect.ValueOf(v).Kind() {
@@ -391,6 +391,24 @@ func (c Conjoined) Format(f fmt.State, verb rune) {
 }
 
 func (c Conjoined) joined(w Wording) string { return joinSaid(c, " and ", w) }
+
+// Disjoined is several sentences joined with "or" - "change signal or
+// exemplars" - which a window joins the way its language does.
+type Disjoined []Said
+
+// Format prints the sentences in English, the last two joined with "or" and
+// the rest with commas.
+func (d Disjoined) Format(f fmt.State, verb rune) {
+	fmt.Fprintf(f, fmt.FormatString(f, verb), d.joined(nil))
+}
+
+func (d Disjoined) joined(w Wording) string {
+	parts := make([]string, len(d))
+	for i, s := range d {
+		parts[i] = laidOut(w, s).render(w)
+	}
+	return fmt.Sprint(Joined{Items: parts})
+}
 
 // Sentences is several sentences said as a list, one after another with a
 // comma between them.

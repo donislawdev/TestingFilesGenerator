@@ -170,7 +170,7 @@ func TestEveryLogShapeIsReachableWithEverySettingSent(t *testing.T) {
 				t.Fatal("no declared defaults were sent, so this guard is not asking what a window asks")
 			}
 
-			plan, err := d.Generator.Plan(format.Request{Bytes: 20 << 10, Seed: 7741, Label: true, Properties: props})
+			plan, err := d.Plan(format.Request{Bytes: 20 << 10, Seed: 7741, Label: true, Properties: props})
 			if err != nil {
 				t.Fatalf("a window sending every setting at its default cannot produce %s: %v\n"+
 					"A default that arrived is not a setting anybody asked for, so it cannot disagree with the shape.",
@@ -293,7 +293,7 @@ func TestALogRefusesASettingThatWouldChangeNothing(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(fmt.Sprint(c.props), func(t *testing.T) {
-			_, err := d.Generator.Plan(format.Request{Bytes: 4096, Seed: 7741, Label: true, Properties: c.props})
+			err := d.CheckProperties(c.props)
 			if err == nil {
 				t.Fatalf("%v was accepted, and one of those two settings then does nothing at all", c.props)
 			}
@@ -307,7 +307,7 @@ func TestALogRefusesASettingThatWouldChangeNothing(t *testing.T) {
 
 	// And the pair that is NOT a conflict, so the guard cannot pass by
 	// refusing everything: JSON lines carry a response code of their own.
-	if _, err := d.Generator.Plan(format.Request{Bytes: 4096, Seed: 7741, Label: true,
+	if _, err := d.Plan(format.Request{Bytes: 4096, Seed: 7741, Label: true,
 		Properties: map[string]string{"entry_format": "json-lines", "status_mix": "success"}}); err != nil {
 		t.Errorf("json-lines does carry a status, so status_mix belongs there: %v", err)
 	}
@@ -500,8 +500,7 @@ func TestTheLogSeverityMixIsDrawnAndSetsTheMinimum(t *testing.T) {
 	// And the shapes with no severity keep refusing a mix that was really
 	// chosen, so the guard cannot pass by accepting everything.
 	for _, shape := range flat {
-		if _, err := d.Generator.Plan(format.Request{Bytes: 4096, Seed: 7741, Label: true,
-			Properties: map[string]string{"entry_format": shape, "level_mix": "quiet"}}); err == nil {
+		if err := d.CheckProperties(map[string]string{"entry_format": shape, "level_mix": "quiet"}); err == nil {
 			t.Errorf("%s carries no severity and took level_mix anyway, so the setting does nothing there", shape)
 		}
 	}

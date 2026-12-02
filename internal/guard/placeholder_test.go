@@ -39,7 +39,7 @@ func TestAPlaceholderSettingRefusesWhatItCannotDraw(t *testing.T) {
 		{map[string]string{"content": "placeholder", "background": "#ABC", "foreground": "123456", "guides": "true", "text": long}, ""},
 		{map[string]string{"content": "test", "guides": "false"}, ""},
 		{map[string]string{"content": "placeholder", "text": "{index}/{index:04} {width} \xc3\x97 {height} Zdj\xc4\x99cie \xd0\x96 \xce\xa9"}, ""},
-		{map[string]string{"content": "test", "background": "cccccc"}, "background"},
+		{map[string]string{"content": "test", "background": "ff0000"}, "background"},
 		{map[string]string{"content": "test", "guides": "true"}, "guides"},
 		{map[string]string{"text": "Hero"}, "text"},
 		{map[string]string{"content": "Placeholder"}, "content"},
@@ -56,8 +56,18 @@ func TestAPlaceholderSettingRefusesWhatItCannotDraw(t *testing.T) {
 		{map[string]string{"content": "placeholder", "text": long + "a"}, "text"},
 		{map[string]string{"content": "placeholder", "guides": "yes"}, "guides"},
 	}
+	// The declaration first and then Read, as the engine asks them: a setting
+	// on the test pattern is the declaration's to refuse since 2026-12-01
+	// (format.Condition), the rest is Read's.
+	png, err := format.Get("png")
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, c := range cases {
-		_, err := placeholder.Read("png", c.props)
+		err := png.CheckProperties(c.props)
+		if err == nil {
+			_, err = placeholder.Read("png", c.props)
+		}
 		var bad *format.PropertyValueError
 		switch {
 		case c.refused == "" && err != nil:

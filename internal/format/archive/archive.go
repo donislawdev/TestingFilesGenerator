@@ -134,7 +134,8 @@ var axes = map[string]format.Property{
 	},
 	DirectoryEntries: {
 		Name: DirectoryEntries, Kind: format.PropertyBool,
-		Default: "false",
+		OnlyWhen: withDirectories,
+		Default:  "false",
 		Detail: "Whether the archive also lists the directories themselves. " +
 			"Most file browsers show the same folders either way, so the difference is in the entry list rather than on screen. " +
 			"It matters for readers that only create a directory the archive names.",
@@ -162,11 +163,13 @@ var axes = map[string]format.Property{
 	},
 	Password: {
 		Name: Password, Kind: format.PropertyText,
-		Secret: true,
-		Shape:  "the password, in plain text",
+		Secret:   true,
+		OnlyWhen: whileLocked,
+		Requires: []format.Requirement{LockNeedsAPassword},
+		Shape:    "the password, in plain text",
 		// No default, and that is the point. A box somebody types in arrives
 		// empty from a window, so leaving it alone is how "no password" is
-		// said - see the pair rule in readLock.
+		// said - see LockNeedsAPassword.
 		Detail: "The password the archive is locked with. It is written into the manifest as you typed it, " +
 			"because a test that cannot open the file cannot check anything.",
 	},
@@ -200,6 +203,33 @@ var axes = map[string]format.Property{
 			"from the run seed, so the same recipe gives the same archive on any machine, and the password " +
 			"is written into the manifest beside it.",
 	},
+}
+
+// The rules between the settings of a container, declared so a window shows
+// them before Generate rather than after it, and the format package refuses
+// from them (format.Condition). Until 2026-12-01 they were refusals written
+// into ReadLayout and ReadLock, which a window could not read - the guard over
+// every format's rules found them that day.
+var (
+	// A flat archive has no directories to list.
+	withDirectories = format.AtLeast(Depth, 1).
+			For(core.Says("archive.OnlyDepthHasDirectories", "a flat archive has no directories to list"))
+	// A password locks an archive, so it says something only while a method
+	// is chosen. A menu cannot be empty - it opens on its default and sends it
+	// - so "password given, encryption none" is a person who typed a password
+	// and did not choose how to lock with it. Guessing would either lock an
+	// archive nobody asked to lock or hand back an open one to somebody who
+	// asked for a locked one, which is what 7-Zip does with a tar, silently.
+	whileLocked = format.When(Encryption, AES128, AES192, AES256, ZipCrypto).
+			For(core.Says("archive.APasswordLocks", "a password locks the archive"))
+)
+
+// LockNeedsAPassword is the rule that an archive locked with a method has a
+// password to lock it with, for a container that takes both.
+var LockNeedsAPassword = format.Requirement{
+	When:    format.When(Encryption, AES128, AES192, AES256, ZipCrypto),
+	Must:    format.Is{Setting: Password, Given: true},
+	Because: core.Says("archive.ALockedArchiveNeedsAPassword", "a locked archive needs a password to lock it with"),
 }
 
 // Names is every container setting this build declares, in a stable order.
