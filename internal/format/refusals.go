@@ -198,6 +198,26 @@ type PropertyValueError struct {
 	// setting a window has a box for - a pair whose product has a ceiling is
 	// keyed "width and height". Zero means the key names it.
 	Subject core.Said
+	// Boxes is every setting the refusal is about, for a window to mark the
+	// box of each: the pair a product limits, a setting and the one it changes
+	// nothing beside. Empty means Key alone. Until 2026-12-01 a refusal about
+	// two settings was keyed "width and height", which names no box, so it
+	// landed at the foot of the form with neither box marked (UX-GUI-001 in
+	// docs/UX-AUDIT-GUI-2026-12-01.md).
+	Boxes []string
+	// Hidden keeps the value out of every sentence, for a setting declared
+	// Secret: a password is refused like any other value, and the refusal is
+	// printed to a terminal, kept in CI logs and shown on a screen somebody
+	// may be sharing. The setting is still named, so the reader knows which.
+	Hidden bool
+}
+
+// AboutSettings is every setting this refusal is about - see Boxes.
+func (e *PropertyValueError) AboutSettings() []string {
+	if len(e.Boxes) > 0 {
+		return e.Boxes
+	}
+	return []string{e.Key}
 }
 
 // What happened, why the declaration forbids it, and what to do instead.
@@ -208,6 +228,9 @@ type PropertyValueError struct {
 func (e *PropertyValueError) What() string { return e.what().String() }
 
 func (e *PropertyValueError) what() core.Said {
+	if e.Hidden {
+		return core.Says("format.CannotBeGiven", "%s: %s cannot be given", core.A("Format", e.Format), core.A("Key", e.Key))
+	}
 	return core.Says("format.CannotBe", "%s: %s cannot be %q", core.A("Format", e.Format), core.A("Key", e.Key), core.A("Value", e.Value))
 }
 
@@ -226,6 +249,10 @@ func (e *PropertyValueError) Parts() (what, why, instead core.Said) {
 func (e *PropertyValueError) Said() core.Said { return e.said(e.Reason) }
 
 func (e *PropertyValueError) said(why any) core.Said {
+	if e.Hidden {
+		return core.Says("format.GivenRefused", "%s: {setting} cannot be given - %s",
+			core.A("Format", e.Format), core.A("Why", why))
+	}
 	return core.Says("format.ValueRefused", "%s: {setting} cannot be %q - %s",
 		core.A("Format", e.Format), core.A("Value", e.Value), core.A("Why", why))
 }
@@ -234,6 +261,10 @@ func (e *PropertyValueError) said(why any) core.Said {
 // names the format another way - the text the command line prints after
 // "format: ".
 func (e *PropertyValueError) Bare() core.Said {
+	if e.Hidden {
+		return core.Says("format.GivenRefusedBare", "%s cannot be given - %s",
+			core.A("Subject", e.SettingSaid()), core.A("Why", e.Reason))
+	}
 	return core.Says("format.ValueRefusedBare", "%s cannot be %q - %s",
 		core.A("Subject", e.SettingSaid()), core.A("Value", e.Value), core.A("Why", e.Reason))
 }

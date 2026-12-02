@@ -413,6 +413,15 @@ func TestAnUnknownPropertyIsRefused(t *testing.T) {
 			for _, p := range d.Properties {
 				accepted[p.Name] = acceptableValue(p)
 			}
+			// A setting that changes nothing beside the values chosen for the
+			// rest is refused for that (format.Condition) - a password with
+			// the archive left unlocked - so it is left out, as a window
+			// leaves a hidden box out.
+			for _, p := range d.Properties {
+				if !p.Applies(d.Properties, func(name string) string { return accepted[name] }) {
+					delete(accepted, p.Name)
+				}
+			}
 			if len(accepted) > 0 {
 				if err := d.CheckProperties(accepted); err != nil {
 					t.Errorf("%s refused its own declared properties: %v", d.ID, err)

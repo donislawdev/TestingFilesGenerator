@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -334,7 +335,7 @@ func TestTheTwoHalvesOfALockHaveToAgree(t *testing.T) {
 		{
 			name:  "a password with the lock switched off",
 			props: map[string]string{archive.Password: "Secret123", archive.Encryption: archive.NoEncryption},
-			about: archive.Encryption,
+			about: archive.Password,
 		},
 		{
 			name:  "a lock with no password to lock it",
@@ -345,16 +346,23 @@ func TestTheTwoHalvesOfALockHaveToAgree(t *testing.T) {
 
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			_, err := d.Generator.Plan(format.Request{Bytes: 40 * 1024, Seed: 7741, Properties: c.props})
+			_, err := d.Plan(format.Request{Bytes: 40 * 1024, Seed: 7741, Properties: c.props})
 			if err == nil {
 				t.Fatal("accepted, so an archive was about to be built on two settings that contradict each other")
+			}
+			if strings.Contains(err.Error(), "Secret123") {
+				t.Errorf("the refusal prints the password: %v", err)
 			}
 			var value *format.PropertyValueError
 			if !errors.As(err, &value) {
 				t.Fatalf("the refusal is %T, so it lands on a different exit code than a bad value: %v", err, err)
 			}
-			if value.AboutSetting() != c.about {
-				t.Errorf("the refusal is about %q and the field to mark is %q", value.AboutSetting(), c.about)
+			// Both boxes in the list the window marks: the setting the
+			// refusal is about first is not by itself a box marked.
+			if value.AboutSetting() != c.about || !slices.Contains(value.AboutSettings(), c.about) ||
+				!slices.Contains(value.AboutSettings(), archive.Encryption) {
+				t.Errorf("the refusal is about %q marking %v, and the fields to mark are %q and %q",
+					value.AboutSetting(), value.AboutSettings(), c.about, archive.Encryption)
 			}
 			// Both halves, by name, in one sentence.
 			if whole := value.Error(); !mentionsBothHalves(whole) {

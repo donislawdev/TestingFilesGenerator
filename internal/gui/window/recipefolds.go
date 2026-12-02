@@ -50,16 +50,17 @@ func (r *Recipe) declaredSettings(b *batch, at func(string) string) fyne.CanvasO
 	}
 
 	owner := text.FormatOwner(b.formatPick.Selected)
+	// The declaration, for what it requires and the products it limits. A
+	// format the registry does not know draws its fields and nothing more.
+	d, _ := format.Get(b.formatPick.Selected)
 	// Laid out by the call the single batch screen's fields go through, under
-	// addresses naming this batch - see parts.DeclaredRows.
-	out := parts.DeclaredRows(owner, b.props, r.fields, r.tips,
-		func(name string) string { return at(recipe.KeyProperties + "." + name) })
+	// addresses naming this batch - see parts.DeclaredRowsWith.
+	out := parts.DeclaredRowsWith(owner, b.props, r.fields, r.tips,
+		func(name string) string { return at(recipe.KeyProperties + "." + name) }, d)
 	// A rule binding two settings belongs beside them. Two number boxes drawn
 	// from a range alone would offer a pair the run then refuses.
-	if d, err := format.Get(b.formatPick.Selected); err == nil {
-		for _, j := range d.JointLimits {
-			out = append(out, parts.Note(parts.JointLimit(owner, j)))
-		}
+	for _, j := range d.JointLimits {
+		out = append(out, parts.Note(parts.JointLimit(owner, j)))
 	}
 
 	b.settings = parts.NewInnerFolding(text.SettingsFor(b.formatPick.Selected), out...)

@@ -326,8 +326,10 @@ func TestNoOTLPLineIsLongerThanTheFileReceiverReads(t *testing.T) {
 // A setting that can do nothing in the file ordered is refused rather than
 // ignored: one that shapes spans beside logs, one that shapes log records
 // beside traces, and a batch beside a layout that has no batches. The refusal
-// names both settings, because naming one of a pair leaves the reader to guess
-// which of the two to change.
+// is about the setting asked for and marks the box of the one it changes
+// nothing beside too, because naming one of a pair leaves the reader to guess
+// which of the two to change. Asked of the declaration, which is where the
+// refusal is made since 2026-12-01 (format.Condition).
 //
 // Only a real choice is refused. A window sends every setting it draws at its
 // default, so the same keys at their defaults have to pass - the defect the
@@ -365,14 +367,16 @@ func TestOTLPRefusesASettingThatHasNothingToShape(t *testing.T) {
 		{map[string]string{otlp.Signal: otlp.Metrics, otlp.MetricKind: otlp.Sum, otlp.NonFinite: "true"}, "non_finite and metric_kind"},
 		{map[string]string{otlp.Formatting: otlp.Minified, otlp.EmptyEnvelope: "true"}, "empty_envelope and formatting"},
 	} {
-		_, err := d.Generator.Plan(format.Request{Bytes: 100000, Seed: 1, Properties: c.props})
+		bad := d.CheckEachProperty(c.props)
 		var refused *format.PropertyValueError
-		if !errors.As(err, &refused) {
-			t.Errorf("%v was planned, and one of those settings does nothing beside the other: %v", c.props, err)
+		if len(bad) == 0 || !errors.As(bad[0], &refused) {
+			t.Errorf("%v was taken, and one of those settings does nothing beside the other: %v", c.props, bad)
 			continue
 		}
-		if refused.Key != c.key {
-			t.Errorf("%v was refused over %q, not over %q", c.props, refused.Key, c.key)
+		asked, beside, _ := strings.Cut(c.key, " and ")
+		if refused.Key != asked || !slices.Contains(refused.AboutSettings(), beside) {
+			t.Errorf("%v was refused over %q marking %v, not over %q marking %q too",
+				c.props, refused.Key, refused.AboutSettings(), asked, beside)
 		}
 	}
 
@@ -392,6 +396,10 @@ func TestOTLPRefusesASettingThatHasNothingToShape(t *testing.T) {
 			}
 			for _, kind := range kinds {
 				everyDefault[otlp.MetricKind] = kind
+				if err := d.CheckProperties(everyDefault); err != nil {
+					t.Errorf("signal %s laid out %s, metric_kind %s, with every other setting sent at its default was refused "+
+						"by the declaration: %v", signal, layout, kind, err)
+				}
 				if _, err := d.Generator.Plan(format.Request{Bytes: 100000, Seed: 1, Properties: everyDefault}); err != nil {
 					t.Errorf("signal %s laid out %s, metric_kind %s, with every other setting sent at its default was refused: %v.\n"+
 						"Reason: a window sends every setting it draws, so a default that arrived is not a choice",

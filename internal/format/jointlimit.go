@@ -74,6 +74,33 @@ func (j JointLimit) Allows(format string, of, by int64) (bad core.Said) {
 		core.A("Why", core.Term{Key: core.JointKey(core.FormatOwner(format), j.Of, j.By), Text: j.Why}))
 }
 
+// Refusal is the refusal of a pair over the limit, or nil for a pair within
+// it: what was asked, the product against the limit and why, and that one of
+// the two has to come down. The window marks both boxes (Boxes).
+//
+// One for every format with a limit. Seven built it by hand until 2026-12-01,
+// with three different sentences of advice for one situation - "ask for a
+// smaller pair", "each side may go up to 20000, but not both at once", "ask
+// for fewer rows or fewer columns" - and one of the seven named no subject.
+// The advice now names the two settings, which is what each of the three was
+// trying to say. The most one side takes on its own stands beside its box.
+func (j JointLimit) Refusal(format string, of, by int64) *PropertyValueError {
+	bad := j.Allows(format, of, by)
+	if bad.IsZero() {
+		return nil
+	}
+	return &PropertyValueError{
+		Format: format, Key: j.Of + " and " + j.By, Boxes: j.Boxes(), Subject: j.Subject(),
+		Value: fmt.Sprintf("%dx%d", of, by),
+		Reason: core.Says("format.JointLowerOne", "%s. Lower %s or %s", core.A("Why", bad),
+			core.A("Of", core.LabelTerm(j.Of)), core.A("By", core.LabelTerm(j.By))),
+	}
+}
+
+// Boxes is the two settings, for a refusal a window marks under both boxes -
+// see PropertyValueError.Boxes.
+func (j JointLimit) Boxes() []string { return []string{j.Of, j.By} }
+
 // Subject is the pair of settings this limit binds, named for a refusal.
 func (j JointLimit) Subject() core.Said {
 	return core.Says("format.TwoSettings", "%s and %s", core.A("Of", core.LabelTerm(j.Of)), core.A("By", core.LabelTerm(j.By)))

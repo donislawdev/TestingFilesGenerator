@@ -42,6 +42,11 @@ type Field struct {
 	// Kept so that a table header, which is derived from the cells under it,
 	// can draw the same button a row of the form would.
 	detail Detail
+	// unfold opens the block of settings this field stands in, for a field
+	// inside one that starts folded (NewGroupFolding). Mark calls it, because
+	// a refusal under a box nobody can see reads as a button that did nothing.
+	// The screen opens the section round the block itself, as it always has.
+	unfold func()
 }
 
 // Object is the field, to put on a screen.
@@ -525,6 +530,9 @@ func (s *Fields) Mark(setting string, err error) bool {
 	f, ok := s.by[setting]
 	if !ok {
 		return false
+	}
+	if f.unfold != nil {
+		f.unfold()
 	}
 	f.Say(inTheWordsOnScreen(f, err))
 	f.area.Offer(fixesFor(f, err)...)

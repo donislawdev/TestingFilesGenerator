@@ -1547,16 +1547,16 @@
         <td>Whether the archive also lists the directories themselves. Most file browsers show the same folders either way, so the difference is in the entry list rather than on screen. It matters for readers that only create a directory the archive names.</td>
       </tr>
       <tr>
-        <td><code>password</code></td>
-        <td>the password, in plain text</td>
-        <td></td>
-        <td>The password the archive is locked with. It is written into the manifest as you typed it, because a test that cannot open the file cannot check anything.</td>
-      </tr>
-      <tr>
         <td><code>encryption</code></td>
         <td><code>aes-128</code>, <code>aes-192</code>, <code>aes-256</code>, <code>none</code>, <code>zipcrypto</code></td>
         <td><code>none</code></td>
         <td>How the archive is locked. AES is the WinZip scheme, and some readers cannot open it at all. ZipCrypto is the old one every reader opens and nothing modern trusts, and some of them hand back the encrypted bytes without saying so. A locked archive from this tool is a fixture rather than protection - the key is worked out from the run seed, so the same recipe gives the same archive on any machine, and the password is written into the manifest beside it.</td>
+      </tr>
+      <tr>
+        <td><code>password</code></td>
+        <td>the password, in plain text</td>
+        <td></td>
+        <td>The password the archive is locked with. It is written into the manifest as you typed it, because a test that cannot open the file cannot check anything.</td>
       </tr>
     </tbody>
   </table>

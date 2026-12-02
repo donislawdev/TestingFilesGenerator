@@ -101,6 +101,15 @@ func placed(r *runner, one error) string {
 	// kind of refusal nobody thought about here still gets it placed. The
 	// engine, the format registry and the preset package all answer this
 	// and none of them had to be imported for the question to be asked.
+	//
+	// A refusal about several settings - a pair whose product is limited, a
+	// setting and the one it changes nothing beside - marks the box of each,
+	// and the first it found is where the screen scrolls. Until 2026-12-01 it
+	// was keyed "width and height", named no box, and stood at the foot of the
+	// form with both boxes unmarked (UX-GUI-001).
+	if first := markEach(r, one); first != "" {
+		return first
+	}
 	var about interface{ AboutSetting() string }
 	if !errors.As(one, &about) || about.AboutSetting() == "" {
 		return ""
@@ -109,6 +118,23 @@ func placed(r *runner, one error) string {
 		return where
 	}
 	return ""
+}
+
+// markEach marks the box of every setting a refusal about several is about,
+// and says the first it found - or nothing for a refusal about one.
+func markEach(r *runner, one error) string {
+	var several interface{ AboutSettings() []string }
+	if !errors.As(one, &several) {
+		return ""
+	}
+	first := ""
+	for _, setting := range several.AboutSettings() {
+		where := r.placeOf(setting)
+		if r.fields.Mark(where, one) && first == "" {
+			first = where
+		}
+	}
+	return first
 }
 
 // openIn is what the button under a refusal about a directory does: ask the

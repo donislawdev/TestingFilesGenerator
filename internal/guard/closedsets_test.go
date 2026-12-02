@@ -80,10 +80,13 @@ func TestAValueTheDeclarationDoesNotSpellIsRefusedByTheRegistry(t *testing.T) {
 						t.Errorf("the refusal quotes %q, and the value was %q", bad.Value, shouted)
 					}
 					// The declared spelling still works, or this guard would be
-					// green on a registry that refuses everything.
-					if err := d.CheckProperties(map[string]string{p.Name: v}); err != nil {
-						t.Errorf("%s refuses %s=%s, which is its own declared value: %v",
-							d.ID, p.Name, v, err)
+					// green on a registry that refuses everything. Asked of the
+					// setting's own check: alone beside the defaults, a value
+					// can be refused by a rule between settings - guides on the
+					// test pattern - which is a different question.
+					if why := p.Allows(v); !why.IsZero() {
+						t.Errorf("%s refuses %s=%s, which is its own declared value: %s",
+							d.ID, p.Name, v, why)
 					}
 				})
 			}

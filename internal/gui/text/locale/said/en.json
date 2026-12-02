@@ -1,4 +1,14 @@
 {
+  "archive.ALockedArchiveNeedsAPassword": {
+    "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-38ad60d366c7",
+    "other": "a locked archive needs a password to lock it with"
+  },
+  "archive.APasswordLocks": {
+    "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-6b875af917e7",
+    "other": "a password locks the archive"
+  },
   "archive.AskForNone": {
     "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.None}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-1c9a11fe7f69",
@@ -8,21 +18,6 @@
     "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Compression}}, {{.None}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-f624161851a0",
     "other": "Give the archive an explicit size, or ask for {{.Compression}}: {{.None}}."
-  },
-  "archive.FlatNoDirectories": {
-    "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Depth}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-24dda239d49e",
-    "other": "a flat archive has no directories to list, and {{.Depth}} is 0"
-  },
-  "archive.FlatNoDirectoriesFix": {
-    "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Depth}}, {{.Directories}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-54339aa5e96a",
-    "other": "Ask for {{.Depth}} of 1 or more, or leave {{.Directories}} off."
-  },
-  "archive.GiveAPassword": {
-    "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.None}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-2d40fa5d2f6b",
-    "other": "Give a password, or set encryption to {{.None}}."
   },
   "archive.LockedNoCompression": {
     "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Password}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -34,15 +29,10 @@
     "hash": "sha256-82613b7fae43",
     "other": "Ask for {{.Compression}}: {{.None}}, or take the {{.Password}} off."
   },
-  "archive.LockedWithoutPassword": {
-    "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Method}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-b5d56de9a9b9",
-    "other": "the archive is set to be locked with {{.Method}} and there is no password to lock it with"
-  },
-  "archive.SetEncryption": {
-    "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Method}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-0b2a90b45006",
-    "other": "Set encryption to {{.Method}} to lock the archive, or remove the password to leave it open."
+  "archive.OnlyDepthHasDirectories": {
+    "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-ee719d60e160",
+    "other": "a flat archive has no directories to list"
   },
   "archive.WriteTrueOrFalse": {
     "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Key}}, {{.Again}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -1519,11 +1509,6 @@
     "hash": "sha256-6e80433af493",
     "other": "a log holds whole entries and one entry in the {{.ID}} shape needs that much"
   },
-  "format.APasswordWasGivenAndThis": {
-    "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-9dead9140bc0",
-    "other": "a password was given and this says the archive is not locked, so one of the two is not what you meant"
-  },
   "format.APlaceholderPictureHolds": {
     "description": "Said by internal/format/svgfile - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Width}}, {{.Height}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-d9838974daaa",
@@ -1533,11 +1518,6 @@
     "description": "Said by internal/format/wav - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-beaa6ef535a9",
     "other": "a RIFF file states its own length in a four byte field, so the format cannot describe a file this large"
-  },
-  "format.ARateSaysHowFastEntries": {
-    "description": "Said by internal/format/logfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-d38f8ddf9901",
-    "other": "a rate says how fast entries arrive and timestamps=fixed puts them all at one instant"
   },
   "format.ASheetOfByAlreadyPackages": {
     "description": "Said by internal/format/xlsx - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Rows}}, {{.Columns}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -1804,6 +1784,11 @@
     "hash": "sha256-4c716fd14bea",
     "other": "{{.Format}}: {{.Key}} cannot be {{.Value}}"
   },
+  "format.CannotBeGiven": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, {{.Key}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-d857b651efd9",
+    "other": "{{.Format}}: {{.Key}} cannot be given"
+  },
   "format.CannotTake": {
     "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, {{.Key}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-f4cf771e6ee1",
@@ -1818,6 +1803,16 @@
     "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, {{.Why}}, {{.Fix}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-ba47f922ee57",
     "other": "{{.What}} - {{.Why}}. {{.Fix}}"
+  },
+  "format.ChangesNothingBecause": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Why}}, {{.Now}}, {{.Change}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-81e1ad73b402",
+    "other": "{{.Why}}, and it changes nothing while {{.Now}}. Change {{.Change}}, or leave {{.Setting}} out"
+  },
+  "format.ChangesNothingWhile": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Now}}, {{.Change}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-d693b481df82",
+    "other": "it changes nothing while {{.Now}}. Change {{.Change}}, or leave {{.Setting}} out"
   },
   "format.ContentsConflict": {
     "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, {{.Keys}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -1838,6 +1833,16 @@
     "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Number}}, {{.Unit}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-8efd2508206c",
     "other": "{{.Number}} {{.Unit}}"
+  },
+  "format.GivenRefused": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, {{.Why}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-21b4dd51462f",
+    "other": "{{.Format}}: {{.Setting}} cannot be given - {{.Why}}"
+  },
+  "format.GivenRefusedBare": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Subject}}, {{.Why}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-c692423da1bf",
+    "other": "{{.Subject}} cannot be given - {{.Why}}"
   },
   "format.GroupOf": {
     "description": "Said by internal/format/zip - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, {{.Kind}}, {{.Bytes}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -1935,25 +1940,15 @@
     "hash": "sha256-20eb24e18b8f",
     "other": "it takes true or false"
   },
-  "format.JointEachSide": {
-    "description": "Said by internal/format/png - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Why}}, {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-c105de306e1f",
-    "other": "{{.Why}}. Each side may go up to {{.Most}}, but not both at once - ask for a smaller pair"
-  },
-  "format.JointSmallerPair": {
-    "description": "Said by internal/format/video - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Why}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-a05cb7a754cc",
-    "other": "{{.Why}}. Ask for a smaller pair"
+  "format.JointLowerOne": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Why}}, {{.Of}}, {{.By}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-d20d0cf3eba6",
+    "other": "{{.Why}}. Lower {{.Of}} or {{.By}}"
   },
   "format.JointTooMuch": {
     "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Asked}}, {{.Limit}}, {{.Why}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-8c4dbfc1e55c",
     "other": "together they come to {{.Asked}} and the limit is {{.Limit}}, because {{.Why}}"
-  },
-  "format.MixedPagesNeedAtLeastTwo": {
-    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-338f9f2bd35e",
-    "other": "mixed pages need at least two pages and this document has one"
   },
   "format.NeitherTarNorGzipHasAny": {
     "description": "Said by internal/format/targz - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -2010,15 +2005,45 @@
     "hash": "sha256-14c26fa261f4",
     "other": "remove the line"
   },
-  "format.SetPagesTo2OrMore": {
-    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Other}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-92ea12d95952",
-    "other": "Set pages to 2 or more, or {{.Other}}."
+  "format.RequiredAtLeast": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Why}}, {{.AtLeast}}, {{.Change}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-e9225a5305e4",
+    "other": "{{.Why}}. Set {{.Setting}} to {{.AtLeast}} or more, or change {{.Change}}"
+  },
+  "format.RequiredBecause": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Why}}, {{.Values}}, {{.Change}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-865d70a9efcd",
+    "other": "{{.Why}}. Set {{.Setting}} to {{.Values}}, or change {{.Change}}"
+  },
+  "format.RequiredGiven": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Why}}, {{.Change}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-52d750d96bf3",
+    "other": "{{.Why}}. Give {{.Setting}}, or change {{.Change}}"
   },
   "format.Setting": {
     "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Name}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-1a0545a47535",
     "other": "{{.Name}}"
+  },
+  "format.SettingHolds": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Name}}, {{.Value}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-9f789099abe3",
+    "other": "{{.Name}} is {{.Value}}"
+  },
+  "format.SettingNamed": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Name}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-1a0545a47535",
+    "other": "{{.Name}}"
+  },
+  "format.SettingNotGiven": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Name}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-60c7cf606f94",
+    "other": "{{.Name}} is not given"
+  },
+  "format.SettingValue": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Value}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-ab6ef646a8c1",
+    "other": "{{.Value}}"
   },
   "format.StoresTwoBytesForEveryCharacter": {
     "description": "Said by internal/format/textenc - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Name}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -2171,7 +2196,7 @@
     "other": "this size needs a padding chunk and the smallest one costs {{.ChunkHeader}} B, so nothing between {{.Fixed}} and {{.Fixed2}} B can be reached"
   },
   "format.TwoSettings": {
-    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Of}}, {{.By}}, written the way the program writes them - keep each spelled exactly that way.",
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Of}}, {{.By}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-a61ae8d11eb8",
     "other": "{{.Of}} and {{.By}}"
   },
@@ -2400,35 +2425,30 @@
     "hash": "sha256-1d657fb59674",
     "other": "a {{.Width}}x{{.Height}} picture at quality {{.Quality}} codes to {{.Coded}} B, the container around it costs {{.Container}} B, and the file always carries a padding box, which costs {{.Box}} B even when it holds nothing"
   },
-  "log.ClientAddress": {
+  "log.ARateSaysHowFast": {
     "description": "Said by internal/format/logfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-df4616586839",
-    "other": "client address"
+    "hash": "sha256-2b4866f1b6c3",
+    "other": "a rate says how fast entries arrive"
   },
-  "log.ConflictDrop": {
-    "description": "Said by internal/format/logfile - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Why}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-9d99490328fe",
-    "other": "{{.Why}}. Drop one of the two, or change the other"
-  },
-  "log.RequestMethod": {
+  "log.OnlyARequestHasAMethod": {
     "description": "Said by internal/format/logfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-eaa67a9c3b30",
-    "other": "request method"
+    "hash": "sha256-4f677852490a",
+    "other": "only a web server shape carries a request method"
   },
-  "log.ShapeCarriesNo": {
-    "description": "Said by internal/format/logfile - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Shape}}, {{.What}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-70d92750429d",
-    "other": "the {{.Shape}} shape carries no {{.What}}"
+  "log.OnlyARequestHasAnAddress": {
+    "description": "Said by internal/format/logfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-7235ef26507f",
+    "other": "only a web server shape carries a client address"
   },
-  "log.ShapeNoResponseCode": {
-    "description": "Said by internal/format/logfile - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Shape}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-33e6f87fa6e4",
-    "other": "the {{.Shape}} shape carries no response code"
+  "log.OnlySomeShapesHaveACode": {
+    "description": "Said by internal/format/logfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-d9413991fa66",
+    "other": "only a web server shape and JSON Lines carry a response code"
   },
-  "log.ShapeNoSeverity": {
-    "description": "Said by internal/format/logfile - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Shape}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-24f6ca4ac678",
-    "other": "the {{.Shape}} shape carries no severity"
+  "log.OnlySomeShapesHaveALevel": {
+    "description": "Said by internal/format/logfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-6ac9fff72db3",
+    "other": "only the plain and JSON Lines shapes carry a severity"
   },
   "manifest.EntryHasThePathWhichLands": {
     "description": "Said by internal/manifest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.I}}, {{.Path}}, {{.Problem}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -2561,90 +2581,75 @@
     "hash": "sha256-511e89a36bd2",
     "other": "a file of this size at a rate of {{.Rate}} would date its last records after the year 2262. Choose an earlier start, a higher rate or a smaller file"
   },
-  "otlp.ALineOfMetricsIsOneCollection": {
-    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Signal}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-3a22a0f2e186",
-    "other": "a line of {{.Signal}} holds one collection, so there is no batch to choose"
-  },
   "otlp.ChooseAStartInThoseYears": {
     "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-c72b07e145c8",
     "other": "Choose a start in those years, such as 2026-08-01T12:00:00Z."
-  },
-  "otlp.DropOneOfTheTwo": {
-    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Why}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-9d99490328fe",
-    "other": "{{.Why}}. Drop one of the two, or change the other"
   },
   "otlp.ItHasToLieInTheYears": {
     "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.First}}, {{.Last}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-2b01e1cc25a8",
     "other": "it has to lie in the years {{.First}} to {{.Last}}"
   },
-  "otlp.ItShapesLogRecordsAndSignal": {
-    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Signal}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-bcb9bc6dcb7b",
-    "other": "it shapes log records, and signal {{.Signal}} writes none"
+  "otlp.ItSetsHowOftenARecordBegins": {
+    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-136f0a303290",
+    "other": "it sets how often a trace or a log record begins, and metrics are collected every interval"
   },
-  "otlp.ItShapesMetricsAndSignal": {
-    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Signal}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-2d43e342e97e",
-    "other": "it shapes metrics, and signal {{.Signal}} writes none"
+  "otlp.ItShapesLogRecords": {
+    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-7141bd96336f",
+    "other": "it shapes log records"
   },
-  "otlp.ItShapesSpansAndSignal": {
-    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Signal}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-0d5289829281",
-    "other": "it shapes spans, and signal {{.Signal}} writes none"
+  "otlp.ItShapesMetrics": {
+    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-6d8fc3f72f07",
+    "other": "it shapes metrics"
+  },
+  "otlp.ItShapesSpans": {
+    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-a07b9fbf3ea8",
+    "other": "it shapes spans"
+  },
+  "otlp.ItSpellsEnums": {
+    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-73fcda7697f6",
+    "other": "it spells the kind of a span, the severity of a log record and the temporality of a sum or a histogram"
+  },
+  "otlp.ItSpellsIDs": {
+    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-6edb35941fb5",
+    "other": "it spells the ids of traces and spans"
   },
   "otlp.ItTakesAMomentInUTC": {
     "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-3cebaa0f99ae",
     "other": "it takes a moment in UTC written as 2026-08-01T12:00:00Z"
   },
-  "otlp.MetricsComeEveryInterval": {
-    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Signal}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-d4b5e492f847",
-    "other": "it sets how often a trace or a log record begins, and {{.Signal}} collects once every interval"
+  "otlp.OnlyLinesHaveOneToSpare": {
+    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-c8039ec2d48b",
+    "other": "only record per line has a line to spare for an empty batch"
   },
-  "otlp.OnlyOneLayoutHasBatches": {
-    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Lines}}, {{.Layout}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-b25305f5d3ab",
-    "other": "only {{.Lines}} cuts the file into batches, and {{.Layout}} writes one request"
+  "otlp.OnlyLinesOfRecordsHaveBatches": {
+    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-a64ac232c564",
+    "other": "only record per line cuts spans and log records into batches"
   },
-  "otlp.OnlyOneLayoutHasLinesToAdd": {
-    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Lines}}, {{.Layout}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-13c1d68296f9",
-    "other": "only {{.Lines}} has a line to spare for an empty batch, and {{.Layout}} writes one request"
+  "otlp.OnlyRequestDurationsNameTraces": {
+    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-2673b60308fa",
+    "other": "only the durations of requests, a histogram, name the traces they were measured in"
   },
-  "otlp.OnlyRequestDurationsHaveExemplars": {
-    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Kind}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-3805f6437863",
-    "other": "only the durations of requests, a histogram, name the traces they were measured in, and {{.Kind}} writes none"
+  "otlp.OnlySumsAndHistogramsAddUpOverTime": {
+    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-3a62866f7a35",
+    "other": "only a sum or a histogram adds up over time"
   },
-  "otlp.OnlySumsAndHistogramsAddUp": {
-    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Kind}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-e975019ba3d5",
-    "other": "only a sum or a histogram adds up over time, and {{.Kind}} writes neither"
-  },
-  "otlp.OnlyTheUtilizationGoesNaN": {
-    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Kind}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-704c5a52cd74",
-    "other": "only jvm.cpu.recent_utilization, a gauge, reports a value that is not a number, and {{.Kind}} writes no gauge"
-  },
-  "otlp.TheseLogRecordsNameNoTrace": {
-    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Off}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-0220eeb2fa28",
-    "other": "it spells the ids of traces and spans, and {{.Off}} writes none"
-  },
-  "otlp.TheseMetricsHaveNoEnum": {
-    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Kind}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-1991963263ab",
-    "other": "the one enum of metrics is the temporality of a sum or a histogram, and {{.Kind}} writes neither"
-  },
-  "otlp.TheseMetricsNameNoTrace": {
-    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.On}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-866b74c6b8df",
-    "other": "it spells the ids of traces and spans, and metrics name them only with {{.On}}"
+  "otlp.OnlyTheUtilizationIsNotANumber": {
+    "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-70b59eb543e2",
+    "other": "only jvm.cpu.recent_utilization, a gauge, reports a value that is not a number"
   },
   "otlp.WriteTheMomentThatWay": {
     "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -2655,16 +2660,6 @@
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-83e9af0cb805",
     "other": " carrying {{.What}}"
-  },
-  "pdf.ChooseOneSize": {
-    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-61da6826cc02",
-    "other": "choose one size such as a4"
-  },
-  "pdf.ChooseOneWay": {
-    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Portrait}}, {{.Landscape}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-5f59b0be4c6d",
-    "other": "choose {{.Portrait}} or {{.Landscape}}"
   },
   "pdf.Document": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Pages}}, {{.Size}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -2701,6 +2696,11 @@
     "hash": "sha256-4ac9a00fbf06",
     "other": ", ask for fewer pages by setting pages to 1, or shorten the document properties"
   },
+  "pdf.MixedPagesNeedTwo": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-fcd5e39eacd4",
+    "other": "mixed pages need at least two pages"
+  },
   "pdf.MixedSize": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-20964137735f",
@@ -2726,6 +2726,11 @@
     "hash": "sha256-0b898348eb71",
     "other": "it is empty, and in a recipe # starts a comment, so a colour written after it is not read"
   },
+  "placeholder.ItOnlyChangesAPlaceholder": {
+    "description": "Said by internal/format/placeholder - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-62e87932a025",
+    "other": "it only changes a placeholder"
+  },
   "placeholder.LabelOmitted": {
     "description": "Said by internal/format/placeholder - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Width}}, {{.Height}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-b4119aa85256",
@@ -2740,16 +2745,6 @@
     "description": "Said by internal/format/placeholder - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-a2f402e52f75",
     "other": "it has to be a colour written as six hex digits such as cccccc, or three such as ccc"
-  },
-  "placeholder.OnlyOnAPlaceholder": {
-    "description": "Said by internal/format/placeholder - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-40b0219a40f7",
-    "other": "it only changes a placeholder, and content is test"
-  },
-  "placeholder.SetContentPlaceholder": {
-    "description": "Said by internal/format/placeholder - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-4961835418b9",
-    "other": "Set content to placeholder, or leave the line out"
   },
   "placeholder.ShortenTheText": {
     "description": "Said by internal/format/placeholder - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -4262,20 +4257,15 @@
     "one": "{{.Count}} column",
     "other": "{{.Count}} columns"
   },
-  "xlsx.JointFewer": {
-    "description": "Said by internal/format/xlsx - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Why}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-15c3bae806db",
-    "other": "{{.Why}}. Ask for fewer rows or fewer columns"
-  },
   "xlsx.Rows": {
     "description": "Said by internal/format/xlsx - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-244cc1fe9311",
     "one": "{{.Count}} row",
     "other": "{{.Count}} rows"
   },
-  "xml.NeedsBOM": {
-    "description": "Said by internal/format/xmlfile - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Encoding}}, {{.UTF8}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-74660e3e12d1",
-    "other": "XML in {{.Encoding}} has to open with a byte order mark, so this needs bom=true or encoding={{.UTF8}}"
+  "xml.UTF16OpensWithAMark": {
+    "description": "Said by internal/format/xmlfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-466db0b2bd35",
+    "other": "XML in UTF-16 has to open with a byte order mark"
   }
 }

@@ -89,7 +89,9 @@ function answer(res, status, body) {
 }
 
 http.createServer((req, res) => {
-  if (req.method === 'GET' && req.url === '/') {
+  // The first test in the READMEs of the packages opens the form at /upload,
+  // and the release check runs those tests against this server.
+  if (req.method === 'GET' && (req.url === '/' || req.url === '/upload')) {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     res.end(page);
     return;

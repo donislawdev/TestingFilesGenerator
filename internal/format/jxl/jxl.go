@@ -497,12 +497,8 @@ func checkJointLimits(w, h int) error {
 		return err
 	}
 	for _, j := range d.JointLimits {
-		if bad := j.Allows("jxl", int64(w), int64(h)); !bad.IsZero() {
-			return &format.PropertyValueError{
-				Format: "jxl", Key: j.Of + " and " + j.By, Subject: j.Subject(),
-				Value:  fmt.Sprintf("%dx%d", w, h),
-				Reason: core.Says("format.JointSmallerPair", "%s. Ask for a smaller pair", core.A("Why", bad)),
-			}
+		if refused := j.Refusal("jxl", int64(w), int64(h)); refused != nil {
+			return refused
 		}
 	}
 	return nil

@@ -214,9 +214,23 @@ var provenByProbe = map[string]string{
 	"TestAPlaceholderSettingIsOnTheScreenExactlyWhileItApplies": "the bad background is refused while it is shown, so the " +
 		"preview is known to reach the box, and broken by hand on 2026-11-17 four ways - every row always shown, a hidden value " +
 		"sent, the menu not wired to show the rows again, the heading never hidden: red each time.",
-	"TestASettingThatChangesNothingIsRefusedRatherThanIgnored": "a canary of its own - a png that drops background before " +
-		"planning has to be found silent - the same plan without the setting taken first, and broken by hand on 2026-11-17 by " +
-		"letting text through on the test pattern: red, png, jpg and svg.",
+	"TestASettingThatChangesNothingIsRefusedRatherThanIgnored": "a canary of its own - the same question asked of the " +
+		"generator alone, which leaves the refusal to the declaration since 2026-12-01, has to be found silent - the same request " +
+		"without the setting taken first, and broken by hand on 2026-11-17 by letting text through on the test pattern: red, " +
+		"png, jpg and svg.",
+	"TestEveryRuleBetweenSettingsIsDeclared": "a canary of its own - an xml whose generator refuses a byte order mark " +
+		"beside utf-8, which nothing declares, has to be found - and a floor of 5000 requests asked.",
+	// Written on 2026-12-02 for a review of #275, each run once on the code
+	// before its fix.
+	"TestARequirementStaysUnderItsBoxWhileAnyRuleAsksIt": "red on 2026-12-02 before the fix, on its first step: " +
+		"mixed page sizes on one page left the box of pages quiet, the rule on orientation taking back what the one " +
+		"on page_size had said.",
+	"TestAFoldedBlockSaysOnlyWhatStillApplies": "red on 2026-12-02 before the fix: with the signal turned to metrics " +
+		"the folded pitfalls still said \"ID encoding base64\".",
+	"TestJoiningTheConditionThatAlwaysHoldsKeepsWhatItMeans": "red on 2026-12-02 before the fix in all four joins: " +
+		"And with the empty condition on either side applied beside the test pattern, and Or did not.",
+	"TestAskingForDirectoryEntriesInAFlatArchiveNamesBothSettings": "broken by hand on 2026-12-01 by taking the condition " +
+		"off directory_entries (format.AtLeast on depth) in the archive declaration: red, the pair was accepted.",
 	"TestARegistryRefusesAConditionItCannotKeep": "a canary of its own - a condition on a choice declared before it has to be " +
 		"taken - beside one declaration for each way a condition cannot be kept.",
 	"TestEveryNameWrittenByHandBelongsToADeclaredValue": "a canary of its own - a name for a value nothing declares has to be " +

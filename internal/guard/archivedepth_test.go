@@ -116,9 +116,7 @@ func TestAPathOneStepPastTheCeilingIsRefusedByTar(t *testing.T) {
 // which of the two to change - and the window makes this pair easy to reach,
 // since a checkbox always sends its value.
 func TestAskingForDirectoryEntriesInAFlatArchiveNamesBothSettings(t *testing.T) {
-	_, err := archive.ReadLayout("zip", format.Request{
-		Properties: map[string]string{archive.DirectoryEntries: "true"},
-	})
+	err := descriptorFor(t, "zip").CheckProperties(map[string]string{archive.DirectoryEntries: "true"})
 	if err == nil {
 		t.Fatal("directory_entries with depth 0 was accepted, so the setting did nothing and said nothing")
 	}
@@ -127,7 +125,7 @@ func TestAskingForDirectoryEntriesInAFlatArchiveNamesBothSettings(t *testing.T) 
 	if !errors.As(err, &refusal) {
 		t.Fatalf("the refusal is %T, so it does not carry the four things a refusal owes a reader", err)
 	}
-	said := refusal.Reason.String() + " " + refusal.Remedy.String()
+	said := refusal.Error()
 	for _, half := range []string{archive.Depth, archive.DirectoryEntries} {
 		if !strings.Contains(said, half) {
 			t.Errorf("the refusal never names %q, so a reader cannot tell which half to change:\n  %s",

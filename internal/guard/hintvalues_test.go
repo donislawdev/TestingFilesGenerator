@@ -89,8 +89,10 @@ func unmarkedValues(p format.Property, phrase string) []string {
 	if p.Kind == format.PropertyBool {
 		values = append(values, "true", "false")
 	}
-	if !p.OnlyWhen.IsZero() {
-		values = append(append(values, p.OnlyWhen.Setting), p.OnlyWhen.Values...)
+	for _, all := range p.OnlyWhen.Any {
+		for _, is := range all {
+			values = append(append(values, is.Setting), is.Values...)
+		}
 	}
 	marked := make([]string, len(values))
 	for i, v := range values {

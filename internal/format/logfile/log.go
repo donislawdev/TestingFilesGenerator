@@ -92,28 +92,33 @@ func properties() []format.Property {
 		},
 		{
 			Name: "rate", Kind: format.PropertyInt,
-			Min: minRate, Max: maxRate, Unit: "entries per second",
+			OnlyWhen: onlyAdvancing,
+			Min:      minRate, Max: maxRate, Unit: "entries per second",
 			Default: strconv.Itoa(defaultRate),
 			Detail:  "How fast the entries arrive. Only means anything while timestamps advance.",
 		},
 		{
 			Name: "methods", Kind: format.PropertyChoice,
-			Choices: []string{"get", "read", "mixed"}, Default: "get",
+			OnlyWhen: onlyWeb,
+			Choices:  []string{"get", "read", "mixed"}, Default: "get",
 			Detail: "Which request methods appear: GET only, GET and HEAD, or mixed, which adds POST, PUT, PATCH and DELETE to those two.",
 		},
 		{
 			Name: "status_mix", Kind: format.PropertyChoice,
-			Choices: []string{"realistic", "success", "client-errors", "server-errors"}, Default: "realistic",
+			OnlyWhen: onlyWithAStatus,
+			Choices:  []string{"realistic", "success", "client-errors", "server-errors"}, Default: "realistic",
 			Detail: "Which response codes appear. Realistic is mostly success with a tail of errors.",
 		},
 		{
 			Name: "level_mix", Kind: format.PropertyChoice,
-			Choices: levelMixIDs, Default: "realistic",
+			OnlyWhen: onlyLevelled,
+			Choices:  levelMixIDs, Default: "realistic",
 			Detail: "Which severities appear. Only the plain and JSON Lines shapes carry one, and asking for it beside another shape is refused.",
 		},
 		{
 			Name: "ip_version", Kind: format.PropertyChoice,
-			Choices: []string{"v4", "v6", "mixed"}, Default: "v4",
+			OnlyWhen: onlyWebAddress,
+			Choices:  []string{"v4", "v6", "mixed"}, Default: "v4",
 			Detail: "Which kind of client address appears. Choose v6 to find out whether a reader handles it.",
 		},
 		{

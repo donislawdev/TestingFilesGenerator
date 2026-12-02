@@ -48,6 +48,9 @@ type Toggle struct {
 	// reports is the address a flip is told to the screen under - see
 	// wiredOnce in fields.go.
 	reports wiredOnce[string]
+	// shows is the rows a flip shows and hides, for a switch other settings
+	// depend on - see applying.
+	shows wiredOnce[*applying]
 }
 
 var (

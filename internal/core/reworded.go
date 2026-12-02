@@ -66,6 +66,8 @@ func value(w Wording, v any) any {
 		return rendered(laidOut(w, v).render(w))
 	case Conjoined:
 		return rendered(v.joined(w))
+	case Disjoined:
+		return rendered(v.joined(w))
 	case Sentences:
 		return rendered(v.joined(w))
 	case Lines:

@@ -201,7 +201,7 @@ func (f setFile) bytes() int64 {
 // one level down: a set missing the three files the run was about still looks
 // like a set.
 func (f setFile) refused() error {
-	_, err := f.desc.Generator.Plan(f.request())
+	_, err := f.desc.Plan(f.request())
 	return err
 }
 

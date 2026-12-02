@@ -42,6 +42,9 @@ type Entry struct {
 	// wiredOnce in fields.go.
 	reports wiredOnce[string]
 	counts  wiredOnce[*ByteCount]
+	// shows is the rows a change of this box shows and hides, for a number or
+	// a text other settings depend on - see applying.
+	shows wiredOnce[*applying]
 
 	// ring is the edge a field draws round this box when the keyboard is in it
 	// or a run refused it, so a box carries the same 2 px mark as the menu and

@@ -7,6 +7,7 @@ package pdf
 import (
 	"strconv"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 )
 
@@ -22,6 +23,19 @@ const anyText = "any text"
 // dateText is what a date accepts. The three ways a date may be written are
 // the ones dateShape reads, and none leaves the date out.
 const dateText = "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`"
+
+// twoPagesForMixed is the rule a document of mixed pages has: two pages or
+// more, or the file would be a single page of one size and one way up with a
+// manifest saying it is mixed. Somebody testing how a reader copes with pages
+// that differ would get a pass from a document where nothing differs.
+// Declared since 2026-12-01, so a window marks the page count before Generate.
+func twoPagesForMixed(setting string) format.Requirement {
+	return format.Requirement{
+		When:    format.When(setting, mixed),
+		Must:    format.Is{Setting: "pages", AtLeast: 2},
+		Because: core.Says("pdf.MixedPagesNeedTwo", "mixed pages need at least two pages"),
+	}
+}
 
 var properties = []format.Property{
 	{

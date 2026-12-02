@@ -24,6 +24,23 @@ import (
 type applying struct {
 	fields []PropertyField
 	rows   []applyingRow
+	// required is what a format requires of these settings while others
+	// hold theirs (format.Requirement), shown under the box the moment the
+	// condition starts to hold rather than after Generate - UX-GUI-001 in
+	// docs/UX-AUDIT-GUI-2026-12-01.md. Empty for every list but a format's.
+	required []format.Requirement
+	// formatID names the format in that refusal, into is where it is said and
+	// address is the box of a setting - the batch screen names them by batch.
+	formatID string
+	into     *Fields
+	address  func(name string) string
+	// marked is the boxes a requirement said something under, so the words
+	// go when the requirement is kept and nothing else is taken with them.
+	marked map[string]bool
+	// summaries say again, on each folded block, what is chosen in it - after
+	// every change of what applies, so a folded line does not go on naming a
+	// setting the screen has hidden. See foldBlock.
+	summaries []func()
 }
 
 // applyingRow is one field as the form holds it.
@@ -46,26 +63,52 @@ type applyingRow struct {
 // depends on show them again whenever it changes. Nothing at all for a
 // declaration with no condition, which is every one but a picture's today.
 //
-// The setting depended on is a menu - format.Register refuses a condition on
-// anything else - and the menu is told once where to report (see wiredOnce):
-// the batch screen lays the same fields out again on every rebuild, and a
-// menu wired at each one would show the rows of every layout it ever had.
+// The setting depended on is a menu, a switch, or a box holding a number or a
+// text (format.Is) - and the control is told once where to report
+// (see wiredOnce): the batch screen lays the same fields out again on every
+// rebuild, and a control wired at each one would show the rows of every
+// layout it ever had.
 func (a *applying) wire() {
-	depended := map[string]bool{}
-	for _, f := range a.fields {
-		if c := f.Declared.OnlyWhen; !c.IsZero() {
-			depended[c.Setting] = true
-		}
-	}
+	depended := a.dependedOn()
 	if len(depended) == 0 {
 		return
 	}
 	for _, f := range a.fields {
-		if menu, ok := f.Control.(*Chooser); ok && depended[f.Name] {
-			chainOnce(&menu.OnChanged, &menu.shows, a, showAgain)
+		if depended[f.Name] {
+			a.listenTo(f.Control)
 		}
 	}
 	a.show()
+}
+
+// dependedOn is every setting a condition or a requirement of these fields
+// reads.
+func (a *applying) dependedOn() map[string]bool {
+	depended := map[string]bool{}
+	read := func(settings ...string) {
+		for _, s := range settings {
+			depended[s] = true
+		}
+	}
+	for _, f := range a.fields {
+		read(f.Declared.OnlyWhen.Settings()...)
+	}
+	for _, r := range a.required {
+		read(append(r.When.Settings(), r.Must.Setting)...)
+	}
+	return depended
+}
+
+// listenTo has a control show the rows afresh whenever it changes.
+func (a *applying) listenTo(control fyne.CanvasObject) {
+	switch control := control.(type) {
+	case *Chooser:
+		chainOnce(&control.OnChanged, &control.shows, a, showAgain)
+	case *Toggle:
+		chainOnce(&control.OnChanged, &control.shows, a, func(_ bool, to *applying) { to.show() })
+	case *Entry:
+		chainOnce(&control.OnChanged, &control.shows, a, showAgain)
+	}
 }
 
 // showAgain is what a menu other settings depend on does after a choice: the
@@ -90,6 +133,60 @@ func (a *applying) show() {
 			heading.Hide()
 		}
 	}
+	for _, say := range a.summaries {
+		say()
+	}
+	a.require()
+}
+
+// require says under the box of each setting a requirement holds to what it
+// needs while the condition holds and the box does not, and takes it back
+// once the box does or the condition stops holding.
+//
+// Every rule is asked before any box is touched, because one setting can be
+// held by several - pages of a pdf by mixed page sizes and by mixed
+// orientation - and a rule that does not hold taking back what another said
+// would leave the box quiet while Generate refuses the run.
+func (a *applying) require() {
+	if len(a.required) == 0 || a.into == nil {
+		return
+	}
+	declared := make([]format.Property, 0, len(a.fields))
+	for _, f := range a.fields {
+		declared = append(declared, f.Declared)
+	}
+	value := func(name string) string { return valueIn(a.fields, name) }
+	var boxes []string
+	refusals := map[string]*format.PropertyValueError{}
+	for _, r := range a.required {
+		at := a.address(r.Must.Setting)
+		if _, asked := refusals[at]; !asked {
+			boxes = append(boxes, at)
+			refusals[at] = nil
+		}
+		if refusals[at] == nil {
+			refusals[at] = r.Refusal(a.formatID, declared, value)
+		}
+	}
+	for _, at := range boxes {
+		if refused := refusals[at]; refused != nil {
+			a.marked[at] = a.into.Mark(at, refused)
+			continue
+		}
+		a.unmark(at)
+	}
+}
+
+// unmark takes back what a requirement said under the box at, and nothing a
+// box says for another reason.
+func (a *applying) unmark(at string) {
+	if !a.marked[at] {
+		return
+	}
+	if field := a.into.Lookup(at); field != nil {
+		field.Clear()
+	}
+	delete(a.marked, at)
 }
 
 // put shows the row, or hides it and takes back what was said about it.
@@ -164,8 +261,20 @@ func StatedValues(fields []PropertyField) map[string]string {
 // edge of the window. And only what applies, since a section folded from the
 // start that named a value nobody can see would be a setting they cannot find.
 func SettingsSaid(fields []PropertyField) string {
-	said := make([]string, 0, len(fields))
-	for i, f := range fields {
+	all := make([]int, len(fields))
+	for i := range fields {
+		all[i] = i
+	}
+	return settingsSaidOf(fields, all)
+}
+
+// settingsSaidOf is SettingsSaid for some of the fields, the rest still read
+// for whether those apply - a pitfall of OTLP applies or not by the signal,
+// which stands outside the folded block of pitfalls.
+func settingsSaidOf(fields []PropertyField, which []int) string {
+	said := make([]string, 0, len(which))
+	for _, i := range which {
+		f := fields[i]
 		if f.Chosen != nil && !f.Chosen() {
 			continue
 		}

@@ -42,6 +42,12 @@ func Register(d Descriptor) {
 	if why := ConditionProblem(d.Properties); why != "" {
 		panic(fmt.Sprintf("format: %q: %s", d.ID, why))
 	}
+	if why := RequirementProblem(d.Properties); why != "" {
+		panic(fmt.Sprintf("format: %q: %s", d.ID, why))
+	}
+	if why := FoldProblem(d.Properties); why != "" {
+		panic(fmt.Sprintf("format: %q: %s", d.ID, why))
+	}
 	registry[d.ID] = d
 }
 

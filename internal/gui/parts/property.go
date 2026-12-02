@@ -217,7 +217,11 @@ func leftAlone(p format.Property, ofATool bool) string {
 // declare fourteen of these between them.
 func PropertyFields(d format.Descriptor, into *Fields, tips *Tips) ([]PropertyField, []fyne.CanvasObject) {
 	owner := text.FormatOwner(d.ID)
-	fields, objects := DeclaredFields(owner, d.Properties, into, tips)
+	fields := make([]PropertyField, 0, len(d.Properties))
+	for _, p := range d.Properties {
+		fields = append(fields, fromProperty(p, false))
+	}
+	objects := DeclaredRowsWith(owner, fields, into, tips, func(name string) string { return name }, d)
 
 	// A rule binding two settings belongs beside them and nowhere else. Drawn
 	// from Min and Max alone, two number boxes would offer twenty thousand by
@@ -282,16 +286,29 @@ func DeclaredFields(owner text.Owner, declared []format.Property, into *Fields, 
 // drawing one declaration starts. A setting shown only while another has some
 // values is the third thing, and it lives here once (see applying).
 func DeclaredRows(owner text.Owner, fields []PropertyField, into *Fields, tips *Tips, address func(name string) string) []fyne.CanvasObject {
+	return DeclaredRowsWith(owner, fields, into, tips, address, format.Descriptor{})
+}
+
+// DeclaredRowsWith is DeclaredRows for the settings of a format, which may
+// require some of them to hold a value while others hold theirs - see
+// applying.required. A preset, a damage and a tool require nothing, and pass
+// an empty descriptor through DeclaredRows.
+func DeclaredRowsWith(owner text.Owner, fields []PropertyField, into *Fields, tips *Tips,
+	address func(name string) string, d format.Descriptor) []fyne.CanvasObject {
 	objects := make([]fyne.CanvasObject, 0, len(fields))
-	shown := &applying{fields: fields}
+	shown := &applying{fields: fields, required: d.Requirements(), formatID: d.ID,
+		into: into, address: address, marked: map[string]bool{}}
 	var heading fyne.CanvasObject
+	var block []int
 	for i, f := range fields {
 		p := f.Declared
+		folded := p.Group != "" && p.Folded
 		// A block of settings opens with its name, drawn as the name of a block
 		// inside a section - the same heading as the files inside an archive.
-		// tfg formats prints the same name in the same place.
+		// tfg formats prints the same name in the same place. A block the
+		// format folds has its name on the fold instead, see foldBlock.
 		switch {
-		case p.Group == "":
+		case p.Group == "" || folded:
 			heading = nil
 		case i == 0 || fields[i-1].Declared.Group != p.Group:
 			heading = Subheading(text.SettingGroup(owner, p.Group))
@@ -319,11 +336,55 @@ func DeclaredRows(owner text.Owner, fields []PropertyField, into *Fields, tips *
 		if longText(p) {
 			row = Wide(row)
 		}
-		objects = append(objects, row)
 		shown.rows = append(shown.rows, applyingRow{row: row, heading: heading, field: into.Lookup(at)})
+		if !folded {
+			objects = append(objects, row)
+			continue
+		}
+		// A folded block gathers its rows and goes on the screen as one fold
+		// where it ends.
+		block = append(block, i)
+		if i == len(fields)-1 || fields[i+1].Declared.Group != p.Group {
+			objects = append(objects, foldBlock(text.SettingGroup(owner, p.Group), fields, shown, block))
+			block = nil
+		}
 	}
 	shown.wire()
 	return objects
+}
+
+// foldBlock puts the rows of one block of settings in a fold that starts
+// folded, saying while folded which of them somebody chose. The fold is the
+// heading of each row, so it goes from the screen when none of them applies,
+// as a block's name does, and each field opens it when a refusal marks it.
+func foldBlock(title string, fields []PropertyField, shown *applying, block []int) fyne.CanvasObject {
+	rows := make([]fyne.CanvasObject, len(block))
+	for j, i := range block {
+		rows[j] = shown.rows[i].row
+	}
+	fold := NewGroupFolding(title, rows...)
+	// Said on closing and on every change of what applies. Say keeps the
+	// line hidden while the fold is open, where the rows speak for themselves.
+	say := func() { fold.Say(settingsSaidOf(fields, block)) }
+	fold.OnChange = func(open bool) {
+		if !open {
+			say()
+		}
+	}
+	shown.summaries = append(shown.summaries, say)
+	say()
+	for _, i := range block {
+		shown.rows[i].heading = fold.Object()
+		opensFrom(shown.rows[i].field, fold)
+	}
+	return fold.Object()
+}
+
+// opensFrom has a refusal marking field open the fold it stands in.
+func opensFrom(field *Field, fold *Folding) {
+	if field != nil {
+		field.unfold = func() { fold.Set(true) }
+	}
 }
 
 // longText is free text the declaration calls long, which takes the row the

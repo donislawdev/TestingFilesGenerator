@@ -111,7 +111,7 @@ func TestXMLRefusesAWideEncodingWithoutAMark(t *testing.T) {
 
 	for _, name := range []string{textenc.UTF16LE, textenc.UTF16BE} {
 		props := map[string]string{textenc.Setting: name, textenc.SettingBOM: "false"}
-		_, err := d.Generator.Plan(format.Request{Bytes: 4096, Seed: 7741, Label: true, Properties: props})
+		_, err := d.Plan(format.Request{Bytes: 4096, Seed: 7741, Label: true, Properties: props})
 		if err == nil {
 			t.Errorf("%s without a mark was accepted, and the specification requires one", name)
 			continue
@@ -121,16 +121,18 @@ func TestXMLRefusesAWideEncodingWithoutAMark(t *testing.T) {
 		// false" sends somebody to turn a setting on without saying why, and
 		// one naming only the encoding hides which knob to reach for.
 		msg := err.Error()
-		for _, part := range []string{textenc.SettingBOM, name, "byte order mark"} {
+		for _, part := range []string{textenc.SettingBOM, textenc.Setting, "byte order mark"} {
 			if !bytes.Contains([]byte(msg), []byte(part)) {
 				t.Errorf("%s: the refusal does not mention %q: %s", name, part, msg)
 			}
 		}
 
 		// The control: the same encoding WITH a mark is accepted, so the
-		// refusal is about the missing mark rather than about UTF-16.
+		// refusal is about the missing mark rather than about UTF-16. Through
+		// d.Plan like the refusal, so a declaration refusing the mark itself
+		// is caught here too.
 		props[textenc.SettingBOM] = "true"
-		if _, err := d.Generator.Plan(format.Request{
+		if _, err := d.Plan(format.Request{
 			Bytes: 4096, Seed: 7741, Label: true, Properties: props}); err != nil {
 			t.Errorf("%s with a mark was refused too, so the refusal is not about the mark: %v", name, err)
 		}
