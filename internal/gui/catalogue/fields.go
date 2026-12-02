@@ -128,7 +128,8 @@ func propertyField() Entry {
 	}
 	// A block of settings that changes a file only while a choice above it has
 	// one value, as a placeholder's colours do: on the screen with the choice
-	// there, and gone - name and all - with the choice anywhere else.
+	// there, and with the choice anywhere else its rows hidden and the line
+	// under its name saying what they are and what brings them back.
 	shown := []format.Property{
 		{Name: "content", Kind: format.PropertyChoice, Choices: []string{"placeholder", "test"}, Default: "test", Detail: "What the picture shows."},
 		{Name: "background", Kind: format.PropertyText, Shape: "a colour such as cccccc", Default: "cccccc", Detail: "The colour of a placeholder.",
@@ -136,7 +137,7 @@ func propertyField() Entry {
 	}
 	for _, c := range []struct{ caption, value string }{
 		{"a block shown while the choice above it has one value", "placeholder"},
-		{"the same block gone while the choice has another", "test"},
+		{"the same block hidden while the choice has another, named in the line under it", "test"},
 	} {
 		c := c
 		states = append(states, State{c.caption, func() fyne.CanvasObject {

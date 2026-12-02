@@ -300,9 +300,13 @@ func DeclaredRowsWith(owner text.Owner, fields []PropertyField, into *Fields, ti
 		into: into, address: address, marked: map[string]bool{}}
 	var heading fyne.CanvasObject
 	var block []int
+	first := 0
 	for i, f := range fields {
 		p := f.Declared
 		folded := p.Group != "" && p.Folded
+		if i == 0 || fields[i-1].Declared.Group != p.Group {
+			first = i
+		}
 		// A block of settings opens with its name, drawn as the name of a block
 		// inside a section - the same heading as the files inside an archive.
 		// tfg formats prints the same name in the same place. A block the
@@ -310,59 +314,78 @@ func DeclaredRowsWith(owner text.Owner, fields []PropertyField, into *Fields, ti
 		switch {
 		case p.Group == "" || folded:
 			heading = nil
-		case i == 0 || fields[i-1].Declared.Group != p.Group:
+		case i == first:
 			heading = Subheading(text.SettingGroup(owner, p.Group))
 			objects = append(objects, heading)
 		}
-		at := address(p.Name)
-		// A setting the format itself calls a size gets its count of bytes.
-		// Read off the declaration rather than off the name, so a format that
-		// declares a size tomorrow gets this without a line of window code -
-		// the same reason the field is drawn from the declaration at all.
-		if p.Kind == format.PropertySize {
-			into.InBytes(at)
-		}
-		// The label is the window's own wording and the key a recipe writes
-		// is behind the button. Until 2026-08-20 the key WAS the label, so a
-		// screen where every other name is capitalised and spaced carried
-		// bit_depth and entry_size among them.
-		//
-		// The button is what makes that safe rather than a loss: this is a tool
-		// whose window and whose recipe file are two ways into one engine, so
-		// somebody who finds a setting here has to be able to write it down.
-		// For a tool that is a flag rather than a recipe key - see WrittenAs.
-		row := into.Add(at, text.SettingLabel(p.Name), PropertyDetail(owner, p),
-			tips.Say(text.WrittenAs(owner, p.Name)), shapedFor(p, f.Control, text.IsTool(owner)))
-		if longText(p) {
-			row = Wide(row)
-		}
-		shown.rows = append(shown.rows, applyingRow{row: row, heading: heading, field: into.Lookup(at)})
-		if !folded {
+		row := declaredRow(owner, f, into, tips, address(p.Name))
+		shown.rows = append(shown.rows, applyingRow{row: row, heading: heading, field: into.Lookup(address(p.Name))})
+		if folded {
+			block = append(block, i)
+		} else {
 			objects = append(objects, row)
+		}
+		if i < len(fields)-1 && fields[i+1].Declared.Group == p.Group {
 			continue
 		}
-		// A folded block gathers its rows and goes on the screen as one fold
-		// where it ends.
-		block = append(block, i)
-		if i == len(fields)-1 || fields[i+1].Declared.Group != p.Group {
-			objects = append(objects, foldBlock(text.SettingGroup(owner, p.Group), fields, shown, block))
+		// The block ends here. The line naming its hidden settings goes under
+		// its last row, and a folded block goes on the screen as one fold.
+		line := shown.lineFor(first, i, heading)
+		switch {
+		case folded:
+			objects = append(objects, foldBlock(text.SettingGroup(owner, p.Group), fields, shown, block, line))
 			block = nil
+		case line != nil:
+			objects = append(objects, line.note)
 		}
 	}
 	shown.wire()
 	return objects
 }
 
+// declaredRow is the row of one declared setting, registered under at.
+func declaredRow(owner text.Owner, f PropertyField, into *Fields, tips *Tips, at string) fyne.CanvasObject {
+	p := f.Declared
+	// A setting the format itself calls a size gets its count of bytes.
+	// Read off the declaration rather than off the name, so a format that
+	// declares a size tomorrow gets this without a line of window code -
+	// the same reason the field is drawn from the declaration at all.
+	if p.Kind == format.PropertySize {
+		into.InBytes(at)
+	}
+	// The label is the window's own wording and the key a recipe writes
+	// is behind the button. Until 2026-08-20 the key WAS the label, so a
+	// screen where every other name is capitalised and spaced carried
+	// bit_depth and entry_size among them.
+	//
+	// The button is what makes that safe rather than a loss: this is a tool
+	// whose window and whose recipe file are two ways into one engine, so
+	// somebody who finds a setting here has to be able to write it down.
+	// For a tool that is a flag rather than a recipe key - see WrittenAs.
+	row := into.Add(at, text.SettingLabel(p.Name), PropertyDetail(owner, p),
+		tips.Say(text.WrittenAs(owner, p.Name)), shapedFor(p, f.Control, text.IsTool(owner)))
+	if longText(p) {
+		row = Wide(row)
+	}
+	return row
+}
+
 // foldBlock puts the rows of one block of settings in a fold that starts
 // folded, saying while folded which of them somebody chose. The fold is the
 // heading of each row, so it goes from the screen when none of them applies,
 // as a block's name does, and each field opens it when a refusal marks it.
-func foldBlock(title string, fields []PropertyField, shown *applying, block []int) fyne.CanvasObject {
-	rows := make([]fyne.CanvasObject, len(block))
-	for j, i := range block {
-		rows[j] = shown.rows[i].row
+func foldBlock(title string, fields []PropertyField, shown *applying, block []int, line *hiddenLine) fyne.CanvasObject {
+	rows := make([]fyne.CanvasObject, 0, len(block)+1)
+	for _, i := range block {
+		rows = append(rows, shown.rows[i].row)
+	}
+	if line != nil {
+		rows = append(rows, line.note)
 	}
 	fold := NewGroupFolding(title, rows...)
+	if line != nil {
+		line.heading = fold.Object()
+	}
 	// Said on closing and on every change of what applies. Say keeps the
 	// line hidden while the fold is open, where the rows speak for themselves.
 	say := func() { fold.Say(settingsSaidOf(fields, block)) }

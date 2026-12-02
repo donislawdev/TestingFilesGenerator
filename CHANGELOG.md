@@ -26,11 +26,12 @@ because it turns other people's test suites red.
 
 - **The window shows a format's settings only while they change the file.**
   OTLP listed the settings of spans, log records and metrics together, and one
-  chosen for the wrong signal was refused only after Generate. Log, the
-  archives, PDF and XML had the same kind of rule. Such a setting now appears
-  when it applies, and a value one setting needs because of another is shown
-  under its box straight away. The deliberately broken spellings of OTLP and
-  the PDF metadata start folded, saying what was chosen in them.
+  chosen for the wrong signal was refused only after Generate. Such a setting
+  now appears when it applies, and until then a line under its block names it
+  and what brings it back, for example "Available when Signal is traces: Depth
+  and Status mix". A value one setting needs because of another is shown under
+  its box at once. The unusual spellings of OTLP and the PDF metadata
+  start folded.
 - **A refusal about two settings says which one to change.** It reads, for
   example, "depth cannot be "5" - it shapes spans, and it changes nothing while
   signal is logs. Change signal, or leave depth out". A refusal about a pair

@@ -370,9 +370,17 @@ func TestAPlaceholderSettingIsOnTheScreenExactlyWhileItApplies(t *testing.T) {
 					t.Errorf("%s, %s: the row of %s is shown=%v, where %v was due", s.name, step, p.Name, got, want)
 				}
 			}
-			shown := slices.Contains(strings.Split(shownText(s.object), "\n"), heading)
-			if want := value == "placeholder"; shown != want {
-				t.Errorf("%s, %s: the heading %q is shown=%v, where %v was due", s.name, step, heading, shown, want)
+			// The heading stays since 2026-12-02, and with the rows hidden
+			// the line under it names them and the change that shows them
+			// (hiddenline_test.go) - a block simply gone was a block nobody
+			// knew to look for.
+			lines := strings.Split(shownText(s.object), "\n")
+			if !slices.Contains(lines, heading) {
+				t.Errorf("%s, %s: the heading %q is gone", s.name, step, heading)
+			}
+			named := namedInALine(lines, text.SettingLabel("background"))
+			if want := value != "placeholder"; named != want {
+				t.Errorf("%s, %s: a line names the hidden background=%v, where %v was due", s.name, step, named, want)
 			}
 		}
 		preview := func() string {

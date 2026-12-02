@@ -179,6 +179,11 @@
     "hash": "sha256-bb58ca050419",
     "other": "Same as the system ({{.Language}})"
   },
+  "ClausesJoinedOr": {
+    "description": "Shown in the window. Carries these values, each of which has to stay spelled exactly that way: {{.Head}}, {{.Last}}.",
+    "hash": "sha256-ab0c1a4099e1",
+    "other": "{{.Head}}, or {{.Last}}"
+  },
   "CommandCommaInDamage": {
     "description": "Shown on the line under the buttons after Copy command is pressed, or under a box whose value a command line cannot carry. tfg, PowerShell, bash, zsh, PATH and --damage stay as they are.",
     "hash": "sha256-9e8ab62cbc41",
@@ -546,6 +551,16 @@
     "description": "The heading at the top of a screen.",
     "hash": "sha256-f79ebae4aae3",
     "other": "Closing"
+  },
+  "HiddenSettingsAvailableWhen": {
+    "description": "Shown in the window. Carries these values, each of which has to stay spelled exactly that way: {{.When}}, {{.Names}}.",
+    "hash": "sha256-f6880d745dee",
+    "other": "Available when {{.When}}: {{.Names}}."
+  },
+  "HiddenSettingsAvailableWithOther": {
+    "description": "Shown in the window. Carries these values, each of which has to stay spelled exactly that way: {{.On}}, {{.Names}}.",
+    "hash": "sha256-55bbe533ac3e",
+    "other": "Available with other values of {{.On}}: {{.Names}}."
   },
   "HintBasePreset": {
     "description": "The line under a field name, saying what the field does.",
@@ -1076,6 +1091,21 @@
     "description": "The heading over a group of fields.",
     "hash": "sha256-6e7d50e84f47",
     "other": "Result"
+  },
+  "SettingAtLeast": {
+    "description": "Shown in the window. Carries these values, each of which has to stay spelled exactly that way: {{.Setting}}, {{.Floor}}.",
+    "hash": "sha256-22f52dfbc766",
+    "other": "{{.Setting}} is {{.Floor}} or more"
+  },
+  "SettingFilledIn": {
+    "description": "Shown in the window. Carries one value, {{.Setting}}, which has to stay spelled exactly that way.",
+    "hash": "sha256-b8659bde1bf0",
+    "other": "{{.Setting}} is filled in"
+  },
+  "SettingIs": {
+    "description": "Shown in the window. Carries these values, each of which has to stay spelled exactly that way: {{.Setting}}, {{.Values}}.",
+    "hash": "sha256-02c3db75fb8e",
+    "other": "{{.Setting}} is {{.Values}}"
   },
   "SettingKey": {
     "description": "Shown in the window. Carries one value, {{.Key}}, which has to stay spelled exactly that way.",

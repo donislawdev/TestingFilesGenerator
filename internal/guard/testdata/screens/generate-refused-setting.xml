@@ -62,10 +62,10 @@
 										</widget>
 									</container>
 								</container>
-								<container pos="0,73" size="820x518">
-									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x518" strokeColor="button" strokeWidth="1"/>
-									<container size="820x518">
-										<container pos="16,16" size="788x486">
+								<container pos="0,73" size="820x581">
+									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x581" strokeColor="button" strokeWidth="1"/>
+									<container size="820x581">
+										<container pos="16,16" size="788x549">
 											<container size="788x36">
 												<container pos="-8,0" size="796x36">
 													<container size="792x36">
@@ -88,7 +88,7 @@
 													</container>
 												</container>
 											</container>
-											<container pos="0,52" size="788x433">
+											<container pos="0,52" size="788x497">
 												<container size="185x83">
 													<container size="185x60">
 														<container size="185x24">
@@ -290,15 +290,15 @@
 														</container>
 													</container>
 												</container>
-												<container pos="0,184" size="788x249">
-													<container size="788x249">
-														<container size="788x249">
-															<rectangle radius="8" size="788x249" strokeColor="button" strokeWidth="1"/>
-															<container size="788x249">
-																<rectangle fillColor="rgba(211,211,215,255)" radius="4" size="4x249"/>
+												<container pos="0,184" size="788x312">
+													<container size="788x312">
+														<container size="788x312">
+															<rectangle radius="8" size="788x312" strokeColor="button" strokeWidth="1"/>
+															<container size="788x312">
+																<rectangle fillColor="rgba(211,211,215,255)" radius="4" size="4x312"/>
 															</container>
-															<container size="788x249">
-																<container pos="12,4" size="764x241">
+															<container size="788x312">
+																<container pos="12,4" size="764x304">
 																	<container size="764x36">
 																		<container pos="-8,0" size="772x36">
 																			<container size="768x36">
@@ -321,7 +321,7 @@
 																			</container>
 																		</container>
 																	</container>
-																	<container pos="0,52" size="764x189">
+																	<container pos="0,52" size="764x252">
 																		<container size="374x81">
 																			<container size="374x60">
 																				<container size="374x24">
@@ -418,7 +418,21 @@
 																				</container>
 																			</container>
 																		</container>
-																		<widget pos="0,174" size="764x14" type="*parts.QuietText">
+																		<container pos="0,174" size="764x16">
+																			<widget pos="-6,-6" size="776x28" type="*widget.Label">
+																				<widget size="776x28" type="*widget.RichText">
+																					<text bold pos="6,6" size="81x16">Placeholder</text>
+																				</widget>
+																			</widget>
+																		</container>
+																		<widget pos="0,207" size="764x14" type="*parts.QuietText">
+																			<container size="764x14">
+																				<widget pos="-6,-6" size="776x26" type="*widget.RichText">
+																					<text color="placeholder" pos="6,6" size="467x14" textSize="12">Available when Content is placeholder: Text, Background, Foreground and Guides.</text>
+																				</widget>
+																			</container>
+																		</widget>
+																		<widget pos="0,238" size="764x14" type="*parts.QuietText">
 																			<container size="764x14">
 																				<widget pos="-6,-6" size="776x26" type="*widget.RichText">
 																					<text color="placeholder" pos="6,6" size="599x14" textSize="12">Width times Height cannot pass 40 megapixels, because the picture is held in memory while it is encoded</text>
@@ -437,7 +451,7 @@
 										</container>
 									</container>
 								</container>
-								<container pos="0,615" size="820x222">
+								<container pos="0,678" size="820x222">
 									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x222" strokeColor="button" strokeWidth="1"/>
 									<container size="820x222">
 										<container pos="16,16" size="788x190">

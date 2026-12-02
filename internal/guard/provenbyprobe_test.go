@@ -229,6 +229,12 @@ var provenByProbe = map[string]string{
 		"the folded pitfalls still said \"ID encoding base64\".",
 	"TestJoiningTheConditionThatAlwaysHoldsKeepsWhatItMeans": "red on 2026-12-02 before the fix in all four joins: " +
 		"And with the empty condition on either side applied beside the test pattern, and Or did not.",
+	// Written on 2026-12-02 with the line naming hidden settings
+	// (docs/USTAWIENIA-WARUNKOWE-2026-12-01.md section 10).
+	"TestTheChangeALineNamesBringsTheSettingBack": "a canary of its own - a line saying the depth of otlp appears " +
+		"when the signal is logs has to be caught - and a floor of 500 hidden settings asked about.",
+	"TestEveryHiddenSettingIsNamedOnTheScreen": "broken by hand on 2026-12-02 by leaving every line empty: red in 202 " +
+		"places, each a hidden setting no line named.",
 	"TestAskingForDirectoryEntriesInAFlatArchiveNamesBothSettings": "broken by hand on 2026-12-01 by taking the condition " +
 		"off directory_entries (format.AtLeast on depth) in the archive declaration: red, the pair was accepted.",
 	"TestARegistryRefusesAConditionItCannotKeep": "a canary of its own - a condition on a choice declared before it has to be " +
