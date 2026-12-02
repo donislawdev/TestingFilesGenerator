@@ -1740,8 +1740,8 @@ MUTATIONS = [
         "adding a batch goes back into the scrolling form, where one batch is taller than the window",
         "internal/gui/window/recipe.go",
         # Repointed 2026-10-14, when GitHub joined Donate in the bar.
-        "r.footer(rail(append(append(outwardButtons(host), parts.Divider(), r.addBtn), links...)...)),",
-        "r.footer(rail(append(outwardButtons(host), links...)...)),",
+        "r.footer(railOf(host, []fyne.CanvasObject{r.addBtn}, links), offerRecipeCopy(r, host)),",
+        "r.footer(railOf(host, nil, links), offerRecipeCopy(r, host)),",
         "TestAddingABatchIsReachableWithoutScrolling",
     ),
     (
@@ -2209,8 +2209,8 @@ MUTATIONS = [
         # value somebody chose in the same grey as the hint in an empty box.
         "a switched off value goes back to being drawn like a hint",
         "internal/gui/parts/theme.go",
-        "theme.ColorNameDisabled:  hex(0xC7, 0xC7, 0xCC),",
-        "theme.ColorNameDisabled:  hex(0xA2, 0xA2, 0xA9),",
+        "theme.ColorNameDisabled: hex(0xC7, 0xC7, 0xCC),",
+        "theme.ColorNameDisabled: hex(0xA2, 0xA2, 0xA9),",
         "TestAValueSwitchedOffIsItsOwnStepBetweenAValueAndAHint",
     ),
     (
@@ -2218,8 +2218,8 @@ MUTATIONS = [
         # value: a disabled value is content somebody typed.
         "the light palette puts a switched off value further away than a hint",
         "internal/gui/parts/theme.go",
-        "theme.ColorNameDisabled:  hex(0x3D, 0x3D, 0x42),",
-        "theme.ColorNameDisabled:  hex(0x8A, 0x8A, 0x8A),",
+        "theme.ColorNameDisabled: hex(0x3D, 0x3D, 0x42),",
+        "theme.ColorNameDisabled: hex(0x8A, 0x8A, 0x8A),",
         "TestASwitchedOffValueIsEasierToReadThanAHint",
     ),
     (
@@ -2357,10 +2357,10 @@ MUTATIONS = [
         # The two least related controls in the window stood side by side in one
         # style at the left of the bar, so proximity said they were a pair.
         "Add a batch goes back to standing as a pair with the button before it",
-        "internal/gui/window/recipe.go",
+        "internal/gui/window/run.go",
         # Repointed 2026-10-14, when GitHub came to stand between the two.
-        "append(outwardButtons(host), parts.Divider(), r.addBtn)",
-        "append(outwardButtons(host), r.addBtn)",
+        "\t\titems = append(append(items, parts.Divider()), own...)",
+        "\t\titems = append(items, own...)",
         "TestAddABatchIsNotDrawnAsAPairWithTheButtonBeforeIt",
     ),
     (
@@ -3578,8 +3578,8 @@ MUTATIONS = [
         # to ask, and the title is the id spelled nicely.
         "the preset screen shows the name instead of the question it closes",
         "internal/gui/window/preset.go",
-        "p.about.Add(parts.Prose(text.PresetQuestion(chosen.ID, chosen.Question)))",
-        "p.about.Add(parts.Prose(text.PresetQuestion(chosen.ID, chosen.Title)))",
+        "p.about.Add(parts.Explanation(text.PresetQuestion(chosen.ID, chosen.Question)))",
+        "p.about.Add(parts.Explanation(text.PresetQuestion(chosen.ID, chosen.Title)))",
         "TestTheWindowDrawsAFieldForEveryPresetParameter",
     ),
     (
@@ -3981,8 +3981,8 @@ MUTATIONS = [
         # the keyboard nowhere.
         "a press on a segment stops taking the keyboard",
         "internal/gui/parts/segments.go",
-        "\ts.from.Take(s)\n\tif at := s.segmentAt(event.Position.X); at >= 0 {",
-        "\tif at := s.segmentAt(event.Position.X); at >= 0 {",
+        "\ts.from.Take(s)\n\tif at := s.segmentAt(event.Position.X); at >= 0 && !s.Held.Has(s.Options[at]) {",
+        "\tif at := s.segmentAt(event.Position.X); at >= 0 && !s.Held.Has(s.Options[at]) {",
         "TestAPressOnASegmentedSwitchPutsTheKeyboardOnItQuietly",
     ),
     (
@@ -4030,8 +4030,8 @@ MUTATIONS = [
         # a segmented control is over a label.
         "the segmented switch stops moving on the right arrow",
         "internal/gui/parts/segments.go",
-        "\t\t\ts.SetSelected(s.Options[at+1])",
-        "\t\t\ts.SetSelected(s.Options[at])",
+        "\tcase fyne.KeyRight:\n\t\tif at >= 0 {\n\t\t\tto = s.Held.reachable(s.Options, at, 1)",
+        "\tcase fyne.KeyRight:\n\t\tif at >= 0 {\n\t\t\tto = at",
         "TestASegmentedSwitchMovesTheChoiceWithTheArrows",
     ),
     (
@@ -4645,8 +4645,8 @@ MUTATIONS = [
         # Repointed 2026-09-23, when the row became parts.ButtonRow: its layout
         # stops placing anything.
         "internal/gui/parts/buttonrow.go",
-        "\t\to.Resize(min)\n\t\to.Move(fyne.NewPos(x, (size.Height-min.Height)/2))\n",
-        "\t\t_ = x\n",
+        "\t\t\to.Resize(min)\n\t\t\to.Move(fyne.NewPos(x, top+(height-min.Height)/2))\n",
+        "",
         "TestEveryButtonAPersonCanSeeIsReallyPressable",
     ),
     (
@@ -4750,8 +4750,8 @@ MUTATIONS = [
         # centres by working out where the row starts. Repointed 2026-09-24:
         # the row gives way to the right of centre when the rail needs it.
         "internal/gui/parts/buttonrow.go",
-        "\tx := fyne.Max((size.Width-b.MinSize(objects).Width)/2, b.clearLeft)\n",
-        "\tx := fyne.Max(float32(0)*size.Width, b.clearLeft)\n",
+        "\t\t\tx = fyne.Min((size.Width-width)/2, size.Width-b.clearRight-width)\n",
+        "\t\t\tx = fyne.Min(float32(0)*size.Width, size.Width-b.clearRight-width)\n",
         "TestTheButtonsThatRunSomethingSitInTheMiddle",
     ),
     (
@@ -5674,7 +5674,7 @@ MUTATIONS = [
         # The way out this refusal used to offer is one the window refuses:
         # leaving the directory out is exactly what the person just did. O125.
         "the empty directory refusal offers leaving it out again",
-        "internal/engine/engine.go",
+        "internal/engine/errors.go",
         "core.Says(\"engine.NoOutDirFix\", \"Name a directory, for example ./fixtures\")",
         "core.Says(\"engine.NoOutDirFix\", \"Name a directory, for example ./fixtures, or leave it out to use the current one\")",
         "TestTheEmptyDirectoryRefusalDoesNotOfferAWayOutThatIsRefused",
@@ -6482,8 +6482,8 @@ MUTATIONS = [
         # a form frozen for a run no longer says which way it is running with.
         "a frozen switch forgets which way is chosen",
         "internal/gui/parts/segments.go",
-        "\t\tif chosen {\n\t\t\tfill = PaletteColour(theme.ColorNameSelection, dark)\n\t\t}\n\tcase chosen:",
-        "\tcase chosen:",
+        "\t\tif chosen {\n\t\t\tfill = PaletteColour(theme.ColorNameSelection, dark)\n\t\t}\n\tcase held:",
+        "\tcase held:",
         "TestAFrozenSwitchStillShowsWhichWayIsChosen",
     ),
     (
@@ -6793,11 +6793,14 @@ MUTATIONS = [
         "TestNothingBranchesOrTakesMoreThanWhatAPersonCanFollow",
     ),
     (
+        # The first of the three tries to deploy. The pattern stops at the @, so a
+        # new commit of the action leaves the entry standing: the mutation puts a
+        # tag in front of whichever commit is there.
         "an action goes back to a tag somebody else can repoint, which is the "
         "supply chain question these workflows answer nowhere else",
         ".github/workflows/pages.yml",
-        "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
-        "actions/deploy-pages@v5",
+        "      - id: first\n        uses: actions/deploy-pages@",
+        "      - id: first\n        uses: actions/deploy-pages@v5  # ",
         "TestEveryActionIsPinnedToACommitRatherThanATag",
     ),
     (
@@ -6860,11 +6863,13 @@ MUTATIONS = [
         "TestCIRunsSemgrepAndDecidesFromTheReportRatherThanTheExitCode",
     ),
     (
+        # Three jobs carry the same condition. The comment above the publish job
+        # is what tells its condition from the other two.
         "the publish job stops asking whose repository the run came from, so a fork's "
         "pull request can reach the job that deploys the website",
         ".github/workflows/pages.yml",
-        "github.event.workflow_run.head_repository.full_name == github.repository",
-        "github.event.workflow_run.head_branch == 'main'",
+        "open once anyone can open a pull request.\n    if: >-\n      needs.ci.outputs.publish == 'true' &&\n      (github.event_name == 'workflow_dispatch' ||\n      (github.event.workflow_run.event == 'push' &&\n      github.event.workflow_run.head_repository.full_name == github.repository))",
+        "open once anyone can open a pull request.\n    if: >-\n      needs.ci.outputs.publish == 'true' &&\n      (github.event_name == 'workflow_dispatch' ||\n      (github.event.workflow_run.event == 'push' &&\n      github.event.workflow_run.head_branch == 'main'))",
         "TestTheSiteIsPublishedOnlyForAPushToThisRepository",
     ),
     (
@@ -6974,14 +6979,16 @@ MUTATIONS = [
         # modules of the command line binary are named by a section instead. A
         # section carries the whole licence text, so it was the stronger notice
         # with the weaker check.
+        # A digit added to whatever version is stated, so the next release of
+        # golang.org/x/text does not make the entry stale.
         "a module's own section states a version nobody builds",
         "THIRD-PARTY-NOTICES.md",
         # The number here follows the build: 0.40 became 0.41 on 2026-08-28
         # and 0.42 on 2026-09-22 (#112), 0.43 on 2026-10-19, and each time this
         # pattern went stale with it - a SKIP that reads like a proof, which
         # staleness.py names.
-        "Version 0.43.0. Supplies Unicode normalisation",
-        "Version 0.42.0. Supplies Unicode normalisation",
+        ". Supplies Unicode normalisation",
+        "1. Supplies Unicode normalisation",
         "TestTheNoticesFileNamesTheVersionsThatAreActuallyBuilt",
     ),
     (
@@ -7333,7 +7340,7 @@ MUTATIONS = [
     ),
     (
         "a TIFF writes its colour channels in the wrong order",
-        "internal/format/tiff/tiff.go",
+        "internal/format/tiff/pixels.go",
         "\t\trow[x*3] = uint8((x + off) % 256)\n\t\trow[x*3+1] = uint8((y + off) % 256)\n\t\trow[x*3+2] = uint8((x + y + off) % 256)",
         "\t\trow[x*3] = uint8((x + y + off) % 256)\n\t\trow[x*3+1] = uint8((y + off) % 256)\n\t\trow[x*3+2] = uint8((x + off) % 256)",
         "TestOurOwnGeneratorsHaveNotDrifted",
@@ -9355,8 +9362,8 @@ MUTATIONS = [
         # The other direction: the catalogue vouches for a part nobody has.
         "the catalogue covers a name parts does not export",
         "internal/gui/catalogue/words.go",
-        'Covers: []string{"Divider", "ActionBar"}',
-        'Covers: []string{"Dividers", "ActionBar"}',
+        "Covers: []string{\"Divider\", \"ActionBar\", \"ActionBarEnds\", \"ActionRow\"}",
+        "Covers: []string{\"Dividers\", \"ActionBar\", \"ActionBarEnds\", \"ActionRow\"}",
         "TestTheCatalogueCoversEveryPartAndNothingElse",
     ),
     (
@@ -10008,8 +10015,8 @@ MUTATIONS = [
         # a panel is a sentence with no edge anywhere.
         "the explanation stands on the panel colour again",
         "internal/gui/parts/detail.go",
-        "\tbox := container.NewStack(append(floatingCard(), Padded(Inset, Prose(detail)))...)",
-        "\tbox := container.NewStack(panelSurface(), Padded(Inset, Prose(detail)))",
+        "\tbox := container.NewStack(append(floatingCard(), Padded(Inset, Explanation(detail)))...)",
+        "\tbox := container.NewStack(panelSurface(), Padded(Inset, Explanation(detail)))",
         "TestTheExplanationFloatsOnTheSurfaceAnOpenListDoes",
     ),
     (
@@ -10140,8 +10147,8 @@ MUTATIONS = [
         # Generate keep the positions they had with Cancel beside them.
         "the row of buttons is not laid out again when the face comes off",
         "internal/gui/window/runbusy.go",
-        "\tb.bar.Hide()\n\tb.relay()",
-        "\tb.bar.Hide()",
+        "\tb.bar.Hide()\n\tif b.row != nil {\n\t\tparts.HoldRows(b.row, false)\n\t}\n\tb.relay()",
+        "\tb.bar.Hide()\n\tif b.row != nil {\n\t\tparts.HoldRows(b.row, false)\n\t}",
         "TestTheButtonsStandWhereTheyStoodAfterAPreview",
     ),
     (
@@ -11268,8 +11275,8 @@ MUTATIONS = [
     (
         "the run buttons stay centred however narrow, running under the rail",
         "internal/gui/parts/parts.go",
-        "\tkeep.clearLeft = room\n",
-        "\tkeep.clearLeft = 0\n",
+        "\tkeep.clearLeft, keep.clearRight = left, right\n",
+        "\tkeep.clearLeft, keep.clearRight = 0, right\n",
         "TestTheBarsButtonsClearItsRailInTheNarrowestWindow",
     ),
     (
@@ -12569,8 +12576,8 @@ MUTATIONS = [
     (
         "the page of a preset stops marking a default as our placeholder",
         "internal/site/presets.go",
-        "Detail: detail, Placeholder: s.Placeholder})",
-        "Detail: detail, Placeholder: false})",
+        "Detail: withCode(detail), Placeholder: s.Placeholder})",
+        "Detail: withCode(detail), Placeholder: false})",
         "TestTheSiteSaysWhatTheToolSays",
     ),
     (
@@ -13073,8 +13080,8 @@ MUTATIONS = [
     (
         "a preset's question is drawn as the registry wrote it",
         "internal/gui/window/preset.go",
-        "parts.Prose(text.PresetQuestion(chosen.ID, chosen.Question))",
-        "parts.Prose(chosen.Question)",
+        "parts.Explanation(text.PresetQuestion(chosen.ID, chosen.Question))",
+        "parts.Explanation(chosen.Question)",
         "TestNoSentenceOfTheRegistriesReachesTheWindowUndisguised",
     ),
     (
@@ -13704,8 +13711,8 @@ MUTATIONS = [
         # waiting on a queue nobody will close.
         "a written film does not close its pictures",
         "internal/format/webm/webm.go",
-        "	defer pics.Close()",
-        "	_ = pics.Close",
+        "\tdefer func() { pics.Close() }()",
+        "\t_ = pics.Close",
         "TestAFilmStoppedHalfWayLeavesNoHelperRunning",
     ),
     (
