@@ -713,8 +713,8 @@ MUTATIONS = [
     (
         "a size starts counting in thousands like a boundary",
         "internal/core/size.go",
-        'case "m", "mb", "mi", "mib":',
-        'case "mi", "mib":',
+        '{"mb", []string{"m", "mb", "mi", "mib"}, 1 << 20},',
+        '{"mb", []string{"mi", "mib"}, 1 << 20},',
         "TestASizeKeepsCountingIn1024s",
     ),
     (
@@ -2268,8 +2268,8 @@ MUTATIONS = [
         # at the same size.
         "a declared setting wears its recipe key as its label again",
         "internal/gui/parts/property.go",
-        "\t\trow := into.Add(at, text.SettingLabel(p.Name), PropertyDetail(owner, p),",
-        "\t\trow := into.Add(at, p.Name, PropertyDetail(owner, p),",
+        "\trow := into.Add(at, text.SettingLabel(p.Name), PropertyDetail(owner, p),",
+        "\trow := into.Add(at, p.Name, PropertyDetail(owner, p),",
         "TestNoSettingWearsItsRecipeKeyAsALabel",
     ),
     (
@@ -2277,8 +2277,8 @@ MUTATIONS = [
         # is the only spelling that works in a recipe.
         "the recipe key of a setting is nowhere on the screen",
         "internal/gui/parts/property.go",
-        "			tips.Say(text.WrittenAs(owner, p.Name)), shapedFor(p, f.Control, text.IsTool(owner)))",
-        "			NoDetail, shapedFor(p, f.Control, text.IsTool(owner)))",
+        "		tips.Say(text.WrittenAs(owner, p.Name)), shapedFor(p, f.Control, text.IsTool(owner)))",
+        "		NoDetail, shapedFor(p, f.Control, text.IsTool(owner)))",
         "TestTheRecipeKeyOfASettingIsStillReachable",
     ),
     (
@@ -5050,8 +5050,8 @@ MUTATIONS = [
         # to be written twice.
         "a declared setting that holds a size stops carrying its count",
         "internal/gui/parts/property.go",
-        "\t\tif p.Kind == format.PropertySize {\n\t\t\tinto.InBytes(at)\n\t\t}",
-        "\t\tif false && p.Kind == format.PropertySize {\n\t\t\tinto.InBytes(at)\n\t\t}",
+        "\tif p.Kind == format.PropertySize {\n\t\tinto.InBytes(at)\n\t}",
+        "\tif false && p.Kind == format.PropertySize {\n\t\tinto.InBytes(at)\n\t}",
         "TestADeclaredSizeSaysWhatItComesToOnEveryScreenThatDrawsOne",
     ),
     (
@@ -13246,8 +13246,8 @@ MUTATIONS = [
     (
         "a value declared long gets a box as narrow as a name again",
         "internal/gui/parts/property.go",
-        "\t\t\trow = Wide(row)\n",
-        "\t\t\t_ = row\n",
+        "\t\trow = Wide(row)\n",
+        "\t\t_ = row\n",
         "TestALongValueTakesTheRowAndOnTheToolsTabNothingElseButAPathDoes",
     ),
     (
@@ -14297,8 +14297,8 @@ MUTATIONS = [
     (
         "the floor of a page leaves its pictures out",
         "internal/format/htmlfile/html.go",
-        "min := minimumFor(s) + pictureBytes",
-        "min := minimumFor(s)",
+        "min := fixed + pictureBytes",
+        "min := fixed",
         "TestEveryHTMLSettingAnswersForItsOwnMinimum",
     ),
     (
