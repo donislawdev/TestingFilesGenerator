@@ -39,6 +39,13 @@ func TestEveryRuleBetweenSettingsIsDeclared(t *testing.T) {
 	for _, d := range format.All() {
 		found, n := undeclaredRules(d, plannedBy(d))
 		asked += n
+		// The floor below is the sum of every format, which one format asked
+		// nothing of does not move: its generator refusing every context
+		// would leave each of its rules unchecked and this guard green.
+		if n == 0 && slices.ContainsFunc(d.Properties, func(p format.Property) bool { return len(askedValues(p)) > 0 }) {
+			t.Errorf("%s: no request was asked - the generator refused every context or the declaration every "+
+				"value, so no rule between its settings was checked", d.ID)
+		}
 		for _, f := range found {
 			t.Error(f)
 		}

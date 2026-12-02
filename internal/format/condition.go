@@ -81,8 +81,18 @@ func Given(setting string) Condition {
 }
 
 // And is c holding together with other: every alternative of one beside every
-// alternative of the other.
+// alternative of the other. A condition with no alternatives always holds, so
+// it leaves the other one as it is, with c's reason when c gives one.
 func (c Condition) And(other Condition) Condition {
+	if c.IsZero() {
+		if !c.Because.IsZero() {
+			other.Because = c.Because
+		}
+		return other
+	}
+	if other.IsZero() {
+		return c
+	}
 	out := Condition{Because: c.Because}
 	for _, mine := range c.Any {
 		for _, theirs := range other.Any {
@@ -92,8 +102,12 @@ func (c Condition) And(other Condition) Condition {
 	return out
 }
 
-// Or is c with the alternatives of the others after its own.
+// Or is c with the alternatives of the others after its own. One that always
+// holds makes the whole always hold, which is the condition with none.
 func (c Condition) Or(others ...Condition) Condition {
+	if c.IsZero() || slices.ContainsFunc(others, Condition.IsZero) {
+		return Condition{}
+	}
 	out := Condition{Because: c.Because, Any: slices.Clone(c.Any)}
 	for _, o := range others {
 		out.Any = append(out.Any, o.Any...)

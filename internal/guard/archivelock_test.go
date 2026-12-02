@@ -357,7 +357,10 @@ func TestTheTwoHalvesOfALockHaveToAgree(t *testing.T) {
 			if !errors.As(err, &value) {
 				t.Fatalf("the refusal is %T, so it lands on a different exit code than a bad value: %v", err, err)
 			}
-			if value.AboutSetting() != c.about || !slices.Contains(value.AboutSettings(), archive.Encryption) {
+			// Both boxes in the list the window marks: the setting the
+			// refusal is about first is not by itself a box marked.
+			if value.AboutSetting() != c.about || !slices.Contains(value.AboutSettings(), c.about) ||
+				!slices.Contains(value.AboutSettings(), archive.Encryption) {
 				t.Errorf("the refusal is about %q marking %v, and the fields to mark are %q and %q",
 					value.AboutSetting(), value.AboutSettings(), c.about, archive.Encryption)
 			}

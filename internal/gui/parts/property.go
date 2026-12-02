@@ -363,12 +363,15 @@ func foldBlock(title string, fields []PropertyField, shown *applying, block []in
 		rows[j] = shown.rows[i].row
 	}
 	fold := NewGroupFolding(title, rows...)
+	// Said on closing and on every change of what applies. Say keeps the
+	// line hidden while the fold is open, where the rows speak for themselves.
 	say := func() { fold.Say(settingsSaidOf(fields, block)) }
 	fold.OnChange = func(open bool) {
 		if !open {
 			say()
 		}
 	}
+	shown.summaries = append(shown.summaries, say)
 	say()
 	for _, i := range block {
 		shown.rows[i].heading = fold.Object()

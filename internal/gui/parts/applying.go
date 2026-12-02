@@ -37,6 +37,10 @@ type applying struct {
 	// marked is the boxes a requirement said something under, so the words
 	// go when the requirement is kept and nothing else is taken with them.
 	marked map[string]bool
+	// summaries say again, on each folded block, what is chosen in it - after
+	// every change of what applies, so a folded line does not go on naming a
+	// setting the screen has hidden. See foldBlock.
+	summaries []func()
 }
 
 // applyingRow is one field as the form holds it.
@@ -129,12 +133,20 @@ func (a *applying) show() {
 			heading.Hide()
 		}
 	}
+	for _, say := range a.summaries {
+		say()
+	}
 	a.require()
 }
 
 // require says under the box of each setting a requirement holds to what it
 // needs while the condition holds and the box does not, and takes it back
 // once the box does or the condition stops holding.
+//
+// Every rule is asked before any box is touched, because one setting can be
+// held by several - pages of a pdf by mixed page sizes and by mixed
+// orientation - and a rule that does not hold taking back what another said
+// would leave the box quiet while Generate refuses the run.
 func (a *applying) require() {
 	if len(a.required) == 0 || a.into == nil {
 		return
@@ -144,9 +156,20 @@ func (a *applying) require() {
 		declared = append(declared, f.Declared)
 	}
 	value := func(name string) string { return valueIn(a.fields, name) }
+	var boxes []string
+	refusals := map[string]*format.PropertyValueError{}
 	for _, r := range a.required {
 		at := a.address(r.Must.Setting)
-		if refused := r.Refusal(a.formatID, declared, value); refused != nil {
+		if _, asked := refusals[at]; !asked {
+			boxes = append(boxes, at)
+			refusals[at] = nil
+		}
+		if refusals[at] == nil {
+			refusals[at] = r.Refusal(a.formatID, declared, value)
+		}
+	}
+	for _, at := range boxes {
+		if refused := refusals[at]; refused != nil {
 			a.marked[at] = a.into.Mark(at, refused)
 			continue
 		}

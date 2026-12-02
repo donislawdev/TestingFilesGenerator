@@ -264,6 +264,57 @@ func TestARegistryRefusesAConditionItCannotKeep(t *testing.T) {
 	}
 }
 
+// TestJoiningTheConditionThatAlwaysHoldsKeepsWhatItMeans joins the condition
+// with no alternatives, which always holds, to one that does not: on either
+// side of And it changes nothing, and on either side of Or it makes the whole
+// always hold. And of it built a condition with no alternatives until
+// 2026-12-02, a setting that always applies, and Or dropped it.
+func TestJoiningTheConditionThatAlwaysHoldsKeepsWhatItMeans(t *testing.T) {
+	content := format.Property{Name: "content", Kind: format.PropertyChoice,
+		Choices: []string{"placeholder", "test"}, Default: "placeholder"}
+	placeholder := format.When("content", "placeholder")
+	applies := func(c format.Condition, value string) bool {
+		p := format.Property{Name: "background", Kind: format.PropertyText, OnlyWhen: c}
+		return p.Applies([]format.Property{content, p}, func(name string) string {
+			if name == "content" {
+				return value
+			}
+			return ""
+		})
+	}
+	always := format.Condition{}
+	for name, c := range map[string]struct {
+		cond     format.Condition
+		withTest bool
+	}{
+		"always and placeholder": {always.And(placeholder), false},
+		"placeholder and always": {placeholder.And(always), false},
+		"always or placeholder":  {always.Or(placeholder), true},
+		"placeholder or always":  {placeholder.Or(always), true},
+	} {
+		if !applies(c.cond, "placeholder") {
+			t.Errorf("%s: does not apply beside the placeholder", name)
+		}
+		if got := applies(c.cond, "test"); got != c.withTest {
+			t.Errorf("%s: applies beside the test pattern is %v, and it should be %v", name, got, c.withTest)
+		}
+	}
+	// A reason a format really gives, so no sentence is made up here for the
+	// catalogue of sentences to find.
+	otlp, err := format.Get("otlp")
+	if err != nil {
+		t.Fatal(err)
+	}
+	i := slices.IndexFunc(otlp.Properties, func(p format.Property) bool { return p.Name == "depth" })
+	if i < 0 || otlp.Properties[i].OnlyWhen.Because.IsZero() {
+		t.Fatal("otlp has no depth with a reason, so there is no reason to carry")
+	}
+	why := otlp.Properties[i].OnlyWhen.Because
+	if got := always.For(why).And(placeholder).Because; got.ID() != why.ID() {
+		t.Errorf("the reason given on the condition that always holds was lost by And: %q", got.ID())
+	}
+}
+
 // TestAPlaceholderSettingIsOnTheScreenExactlyWhileItApplies walks both
 // screens through the content of a png and asks, after each step, which rows
 // are on the screen - read off the declaration, not off a list of names - and

@@ -128,9 +128,11 @@ func TestXMLRefusesAWideEncodingWithoutAMark(t *testing.T) {
 		}
 
 		// The control: the same encoding WITH a mark is accepted, so the
-		// refusal is about the missing mark rather than about UTF-16.
+		// refusal is about the missing mark rather than about UTF-16. Through
+		// d.Plan like the refusal, so a declaration refusing the mark itself
+		// is caught here too.
 		props[textenc.SettingBOM] = "true"
-		if _, err := d.Generator.Plan(format.Request{
+		if _, err := d.Plan(format.Request{
 			Bytes: 4096, Seed: 7741, Label: true, Properties: props}); err != nil {
 			t.Errorf("%s with a mark was refused too, so the refusal is not about the mark: %v", name, err)
 		}
