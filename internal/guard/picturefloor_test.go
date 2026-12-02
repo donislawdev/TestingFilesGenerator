@@ -8,11 +8,33 @@ import (
 	"testing"
 	"time"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
+	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/archive"
 	pic "github.com/donislawdev/TestingFilesGenerator/internal/format/picture"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 )
+
+// TestADamagedFileTooSmallForItsPicturesIsRefusedAtTheirFloor is the floor
+// through a damage that changes the length, which says it in the size on
+// disk: truncate, which also moves a size the format cannot write up to one
+// it can. Both walked from the floor and made every picture until a review of
+// #276 found it. Forty pictures, so a walk costs seconds rather than hours
+// when it comes back.
+func TestADamagedFileTooSmallForItsPicturesIsRefusedAtTheirFloor(t *testing.T) {
+	chain := damage.Chain{{ID: damage.Truncate, Values: damage.Values{damage.SettingMissing: "50"}}}
+	for _, id := range []string{"rtf", "eml", "html"} {
+		target := engine.Target{ID: "broken", Format: id, Sizes: engine.Uniform(1, 64<<10),
+			Properties: map[string]string{pic.Count: "40"}, Damage: chain}
+		_, err := engine.Plan([]engine.Target{target}, engine.Options{OutDir: t.TempDir(), Seed: 7, Command: "test",
+			ManifestName: engine.DefaultManifestName})
+		var below *format.BelowMinimumError
+		if !errors.As(err, &below) || !below.AtLeast || below.Requested != 64<<10 {
+			t.Errorf("%s cut in half at 64 KiB with 40 pictures: wanted a floor on disk and got %v", id, err)
+		}
+	}
+}
 
 // TestAFileTooSmallForItsPicturesIsRefusedBeforeAnyIsMade asks every format
 // that carries pictures (O376) two things about a size too small for them.

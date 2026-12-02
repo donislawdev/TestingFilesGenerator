@@ -211,6 +211,7 @@
   "engine.DamagedFloorWhy": { "hash": "sha256-7829143089a2", "other": "{{.Damage}} potrzebuje co najmniej {{.Floor}}" },
   "engine.DamagedSizeAtLeast": { "hash": "sha256-72fcb7ac9c01", "other": "Poproś o {{.Size}} albo więcej." },
   "engine.DamagedSizeAtMost": { "hash": "sha256-2174959715d1", "other": "Poproś o {{.Size}} albo mniej." },
+  "engine.DamagedSizeMoreThan": { "hash": "sha256-a8e05814f333", "other": "Poproś o więcej niż {{.Size}}." },
   "engine.EveryFileIsDifferent": { "hash": "sha256-ce926e40d0f8", "other": "każdy z {{.Files}} plików jest inny, więc każdy ma własny najmniejszy rozmiar" },
   "engine.FilesSoFar": { "hash": "sha256-83589d643302", "one": "{{.Count}} pliku", "few": "{{.Count}} plikach", "many": "{{.Count}} plikach", "other": "{{.Count}} plikach" },
   "engine.GeneratorCrash": { "hash": "sha256-efa280a3e7d4", "other": "generator {{.Format}} zatrzymał się na błędzie wewnętrznym w trakcie {{.While}}: {{.Value}}. To wada tego narzędzia, a nie coś, o co mogą poprosić ustawienia. Zgłoś ją razem z ustawieniami, które do niej doprowadziły" },

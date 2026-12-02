@@ -52,10 +52,15 @@ because it turns other people's test suites red.
   says that a fraction such as 1.5gb works. It gave only 10mb before.
 - **Choose opens its picker in the folder the box names.** For a file it opens
   in the folder the file is in, and for a folder not made yet in the nearest
-  folder above it. With an empty box it opens where it did before.
+  folder above it. A folder of more than 2000 files, such as the output of
+  earlier runs, opens it one folder up, so the window does not stop while the
+  picker reads them all. With an empty box it opens where it did before.
 
 ### Fixed
 
+- **Duplicate and Remove on Several batches are off while a run goes**, as Add
+  a batch already was. Pressed during a run, they changed the list of batches
+  while the run made the files it described.
 - **Many pictures in an RTF, EML or HTML file too small for them are refused
   at once.** The refusal came only after every picture was made, 38 seconds
   for 1000 of them. With more than 16 pictures it now comes before, naming the

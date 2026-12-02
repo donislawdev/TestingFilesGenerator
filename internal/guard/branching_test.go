@@ -66,7 +66,9 @@ const (
 	// out of the band.
 	// Lowered from 49 on 2026-11-13: the office package writer's padding part
 	// moved out of write into writePaddingPart, so write came out of the band.
-	crowdedDepthFunctions = 48
+	// Lowered from 48 on 2026-12-02: the answer of a path box's picker moved
+	// out of the closure in NewPathBox into answered.
+	crowdedDepthFunctions = 47
 
 	// An axis this set does not watch. crowding() asks n >= band, so nothing
 	// reaches it.

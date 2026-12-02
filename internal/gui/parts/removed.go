@@ -20,10 +20,14 @@ import (
 // sits at its right edge, about where Remove was. The words wrap and stand
 // level with the middle of the button, as BesideFields holds a button level
 // with the boxes beside it.
-func Removed(said string, undo func()) fyne.CanvasObject {
+//
+// The button comes back as well, for the screen to freeze with its form
+// while a run owns it (FreezeWith).
+func Removed(said string, undo func()) (fyne.CanvasObject, *Button) {
 	line := NewQuietText(said)
 	line.Wrapping = fyne.TextWrapWord
 	middle := container.NewVBox(layout.NewSpacer(), line, layout.NewSpacer())
-	back := ButtonRow(NewButton(Secondary, text.ButtonUndo(), undo))
-	return container.NewStack(panelSurface(), Padded(Inset, container.NewBorder(nil, nil, nil, back, Padded(TabInset, middle))))
+	button := NewButton(Secondary, text.ButtonUndo(), undo)
+	back := ButtonRow(button)
+	return container.NewStack(panelSurface(), Padded(Inset, container.NewBorder(nil, nil, nil, back, Padded(TabInset, middle)))), button
 }

@@ -249,11 +249,17 @@ func showBeside(picker *dialog.FileDialog, from string) {
 	}()
 }
 
-// folderNearest is the folder nearest to from as the toolkit names one, or
-// nil for the toolkit's own start. A folder found and gone before the toolkit
-// asked about it is refused, and leaves that start too.
+// pickerListsAtMost is the most entries a folder may hold for a picker to
+// open in it: about 120 ms of listing on the interface thread at 60 us an
+// entry, measured on 2026-12-02 (core.PickerStart).
+const pickerListsAtMost = 2000
+
+// folderNearest is the folder a picker opens in for from as the toolkit names
+// one (core.PickerStart), or nil for the toolkit's own start. A folder found
+// and gone before the toolkit asked about it is refused, and leaves that
+// start too.
 func folderNearest(from string) fyne.ListableURI {
-	dir := core.NearestFolder(from)
+	dir := core.PickerStart(from, pickerListsAtMost)
 	if dir == "" {
 		return nil
 	}

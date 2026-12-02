@@ -138,7 +138,8 @@ func withRemoval(r *Recipe, panels []fyne.CanvasObject) []fyne.CanvasObject {
 	if gone == nil {
 		return panels
 	}
-	line := parts.Removed(text.BatchRemoved(gone.batch.summary()), func() { undoRemoval(r) })
+	line, undo := parts.Removed(text.BatchRemoved(gone.batch.summary()), func() { undoRemoval(r) })
+	parts.FreezeWith(r.fields, undo)
 	return slices.Insert(panels, min(gone.at, len(panels)), line)
 }
 

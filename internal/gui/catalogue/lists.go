@@ -163,4 +163,7 @@ func removed() Entry {
 }
 
 // removedSaying is the line with Undo pressing nothing.
-func removedSaying(said string) fyne.CanvasObject { return parts.Removed(said, func() {}) }
+func removedSaying(said string) fyne.CanvasObject {
+	line, _ := parts.Removed(said, func() {})
+	return line
+}

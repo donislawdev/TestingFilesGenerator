@@ -84,6 +84,11 @@ type fakeHost struct {
 	// askedFrom is what the box held when a picker was last asked for, the
 	// path the picker is to open beside.
 	askedFrom string
+	// answerLater keeps the directory picker open: ChooseDirectory stores its
+	// answer in unanswered rather than calling it, for a guard asking what
+	// the window does while a picker has not answered yet.
+	answerLater bool
+	unanswered  func(string)
 	// pickedFile is what ChooseFile answers, askedFile how often it was asked,
 	// and copied the last text Copy was given - the things only the Tools tab
 	// asks of a window. Counted apart from asked, so a guard about the
@@ -458,6 +463,11 @@ const fakeSettingsFolder = `C:\settings\of\the\window`
 func (h *fakeHost) ChooseDirectory(from string, chosen func(string)) {
 	h.asked++
 	h.askedFrom = from
+	// Kept for the guard to answer when it asks for a picker still open.
+	if h.answerLater {
+		h.unanswered = chosen
+		return
+	}
 	// Always, including the empty answer that means somebody changed their
 	// mind. Staying silent here would make the caller's handling of that answer
 	// unreachable from any test.

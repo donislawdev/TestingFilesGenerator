@@ -43,14 +43,28 @@ func NewPathBox(box *Entry, takes Takes, choose func(from string, chosen func(st
 	if box.PlaceHolder == "" {
 		box.SetPlaceHolder(pathHint(takes))
 	}
-	pick := NewButton(Secondary, text.ButtonChoose(), func() {
-		choose(box.Text, func(path string) {
-			if path != "" {
-				box.SetText(path)
-			}
-		})
+	var pick *Button
+	pick = NewButton(Secondary, text.ButtonChoose(), func() {
+		pick.Disable()
+		choose(box.Text, func(path string) { answered(box, pick, path) })
 	})
 	return container.NewBorder(nil, nil, nil, pick, box)
+}
+
+// answered is the picker's answer reaching its box. The button is off from
+// the press until then: finding the folder to open in can take seconds on a
+// share that is not there, and a second press meanwhile opened a second
+// picker (review of #276). A box frozen in between belongs to a run, which
+// gives the button back when it thaws the form, and a path picked then would
+// change a box the run is not reading - so nothing is taken.
+func answered(box *Entry, pick *Button, path string) {
+	if box.Disabled() {
+		return
+	}
+	pick.Enable()
+	if path != "" {
+		box.SetText(path)
+	}
 }
 
 // pathHint is what an empty path box says, which is also the one place on the

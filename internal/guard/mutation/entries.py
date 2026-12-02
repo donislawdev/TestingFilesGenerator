@@ -1895,8 +1895,8 @@ MUTATIONS = [
     (
         "the room kept for a run's messages holds no line at all, so the bar still grows",
         "internal/gui/parts/parts.go",
-        'NewProgress(), widget.NewLabel("Ag")',
-        "NewProgress()",
+        "reserving{height: max(running, lines)}",
+        "reserving{height: 0 * max(running, lines)}",
         "TestTheRoomKeptForARunHoldsTheBarAndALine",
     ),
     (
@@ -4256,8 +4256,8 @@ MUTATIONS = [
         # the wiring - and the wiring is the part that goes wrong.
         "the chosen directory never reaches the field",
         "internal/gui/parts/pathbox.go",
-        "				box.SetText(path)",
-        "				_ = path",
+        "		box.SetText(path)",
+        "		_ = path",
         "TestBrowsingForADirectoryPutsItInTheField",
     ),
     (
@@ -4265,8 +4265,8 @@ MUTATIONS = [
         # cancelling sends the run at a directory nobody named.
         "cancelling the picker empties the directory field",
         "internal/gui/parts/pathbox.go",
-        "			if path != \"\" {",
-        "			if path == path {",
+        "	if path != \"\" {",
+        "	if path == path {",
         "TestCancellingTheDirectoryPickerLeavesTheFieldAlone",
     ),
     (

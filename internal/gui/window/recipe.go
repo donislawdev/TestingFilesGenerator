@@ -464,6 +464,9 @@ func (r *Recipe) batchBlock(index int, b *batch) fyne.CanvasObject {
 	if len(r.batches) > 1 || r.base.carriesTheRun() {
 		head = append(head, parts.NewButton(parts.Secondary, text.ButtonRemoveBatch(), func() { r.removeBatch(index) }).Removing())
 	}
+	for _, b := range head {
+		parts.FreezeWith(r.fields, b)
+	}
 	b.fold = parts.NewFolding(text.BatchHeading(index+1), head, rows...)
 	r.wire(b.fold, &b.folded, b.summary)
 	return b.fold.Object()

@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"testing"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
@@ -26,6 +27,42 @@ func TestThePickerStartsInTheFolderNearestToTheBox(t *testing.T) {
 	}
 	if len(startMisses(starts, func(box string) string { return box })) == 0 {
 		t.Error("the box handed on as it is starts every picker where it should, so this table asks nothing")
+	}
+}
+
+// TestAPickerDoesNotOpenInAFolderTooLargeToListAtOnce asks where the picker
+// opens when the folder a box names holds more entries than the picker lists
+// on the interface thread without holding the window still: in the folder
+// above when that one is small, and at the picker's own start when it is not
+// (core.PickerStart, review of #276). A ceiling of two entries, so the guard
+// makes three files rather than thousands.
+func TestAPickerDoesNotOpenInAFolderTooLargeToListAtOnce(t *testing.T) {
+	const most = 2
+	top := t.TempDir()
+	crowded := filepath.Join(top, "crowded")
+	for i := range most + 1 {
+		if err := os.MkdirAll(filepath.Join(crowded, strconv.Itoa(i)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	small := filepath.Join(crowded, "0")
+	for _, s := range []pickerStart{
+		{small, small},
+		{crowded, top},
+		{filepath.Join(crowded, "a file not made"), top},
+	} {
+		if got := core.PickerStart(s.box, most); got != s.folder {
+			t.Errorf("a box holding %q opens its picker in %q, not %q", s.box, got, s.folder)
+		}
+	}
+	// The folder above crowded too: the picker's own start.
+	for i := range most {
+		if err := os.MkdirAll(filepath.Join(top, "more"+strconv.Itoa(i)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := core.PickerStart(crowded, most); got != "" {
+		t.Errorf("a crowded folder under a crowded one opens its picker in %q, not at the picker's own start", got)
 	}
 }
 

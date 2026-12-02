@@ -34,7 +34,8 @@ func TestASecondRunIntoOneFolderIsSaidWholeUnderTheButtons(t *testing.T) {
 	if status == nil {
 		t.Fatal("this screen has no status line, so this guard read the wrong tree")
 	}
-	if !strings.Contains(status.Text, "The output directory already holds names this run would write") {
+	if !strings.Contains(status.Text, "The output directory already holds names this run would write") ||
+		!strings.Contains(status.Text, "carries the number 2") {
 		t.Fatalf("the second run did not say its names carry a number, so there is nothing to measure. It said:\n%s", status.Text)
 	}
 	room := scrollAround(content, status)

@@ -1063,6 +1063,11 @@
     "hash": "sha256-2174959715d1",
     "other": "Ask for {{.Size}} or less."
   },
+  "engine.DamagedSizeMoreThan": {
+    "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Size}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-a8e05814f333",
+    "other": "Ask for more than {{.Size}}."
+  },
   "engine.EveryFileIsDifferent": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Files}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-ce926e40d0f8",

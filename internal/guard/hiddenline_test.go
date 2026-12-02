@@ -1,6 +1,7 @@
 package guard
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -53,6 +54,28 @@ func TestTheChangeALineNamesBringsTheSettingBack(t *testing.T) {
 	if asked < 500 {
 		t.Fatalf("%d hidden settings asked about, where more than 500 were on 2026-12-02 - the contexts "+
 			"stopped being built, and a guard asking nothing is green", asked)
+	}
+
+	// The loop above tries the changes ShownBy names, so a ShownBy naming none
+	// passes it, and the screen still names the setting under "other values"
+	// (review of #276). Two settings one change brings back, and that change.
+	for _, a := range []struct {
+		format, setting string
+		context         map[string]string
+		on, value       string
+	}{
+		{"otlp", "depth", map[string]string{"signal": "metrics"}, "signal", "traces"},
+		{"png", "background", map[string]string{"content": "test"}, "content", "placeholder"},
+	} {
+		d, err := format.Get(a.format)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p := d.Properties[settingAt(t, d.Properties, a.setting)]
+		shown, _ := p.ShownBy(d.Properties, func(name string) string { return a.context[name] })
+		if !slices.ContainsFunc(shown, func(is format.Is) bool { return is.Setting == a.on && slices.Contains(is.Values, a.value) }) {
+			t.Errorf("%s %s beside %v: ShownBy names %v, not %s %s", a.format, a.setting, a.context, shown, a.on, a.value)
+		}
 	}
 
 	// The canary: depth of otlp is hidden beside logs, and a line claiming
