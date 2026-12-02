@@ -30,8 +30,8 @@ because it turns other people's test suites red.
   now appears when it applies, and until then a line under its block names it
   and what brings it back, for example "Available when Signal is traces: Depth
   and Status mix". A value one setting needs because of another is shown under
-  its box at once. The unusual spellings of OTLP and the PDF metadata
-  start folded.
+  its box at once. The PDF metadata and the OTLP block once called Pitfalls,
+  now Edge cases, start folded.
 - **A refusal about two settings says which one to change.** It reads, for
   example, "depth cannot be "5" - it shapes spans, and it changes nothing while
   signal is logs. Change signal, or leave depth out". A refusal about a pair

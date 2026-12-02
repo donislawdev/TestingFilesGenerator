@@ -3234,16 +3234,16 @@
 													<container pos="-8,0" size="796x36">
 														<container size="792x36">
 															<widget size="792x36" type="*parts.FoldHead">
-																<rectangle radius="6" size="91x36"/>
-																<rectangle radius="6" size="91x36" strokeColor="hyperlink"/>
+																<rectangle radius="6" size="122x36"/>
+																<rectangle radius="6" size="122x36" strokeColor="hyperlink"/>
 															</widget>
 															<container size="792x36">
 																<container pos="8,8" size="776x20">
 																	<widget size="20x20" type="*widget.Icon">
 																		<image fillMode="contain" rsc="menuExpandIcon" size="iconInlineSize" themed="placeholder"/>
 																	</widget>
-																	<text bold pos="24,0" size="47x20">Pitfalls</text>
-																	<container pos="75,0" size="0x20">
+																	<text bold pos="24,0" size="78x20">Edge cases</text>
+																	<container pos="106,0" size="0x20">
 																	</container>
 																</container>
 															</container>
@@ -3791,16 +3791,16 @@
 											<container pos="-8,0" size="796x36">
 												<container size="792x36">
 													<widget size="792x36" type="*parts.FoldHead">
-														<rectangle radius="6" size="224x36"/>
-														<rectangle radius="6" size="224x36" strokeColor="hyperlink"/>
+														<rectangle radius="6" size="255x36"/>
+														<rectangle radius="6" size="255x36" strokeColor="hyperlink"/>
 													</widget>
 													<container size="792x36">
 														<container pos="8,8" size="776x20">
 															<widget size="20x20" type="*widget.Icon">
 																<image fillMode="contain" rsc="menuExpandIcon" size="iconInlineSize" themed="placeholder"/>
 															</widget>
-															<text bold pos="24,0" size="47x20">Pitfalls</text>
-															<container pos="75,0" size="133x20">
+															<text bold pos="24,0" size="78x20">Edge cases</text>
+															<container pos="106,0" size="133x20">
 																<widget size="133x20" type="*parts.QuietText">
 																	<container size="133x20">
 																		<widget pos="-6,-6" size="145x32" type="*widget.RichText">
@@ -3869,16 +3869,16 @@
 																<container pos="-8,0" size="772x36">
 																	<container size="768x36">
 																		<widget size="768x36" type="*parts.FoldHead">
-																			<rectangle radius="6" size="91x36"/>
-																			<rectangle radius="6" size="91x36" strokeColor="hyperlink"/>
+																			<rectangle radius="6" size="122x36"/>
+																			<rectangle radius="6" size="122x36" strokeColor="hyperlink"/>
 																		</widget>
 																		<container size="768x36">
 																			<container pos="8,8" size="752x20">
 																				<widget size="20x20" type="*widget.Icon">
 																					<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="placeholder"/>
 																				</widget>
-																				<text bold pos="24,0" size="47x20">Pitfalls</text>
-																				<container pos="75,0" size="0x20">
+																				<text bold pos="24,0" size="78x20">Edge cases</text>
+																				<container pos="106,0" size="0x20">
 																				</container>
 																			</container>
 																		</container>

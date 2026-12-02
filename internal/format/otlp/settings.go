@@ -81,10 +81,10 @@ const (
 
 // The blocks the settings that shape one kind of record are drawn in.
 const (
-	spansGroup    = "Spans"
-	logsGroup     = "Log records"
-	metricsGroup  = "Metrics"
-	pitfallsGroup = "Pitfalls"
+	spansGroup     = "Spans"
+	logsGroup      = "Log records"
+	metricsGroup   = "Metrics"
+	edgeCasesGroup = "Edge cases"
 )
 
 // The layouts, under the names json and geojson use for theirs.

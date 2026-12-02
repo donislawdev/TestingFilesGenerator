@@ -162,8 +162,8 @@ func requiredAndFolded() State {
 		Properties: []format.Property{
 			{Name: "encoding", Kind: format.PropertyChoice, Choices: []string{"utf-16le", "utf-8"}, Default: "utf-8", Detail: "How the characters are written."},
 			{Name: "bom", Kind: format.PropertyBool, Default: "false", Detail: "Whether the file opens with a byte order mark."},
-			{Name: "key_case", Kind: format.PropertyChoice, Choices: []string{"camel", "snake"}, Default: "camel", Detail: "How keys are spelled.", Group: "Pitfalls", Folded: true},
-			{Name: "time_order", Kind: format.PropertyChoice, Choices: []string{"in-order", "out-of-order"}, Default: "in-order", Detail: "Whether times go forward.", Group: "Pitfalls", Folded: true},
+			{Name: "key_case", Kind: format.PropertyChoice, Choices: []string{"camel", "snake"}, Default: "camel", Detail: "How keys are spelled.", Group: "Edge cases", Folded: true},
+			{Name: "time_order", Kind: format.PropertyChoice, Choices: []string{"in-order", "out-of-order"}, Default: "in-order", Detail: "Whether times go forward.", Group: "Edge cases", Folded: true},
 		},
 	}
 	required.Properties = format.Requiring(required.Properties, format.Requirement{When: format.When("encoding", "utf-16le"),
@@ -299,12 +299,12 @@ func folding() Entry {
 	// the fold it heads.
 	return Entry{Name: "Folding", Covers: []string{"InnerFolding", "GroupFolding", "FoldHead"}, States: []State{
 		{"a block of settings, folded, saying what was chosen", func() fyne.CanvasObject {
-			f := parts.NewGroupFolding("Pitfalls", parts.Prose("inside the block"))
+			f := parts.NewGroupFolding("Edge cases", parts.Prose("inside the block"))
 			f.Say("ID encoding base64")
 			return f.Object()
 		}},
 		{"a block of settings, opened, inside the settings of a format", func() fyne.CanvasObject {
-			f := parts.NewGroupFolding("Pitfalls", parts.Prose("inside the block"))
+			f := parts.NewGroupFolding("Edge cases", parts.Prose("inside the block"))
 			f.Set(true)
 			return parts.NewInnerFolding("Settings for otlp", parts.Prose("above the block"), f.Object()).Object()
 		}},
