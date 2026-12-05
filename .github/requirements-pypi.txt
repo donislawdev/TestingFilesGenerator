@@ -14,5 +14,5 @@ pygments==2.21.0
     # via pytest
 pytest==9.2.0
     # via -r requirements-pypi.in
-uv==0.13.9
+uv==0.13.10
     # via -r requirements-pypi.in
