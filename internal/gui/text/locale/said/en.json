@@ -3300,6 +3300,11 @@
     "hash": "sha256-f69e05f3bab1",
     "other": "a recipe without targets has nothing to produce"
   },
+  "recipe.AScreenHasOneLabelSwitch": {
+    "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-4e461a68c629",
+    "other": "the Several batches screen has one Label switch for every batch, so a batch that differs from the others cannot be shown"
+  },
   "recipe.ATargetHasToSayWhat": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-21889853a052",
@@ -3615,6 +3620,11 @@
     "hash": "sha256-74efd135bbd0",
     "other": "locale {{.Locale}} is not available in this build"
   },
+  "recipe.MoveTheLabelToDefaults": {
+    "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-96ba2b73861e",
+    "other": "move the setting to defaults: label, or run the recipe with tfg generate"
+  },
   "recipe.NameADamageOrRemoveThe": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-3ab62a82689b",
@@ -3755,6 +3765,11 @@
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-d0670e6a8016",
     "other": "this setting is the name the file is handed to the system under test under, and this build cannot ask for a file with no name at all"
+  },
+  "recipe.SetsItsOwnLabel": {
+    "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Where}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-28a5c6dd02ae",
+    "other": "{{.Where}} sets its own label"
   },
   "recipe.SettingAnchorsTheSeedOfA": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",

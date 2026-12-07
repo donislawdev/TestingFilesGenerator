@@ -2317,8 +2317,8 @@ MUTATIONS = [
         # run and marks nothing, which reads as a button that did not work.
         "a refusal about a size lands on the box the switch is not showing",
         "internal/gui/window/recipe.go",
-        "	r.runner.readdress = r.readdressSizeWay",
-        "	r.runner.readdress = nil",
+        "return readdressDamage(r.readdressSizeWay(address)) }",
+        "return readdressDamage(address) }",
         "TestAStarIsOnEveryBoxTheRunWillNotDoWithout",
     ),
     (
@@ -5186,18 +5186,20 @@ MUTATIONS = [
         # somebody types out again.
         "copying a batch copies nothing but the batch",
         "internal/gui/window/recipelist.go",
-        "	to.count.SetText(from.count.Text)",
-        "	to.count.SetText(\"\")",
+        "	_ = fillBatch(r, to, index+1, copied)",
+        "	_ = copied",
         "TestACopiedBatchCarriesEverythingButItsName",
     ),
     (
         # The switch is built with the batch rather than with the panel that
         # draws it, so a copy can read it. Built later, a copy took the values
         # of the other two ways and then showed the first one.
+        # Since 2026-12-07 the way travels in the recipe a copy is filled from,
+        # and the filling is what chooses it.
         "a copied batch forgets which way it states its size",
-        "internal/gui/window/recipelist.go",
-        "	if from.sizeWay != nil && to.sizeWay != nil {",
-        "	if false && from.sizeWay != nil && to.sizeWay != nil {",
+        "internal/gui/window/recipeopen.go",
+        "if b.sizeWay.SetSelected(w.name()); b.sizeWay.Selected != w.name() {",
+        "if b.sizeWay.Selected != w.name() {",
         "TestACopiedBatchCarriesEverythingButItsName",
     ),
 (
@@ -5613,8 +5615,8 @@ MUTATIONS = [
     ),
     (
         "the recipe reader stops refusing what it could not read whole",
-        "internal/cli/recipecmd.go",
-        "if int64(len(src)) <= recipe.MaxBytes {",
+        "internal/recipe/file.go",
+        "if int64(len(src)) <= MaxBytes {",
         "if len(src) >= 0 {",
         "TestARecipeTooLargeToBeWrittenByHandIsRefused",
     ),
@@ -6061,9 +6063,9 @@ MUTATIONS = [
     ),
     (
         "the damage menu stops offering what the registry holds",
-        "internal/gui/window/generate.go",
-        "\tg.damage.pick = parts.NewChooser(append([]string{text.DamageNone()}, damage.Names()...),",
-        "\tg.damage.pick = parts.NewChooser(append([]string{text.DamageNone()}, []string{}...),",
+        "internal/gui/window/recipedamage.go",
+        "\tpick := parts.NewChooser(append([]string{text.DamageNone()}, damage.Names()...), nil)",
+        "\tpick := parts.NewChooser(append([]string{text.DamageNone()}, []string{}...), nil)",
         "TestTheWindowOffersEveryDamageThereIs",
     ),
     (
@@ -6757,8 +6759,8 @@ MUTATIONS = [
         "that matters most here - a function sits one level under a ceiling "
         "that was already exact, and no guard could see it",
         "internal/guard/branching_test.go",
+        "\tcrowdedDepthFunctions = 47\n",
         "\tcrowdedDepthFunctions = 48\n",
-        "\tcrowdedDepthFunctions = 49\n",
         "TestTheBranchingCeilingsAreTodaysMeasurementAndNotALooserNumber",
     ),
     (
@@ -9262,7 +9264,7 @@ MUTATIONS = [
         # A word of ours grows past its room: every screen's title is drawn
         # ten times over, so every one of them is cut on a shipped screen.
         "a screen's title is longer than the panel it heads",
-        "internal/gui/parts/parts.go",
+        "internal/gui/parts/screenhead.go",
         "	return oneLine(text, theme.SizeNameSubHeadingText)",
         "	return oneLine(text+text+text+text+text+text+text+text+text+text, theme.SizeNameSubHeadingText)",
         "TestEveryTitleAndBlockNameFitsWhereItStands",

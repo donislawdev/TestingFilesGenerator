@@ -247,9 +247,30 @@ var provenByProbe = map[string]string{
 	"TestAPickerDoesNotOpenInAFolderTooLargeToListAtOnce": "broken by hand on 2026-12-02 by opening in the " +
 		"nearest folder whatever it holds: red on the crowded folder and on the path under it.",
 	"TestNothingChangesTheListOfBatchesWhileARunOwnsTheScreen": "a canary of its own for the check of live " +
-		"controls, and broken by hand on 2026-12-02 by leaving Undo out of the freeze: red on Undo.",
+		"controls, and broken by hand on 2026-12-02 by leaving Undo out of the freeze: red on Undo. And on " +
+		"2026-12-07 by leaving Open recipe out of it: red on Open recipe.",
 	"TestARemovedBatchComesBackWithUndo": "broken by hand on 2026-12-02 twice: Undo putting the batch back at the " +
 		"end went red on the order, and the line left out of the screen went red on the missing sentence.",
+	// Open recipe, 2026-12-07 (docs/OPEN-RECIPE-2026-12-07.md). Each broken
+	// once by a script that changed one line, ran the guard and put it back.
+	"TestARecipeTakenApartComposesTheSameRun": "its own canary - every recipe that breaks its files, composed " +
+		"without the damage, must read as another run - and red on 2026-12-07 on the five gallery recipes with " +
+		"damage before Decompose read it.",
+	"TestEveryReadyMadeRecipeOpensOnTheScreenAsTheRecipeItIs": "its own canary - a count changed on the screen " +
+		"must compare as another recipe - and broken on 2026-12-07 seven ways: the folder not taken from the " +
+		"recipe's, the group, the send-as name, the damage settings or the files inside not put in, the label " +
+		"switch left on and the size way not chosen. Red on each.",
+	"TestARecipeThatIsNotOpenedLeavesTheScreenAsItWas": "broken on 2026-12-07 by swapping the form in whatever " +
+		"could not be shown, red on two damages, and by a ceiling a hundred times higher, red on too many batches.",
+	"TestUndoAfterOpeningARecipePutsBackTheFormThatWasThere": "broken on 2026-12-07 by Undo leaving the seed " +
+		"as opened, and by an Undo that puts nothing back: red on the copied recipe both times.",
+	"TestACopiedBatchIsTheBatchItWasCopiedFrom": "red on 2026-12-07 on the Duplicate it was written against, " +
+		"which lost a format setting, the files inside an archive and the damage of a batch.",
+	"TestARefusalAboutADamageSettingMarksTheBoxOfThatBatch": "broken on 2026-12-07 by registering the damage " +
+		"settings under the address of a batch's own settings: red, nothing marked at the damage setting.",
+	"TestOpenRecipeBesideTheTitleMovesNothingAndCoversNothing": "its own canary - two planted bands that overlap " +
+		"must meet and two that touch must not - and broken on 2026-12-07 three ways in parts.titleLine: the line " +
+		"grown to the button's height, the button at the top of the line, the title given the whole line. Red on each.",
 	"TestThePickerStartsInTheFolderNearestToTheBox": "a canary of its own - the box handed on as it is, without " +
 		"the walk up, has to miss. The button handing the box over was broken by hand on 2026-12-02: the two " +
 		"window guards that press Choose went red on all three screens.",

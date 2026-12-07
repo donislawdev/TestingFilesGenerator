@@ -185,8 +185,14 @@ func refusalsAWindowGets(t *testing.T) []error {
 // recipe.Compose, which writes the version, the sections and the separators
 // itself and only the keys of recipe.Document, one value to a key - and Single
 // batch and Presets write no recipe at all.
+//
+// A file written by hand and opened on Several batches can bring any of them
+// about. There the refusal speaks of the file the person chose and is about to
+// change, so the recipe's words are the ones that find the line.
 var notOnAScreen = map[string]string{
 	"placeholder.ColourIsEmpty": commentCutIt,
+
+	"recipe.MoveTheLabelToDefaults": openedFile,
 
 	"preset.ARecipeCanBuildOnlyOn":   presetFromAList,
 	"preset.RunTfgPresetListForThe":  presetFromAList,
@@ -254,7 +260,8 @@ const (
 	theFileItself   = "the file as a document - a screen writes one document of its own boxes, settled, through recipe.Compose"
 	theVersion      = "the version of the file - a screen writes the version this build reads"
 	oneValueABox    = "a setting written as a list - a screen writes one value to a box"
-	damageInARecipe = "a damage in a recipe - Several batches offers none, and Single batch writes no recipe"
+	damageInARecipe = "damage written as an empty list - Several batches writes the line only when a damage is chosen, and Single batch writes no recipe"
+	openedFile      = "a recipe file the form cannot show - only opening a file brings it about, and the refusal tells the person what to change in it"
 )
 
 // layoutsOf is every layout of a sentence: the one form, or both.

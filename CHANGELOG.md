@@ -27,6 +27,20 @@ because it turns other people's test suites red.
   with everything typed in it. The line stays until another batch is added,
   copied or removed.
 
+- **Several batches opens a recipe file.** Open recipe, at the right of the
+  screen's title, puts a recipe on the screen: one batch per target, the
+  preset it builds on, and its seed, manifest name and label setting. A relative output folder is
+  taken from the folder the recipe is in, so the files of a recipe from the
+  site land beside it, as they would with `tfg generate` run in that folder.
+  Undo puts back the form the recipe replaced.
+- **A file the screen cannot open is refused with every reason, and the form
+  stays as it was.** That is a recipe `tfg generate` refuses, a recipe with
+  more than 100 targets, a target that damages its files in more than one way
+  and a target with a label setting of its own. Run those with `tfg generate`.
+- **Each batch on Several batches can damage its files**, with the same list
+  and settings as Single batch. Copy command carries the damage into the
+  recipe it saves.
+
 ### Changed
 
 - **The window shows a format's settings only while they change the file.**
@@ -61,6 +75,8 @@ because it turns other people's test suites red.
 - **Duplicate and Remove on Several batches are off while a run goes**, as Add
   a batch already was. Pressed during a run, they changed the list of batches
   while the run made the files it described.
+- **Duplicate on Several batches copies the whole batch.** The copy left the
+  format's settings at their defaults and dropped the files inside an archive.
 - **Many pictures in an RTF, EML or HTML file too small for them are refused
   at once.** The refusal came only after every picture was made, 38 seconds
   for 1000 of them. With more than 16 pictures it now comes before, naming the

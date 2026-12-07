@@ -8,8 +8,8 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 )
 
-// Removed is what stands where something was taken away from a list, until
-// the next change to it: what went, and Undo, which puts it back as it was.
+// UndoLine is what stands where the last press changed a list, until the next
+// change to it: what the press did, and Undo, which puts back what it changed.
 //
 // Instead of a question before removing, which the audit of 2026-12-01 weighed
 // (UX-GUI-007 in docs/UX-AUDIT-GUI-2026-12-01.md): a question makes every
@@ -23,7 +23,7 @@ import (
 //
 // The button comes back as well, for the screen to freeze with its form
 // while a run owns it (FreezeWith).
-func Removed(said string, undo func()) (fyne.CanvasObject, *Button) {
+func UndoLine(said string, undo func()) (fyne.CanvasObject, *Button) {
 	line := NewQuietText(said)
 	line.Wrapping = fyne.TextWrapWord
 	middle := container.NewVBox(layout.NewSpacer(), line, layout.NewSpacer())

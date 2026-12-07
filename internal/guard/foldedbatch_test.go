@@ -292,6 +292,9 @@ func TestACopiedBatchCarriesEverythingButItsName(t *testing.T) {
 
 	entryUnder(t, batches, text.FieldTargetID()).SetText("invoices")
 	entryUnder(t, batches, text.FieldCount()).SetText("7")
+	// Typed and then left for another way, so the recipe leaves it out and
+	// only the copy of the boxes themselves can carry it.
+	setBox(t, screen.Fields(), recipe.TargetAddress(1, recipe.KeySize), "3mb")
 	chooseSizeWay(t, batches, text.SizeWayRange())
 	entryUnder(t, batches, text.FieldSizeRange()).SetText("1kb-8kb")
 
@@ -308,6 +311,7 @@ func TestACopiedBatchCarriesEverythingButItsName(t *testing.T) {
 	}{
 		{recipe.KeyCount, "7"},
 		{recipe.KeySizeRange, "1kb-8kb"},
+		{recipe.KeySize, "3mb"},
 	} {
 		if got := boxText(t, fields, recipe.TargetAddress(2, want.setting)); got != want.value {
 			t.Errorf("the copy has %q in its %s and the batch it came from has %q",

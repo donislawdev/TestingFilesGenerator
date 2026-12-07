@@ -53,6 +53,11 @@ var mayBeConcurrent = map[string]string{
 	// not answer took 21.0 s on 2026-11-26. The newest press wins, counted on
 	// the interface thread, and a guard waits on the group.
 	"internal/gui/window/copycommand.go": "where tfg is gets asked beside the window, so a folder on PATH that does not answer cannot freeze it",
+	// The same kind of wait again: Open recipe reads a file the person chose,
+	// which may sit on a network host, and judging a recipe at the size limit
+	// takes about a second (docs/OPEN-RECIPE-2026-12-07.md). The answer comes
+	// back through fyne.Do, and a guard waits on the group.
+	"internal/gui/window/recipeopen.go": "a recipe file is read and judged beside the window, so a slow disk or a large recipe cannot freeze it",
 	// Signals arrive on a channel by definition, and the handler has to run
 	// beside the work it interrupts.
 	"cmd/tfg/main.go": "the interrupt handler has to run beside the work it stops",

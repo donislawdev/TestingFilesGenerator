@@ -1,7 +1,7 @@
 package text
 
 // What stands where a batch was removed, until the next change to the list -
-// parts.Removed. Apart from screens.go, which stood at the longest a file here
+// parts.UndoLine. Apart from screens.go, which stood at the longest a file here
 // may be.
 
 // BatchRemoved says which batch went, in the words its folded head said:
@@ -17,5 +17,6 @@ func BatchRemoved(summary string) string {
 	return sayf("BatchRemovedSaying", "Batch removed: {{.Summary}}", map[string]any{"Summary": summary})
 }
 
-// ButtonUndo puts back what was just removed, as it was.
+// ButtonUndo puts back what the last change to the list replaced - a batch
+// removed, or the form a recipe was opened over - as it was.
 func ButtonUndo() string { return say("ButtonUndo", "Undo") }

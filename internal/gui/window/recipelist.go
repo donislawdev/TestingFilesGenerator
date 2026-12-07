@@ -18,7 +18,7 @@ import (
 // addBatch puts another batch at the end of the list, open under the ones
 // before it, which fold - see foldAbove.
 func (r *Recipe) addBatch() {
-	r.removed = nil
+	r.undo = nil
 	foldAbove(r, len(r.batches))
 	newBatchAtTheEnd(r)
 	afterAPress(r)
@@ -73,20 +73,28 @@ func (r *Recipe) duplicateBatch(index int) {
 	if index < 0 || index >= len(r.batches) {
 		return
 	}
-	r.removed = nil
+	r.undo = nil
 	from := r.batches[index]
 	to := r.newBatch()
 
-	to.formatPick.SetSelected(from.formatPick.Selected)
-	to.count.SetText(from.count.Text)
+	// Through what the batch puts in the recipe and the filling a recipe is
+	// opened with, so a part a batch gains is copied without a line here,
+	// where a list of fields to copy forgets the next part. Nothing can be
+	// left unshown: every value came out of the same controls it goes back
+	// into.
+	copied := from.draft()
+	copied.ID = ""
+	r.opening.loading = true
+	_ = fillBatch(r, to, index+1, copied)
+	r.opening.loading = false
+	// And the boxes of the ways of giving a size that are not in use, which
+	// the recipe leaves out - somebody switching back finds what they typed.
+	// The switch stays where the recipe put it: the size box says smallest
+	// only while the switch is on Smallest (smallestWord), so no box here
+	// moves it.
 	to.size.SetText(from.size.Text)
 	to.sizeRange.SetText(from.sizeRange.Text)
 	to.boundary.SetText(from.boundary.Text)
-	to.name.SetText(from.name.Text)
-	to.notes.takeFrom(from.notes)
-	if from.sizeWay != nil && to.sizeWay != nil {
-		to.sizeWay.SetSelected(from.sizeWay.Selected)
-	}
 
 	foldAbove(r, index+1)
 	rest := append([]*batch{to}, r.batches[index+1:]...)
@@ -105,7 +113,12 @@ func (r *Recipe) removeBatch(index int) {
 	if len(r.batches) <= 1 && !r.base.carriesTheRun() {
 		return
 	}
-	r.removed = &removal{batch: r.batches[index], at: index}
+	gone := r.batches[index]
+	r.undo = &undoable{
+		at:   index,
+		said: func() string { return text.BatchRemoved(gone.summary()) },
+		back: func() { r.batches = slices.Insert(r.batches, min(index, len(r.batches)), gone) },
+	}
 	// slices.Delete rather than append of the two halves, because it clears the
 	// place the last batch stood in: the halves glued together leave it
 	// holding that batch, boxes and all, until something is written over it.
@@ -113,46 +126,54 @@ func (r *Recipe) removeBatch(index int) {
 	afterAPress(r)
 }
 
-// removal is a batch Remove took away and the place it stood in, kept so
-// that Undo can put it back - parts.Removed stands in that place meanwhile.
+// undoable is the last press Undo can take back - a batch Remove took away,
+// or the form a recipe was opened over - with the line that offers to,
+// parts.UndoLine, standing where it happened.
 //
-// The batch itself rather than a copy of its values: its boxes are the same
-// widgets, so what comes back is everything that was typed, the settings of
-// its format, what it holds and whether it was folded, with nothing a copy
-// could forget (duplicateBatch copies a chosen few on purpose).
+// What comes back is what was there rather than a copy of its values: a
+// removed batch is the same widgets, so everything typed into it, the
+// settings of its format, what it holds and whether it was folded return
+// with nothing a copy could forget (duplicateBatch copies a chosen few on
+// purpose). The form under an opened recipe is the same batches and the same
+// base, for the same reason - see recipeopen.go.
 //
-// One removal, the last. Removing another replaces it, and adding or copying
-// a batch ends it: Undo is for the press just made, and a line offering to
-// bring back a batch from three changes ago would put it among batches that
-// moved since.
-type removal struct {
-	batch *batch
-	at    int
+// One, the last. Another press that changes the list replaces it, and adding
+// or copying a batch ends it: Undo is for the press just made, and a line
+// offering to bring back a batch from three changes ago would put it among
+// batches that moved since.
+type undoable struct {
+	// at is where the line stands among the batches.
+	at int
+	// said is what the line says, asked as it is drawn: a removed batch is
+	// named by what its folded head says.
+	said func() string
+	// back puts it back. The screen is laid out again afterwards.
+	back func()
 }
 
-// withRemoval is the panels with the line about the removed batch where it
-// stood, or as they are when nothing was removed. Past the end, which the
-// last batch removed with a preset carrying the run leaves, it goes last.
-func withRemoval(r *Recipe, panels []fyne.CanvasObject) []fyne.CanvasObject {
-	gone := r.removed
-	if gone == nil {
+// withUndo is the panels with the line about the last press where it
+// happened, or as they are when there is nothing to take back. Past the end,
+// which the last batch removed with a preset carrying the run leaves, it goes
+// last.
+func withUndo(r *Recipe, panels []fyne.CanvasObject) []fyne.CanvasObject {
+	last := r.undo
+	if last == nil {
 		return panels
 	}
-	line, undo := parts.Removed(text.BatchRemoved(gone.batch.summary()), func() { undoRemoval(r) })
+	line, undo := parts.UndoLine(last.said(), func() { undoLast(r) })
 	parts.FreezeWith(r.fields, undo)
-	return slices.Insert(panels, min(gone.at, len(panels)), line)
+	return slices.Insert(panels, min(last.at, len(panels)), line)
 }
 
-// undoRemoval puts the removed batch back where it stood. A second press,
-// queued while the first was rebuilding the screen, finds nothing to put
-// back and does nothing.
-func undoRemoval(r *Recipe) {
-	gone := r.removed
-	if gone == nil {
+// undoLast takes the last press back. A second press, queued while the first
+// was rebuilding the screen, finds nothing to take back and does nothing.
+func undoLast(r *Recipe) {
+	last := r.undo
+	if last == nil {
 		return
 	}
-	r.removed = nil
-	r.batches = slices.Insert(r.batches, min(gone.at, len(r.batches)), gone.batch)
+	r.undo = nil
+	last.back()
 	afterAPress(r)
 }
 

@@ -12,10 +12,10 @@ import (
 )
 
 // TestNothingChangesTheListOfBatchesWhileARunOwnsTheScreen holds a preview of
-// two batches, with a third just removed, and asks that Duplicate, Remove and
-// Undo are all off once the form has frozen - each changes the list of
-// batches, which the run owns, and Add a batch was off for that reason while
-// the three stayed live (review of #276).
+// two batches, with a third just removed, and asks that Duplicate, Remove,
+// Undo and Open recipe are all off once the form has frozen - each changes
+// the list of batches, which the run owns, and Add a batch was off for that
+// reason while the first three stayed live (review of #276).
 //
 // Asserted that the form froze, and that every button was found, so a guard
 // looking too early or at the wrong tree cannot pass by finding nothing live.
@@ -49,6 +49,7 @@ func TestNothingChangesTheListOfBatchesWhileARunOwnsTheScreen(t *testing.T) {
 		var objects []fyne.CanvasObject
 		for name, want := range map[string]int{
 			text.ButtonDuplicateBatch(): 2, text.ButtonRemoveBatch(): 2, text.ButtonUndo(): 1,
+			text.ButtonOpenRecipe(): 1,
 		} {
 			found := buttonsNamed(content, name)
 			if len(found) != want {

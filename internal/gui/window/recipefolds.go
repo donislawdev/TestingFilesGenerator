@@ -148,15 +148,6 @@ func newBatchNotes() batchNotes {
 	return n
 }
 
-// takeFrom copies what another batch's notes hold, for a copied batch.
-func (n batchNotes) takeFrom(from batchNotes) {
-	n.group.SetText(from.group.Text)
-	n.purpose.SetText(from.purpose.Text)
-	n.sendAs.SetText(from.sendAs.Text)
-	n.expected.SetSelected(from.expected.Selected)
-	n.reason.SetSelected(from.reason.Selected)
-}
-
 // wire puts a section into the state it was left in and keeps it there across
 // the rebuilds.
 //
