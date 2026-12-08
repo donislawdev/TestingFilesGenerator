@@ -47,10 +47,17 @@
 								<container size="820x49">
 									<container pos="16,0" size="788x49">
 										<container size="788x24">
-											<widget pos="-6,-6" size="800x36" type="*widget.Label">
-												<widget size="800x36" type="*widget.RichText">
-													<text bold pos="6,6" size="157x24" textSize="20">Several batches</text>
+											<container size="662x24">
+												<widget pos="-6,-6" size="674x36" type="*widget.Label">
+													<widget size="674x36" type="*widget.RichText">
+														<text bold pos="6,6" size="157x24" textSize="20">Several batches</text>
+													</widget>
 												</widget>
+											</container>
+											<widget pos="678,-2" size="109x28" type="*parts.Button">
+												<rectangle pos="-2,-2" radius="6" size="113x32" strokeColor="hyperlink"/>
+												<rectangle fillColor="button" radius="6" size="107x27" strokeColor="inputBorder" strokeWidth="1"/>
+												<text alignment="center" bold pos="6,6" size="97x16">Open recipe...</text>
 											</widget>
 										</container>
 										<widget pos="0,32" size="788x16" type="*parts.QuietText">
@@ -373,6 +380,33 @@
 																</container>
 															</container>
 														</container>
+														<container pos="603,76" size="185x193">
+															<container size="185x60">
+																<container size="185x24">
+																	<text color="rgba(211,211,215,255)" pos="0,3" size="54x16">Damage</text>
+																	<widget pos="62,0" size="24x24" type="*parts.DetailButton">
+																		<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
+																		<rectangle radius="6" size="24x24"/>
+																		<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
+																	</widget>
+																</container>
+																<container pos="0,32" size="185x28">
+																	<container size="185x28">
+																		<widget size="185x28" type="*parts.Chooser">
+																			<rectangle fillColor="inputBackground" radius="6" size="185x28"/>
+																			<rectangle size="0x0"/>
+																			<widget pos="3,3" size="156x22" type="*widget.RichText">
+																				<text pos="3,3" size="33x16">none</text>
+																			</widget>
+																			<widget pos="159,4" size="20x20" type="*widget.Icon">
+																				<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="primary"/>
+																			</widget>
+																		</widget>
+																		<rectangle radius="6" size="185x28" strokeColor="inputBorder" strokeWidth="1"/>
+																	</container>
+																</container>
+															</container>
+														</container>
 														<container pos="0,294" size="788x44">
 															<container size="788x44">
 																<rectangle radius="8" size="788x44" strokeColor="button" strokeWidth="1"/>
@@ -658,6 +692,33 @@
 																			</widget>
 																		</widget>
 																		<rectangle radius="6" size="185x28"/>
+																	</container>
+																</container>
+															</container>
+														</container>
+														<container pos="603,76" size="185x83">
+															<container size="185x60">
+																<container size="185x24">
+																	<text color="rgba(211,211,215,255)" pos="0,3" size="54x16">Damage</text>
+																	<widget pos="62,0" size="24x24" type="*parts.DetailButton">
+																		<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
+																		<rectangle radius="6" size="24x24"/>
+																		<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
+																	</widget>
+																</container>
+																<container pos="0,32" size="185x28">
+																	<container size="185x28">
+																		<widget size="185x28" type="*parts.Chooser">
+																			<rectangle fillColor="inputBackground" radius="6" size="185x28"/>
+																			<rectangle size="0x0"/>
+																			<widget pos="3,3" size="156x22" type="*widget.RichText">
+																				<text pos="3,3" size="33x16">none</text>
+																			</widget>
+																			<widget pos="159,4" size="20x20" type="*widget.Icon">
+																				<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="primary"/>
+																			</widget>
+																		</widget>
+																		<rectangle radius="6" size="185x28" strokeColor="inputBorder" strokeWidth="1"/>
 																	</container>
 																</container>
 															</container>

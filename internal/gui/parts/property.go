@@ -1,6 +1,7 @@
 package parts
 
 import (
+	"slices"
 	"strconv"
 
 	"fyne.io/fyne/v2"
@@ -40,6 +41,13 @@ type PropertyField struct {
 	// numbers were ours through defaulted, untouchable rule 5 - so hiding a
 	// typed value there would hide a real one.
 	Chosen func() bool
+	// Set puts a value into the control, as the text a recipe carries it as,
+	// and says whether the control can hold it: a menu holds only what it
+	// lists and a switch only true and false. A recipe a screen opens has
+	// been judged already, so a false here is a screen that cannot show a
+	// value the reader accepted - and the screen says so rather than showing
+	// something else.
+	Set func(string) bool
 	// Declared is the declaration the field was drawn from, so the rows can be
 	// laid out, and what the fields send worked out, from the fields alone -
 	// see DeclaredRows and StatedValues.
@@ -137,6 +145,13 @@ func choiceField(p format.Property, ofATool bool) PropertyField {
 		Control: sel,
 		Value:   func() string { return sel.Selected },
 		Chosen:  func() bool { return sel.Selected != "" && sel.Selected != p.Default },
+		Set: func(v string) bool {
+			if !slices.Contains(p.Choices, v) {
+				return false
+			}
+			sel.SetSelected(v)
+			return true
+		},
 	}
 }
 
@@ -157,6 +172,14 @@ func boolField(p format.Property) PropertyField {
 		Control: check,
 		Value:   func() string { return strconv.FormatBool(check.Checked) },
 		Chosen:  func() bool { return strconv.FormatBool(check.Checked) != p.Default },
+		Set: func(v string) bool {
+			on, err := strconv.ParseBool(v)
+			if err != nil || v != strconv.FormatBool(on) {
+				return false
+			}
+			check.SetChecked(on)
+			return true
+		},
 	}
 }
 
@@ -172,6 +195,10 @@ func textField(p format.Property, ofATool bool) PropertyField {
 		Value:   func() string { return entry.Text },
 		// A box answers on emptiness, for the reason on Chosen.
 		Chosen: func() bool { return entry.Text != "" },
+		Set: func(v string) bool {
+			entry.SetText(v)
+			return true
+		},
 	}
 }
 

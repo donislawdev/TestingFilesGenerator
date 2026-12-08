@@ -23,13 +23,14 @@ import (
 // that one target's worth of form had no room for: a size range, a boundary, a
 // class, a declared expectation, the files inside an archive.
 //
-// No file is read and none is written. The screen holds a recipe in memory and
-// runs it, which is the owner's decision of 2026-08-12: parity does not need
-// saving, because the threshold a guard asks about is a value found in the
-// manifest of a run started from the window. Opening and saving are a separate
-// piece of work with their own four states, and docs/GUI.md section 4.3 is
-// marked deferred rather than deleted, because the measurement behind the YAML
-// library choice will be needed the day it comes back.
+// No file is written. The screen holds a recipe in memory and runs it, which
+// is the owner's decision of 2026-08-12: parity does not need saving, because
+// the threshold a guard asks about is a value found in the manifest of a run
+// started from the window. A recipe file can be opened into it since
+// 2026-12-07 (recipeopen.go). Saving is a separate piece of work with its own
+// four states, and docs/GUI.md section 4.3 keeps it deferred rather than
+// deleted, because the measurement behind the YAML library choice will be
+// needed the day it comes back.
 //
 // The screen holds no rule about what a value may be. It collects text, hands it
 // to recipe.Compose, and lets Parse judge - so a size is "2mb" until the recipe
@@ -64,9 +65,9 @@ type Recipe struct {
 
 	batches []*batch
 
-	// removed is the batch the last press of Remove took away, for Undo -
-	// see removal. Nil when there is nothing to put back.
-	removed *removal
+	// undo is the last press Undo can take back - see undoable. Nil when
+	// there is nothing to put back.
+	undo *undoable
 
 	// baseBox, batchBox and outBox are refilled together by rebuild, and they have to be:
 	// the address of a setting carries the position of its batch, so the whole
@@ -80,6 +81,8 @@ type Recipe struct {
 	// addBtn lives in the bar at the foot rather than in the form, because the
 	// form scrolls and one batch is taller than the window (O112).
 	addBtn *parts.Button
+	// opening is Open recipe, at the head of the form - see recipeopen.go.
+	opening recipeOpening
 
 	outputFolder
 	manifest *parts.Entry
@@ -149,6 +152,9 @@ type batch struct {
 	props []parts.PropertyField
 
 	contents []*content
+
+	// damage is what this batch asks to have broken - see recipedamage.go.
+	damage batchDamage
 }
 
 // content is one entry of a contains list: what an archive holds.
@@ -167,8 +173,9 @@ func NewRecipe(host Host, links ...fyne.CanvasObject) *Recipe {
 	r := &Recipe{runner: newRunner(host.Later, host.Remembered, host.MachineMemory), host: host, tips: parts.NewTips()}
 	r.runner.settle = watchedSettle(host, r.runner, r.settle)
 	r.runner.offer.through(host)
-	// A refusal about a size belongs on the box the switch is showing.
-	r.runner.readdress = r.readdressSizeWay
+	// A refusal about a size belongs on the box the switch is showing, and
+	// one naming a batch's damage on that batch's menu.
+	r.runner.readdress = func(address string) string { return readdressDamage(r.readdressSizeWay(address)) }
 	// A box inside a folded batch cannot be brought into view by scrolling, so
 	// the fold is opened first - see runner.unfold.
 	r.runner.unfold = r.openFoldHolding
@@ -208,7 +215,10 @@ func NewRecipe(host Host, links ...fyne.CanvasObject) *Recipe {
 		nil,
 		r.footer(railOf(host, []fyne.CanvasObject{r.addBtn}, links), offerRecipeCopy(r, host)),
 		nil, nil,
-		(r.keepScroll(parts.VScroll(parts.Screen(parts.Titled(text.TabRecipe(), text.SubtitleRecipe()), r.baseBox, r.batchBox, r.outBox)))),
+		// Open recipe at the head of the form rather than in the bar beside
+		// Add a batch - see parts.TitledWith for why.
+		(r.keepScroll(parts.VScroll(parts.Screen(parts.TitledWith(text.TabRecipe(), text.SubtitleRecipe(), offerRecipeOpen(r)),
+			r.baseBox, r.batchBox, r.outBox)))),
 	))
 
 	// The format of the first batch has to be chosen for its declared settings
@@ -239,7 +249,9 @@ func NewRecipe(host Host, links ...fyne.CanvasObject) *Recipe {
 	// as in Open. A screen built on its own - which is how most of the
 	// guards build one - never goes through Open, and would otherwise have
 	// no way to wait for an answer that now comes back from a worker.
-	offerSettling(host, []interface{ Settled() }{r})
+	// A file being opened first, since putting it on the screen starts a
+	// check of its own.
+	offerSettling(host, []interface{ Settled() }{&r.opening, r})
 	return r
 }
 
@@ -280,6 +292,7 @@ func (r *Recipe) newBatch() *batch {
 		settingsFolded: true,
 	}
 	b.name.SetPlaceHolder(text.PlaceholderNameTemplate)
+	b.damage = newBatchDamage(r, b)
 	b.word = newSmallestWord(b.size, b.sizeWay)
 	// What happens if the box is left alone, in the place a box says that.
 	//
@@ -314,6 +327,11 @@ func (r *Recipe) newBatch() *batch {
 // batch after it. Registering the lot again is the only way that stays correct
 // without a second place remembering which index a widget belongs to.
 func (r *Recipe) rebuild() {
+	// A recipe being opened is put into controls that are not on the screen
+	// yet, and lays them out once when it is done - see recipeOpening.
+	if r.opening.loading {
+		return
+	}
 	r.fields.KeepFirst(0)
 	r.baseBox.RemoveAll()
 	r.batchBox.RemoveAll()
@@ -327,7 +345,7 @@ func (r *Recipe) rebuild() {
 	for i, b := range r.batches {
 		panels = append(panels, r.batchBlock(i, b))
 	}
-	panels = withRemoval(r, panels)
+	panels = withUndo(r, panels)
 	// Adding a batch is NOT in this list any more, as of 2026-08-19. It sat at
 	// the end of it - under the output section before that - and one batch is
 	// already taller than the window, so the only control that makes this
@@ -435,13 +453,15 @@ func (r *Recipe) batchBlock(index int, b *batch) fyne.CanvasObject {
 			r.tips.Say(text.DetailTargetID()), parts.Text(b.id)),
 		add(recipe.KeyName, text.FieldNameTemplate(), text.HintNameTemplate(),
 			r.tips.Say(text.DetailNameTemplate()), parts.Text(b.name)),
+		add(recipe.KeyDamage, text.FieldDamage(), text.HintDamage(),
+			r.tips.Say(text.DetailDamage()), b.damage.pick),
 	)
 
 	// A format that declares nothing has no settings section at all, so the
 	// list is filtered rather than padded: a nil in a column is a gap where a
 	// heading would be.
 	for _, section := range []fyne.CanvasObject{
-		r.declaredSettings(b, at), r.manifestNotes(b, add), r.contentsBlock(index, b),
+		r.declaredSettings(b, at), b.damageSettings(r, at), r.manifestNotes(b, add), r.contentsBlock(index, b),
 	} {
 		if section != nil {
 			rows = append(rows, section)
@@ -754,5 +774,6 @@ func (b *batch) draft() recipe.TargetDraft {
 		ExpectedReason: b.notes.reason.Selected,
 		Properties:     props,
 		Contains:       inside,
+		Damage:         b.damage.draft(),
 	}
 }

@@ -353,13 +353,10 @@ func (g *Generate) buildFields() {
 
 	// Every damage this build registered, asked of the registry rather than
 	// listed here - so a second one appears in this menu on the day it is
-	// registered. DamageNone leads, because a menu cannot be empty and "not
-	// damaged" is what this screen opens on: damage is the exception rather
-	// than the ordinary run.
+	// registered. The same menu every batch of the batch screen has - see
+	// damageMenu.
 	g.damage.box = parts.FieldColumn()
-	g.damage.pick = parts.NewChooser(append([]string{text.DamageNone()}, damage.Names()...),
-		g.onDamageChosen)
-	g.damage.pick.SetSelected(text.DamageNone())
+	g.damage.pick = damageMenu(g.onDamageChosen)
 
 	g.size = entry(startingSize, "")
 	g.sizing.build(g.size)
@@ -591,8 +588,8 @@ func (g *Generate) rebuildDamageFields() {
 // offers one. The batch screen is where a list belongs, next to the other
 // things a recipe says and a single target does not.
 func (g *Generate) chosenDamage() damage.Chain {
-	id := g.damage.pick.Selected
-	if id == "" || id == text.DamageNone() {
+	id := damageChosen(g.damage.pick)
+	if id == "" {
 		return nil
 	}
 	values := damage.Values{}
@@ -618,23 +615,22 @@ func (g *Generate) holdSmallest() {
 	holdSmallest(g.sizing.way, g.formatPick.Selected, g.properties(), g.tips)
 }
 
-// openFoldHolding opens the settings section when a refusal is about a box
-// inside it.
+// openFoldHolding opens the section a refusal's box is in - the format's
+// settings or the damage's.
 //
 // The same rule the batch screen states at length: a refusal that marks a box
 // nobody can see reads as a button that did nothing. Asked of the tree rather
-// than of the addresses, so a setting a format declares tomorrow is covered
-// without a line here - see parts.Folding.Holds.
+// than of the addresses, so a setting a format or a damage declares tomorrow
+// is covered without a line here - see parts.Folding.Holds.
 func (g *Generate) openFoldHolding(address string) {
-	if g.settings == nil {
-		return
-	}
 	field := g.fields.Lookup(address)
 	if field == nil {
 		return
 	}
-	if g.settings.Holds(field.Control) {
-		g.settings.Set(true)
+	for _, fold := range []*parts.Folding{g.settings, g.damage.fold} {
+		if fold != nil && fold.Holds(field.Control) {
+			fold.Set(true)
+		}
 	}
 }
 

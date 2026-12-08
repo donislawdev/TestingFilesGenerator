@@ -25,6 +25,11 @@
 # a jxl coded while it plans - and on the owner's machine under -race they
 # went from 47.0 to 47.7 s and from 11.3 to 24.0 s, so 86.2 and 52.2.
 #
+# TestEveryRuleBetweenSettingsIsDeclared and
+# TestAFileTooSmallForItsPicturesIsRefusedBeforeAnyIsMade came on 2026-12-07:
+# 97.8 s and 73.5 s on an Intel Xeon 8370C in the run on main after #279,
+# where their parts took 1.00 and 1.08 of their weights, so as measured.
+#
 # A test that is not here and takes 60 s or more fails its part with the line
 # to add. A test that is here and no longer exists fails every part.
 unlisted 0.58
@@ -39,9 +44,11 @@ unlisted 0.58
 130.0 TestTheMinimumThisToolPrintsStandsWhateverTheSeedIs
 124.3 TestFreeBoxesCarryPaddingOfAnyLength
 99.9 TestEveryBase64TextSizeIsExact
+97.8 TestEveryRuleBetweenSettingsIsDeclared
 93.8 TestAFilmPictureLargerThanAnyAV1LevelIsRefusedNotBroken
 86.2 TestAPlanIsTheSameHoweverManyFilesArePlannedAtOnce
 84.3 TestEveryFormatsMapIsTheOneItsStructureReadsBack
+73.5 TestAFileTooSmallForItsPicturesIsRefusedBeforeAnyIsMade
 68.2 TestADeclaredDefaultIsTheOneTheFormatUses
 65.9 TestNoGeneratorHoldsTheWholeFileInMemory
 65.6 TestADamagedFileIsExactlyTheSizeAskedFor

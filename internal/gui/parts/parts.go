@@ -65,16 +65,6 @@ func Subheading(text string) fyne.CanvasObject {
 	return oneLine(text, theme.SizeNameText)
 }
 
-// Title is the one line that says what a screen is for.
-//
-// Bigger than a field's name rather than the same size in the same weight,
-// which is what it was until 2026-08-11: the title of the screen and the label
-// of every field were one style, so nothing led the eye and the first point of
-// the UX section 7 checklist - squint, and see what stands out - had no answer.
-func Title(text string) fyne.CanvasObject {
-	return oneLine(text, theme.SizeNameSubHeadingText)
-}
-
 // oneLine is a bold line that stays one line: too long for its room, it ends
 // in an ellipsis at the room's edge instead of running past it.
 //
@@ -109,29 +99,6 @@ func oneLine(text string, size fyne.ThemeSizeName) fyne.CanvasObject {
 	return inkTight(label)
 }
 
-// Subtitle is the one quiet sentence under a screen's title, saying what the
-// screen is for.
-//
-// It exists because every work screen had two names until 2026-09-15: the word
-// on its tab and a title that said something else - "Single batch" over a
-// screen headed "Generate files". One vocabulary now: the tab's word is the
-// title, and what the title used to say is this sentence, in the colour of a
-// hint rather than of a value, so it reads as an explanation of the word above
-// it and not as a second heading competing with it.
-//
-// Wrapping words rather than canvas words, because a sentence wraps and a
-// name does not - the same split words and Prose make. Its colour is the
-// hint's, the same step the words on the strip stand at when they are not
-// chosen, so the head of a screen has one quiet colour and not two. QuietText,
-// because the toolkit draws a low importance label in the DISABLED colour, and
-// this palette keeps that a step brighter than a hint on purpose - see
-// ColorNameDisabled in theme.go.
-func Subtitle(sentence string) fyne.CanvasObject {
-	subtitle := NewQuietText(sentence)
-	subtitle.Wrapping = fyne.TextWrapWord
-	return subtitle
-}
-
 // Caption is a short quiet line over or under a thing, at the smallest rank
 // of the scale: the name of a state in the catalogue, the count of bytes
 // beside a size. The rank ByteCount has drawn since 2026-08-19, given a name
@@ -142,13 +109,6 @@ func Caption(text string) fyne.CanvasObject {
 	caption.Wrapping = fyne.TextWrapWord
 	caption.SizeName = theme.SizeNameCaptionText
 	return caption
-}
-
-// Titled is what stands above a screen's sections: its name, and under it the
-// sentence saying what it is for. The two are one step apart, the step a
-// field's name keeps from its box, because they are one thing read together.
-func Titled(name, sentence string) fyne.CanvasObject {
-	return Column(GapLabel, Title(name), Subtitle(sentence))
 }
 
 // Section groups fields that answer one question, under a name.

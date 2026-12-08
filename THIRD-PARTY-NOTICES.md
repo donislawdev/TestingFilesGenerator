@@ -121,7 +121,7 @@ Source: <https://go.googlesource.com/text>
 
 ## github.com/gen2brain/gav1d
 
-Version 0.2.10. Codes and reads AV1, which is what the picture inside an
+Version 0.3.0. Codes and reads AV1, which is what the picture inside an
 AVIF is. It is written in Go and assembly with no C in it and no module
 of its own behind it, so it brings nothing else along.
 
@@ -248,6 +248,11 @@ The toolkit went to v2.8.3 on 2026-11-30, on the same day as
 The licence and patent files of all three are byte for byte the ones at the
 versions before, and no module entered or left the graph.
 
+The toolkit went to v2.8.4 on 2026-12-07, on the same day as
+`github.com/gen2brain/gav1d` v0.3.0. The licence and patent files of both are
+byte for byte the ones at the versions before, and no module entered or left
+the graph.
+
 Two arrived later than the rest. `github.com/FyshOS/fancyfs` came in on the
 same day with the folder picker, because the toolkit's dialog package
 imports it to decorate folder icons. Its licence was read before it was
@@ -276,7 +281,7 @@ is the module's own MIT, carried unchanged.
 
 | module | version | licence | copyright |
 |---|---|---|---|
-| `fyne.io/fyne/v2` | v2.8.3 | BSD-3-Clause | (C) 2018 Fyne.io developers (see AUTHORS) |
+| `fyne.io/fyne/v2` | v2.8.4 | BSD-3-Clause | (C) 2018 Fyne.io developers (see AUTHORS) |
 | `fyne.io/systray` | v1.12.3-0.20260810170012-af4e8e793ec4 | Apache-2.0 | 2014 Brave New Software Project, Inc. |
 | `github.com/BurntSushi/toml` | v1.6.0 | MIT | (c) 2013 TOML authors |
 | `github.com/FyshOS/fancyfs` | v0.0.1 | BSD-3-Clause | (C) 2025 FyshOS developers (see AUTHORS) |
@@ -857,55 +862,55 @@ offered the toolkit less than it needs.
 
 | what | files in the archive | licence | copyright |
 |---|---|---|---|
-| Mesa 3D, llvmpipe software renderer, 26.2.4 | `opengl/libgallium_wgl.dll` and `opengl/opengl32.dll` | MIT AND Apache-2.0 WITH LLVM-exception AND BSL-1.0 | Copyright (C) 1999-2007 Brian Paul, Copyright (C) 2008 VMware, Inc. |
+| Mesa 3D, llvmpipe software renderer, 26.3.1 | `opengl/libgallium_wgl.dll` and `opengl/opengl32.dll` | MIT AND Apache-2.0 WITH LLVM-exception AND BSL-1.0 | Copyright (C) 1999-2007 Brian Paul, Copyright (C) 2008 VMware, Inc. |
 
-The two files are taken from `x64/` of `mesa3d-26.2.4-release-msvc.7z`, the
-MSVC release archive of the pal1000/mesa-dist-win project, version 26.2.4,
+The two files are taken from `x64/` of `mesa3d-26.3.1-release-msvc.7z`, the
+MSVC release archive of the pal1000/mesa-dist-win project, version 26.3.1,
 whose SHA-256 is
-`351fc8c8b695878ffb3eaa044b3ead08672a48b1a045e3c3e3975811df0f6695`. The
+`64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1`. The
 release workflow downloads that archive, checks the sum before it unpacks
 anything, and puts exactly these two files into the Windows archive of the
 window:
 
 | file | bytes | SHA-256 |
 |---|---|---|
-| `opengl/libgallium_wgl.dll` | 61868032 | `53e49adf87590d5b0cab8553b1e98084812040cc1fca8c487695b17b7af3702e` |
-| `opengl/opengl32.dll` | 139264 | `75b295fc80df0eaa8f1264c28663f6932c8b72d36513eb092556608858b7f5e0` |
+| `opengl/libgallium_wgl.dll` | 61728256 | `8f6a0670aaf73604ea0ad8241af583a4ebc21d8a0c112102fafe2bf7695ef6c4` |
+| `opengl/opengl32.dll` | 139264 | `2ae2472a335b400bbc0d16b99981feacb3a7653eb4add6f694ac0e6d6351bbb3` |
 
 The archive carries no licence file of its own - checked on 2026-09-17 and
-again for 26.2.4 on 2026-10-26, it holds one readme pointing at a web page
+again for 26.3.1 on 2026-12-07, it holds one readme pointing at a web page
 and two deployment scripts - so what is compiled into the two
 files was read from the sources of the pinned versions, and the bytes of the
 renderer were asked which of the build's components they hold:
 
-- **Mesa 26.2.4** is MIT: the core, the llvmpipe driver and the WGL frontend.
+- **Mesa 26.3.1** is MIT: the core, the llvmpipe driver and the WGL frontend.
   The core's line is quoted in the table, the driver is Copyright 2007
   VMware, Inc. Read from `docs/license.rst` and `licenses/` of Mesa at the
-  `mesa-26.2.4` tag. Two things in that tree carry a GPL identifier and
-  neither is in these files: Linux kernel headers under `include/drm-uapi`,
-  and headers of the freedreno and svga drivers, none of which a Windows
-  build compiles.
-- **LLVM 23.1.2**, compiled in for llvmpipe's code generation, is Apache-2.0
+  `mesa-26.3.1` tag. Three things in that tree carry a GPL identifier and
+  none is in these files: Linux kernel headers under `include/drm-uapi`, the
+  hardware tables of the etnaviv driver, and files of the freedreno and svga
+  drivers, none of which a Windows build compiles.
+- **LLVM 23.1.6**, compiled in for llvmpipe's code generation, is Apache-2.0
   WITH LLVM-exception. Its licence file states no copyright line under that
   licence, and the one it does carry - Copyright (c) 2003-2019 University of
   Illinois at Urbana-Champaign - belongs to the legacy licence the same file
-  reproduces. Read from `llvm/LICENSE.TXT` at `llvmorg-23.1.2`.
+  reproduces. Read from `llvm/LICENSE.TXT` at `llvmorg-23.1.6`.
 - The **C11 threads shim** Mesa compiles on Windows, `src/c11/impl/threads_win32.c`,
   is BSL-1.0, Copyright yohhoy 2012.
-- The **Direct3D 12 headers**, 1.619.5, used by the d3d12 driver that the same
+- The **Direct3D 12 headers**, 1.620.2, used by the d3d12 driver that the same
   file also carries, are MIT, Copyright (c) Microsoft Corporation.
 - **pal1000/mesa-dist-win**, whose scripts build and publish the archive, is
   MIT, Copyright (c) 2017-2020 pal1000. None of its own code is in the files.
 - Neither zlib nor zstd is compiled in, although both stand in the build
-  environment: the renderer holds none of their code, and its only mention of
-  zlib is LLVM saying it was built without it.
+  environment: the renderer holds none of their code, and every mention of
+  either is LLVM's own text about compression it was built without.
 
 The MIT and Apache-2.0 texts are reproduced above. The two texts below are
 reproduced from the files named beside them.
 
 ### LLVM-exception
 
-From `llvm/LICENSE.TXT` at `llvmorg-23.1.2`, the exceptions that follow the
+From `llvm/LICENSE.TXT` at `llvmorg-23.1.6`, the exceptions that follow the
 Apache License, Version 2.0 there.
 
 ```
@@ -928,7 +933,7 @@ Software.
 
 ### BSL-1.0
 
-From `licenses/BSL-1.0` of Mesa at the `mesa-26.2.4` tag.
+From `licenses/BSL-1.0` of Mesa at the `mesa-26.3.1` tag.
 
 ```
 Boost Software License - Version 1.0 - August 17th, 2003

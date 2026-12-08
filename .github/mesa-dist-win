@@ -1,5 +1,5 @@
-version=26.2.4
-archive=mesa3d-26.2.4-release-msvc.7z
-sha256=351fc8c8b695878ffb3eaa044b3ead08672a48b1a045e3c3e3975811df0f6695
-file=x64/libgallium_wgl.dll 53e49adf87590d5b0cab8553b1e98084812040cc1fca8c487695b17b7af3702e
-file=x64/opengl32.dll 75b295fc80df0eaa8f1264c28663f6932c8b72d36513eb092556608858b7f5e0
+version=26.3.1
+archive=mesa3d-26.3.1-release-msvc.7z
+sha256=64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1
+file=x64/libgallium_wgl.dll 8f6a0670aaf73604ea0ad8241af583a4ebc21d8a0c112102fafe2bf7695ef6c4
+file=x64/opengl32.dll 2ae2472a335b400bbc0d16b99981feacb3a7653eb4add6f694ac0e6d6351bbb3

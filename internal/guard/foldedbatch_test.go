@@ -292,6 +292,9 @@ func TestACopiedBatchCarriesEverythingButItsName(t *testing.T) {
 
 	entryUnder(t, batches, text.FieldTargetID()).SetText("invoices")
 	entryUnder(t, batches, text.FieldCount()).SetText("7")
+	// Typed and then left for another way, so the recipe leaves it out and
+	// only the copy of the boxes themselves can carry it.
+	setBox(t, screen.Fields(), recipe.TargetAddress(1, recipe.KeySize), "3mb")
 	chooseSizeWay(t, batches, text.SizeWayRange())
 	entryUnder(t, batches, text.FieldSizeRange()).SetText("1kb-8kb")
 
@@ -308,6 +311,7 @@ func TestACopiedBatchCarriesEverythingButItsName(t *testing.T) {
 	}{
 		{recipe.KeyCount, "7"},
 		{recipe.KeySizeRange, "1kb-8kb"},
+		{recipe.KeySize, "3mb"},
 	} {
 		if got := boxText(t, fields, recipe.TargetAddress(2, want.setting)); got != want.value {
 			t.Errorf("the copy has %q in its %s and the batch it came from has %q",
@@ -322,5 +326,17 @@ func TestACopiedBatchCarriesEverythingButItsName(t *testing.T) {
 	if got := sizeWaySwitchIn(t, batches, 2).Selected; got != text.SizeWayRange() {
 		t.Errorf("the copy states its size as %q where the batch it came from says %q",
 			got, text.SizeWayRange())
+	}
+
+	// With the range box empty too. A recipe says nothing about a way whose
+	// box is empty, so a copy made through the recipe alone would come back
+	// on the way an empty form starts on.
+	setBox(t, fields, recipe.TargetAddress(1, recipe.KeySizeRange), "")
+	if got := sizeWaySwitchIn(t, batches, 1).Selected; got != text.SizeWayRange() {
+		t.Fatalf("emptying the range box moved the first batch to %q, so this is not the case it means to be", got)
+	}
+	buttonsNamed(batches, text.ButtonDuplicateBatch())[0].OnTapped()
+	if got := sizeWaySwitchIn(t, batches, 2).Selected; got != text.SizeWayRange() {
+		t.Errorf("the copy of a batch on %q with its box empty states its size as %q", text.SizeWayRange(), got)
 	}
 }

@@ -159,6 +159,11 @@
     "hash": "sha256-520b7632c1e9",
     "other": "Open manifest"
   },
+  "ButtonOpenRecipe": {
+    "description": "The words on a button.",
+    "hash": "sha256-15fb56ddb366",
+    "other": "Open recipe..."
+  },
   "ButtonPreview": {
     "description": "The words on a button.",
     "hash": "sha256-324b134f57c7",
@@ -941,6 +946,45 @@
     "description": "Shown while a run is going. Carries these values, each of which has to stay spelled exactly that way: {{.Done}}, {{.Total}}, {{.BytesDone}}, {{.BytesTotal}}, {{.Percent}}.",
     "hash": "sha256-a9de146c2bba",
     "other": "{{.Done}}/{{.Total}} files  {{.BytesDone}} of {{.BytesTotal}}  {{.Percent}}%"
+  },
+  "RecipeDamagedSeveralWays": {
+    "description": "Shown in the window. One form per number, and a language may need more than the two English has - add them beside these. Carries these values, each of which has to stay spelled exactly that way: {{.Target}}, {{.Count}}.",
+    "hash": "sha256-6ade28fcc611",
+    "one": "Target {{.Target}} breaks its files in 1 way.",
+    "other": "Target {{.Target}} breaks its files in {{.Count}} ways, and a batch on this screen offers one damage. Keep one of them, or run the recipe with tfg generate."
+  },
+  "RecipeNotOpened": {
+    "description": "Shown in the window. Carries one value, {{.Name}}, which has to stay spelled exactly that way.",
+    "hash": "sha256-ac840d7bb53c",
+    "other": "{{.Name}} was not opened, and nothing on the screen changed."
+  },
+  "RecipeOpened": {
+    "description": "Shown in the window. One form per number, and a language may need more than the two English has - add them beside these. Carries these values, each of which has to stay spelled exactly that way: {{.Name}}, {{.Count}}.",
+    "hash": "sha256-827316883389",
+    "one": "Opened {{.Name}} - 1 batch",
+    "other": "Opened {{.Name}} - {{.Count}} batches"
+  },
+  "RecipeOpenedPresetOnly": {
+    "description": "Shown in the window. Carries one value, {{.Name}}, which has to stay spelled exactly that way.",
+    "hash": "sha256-0d3edcc1a14b",
+    "other": "Opened {{.Name}}"
+  },
+  "RecipeTooManyBatches": {
+    "description": "Shown in the window. One form per number, and a language may need more than the two English has - add them beside these. Carries these values, each of which has to stay spelled exactly that way: {{.Most}}, {{.Count}}.",
+    "hash": "sha256-56d1eafe30a6",
+    "one": "The recipe has 1 target, and this screen holds at most {{.Most}} batches. Run it with tfg generate, or split it into smaller recipes.",
+    "other": "The recipe has {{.Count}} targets, and this screen holds at most {{.Most}} batches, because every batch is a whole form. Run it with tfg generate, or split it into smaller recipes."
+  },
+  "RecipeTooManyRowsInside": {
+    "description": "Shown in the window. One form per number, and a language may need more than the two English has - add them beside these. Carries these values, each of which has to stay spelled exactly that way: {{.Most}}, {{.Count}}.",
+    "hash": "sha256-39c6a137c7d6",
+    "one": "The recipe has 1 entry under contains, and this screen holds at most {{.Most}} rows of files inside. Run it with tfg generate, or split it into smaller recipes.",
+    "other": "The recipe has {{.Count}} entries under contains, and this screen holds at most {{.Most}} rows of files inside, one per entry. Give an entry a count rather than repeating it, run the recipe with tfg generate, or split it into smaller recipes."
+  },
+  "RecipeValueNotShown": {
+    "description": "Shown in the window. Carries these values, each of which has to stay spelled exactly that way: {{.At}}, {{.Value}}.",
+    "hash": "sha256-0bcf4ea7fb78",
+    "other": "{{.At}} is {{.Value}} in the recipe, which this screen cannot show. Run the recipe with tfg generate."
   },
   "RefusedBeforeWriting": {
     "description": "Shown in the window.",

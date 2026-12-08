@@ -27,6 +27,24 @@ because it turns other people's test suites red.
   with everything typed in it. The line stays until another batch is added,
   copied or removed.
 
+- **Several batches opens a recipe file.** Open recipe, at the right of the
+  screen's title, puts a recipe on the screen: one batch per target, the
+  preset it builds on, and its seed, manifest name and label setting. A relative output folder is
+  taken from the folder the recipe is in, so the files of a recipe from the
+  site land beside it, as they would with `tfg generate` run in that folder.
+  Undo puts back the form the recipe replaced.
+- **A file the screen cannot open is refused with the reasons, and the form
+  stays as it was.** A file that is not a readable recipe is refused with
+  what is wrong in it. A readable recipe is refused when the screen cannot
+  hold it: more than 100 targets or 200 entries under `contains`,
+  `contains: []`, a target with its own label setting, or one that damages
+  its files more than one way. `tfg generate` runs such a recipe as it is.
+  A size below a format's minimum is opened into its box, and Preview says
+  so.
+- **Each batch on Several batches can damage its files**, with the same list
+  and settings as Single batch. Copy command carries the damage into the
+  recipe it saves.
+
 ### Changed
 
 - **The window shows a format's settings only while they change the file.**
@@ -55,12 +73,28 @@ because it turns other people's test suites red.
   folder above it. A folder of more than 2000 files, such as the output of
   earlier runs, opens it one folder up, so the window does not stop while the
   picker reads them all. With an empty box it opens where it did before.
+- **The Windows archive of the window carries Mesa 26.3.1.** The software
+  OpenGL renderer in the `opengl` folder, which the window loads only after
+  the graphics toolkit could not open a window, or when it is started with
+  `--software-gl`, moves from 26.2.4 to 26.3.1, built with LLVM 23.1.6. Its
+  licences are the same. `THIRD-PARTY-NOTICES.md` names the new files and
+  their sums.
+- **The window is built with Fyne 2.8.4.** This toolkit release fixes a
+  possible memory leak in windows with their own look and a lot of text, and
+  text after a character missing from the font being drawn too far to the
+  right. The command line tool does not contain the toolkit, and no generated
+  file changes.
 
 ### Fixed
 
+- **A refused damage setting on Single batch is shown, even with its section
+  shut.** Preview opens the damage's settings to mark the box it refused, as
+  it already did for the format's settings.
 - **Duplicate and Remove on Several batches are off while a run goes**, as Add
   a batch already was. Pressed during a run, they changed the list of batches
   while the run made the files it described.
+- **Duplicate on Several batches copies the whole batch.** The copy left the
+  format's settings at their defaults and dropped the files inside an archive.
 - **Many pictures in an RTF, EML or HTML file too small for them are refused
   at once.** The refusal came only after every picture was made, 38 seconds
   for 1000 of them. With more than 16 pictures it now comes before, naming the

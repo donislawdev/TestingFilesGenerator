@@ -148,15 +148,6 @@ func newBatchNotes() batchNotes {
 	return n
 }
 
-// takeFrom copies what another batch's notes hold, for a copied batch.
-func (n batchNotes) takeFrom(from batchNotes) {
-	n.group.SetText(from.group.Text)
-	n.purpose.SetText(from.purpose.Text)
-	n.sendAs.SetText(from.sendAs.Text)
-	n.expected.SetSelected(from.expected.Selected)
-	n.reason.SetSelected(from.reason.Selected)
-}
-
 // wire puts a section into the state it was left in and keeps it there across
 // the rebuilds.
 //
@@ -236,7 +227,7 @@ func (r *Recipe) openFoldHolding(address string) {
 		return
 	}
 	for _, b := range r.batches {
-		for _, fold := range []*parts.Folding{b.fold, b.settings, b.notes.fold} {
+		for _, fold := range []*parts.Folding{b.fold, b.settings, b.damage.fold, b.notes.fold} {
 			if fold != nil && fold.Holds(field.Control) {
 				fold.Set(true)
 			}

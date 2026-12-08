@@ -13,13 +13,23 @@ import (
 // thing a person looks at as a whole, which is why every rank is here once,
 // one under another, and once more with a long line to see where it wraps.
 func textRanks() Entry {
-	return Entry{Name: "Title", Covers: []string{"Subtitle", "Titled", "Heading", "Subheading", "Prose", "Explanation", "Note", "Caption", "QuietText", "Bullets", "Ledger"}, States: []State{
+	return Entry{Name: "Title", Covers: []string{"Subtitle", "Titled", "TitledWith", "Heading", "Subheading", "Prose", "Explanation", "Note", "Caption", "QuietText", "Bullets", "Ledger"}, States: []State{
 		{"the title of a screen", func() fyne.CanvasObject { return parts.Title("Single batch") }},
 		{"the sentence under a title", func() fyne.CanvasObject {
 			return parts.Subtitle("Files of one format, with a manifest that says how the system under test should react to them.")
 		}},
 		{"a title with its sentence", func() fyne.CanvasObject {
 			return parts.Titled("Single batch", "Files of one format, with a manifest that says how the system under test should react to them.")
+		}},
+		// The head of Several batches, and the same head with a title too long
+		// for the room the button leaves it - the title has to end before the
+		// button rather than run under it.
+		{"a title with a button for the whole screen", func() fyne.CanvasObject {
+			return parts.TitledWith("Several batches", "Several batches of files in one run, each with its own format and size.",
+				parts.NewButton(parts.Secondary, "Open recipe...", func() {}))
+		}},
+		{"a long title before its button", func() fyne.CanvasObject {
+			return parts.TitledWith(longText, longText, parts.NewButton(parts.Secondary, "Open recipe...", func() {}))
 		}},
 		{"the name of a field", func() fyne.CanvasObject { return parts.Heading("Output directory") }},
 		{"the name of a block inside a section", func() fyne.CanvasObject { return parts.Subheading("Typically finds") }},

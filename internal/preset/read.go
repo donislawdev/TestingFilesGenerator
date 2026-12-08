@@ -38,6 +38,17 @@ func (r *Read) Notes() []string {
 	return r.Expansion.Notes()
 }
 
+// OpenRecipe reads a file for a screen to hold: judged the way tfg generate
+// judges it, then taken apart into the text it was written with. A file this
+// refuses is refused with every problem it has, and nothing of it reaches the
+// screen - see docs/OPEN-RECIPE-2026-12-07.md section 2.
+func OpenRecipe(src []byte, name string) (recipe.Document, error) {
+	if _, err := ReadRecipe(src, name); err != nil {
+		return recipe.Document{}, err
+	}
+	return recipe.Decompose(src, name)
+}
+
 // ReadRecipe reads a file, expanding the preset it builds on if it builds
 // on one.
 //

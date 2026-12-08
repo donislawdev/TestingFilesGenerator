@@ -90,7 +90,20 @@ type TargetDraft struct {
 	ExpectedReason string
 
 	Properties map[string]string
-	Contains   []ContentDraft
+	// Contains is nil when the target states no contents, and an empty list
+	// when it states an archive holding nothing - two different files.
+	Contains []ContentDraft
+	// Damage is what to break about the files, in the order to break it - a
+	// list for the reason Target.Damage is one, although a screen offers one.
+	Damage []DamageDraft
+}
+
+// DamageDraft is one entry of a damage list, as typed: which damage, and the
+// settings it takes by name. An entry with no settings is written as the
+// name alone, the way a person writes it.
+type DamageDraft struct {
+	Type   string
+	Values map[string]string
 }
 
 // ContentDraft is one entry of a contains list, as typed.
@@ -221,7 +234,9 @@ func targetEntry(t TargetDraft) yaml.MapSlice {
 		}
 		entry = append(entry, yaml.MapItem{Key: "properties", Value: props})
 	}
-	if len(t.Contains) > 0 {
+	// Not len() > 0: an empty list is an archive holding nothing, and is
+	// written as one - see TargetDraft.Contains.
+	if t.Contains != nil {
 		inside := make([]yaml.MapSlice, 0, len(t.Contains))
 		for _, c := range t.Contains {
 			one := yaml.MapSlice{}
@@ -238,7 +253,30 @@ func targetEntry(t TargetDraft) yaml.MapSlice {
 		}
 		entry = append(entry, yaml.MapItem{Key: "contains", Value: inside})
 	}
+	if len(t.Damage) > 0 {
+		entry = append(entry, yaml.MapItem{Key: KeyDamage, Value: damageEntries(t.Damage)})
+	}
 	return entry
+}
+
+// damageEntries writes a damage list: the name alone where nothing else was
+// stated, and a mapping starting with type where something was, which are
+// the two forms damages reads. The settings sorted, for the reason
+// properties are.
+func damageEntries(chain []DamageDraft) []any {
+	out := make([]any, 0, len(chain))
+	for _, d := range chain {
+		if len(d.Values) == 0 {
+			out = append(out, written(d.Type))
+			continue
+		}
+		one := yaml.MapSlice{{Key: KeyDamageType, Value: written(d.Type)}}
+		for _, name := range sortedKeys(d.Values) {
+			one = append(one, yaml.MapItem{Key: name, Value: written(d.Values[name])})
+		}
+		out = append(out, one)
+	}
+	return out
 }
 
 // bareNumber is a value written the way a person writes it - 1024 rather than
@@ -409,9 +447,22 @@ func refuseUnwritable(d Document) error {
 			checkIn(inside, "count", c.Count)
 			checkIn(inside, "size", c.Size)
 		}
+		unwritableDamage(checkIn, where, t.Damage)
 	}
 
 	return p.err()
+}
+
+// unwritableDamage asks checkIn about every value of a target's damage list,
+// its settings sorted for the reason properties are.
+func unwritableDamage(checkIn func(spot, string, string), where spot, chain []DamageDraft) {
+	for k, d := range chain {
+		broken := where.entry(KeyDamage, k)
+		checkIn(broken, KeyDamageType, d.Type)
+		for _, name := range sortedKeys(d.Values) {
+			checkIn(broken, name, d.Values[name])
+		}
+	}
 }
 
 // composedName stands where a file name stands for a recipe read off the disk.
