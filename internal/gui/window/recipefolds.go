@@ -227,7 +227,7 @@ func (r *Recipe) openFoldHolding(address string) {
 		return
 	}
 	for _, b := range r.batches {
-		for _, fold := range []*parts.Folding{b.fold, b.settings, b.notes.fold} {
+		for _, fold := range []*parts.Folding{b.fold, b.settings, b.damage.fold, b.notes.fold} {
 			if fold != nil && fold.Holds(field.Control) {
 				fold.Set(true)
 			}

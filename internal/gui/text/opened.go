@@ -33,6 +33,15 @@ func RecipeTooManyBatches(count, most int) string {
 		count, map[string]any{"Most": most})
 }
 
+// RecipeTooManyRowsInside is a recipe whose contains lists have more entries
+// between them than the screen holds rows of files inside.
+func RecipeTooManyRowsInside(count, most int) string {
+	return sayN("RecipeTooManyRowsInside",
+		"The recipe has 1 entry under contains, and this screen holds at most {{.Most}} rows of files inside. Run it with tfg generate, or split it into smaller recipes.",
+		"The recipe has {{.Count}} entries under contains, and this screen holds at most {{.Most}} rows of files inside, one per entry. Give an entry a count rather than repeating it, run the recipe with tfg generate, or split it into smaller recipes.",
+		count, map[string]any{"Most": most})
+}
+
 // RecipeDamagedSeveralWays is a target breaking its files more than one way.
 func RecipeDamagedSeveralWays(target string, ways int) string {
 	return sayN("RecipeDamagedSeveralWays",

@@ -975,6 +975,12 @@
     "one": "The recipe has 1 target, and this screen holds at most {{.Most}} batches. Run it with tfg generate, or split it into smaller recipes.",
     "other": "The recipe has {{.Count}} targets, and this screen holds at most {{.Most}} batches, because every batch is a whole form. Run it with tfg generate, or split it into smaller recipes."
   },
+  "RecipeTooManyRowsInside": {
+    "description": "Shown in the window. One form per number, and a language may need more than the two English has - add them beside these. Carries these values, each of which has to stay spelled exactly that way: {{.Most}}, {{.Count}}.",
+    "hash": "sha256-39c6a137c7d6",
+    "one": "The recipe has 1 entry under contains, and this screen holds at most {{.Most}} rows of files inside. Run it with tfg generate, or split it into smaller recipes.",
+    "other": "The recipe has {{.Count}} entries under contains, and this screen holds at most {{.Most}} rows of files inside, one per entry. Give an entry a count rather than repeating it, run the recipe with tfg generate, or split it into smaller recipes."
+  },
   "RecipeValueNotShown": {
     "description": "Shown in the window. Carries these values, each of which has to stay spelled exactly that way: {{.At}}, {{.Value}}.",
     "hash": "sha256-0bcf4ea7fb78",

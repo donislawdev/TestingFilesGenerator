@@ -450,59 +450,6 @@ func TestEveryReadyMadeRecipeOpensOnTheScreenAsTheRecipeItIs(t *testing.T) {
 	}
 }
 
-// TestARecipeThatIsNotOpenedLeavesTheScreenAsItWas opens four files the
-// screen cannot take - one the reader refuses, one that is a recipe this
-// screen has no place for, one that breaks a batch two ways and one with
-// more batches than the screen holds - over a form with something typed in
-// it. Each is said, under the name of the file, and the form is the one that
-// was there: the same batches, and the same recipe copied out of it.
-func TestARecipeThatIsNotOpenedLeavesTheScreenAsItWas(t *testing.T) {
-	head := "version: 1\ntargets:\n"
-	one := func(id, more string) string {
-		return "  - id: " + id + "\n    format: txt\n    size: 1kb\n" + more
-	}
-	var many strings.Builder
-	many.WriteString(head)
-	for i := range window.MostBatchesOpened + 1 {
-		many.WriteString(one(fmt.Sprintf("batch_%d", i), ""))
-	}
-	cases := []struct {
-		name, src, says string
-	}{
-		{"broken.yaml", "targets: [", ""},
-		{"own-label.yaml", head + one("labelled", "    label: true\n"), ""},
-		{"two-ways.yaml", head + one("twice", "    damage:\n      - truncate\n      - zero-head\n"),
-			text.RecipeDamagedSeveralWays("twice", 2)},
-		{"too-many.yaml", many.String(),
-			text.RecipeTooManyBatches(window.MostBatchesOpened+1, window.MostBatchesOpened)},
-	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			if _, err := preset.ReadRecipe([]byte(c.src), c.name); (err == nil) != (c.name != "broken.yaml") {
-				t.Fatalf("the reader answers %v, so this case is not the file it says it is", err)
-			}
-			host := newFakeHost(t)
-			screen := window.NewRecipe(host)
-			body := screen.Object()
-			setBox(t, screen.Fields(), recipe.KeyOutputDir, t.TempDir())
-			setBox(t, screen.Fields(), recipe.TargetAddress(1, recipe.KeyID), "kept")
-			before := recipeCopiedFrom(t, host, body, screen.Settled)
-
-			openRecipe(t, host, body, recipeFileAt(t, c.name, []byte(c.src)))
-			said := textIn(body)
-			if !strings.Contains(said, text.RecipeNotOpened(c.name)) || !strings.Contains(said, c.says) {
-				t.Errorf("the screen does not say %q and %q. It says: %s", text.RecipeNotOpened(c.name), c.says, said)
-			}
-			if ids := batchIDs(t, screen); !slices.Equal(ids, []string{"kept"}) {
-				t.Errorf("the screen holds the batches %q after a file that was not opened", ids)
-			}
-			if after := recipeCopiedFrom(t, host, body, screen.Settled); string(after) != string(before) {
-				t.Errorf("the recipe of the screen changed with a file that was not opened.\nbefore:\n%s\nafter:\n%s", before, after)
-			}
-		})
-	}
-}
-
 // TestUndoAfterOpeningARecipePutsBackTheFormThatWasThere opens a recipe over
 // a form with something typed in every part of it, and asks that Undo puts
 // the form back - the same recipe copied out of it, and the same boxes, so
@@ -591,50 +538,5 @@ func TestACopiedBatchIsTheBatchItWasCopiedFrom(t *testing.T) {
 		if !reflect.DeepEqual(original, copy) {
 			t.Errorf("the copy of %s differs from it.\nbatch: %+v\ncopy:  %+v", original.ID, original, copy)
 		}
-	}
-}
-
-// TestARefusalAboutADamageSettingMarksTheBoxOfThatBatch chooses a damage on
-// the second of two batches with a setting out of its range, and asks that
-// the refusal outlines that setting of that batch - the damage is set inside
-// a fold of its own, under addresses the reader writes differently from the
-// other settings of a batch.
-func TestARefusalAboutADamageSettingMarksTheBoxOfThatBatch(t *testing.T) {
-	d, err := damage.Get(damage.Truncate)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var most int64
-	for _, p := range d.Parameters {
-		if p.Name == damage.SettingMissing {
-			most = p.Max
-		}
-	}
-	if most == 0 {
-		t.Fatalf("%s declares no upper end of %s, so no value of it is out of range", damage.Truncate, damage.SettingMissing)
-	}
-	host := newFakeHost(t)
-	screen := window.NewRecipe(host)
-	body := screen.Object()
-	pressNamed(t, body, text.ButtonAddBatch())
-	fields := screen.Fields()
-	setBox(t, fields, recipe.KeyOutputDir, t.TempDir())
-	for i := 1; i <= 2; i++ {
-		setBox(t, fields, recipe.TargetAddress(i, recipe.KeyID), fmt.Sprintf("batch_%d", i))
-		setBox(t, fields, recipe.TargetAddress(i, recipe.KeySize), "10kb")
-	}
-	menu := chooserIn(t, fields, recipe.TargetAddress(2, recipe.KeyDamage))
-	if menu.SetSelected(damage.Truncate); menu.Selected != damage.Truncate {
-		t.Fatalf("the damage menu of the second batch does not offer %s", damage.Truncate)
-	}
-	setting := "damage[1]." + damage.SettingMissing
-	setBox(t, screen.Fields(), recipe.TargetAddress(2, setting), fmt.Sprint(most+1))
-	pressNamed(t, body, text.ButtonPreview())
-	join(host)
-	if saying := saidBy(t, screen.Fields(), recipe.TargetAddress(2, setting)); saying == "" {
-		t.Errorf("nothing is marked at the damage setting of the second batch.\n%s", allSaid(screen.Fields()))
-	}
-	if saying := saidBy(t, screen.Fields(), recipe.TargetAddress(1, recipe.KeyID)); saying != "" {
-		t.Errorf("the first batch is marked, and its damage was never chosen: %s", saying)
 	}
 }

@@ -89,12 +89,15 @@ func (r *Recipe) duplicateBatch(index int) {
 	r.opening.loading = false
 	// And the boxes of the ways of giving a size that are not in use, which
 	// the recipe leaves out - somebody switching back finds what they typed.
-	// The switch stays where the recipe put it: the size box says smallest
-	// only while the switch is on Smallest (smallestWord), so no box here
-	// moves it.
+	// Then the switch itself: the recipe of a way whose box is empty says
+	// nothing about the way, so the filling above left the switch where an
+	// empty form has it.
 	to.size.SetText(from.size.Text)
 	to.sizeRange.SetText(from.sizeRange.Text)
 	to.boundary.SetText(from.boundary.Text)
+	if from.sizeWay != nil && to.sizeWay != nil {
+		to.sizeWay.SetSelected(from.sizeWay.Selected)
+	}
 
 	foldAbove(r, index+1)
 	rest := append([]*batch{to}, r.batches[index+1:]...)

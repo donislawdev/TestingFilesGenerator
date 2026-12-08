@@ -81,6 +81,12 @@ func (rt rawTarget) draft(p *problems, index int) TargetDraft {
 	}
 	t.Expected, t.ExpectedReason = expectation(p, where, rt.Expected)
 	t.Properties = propertiesDraft(rt.Properties)
+	// contains: [] is an archive holding nothing, which is not the same
+	// statement as no contains at all - the reader keeps the two apart
+	// (contentGroups), and so does this.
+	if rt.Contains != nil {
+		t.Contains = make([]ContentDraft, 0, len(rt.Contains))
+	}
 	for _, item := range rt.Contains {
 		t.Contains = append(t.Contains, contentDraft(item))
 	}

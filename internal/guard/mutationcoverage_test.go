@@ -43,6 +43,11 @@ var notProvenByMutation = map[string]bool{
 	// this test: without the flag a pipe was still waited on after five
 	// seconds, and with it refused at once.
 	"TestAToolNeverWaitsOnAPipe": true,
+	// The same for Open recipe, from the review of #280 on 2026-12-08: off
+	// Windows only, so no mutation run here can reach it. The break it is for
+	// is the window reading the file with recipe.ReadFile, which waits on a
+	// pipe, where recipe.ReadRegularFile turns one away.
+	"TestOpenRecipeNeverWaitsOnAPipe": true,
 	// A directory entry costs one tar block and nothing more.
 	//
 	// There is no line of ours under this one to break. It asserts what

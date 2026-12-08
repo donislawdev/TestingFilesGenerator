@@ -4,11 +4,14 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 
 	"fyne.io/fyne/v2"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
@@ -84,6 +87,68 @@ func TestARefusalOpensTheSectionTheBoxIsIn(t *testing.T) {
 
 		refusalOpensTheBoxItIsAbout(t, host, body, fields, "width")
 	})
+
+	// The damage's settings are a section of their own, which can be shut by
+	// hand - so these shut it first, the way somebody would, before the run
+	// is refused about a setting inside it. The batch
+	// screen addresses the setting the way a recipe does, the single batch
+	// screen by its name alone, the way it registers every setting.
+	t.Run("a damage setting on the batch screen", func(t *testing.T) {
+		host := newFakeHost(t)
+		screen := window.NewRecipe(host)
+		body := screen.Object()
+		fields := screen.Fields()
+		at := recipe.TargetAddress(1, core.DamageAddress(1, damage.SettingMissing))
+
+		setBox(t, fields, recipe.KeyOutputDir, t.TempDir())
+		setBox(t, fields, recipe.TargetAddress(1, recipe.KeyID), "broken")
+		setBox(t, fields, recipe.TargetAddress(1, recipe.KeySize), "10kb")
+		chooserIn(t, fields, recipe.TargetAddress(1, recipe.KeyDamage)).SetSelected(damage.Truncate)
+		setBox(t, fields, at, pastTheEnd(t, damage.Truncate, damage.SettingMissing))
+		shutDamageSettings(t, body)
+
+		refusalOpensTheBoxItIsAbout(t, host, body, fields, at)
+	})
+
+	t.Run("a damage setting on the single batch screen", func(t *testing.T) {
+		host := newFakeHost(t)
+		screen := window.NewGenerate(host)
+		body := screen.Object()
+		fields := screen.Fields()
+
+		entryUnder(t, body, text.FieldOutputDir()).SetText(t.TempDir())
+		chooserIn(t, fields, recipe.KeyDamage).SetSelected(damage.Truncate)
+		setBox(t, fields, damage.SettingMissing, pastTheEnd(t, damage.Truncate, damage.SettingMissing))
+		shutDamageSettings(t, body)
+
+		refusalOpensTheBoxItIsAbout(t, host, body, fields, damage.SettingMissing)
+	})
+}
+
+// shutDamageSettings shuts the section of the damage's settings, which
+// arrives shut on the batch screen and open on the single batch screen.
+func shutDamageSettings(t *testing.T, body fyne.CanvasObject) {
+	t.Helper()
+	if head := foldTitled(t, body, "", text.DamageSettingsFor(damage.Truncate)); head.Open() {
+		head.Tapped(&fyne.PointEvent{})
+	}
+}
+
+// pastTheEnd is a whole number one above the largest a damage's setting
+// takes, which the engine refuses.
+func pastTheEnd(t *testing.T, id, setting string) string {
+	t.Helper()
+	d, err := damage.Get(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range d.Parameters {
+		if p.Name == setting && p.Max > 0 {
+			return strconv.FormatInt(p.Max+1, 10)
+		}
+	}
+	t.Fatalf("%s declares no upper end of %s, so no value of it is out of range", id, setting)
+	return ""
 }
 
 func refusalOpensTheBoxItIsAbout(t *testing.T, host *fakeHost, body fyne.CanvasObject,

@@ -271,6 +271,13 @@ var provenByProbe = map[string]string{
 	"TestOpenRecipeBesideTheTitleMovesNothingAndCoversNothing": "its own canary - two planted bands that overlap " +
 		"must meet and two that touch must not - and broken on 2026-12-07 three ways in parts.titleLine: the line " +
 		"grown to the button's height, the button at the top of the line, the title given the whole line. Red on each.",
+	// From the review of #280, 2026-12-08 (docs/REVIEW-280-2026-12-08.md).
+	"TestAFileReadWhileARunWentChangesNothing": "asserts the state it stands in - Open recipe off while the file is held, " +
+		"on again once Preview ended, and the same file opened afterwards with nothing in between - and broken once by hand on " +
+		"2026-12-08 by dropping the comparison of the runs seen since the file was chosen: red.",
+	"TestAnArchiveHoldingNothingStaysAnArchiveHoldingNothing": "its own canary - the recipe with no contains has to come back " +
+		"with none - and broken once by hand on 2026-12-08 two ways, Compose writing only a list with entries and Decompose " +
+		"dropping an empty one: red on each.",
 	"TestThePickerStartsInTheFolderNearestToTheBox": "a canary of its own - the box handed on as it is, without " +
 		"the walk up, has to miss. The button handing the box over was broken by hand on 2026-12-02: the two " +
 		"window guards that press Choose went red on all three screens.",

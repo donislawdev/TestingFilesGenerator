@@ -615,23 +615,22 @@ func (g *Generate) holdSmallest() {
 	holdSmallest(g.sizing.way, g.formatPick.Selected, g.properties(), g.tips)
 }
 
-// openFoldHolding opens the settings section when a refusal is about a box
-// inside it.
+// openFoldHolding opens the section a refusal's box is in - the format's
+// settings or the damage's.
 //
 // The same rule the batch screen states at length: a refusal that marks a box
 // nobody can see reads as a button that did nothing. Asked of the tree rather
-// than of the addresses, so a setting a format declares tomorrow is covered
-// without a line here - see parts.Folding.Holds.
+// than of the addresses, so a setting a format or a damage declares tomorrow
+// is covered without a line here - see parts.Folding.Holds.
 func (g *Generate) openFoldHolding(address string) {
-	if g.settings == nil {
-		return
-	}
 	field := g.fields.Lookup(address)
 	if field == nil {
 		return
 	}
-	if g.settings.Holds(field.Control) {
-		g.settings.Set(true)
+	for _, fold := range []*parts.Folding{g.settings, g.damage.fold} {
+		if fold != nil && fold.Holds(field.Control) {
+			fold.Set(true)
+		}
 	}
 }
 

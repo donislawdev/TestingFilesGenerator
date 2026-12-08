@@ -198,8 +198,8 @@ MUTATIONS = [
     (
         "an analysis job stops passing the build tags, so it reads a build we do not ship",
         ".github/workflows/ci.yml",
-        'go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 -tags "$(cat .github/build-tags)" ./...',
-        "go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...",
+        'go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 -tags "$(cat .github/build-tags)" ./...',
+        "go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...",
         "TestEveryWorkflowCommandThatBuildsUsPassesTheBuildTags",
     ),
     (
@@ -9679,8 +9679,8 @@ MUTATIONS = [
         # the notices describe another.
         "the renderer pin names a release the registry does not",
         ".github/mesa-dist-win",
-        "version=26.2.4",
-        "version=26.2.5",
+        "version=26.3.1",
+        "version=26.3.2",
         "TestTheRendererPinAgreesWithTheRegistry",
     ),
     (

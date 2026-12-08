@@ -19,9 +19,11 @@ import (
 // Open recipe on the Several batches screen: a recipe file read into the
 // form - docs/OPEN-RECIPE-2026-12-07.md, the owner's go-ahead of 2026-12-01.
 //
-// The file is judged first, the way tfg generate judges it, and a file it
-// refuses is refused with every problem it has and changes nothing on the
-// screen. A file it accepts is taken apart into the text it was written with
+// The file is read first, the way tfg reads a recipe, and a file the reader
+// refuses is refused with every problem the reader finds and changes nothing
+// on the screen. What the reader leaves to a run - a size below what a format
+// can make - goes into its box, and Preview judges it there as it judges a
+// size typed in. A file the reader accepts is taken apart into the text it was written with
 // (recipe.Decompose) and put into a form built beside the one on the screen,
 // which replaces it only once every value found a box that can hold it - so a
 // refusal never leaves the screen half one recipe and half the other.
@@ -34,6 +36,13 @@ import (
 // the screen, where every batch is a whole form. Measured in section 4 of
 // the document above.
 const MostBatchesOpened = 100
+
+// MostRowsInsideOpened is the most entries the contains lists of a recipe may
+// have between them to be opened into the screen, where every entry is a row
+// of boxes. Measured in section 4 of the document above: a row costs a tenth
+// to a sixth of a batch, and a recipe states how many files a row stands for
+// with its count rather than by repeating it.
+const MostRowsInsideOpened = 200
 
 // recipeOpening is what Open recipe keeps between a press and its answer.
 type recipeOpening struct {
@@ -48,7 +57,26 @@ type recipeOpening struct {
 	// reading is a file being read, for a guard to wait on - see
 	// offerSettling.
 	reading sync.WaitGroup
+	// ticket counts the files chosen. An answer carrying an older one is
+	// dropped, so the file chosen last is the one the screen shows whichever
+	// is read first: a run that ends gives the button back, and a second file
+	// can be chosen while the first is still being read.
+	ticket int
+	// hold, when a guard supplies one, is run on the worker after the file
+	// was read and before the screen hears of it. Nil in the shipped program
+	// - see HoldOpening.
+	hold func()
 }
+
+// openingAsked is what an answer is compared with when it arrives: the file
+// it was asked for, and the work the screen had seen by then.
+type openingAsked struct{ ticket, runs int }
+
+// HoldOpening sets a hold a file being opened passes through on the worker,
+// after it was read. A seam for the guards like runner.HoldBeforeFinishing,
+// which the shipped program never sets: it keeps an answer from arriving
+// until a guard has done what it means to do in the meantime.
+func (r *Recipe) HoldOpening(fn func()) { r.opening.hold = fn }
 
 // Settled waits for a file being read and put on the screen, for a guard.
 func (o *recipeOpening) Settled() { o.reading.Wait() }
@@ -76,17 +104,27 @@ func pickedRecipe(r *Recipe, path string) {
 		return
 	}
 	o := &r.opening
+	o.ticket++
+	asked := openingAsked{ticket: o.ticket, runs: r.runner.busy.epoch}
+	hold := o.hold
 	o.reading.Add(1)
 	go func() {
 		defer o.reading.Done()
 		doc, err := readRecipeToOpen(path)
-		fyne.Do(func() { openedRecipe(r, path, doc, err) })
+		if hold != nil {
+			hold()
+		}
+		fyne.Do(func() { openedRecipe(r, asked, path, doc, err) })
 	}()
 }
 
 // readRecipeToOpen is a recipe file read off the disk and judged.
+//
+// Only a file. The command line reads a pipe as well, where somebody hands it
+// one on purpose, but a picker can be pointed at a named pipe nobody writes
+// to, and the read would wait on it for good with the button off.
 func readRecipeToOpen(path string) (recipe.Document, error) {
-	src, err := recipe.ReadFile(path)
+	src, err := recipe.ReadRegularFile(path)
 	if err != nil {
 		return recipe.Document{}, err
 	}
@@ -103,12 +141,20 @@ func answeredOpening(r *Recipe) {
 
 // openedRecipe puts an answered file on the screen, or says why not.
 //
-// Nothing, when a run started while the file was read: the form is frozen,
-// and an answer landing in it would change what the run was started from -
-// the reason a picker's late answer is dropped (parts.NewPathBox).
-func openedRecipe(r *Recipe, path string, doc recipe.Document, err error) {
+// Nothing, when another file was chosen since: the answer for that one is
+// what the screen is waiting for, and the button is its to give back.
+//
+// Nothing either when a run started while the file was read, whether or not
+// it has ended: a running one froze the form, and an answer landing in it
+// would change what the run was started from - the reason a picker's late
+// answer is dropped (parts.NewPathBox). One that ended was started from a
+// form somebody went on with, and a file arriving over it would undo that.
+func openedRecipe(r *Recipe, asked openingAsked, path string, doc recipe.Document, err error) {
+	if asked.ticket != r.opening.ticket {
+		return
+	}
 	answeredOpening(r)
-	if r.runner.busy.occupied {
+	if r.runner.busy.occupied || r.runner.busy.epoch != asked.runs {
 		return
 	}
 	r.opening.last = path
@@ -166,6 +212,9 @@ func putOnScreen(r *Recipe, folder string, doc recipe.Document) []string {
 	if len(doc.Targets) > MostBatchesOpened {
 		return []string{text.RecipeTooManyBatches(len(doc.Targets), MostBatchesOpened)}
 	}
+	if rows := rowsInside(doc); rows > MostRowsInsideOpened {
+		return []string{text.RecipeTooManyRowsInside(rows, MostRowsInsideOpened)}
+	}
 	o := &r.opening
 	o.loading = true
 	defer func() { o.loading = false }()
@@ -212,6 +261,16 @@ func putOnScreen(r *Recipe, folder string, doc recipe.Document) []string {
 	return nil
 }
 
+// rowsInside is how many rows of files inside the screen would build for a
+// recipe: one per entry of every contains list.
+func rowsInside(doc recipe.Document) int {
+	rows := 0
+	for _, t := range doc.Targets {
+		rows += len(t.Contains)
+	}
+	return rows
+}
+
 // fillBatch puts the target at index of a recipe into a batch that is not on
 // the screen yet, and says what it could not show.
 func fillBatch(r *Recipe, b *batch, index int, t recipe.TargetDraft) []string {
@@ -256,6 +315,12 @@ func fillBatch(r *Recipe, b *batch, index int, t recipe.TargetDraft) []string {
 	}
 	unshown = append(unshown, setDeclared(b.props, t.Properties,
 		func(name string) string { return at(recipe.KeyProperties + "." + name) })...)
+	// No rows is how the form says it states no contents, so an archive
+	// holding nothing has no way onto it, and taking it as no contents would
+	// make an archive of the format's own choosing.
+	if t.Contains != nil && len(t.Contains) == 0 {
+		unshown = append(unshown, text.RecipeValueNotShown(at(recipe.KeyContains), "[]"))
+	}
 	for j, c := range t.Contains {
 		inside := r.newContent()
 		pick(inside.formatPick, recipe.ContentAddress(index+1, j+1, recipe.KeyFormat), c.Format)

@@ -23,6 +23,7 @@
   "Select all": { "hash": "sha256-1fc9a387654d", "other": "Zaznacz wszystko" },
   "Show Hidden Files": { "hash": "sha256-415951a5dbe9", "other": "Pokaż ukryte pliki" },
   "Undo": { "hash": "sha256-a8283ade3185", "other": "Cofnij" },
+  "Untitled": { "hash": "sha256-f59ab8d1331b", "other": "Bez tytułu" },
   "Yes": { "hash": "sha256-85a39ab345d6", "other": "Tak" },
   "file.name": { "hash": "sha256-dcd1d5223f73", "other": "Nazwa" },
   "file.parent": { "hash": "sha256-5f7953f7c9b6", "other": "Folder nadrzędny" },

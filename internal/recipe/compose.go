@@ -90,7 +90,9 @@ type TargetDraft struct {
 	ExpectedReason string
 
 	Properties map[string]string
-	Contains   []ContentDraft
+	// Contains is nil when the target states no contents, and an empty list
+	// when it states an archive holding nothing - two different files.
+	Contains []ContentDraft
 	// Damage is what to break about the files, in the order to break it - a
 	// list for the reason Target.Damage is one, although a screen offers one.
 	Damage []DamageDraft
@@ -232,7 +234,9 @@ func targetEntry(t TargetDraft) yaml.MapSlice {
 		}
 		entry = append(entry, yaml.MapItem{Key: "properties", Value: props})
 	}
-	if len(t.Contains) > 0 {
+	// Not len() > 0: an empty list is an archive holding nothing, and is
+	// written as one - see TargetDraft.Contains.
+	if t.Contains != nil {
 		inside := make([]yaml.MapSlice, 0, len(t.Contains))
 		for _, c := range t.Contains {
 			one := yaml.MapSlice{}

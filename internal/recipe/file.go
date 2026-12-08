@@ -3,6 +3,8 @@ package recipe
 import (
 	"io"
 	"os"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
 
 // Reading a recipe off the disk, for every surface that opens one: the command
@@ -37,7 +39,26 @@ func ReadFile(path string) ([]byte, error) {
 		return nil, err
 	}
 	defer func() { _ = f.Close() }()
+	return readOpened(f, path)
+}
 
+// ReadRegularFile is ReadFile for a path that has to be a file, and refuses a
+// pipe, a device or a socket without waiting on it (core.OpenRegular). For a
+// path somebody picked from a list rather than one handed over on purpose: the
+// command line reads a pipe because somebody gave it one, and a picker pointed
+// at a named pipe nobody writes to would wait on it for good.
+func ReadRegularFile(path string) ([]byte, error) {
+	f, _, err := core.OpenRegular(path)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = f.Close() }()
+	return readOpened(f, path)
+}
+
+// readOpened reads an open recipe file up to the ceiling - the rule both
+// readers above share.
+func readOpened(f *os.File, path string) ([]byte, error) {
 	src, err := io.ReadAll(io.LimitReader(f, MaxBytes+1))
 	if err != nil {
 		return nil, err

@@ -55,6 +55,43 @@ import (
 // moves, and "007" stays beside it because the two failures are different: one
 // is the tidying reaching a field it should not, the other is the tidying
 // keeping a spelling it should not.
+// TestAnArchiveHoldingNothingStaysAnArchiveHoldingNothing takes a recipe
+// apart and writes it back, once with contains: [] and once with no contains,
+// and asks that each comes back as it went in. The two are different files:
+// the first is an archive holding nothing, the second one whose members the
+// format chooses.
+func TestAnArchiveHoldingNothingStaysAnArchiveHoldingNothing(t *testing.T) {
+	for _, c := range []struct {
+		name, more string
+		stated     bool
+	}{
+		{"stated empty", "    contains: []\n", true},
+		{"not stated", "    size: 64kb\n", false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			src := "version: 1\ntargets:\n  - id: bundle\n    format: zip\n" + c.more
+			doc, err := recipe.Decompose([]byte(src), "in.yaml")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := doc.Targets[0].Contains; (got != nil) != c.stated || len(got) != 0 {
+				t.Fatalf("taken apart, the contents are %#v", got)
+			}
+			out, err := recipe.Compose(doc)
+			if err != nil {
+				t.Fatal(err)
+			}
+			back, err := recipe.Decompose(out, "out.yaml")
+			if err != nil {
+				t.Fatalf("written back, the recipe does not read: %v\n%s", err, out)
+			}
+			if got := back.Targets[0].Contains; (got != nil) != c.stated {
+				t.Errorf("written back, the contents are %#v where the recipe stated them: %v\n%s", got, c.stated, out)
+			}
+		})
+	}
+}
+
 func TestAComposedRecipeIsWrittenTheWayAPersonWritesOne(t *testing.T) {
 	source, err := recipe.Compose(recipe.Document{
 		Targets: []recipe.TargetDraft{

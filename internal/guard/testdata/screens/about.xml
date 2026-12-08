@@ -1152,17 +1152,17 @@
 									<container pos="0,36" size="788x33">
 										<container size="788x33">
 											<container size="788x33">
-												<container size="219x33">
-													<widget pos="-6,-6" size="231x45" type="*widget.Label">
-														<widget size="231x45" type="*widget.RichText">
+												<container size="217x33">
+													<widget pos="-6,-6" size="229x45" type="*widget.Label">
+														<widget size="229x45" type="*widget.RichText">
 															<text pos="6,6" size="183x16">Mesa 3D, llvmpipe software</text>
-															<text pos="6,22" size="107x16">renderer  26.2.4</text>
+															<text pos="6,22" size="102x16">renderer  26.3.1</text>
 														</widget>
 													</widget>
 												</container>
-												<container pos="235,0" size="284x33">
-													<widget pos="-6,-6" size="296x45" type="*widget.Label">
-														<widget size="296x45" type="*widget.RichText">
+												<container pos="233,0" size="286x33">
+													<widget pos="-6,-6" size="298x45" type="*widget.Label">
+														<widget size="298x45" type="*widget.RichText">
 															<text pos="6,6" size="182x16">MIT AND Apache-2.0 WITH</text>
 															<text pos="6,22" size="198x16">LLVM-exception AND BSL-1.0</text>
 														</widget>

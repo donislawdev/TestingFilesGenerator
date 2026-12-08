@@ -60,7 +60,9 @@ var notWords = map[string]string{
 		"offered a single size in its place - a character of the syntax, never shown",
 	`" "`: "the space two lines of one paragraph of the licence are joined with, so the notice wraps to the " +
 		"window - the words are the notice's own, from version.LicenceNotice",
-	`"0"`:                 "the seed a fresh screen starts at",
+	`"0"`: "the seed a fresh screen starts at",
+	`"[]"`: "an empty list as the recipe file spells it (contains: []), quoted back as the value the screen cannot " +
+		"show - the file's own syntax, the same in every language",
 	`"files"`:             "the group name a fresh screen starts at, and a recipe value",
 	`"tfg-gui"`:           "recorded in the manifest as the command that ran, a contract value",
 	`"chickpea.png"`:      "the name the toolkit files the icon resource under, never shown",
