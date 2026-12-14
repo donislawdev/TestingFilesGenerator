@@ -88,74 +88,163 @@ const closeWait = 2 * time.Second
 func Ask(asked context.Context, question Question) Answer {
 	// A connection of its own, never the shared one, so the only signals on
 	// it are the ones this question asked for and closing it ends nothing
-	// the toolkit is listening to. Without autostart, because starting a bus
-	// would start a program, which this window does not do.
-	bus, err := dbus.SessionBusPrivateNoAutoStartup()
-	if err != nil {
-		return Answer{Outcome: Unanswered}
-	}
-	defer func() { _ = bus.Close() }()
-	if bus.Auth(nil) != nil || bus.Hello() != nil {
-		return Answer{Outcome: Unanswered}
-	}
-	portal := bus.Object(portalName, portalPath)
-	var version dbus.Variant
-	if err := portal.CallWithContext(asked, propertiesGet, 0, chooserInterface, "version").Store(&version); err != nil {
+	// the toolkit is listening to.
+	address := sessionBus()
+	if address == "" {
 		return notShown(asked)
 	}
-	if number, _ := version.Value().(uint32); question.Kind == Folder && number < folderVersion {
-		return Answer{Outcome: Unanswered}
+	bus, err := dbus.Dial(address)
+	if err != nil {
+		return notShown(asked)
 	}
-	// Listening starts before the question is put, so an answer cannot
-	// arrive in between and be missed.
+	defer func() { _ = bus.Close() }()
 	responses := make(chan *dbus.Signal, signalRoom)
-	bus.Signal(responses)
-	if bus.AddMatchSignal(dbus.WithMatchInterface(requestInterface), dbus.WithMatchMember(responseMember)) != nil {
-		return Answer{Outcome: Unanswered}
+	if !setUp(asked, bus, question.Kind, responses) {
+		return notShown(asked)
 	}
-	// The question is put without waiting on it, because a person who stops
-	// choosing before the portal has said which request it made still has a
-	// chooser coming, and closing it needs that request.
+	request, made := requestOf(asked, bus, question)
+	if !made {
+		return notShown(asked)
+	}
+	return awaited(asked, bus, request, responses)
+}
+
+// sessionBus is the address of the session bus, cut to the sockets of this
+// computer.
+//
+// The address comes from the desktop, and a bus may also be reached over TCP,
+// which would be a connection out of this program (D16), or by starting a
+// program (unixexec), which this window does not do. So only the unix entries
+// are kept, and an address with none is no bus. With no address the socket a
+// desktop keeps in the user's runtime folder is tried, where godbus looks too,
+// and a bus is never started.
+func sessionBus() string {
+	address := os.Getenv("DBUS_SESSION_BUS_ADDRESS")
+	if address == "" || address == "autolaunch:" {
+		address = "unix:path=" + dbus.EscapeBusAddressValue(filepath.Join(runtimeFolder(), "bus"))
+	}
+	var sockets []string
+	for _, entry := range strings.Split(address, ";") {
+		if strings.HasPrefix(entry, "unix:") {
+			sockets = append(sockets, entry)
+		}
+	}
+	return strings.Join(sockets, ";")
+}
+
+// runtimeFolder is the user's runtime folder, where the desktop says it is,
+// and where systemd keeps it otherwise.
+func runtimeFolder() string {
+	if folder := os.Getenv("XDG_RUNTIME_DIR"); folder != "" {
+		return folder
+	}
+	return "/run/user/" + strconv.Itoa(os.Getuid())
+}
+
+// setUp says who the connection is, asks whether the portal's chooser can
+// answer a question of kind, and starts listening for answers, before the
+// question is put, so an answer cannot arrive in between and be missed.
+//
+// Only the version is asked with asked. So a person who stops choosing
+// meanwhile closes the connection, which ends whichever call is waiting on a
+// bus that stopped answering, and the cover does not stay. Once the question
+// is put, stopping closes the chooser instead, which needs the connection.
+func setUp(asked context.Context, bus *dbus.Conn, kind Kind, responses chan *dbus.Signal) bool {
+	unwatch := context.AfterFunc(asked, func() { _ = bus.Close() })
+	ready := bus.Auth(nil) == nil && bus.Hello() == nil && offers(asked, bus, kind) && listens(bus, responses)
+	return unwatch() && ready
+}
+
+// offers says whether the portal's chooser can answer a question of kind. An
+// older one than folderVersion would show files where a folder was asked for.
+func offers(asked context.Context, bus *dbus.Conn, kind Kind) bool {
+	var version dbus.Variant
+	portal := bus.Object(portalName, portalPath)
+	if portal.CallWithContext(asked, propertiesGet, 0, chooserInterface, "version").Store(&version) != nil {
+		return false
+	}
+	number, _ := version.Value().(uint32)
+	return kind != Folder || number >= folderVersion
+}
+
+// listens hands the answers to requests on the bus to responses.
+func listens(bus *dbus.Conn, responses chan *dbus.Signal) bool {
+	bus.Signal(responses)
+	return bus.AddMatchSignal(dbus.WithMatchInterface(requestInterface), dbus.WithMatchMember(responseMember)) == nil
+}
+
+// requestOf puts the question and returns the request the portal made for it,
+// or false when there is none to wait for.
+//
+// The question is put without waiting on it, because a person who stops
+// choosing before the portal has said which request it made still has a
+// chooser coming, and closing it needs that request.
+func requestOf(asked context.Context, bus *dbus.Conn, question Question) (dbus.ObjectPath, bool) {
+	portal := bus.Object(portalName, portalPath)
 	call := portal.Go(openFile, 0, make(chan *dbus.Call, 1), x11Parent(question.Parent), question.Title, optionsOf(question))
-	var request dbus.ObjectPath
 	select {
 	case <-call.Done:
-		if call.Err != nil || call.Store(&request) != nil {
-			return Answer{Outcome: Unanswered}
-		}
+		return madeBy(call)
 	case <-asked.Done():
-		select {
-		case <-call.Done:
-			if call.Err == nil && call.Store(&request) == nil {
-				closeTheChooser(bus, request)
-			}
-		case <-time.After(closeWait):
-			// A portal this slow is still starting. The connection closes
-			// on the way out, and a portal drops the requests of a caller
-			// that is gone (measured with the GTK portal in QA Data
-			// Generator on 2026-12-02).
-		}
-		return Answer{}
+		withdraw(asked, bus, call)
+		return "", false
 	}
+}
+
+// madeBy is the request a call to put a question was answered with.
+func madeBy(call *dbus.Call) (dbus.ObjectPath, bool) {
+	var request dbus.ObjectPath
+	if call.Err != nil || call.Store(&request) != nil {
+		return "", false
+	}
+	return request, true
+}
+
+// withdraw closes the chooser of a question stopped before the portal said
+// which request it made, once it says.
+func withdraw(asked context.Context, bus *dbus.Conn, call *dbus.Call) {
+	select {
+	case <-call.Done:
+		if request, made := madeBy(call); made {
+			closeTheChooser(asked, bus, request)
+		}
+	case <-time.After(closeWait):
+		// A portal this slow is still starting. The connection closes on the
+		// way out, and a portal drops the requests of a caller that is gone
+		// (measured with the GTK portal in QA Data Generator on 2026-12-02).
+	}
+}
+
+// awaited is the answer to request, or nothing once asked ends.
+func awaited(asked context.Context, bus *dbus.Conn, request dbus.ObjectPath, responses chan *dbus.Signal) Answer {
 	for {
-		select {
-		case <-asked.Done():
-			closeTheChooser(bus, request)
-			return Answer{}
-		case signal, open := <-responses:
-			if !open {
-				return Answer{Outcome: Unanswered}
-			}
-			if signal.Path == request && signal.Name == responseSignal {
-				return answerOf(signal.Body)
-			}
+		if answer, ended := next(asked, bus, request, responses); ended {
+			return answer
 		}
 	}
 }
 
-// notShown is what a question that failed before the chooser appeared ends
-// with: nothing, when the person stopped choosing meanwhile, and Unanswered
-// otherwise.
+// next waits for one thing to happen to a question that stands, and says
+// whether it ended it.
+func next(asked context.Context, bus *dbus.Conn, request dbus.ObjectPath, responses chan *dbus.Signal) (Answer, bool) {
+	select {
+	case <-asked.Done():
+		closeTheChooser(asked, bus, request)
+		return Answer{}, true
+	case signal, open := <-responses:
+		if !open {
+			return notShown(asked), true
+		}
+		if signal.Path != request || signal.Name != responseSignal {
+			return Answer{}, false
+		}
+		return answerOf(signal.Body), true
+	}
+}
+
+// notShown is what a question that failed before the chooser answered ends
+// with: nothing, when the person stopped choosing meanwhile, so the window does
+// not open a chooser of its own after Stop choosing, and Unanswered otherwise.
 func notShown(asked context.Context) Answer {
 	if asked.Err() != nil {
 		return Answer{}
@@ -163,11 +252,12 @@ func notShown(asked context.Context) Answer {
 	return Answer{Outcome: Unanswered}
 }
 
-// closeTheChooser closes the chooser of a request a person stopped. Its
-// complaint is not heard, because a request that cannot be closed has ended
-// already and left nothing on the screen.
-func closeTheChooser(bus *dbus.Conn, request dbus.ObjectPath) {
-	closing, done := context.WithTimeout(context.Background(), closeWait)
+// closeTheChooser closes the chooser of a request a person stopped. It takes
+// what asked carries and not its end, which has come. Its complaint is not
+// heard, because a request that cannot be closed has ended already and left
+// nothing on the screen.
+func closeTheChooser(asked context.Context, bus *dbus.Conn, request dbus.ObjectPath) {
+	closing, done := context.WithTimeout(context.WithoutCancel(asked), closeWait)
 	defer done()
 	_ = bus.Object(portalName, request).CallWithContext(closing, requestClose, 0).Err
 }

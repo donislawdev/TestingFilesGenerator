@@ -52,9 +52,12 @@ func (d desktop) ChooseRecipe(from string, chosen func(string)) {
 //
 // While a question stands a second press asks nothing. A chooser takes a
 // moment to appear, and on Windows the window cannot be pressed only once it
-// has, so a press in between would open a second one over the first.
+// has, so a press in between would open a second one over the first. The
+// second press is answered with nothing at once, as a person changing their
+// mind is, so the button that turned itself off for it comes back.
 func (d desktop) choose(question chooser.Question, from string, chosen func(string)) {
 	if *d.choosing {
+		chosen("")
 		return
 	}
 	*d.choosing = true

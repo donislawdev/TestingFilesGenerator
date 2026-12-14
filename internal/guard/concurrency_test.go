@@ -103,7 +103,6 @@ var mayBeConcurrent = map[string]string{
 	// Linux: the cover goes on and comes off on the toolkit's thread, and
 	// the goroutine asking the portal waits for it to be on before it takes
 	// it off.
-	"internal/gui/choosing_linux.go": "the window's cover is handed from the toolkit's thread to the goroutine asking the portal",
 	// Windows: COM keeps an object to the thread that made it, and the
 	// dialog to a thread that waits in its message loop, so every question
 	// is asked on a thread of its own, locked to its goroutine.

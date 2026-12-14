@@ -231,8 +231,8 @@
   },
   "ChooserWaiting": {
     "description": "Given to the window the system opens to choose a file or a folder: its title, or the name of a kind of file in its list. ChooserWaiting is the sentence over this window while that one is open.",
-    "hash": "sha256-4646beef212e",
-    "other": "Your system opened a window of its own to choose in. It may be behind this one."
+    "hash": "sha256-215e092f06a3",
+    "other": "Your system opened a window of its own to choose in. It may be behind this one. Stop choosing closes it and changes nothing here."
   },
   "ClausesJoinedOr": {
     "description": "Shown in the window. Carries these values, each of which has to stay spelled exactly that way: {{.Head}}, {{.Last}}.",

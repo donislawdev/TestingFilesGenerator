@@ -58,26 +58,38 @@ func TestCIsWrittenOnlyWhereItWasPutOnPurpose(t *testing.T) {
 	}
 
 	// The canary: a tree with one file allowed and writing C, one writing C
-	// unnamed, one named writing none and one in a folder not ours. The scan
-	// has to name the second and third and pass over the first and fourth.
+	// unnamed, a file of C source beside them unnamed, one named writing none,
+	// Go assembly, and one in a folder not ours. The scan has to name the
+	// second, third and fourth and pass over the rest.
 	planted := t.TempDir()
 	plant(t, planted, "a/allowed.go", "package a\n\n// #include <stdio.h>\nimport \"C\"\n")
 	plant(t, planted, "a/unnamed.go", "package a\n\nimport (\n\t\"fmt\"\n\t\"C\"\n)\n\nvar _ = fmt.Sprint\n")
+	plant(t, planted, "a/extra.c", "int extra(void) { return 1; }\n")
 	plant(t, planted, "a/quiet.go", "package a\n\nimport \"fmt\"\n\nvar _ = fmt.Sprint\n")
+	plant(t, planted, "a/fast_amd64.s", "TEXT ·fast(SB),4,$0\n\tRET\n")
 	plant(t, planted, "theirs/c.go", "package theirs\n\nimport \"C\"\n")
 	seen, err := filesWritingC(planted, map[string]string{"theirs": "planted"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	gotUnnamed, gotIdle := againstTheList(seen, map[string]string{"a/allowed.go": "planted", "a/quiet.go": "planted"})
-	if strings.Join(gotUnnamed, ",") != "a/unnamed.go" || strings.Join(gotIdle, ",") != "a/quiet.go" {
-		t.Errorf("on a planted tree the scan named %v as unnamed and %v as idle - want a/unnamed.go and a/quiet.go",
+	if strings.Join(gotUnnamed, ",") != "a/extra.c,a/unnamed.go" || strings.Join(gotIdle, ",") != "a/quiet.go" {
+		t.Errorf("on a planted tree the scan named %v as unnamed and %v as idle - want a/extra.c, a/unnamed.go and a/quiet.go",
 			gotUnnamed, gotIdle)
 	}
 }
 
+// nativeSources are the endings of the files cgo compiles beside a Go file
+// that imports C, from the documentation of cgo. Assembly for Go itself (.s)
+// and objects linked as they are (.syso, the icons of the programs) are not C.
+var nativeSources = map[string]bool{
+	".c": true, ".h": true, ".m": true, ".mm": true, ".cc": true, ".cpp": true, ".cxx": true,
+	".hh": true, ".hpp": true, ".hxx": true, ".S": true, ".sx": true,
+}
+
 // filesWritingC is every Go file under root, outside the folders skipped,
-// that imports C, as a path from root with forward slashes.
+// that imports C, and every file of C source there, as a path from root with
+// forward slashes.
 func filesWritingC(root string, skipped map[string]string) (map[string]bool, error) {
 	found := map[string]bool{}
 	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
@@ -93,6 +105,10 @@ func filesWritingC(root string, skipped map[string]string) (map[string]bool, err
 			if _, skip := skipped[rel]; skip || (rel != "." && strings.HasPrefix(entry.Name(), ".")) {
 				return filepath.SkipDir
 			}
+			return nil
+		}
+		if nativeSources[filepath.Ext(rel)] {
+			found[rel] = true
 			return nil
 		}
 		if !strings.HasSuffix(rel, ".go") {

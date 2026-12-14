@@ -176,7 +176,6 @@ import "C"
 
 import (
 	"bytes"
-	"os"
 	"strings"
 	"unsafe"
 )
@@ -229,9 +228,13 @@ func Ask(question Question) Answer {
 // file offered and the folder to start in.
 //
 // A folder is chosen in a panel that shows folders alone and may make a new
-// one, as the dialogs of the other systems may. The folder to start in is
-// given only when it is there, and a panel not given one starts where macOS
-// last left it for this program.
+// one, as the dialogs of the other systems may. A panel not given a folder to
+// start in starts where macOS last left it for this program.
+//
+// The folder is not looked up here. This runs on the main thread, where a
+// folder on a share that stopped answering would hold the window, and the
+// window found it beside itself already (core.NearestFolder in its choose). A
+// folder gone since is one the panel passes over.
 func put(chooser C.uintptr_t, question Question) {
 	if question.Title != "" {
 		C.chooserTitle(chooser, text(question.Title))
@@ -241,7 +244,7 @@ func put(chooser C.uintptr_t, question Question) {
 	} else {
 		offerKinds(chooser, question)
 	}
-	if info, err := os.Stat(question.In); err == nil && info.IsDir() {
+	if question.In != "" {
 		C.chooserFolder(chooser, text(question.In))
 	}
 }

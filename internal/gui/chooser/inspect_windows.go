@@ -83,10 +83,14 @@ func readBack(dialog *comObject) (Inspection, bool) {
 		FileMustExist:  options&optionFileMustExist != 0,
 		FileSystemOnly: options&optionForceFileSystem != 0,
 	}
-	// Never shown, so the names in it need not say anything.
-	probe := typesOf([]Sort{{Name: everyFile, Patterns: []string{everyFile}}}, everyFile)
-	again, _, _ := syscall.SyscallN(dialog.methods[methodSetFileTypes], uintptr(unsafe.Pointer(dialog)), uintptr(len(probe)), uintptr(unsafe.Pointer(&probe[0])))
-	seen.KindsOffered = failed(again)
+	// A dialog for a folder refuses every list, so it is asked of a dialog
+	// for a file alone (measured 2026-12-14). Never shown, so the names in the
+	// list need not say anything.
+	if !seen.PicksFolders {
+		probe := typesOf([]Sort{{Name: everyFile, Patterns: []string{everyFile}}}, everyFile)
+		again, _, _ := syscall.SyscallN(dialog.methods[methodSetFileTypes], uintptr(unsafe.Pointer(dialog)), uintptr(len(probe)), uintptr(unsafe.Pointer(&probe[0])))
+		seen.KindsOffered = failed(again)
+	}
 	var item *comObject
 	if got, _, _ := syscall.SyscallN(dialog.methods[methodGetFolder], uintptr(unsafe.Pointer(dialog)), uintptr(unsafe.Pointer(&item))); !failed(got) && item != nil {
 		seen.Folder = pathOf(item)

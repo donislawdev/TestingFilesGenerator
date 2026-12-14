@@ -311,9 +311,13 @@ func wide(text string) []uint16 {
 // without an extension too.
 const everyFile = "*.*"
 
-// patternSeparator stands between two patterns of one kind, both in what the
-// dialog matches by and in the brackets a person reads.
-const patternSeparator = ";"
+// patternSeparator stands between two patterns of one kind in what the dialog
+// matches by, and shownSeparator in the brackets a person reads, which take no
+// semicolon (D17).
+const (
+	patternSeparator = ";"
+	shownSeparator   = ", "
+)
 
 // kindOfFile is one kind of file the way the dialog reads it, COMDLG_FILTERSPEC:
 // the name a person reads and the patterns, both in UTF-16 ending in a zero.
@@ -327,8 +331,8 @@ type kindOfFile struct {
 // typesOf is the kinds of file offered, the way the dialog reads them.
 //
 // Each kind is the name a person reads, with its patterns after it in
-// brackets as every program on Windows shows them, and the patterns joined by
-// patternSeparator. Every file comes last. A kind with no pattern offers
+// brackets as every program on Windows shows them, and the patterns the
+// dialog matches by. Every file comes last. A kind with no pattern offers
 // nothing and is left out, and with none left the dialog is offered no list
 // at all, which shows every file.
 //
@@ -336,8 +340,8 @@ type kindOfFile struct {
 func typesOf(sorts []Sort, everything string) []kindOfFile {
 	var kinds []kindOfFile
 	offer := func(name string, patterns []string) {
-		joined := strings.Join(patterns, patternSeparator)
-		kinds = append(kinds, kindOfFile{name: &wide(name + " (" + joined + ")")[0], patterns: &wide(joined)[0]})
+		shown := name + " (" + strings.Join(patterns, shownSeparator) + ")"
+		kinds = append(kinds, kindOfFile{name: &wide(shown)[0], patterns: &wide(strings.Join(patterns, patternSeparator))[0]})
 	}
 	for _, sort := range sorts {
 		if len(sort.Patterns) > 0 {

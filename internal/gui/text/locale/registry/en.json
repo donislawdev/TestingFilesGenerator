@@ -1416,8 +1416,8 @@
   },
   "Detail.format/eml.filename_style": {
     "description": "The sentence under the filename_style setting of the eml format, after what it takes.",
-    "hash": "sha256-44eb98e1acc7",
-    "other": "How the names of attached files and pictures are written. rfc2231 is the standard way. rfc2047 is the encoded form RFC 2047 forbids inside a name, and many readers decode it anyway. both writes the two, and content-type puts the name only where old mail programs looked for it. none writes no name at all, and a program that needs one has to make one up - Thunderbird 157 calls them Part 1.2, Part 1.3 and so on. Go's standard library reads no name from content-type and the encoded text itself from rfc2047. Unless the headers are encoded, a name is written as it is and only where it goes changes, so rfc2047 and both write the same bytes."
+    "hash": "sha256-0314c5599751",
+    "other": "How the names of attached files and pictures are written. rfc2231 is the standard way. rfc2047 is the encoded form RFC 2047 forbids inside a name, and many readers decode it anyway. both writes the two, and content-type puts the name only where old mail programs looked for it. none writes no name at all, and a program that needs one has to make one up - Thunderbird 157 calls them Part 1.2, Part 1.3 and so on. Go's standard library reads no name from content-type and the encoded text itself from rfc2047. From Go 1.27.5 it also reads no name from rfc2231 or both when the headers are encoded and a name is long enough to be written in pieces. Unless the headers are encoded, a name is written as it is and only where it goes changes, so rfc2047 and both write the same bytes."
   },
   "Detail.format/eml.headers": {
     "description": "The sentence under the headers setting of the eml format, after what it takes.",

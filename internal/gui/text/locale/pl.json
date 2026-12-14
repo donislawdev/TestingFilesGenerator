@@ -45,7 +45,7 @@
   "ChooserFolder": { "hash": "sha256-5c71b8cd7822", "other": "Wybierz folder" },
   "ChooserRecipe": { "hash": "sha256-d43add18bb5d", "other": "Wybierz przepis do otwarcia" },
   "ChooserRecipes": { "hash": "sha256-d664282e62e4", "other": "Przepisy" },
-  "ChooserWaiting": { "hash": "sha256-4646beef212e", "other": "System otworzył własne okno wyboru. Może być schowane za tym oknem." },
+  "ChooserWaiting": { "hash": "sha256-215e092f06a3", "other": "System otworzył własne okno wyboru. Może być schowane za tym oknem. Przerwij wybór zamyka je i niczego tu nie zmienia." },
   "ClausesJoinedOr": { "hash": "sha256-ab0c1a4099e1", "other": "{{.Head}}, albo {{.Last}}" },
   "CommandCommaInDamage": { "hash": "sha256-9e8ab62cbc41", "other": "Wiersz poleceń nie przeniesie tu przecinka, bo --damage oddziela nim swoje ustawienia. Usuń przecinek, żeby skopiować komendę." },
   "CommandControlCharacter": { "hash": "sha256-4355c101940d", "other": "Wiersz poleceń nie przeniesie podziału wiersza ani innego niewidocznego znaku. Usuń go, żeby skopiować komendę." },

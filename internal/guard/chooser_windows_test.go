@@ -63,6 +63,9 @@ func TestTheDialogOfWindowsHoldsWhatItWasAskedFor(t *testing.T) {
 		t.Errorf("holds kinds of file: %v when offered them and %v when not - want true and false, "+
 			"so methodSetFileTypes points at another method", file.KindsOffered, anyFile.KindsOffered)
 	}
+	if chosenFolder.KindsOffered {
+		t.Error("a dialog for a folder reads as holding kinds of file, and a folder is offered none")
+	}
 
 	// SetFolder, GetFolder and the item's GetDisplayName: the folder given
 	// is the folder read, and none given reads as something else. Inspect

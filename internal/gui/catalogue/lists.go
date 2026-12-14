@@ -165,7 +165,7 @@ func actionLine() Entry {
 		{"nothing said", func() fyne.CanvasObject { return undoSaying("Batch removed") }},
 		{"a recipe opened", func() fyne.CanvasObject { return undoSaying("Opened archive-upload.yaml - 9 batches") }},
 		{"waiting for a chooser", func() fyne.CanvasObject {
-			line, _ := parts.ActionLine("Your system opened a window of its own to choose in. It may be behind this one.", "Stop choosing", func() {})
+			line, _ := parts.ActionLine("Your system opened a window of its own to choose in. It may be behind this one. Stop choosing closes it and changes nothing here.", "Stop choosing", func() {})
 			return line
 		}},
 	}}

@@ -219,9 +219,10 @@ func goFileFaults(t *testing.T, path, rel string, literals bool) []string {
 	return faults
 }
 
-// cgoPreamble returns the comment cgo reads as C source, the one right above
-// import "C", or nil. It is code in another language, so it is judged as code,
-// the same as an indented line of a doc comment.
+// cgoPreamble returns the comment cgo reads as C source, or nil. It is code in
+// another language, so it is judged as code, the same as an indented line of a
+// doc comment. cgo reads the comment right above "C", and the one above the
+// import keyword only when "C" is the one name imported there.
 func cgoPreamble(file *ast.File) *ast.CommentGroup {
 	for _, decl := range file.Decls {
 		gen, ok := decl.(*ast.GenDecl)
@@ -229,21 +230,30 @@ func cgoPreamble(file *ast.File) *ast.CommentGroup {
 			continue
 		}
 		for _, spec := range gen.Specs {
-			if imp, ok := spec.(*ast.ImportSpec); ok && imp.Path.Value == `"C"` {
-				if imp.Doc != nil {
-					return imp.Doc
-				}
+			imp, ok := spec.(*ast.ImportSpec)
+			if !ok || imp.Path.Value != `"C"` {
+				continue
+			}
+			if imp.Doc == nil && len(gen.Specs) == 1 {
 				return gen.Doc
 			}
+			return imp.Doc
 		}
 	}
 	return nil
 }
 
-// plantedCgo holds a semicolon in its C and another in the comment on line 8,
-// which is prose.
-const plantedCgo = "package planted\n\n/*\nint one(void) { return 1; }\n*/\nimport \"C\"\n\n" +
-	"// Two is two; the semicolon here is prose.\nfunc Two() int { return 2 }\n"
+// plantedCgo are files with a semicolon in their C and another in a comment
+// of prose, each with the line of the one fault it has to give.
+var plantedCgo = []struct {
+	source string
+	line   int
+}{
+	{"package planted\n\n/*\nint one(void) { return 1; }\n*/\nimport \"C\"\n\n" +
+		"// Two is two; the semicolon here is prose.\nfunc Two() int { return 2 }\n", 8},
+	{"package planted\n\n// Imports; the semicolon here is prose.\nimport (\n\t\"C\"\n\t\"fmt\"\n)\n\n" +
+		"var _ = fmt.Sprint\n", 3},
+}
 
 // goFaults walks every Go file of the module, test files included. A comment in
 // a test is prose in the repository like any other.
@@ -272,14 +282,17 @@ func goFaults(t *testing.T) ([]string, int) {
 }
 
 func TestProseInTheRepositoryUsesFlatHyphensAndNoSemicolons(t *testing.T) {
-	// The canary: the C above import "C" is passed over, and the comment
-	// after it is still read.
-	planted := filepath.Join(t.TempDir(), "planted.go")
-	if err := os.WriteFile(planted, []byte(plantedCgo), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if got := goFileFaults(t, planted, "planted.go", false); len(got) != 1 || !strings.HasPrefix(got[0], "planted.go:8 ") {
-		t.Fatalf("a file with a semicolon in its C and one in the comment on line 8 gave %q, and that comment alone was wanted", got)
+	// The canary: the C above import "C" is passed over, and a comment of
+	// prose is still read, after it or above an import of more than "C".
+	for _, c := range plantedCgo {
+		planted := filepath.Join(t.TempDir(), "planted.go")
+		if err := os.WriteFile(planted, []byte(c.source), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		at := fmt.Sprintf("planted.go:%d ", c.line)
+		if got := goFileFaults(t, planted, "planted.go", false); len(got) != 1 || !strings.HasPrefix(got[0], at) {
+			t.Fatalf("a planted file gave %q, and the comment on line %d alone was wanted:\n%s", got, c.line, c.source)
+		}
 	}
 
 	fromMarkdown, markdownFiles := markdownFaults(t, repoRoot(t))

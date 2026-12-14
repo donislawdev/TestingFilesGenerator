@@ -162,6 +162,15 @@ var notWords = map[string]string{
 		"handle and not a word",
 	`"localhost"`: "the one host a file address from the portal may name and still be a file on this " +
 		"computer, a host name and not a word",
+	`"DBUS_SESSION_BUS_ADDRESS"`: chooserBusAddress,
+	`"autolaunch:"`:              chooserBusAddress,
+	`"unix:"`:                    chooserBusAddress,
+	`"unix:path="`:               chooserBusAddress,
+	`"XDG_RUNTIME_DIR"`:          chooserBusAddress,
+	`"/run/user/"`:               chooserBusAddress,
+	`"bus"`:                      chooserBusAddress,
+	`", "`: "what stands between the patterns of a kind of file in the brackets a Windows file chooser " +
+		"shows after its name, a separator and not a word",
 	`"\x00"`:           "the zero that ends a path handed to or from the system, a byte and not a word",
 	`";"`:              "what Windows puts between the patterns of one kind of file, a separator and not a word",
 	`" ("`:             chooserBrackets,
@@ -215,7 +224,9 @@ const (
 		"fixes and not a word"
 	chooserBrackets = "the brackets a Windows file chooser shows the patterns of a kind of file in, after " +
 		"its name, as every program's chooser does. Punctuation around patterns, not a word"
-	chooserPattern = "a pattern of file names a system's file chooser matches, not a word"
+	chooserPattern    = "a pattern of file names a system's file chooser matches, not a word"
+	chooserBusAddress = "a part of the address of the session bus the file chooser portal is reached on, " +
+		"from the specification of D-Bus and of the user's runtime folder, and not a word"
 )
 
 // literalArgs and literalsIn are gone as of 2026-08-13. They read the arguments

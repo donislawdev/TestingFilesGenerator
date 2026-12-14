@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"os"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -28,6 +29,7 @@ import (
 var contextRoots = map[string]string{
 	"cmd/tfg/main.go main":                                   "the process's own context, the one the signal cancels",
 	"internal/gui/window/work.go begin":                      "a preview, a run or a tool started in the window begins here, and Cancel or closing the window is what stops it",
+	"internal/gui/choosing_linux.go askTheSystem":            "a question to the chooser of a Linux desktop begins here, at a press in the window, and Stop choosing on the cover is what stops it",
 	"internal/oracle/oracle.go Checker.Check":                "the oracle runs somebody else's reader under a time limit of its own - a measuring instrument for the guards, never on the path of a run",
 	"internal/oracle/oracle.go PictureChanges":               "the same instrument, a reference reader under a time limit",
 	"internal/oracle/strict.go Strict":                       "the same instrument, a reference reader under a time limit",
@@ -46,6 +48,7 @@ var contextRoots = map[string]string{
 func TestAContextIsMadeFromNothingOnlyWhereItIsMeantToStart(t *testing.T) {
 	root := repoRoot(t)
 	found := map[string]bool{}
+	read := map[string]bool{}
 	var stray []string
 	files := 0
 
@@ -65,6 +68,7 @@ func TestAContextIsMadeFromNothingOnlyWhereItIsMeantToStart(t *testing.T) {
 				t.Fatalf("parsing %s: %v", path, err)
 			}
 			files++
+			read[rel] = true
 			for _, at := range contextsFromNothing(fset, file) {
 				key := rel + " " + at.function
 				if _, allowed := contextRoots[key]; allowed {
@@ -86,9 +90,16 @@ func TestAContextIsMadeFromNothingOnlyWhereItIsMeantToStart(t *testing.T) {
 		t.Errorf("%s makes a context from nothing, so whatever runs under it cannot be stopped. Take the caller's context, or add the place to contextRoots with the reason it is where a context begins", s)
 	}
 	// And the list is closed the other way, or it fills with places that
-	// stopped existing and keeps excusing the next one written there.
+	// stopped existing and keeps excusing the next one written there. A file
+	// the build leaves out on this machine is not asked, as in
+	// concurrency_test.go, and the job of its system asks it. A file that is
+	// gone is.
 	var idle []string
 	for key := range contextRoots {
+		file, _, _ := strings.Cut(key, " ")
+		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(file))); err == nil && !read[file] {
+			continue
+		}
 		if !found[key] {
 			idle = append(idle, key)
 		}

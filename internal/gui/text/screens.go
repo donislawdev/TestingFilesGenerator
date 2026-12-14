@@ -124,7 +124,7 @@ func ChooserAnyFile() string { return say("ChooserAnyFile", "All files") }
 // is open in a window of its own, which does not hold this one still and may
 // stand behind it, and ButtonStopChoosing closes that chooser.
 func ChooserWaiting() string {
-	return say("ChooserWaiting", "Your system opened a window of its own to choose in. It may be behind this one.")
+	return say("ChooserWaiting", "Your system opened a window of its own to choose in. It may be behind this one. Stop choosing closes it and changes nothing here.")
 }
 func ButtonStopChoosing() string { return say("ButtonStopChoosing", "Stop choosing") }
 

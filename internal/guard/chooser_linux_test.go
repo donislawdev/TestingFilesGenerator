@@ -5,9 +5,12 @@ package guard
 import (
 	"bufio"
 	"context"
+	"errors"
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -207,6 +210,41 @@ func TestAQuestionToThePortalOfTheDesktop(t *testing.T) {
 		defer portal.setVersion(testFolderVersion)
 		if got := ask(chooser.Question{Kind: chooser.Folder}); got.Outcome != chooser.Unanswered {
 			t.Fatalf("a folder asked of an old portal ended %+v", got)
+		}
+	})
+
+	// D16. A bus named first over TCP is passed over for the socket after it,
+	// and an address with no socket is no bus, with nothing dialled either
+	// time.
+	t.Run("a bus over TCP is not dialled", func(t *testing.T) {
+		listener, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			t.Fatal(err)
+		}
+		accepted := make(chan bool, 1)
+		go func() {
+			conn, err := listener.Accept()
+			if err == nil {
+				_ = conn.Close()
+			}
+			accepted <- err == nil
+		}()
+		tcp := "tcp:host=127.0.0.1,port=" + strconv.Itoa(listener.Addr().(*net.TCPAddr).Port)
+
+		portal.reply(uint32(1), map[string]dbus.Variant{})
+		t.Setenv("DBUS_SESSION_BUS_ADDRESS", tcp+";"+address)
+		got := ask(chooser.Question{Kind: chooser.File})
+		portal.question(t)
+		if got != (chooser.Answer{}) {
+			t.Errorf("with the socket named after TCP the question ended %+v, and the portal's cancel was wanted", got)
+		}
+		t.Setenv("DBUS_SESSION_BUS_ADDRESS", tcp)
+		if got := ask(chooser.Question{Kind: chooser.File}); got.Outcome != chooser.Unanswered {
+			t.Errorf("with TCP alone the question ended %+v", got)
+		}
+		_ = listener.Close()
+		if <-accepted {
+			t.Fatal("the client dialled the bus over TCP")
 		}
 	})
 
@@ -424,7 +462,12 @@ func (c fileChooser) OpenFile(parent, title string, options map[string]dbus.Vari
 
 type properties struct{ p *portalStandIn }
 
-func (s properties) Get(_, _ string) (dbus.Variant, *dbus.Error) {
+// Get answers the one property the portal is asked for and refuses any other,
+// as a portal does, so a client asking under a misspelled name is not answered.
+func (s properties) Get(iface, property string) (dbus.Variant, *dbus.Error) {
+	if iface != testChooser || property != "version" {
+		return dbus.Variant{}, dbus.MakeFailedError(errors.New("no such property: " + iface + " " + property))
+	}
 	s.p.mu.Lock()
 	defer s.p.mu.Unlock()
 	return dbus.MakeVariant(s.p.version), nil

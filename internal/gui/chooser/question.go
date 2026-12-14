@@ -65,9 +65,11 @@ type Question struct {
 	// offered every file and no list.
 	Sorts      []Sort
 	Everything string
-	// In is the folder to start in, given to the chooser only when it is
-	// there. A chooser given none starts where the system last left it for
-	// this program.
+	// In is the folder to start in. A chooser given none starts where the
+	// system last left it for this program. The dialog of Windows and the
+	// portal are given it only when it is there. The panel of macOS takes it
+	// as it comes, because it is asked on the main thread, so the asker gives
+	// a folder it found to be there.
 	In string
 }
 
