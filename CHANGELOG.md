@@ -125,6 +125,15 @@ because it turns other people's test suites red.
   not mounted and the run ended with exit code 5. Both now say to put
   `MSYS_NO_PATHCONV=1` before `docker`.
 
+### Security
+
+- **Built with Go 1.27.5.** It fixes a vulnerability in `encoding/json` of the
+  Go standard library (GO-2026-7038), which could make reading a crafted JSON
+  file use too much memory. `tfg verify` and `tfg cleanup` read a manifest
+  this way. The other fixes, in `net/http` and `mime/multipart`, are in code
+  only the desktop window links, and the window connects to nothing. Building
+  from source now needs Go 1.27.5. No generated file changes.
+
 ## [0.6.0] - 2026-11-28
 
 ### Breaking
