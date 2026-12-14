@@ -59,27 +59,36 @@ func OpenOrRefuse(w fyne.Window, run func(), again func() (int, error), refuse f
 // failed. The same goes for a context this does not know how to read, which
 // no desktop platform hands out.
 func Shown(w fyne.Window) bool {
-	native, ok := w.(driver.NativeWindow)
-	if !ok {
-		return true
-	}
 	handle, answered := uintptr(0), false
-	native.RunNative(func(context any) {
-		switch c := context.(type) {
-		case driver.WindowsWindowContext:
-			handle, answered = c.HWND, true
-		case driver.MacWindowContext:
-			handle, answered = c.NSWindow, true
-		case driver.X11WindowContext:
-			handle, answered = c.WindowHandle, true
-		case driver.WaylandWindowContext:
-			handle, answered = c.WaylandSurface, true
-		}
-	})
+	switch c := nativeContext(w).(type) {
+	case driver.WindowsWindowContext:
+		handle, answered = c.HWND, true
+	case driver.MacWindowContext:
+		handle, answered = c.NSWindow, true
+	case driver.X11WindowContext:
+		handle, answered = c.WindowHandle, true
+	case driver.WaylandWindowContext:
+		handle, answered = c.WaylandSurface, true
+	}
 	if !answered {
 		return true
 	}
 	return handle != 0
+}
+
+// nativeContext is what the driver says about the window it made for w: a
+// context of the system it runs on, holding the window's handles, or nothing
+// for a driver that cannot answer, which is the test driver. Asked on the
+// toolkit's thread, where the driver answers before returning (fyne v2.8.4,
+// internal/driver/glfw/window_*.go, RunNative).
+func nativeContext(w fyne.Window) any {
+	native, ok := w.(driver.NativeWindow)
+	if !ok {
+		return nil
+	}
+	var context any
+	native.RunNative(func(c any) { context = c })
+	return context
 }
 
 // causeMarker is the word the toolkit's logger puts in front of the error it

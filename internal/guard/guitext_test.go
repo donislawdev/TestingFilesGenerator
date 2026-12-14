@@ -130,7 +130,57 @@ var notWords = map[string]string{
 		"an identifier and not a word",
 	`"DwmGetWindowAttribute"`: "the Win32 entry point that reads the title bar back, looked up by name, " +
 		"an identifier and not a word",
-	`"user32.dll"`:     "a Windows library this program loads for the dialog it shows when it has no window, a file name and not a word",
+	`"user32.dll"`:  "a Windows library this program loads for the dialog it shows when it has no window, a file name and not a word",
+	`"ole32.dll"`:   "a Windows library this program loads for the file chooser of File Explorer, a file name and not a word",
+	`"shell32.dll"`: "a Windows library this program loads for the folder a file chooser opens in, a file name and not a word",
+
+	// The file chooser of each system (internal/gui/chooser, O76), asked by
+	// the system's own names. Every word a chooser shows arrives in the
+	// question, from the text package.
+	`"CoInitializeEx"`:                              chooserEntryPoint,
+	`"CoUninitialize"`:                              chooserEntryPoint,
+	`"CoCreateInstance"`:                            chooserEntryPoint,
+	`"CoTaskMemFree"`:                               chooserEntryPoint,
+	`"SHCreateItemFromParsingName"`:                 chooserEntryPoint,
+	`"org.freedesktop.portal.Desktop"`:              chooserBusName,
+	`"/org/freedesktop/portal/desktop"`:             chooserBusName,
+	`"org.freedesktop.DBus.Properties.Get"`:         chooserBusName,
+	`"org.freedesktop.portal.FileChooser"`:          chooserBusName,
+	`"org.freedesktop.portal.FileChooser.OpenFile"`: chooserBusName,
+	`"org.freedesktop.portal.Request"`:              chooserBusName,
+	`"Response"`:                                    chooserBusName,
+	`"org.freedesktop.portal.Request.Response"`:     chooserBusName,
+	`"org.freedesktop.portal.Request.Close"`:        chooserBusName,
+	`"version"`:                                     chooserOption,
+	`"modal"`:                                       chooserOption,
+	`"current_folder"`:                              chooserOption,
+	`"directory"`:                                   chooserOption,
+	`"filters"`:                                     chooserOption,
+	`"current_filter"`:                              chooserOption,
+	`"uris"`:                                        chooserOption,
+	`"x11:"`: "how the portal is told which window its chooser stands over, the start of a window's " +
+		"handle and not a word",
+	`"localhost"`: "the one host a file address from the portal may name and still be a file on this " +
+		"computer, a host name and not a word",
+	`"DBUS_SESSION_BUS_ADDRESS"`: chooserBusAddress,
+	`"autolaunch:"`:              chooserBusAddress,
+	`"unix:"`:                    chooserBusAddress,
+	`"unix:path="`:               chooserBusAddress,
+	`"XDG_RUNTIME_DIR"`:          chooserBusAddress,
+	`"/run/user/"`:               chooserBusAddress,
+	`"bus"`:                      chooserBusAddress,
+	`", "`: "what stands between the patterns of a kind of file in the brackets a Windows file chooser " +
+		"shows after its name, a separator and not a word",
+	`"\x00"`:           "the zero that ends a path handed to or from the system, a byte and not a word",
+	`";"`:              "what Windows puts between the patterns of one kind of file, a separator and not a word",
+	`" ("`:             chooserBrackets,
+	`")"`:              chooserBrackets,
+	`"*"`:              chooserPattern,
+	`"*.*"`:            chooserPattern,
+	`"*."`:             chooserPattern,
+	`"*?."`:            chooserPattern,
+	`"*.yaml"`:         chooserPattern,
+	`"*.yml"`:          chooserPattern,
 	`"GetProcAddress"`: "the Win32 entry point looked up by name, an identifier and not a word",
 	`"MessageBoxW"`:    "the Win32 entry point that shows a system dialog, looked up by name, an identifier and not a word",
 	`"SystemParametersInfoW"`: "the Win32 entry point that says how far a notch of the wheel scrolls, looked up by name, " +
@@ -163,6 +213,21 @@ var notWords = map[string]string{
 	`"dev.donislaw.tfg"`:        "the id the desktop knows this program by",
 	`"Testing Files Generator"`: "the name the desktop knows this program by",
 }
+
+// The reasons the names of the system's file choosers share in notWords.
+const (
+	chooserEntryPoint = "a Win32 entry point the file chooser of File Explorer is made through, looked up by " +
+		"name, an identifier and not a word"
+	chooserBusName = "a D-Bus name of the file chooser portal, the address of the question on the bus and " +
+		"not a word"
+	chooserOption = "the key of an option the file chooser portal is asked with, a name its specification " +
+		"fixes and not a word"
+	chooserBrackets = "the brackets a Windows file chooser shows the patterns of a kind of file in, after " +
+		"its name, as every program's chooser does. Punctuation around patterns, not a word"
+	chooserPattern    = "a pattern of file names a system's file chooser matches, not a word"
+	chooserBusAddress = "a part of the address of the session bus the file chooser portal is reached on, " +
+		"from the specification of D-Bus and of the user's runtime folder, and not a word"
+)
 
 // literalArgs and literalsIn are gone as of 2026-08-13. They read the arguments
 // of a call, which was the whole of what this guard could see, and a sentence

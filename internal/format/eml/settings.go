@@ -344,6 +344,8 @@ func filenameStyle() format.Property {
 			"both writes the two, and content-type puts the name only where old mail programs looked for it. " +
 			"none writes no name at all, and a program that needs one has to make one up - Thunderbird 157 calls them Part 1.2, Part 1.3 and so on. " +
 			"Go's standard library reads no name from content-type and the encoded text itself from rfc2047. " +
+			"From Go 1.27.5 it also reads no name from rfc2231 or both when the headers are encoded and a name " +
+			"is long enough to be written in pieces. " +
 			"Unless the headers are encoded, a name is written as it is and only where it goes changes, " +
 			"so rfc2047 and both write the same bytes.",
 		Group: attachmentsGroup,

@@ -120,7 +120,7 @@ jobs:
           persist-credentials: false
           ref: ${{ needs.which.outputs.stage == 'true' && needs.which.outputs.tag || '' }}
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: "22"
 
@@ -195,7 +195,7 @@ jobs:
       VERSION: ${{ needs.which.outputs.version }}
       PACKAGE: ${{ matrix.package }}
     steps:
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: "22"
 
@@ -285,8 +285,10 @@ jobs:
     if: needs.which.outputs.stage != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      VERSION: ${{ needs.which.outputs.version }}
     steps:
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: "26"
 
@@ -298,14 +300,38 @@ jobs:
       - name: stage with --dry-run
         # Every tarball as ./tarballs/..., because npm reads tarballs/x.tgz as a
         # repository on GitHub and asks git for it (measured 2026-11-09).
+        #
+        # A pull request tries the packages of the latest release, and once
+        # that release is on npm, npm refuses even a dry run over it ("You
+        # cannot publish over the previously published versions", measured
+        # 2026-12-13 on 0.6.0). Such a package is named and passed over, as
+        # the stage job below passes over it, and the summary says the dry run
+        # checked nothing for it. A release candidate is never on npm, so its
+        # packages are always tried here in full before the stable release.
         run: |
           set -euo pipefail
           tag="$(cat tarballs/dist-tag.txt)"
+          tried=0
+          passed=()
           mapfile -t lines < tarballs/order.txt
           for line in "${lines[@]}"; do
-            read -r _ tarball <<< "$line"
+            read -r name tarball <<< "$line"
+            if [ "$(npm view "$name@$VERSION" version 2>/dev/null || true)" = "$VERSION" ]; then
+              echo "::notice::$name@$VERSION is already on npm, and npm refuses a dry run over a published version, so this package was made and tried above and not rehearsed here."
+              passed+=("$name")
+              continue
+            fi
             npm stage publish "./tarballs/$tarball" --dry-run --access public --tag "$tag"
+            tried=$((tried + 1))
           done
+          {
+            echo "## Dry run of staging $VERSION"
+            echo
+            echo "$tried of ${#lines[@]} packages went through npm's dry run."
+            if [ "${#passed[@]}" -gt 0 ]; then
+              echo "Already on npm, so not rehearsed: ${passed[*]}. The next release candidate rehearses them in full."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
   stage:
     name: staged on npm for the owner to approve
@@ -321,7 +347,7 @@ jobs:
     env:
       VERSION: ${{ needs.which.outputs.version }}
     steps:
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: "26"
           registry-url: "https://registry.npmjs.org"

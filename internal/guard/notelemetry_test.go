@@ -206,6 +206,8 @@ var allowedLibraries = map[string]string{
 	"uxtheme.dll":  "the dark window menu, called by ordinal - see darkmenus_windows.go",
 	"dwmapi.dll":   "the dark title bar, one window attribute set and read back - see titlebar_windows.go",
 	"user32.dll":   "the system dialog shown when the toolkit could not open a window - see dialog_windows.go - and how far a notch of the mouse wheel scrolls, see wheel_windows.go",
+	"ole32.dll":    "COM, to make the file chooser of File Explorer and free what it hands back - see chooser/dialog_windows.go",
+	"shell32.dll":  "the folder a file chooser opens in, turned from a path into a shell item - see chooser/dialog_windows.go",
 }
 
 // socketCalls are the low level calls that open or use a socket. syscall itself

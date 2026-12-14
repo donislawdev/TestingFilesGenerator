@@ -121,7 +121,7 @@ Source: <https://go.googlesource.com/text>
 
 ## github.com/gen2brain/gav1d
 
-Version 0.3.0. Codes and reads AV1, which is what the picture inside an
+Version 0.4.1. Codes and reads AV1, which is what the picture inside an
 AVIF is. It is written in Go and assembly with no C in it and no module
 of its own behind it, so it brings nothing else along.
 
@@ -253,6 +253,10 @@ The toolkit went to v2.8.4 on 2026-12-07, on the same day as
 byte for byte the ones at the versions before, and no module entered or left
 the graph.
 
+`github.com/gen2brain/gav1d` went to v0.4.1 on 2026-12-14, on the same day as
+`golang.org/x/sys` v0.51.0. The licence and patent files of both are byte for
+byte the ones at the versions before, and no module entered or left the graph.
+
 Two arrived later than the rest. `github.com/FyshOS/fancyfs` came in on the
 same day with the folder picker, because the toolkit's dialog package
 imports it to decorate folder icons. Its licence was read before it was
@@ -306,7 +310,7 @@ is the module's own MIT, carried unchanged.
 | `github.com/yuin/goldmark` | v1.8.2 | MIT | (c) 2019 Yusuke Inuzuka |
 | `golang.org/x/image` | v0.48.0 | BSD-3-Clause | 2009 The Go Authors. |
 | `golang.org/x/net` | v0.62.0 | BSD-3-Clause | 2009 The Go Authors. |
-| `golang.org/x/sys` | v0.50.0 | BSD-3-Clause | 2009 The Go Authors. |
+| `golang.org/x/sys` | v0.51.0 | BSD-3-Clause | 2009 The Go Authors. |
 
 The five licence texts follow, one copy each. They differ only in the copyright
 line, which is in the table above for every module.

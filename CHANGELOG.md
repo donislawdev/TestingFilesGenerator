@@ -68,11 +68,13 @@ because it turns other people's test suites red.
   `tfg formats zip`, because the password applies only once a method is chosen.
 - **The explanation beside Size names every unit**, b, kb, mb, gb and tb, and
   says that a fraction such as 1.5gb works. It gave only 10mb before.
-- **Choose opens its picker in the folder the box names.** For a file it opens
-  in the folder the file is in, and for a folder not made yet in the nearest
-  folder above it. A folder of more than 2000 files, such as the output of
-  earlier runs, opens it one folder up, so the window does not stop while the
-  picker reads them all. With an empty box it opens where it did before.
+- **Choose and Open recipe use the file chooser of your system**: the File
+  Explorer dialog on Windows, the open panel on macOS, and on Linux your
+  desktop's chooser through xdg-desktop-portal. It opens in the folder the box
+  names, and Open recipe lists `.yaml` and `.yml` files first. On Linux the
+  chooser may open behind this window, so a line here says so, with Stop
+  choosing to close it. Where the system has no chooser, such as Linux without
+  xdg-desktop-portal, the window opens its own, as before.
 - **The Windows archive of the window carries Mesa 26.3.1.** The software
   OpenGL renderer in the `opengl` folder, which the window loads only after
   the graphics toolkit could not open a window, or when it is started with
@@ -124,6 +126,15 @@ because it turns other people's test suites red.
   Bash.** Git Bash turns `/work` into a Windows path, so the current folder was
   not mounted and the run ended with exit code 5. Both now say to put
   `MSYS_NO_PATHCONV=1` before `docker`.
+
+### Security
+
+- **Built with Go 1.27.5.** It fixes a vulnerability in `encoding/json` of the
+  Go standard library (GO-2026-7038), which could make reading a crafted JSON
+  file use too much memory. `tfg verify` and `tfg cleanup` read a manifest
+  this way. The other fixes, in `net/http` and `mime/multipart`, are in code
+  only the desktop window links, and the window connects to nothing. Building
+  from source now needs Go 1.27.5. No generated file changes.
 
 ## [0.6.0] - 2026-11-28
 

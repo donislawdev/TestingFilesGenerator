@@ -110,14 +110,23 @@ func goWalk(out *[]goPart, h goHeader, name string, body io.Reader) error {
 }
 
 // goNameFor is the name the standard library is measured to read for an
-// attached file - the one each setting writes, but for the two places it was
+// attached file - the one each setting writes, but for the three places it was
 // measured to read something else.
+//
+// The third since Go 1.27.5 (measured 2026-12-14): Part.FileName reads its
+// parameters with internal/mediatype.ParseParams, which does not put RFC 2231
+// pieces back together, so a name written as filename*0*, filename*1* reads
+// as none. mime.ParseMediaType still reads it whole. Every name of this guard
+// is long enough under encoded headers to be written in pieces.
 func goNameFor(props map[string]string, written string) string {
+	style := props[eml.FilenameStyle]
 	switch {
-	case props[eml.FilenameStyle] == eml.ContentType:
+	case style == eml.ContentType:
 		return ""
-	case props[eml.FilenameStyle] == eml.RFC2047 && props[eml.Headers] == eml.Encoded:
+	case style == eml.RFC2047 && props[eml.Headers] == eml.Encoded:
 		return "=?UTF-8?B?"
+	case (style == "" || style == eml.RFC2231 || style == eml.Both) && props[eml.Headers] == eml.Encoded:
+		return ""
 	}
 	return written
 }
