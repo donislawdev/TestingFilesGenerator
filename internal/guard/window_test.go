@@ -96,6 +96,12 @@ type fakeHost struct {
 	pickedFile string
 	askedFile  int
 	copied     string
+	// pickedRecipe is what ChooseRecipe answers and askedRecipe how often it
+	// was asked, apart from the file picker for the same reason: a guard of
+	// Open recipe must see the question for a recipe, which offers recipes
+	// first.
+	pickedRecipe string
+	askedRecipe  int
 
 	opened      string
 	openedCount int
@@ -478,6 +484,12 @@ func (h *fakeHost) ChooseFile(from string, chosen func(string)) {
 	h.askedFile++
 	h.askedFrom = from
 	chosen(h.pickedFile)
+}
+
+func (h *fakeHost) ChooseRecipe(from string, chosen func(string)) {
+	h.askedRecipe++
+	h.askedFrom = from
+	chosen(h.pickedRecipe)
 }
 
 func (h *fakeHost) Copy(text string) { h.copied = text }

@@ -60,6 +60,10 @@ type Host interface {
 	// the reason ChooseDirectory gives. It opens beside from as that does.
 	ChooseFile(from string, chosen func(string))
 
+	// ChooseRecipe is ChooseFile for a recipe to open: the chooser offers
+	// recipes first and every file after them, and calls back the same way.
+	ChooseRecipe(from string, chosen func(string))
+
 	// SetOnDropped takes the one function the toolkit calls when folders or
 	// files are dropped onto the window, with where they landed. fyne.Window
 	// has it, and a stand in keeps the function so a guard can drop onto a

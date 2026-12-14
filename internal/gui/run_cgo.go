@@ -13,9 +13,7 @@ import (
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
-	"fyne.io/fyne/v2/dialog"
 	"fyne.io/fyne/v2/lang"
-	"fyne.io/fyne/v2/storage"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/catalogue"
@@ -91,6 +89,10 @@ type desktop struct {
 	// kept is the one store for the whole run, made once, because the
 	// promise Forget makes lives in it - see window.Forgetting.
 	kept window.Remembered
+	// choosing is set while a chooser's question stands (choose), and read
+	// and written on the toolkit's thread only. A pointer for the reason
+	// restart is one.
+	choosing *bool
 }
 
 // SoftwareRendering reports whether this window draws through the software
@@ -214,98 +216,6 @@ func (d desktop) rememberThisSize() {
 		return
 	}
 	d.Remembered().RememberSize(size)
-}
-
-func (d desktop) ChooseDirectory(from string, chosen func(string)) {
-	showBeside(dialog.NewFolderOpen(func(dir fyne.ListableURI, err error) {
-		// Nothing chosen and nothing to say. Cancelling a picker is an
-		// ordinary answer rather than a failure, and an error here is the
-		// toolkit failing to read a directory - which the field the person
-		// can still type into makes survivable.
-		if err != nil || dir == nil {
-			chosen("")
-			return
-		}
-		// The system's spelling, the same text a drop of this folder puts in
-		// the box - see window.PathOf.
-		chosen(window.PathOf(dir))
-	}, d.Window), from)
-}
-
-// showBeside shows a picker in the folder nearest to from, the path its box
-// holds, or where the toolkit opens one when the box is empty or names nothing
-// on a disk that is there.
-//
-// The folder is looked for on a worker and the picker shown from the
-// interface thread after it: a box may name a share that is not there, and
-// the system can take seconds to say so - a window that stops drawing for
-// that long after a press looks hung. A second press while the first is
-// still looking opens a second picker, which is the cost of not holding the
-// button for a wait that is nearly always nothing.
-func showBeside(picker *dialog.FileDialog, from string) {
-	go func() {
-		start := folderNearest(from)
-		fyne.Do(func() { showAt(picker, start) })
-	}()
-}
-
-// pickerListsAtMost is the most entries a folder may hold for a picker to
-// open in it: about 120 ms of listing on the interface thread at 60 us an
-// entry, measured on 2026-12-02 (core.PickerStart).
-const pickerListsAtMost = 2000
-
-// folderNearest is the folder a picker opens in for from as the toolkit names
-// one (core.PickerStart), or nil for the toolkit's own start. A folder found
-// and gone before the toolkit asked about it is refused, and leaves that
-// start too.
-func folderNearest(from string) fyne.ListableURI {
-	dir := core.PickerStart(from, pickerListsAtMost)
-	if dir == "" {
-		return nil
-	}
-	start, err := storage.ListerForURI(storage.NewFileURI(dir))
-	if err != nil {
-		return nil
-	}
-	return start
-}
-
-// showAt shows the picker in start, or where it opens by itself for nil.
-func showAt(picker *dialog.FileDialog, start fyne.ListableURI) {
-	if start != nil {
-		picker.SetLocation(start)
-	}
-	picker.Show()
-}
-
-// ChooseFile is ChooseDirectory for one file. The toolkit's picker hands back
-// the file already opened for reading, and a tool opens it again itself - it
-// has to, to see whether it is a file at all before reading - so the handle is
-// closed here and only the path goes on.
-//
-// Closed whenever one is handed over, error or not: the toolkit's rule is that
-// a reader which is not nil is the callback's to close (fyne v2.8.1,
-// dialog/file.go:871). Its own file reader hands back a wrapper with nothing
-// open inside when the open failed (internal/repository/file.go:337), so no
-// handle leaked before 2026-09-30 - the order follows the rule rather than
-// that detail, which a review of #157 asked for.
-func (d desktop) ChooseFile(from string, chosen func(string)) {
-	showBeside(dialog.NewFileOpen(func(file fyne.URIReadCloser, err error) {
-		chosen(pickedPath(file, err))
-	}, d.Window), from)
-}
-
-// pickedPath is the path of what the picker handed over, or nothing, with the
-// reader closed either way.
-func pickedPath(file fyne.URIReadCloser, err error) string {
-	if file == nil {
-		return ""
-	}
-	_ = file.Close()
-	if err != nil {
-		return ""
-	}
-	return window.PathOf(file.URI())
 }
 
 // Copy puts text on the clipboard of the application, which is where the
@@ -478,7 +388,7 @@ func run(launch Launch, errOut io.Writer) int {
 	// answers dark whatever the desktop is set to, by the owner's decision.
 	a.Settings().SetTheme(parts.Theme())
 	w := a.NewWindow(text.WindowTitle(version.Version))
-	host := desktop{Window: w, software: software, args: launch.Args, restart: &restart, kept: kept}
+	host := desktop{Window: w, software: software, args: launch.Args, restart: &restart, kept: kept, choosing: new(bool)}
 	// The window coming to the front is not the keyboard arriving, and only
 	// the window can tell the two apart - see WindowReturning for the
 	// measurement. The foreground hook runs just before the driver's call, so

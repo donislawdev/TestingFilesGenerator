@@ -31,7 +31,7 @@ func TestOpenRecipeNeverWaitsOnAPipe(t *testing.T) {
 	body := screen.Object()
 	setBox(t, screen.Fields(), recipe.TargetAddress(1, recipe.KeyID), "kept")
 
-	host.pickedFile = pipe
+	host.pickedRecipe = pipe
 	pressNamed(t, body, text.ButtonOpenRecipe())
 	answered := make(chan struct{})
 	go func() {

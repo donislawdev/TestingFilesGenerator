@@ -589,4 +589,17 @@ var provenByProbe = map[string]string{
 		"lookup as nothing there, the first version of #274: a probe calling cli.Run the way this guard does got " +
 		"code 2 and the sentence about a pattern on Linux (WSL, uid 1000) and macOS (uid 501), and code 5 with " +
 		"permission refused once fixed. It skips on Windows, and loudly when the system lets this user in anyway.",
+	// O76, the system's file chooser, 2026-12-14
+	// (docs/SYSTEM-CHOOSER-2026-12-14.md section 7). Each break made once by
+	// hand and the file restored.
+	"TestTheDialogOfWindowsHoldsWhatItWasAskedFor": "its own canary - each row is a pair of questions differing in " +
+		"one thing, and a dialog that kept nothing reads the same for both - and broken on 2026-12-14 by setting " +
+		"the options through method 11, the folder through 11 (the default folder), the kinds through 5 and reading " +
+		"the folder through 14: red each time.",
+	"TestAQuestionToThePortalOfTheDesktop": "broken on 2026-12-14 by taking the answer of any request on the bus: " +
+		"red in a second. And by leaving out the upper case rule of a kind: red.",
+	"TestCIsWrittenOnlyWhereItWasPutOnPurpose": "its own canary - a planted tree with a file writing C off the list, " +
+		"one on it and one under a folder that is not ours, must give exactly the first.",
+	"TestThePanelOfMacOSIsNotShownOffTheMainThread": "broken on 2026-12-14 on the Mac by asking without looking " +
+		"at the thread: red, the test process ended on a fault inside AppKit within a second.",
 }

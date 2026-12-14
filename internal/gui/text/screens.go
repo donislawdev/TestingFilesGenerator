@@ -110,6 +110,24 @@ func TabAbout() string     { return say("TabAbout", "About") }
 // Buttons that do something on the screen they are on.
 func ButtonChoose() string { return say("ButtonChoose", "Choose...") }
 
+// What the chooser of the system is told it is for: its title, which macOS
+// shows as the line above the files, and the names of the kinds of file it
+// offers in its list. The rest of that window speaks the language of the
+// system, as it does for every program (docs/SYSTEM-CHOOSER-2026-12-14.md).
+func ChooserFolder() string  { return say("ChooserFolder", "Choose a folder") }
+func ChooserFile() string    { return say("ChooserFile", "Choose a file") }
+func ChooserRecipe() string  { return say("ChooserRecipe", "Choose a recipe to open") }
+func ChooserRecipes() string { return say("ChooserRecipes", "Recipes") }
+func ChooserAnyFile() string { return say("ChooserAnyFile", "All files") }
+
+// ChooserWaiting is what the window says while the chooser of a Linux desktop
+// is open in a window of its own, which does not hold this one still and may
+// stand behind it, and ButtonStopChoosing closes that chooser.
+func ChooserWaiting() string {
+	return say("ChooserWaiting", "Your system opened a window of its own to choose in. It may be behind this one.")
+}
+func ButtonStopChoosing() string { return say("ButtonStopChoosing", "Stop choosing") }
+
 // The sections a screen is grouped into. A form of eight settings in one column
 // reads as eight unrelated things, and these are the questions they answer.
 // SectionFormat is gone as of 2026-08-12. It headed a section holding one

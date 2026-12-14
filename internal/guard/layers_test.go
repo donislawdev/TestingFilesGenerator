@@ -117,6 +117,7 @@ var layer = map[string]int{
 	"internal/gui/icon":      5,
 	"internal/gui/font":      5,
 	"internal/gui/catalogue": 5,
+	"internal/gui/chooser":   5,
 	"internal/gui/text":      5,
 	"internal/gui/window":    5,
 	// Writes the command a screen of the window stands for, in the spelling
@@ -259,7 +260,12 @@ var sameLayerAllowed = map[string][]string{
 	// - the one that watches for words outside the text package worked from a
 	// list of the calls that show text, and nobody had put the toolkit's
 	// NewWindow on it. The rule is the other way round now.
-	"internal/gui": {"internal/gui/window", "internal/gui/parts", "internal/gui/text", "internal/gui/icon", "internal/gui/catalogue"},
+	//
+	// The chooser of the system joined it on 2026-12-14: the package that
+	// opens the real window is the one that knows which window a chooser
+	// stands over, and the chooser knows nothing of ours, so a guard can ask
+	// it without a window (docs/SYSTEM-CHOOSER-2026-12-14.md).
+	"internal/gui": {"internal/gui/window", "internal/gui/parts", "internal/gui/text", "internal/gui/icon", "internal/gui/catalogue", "internal/gui/chooser"},
 	// The catalogue draws the parts and nothing else of ours: it is a screen
 	// for whoever builds the window, and a screen that reached the engine
 	// would be a fifth work screen.

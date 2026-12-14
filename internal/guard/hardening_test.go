@@ -43,6 +43,10 @@ func TestALibraryIsOnlyLoadedLazilyWhenTheSystemAlreadyHasIt(t *testing.T) {
 		"kernel32.dll": "a KnownDLL, always already mapped - free space asks it for GetDiskFreeSpaceExW",
 		"user32.dll": "a KnownDLL, measured in the registry on 2026-09-16 among the same thirty seven - " +
 			"the window binary asks it for MessageBoxW when the toolkit could not open a window (O218)",
+		"ole32.dll": "a KnownDLL, measured in the registry on 2026-12-14 - the window binary asks it for COM, " +
+			"which the dialog of File Explorer is made through (internal/gui/chooser)",
+		"shell32.dll": "a KnownDLL, measured in the registry on 2026-12-14 as SHELL32.dll - the window binary " +
+			"asks it for the item that names the folder the dialog of File Explorer opens in",
 	}
 
 	// Where a load may name something this cannot read, which call, where

@@ -189,6 +189,11 @@
     "hash": "sha256-00d60e31a4e6",
     "other": "Run"
   },
+  "ButtonStopChoosing": {
+    "description": "The words on a button.",
+    "hash": "sha256-75624d774524",
+    "other": "Stop choosing"
+  },
   "ButtonUndo": {
     "description": "The words on a button.",
     "hash": "sha256-a8283ade3185",
@@ -198,6 +203,36 @@
     "description": "An entry in a list somebody chooses from. Carries one value, {{.Language}}, which has to stay spelled exactly that way.",
     "hash": "sha256-bb58ca050419",
     "other": "Same as the system ({{.Language}})"
+  },
+  "ChooserAnyFile": {
+    "description": "Given to the window the system opens to choose a file or a folder: its title, or the name of a kind of file in its list. ChooserWaiting is the sentence over this window while that one is open.",
+    "hash": "sha256-866956901fd1",
+    "other": "All files"
+  },
+  "ChooserFile": {
+    "description": "Given to the window the system opens to choose a file or a folder: its title, or the name of a kind of file in its list. ChooserWaiting is the sentence over this window while that one is open.",
+    "hash": "sha256-3e10c3cd6e0d",
+    "other": "Choose a file"
+  },
+  "ChooserFolder": {
+    "description": "Given to the window the system opens to choose a file or a folder: its title, or the name of a kind of file in its list. ChooserWaiting is the sentence over this window while that one is open.",
+    "hash": "sha256-5c71b8cd7822",
+    "other": "Choose a folder"
+  },
+  "ChooserRecipe": {
+    "description": "Given to the window the system opens to choose a file or a folder: its title, or the name of a kind of file in its list. ChooserWaiting is the sentence over this window while that one is open.",
+    "hash": "sha256-d43add18bb5d",
+    "other": "Choose a recipe to open"
+  },
+  "ChooserRecipes": {
+    "description": "Given to the window the system opens to choose a file or a folder: its title, or the name of a kind of file in its list. ChooserWaiting is the sentence over this window while that one is open.",
+    "hash": "sha256-d664282e62e4",
+    "other": "Recipes"
+  },
+  "ChooserWaiting": {
+    "description": "Given to the window the system opens to choose a file or a folder: its title, or the name of a kind of file in its list. ChooserWaiting is the sentence over this window while that one is open.",
+    "hash": "sha256-4646beef212e",
+    "other": "Your system opened a window of its own to choose in. It may be behind this one."
   },
   "ClausesJoinedOr": {
     "description": "Shown in the window. Carries these values, each of which has to stay spelled exactly that way: {{.Head}}, {{.Last}}.",
@@ -889,8 +924,8 @@
   },
   "PreferencesKept": {
     "description": "Shown on the Preferences screen.",
-    "hash": "sha256-c3993e304ac1",
-    "other": "For the next time it opens, this window keeps four things: the output directory, the size of the window, and the language and the memory chosen above. The folder picker also keeps the last folder it showed. Nothing leaves this computer."
+    "hash": "sha256-9a4348f93cfd",
+    "other": "For the next time it opens, this window keeps four things: the output directory, the size of the window, and the language and the memory chosen above. The window that opens to choose a file or folder may also keep the last folder it showed. Nothing leaves this computer."
   },
   "PreferencesKeptIn": {
     "description": "Shown on the Preferences screen.",

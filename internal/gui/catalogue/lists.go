@@ -151,16 +151,23 @@ func tabs() Entry {
 	}}
 }
 
-// undoLine is the line that stands where the last press changed the list of
-// batches, with Undo: a removed batch with a short summary, a long one that
-// wraps, the plain line of a batch whose head said nothing, and a recipe
-// opened over the form.
-func undoLine() Entry {
-	return Entry{Name: "UndoLine", States: []State{
+// actionLine is a sentence with the one button that answers it. UndoLine is
+// the line that stands where the last press changed the list of batches, with
+// Undo: a removed batch with a short summary, a long one that wraps, the
+// plain line of a batch whose head said nothing, and a recipe opened over the
+// form. The last state is the line Cover lays over the whole window while the
+// chooser of a Linux desktop is open, drawn here as the line alone, since a
+// cover is the whole window and not a part of it.
+func actionLine() Entry {
+	return Entry{Name: "ActionLine", Covers: []string{"UndoLine"}, States: []State{
 		{"a batch removed", func() fyne.CanvasObject { return undoSaying("Batch removed: invoices · pdf · 10 files · 1mb") }},
 		{"long summary", func() fyne.CanvasObject { return undoSaying("Batch removed: " + longText + " · png · 1000 files") }},
 		{"nothing said", func() fyne.CanvasObject { return undoSaying("Batch removed") }},
 		{"a recipe opened", func() fyne.CanvasObject { return undoSaying("Opened archive-upload.yaml - 9 batches") }},
+		{"waiting for a chooser", func() fyne.CanvasObject {
+			line, _ := parts.ActionLine("Your system opened a window of its own to choose in. It may be behind this one.", "Stop choosing", func() {})
+			return line
+		}},
 	}}
 }
 

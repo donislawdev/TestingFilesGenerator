@@ -130,7 +130,7 @@ func TestAFileReadWhileARunWentChangesNothing(t *testing.T) {
 
 	read, release := make(chan struct{}), make(chan struct{})
 	screen.HoldOpening(func() { close(read); <-release })
-	host.pickedFile = path
+	host.pickedRecipe = path
 	pressNamed(t, body, text.ButtonOpenRecipe())
 	<-read
 	screen.HoldOpening(nil)

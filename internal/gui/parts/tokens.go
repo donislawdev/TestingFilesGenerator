@@ -241,6 +241,10 @@ const (
 	// of text with nothing beside it has no reason to be as wide as a row of
 	// fields.
 	DetailWidth = 380
+	// PromptWidth is how wide a line laid over the whole window gets
+	// (Cover): about the explanation's width for the words, and 140 more
+	// for a button of two words beside them.
+	PromptWidth = 520
 	// SlimHeight is how tall a progress track is drawn. The toolkit's bar is
 	// as tall as the words "100%" and the padding around them, because it
 	// writes the percentage inside itself - and the line under it already

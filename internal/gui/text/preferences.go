@@ -128,7 +128,7 @@ func PreferencesMissing(tag string) string {
 // computer. The folder picker's own memory is named as well: it writes into the
 // same place, and a list of what is kept that left it out would be untrue.
 func PreferencesKept() string {
-	return say("PreferencesKept", "For the next time it opens, this window keeps four things: the output directory, the size of the window, and the language and the memory chosen above. The folder picker also keeps the last folder it showed. Nothing leaves this computer.")
+	return say("PreferencesKept", "For the next time it opens, this window keeps four things: the output directory, the size of the window, and the language and the memory chosen above. The window that opens to choose a file or folder may also keep the last folder it showed. Nothing leaves this computer.")
 }
 
 func PreferencesKeptIn() string { return say("PreferencesKeptIn", "They are kept in this folder:") }

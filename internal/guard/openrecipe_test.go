@@ -245,12 +245,13 @@ func recipeFileAt(t *testing.T, name string, src []byte) string {
 // until the file is on the screen or refused.
 func openRecipe(t *testing.T, host *fakeHost, body fyne.CanvasObject, path string) {
 	t.Helper()
-	host.pickedFile = path
-	asked := host.askedFile
+	host.pickedRecipe = path
+	asked, askedFile := host.askedRecipe, host.askedFile
 	pressNamed(t, body, text.ButtonOpenRecipe())
 	join(host)
-	if host.askedFile != asked+1 {
-		t.Fatalf("Open recipe asked for a file %d times", host.askedFile-asked)
+	if host.askedRecipe != asked+1 || host.askedFile != askedFile {
+		t.Fatalf("Open recipe asked for a recipe %d times and for any file %d times - want once for a recipe, "+
+			"whose chooser offers recipes first", host.askedRecipe-asked, host.askedFile-askedFile)
 	}
 	if b := buttonNamed(body, text.ButtonOpenRecipe()); b == nil || b.Disabled() {
 		t.Fatal("Open recipe is not offered again once the file was answered")

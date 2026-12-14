@@ -93,6 +93,25 @@ var mayBeConcurrent = map[string]string{
 	// The goroutine touches nothing of ours. Added 2026-09-24, and THE OWNER
 	// DECIDED IT - docs/GUI-MEMORY-2026-09-23.md section 4j.
 	"internal/gui/window/tidy.go": "memory is given back beside the window, so the window never waits on it",
+	// The chooser of the system, added 2026-12-14 (docs/SYSTEM-CHOOSER-
+	// 2026-12-14.md). The window asks it beside its thread, because the folder
+	// to start in may be a share that does not answer for seconds and the
+	// chooser waits for a person. Its answer is handed to the toolkit's
+	// thread, and the flag that refuses a second press is read and written
+	// there only.
+	"internal/gui/choosing.go": "a chooser is asked beside the window, so a share that does not answer and a person choosing cannot freeze it",
+	// Linux: the cover goes on and comes off on the toolkit's thread, and
+	// the goroutine asking the portal waits for it to be on before it takes
+	// it off.
+	"internal/gui/choosing_linux.go": "the window's cover is handed from the toolkit's thread to the goroutine asking the portal",
+	// Windows: COM keeps an object to the thread that made it, and the
+	// dialog to a thread that waits in its message loop, so every question
+	// is asked on a thread of its own, locked to its goroutine.
+	"internal/gui/chooser/dialog_windows.go":  "the dialog of File Explorer is asked on a thread of its own, which COM requires",
+	"internal/gui/chooser/inspect_windows.go": "a guard reads a dialog back on a thread of its own, as the program asks one",
+	// Linux: the portal answers with a signal, read beside the call that
+	// asked, and a person stopping choosing in the window ends the wait.
+	"internal/gui/chooser/portal_linux.go": "the portal's answer is a signal, waited for beside a stop from the window",
 	// Hashing the files a manifest claims is the work verify and cleanup are
 	// made of, and it is embarrassingly parallel. Added 2026-09-05 and the
 	// owner decided it: O116 turned the same idea down on 2026-08-20 on a

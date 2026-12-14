@@ -89,7 +89,7 @@ func offerRecipeOpen(r *Recipe) *parts.Button {
 		// Off until the picker answers, for the reason the path boxes give:
 		// a second press while the picker is open would open a second one.
 		o.button.Disable()
-		r.host.ChooseFile(o.last, func(path string) { pickedRecipe(r, path) })
+		r.host.ChooseRecipe(o.last, func(path string) { pickedRecipe(r, path) })
 	})
 	r.runner.busy.also = append(r.runner.busy.also, o.button)
 	return o.button
