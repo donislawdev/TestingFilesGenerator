@@ -598,6 +598,9 @@ var provenByProbe = map[string]string{
 		"the folder through 14: red each time.",
 	"TestAQuestionToThePortalOfTheDesktop": "broken on 2026-12-14 by taking the answer of any request on the bus: " +
 		"red in a second. And by leaving out the upper case rule of a kind: red.",
+	"TestThePortalIsAskedOnlyOverASocketOfThisComputer": "broken on 2026-12-14 in WSL by keeping every entry of " +
+		"the bus address instead of the unix ones alone: red, the client went to the TCP listener first and the " +
+		"portal heard no question.",
 	"TestCIsWrittenOnlyWhereItWasPutOnPurpose": "its own canary - a planted tree with a file writing C off the list, " +
 		"one on it and one under a folder that is not ours, must give exactly the first.",
 	"TestThePanelOfMacOSIsNotShownOffTheMainThread": "broken on 2026-12-14 on the Mac by asking without looking " +

@@ -5208,7 +5208,7 @@ MUTATIONS = [
     # run and marks a box nobody can see.
     "a refusal opens the batch but not the section inside it",
     "internal/gui/window/recipefolds.go",
-    "for _, fold := range []*parts.Folding{b.fold, b.settings, b.notes.fold} {",
+    "for _, fold := range []*parts.Folding{b.fold, b.settings, b.damage.fold, b.notes.fold} {",
     "for _, fold := range []*parts.Folding{b.fold} {",
     "TestARefusalOpensTheSectionTheBoxIsIn",
 ),
@@ -9651,8 +9651,8 @@ MUTATIONS = [
         # archive would be packed with the wrong name.
         "the registry names a file the window never loads",
         "internal/legal/companions.go",
-        "{Path: \"opengl/libgallium_wgl.dll\", Size: 61868032,",
-        "{Path: \"opengl/libgallium.dll\", Size: 61868032,",
+        "{Path: \"opengl/libgallium_wgl.dll\", Size: 61728256,",
+        "{Path: \"opengl/libgallium.dll\", Size: 61728256,",
         "TestTheRegistryNamesTheFilesTheWindowLoads",
     ),
     (

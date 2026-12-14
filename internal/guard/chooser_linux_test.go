@@ -41,22 +41,23 @@ const (
 	testFolderVersion = 3
 )
 
+// askThePortal puts a question with ten seconds to answer it. A client that waits for
+// the wrong answer waits for ever, and a failure that takes the whole test's
+// timeout to show is one nobody waits for (measured 2026-12-14: a client
+// taking any request's answer hung here until the timeout).
+func askThePortal(question chooser.Question) chooser.Answer {
+	question.Everything = "All files"
+	asked, done := context.WithTimeout(context.Background(), questionWait)
+	defer done()
+	return chooser.Ask(asked, question)
+}
+
 func TestAQuestionToThePortalOfTheDesktop(t *testing.T) {
 	address := sessionBusForTest(t)
 	t.Setenv("DBUS_SESSION_BUS_ADDRESS", address)
-	// Each question gets ten seconds. A client that waits for the wrong
-	// answer waits for ever, and a failure that takes the whole test's
-	// timeout to show is one nobody waits for (measured 2026-12-14: a
-	// client taking any request's answer hung here until the timeout).
-	ask := func(question chooser.Question) chooser.Answer {
-		question.Everything = "All files"
-		asked, done := context.WithTimeout(context.Background(), questionWait)
-		defer done()
-		return chooser.Ask(asked, question)
-	}
 
 	t.Run("no portal", func(t *testing.T) {
-		if got := ask(chooser.Question{Kind: chooser.File}); got.Outcome != chooser.Unanswered {
+		if got := askThePortal(chooser.Question{Kind: chooser.File}); got.Outcome != chooser.Unanswered {
 			t.Fatalf("with no portal on the bus the question ended %+v", got)
 		}
 	})
@@ -65,7 +66,7 @@ func TestAQuestionToThePortalOfTheDesktop(t *testing.T) {
 
 	t.Run("chosen, among answers to other requests", func(t *testing.T) {
 		portal.reply(uint32(0), uris("file:///tmp/a+b.yaml"))
-		got := ask(chooser.Question{Kind: chooser.File, Parent: 42, Title: "Choose a recipe"})
+		got := askThePortal(chooser.Question{Kind: chooser.File, Parent: 42, Title: "Choose a recipe"})
 		asked := portal.question(t)
 		if got != (chooser.Answer{Path: "/tmp/a+b.yaml"}) {
 			t.Fatalf("the question ended %+v - a plus in a name has to stay a plus, and the answer to "+
@@ -100,7 +101,7 @@ func TestAQuestionToThePortalOfTheDesktop(t *testing.T) {
 	for _, a := range answers {
 		t.Run(a.name, func(t *testing.T) {
 			portal.reply(a.body...)
-			got := ask(chooser.Question{Kind: chooser.File})
+			got := askThePortal(chooser.Question{Kind: chooser.File})
 			if asked := portal.question(t); asked.parent != "" {
 				t.Errorf("no window was named %q, where the portal reads nothing as none", asked.parent)
 			}
@@ -113,7 +114,7 @@ func TestAQuestionToThePortalOfTheDesktop(t *testing.T) {
 	t.Run("a folder asks for folders and starts where it was told", func(t *testing.T) {
 		here := t.TempDir()
 		portal.reply(uint32(1), map[string]dbus.Variant{})
-		ask(chooser.Question{Kind: chooser.Folder, In: here,
+		askThePortal(chooser.Question{Kind: chooser.Folder, In: here,
 			Sorts: []chooser.Sort{{Name: "Recipes", Patterns: []string{"*.yaml"}}}})
 		options := portal.question(t).options
 		if options["directory"].Value() != true {
@@ -129,7 +130,7 @@ func TestAQuestionToThePortalOfTheDesktop(t *testing.T) {
 
 	t.Run("a folder that is not there is not given", func(t *testing.T) {
 		portal.reply(uint32(1), map[string]dbus.Variant{})
-		ask(chooser.Question{Kind: chooser.File, In: filepath.Join(t.TempDir(), "gone")})
+		askThePortal(chooser.Question{Kind: chooser.File, In: filepath.Join(t.TempDir(), "gone")})
 		options := portal.question(t).options
 		if _, given := options["current_folder"]; given {
 			t.Errorf("a folder that is not there was given to start in: %v", options)
@@ -144,7 +145,7 @@ func TestAQuestionToThePortalOfTheDesktop(t *testing.T) {
 
 	t.Run("kinds are offered in both cases, every file last and the first chosen", func(t *testing.T) {
 		portal.reply(uint32(1), map[string]dbus.Variant{})
-		ask(chooser.Question{Kind: chooser.File, Sorts: []chooser.Sort{{Name: "Recipes", Patterns: []string{"*.yaml", "*.yml"}}}})
+		askThePortal(chooser.Question{Kind: chooser.File, Sorts: []chooser.Sort{{Name: "Recipes", Patterns: []string{"*.yaml", "*.yml"}}}})
 		options := portal.question(t).options
 		// Read into the shape the portal reads, a(sa(us)). The signature
 		// of a variant as received is not that: godbus hands a structure
@@ -208,14 +209,22 @@ func TestAQuestionToThePortalOfTheDesktop(t *testing.T) {
 	t.Run("a folder asked of a portal too old for one", func(t *testing.T) {
 		portal.setVersion(testFolderVersion - 1)
 		defer portal.setVersion(testFolderVersion)
-		if got := ask(chooser.Question{Kind: chooser.Folder}); got.Outcome != chooser.Unanswered {
+		if got := askThePortal(chooser.Question{Kind: chooser.Folder}); got.Outcome != chooser.Unanswered {
 			t.Fatalf("a folder asked of an old portal ended %+v", got)
 		}
 	})
 
-	// D16. A bus named first over TCP is passed over for the socket after it,
-	// and an address with no socket is no bus, with nothing dialled either
-	// time.
+}
+
+// The portal is asked only over a socket of this computer (D16). A bus named
+// first over TCP is passed over for the socket after it, and an address with
+// no socket is no bus, with nothing dialled either time. An address that may
+// also name a program to start is the same case: only unix entries are read.
+func TestThePortalIsAskedOnlyOverASocketOfThisComputer(t *testing.T) {
+	address := sessionBusForTest(t)
+	t.Setenv("DBUS_SESSION_BUS_ADDRESS", address)
+	portal := standInPortal(t, address)
+
 	t.Run("a bus over TCP is not dialled", func(t *testing.T) {
 		listener, err := net.Listen("tcp", "127.0.0.1:0")
 		if err != nil {
@@ -233,13 +242,13 @@ func TestAQuestionToThePortalOfTheDesktop(t *testing.T) {
 
 		portal.reply(uint32(1), map[string]dbus.Variant{})
 		t.Setenv("DBUS_SESSION_BUS_ADDRESS", tcp+";"+address)
-		got := ask(chooser.Question{Kind: chooser.File})
+		got := askThePortal(chooser.Question{Kind: chooser.File})
 		portal.question(t)
 		if got != (chooser.Answer{}) {
 			t.Errorf("with the socket named after TCP the question ended %+v, and the portal's cancel was wanted", got)
 		}
 		t.Setenv("DBUS_SESSION_BUS_ADDRESS", tcp)
-		if got := ask(chooser.Question{Kind: chooser.File}); got.Outcome != chooser.Unanswered {
+		if got := askThePortal(chooser.Question{Kind: chooser.File}); got.Outcome != chooser.Unanswered {
 			t.Errorf("with TCP alone the question ended %+v", got)
 		}
 		_ = listener.Close()
@@ -250,7 +259,7 @@ func TestAQuestionToThePortalOfTheDesktop(t *testing.T) {
 
 	t.Run("no bus", func(t *testing.T) {
 		t.Setenv("DBUS_SESSION_BUS_ADDRESS", "unix:path="+filepath.Join(t.TempDir(), "none"))
-		if got := ask(chooser.Question{Kind: chooser.File}); got.Outcome != chooser.Unanswered {
+		if got := askThePortal(chooser.Question{Kind: chooser.File}); got.Outcome != chooser.Unanswered {
 			t.Fatalf("with no bus the question ended %+v", got)
 		}
 	})
