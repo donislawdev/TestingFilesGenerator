@@ -35,21 +35,36 @@ func document(m memo, front int64) (prefix, suffix []byte, at places) {
 	// binary, which stops a transfer from mangling the line endings.
 	body.Write([]byte{'%', 0xe2, 0xe3, 0xcf, 0xd3, '\n'})
 
-	var objects []string
+	offsets := writeObjects(&body, objectsOf(m))
 
+	xrefPos := body.Len()
+	at = places{objects: int64(offsets[0]), xref: int64(xrefPos)}
+	fmt.Fprintf(&body, "xref\n0 %d\n", len(offsets)+1)
+	body.WriteString("0000000000 65535 f \n")
+	for _, off := range offsets {
+		fmt.Fprintf(&body, "%010d 00000 n \n", int64(off)+front)
+	}
+	fmt.Fprintf(&body, "trailer\n<</Size %d/Root %s/Info %s>>\n", len(offsets)+1, ref(catalogNumber), ref(infoNumber))
+
+	return body.Bytes(), closing(at.xref + front), at
+}
+
+// objectsOf is every object of the document m describes, in the order of
+// their numbers.
+func objectsOf(m memo) []object {
 	pages := m.opts.pages
 	kids := make([]string, 0, pages)
 	for i := 0; i < pages; i++ {
-		// Objects: 1 catalog, 2 pages, 3 font, 4 info, then per page a page
-		// object and a content stream.
-		kids = append(kids, fmt.Sprintf("%d 0 R", 5+i*2))
+		kids = append(kids, ref(pageNumber(i)))
 	}
 
-	objects = append(objects, "<</Type/Catalog/Pages 2 0 R>>")
-	objects = append(objects, fmt.Sprintf("<</Type/Pages/Kids[%s]/Count %d>>",
-		strings.Join(kids, " "), pages))
-	objects = append(objects, "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>")
-	objects = append(objects, infoObject(m))
+	objects := make([]object, 0, firstPageNumber-1+2*pages)
+	objects = append(objects,
+		plain(fmt.Sprintf("<</Type/Catalog/Pages %s>>", ref(pagesNumber))),
+		plain(fmt.Sprintf("<</Type/Pages/Kids[%s]/Count %d>>", strings.Join(kids, " "), pages)),
+		plain("<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>"),
+		plain(infoObject(m)),
+	)
 
 	// A page that asks to be turned says so after its paper, and a page that
 	// does not says nothing - an explicit /Rotate 0 would be bytes the file
@@ -59,30 +74,14 @@ func document(m memo, front int64) (prefix, suffix []byte, at places) {
 		rotate = fmt.Sprintf("/Rotate %d", m.opts.rotate)
 	}
 	for i := 0; i < pages; i++ {
-		content := pageContent(m, i)
 		paper := m.opts.geometry(i)
-		objects = append(objects, fmt.Sprintf(
-			"<</Type/Page/Parent 2 0 R/MediaBox[0 0 %d %d]%s/Contents %d 0 R/Resources<</Font<</F1 3 0 R>>>>>>",
-			paper.width, paper.height, rotate, 6+i*2))
-		objects = append(objects, fmt.Sprintf("<</Length %d>>\nstream\n%sendstream", len(content), content))
+		objects = append(objects,
+			plain(fmt.Sprintf("<</Type/Page/Parent %s/MediaBox[0 0 %d %d]%s/Contents %s/Resources<</Font<</F1 %s>>>>>>",
+				ref(pagesNumber), paper.width, paper.height, rotate, ref(contentNumber(i)), ref(fontNumber))),
+			streamed("", []byte(pageContent(m, i))),
+		)
 	}
-
-	offsets := make([]int, 0, len(objects))
-	for i, obj := range objects {
-		offsets = append(offsets, body.Len())
-		fmt.Fprintf(&body, "%d 0 obj\n%s\nendobj\n", i+1, obj)
-	}
-
-	xrefPos := body.Len()
-	at = places{objects: int64(offsets[0]), xref: int64(xrefPos)}
-	fmt.Fprintf(&body, "xref\n0 %d\n", len(objects)+1)
-	body.WriteString("0000000000 65535 f \n")
-	for _, off := range offsets {
-		fmt.Fprintf(&body, "%010d 00000 n \n", int64(off)+front)
-	}
-	fmt.Fprintf(&body, "trailer\n<</Size %d/Root 1 0 R/Info 4 0 R>>\n", len(objects)+1)
-
-	return body.Bytes(), closing(at.xref + front), at
+	return objects
 }
 
 // closing is startxref, the offset of the cross reference table it points at,
