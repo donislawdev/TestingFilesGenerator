@@ -83,13 +83,14 @@ func objectsOf(m memo) []object {
 		objects = append(objects,
 			plain(fmt.Sprintf("<</Type/Page/Parent %s/MediaBox[0 0 %d %d]%s/Contents %s/Resources<</Font<</F1 %s>>%s>>%s>>",
 				ref(pagesNumber), paper.width, paper.height, rotate, ref(contentNumber(i)), ref(fontNumber),
-				pictureResource(n), annotations(m, s, i, f.widgets))),
+				pictureResource(n), annotations(m.opts, n, i, f.widgets))),
 			streamed("", []byte(pageContent(m, s, i))),
 		)
 	}
 	if n.outline > 0 {
 		objects = append(objects, outline(n.outline, pages)...)
 	}
+	objects = append(objects, linkObjects(m)...)
 	objects = append(objects, f.objects...)
 	if n.picture > 0 {
 		objects = append(objects, pictureObject(*m.picture))
@@ -110,6 +111,7 @@ func objectsOf(m memo) []object {
 // size and nothing of the document's own is pushed towards largestOffset.
 type numbers struct {
 	outline int
+	links   int
 	form    int
 	picture int
 	files   int
@@ -121,6 +123,9 @@ func numbersOf(o options, files int) numbers {
 	var n numbers
 	if o.bookmarks == bookmarksPages {
 		n.outline, next = next, next+1+o.pages
+	}
+	if k := linkCount(o); k > 0 {
+		n.links, next = next, next+k
 	}
 	if k := formSize(o); k > 0 {
 		n.form, next = next, next+k

@@ -68,27 +68,30 @@ func carrying(label bool, o options, files int) core.Said {
 }
 
 // cleanHint is what a person can do besides asking for more bytes: fewer
-// pages, shorter document properties, or a part left out. A document of one
-// page is not told to set pages to 1 - it already has.
-func cleanHint(label bool, o options, files int) core.Said {
+// pages, shorter document properties, or a part left out. Fewer pages means
+// down to fewest, the fewest the other settings allow - a link to the next
+// page and mixed pages need two - and a document already that short is not
+// told to set pages at all.
+func cleanHint(label bool, o options, files int, fewest int64) core.Said {
 	drop := droppable(label, o, files)
-	if o.pages <= 1 {
-		return onePageHint(drop, o.info.asked)
+	if int64(o.pages) <= fewest {
+		return fewestPagesHint(drop, o.info.asked)
 	}
 	switch {
 	case len(drop) > 0 && o.info.asked:
-		return core.Says("pdf.HintAll", ", ask for fewer pages by setting pages to 1, shorten the document properties, or drop %s", core.A("What", drop))
+		return core.Says("pdf.HintAll", ", ask for fewer pages by setting pages to %d, shorten the document properties, or drop %s", core.A("Pages", fewest), core.A("What", drop))
 	case len(drop) > 0:
-		return core.Says("pdf.HintDrop", ", ask for fewer pages by setting pages to 1, or drop %s", core.A("What", drop))
+		return core.Says("pdf.HintDrop", ", ask for fewer pages by setting pages to %d, or drop %s", core.A("Pages", fewest), core.A("What", drop))
 	case o.info.asked:
-		return core.Says("pdf.HintProperties", ", ask for fewer pages by setting pages to 1, or shorten the document properties")
+		return core.Says("pdf.HintProperties", ", ask for fewer pages by setting pages to %d, or shorten the document properties", core.A("Pages", fewest))
 	}
-	return core.Says("pdf.HintPages", " or ask for fewer pages by setting pages to 1")
+	return core.Says("pdf.HintPages", " or ask for fewer pages by setting pages to %d", core.A("Pages", fewest))
 }
 
-// onePageHint is cleanHint for a document of one page, and nothing for one
-// that carries nothing a person can leave out.
-func onePageHint(drop core.Conjoined, asked bool) core.Said {
+// fewestPagesHint is cleanHint for a document with as few pages as its
+// settings allow, and nothing for one that carries nothing a person can leave
+// out.
+func fewestPagesHint(drop core.Conjoined, asked bool) core.Said {
 	switch {
 	case len(drop) > 0 && asked:
 		return core.Says("pdf.HintShortenOrDrop", ", shorten the document properties, or drop %s", core.A("What", drop))

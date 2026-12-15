@@ -55,6 +55,23 @@ func twoPagesForMixed(setting string) format.Requirement {
 	}
 }
 
+// pageRules are the rules other settings put on the number of pages. The
+// settings declare them, and a refusal of a size reads them for the fewest
+// pages it may suggest, so the two cannot come apart.
+var pageRules = []format.Requirement{twoPagesForMixed("page_size"), twoPagesForMixed("orientation"), nextPageNeedsTwo}
+
+// fewestPages is the fewest pages the settings in props allow.
+func fewestPages(props map[string]string) int64 {
+	fewest := int64(1)
+	value := func(name string) string { return props[name] }
+	for _, r := range pageRules {
+		if r.Must.Setting == "pages" && r.Holds(properties, value) {
+			fewest = max(fewest, r.Must.AtLeast)
+		}
+	}
+	return fewest
+}
+
 var properties = []format.Property{
 	{
 		Name: "pages", Kind: format.PropertyInt,

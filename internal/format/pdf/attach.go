@@ -24,6 +24,14 @@ const (
 	// attachedFiles is the block of settings for the files a document
 	// carries, the heading eml gives its own.
 	attachedFiles = "Attached files"
+
+	// largestCarried is the most the attached files of one document may
+	// come to, the largest message eml plans. Far above anything a disk
+	// holds, and far enough below the int64 every offset is counted in that
+	// the document's own objects added to them cannot wrap round: three
+	// files of 2^62 B wrapped to a document of 1 kB, planned without a word,
+	// on 2026-12-15.
+	largestCarried = int64(1) << 60
 )
 
 var members = format.Members{Count: attachmentsKey, Format: attachmentFormatKey, Size: attachmentSizeKey}
@@ -62,7 +70,32 @@ func attachments(ctx context.Context, r format.Request) ([]*attached, []format.C
 			return nil, nil, err
 		}
 	}
+	if err := carriedFits(out); err != nil {
+		return nil, nil, err
+	}
 	return out, groups, nil
+}
+
+// carriedFits refuses attached files that come to more than largestCarried,
+// counted so that the sum itself cannot wrap round on the way.
+func carriedFits(files []*attached) error {
+	var total int64
+	for _, f := range files {
+		var err error
+		if total, err = core.AddSizes(total, f.plan.Bytes); err != nil {
+			return err
+		}
+	}
+	if total <= largestCarried {
+		return nil
+	}
+	return &format.AboveMaximumError{
+		Format:    "PDF",
+		Requested: total,
+		Maximum:   largestCarried,
+		Reason:    core.Says("pdf.TheAttachedFilesComeToMore", "the attached files come to more than a document of this build can count to the byte"),
+		Hint:      core.Says("pdf.AskForFewerOrSmallerAttached", "Ask for fewer or smaller attached files."),
+	}
 }
 
 // planGroup plans the files of one group after those in out, numbering

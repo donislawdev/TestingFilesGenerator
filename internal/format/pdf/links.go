@@ -58,34 +58,65 @@ func outline(root, pages int) []object {
 	return objects
 }
 
+// linkCount is how many links the document has: one on every page to the
+// next, and one on the first page out of the document.
+func linkCount(o options) int {
+	k := 0
+	if o.linksWithin() {
+		k += o.pages
+	}
+	if o.linksOut() {
+		k++
+	}
+	return k
+}
+
+// linkObjects is every link, numbered from n.links in the order linkCount
+// counts them: the link to the next page of every page, then the one out of
+// the document. Each area sits over the words the sheet puts there.
+//
+// Each is an object of its own because a page lists what can be clicked on
+// it by reference (ISO 32000-1, the Annots entry of a page): written inside
+// the list, the links were refused by pdfcpu checking strictly on 2026-12-15,
+// while every reader opened them.
+func linkObjects(m memo) []object {
+	objects := make([]object, 0, linkCount(m.opts))
+	if m.opts.linksWithin() {
+		for i := 0; i < m.opts.pages; i++ {
+			// The last page leads back to the first, so every page has a next.
+			to := pageNumber((i + 1) % m.opts.pages)
+			objects = append(objects, plain(fmt.Sprintf("<</Type/Annot/Subtype/Link/Rect[%s]/Border[0 0 0]/Dest[%s/Fit]>>",
+				linkArea(sheetOf(m, i).next), ref(to))))
+		}
+	}
+	if m.opts.linksOut() {
+		objects = append(objects, plain(fmt.Sprintf("<</Type/Annot/Subtype/Link/Rect[%s]/Border[0 0 0]/A<</S/URI/URI(%s)>>>>",
+			linkArea(sheetOf(m, 0).address), escapeString(exampleAddress))))
+	}
+	return objects
+}
+
 // annotations is what a person can click on page i, as the entry of its page
-// object, and nothing for a page with nothing to click: the links, whose
-// areas sit over the words the sheet puts there, and on the first page the
-// widgets of the form.
-func annotations(m memo, s sheet, i int, widgets []int) string {
-	var a []string
-	if s.next > 0 {
-		// The last page leads back to the first, so every page has a next.
-		to := pageNumber((i + 1) % m.opts.pages)
-		a = append(a, fmt.Sprintf("<</Type/Annot/Subtype/Link/Rect[%s]/Border[0 0 0]/Dest[%s/Fit]>>",
-			linkArea(s.next), ref(to)))
-	}
-	if s.address > 0 {
-		a = append(a, fmt.Sprintf("<</Type/Annot/Subtype/Link/Rect[%s]/Border[0 0 0]/A<</S/URI/URI(%s)>>>>",
-			linkArea(s.address), escapeString(exampleAddress)))
-	}
+// object listing them by reference, and nothing for a page with nothing to
+// click: its link to the next page, on the first page the link out of the
+// document, and the widgets of the form.
+func annotations(o options, n numbers, i int, widgets []int) string {
 	var refs []string
+	if o.linksWithin() {
+		refs = append(refs, ref(n.links+i))
+	}
+	if i == 0 && o.linksOut() {
+		refs = append(refs, ref(n.links+linkCount(o)-1))
+	}
 	if i == 0 {
 		for _, w := range widgets {
 			refs = append(refs, ref(w))
 		}
 	}
-	if len(a)+len(refs) == 0 {
+	if len(refs) == 0 {
 		return ""
 	}
-	// A dictionary closes itself, so the links need nothing between them.
-	// A reference needs a space.
-	return "/Annots[" + strings.Join(a, "") + strings.Join(refs, " ") + "]"
+	return "/Annots[" + strings.Join(refs, " ") + "]"
 }
 
 // linkArea is the area over a line of link text standing at baseline y: from

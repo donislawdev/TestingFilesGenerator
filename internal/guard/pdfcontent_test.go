@@ -36,6 +36,14 @@ func checkPdfContent(t *testing.T, path, content string, words []pageWord) {
 		if got := printTestProblems(blank, blankFine, words); len(got) < 4 {
 			t.Errorf("canary: a blank page under the words of a print test showed only %d problems: %q", len(got), got)
 		}
+		// Wrong by the same factor everywhere keeps every ratio: lines twice
+		// as thick, and samples half as wide as their size.
+		if ink, _ := lineInk(fine, wordRows(words)); len(inkProblems(scaled(ink, 2))) == 0 {
+			t.Error("canary: every line drawn twice as thick was not seen")
+		}
+		if len(sizeProblems(wordRows(halvedSamples(words)))) == 0 {
+			t.Error("canary: every sample of text half as wide as its size was not seen")
+		}
 	default:
 		if _, ok := tableRows(words); ok {
 			t.Error("a page asked for text shows the headings of a table")
@@ -249,40 +257,88 @@ func findRow(rows [][]pageWord, text string) []pageWord {
 	return nil
 }
 
+// The lines of a print test by name, thickest first, and how many pixels a
+// point is in the page they are measured in, drawn at 288 dots an inch.
+var (
+	lineNames  = []string{"2 pt", "1 pt", "0.5 pt", "0.25 pt", "0.1 pt"}
+	lineWidths = []float64{2, 1, 0.5, 0.25, 0.1}
+)
+
+const finePixelsAPoint = 288.0 / 72
+
 // lineProblems is what is wrong with the lines of a print test, drawn at 288
-// dots an inch: each named line has to carry less ink than the one above it,
-// down to the thinnest a reader draws, and the 2 point line twice the ink of
-// the 1 point one.
+// dots an inch - see inkProblems.
 func lineProblems(fine grayPage, rows [][]pageWord) []string {
-	names := []string{"2 pt", "1 pt", "0.5 pt", "0.25 pt", "0.1 pt"}
-	const scale = 288.0 / 72 // pixels a point
-	ink := make([]int, 0, len(names))
-	for _, name := range names {
+	ink, missing := lineInk(fine, rows)
+	if missing != "" {
+		return []string{missing}
+	}
+	return inkProblems(ink)
+}
+
+// lineInk is the ink across each named line, summed over a column of the
+// page at 288 dots an inch: 255 for every pixel of black. Or what line the
+// page does not name.
+func lineInk(fine grayPage, rows [][]pageWord) ([]int, string) {
+	ink := make([]int, 0, len(lineNames))
+	for _, name := range lineNames {
 		r := findRow(rows, name)
 		if r == nil {
-			return []string{fmt.Sprintf("the page shows no line named %s", name)}
+			return nil, fmt.Sprintf("the page shows no line named %s", name)
 		}
-		middle := int((float64(fine.height)/scale - (r[0].area.y0+r[0].area.y1)/2) * scale)
+		middle := int((float64(fine.height)/finePixelsAPoint - (r[0].area.y0+r[0].area.y1)/2) * finePixelsAPoint)
 		total := 0
 		for row := middle - 12; row <= middle+12; row++ {
 			total += 255 - int(fine.colour(fine.width/2, row)[0])
 		}
 		ink = append(ink, total)
 	}
+	return ink, ""
+}
+
+// inkProblems is what is wrong with the ink of the lines: each carries less
+// than the one above it, down to the thinnest a reader draws, the 2 point
+// line twice the 1 point one, and every line down to 0.25 points as many
+// pixels of black as it is points wide at 288 dots an inch - four a point,
+// measured 2026-12-15 with poppler at exactly that. The 0.1 point line is
+// drawn a pixel wide, the thinnest there is, so it is held only to the order.
+func inkProblems(ink []int) []string {
 	var problems []string
 	for i := 1; i < len(ink); i++ {
 		if ink[i] > ink[i-1] || (i < 4 && ink[i] == ink[i-1]) {
-			problems = append(problems, fmt.Sprintf("the %s line carries %d of ink and the %s line %d", names[i], ink[i], names[i-1], ink[i-1]))
+			problems = append(problems, fmt.Sprintf("the %s line carries %d of ink and the %s line %d", lineNames[i], ink[i], lineNames[i-1], ink[i-1]))
 		}
 	}
 	if ink[1] == 0 || math.Abs(float64(ink[0])/float64(ink[1])-2) > 0.4 {
 		problems = append(problems, fmt.Sprintf("the 2 pt line carries %d of ink and the 1 pt line %d, not twice as much", ink[0], ink[1]))
 	}
+	for i, width := range lineWidths[:4] {
+		pixels := float64(ink[i]) / 255
+		if want := width * finePixelsAPoint; math.Abs(pixels-want) > 0.75 {
+			problems = append(problems, fmt.Sprintf("the %s line is %.2f pixels thick at 288 dots an inch, not %.2f", lineNames[i], pixels, want))
+		}
+	}
 	return problems
 }
 
-// sizeProblems is what is wrong with the samples of text: each has to be as
-// much wider than the one before as its size is larger.
+// scaled is every number of ink times by.
+func scaled(ink []int, by int) []int {
+	out := make([]int, len(ink))
+	for i, v := range ink {
+		out[i] = v * by
+	}
+	return out
+}
+
+// sampleWidth is how wide ABCDEFGH is in Helvetica, the font of every page,
+// for a size of one point: the widths of its letters in the font's metrics,
+// 667 667 722 722 667 611 778 722 thousandths of the size. A reader measures
+// a word of a standard font by these, so this is a number of the font and not
+// of this package's layout.
+const sampleWidth = 5.556
+
+// sizeProblems is what is wrong with the samples of text: ABCDEFGH in each is
+// as wide as Helvetica makes it at the size its line names.
 func sizeProblems(rows [][]pageWord) []string {
 	var problems []string
 	var widths []float64
@@ -294,9 +350,21 @@ func sizeProblems(rows [][]pageWord) []string {
 		widths = append(widths, (r[2].area.x1-r[2].area.x0)/float64(size))
 	}
 	for i, w := range widths {
-		if math.Abs(w-widths[0])/widths[0] > 0.02 {
-			problems = append(problems, fmt.Sprintf("the sample at %d pt is %.2f a point wide where 6 pt is %.2f", []int{6, 8, 10, 12}[i], w, widths[0]))
+		if math.Abs(w-sampleWidth)/sampleWidth > 0.02 {
+			problems = append(problems, fmt.Sprintf("the sample at %d pt is %.3f a point wide, and Helvetica makes it %.3f", []int{6, 8, 10, 12}[i], w, sampleWidth))
 		}
 	}
 	return problems
+}
+
+// halvedSamples is words with every ABCDEFGH half as wide, the way a sample
+// drawn at half the size it names would read.
+func halvedSamples(words []pageWord) []pageWord {
+	out := slices.Clone(words)
+	for i, w := range out {
+		if w.text == "ABCDEFGH" {
+			out[i].area.x1 = w.area.x0 + (w.area.x1-w.area.x0)/2
+		}
+	}
+	return out
 }

@@ -143,7 +143,9 @@ func checkPdfPictures(t *testing.T, path, images string, pages int, words []page
 	for _, p := range pictureListProblems(rows, images, pages) {
 		t.Error(p)
 	}
-	if images == "" || images == "none" {
+	// A document with no picture at all has been reported above, and has no
+	// first row to take away and nothing to place.
+	if images == "" || images == "none" || len(rows) == 0 {
 		return
 	}
 	if len(pictureListProblems(rows[1:], images, pages)) == 0 {

@@ -104,6 +104,8 @@ func TestEveryPdfSettingSurvivesItsReferenceTool(t *testing.T) {
 			checkPdfContent(t, path, c.set["content"], words)
 			pages, _ := strconv.Atoi(info["Pages"])
 			checkPdfPictures(t, path, c.set["images"], pages, words, widgets)
+			checkPdfAnnots(t, path, len(widgets) > 0 || slices.ContainsFunc(c.structure, func(s string) bool { return strings.HasPrefix(s, "link ") }))
+			checkPdfAttachments(t, path, c.set)
 			if res := oracle.Strict("pdf", path); res.Available && res.Err != nil {
 				t.Errorf("the structural check refuses it: %v", res.Err)
 			}
@@ -359,9 +361,13 @@ func pagesWant(version, rot string, sizes ...string) map[string]string {
 	return want
 }
 
+// pdfWitnessSeed is the seed of every document the witness writes, and so
+// the one its attached files derive theirs from.
+const pdfWitnessSeed = 7741
+
 func writePdf(t *testing.T, d format.Descriptor, props map[string]string) string {
 	t.Helper()
-	plan, err := d.Generator.Plan(format.Request{Bytes: 64 * 1024, Seed: 7741, Label: true, Properties: props})
+	plan, err := d.Generator.Plan(format.Request{Bytes: 64 * 1024, Seed: pdfWitnessSeed, Label: true, Properties: props})
 	if err != nil {
 		t.Fatalf("planning: %v", err)
 	}

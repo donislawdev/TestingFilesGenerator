@@ -35,8 +35,7 @@ func init() {
 		// The metadata of the document starts folded: eight boxes of title,
 		// author and dates most runs leave as they are (UX-GUI-002). So do
 		// the forms and links and the attached files, off in most runs.
-		Properties: format.Folding(format.Folding(format.Folding(format.Folding(format.Requiring(properties,
-			twoPagesForMixed("page_size"), twoPagesForMixed("orientation"), nextPageNeedsTwo),
+		Properties: format.Folding(format.Folding(format.Folding(format.Folding(format.Requiring(properties, pageRules...),
 			documentProperties), formsAndLinks), attachedFiles), pageContentGroup),
 		Container:        &members,
 		GeneratorVersion: generatorVersion,
@@ -81,16 +80,14 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 		return format.Plan{}, err
 	}
 	opts, files := m.opts, m.files
-	m.parts, m.suffix, m.at = document(m, 0)
-	if m.at.last > largestOffset {
-		return format.Plan{}, beyondTheTable(m.at.last)
-	}
-
 	// One number answers both questions: how much padding this file needs, and
 	// what is too small to make. Every line of body text is the same width
 	// whatever the seed drew, so the smallest document this format can produce
 	// is the same for everybody - see lineWidth.
-	bare := sizeOf(m.parts) + int64(len(m.suffix))
+	bare, err := layOut(&m, r)
+	if err != nil {
+		return format.Plan{}, err
+	}
 	floor := bare
 	if r.SizeFromContents {
 		// A document asked to be as large as what it carries is the
@@ -118,7 +115,7 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 			Requested: r.Bytes,
 			Minimum:   floor,
 			Reason:    core.Says("format.AAlreadyNeedsThatMuchBefore", "a %s%s already needs that much before any padding", core.A("Opts", documentWords(opts)), core.A("Carrying", carrying(r.Label, opts, len(files)))),
-			Hint:      core.Says("format.AskForBOrMore2", "Ask for %d B or more%s.", core.A("Floor", floor), core.A("CleanHint", cleanHint(r.Label, opts, len(files)))),
+			Hint:      core.Says("format.AskForBOrMore2", "Ask for %d B or more%s.", core.A("Floor", floor), core.A("CleanHint", cleanHint(r.Label, opts, len(files), fewestPages(r.Properties)))),
 		}
 	case r.Bytes < bare+minComment:
 		// A comment is a per cent sign and a newline at the very least, so
@@ -139,6 +136,37 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 
 	p.Memo = m
 	return p, nil
+}
+
+// settleRounds is how many times layOut lays a document out again for its
+// label. One more digit in the size makes the document longer by a byte for
+// every place the label stands, so the length only grows with the label and
+// two or three rounds agree.
+const settleRounds = 8
+
+// layOut puts the document m describes into m and answers its length with no
+// padding.
+//
+// A document asked to be as large as what it carries states that length in
+// its label, which was made before the length was known: the footer and the
+// title of one carrying a file said 0 B on 2026-12-15. The label's digits
+// move the length, so it is laid out again until the two agree, the way eml
+// settles its own (eml.settle).
+func layOut(m *memo, r format.Request) (int64, error) {
+	m.parts, m.suffix, m.at = document(*m, 0)
+	bare := sizeOf(m.parts) + int64(len(m.suffix))
+	for round := 0; r.SizeFromContents && r.Label && m.label != r.LabelSized("pdf", bare); round++ {
+		if round == settleRounds {
+			return 0, core.Defect(fmt.Errorf("pdf: the label and the length did not agree in %d rounds, the last at %d B", settleRounds, bare))
+		}
+		m.label = r.LabelSized("pdf", bare)
+		m.parts, m.suffix, m.at = document(*m, 0)
+		bare = sizeOf(m.parts) + int64(len(m.suffix))
+	}
+	if m.at.last > largestOffset {
+		return 0, beyondTheTable(m.at.last)
+	}
+	return bare, nil
 }
 
 // memoOf is the document a request asks for before its size is worked out:

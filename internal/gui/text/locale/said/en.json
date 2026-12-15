@@ -2666,6 +2666,11 @@
     "hash": "sha256-2145e05752c5",
     "other": "Ask for {{.Max}} attachments or fewer."
   },
+  "pdf.AskForFewerOrSmallerAttached": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-44f84092feb4",
+    "other": "Ask for fewer or smaller attached files."
+  },
   "pdf.AttachedFilesBeyondTheTable": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.At}}, {{.Largest}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-d8c4cf293f68",
@@ -2732,14 +2737,14 @@
     "other": "the table"
   },
   "pdf.HintAll": {
-    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-7836359429f1",
-    "other": ", ask for fewer pages by setting pages to 1, shorten the document properties, or drop {{.What}}"
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Pages}}, {{.What}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-2d050d973467",
+    "other": ", ask for fewer pages by setting pages to {{.Pages}}, shorten the document properties, or drop {{.What}}"
   },
   "pdf.HintDrop": {
-    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-f2c708c0321a",
-    "other": ", ask for fewer pages by setting pages to 1, or drop {{.What}}"
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Pages}}, {{.What}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-0d47d576695d",
+    "other": ", ask for fewer pages by setting pages to {{.Pages}}, or drop {{.What}}"
   },
   "pdf.HintOnlyDrop": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -2752,14 +2757,14 @@
     "other": " or shorten the document properties"
   },
   "pdf.HintPages": {
-    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-6f80cbb77708",
-    "other": " or ask for fewer pages by setting pages to 1"
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Pages}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-f311a3c5bdc2",
+    "other": " or ask for fewer pages by setting pages to {{.Pages}}"
   },
   "pdf.HintProperties": {
-    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-4ac9a00fbf06",
-    "other": ", ask for fewer pages by setting pages to 1, or shorten the document properties"
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Pages}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-b2753185adb5",
+    "other": ", ask for fewer pages by setting pages to {{.Pages}}, or shorten the document properties"
   },
   "pdf.HintShortenOrDrop": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -2800,6 +2805,11 @@
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Files}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-db19806f8acb",
     "other": "{{.Files}} attached files"
+  },
+  "pdf.TheAttachedFilesComeToMore": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-0504ac5b5aed",
+    "other": "the attached files come to more than a document of this build can count to the byte"
   },
   "pdf.TheBookmarks": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
