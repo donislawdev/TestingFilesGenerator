@@ -237,6 +237,10 @@ move.
 published advisories name v0.60.0. Its licence file is byte for byte the one
 at v0.60.0, and no module entered or left the graph.
 
+`golang.org/x/net` went to v0.64.0 on 2026-12-15 on its own, because two
+published advisories name v0.62.0. Its licence and patent files are byte for
+byte the ones at v0.62.0, and no module entered or left the graph.
+
 `golang.org/x/image` went to v0.48.0 on 2026-11-24, on the same day as
 `golang.org/x/text` v0.44.0, `github.com/gen2brain/jxl` v0.2.1 and
 `github.com/gen2brain/gav1d` v0.2.7, whose sections are above. The licence and
@@ -309,7 +313,7 @@ is the module's own MIT, carried unchanged.
 | `github.com/srwiley/rasterx` | v0.0.0-20220730225603-2ab79fcdd4ef | BSD-3-Clause | (c) 2018, Steven R Wiley |
 | `github.com/yuin/goldmark` | v1.8.2 | MIT | (c) 2019 Yusuke Inuzuka |
 | `golang.org/x/image` | v0.48.0 | BSD-3-Clause | 2009 The Go Authors. |
-| `golang.org/x/net` | v0.62.0 | BSD-3-Clause | 2009 The Go Authors. |
+| `golang.org/x/net` | v0.64.0 | BSD-3-Clause | 2009 The Go Authors. |
 | `golang.org/x/sys` | v0.51.0 | BSD-3-Clause | 2009 The Go Authors. |
 
 The five licence texts follow, one copy each. They differ only in the copyright
