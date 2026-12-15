@@ -23,42 +23,14 @@
 # scan goes red again, which is the reminder.
 #
 # The reminder came on 2026-11-16, and semgrep 1.185.0 of 2026-11-10, the
-# newest on PyPI that day, still asks for mcp==1.29.0 and
-# opentelemetry-api~=1.37.0. Every date in this file moved four weeks on.
+# newest on PyPI that day, still asked for mcp==1.29.0. Every date in this
+# file moved four weeks on. It came again on 2026-12-14, and semgrep 1.189.0
+# of 2026-12-09, the newest on PyPI on 2026-12-15, still asks for mcp==1.29.0
+# and wcmatch~=8.3, so every date moved four weeks on once more.
 [[IgnoredVulns]]
 id = "GHSA-84m7-p3x7-pcfv"
-ignoreUntil = 2026-12-14
+ignoreUntil = 2027-01-11
 reason = "semgrep pins mcp==1.29.0 in every release, and the advisory is about an MCP HTTP server, which semgrep scan never starts"
-
-# opentelemetry-api 1.37.0, in requirements-semgrep.txt for the scanner and
-# nothing else.
-#
-# semgrep 1.180.0 and 1.181.0 both ask for opentelemetry-api~=1.37.0, read
-# from their wheels on 2026-10-26, so no set pip can install holds the fixed
-# 1.45.1. certifi, found by the same scan, had no such bound and was raised.
-#
-# The advisory is about TraceState.from_header taking quadratic time on an
-# inbound tracestate header - reached through propagate.extract() in the
-# instrumentation of a server receiving requests. semgrep scan sends its
-# telemetry out and receives no request, on a runner that lives for one scan.
-#
-# The same date as the entry above, on purpose: both wait on a semgrep that
-# moves its pins, and both come back on one reminder.
-[[IgnoredVulns]]
-id = "GHSA-xcq7-p3pf-p88h"
-ignoreUntil = 2026-12-14
-reason = "semgrep pins opentelemetry-api~=1.37.0 in every release, and the advisory is about parsing an inbound tracestate header in a server, which semgrep scan never runs"
-
-# A second advisory against opentelemetry-api 1.37.0, found by the weekly scan
-# of 2026-11-16, fixed in 1.45.2. The same class as the entry above: parsing an
-# inbound traceparent header takes quadratic time, reached through
-# TraceContextTextMapPropagator.extract() in a server receiving requests.
-# semgrep 1.185.0 still asks for ~=1.37.0, and semgrep scan receives no
-# request. The same date as the rest, for the same one reminder.
-[[IgnoredVulns]]
-id = "GHSA-mf5v-w3w3-f6cg"
-ignoreUntil = 2026-12-14
-reason = "semgrep pins opentelemetry-api~=1.37.0 in every release, and the advisory is about parsing an inbound traceparent header in a server, which semgrep scan never runs"
 
 # Three more advisories against mcp 1.29.0, published 2026-11-02, all fixed in
 # the same 1.30.0 as the first entry above.
@@ -80,17 +52,17 @@ reason = "semgrep pins opentelemetry-api~=1.37.0 in every release, and the advis
 # its pin, and all of them come back on one reminder.
 [[IgnoredVulns]]
 id = "GHSA-5h93-6whr-6q8j"
-ignoreUntil = 2026-12-14
+ignoreUntil = 2027-01-11
 reason = "semgrep pins mcp==1.29.0 in every release, and the advisory is about the MCP client following cross-origin redirects, which semgrep scan never starts"
 
 [[IgnoredVulns]]
 id = "GHSA-rwrf-2pqf-9j8j"
-ignoreUntil = 2026-12-14
+ignoreUntil = 2027-01-11
 reason = "semgrep pins mcp==1.29.0 in every release, and the advisory is about the MCP client fetching server-chosen $ref addresses, which semgrep scan never starts"
 
 [[IgnoredVulns]]
 id = "GHSA-w4fh-qvv9-3v23"
-ignoreUntil = 2026-12-14
+ignoreUntil = 2027-01-11
 reason = "semgrep pins mcp==1.29.0 in every release, and the advisory is about an MCP server checking bearer tokens, which semgrep scan never starts"
 
 # Two more, published 2026-11-20 and read 2026-11-24. semgrep 1.186.0, the
@@ -109,10 +81,10 @@ reason = "semgrep pins mcp==1.29.0 in every release, and the advisory is about a
 # timeout-minutes of 15 ends that. The job holds no secret.
 [[IgnoredVulns]]
 id = "GHSA-qx49-fqc8-xw99"
-ignoreUntil = 2026-12-14
+ignoreUntil = 2027-01-11
 reason = "semgrep pins mcp==1.29.0 in every release, and the advisory is about an MCP client sending OAuth credentials, which semgrep scan never starts"
 
 [[IgnoredVulns]]
 id = "GHSA-53pm-wgxf-c6qf"
-ignoreUntil = 2026-12-14
+ignoreUntil = 2027-01-11
 reason = "semgrep asks for wcmatch~=8.3 and the fix is in 11.2. The advisory is a slow match of crafted file names, and semgrep scan only matches the paths of the tree it scans, under a 15 minute job timeout"

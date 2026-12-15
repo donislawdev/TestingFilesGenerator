@@ -4355,7 +4355,7 @@ MUTATIONS = [
         # and would prove nothing about whether drift is caught.
         "the notices file goes back to naming a version that is no longer built",
         "THIRD-PARTY-NOTICES.md",
-        "| `golang.org/x/net` | v0.62.0 |",
+        "| `golang.org/x/net` | v0.64.0 |",
         "| `golang.org/x/net` | v0.35.0 |",
         "TestTheNoticesFileNamesTheVersionsThatAreActuallyBuilt",
     ),
@@ -14355,10 +14355,10 @@ MUTATIONS = [
         "TestAContainerStopsBetweenTheFilesItPlans",
     ),
     (
-        "a mail message hands a stop back as a file that cannot be made",
-        "internal/format/eml/attach.go",
-        "return child{}, format.StopOr(p.ctx, core.Refuse(",
-        "return child{}, (core.Refuse(",
+        "a container hands a stop back as a file that cannot be made",
+        "internal/format/container.go",
+        "\tif stop := ctx.Err(); stop != nil {\n\t\treturn stop\n\t}\n\tif core.IsDefect(err) {",
+        "\tif core.IsDefect(err) {",
         "TestAContainerStopsBetweenTheFilesItPlans",
     ),
     (

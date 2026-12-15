@@ -1865,6 +1865,21 @@
     "hash": "sha256-5755e0fe2273",
     "other": "it has to be a whole number of {{.Unit}}"
   },
+  "format.InsideNoteOne": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Name}}, {{.Code}}, {{.Note}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-7c86325c55e4",
+    "other": "One file inside, {{.Name}}, carries the note {{.Code}}: {{.Note}}"
+  },
+  "format.InsideNotes": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, {{.Code}}, {{.Names}}, {{.Name}}, {{.Note}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-8736b66ab363",
+    "other": "{{.Count}} files inside carry the note {{.Code}}: {{.Names}}. The first, {{.Name}}: {{.Note}}"
+  },
+  "format.InsideNotesMore": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, {{.Code}}, {{.Names}}, {{.More}}, {{.Name}}, {{.Note}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-a5467b9beaa0",
+    "other": "{{.Count}} files inside carry the note {{.Code}}: {{.Names}} and {{.More}} more. The first, {{.Name}}: {{.Note}}"
+  },
   "format.ItHasToBeAWhole": {
     "description": "Said by internal/format/csvfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-4012124b4c7c",
@@ -2109,6 +2124,11 @@
     "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Unit}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-1978d684bebc",
     "other": "it takes a whole number of {{.Unit}}"
+  },
+  "format.TargzTheFileInsideCannotBe": {
+    "description": "Said by internal/format/targz - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, {{.Err}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-35259cda98d1",
+    "other": "targz: the {{.Format}} file inside cannot be made: {{.Err}}"
   },
   "format.TargzThePaddingOfThisCompressed": {
     "description": "Said by internal/format/targz - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.SolveRounds}}, written the way the program writes them - keep each spelled exactly that way.",

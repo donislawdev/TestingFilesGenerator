@@ -109,8 +109,8 @@ func planGroup(ctx context.Context, r format.Request, g format.Content, out []*a
 		req := format.Request{Bytes: g.Bytes, Seed: core.FileSeed(r.Seed, len(out)), Label: r.Label}
 		plan, err := format.PlanWith(ctx, desc.Generator, req)
 		if err != nil {
-			return nil, format.StopOr(ctx, core.Refuse(core.Says("pdf.TheAttachedFileCannotBe",
-				"pdf: the attached %s file cannot be made: %w", core.A("Format", desc.ID), core.A("Err", err))))
+			return nil, format.MemberRefused(ctx, core.Says("pdf.TheAttachedFileCannotBe",
+				"pdf: the attached %s file cannot be made: %w", core.A("Format", desc.ID), core.A("Err", err)), err)
 		}
 		numbered[desc.ID]++
 		name := fmt.Sprintf("%s_%04d%s", desc.ID, numbered[desc.ID], desc.Extension)

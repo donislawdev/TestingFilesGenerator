@@ -20,8 +20,8 @@
 #
 # Licence read from the pinned version rather than recalled, on 2026-08-27:
 # LGPL-2.1-or-later, stated by the wheel metadata as a License-Expression and
-# carried in full beside it. Read again for 1.180.0 on 2026-10-14 and for
-# 1.181.0 on 2026-10-26, the same. It analyses the tree and is never linked into either binary.
+# carried in full beside it. Read again for 1.180.0 on 2026-10-14, for
+# 1.181.0 on 2026-10-26 and for 1.188.0 on 2026-12-15, the same. It analyses the tree and is never linked into either binary.
 #
 # This is the one line a person writes. requirements-semgrep.txt next to it is
 # every package that line installs, pinned, and it is compiled from this file
@@ -51,4 +51,4 @@
 # for Dependabot: certifi 2026.10.23 (new roots, #204) is younger than that and
 # was put back by hand on 2026-10-26. Then run the plain command above once
 # more. If it changes nothing, pip accepts the set as it stands.
-semgrep==1.187.0
+semgrep==1.188.0

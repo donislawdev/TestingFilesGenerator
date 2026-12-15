@@ -14,6 +14,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"slices"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
@@ -101,7 +102,7 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 		return format.Plan{}, core.Defect(fmt.Errorf("eml: the message comes to %d B and %d B were planned", got, target))
 	}
 	p := describe(m, groups, target)
-	p.Notes = notes
+	p.Notes = append(notes, p.Notes...)
 	return p, nil
 }
 
@@ -281,6 +282,7 @@ func describe(m *message, groups []format.Content, target int64) format.Plan {
 	// the message writes every one of them after the one before.
 	plan := func(c child) format.Plan { return c.plan }
 	p.Holds = max(format.OneAtATime(m.children, plan), format.OneAtATime(m.pictures, plan))
+	p.Notes = format.NotesInside(slices.Concat(m.children, m.pictures), func(_ int, c child) (string, format.Plan) { return c.name, c.plan })
 	return p
 }
 
