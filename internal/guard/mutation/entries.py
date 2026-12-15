@@ -14355,10 +14355,10 @@ MUTATIONS = [
         "TestAContainerStopsBetweenTheFilesItPlans",
     ),
     (
-        "a mail message hands a stop back as a file that cannot be made",
-        "internal/format/eml/attach.go",
-        "return child{}, format.StopOr(p.ctx, core.Refuse(",
-        "return child{}, (core.Refuse(",
+        "a container hands a stop back as a file that cannot be made",
+        "internal/format/container.go",
+        "\tif stop := ctx.Err(); stop != nil {\n\t\treturn stop\n\t}\n\tif core.IsDefect(err) {",
+        "\tif core.IsDefect(err) {",
         "TestAContainerStopsBetweenTheFilesItPlans",
     ),
     (
