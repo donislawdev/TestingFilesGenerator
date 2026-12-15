@@ -36,6 +36,11 @@ var mayBeConcurrent = map[string]string{
 	"internal/damage/damage.go": "the damage registry is written at init and read by everything after",
 	// The third registry, the tools, for the same reason as the two above.
 	"internal/tool/tool.go": "the tool registry is written at init and read by everything after",
+	// The picture a PDF page shows is made the first time a document asks
+	// for one rather than at startup, where it cost every run of the program
+	// 4 to 5 ms (internal/format/pdf/image.go). Documents are planned beside
+	// each other, and the once hands the first two the same picture.
+	"internal/format/pdf/image.go": "the picture of a PDF page is made once, when the first document asks for it, and documents are planned beside each other",
 	// A tool reads a file of any size, and a window that waits for it is a
 	// window the desktop calls not responding - the reason the run of the
 	// engine happens beside the window, one file over. Closing the window

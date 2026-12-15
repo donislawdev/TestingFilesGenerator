@@ -37,6 +37,7 @@ var contextRoots = map[string]string{
 	"internal/manifest/manifest.go Load":                     "reads a document of at most sixteen megabytes that is in memory already, so there is nothing long to stop - verify and cleanup read through ReadClaims, which takes the caller's",
 	"internal/format/eml/eml.go generator.Plan":              "the Generator interface's Plan for callers without a context - the engine asks PlanContext",
 	"internal/format/htmlfile/html.go generator.Plan":        "the Generator interface's Plan for callers without a context - the engine asks PlanContext",
+	"internal/format/pdf/pdf.go generator.Plan":              "the Generator interface's Plan for callers without a context - the engine asks PlanContext",
 	"internal/format/rtf/rtf.go generator.Plan":              "the Generator interface's Plan for callers without a context - the engine asks PlanContext",
 	"internal/format/targz/targz.go generator.Plan":          "the Generator interface's Plan for callers without a context - the engine asks PlanContext",
 	"internal/format/zip/zip.go generator.Plan":              "the Generator interface's Plan for callers without a context - the engine asks PlanContext",

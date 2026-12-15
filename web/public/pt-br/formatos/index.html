@@ -1033,6 +1033,46 @@
     </tr>
     <tr>
       <td></td>
+      <td><code>content</code></td>
+      <td>`print-test`, `table`, `text`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>images</code></td>
+      <td>`jpg`, `none`, `png`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>form_fields</code></td>
+      <td>`all`, `checkbox`, `choice`, `none`, `radio`, `signature`, `text`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>bookmarks</code></td>
+      <td>`none`, `pages`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>links</code></td>
+      <td>`both`, `external`, `internal`, `none`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachments</code></td>
+      <td>0 - 10000</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachment_format</code></td>
+      <td>o id de um formato, como `png` ou `csv`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachment_size</code></td>
+      <td>um tamanho como `2mb`</td>
+    </tr>
+    <tr>
+      <td></td>
       <td><code>title</code></td>
       <td>qualquer texto</td>
     </tr>
@@ -1394,7 +1434,7 @@
 <section class="section" id="archives">
   <h2>Arquivos compactados contêm arquivos reais</h2>
   <p>
-    <code>eml</code> e <code>targz</code> e <code>zip</code>
+    <code>eml</code> e <code>pdf</code> e <code>targz</code> e <code>zip</code>
     podem ser preenchidos com entradas em vez de ficarem como uma casca vazia. Um arquivo compactado
     gerado realmente contém os documentos que diz conter, então qualquer coisa que o descompacte
     durante um teste encontra arquivos reais dentro.

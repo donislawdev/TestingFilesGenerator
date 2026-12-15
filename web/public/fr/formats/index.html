@@ -1034,6 +1034,46 @@
     </tr>
     <tr>
       <td></td>
+      <td><code>content</code></td>
+      <td>`print-test`, `table`, `text`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>images</code></td>
+      <td>`jpg`, `none`, `png`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>form_fields</code></td>
+      <td>`all`, `checkbox`, `choice`, `none`, `radio`, `signature`, `text`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>bookmarks</code></td>
+      <td>`none`, `pages`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>links</code></td>
+      <td>`both`, `external`, `internal`, `none`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachments</code></td>
+      <td>0 - 10000</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachment_format</code></td>
+      <td>l&#39;identifiant d&#39;un format, par exemple `png` ou `csv`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachment_size</code></td>
+      <td>une taille comme `2mb`</td>
+    </tr>
+    <tr>
+      <td></td>
       <td><code>title</code></td>
       <td>n&#39;importe quel texte</td>
     </tr>
@@ -1395,7 +1435,7 @@
 <section class="section" id="archives">
   <h2>Les archives contiennent de vrais fichiers</h2>
   <p>
-    <code>eml</code> et <code>targz</code> et <code>zip</code>
+    <code>eml</code> et <code>pdf</code> et <code>targz</code> et <code>zip</code>
     peuvent être remplis d'entrées plutôt que laissés en coquille vide. Une archive générée contient
     réellement les documents qu'elle prétend contenir, si bien que tout ce qui la décompresse
     pendant un test y trouve de vrais fichiers.

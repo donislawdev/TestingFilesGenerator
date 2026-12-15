@@ -1033,6 +1033,46 @@
     </tr>
     <tr>
       <td></td>
+      <td><code>content</code></td>
+      <td>`print-test`, `table`, `text`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>images</code></td>
+      <td>`jpg`, `none`, `png`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>form_fields</code></td>
+      <td>`all`, `checkbox`, `choice`, `none`, `radio`, `signature`, `text`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>bookmarks</code></td>
+      <td>`none`, `pages`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>links</code></td>
+      <td>`both`, `external`, `internal`, `none`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachments</code></td>
+      <td>0 - 10000</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachment_format</code></td>
+      <td>die ID eines Formats, etwa `png` oder `csv`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachment_size</code></td>
+      <td>eine Größe wie `2mb`</td>
+    </tr>
+    <tr>
+      <td></td>
       <td><code>title</code></td>
       <td>beliebiger Text</td>
     </tr>
@@ -1395,7 +1435,7 @@
 <section class="section" id="archives">
   <h2>Archive enthalten echte Dateien</h2>
   <p>
-    <code>eml</code> und <code>targz</code> und <code>zip</code>
+    <code>eml</code> und <code>pdf</code> und <code>targz</code> und <code>zip</code>
     lassen sich mit Einträgen füllen, statt als leere Hülle zu bleiben. Ein erzeugtes Archiv enthält
     wirklich die Dokumente, die es zu enthalten vorgibt, sodass alles, was es während eines Tests
     entpackt, echte Dateien darin findet.

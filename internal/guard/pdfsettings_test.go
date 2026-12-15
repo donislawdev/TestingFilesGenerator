@@ -7,6 +7,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -36,9 +38,20 @@ import (
 //
 // Named for the reference tool so the CI job that installs poppler runs it.
 // Without pdfinfo it skips, and says so.
+//
+// The bookmarks and the links are asked of pdftohtml, poppler's as well, which
+// writes the bookmarks as an outline and a link as the words under it with
+// where it leads. Every case says what it must print, and a case that set
+// neither must print none - the file with nothing set is the negative control.
 func TestEveryPdfSettingSurvivesItsReferenceTool(t *testing.T) {
-	if _, err := exec.LookPath("pdfinfo"); err != nil {
-		t.Skip("pdfinfo is not installed, so no PDF setting was read back - install poppler to run this")
+	for _, tool := range []string{"pdfinfo", "pdftohtml", "pdfdetach", "pdftoppm", "pdfimages"} {
+		if _, err := exec.LookPath(tool); err != nil {
+			t.Skipf("%s is not installed, so no PDF setting was read back - install poppler to run this", tool)
+		}
+	}
+	pdftotext := popplerTool("pdftotext")
+	if pdftotext == "" {
+		t.Skip("poppler's pdftotext is not installed, so no PDF setting was read back - install poppler to run this")
 	}
 	d, err := format.Get("pdf")
 	if err != nil {
@@ -77,6 +90,22 @@ func TestEveryPdfSettingSurvivesItsReferenceTool(t *testing.T) {
 					t.Errorf("pdfinfo reads %s as %q, and the file was asked for %q", key, got, want)
 				}
 			}
+			if got, want := readPdfStructure(t, path), slices.Sorted(slices.Values(c.structure)); !slices.Equal(got, want) {
+				t.Errorf("pdftohtml reads the bookmarks and links as\n%q\nand the file was asked for\n%q", got, want)
+			}
+			widgets := pdfWidgets(t, path)
+			if len(widgets) != c.widgets {
+				t.Errorf("the file has %d form fields a person can click, and was asked for %d", len(widgets), c.widgets)
+			}
+			words := readPdfWords(t, pdftotext, path)
+			if len(widgets) > 0 {
+				checkPdfForm(t, path, widgets, words)
+			}
+			checkPdfContent(t, path, c.set["content"], words)
+			pages, _ := strconv.Atoi(info["Pages"])
+			checkPdfPictures(t, path, c.set["images"], pages, words, widgets)
+			checkPdfAnnots(t, path, len(widgets) > 0 || slices.ContainsFunc(c.structure, func(s string) bool { return strings.HasPrefix(s, "link ") }))
+			checkPdfAttachments(t, path, c.set)
 			if res := oracle.Strict("pdf", path); res.Available && res.Err != nil {
 				t.Errorf("the structural check refuses it: %v", res.Err)
 			}
@@ -91,6 +120,94 @@ type pdfWitnessCase struct {
 	// because poppler shortens a zone of +02:00 to +02. An empty value is a
 	// key it must NOT print.
 	want map[string]string
+	// structure is every bookmark and link pdftohtml has to find, in the
+	// words of readPdfStructure, and nothing more. None for a case that asked
+	// for neither.
+	structure []string
+	// widgets is how many places of the first page a person clicks to fill
+	// the form in - two for the radio buttons, one for every other field.
+	widgets int
+}
+
+// pdfOutlineItem and pdfLink are the two lines of pdftohtml -xml this guard
+// reads: a bookmark with the page it leads to, and the words of a link with
+// where it leads - another page of the file as name.html#page, or an address.
+var (
+	pdfOutlineItem = regexp.MustCompile(`<item page="(\d+)">([^<]*)</item>`)
+	pdfLink        = regexp.MustCompile(`<a href="([^"]*)">([^<]*)</a>`)
+	pdfOwnPage     = regexp.MustCompile(`^[^#"]*\.html#(\d+)$`)
+	pdfPage        = regexp.MustCompile(`(?s)<page number="(\d+)"(.*?)</page>`)
+)
+
+// readPdfStructure is every bookmark, as "bookmark PAGE TITLE", and every link
+// with the page it stands on, as "link on PAGE to PAGE WORDS" for one inside
+// the file or "link on PAGE to ADDRESS WORDS" for one out of it, sorted.
+//
+// The page a link stands on is part of the answer, because without it a
+// document whose every page links to itself reads, sorted, exactly like one
+// whose every page links to the next - measured on 2026-12-15, when this guard
+// stayed green on that break.
+func readPdfStructure(t *testing.T, path string) []string {
+	t.Helper()
+	cmd := exec.Command("pdftohtml", "-xml", "-i", "-q", "-stdout", "-enc", "UTF-8", path)
+	var stderr strings.Builder
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("pdftohtml refused the file: %v %s", err, stderr.String())
+	}
+	// The reader answered in the shape this guard reads, or finding nothing
+	// would read as a file with no bookmarks and no links.
+	if !strings.Contains(string(out), "<pdf2xml") || !strings.Contains(string(out), "<page ") {
+		t.Fatalf("pdftohtml printed nothing this guard can read - every case would find no links:\n%s", out)
+	}
+	var found []string
+	for _, m := range pdfOutlineItem.FindAllStringSubmatch(string(out), -1) {
+		found = append(found, "bookmark "+m[1]+" "+m[2])
+	}
+	for _, page := range pdfPage.FindAllStringSubmatch(string(out), -1) {
+		for _, m := range pdfLink.FindAllStringSubmatch(page[2], -1) {
+			to := m[1]
+			if own := pdfOwnPage.FindStringSubmatch(to); own != nil {
+				to = own[1]
+			}
+			found = append(found, "link on "+page[1]+" to "+to+" "+m[2])
+		}
+	}
+	found = append(found, readPdfAttachments(t, path)...)
+	slices.Sort(found)
+	return found
+}
+
+// pdfEmbedded and pdfEmbeddedName are the lines of pdfdetach -list: how many
+// files the document carries, then one line a file.
+var (
+	pdfEmbedded     = regexp.MustCompile(`(?m)^(\d+) embedded files?\s*$`)
+	pdfEmbeddedName = regexp.MustCompile(`(?m)^\d+: (.+?)\s*$`)
+)
+
+// readPdfAttachments is every file the document carries, as "attachment
+// NAME", asked of pdfdetach - poppler's too.
+func readPdfAttachments(t *testing.T, path string) []string {
+	t.Helper()
+	out, err := exec.Command("pdfdetach", "-list", "-enc", "UTF-8", path).CombinedOutput()
+	if err != nil {
+		t.Fatalf("pdfdetach refused the file: %v %s", err, out)
+	}
+	// The count line is there for a document carrying nothing as well, so a
+	// reader that printed nothing is told apart from a document with nothing.
+	count := pdfEmbedded.FindStringSubmatch(string(out))
+	if count == nil {
+		t.Fatalf("pdfdetach printed no count of embedded files - every case would find none:\n%s", out)
+	}
+	var found []string
+	for _, m := range pdfEmbeddedName.FindAllStringSubmatch(string(out), -1) {
+		found = append(found, "attachment "+m[1])
+	}
+	if fmt.Sprint(len(found)) != count[1] {
+		t.Errorf("pdfdetach counts %s embedded files and lists %d:\n%s", count[1], len(found), out)
+	}
+	return found
 }
 
 func pdfWitnessCases() []pdfWitnessCase {
@@ -101,7 +218,7 @@ func pdfWitnessCases() []pdfWitnessCase {
 			want: map[string]string{
 				"Producer": "Testing Files Generator", "CreationDate": "2020-01-01T00:00:00",
 				"Author": "", "Subject": "", "Keywords": "", "Creator": "", "ModDate": "",
-				"PDF version": "1.7", "Pages": "1",
+				"PDF version": "1.7", "Pages": "1", "Form": "none",
 				"Page    1 size": "595 x 842", "Page    1 rot": "0",
 			},
 		},
@@ -139,6 +256,98 @@ func pdfWitnessCases() []pdfWitnessCase {
 			set:  map[string]string{"pages": "2", "page_size": "a5", "orientation": "landscape", "rotate": "270"},
 			want: pagesWant("1.7", "270", "595 x 420", "595 x 420"),
 		},
+		{
+			// The last page leads back to the first, and only the first page
+			// links out of the document.
+			name: "a bookmark for every page and both kinds of link",
+			set:  map[string]string{"pages": "3", "bookmarks": "pages", "links": "both"},
+			want: map[string]string{"Pages": "3"},
+			structure: []string{
+				"bookmark 1 Page 1", "bookmark 2 Page 2", "bookmark 3 Page 3",
+				"link on 1 to 2 Next page", "link on 2 to 3 Next page", "link on 3 to 1 Next page",
+				"link on 1 to https://example.com/ https://example.com/",
+			},
+		},
+		{
+			// The smallest page lying wide has room for the links above its
+			// body text.
+			name:      "links to the next page on small pages lying wide",
+			set:       map[string]string{"pages": "2", "page_size": "a5", "orientation": "landscape", "links": "internal"},
+			want:      pagesWant("1.7", "0", "595 x 420", "595 x 420"),
+			structure: []string{"link on 1 to 2 Next page", "link on 2 to 1 Next page"},
+		},
+		{
+			// Two of one format and named in its order, the way eml and the
+			// archives name what they carry.
+			name:      "attached files",
+			set:       map[string]string{"attachments": "2", "attachment_format": "csv", "attachment_size": "2kb"},
+			want:      map[string]string{"Pages": "1"},
+			structure: []string{"attachment csv_0001.csv", "attachment csv_0002.csv"},
+		},
+		{
+			// The shortest first page there is, under both kinds of link: the
+			// form has the least room here, and every other paper is taller.
+			name: "a form of every kind on the shortest first page",
+			// The table under it has room for one row of items.
+			set: map[string]string{
+				"form_fields": "all", "pages": "2", "page_size": "a5", "orientation": "landscape", "links": "both",
+				"content": "table",
+			},
+			want: map[string]string{"Form": "AcroForm", "Pages": "2"},
+			structure: []string{
+				"link on 1 to 2 Next page", "link on 2 to 1 Next page",
+				"link on 1 to https://example.com/ https://example.com/",
+			},
+			widgets: 6,
+		},
+		{
+			// The narrowest: every field still ends inside the page.
+			name:    "a form of every kind on the narrowest page",
+			set:     map[string]string{"form_fields": "all", "page_size": "a5"},
+			want:    map[string]string{"Form": "AcroForm"},
+			widgets: 6,
+		},
+		{
+			name: "a table on the narrowest page",
+			set:  map[string]string{"content": "table", "page_size": "a5"},
+			want: map[string]string{"Pages": "1"},
+		},
+		{
+			name: "a picture as a JPEG on pages of every size",
+			set:  map[string]string{"images": "jpg", "pages": "5", "page_size": "mixed", "content": "table"},
+			want: map[string]string{"Pages": "5"},
+		},
+		{
+			// The least room a picture has: under both links and the whole
+			// form, on the shortest paper.
+			name: "a picture as the rows of a PNG under a form on the shortest page",
+			set: map[string]string{
+				"images": "png", "form_fields": "all", "pages": "2", "page_size": "a5", "orientation": "landscape", "links": "both",
+			},
+			want: map[string]string{"Form": "AcroForm", "Pages": "2"},
+			structure: []string{
+				"link on 1 to 2 Next page", "link on 2 to 1 Next page",
+				"link on 1 to https://example.com/ https://example.com/",
+			},
+			widgets: 6,
+		},
+		{
+			name: "a print test",
+			set:  map[string]string{"content": "print-test"},
+			want: map[string]string{"Pages": "1"},
+		},
+		{
+			name:    "a single field to type in",
+			set:     map[string]string{"form_fields": "text"},
+			want:    map[string]string{"Form": "AcroForm"},
+			widgets: 1,
+		},
+		{
+			name:      "a link out of a single page",
+			set:       map[string]string{"links": "external"},
+			want:      map[string]string{"Pages": "1"},
+			structure: []string{"link on 1 to https://example.com/ https://example.com/"},
+		},
 	}
 }
 
@@ -152,9 +361,13 @@ func pagesWant(version, rot string, sizes ...string) map[string]string {
 	return want
 }
 
+// pdfWitnessSeed is the seed of every document the witness writes, and so
+// the one its attached files derive theirs from.
+const pdfWitnessSeed = 7741
+
 func writePdf(t *testing.T, d format.Descriptor, props map[string]string) string {
 	t.Helper()
-	plan, err := d.Generator.Plan(format.Request{Bytes: 64 * 1024, Seed: 7741, Label: true, Properties: props})
+	plan, err := d.Generator.Plan(format.Request{Bytes: 64 * 1024, Seed: pdfWitnessSeed, Label: true, Properties: props})
 	if err != nil {
 		t.Fatalf("planning: %v", err)
 	}

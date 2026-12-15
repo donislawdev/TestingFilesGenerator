@@ -9,12 +9,30 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/archive"
 )
 
 // documentProperties is the block of settings describing the document rather
 // than its pages. The window draws the name above them and tfg formats prints
 // it, see format.Property.Group.
 const documentProperties = "Document properties"
+
+// formsAndLinks is the block of settings for what a person can click and fill
+// in, and what a reader lists beside the pages. Folded like the document
+// properties, because most runs leave every one of them off.
+const formsAndLinks = "Forms and links"
+
+// pageContentGroup is the block of settings for what the pages show.
+const pageContentGroup = "Page content"
+
+// nextPageNeedsTwo is the rule a link to the next page has: two pages or more.
+// On a single page the link would lead to the page it is on, and a test of how
+// an application follows a link inside a document would follow nothing.
+var nextPageNeedsTwo = format.Requirement{
+	When:    format.When("links", linksInternal, linksBoth),
+	Must:    format.Is{Setting: "pages", AtLeast: 2},
+	Because: core.Says("pdf.NextPageNeedsTwo", "a link to the next page needs at least two pages"),
+}
 
 // anyText is what a setting written as free text accepts, said once for the
 // six of them.
@@ -35,6 +53,23 @@ func twoPagesForMixed(setting string) format.Requirement {
 		Must:    format.Is{Setting: "pages", AtLeast: 2},
 		Because: core.Says("pdf.MixedPagesNeedTwo", "mixed pages need at least two pages"),
 	}
+}
+
+// pageRules are the rules other settings put on the number of pages. The
+// settings declare them, and a refusal of a size reads them for the fewest
+// pages it may suggest, so the two cannot come apart.
+var pageRules = []format.Requirement{twoPagesForMixed("page_size"), twoPagesForMixed("orientation"), nextPageNeedsTwo}
+
+// fewestPages is the fewest pages the settings in props allow.
+func fewestPages(props map[string]string) int64 {
+	fewest := int64(1)
+	value := func(name string) string { return props[name] }
+	for _, r := range pageRules {
+		if r.Must.Setting == "pages" && r.Holds(properties, value) {
+			fewest = max(fewest, r.Must.AtLeast)
+		}
+	}
+	return fewest
 }
 
 var properties = []format.Property{
@@ -76,6 +111,72 @@ var properties = []format.Property{
 		Default: defaultVersion,
 		Detail: "The version written at the start of the file. Nothing else changes, " +
 			"because the document uses nothing newer than 1.4.",
+	},
+	{
+		Name: "content", Kind: format.PropertyChoice, Group: pageContentGroup,
+		Choices: []string{contentText, contentTable, contentPrintTest},
+		Default: contentText,
+		Detail: "What every page shows under its heading. Text is lines of words. " +
+			"Table is items with a quantity, a unit price and an amount, and the total of the page under them. " +
+			"Print test is patches of the four printer inks and of red, green and blue, a ramp of greys, " +
+			"lines from 2 pt down to 0.1 pt and text from 6 pt to 12 pt, with a mark at each corner of the page. " +
+			"A page with little room shows fewer rows or parts, down to none.",
+	},
+	{
+		Name: "images", Kind: format.PropertyChoice, Group: pageContentGroup,
+		Choices: []string{imagesNone, imagesJPG, imagesPNG},
+		Default: imagesNone,
+		Detail: "A picture on every page, between the heading and what the page shows. " +
+			"Jpg stores it as a JPEG and png as the compressed rows of a PNG. " +
+			"It is the same picture of 360 by 240 pixels in every file, drawn up to 120 pt tall " +
+			"and smaller on a page with little room.",
+	},
+	{
+		Name: "form_fields", Kind: format.PropertyChoice, Group: formsAndLinks,
+		Choices: append(append([]string{none}, fieldKinds...), formAll),
+		Default: none,
+		Detail: "Empty form fields on the first page, for a person or a test to fill in. " +
+			"Each kind gives one field: text to type in, checkbox to tick, radio to pick A or B, " +
+			"choice to pick from a list, signature to sign in. All gives one of each. " +
+			"The signature field is empty and holds no signature.",
+	},
+	{
+		Name: "bookmarks", Kind: format.PropertyChoice, Group: formsAndLinks,
+		Choices: []string{none, bookmarksPages},
+		Default: none,
+		Detail: "Bookmarks a reader lists beside the pages. Pages gives one bookmark a page, " +
+			"named Page 1, Page 2 and so on, and asks the reader to open with the list showing.",
+	},
+	{
+		Name: "links", Kind: format.PropertyChoice, Group: formsAndLinks,
+		Choices: []string{none, linksInternal, linksExternal, linksBoth},
+		Default: none,
+		Detail: "Links a person can click. Internal puts a Next page link under the heading of every page, " +
+			"the last one leading back to the first, and needs at least two pages. " +
+			"External puts a link to https://example.com/ on the first page, which a reader may ask about before " +
+			"it opens a browser. Both does the two.",
+	},
+	{
+		Name: attachmentsKey, Kind: format.PropertyInt, Group: attachedFiles,
+		Min: 0, Max: archive.MaxMembers,
+		Default: "0",
+		Detail: "How many files the document carries, listed in the attachments panel of a reader. " +
+			"When the files are not all alike, describe each kind on its own instead - " +
+			"with Add files inside on Several batches, or contains in a recipe.",
+	},
+	{
+		Name: attachmentFormatKey, Kind: format.PropertyText, Group: attachedFiles,
+		// Not a choice, for the reason the archives give: the allowed values
+		// are whatever this build registered.
+		Shape:   archive.FormatShape,
+		Default: archive.DefaultFormat,
+		Detail:  "The format of the attached files. A pdf carries a pdf too, which carries nothing itself.",
+	},
+	{
+		Name: attachmentSizeKey, Kind: format.PropertySize, Group: attachedFiles,
+		Default: archive.DefaultSizeText,
+		Detail: "How big each attached file is. The document grows by the files as they are, " +
+			"with nothing compressed.",
 	},
 	{
 		Name: "title", Kind: format.PropertyText, Shape: anyText, Group: documentProperties,

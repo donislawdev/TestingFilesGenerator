@@ -1025,6 +1025,46 @@
     </tr>
     <tr>
       <td></td>
+      <td><code>content</code></td>
+      <td>`print-test`, `table`, `text`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>images</code></td>
+      <td>`jpg`, `none`, `png`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>form_fields</code></td>
+      <td>`all`, `checkbox`, `choice`, `none`, `radio`, `signature`, `text`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>bookmarks</code></td>
+      <td>`none`, `pages`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>links</code></td>
+      <td>`both`, `external`, `internal`, `none`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachments</code></td>
+      <td>0 - 10000</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachment_format</code></td>
+      <td>`png`나 `csv` 같은 형식의 id</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachment_size</code></td>
+      <td>`2mb`와 같은 크기</td>
+    </tr>
+    <tr>
+      <td></td>
       <td><code>title</code></td>
       <td>임의의 텍스트</td>
     </tr>
@@ -1383,7 +1423,7 @@
 <section class="section" id="archives">
   <h2>아카이브에는 실제 파일이 들어 있습니다</h2>
   <p>
-    <code>eml</code>와 <code>targz</code>와 <code>zip</code>는 빈
+    <code>eml</code>와 <code>pdf</code>와 <code>targz</code>와 <code>zip</code>는 빈
     껍데기로 두지 않고 항목으로 채울 수 있습니다. 생성된 아카이브는 담았다고 하는 문서를 실제로 담고 있으므로, 테스트 중에 이를 푸는 것은 무엇이든 안에서 실제 파일을
     찾습니다.
   </p>

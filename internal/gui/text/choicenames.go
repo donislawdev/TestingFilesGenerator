@@ -37,9 +37,10 @@ var named = map[string]map[string]string{
 		"plain":       "plain text",
 	},
 	"content": {
-		"sweep": "rising tone",
-		"test":  "test pattern",
-		"tone":  "steady tone",
+		"print-test": "print test",
+		"sweep":      "rising tone",
+		"test":       "test pattern",
+		"tone":       "steady tone",
 	},
 	"entry_format": {
 		"apache-combined": "Apache combined",

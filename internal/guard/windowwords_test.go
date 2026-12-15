@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -170,6 +171,21 @@ func TestNoTranslationNamesAListValueTheListCallsOtherwise(t *testing.T) {
 	if wrong, _ := valuesNamedOtherwise(said("What the picture shows. A test pattern checks a reader."), byOwner, true); len(wrong) != 0 {
 		t.Errorf("canary: a sentence saying the name was taken for one saying the value: %v", wrong)
 	}
+
+	// And on the pdf, whose created date takes none as typed text beside a
+	// bookmarks list that calls none brak: the sentence about the date may
+	// say none, and a sentence about the pages, which takes no such text,
+	// may not.
+	about := func(setting string) map[string]map[string]string {
+		return map[string]map[string]string{text.ChoiceKey("bookmarks", "none"): {"other": "brak"},
+			"Detail.format/pdf." + setting: {"other": "Data. `none` ją pomija."}}
+	}
+	if wrong, _ := valuesNamedOtherwise(about("created"), byOwner, false); len(wrong) != 0 {
+		t.Errorf("canary: none typed into a date was held to the bookmarks list: %v", wrong)
+	}
+	if wrong, _ := valuesNamedOtherwise(about("pages"), byOwner, false); len(wrong) == 0 {
+		t.Error("canary: none in the sentence of a setting that takes no typed none passed beside a list calling it brak")
+	}
 }
 
 // valuesNamedOtherwise is every sentence of one catalogue naming a value of a
@@ -179,6 +195,7 @@ func TestNoTranslationNamesAListValueTheListCallsOtherwise(t *testing.T) {
 func valuesNamedOtherwise(entries map[string]map[string]string, byOwner map[string][]declaredList, english bool) ([]string, int) {
 	var wrong []string
 	checked := 0
+	typed := typedValues()
 	for key, entry := range entries {
 		if !strings.HasPrefix(key, "Detail.") {
 			continue
@@ -202,6 +219,11 @@ func valuesNamedOtherwise(entries map[string]map[string]string, byOwner map[stri
 				if len(v) < 3 || english && l.setting != setting && !strings.ContainsAny(v, "_-") {
 					continue
 				}
+				// A value the setting of the sentence takes as typed text is
+				// that setting's own word, not the other list's value.
+				if l.setting != setting && slices.Contains(typed[owner][setting], v) {
+					continue
+				}
 				checked++
 				if valueWord(v).MatchString(sentence) {
 					wrong = append(wrong, fmt.Sprintf("%s names %q, which the %s list above it calls %q:\n  %s",
@@ -212,6 +234,26 @@ func valuesNamedOtherwise(entries map[string]map[string]string, byOwner map[stri
 	}
 	sort.Strings(wrong)
 	return wrong, checked
+}
+
+// typedValues is, for each owner and setting, the values its shape shows as
+// code - what a person types into a setting of text, such as none for a date
+// of a pdf. Such a value is not on a list, so a sentence about that setting
+// says it as it is typed, whatever a list of another setting beside it calls
+// the same word.
+func typedValues() map[string]map[string][]string {
+	out := map[string]map[string][]string{}
+	for _, d := range declarations() {
+		for _, p := range d.props {
+			for _, m := range codeSpan.FindAllStringSubmatch(p.Shape, -1) {
+				if out[string(d.owner)] == nil {
+					out[string(d.owner)] = map[string][]string{}
+				}
+				out[string(d.owner)][p.Name] = append(out[string(d.owner)][p.Name], m[1])
+			}
+		}
+	}
+	return out
 }
 
 // ownerOfDetail is the owner part of Detail.<owner>.<setting>, where an owner

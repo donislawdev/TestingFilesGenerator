@@ -3,15 +3,14 @@ package pdf
 // The document itself: its objects, the cross reference table and the trailer.
 
 import (
-	"bytes"
 	"fmt"
 	"strings"
 )
 
 // places is where the parts of a document start, for its map: the first
-// object, and the cross reference table the trailer follows.
+// object, the last, and the cross reference table the trailer follows.
 type places struct {
-	objects, xref int64
+	objects, last, xref int64
 }
 
 // document builds everything up to the trailer, and the closing lines, of a
@@ -21,11 +20,12 @@ type places struct {
 // The two are returned apart because the padding goes between them. The
 // closing lines carry the offset of the cross reference table, which sits in
 // the first part and therefore does not move. The front padding is not in the
-// first part - the writer puts it in at at.objects - but every offset counts
-// it. The cross reference table writes each offset in ten digits, so the first
-// part is the same length whatever front is.
-func document(m memo, front int64) (prefix, suffix []byte, at places) {
-	var body bytes.Buffer
+// first part - the writer puts it in at at.objects, inside the first part,
+// which is always bytes - but every offset counts it. The cross reference
+// table writes each offset in ten digits, so the first part is the same length
+// whatever front is.
+func document(m memo, front int64) (parts []part, suffix []byte, at places) {
+	var body body
 	// The version is the one asked for and nothing else follows from it: the
 	// file uses nothing newer than 1.4, so every version offered here is true
 	// of it. 2.0 is not offered, because it requires things this file does not
@@ -35,21 +35,40 @@ func document(m memo, front int64) (prefix, suffix []byte, at places) {
 	// binary, which stops a transfer from mangling the line endings.
 	body.Write([]byte{'%', 0xe2, 0xe3, 0xcf, 0xd3, '\n'})
 
-	var objects []string
+	offsets := writeObjects(&body, objectsOf(m))
 
+	at = places{objects: offsets[0], last: offsets[len(offsets)-1], xref: body.offset()}
+	fmt.Fprintf(&body, "xref\n0 %d\n", len(offsets)+1)
+	body.WriteString("0000000000 65535 f \n")
+	for _, off := range offsets {
+		fmt.Fprintf(&body, "%010d 00000 n \n", off+front)
+	}
+	fmt.Fprintf(&body, "trailer\n<</Size %d/Root %s/Info %s>>\n", len(offsets)+1, ref(catalogNumber), ref(infoNumber))
+
+	return body.finish(), closing(at.xref + front), at
+}
+
+// objectsOf is every object of the document m describes, in the order of
+// their numbers.
+func objectsOf(m memo) []object {
 	pages := m.opts.pages
 	kids := make([]string, 0, pages)
 	for i := 0; i < pages; i++ {
-		// Objects: 1 catalog, 2 pages, 3 font, 4 info, then per page a page
-		// object and a content stream.
-		kids = append(kids, fmt.Sprintf("%d 0 R", 5+i*2))
+		kids = append(kids, ref(pageNumber(i)))
+	}
+	n := numbersOf(m.opts, len(m.files))
+	var f form
+	if n.form > 0 {
+		f = formOf(m.opts, sheetOf(m, 0), n.form)
 	}
 
-	objects = append(objects, "<</Type/Catalog/Pages 2 0 R>>")
-	objects = append(objects, fmt.Sprintf("<</Type/Pages/Kids[%s]/Count %d>>",
-		strings.Join(kids, " "), pages))
-	objects = append(objects, "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>")
-	objects = append(objects, infoObject(m))
+	objects := make([]object, 0, n.end-1)
+	objects = append(objects,
+		plain(catalog(n, f, m.files)),
+		plain(fmt.Sprintf("<</Type/Pages/Kids[%s]/Count %d>>", strings.Join(kids, " "), pages)),
+		plain("<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>"),
+		plain(infoObject(m)),
+	)
 
 	// A page that asks to be turned says so after its paper, and a page that
 	// does not says nothing - an explicit /Rotate 0 would be bytes the file
@@ -59,30 +78,86 @@ func document(m memo, front int64) (prefix, suffix []byte, at places) {
 		rotate = fmt.Sprintf("/Rotate %d", m.opts.rotate)
 	}
 	for i := 0; i < pages; i++ {
-		content := pageContent(m, i)
 		paper := m.opts.geometry(i)
-		objects = append(objects, fmt.Sprintf(
-			"<</Type/Page/Parent 2 0 R/MediaBox[0 0 %d %d]%s/Contents %d 0 R/Resources<</Font<</F1 3 0 R>>>>>>",
-			paper.width, paper.height, rotate, 6+i*2))
-		objects = append(objects, fmt.Sprintf("<</Length %d>>\nstream\n%sendstream", len(content), content))
+		s := sheetOf(m, i)
+		objects = append(objects,
+			plain(fmt.Sprintf("<</Type/Page/Parent %s/MediaBox[0 0 %d %d]%s/Contents %s/Resources<</Font<</F1 %s>>%s>>%s>>",
+				ref(pagesNumber), paper.width, paper.height, rotate, ref(contentNumber(i)), ref(fontNumber),
+				pictureResource(n), annotations(m.opts, n, i, f.widgets))),
+			streamed("", []byte(pageContent(m, s, i))),
+		)
 	}
-
-	offsets := make([]int, 0, len(objects))
-	for i, obj := range objects {
-		offsets = append(offsets, body.Len())
-		fmt.Fprintf(&body, "%d 0 obj\n%s\nendobj\n", i+1, obj)
+	if n.outline > 0 {
+		objects = append(objects, outline(n.outline, pages)...)
 	}
-
-	xrefPos := body.Len()
-	at = places{objects: int64(offsets[0]), xref: int64(xrefPos)}
-	fmt.Fprintf(&body, "xref\n0 %d\n", len(objects)+1)
-	body.WriteString("0000000000 65535 f \n")
-	for _, off := range offsets {
-		fmt.Fprintf(&body, "%010d 00000 n \n", int64(off)+front)
+	objects = append(objects, linkObjects(m)...)
+	objects = append(objects, f.objects...)
+	if n.picture > 0 {
+		objects = append(objects, pictureObject(*m.picture))
 	}
-	fmt.Fprintf(&body, "trailer\n<</Size %d/Root 1 0 R/Info 4 0 R>>\n", len(objects)+1)
+	if n.files > 0 {
+		objects = append(objects, fileObjects(m.files, n.files)...)
+	}
+	return objects
+}
 
-	return body.Bytes(), closing(at.xref + front), at
+// numbers is where the objects a setting adds start, each 0 for a document
+// without them, and end the number after the last object. They come after
+// the last page in the order of the fields, which is the order objectsOf
+// writes them in.
+//
+// The attached files come last of all, their specifications and then their
+// streams, so that only a file's own object can stand behind a file of any
+// size and nothing of the document's own is pushed towards largestOffset.
+type numbers struct {
+	outline int
+	links   int
+	form    int
+	picture int
+	files   int
+	end     int
+}
+
+func numbersOf(o options, files int) numbers {
+	next := pageNumber(o.pages)
+	var n numbers
+	if o.bookmarks == bookmarksPages {
+		n.outline, next = next, next+1+o.pages
+	}
+	if k := linkCount(o); k > 0 {
+		n.links, next = next, next+k
+	}
+	if k := formSize(o); k > 0 {
+		n.form, next = next, next+k
+	}
+	if o.images != imagesNone {
+		n.picture, next = next, next+1
+	}
+	if files > 0 {
+		n.files, next = next, next+2*files
+	}
+	n.end = next
+	return n
+}
+
+// catalog is the root of the document. A document with bookmarks asks the
+// reader to open with them showing, or a person would have to know to look.
+// One with a form lists its fields, and one with attached files lists them
+// by name.
+func catalog(n numbers, f form, files []*attached) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "<</Type/Catalog/Pages %s", ref(pagesNumber))
+	if n.outline > 0 {
+		fmt.Fprintf(&b, "/Outlines %s/PageMode/UseOutlines", ref(n.outline))
+	}
+	if n.form > 0 {
+		b.WriteString(acroForm(f.fields))
+	}
+	if n.files > 0 {
+		b.WriteString(embeddedFiles(files, n.files))
+	}
+	b.WriteString(">>")
+	return b.String()
 }
 
 // closing is startxref, the offset of the cross reference table it points at,

@@ -1024,6 +1024,46 @@
     </tr>
     <tr>
       <td></td>
+      <td><code>content</code></td>
+      <td>`print-test`, `table`, `text`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>images</code></td>
+      <td>`jpg`, `none`, `png`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>form_fields</code></td>
+      <td>`all`, `checkbox`, `choice`, `none`, `radio`, `signature`, `text`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>bookmarks</code></td>
+      <td>`none`, `pages`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>links</code></td>
+      <td>`both`, `external`, `internal`, `none`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachments</code></td>
+      <td>0 - 10000</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachment_format</code></td>
+      <td>格式的 id，例如 `png` 或 `csv`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachment_size</code></td>
+      <td>形如 `2mb` 的大小</td>
+    </tr>
+    <tr>
+      <td></td>
       <td><code>title</code></td>
       <td>任意文本</td>
     </tr>
@@ -1381,7 +1421,7 @@
 <section class="section" id="archives">
   <h2>压缩包里装的是真实文件</h2>
   <p>
-    <code>eml</code> 和 <code>targz</code> 和 <code>zip</code>
+    <code>eml</code> 和 <code>pdf</code> 和 <code>targz</code> 和 <code>zip</code>
     可以填入条目，而不是只留一个空壳。生成的压缩包确实包含它声称包含的文档，所以测试期间解压它的任何程序都会在里面找到真实文件。
   </p>
   <pre><code>targets:

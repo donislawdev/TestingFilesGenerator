@@ -16,7 +16,7 @@ type declaredSetting struct {
 // deliberateHomonyms are the names two formats spell alike and mean
 // differently on purpose, with the reason each one is allowed.
 //
-// There is one, and it is here rather than absent because the guard that would
+// There are two. The first is here rather than absent because the guard that would
 // have banned it was written on 2026-09-01 and deleted the same day for going
 // red on it. "entry" is ordinary English and no package owns it - the note at
 // the foot of archiveaxes_test.go carries that measurement in full. What this
@@ -29,6 +29,13 @@ type declaredSetting struct {
 var deliberateHomonyms = map[string]string{
 	"entry_format": "log means the shape of a log line - apache-combined, nginx, syslog - " +
 		"where a container means the format of the files it holds",
+	// The name the owner kept on 2026-12-15 (docs/PDF-PR1-2026-12-14.md):
+	// the word a person reaches for in both. Never quiet, because no value
+	// of one is a value of the other - a number is not on the pdf list and
+	// a word is not a number - so a recipe moved between them is refused
+	// with the values it takes.
+	"links": "html counts the links a page carries, where pdf says which kind of link a document carries - " +
+		"to the next page, out of it, or both",
 }
 
 // One name has to describe one kind of setting.

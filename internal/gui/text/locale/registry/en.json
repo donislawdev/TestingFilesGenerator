@@ -214,6 +214,16 @@
     "hash": "sha256-982d9e3eb996",
     "other": "text"
   },
+  "Choice.bookmarks.none": {
+    "description": "One entry of the bookmarks list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-140bedbf9c3f",
+    "other": "none"
+  },
+  "Choice.bookmarks.pages": {
+    "description": "One entry of the bookmarks list, as the list shows it. A recipe and the command line write pages, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-bfa062de040f",
+    "other": "pages"
+  },
   "Choice.characters.ascii": {
     "description": "One entry of the characters list, as the list shows it. A recipe and the command line write ascii, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-c543ece81605",
@@ -269,6 +279,11 @@
     "hash": "sha256-4097889236a2",
     "other": "placeholder"
   },
+  "Choice.content.print-test": {
+    "description": "One entry of the content list, as the list shows it. A recipe and the command line write print-test, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-f4d0d2964f5a",
+    "other": "print test"
+  },
   "Choice.content.silence": {
     "description": "One entry of the content list, as the list shows it. A recipe and the command line write silence, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-e6c18fdbe597",
@@ -279,10 +294,20 @@
     "hash": "sha256-009bf8c7b1b8",
     "other": "rising tone"
   },
+  "Choice.content.table": {
+    "description": "One entry of the content list, as the list shows it. A recipe and the command line write table, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-0d4fc4a78d37",
+    "other": "table"
+  },
   "Choice.content.test": {
     "description": "One entry of the content list, as the list shows it. A recipe and the command line write test, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-4d1f108611d7",
     "other": "test pattern"
+  },
+  "Choice.content.text": {
+    "description": "One entry of the content list, as the list shows it. A recipe and the command line write text, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-982d9e3eb996",
+    "other": "text"
   },
   "Choice.content.tone": {
     "description": "One entry of the content list, as the list shows it. A recipe and the command line write tone, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -609,6 +634,41 @@
     "hash": "sha256-c4a81dcefb6e",
     "other": "rfc2231"
   },
+  "Choice.form_fields.all": {
+    "description": "One entry of the form_fields list, as the list shows it. A recipe and the command line write all, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-5ef5ef0364b6",
+    "other": "all"
+  },
+  "Choice.form_fields.checkbox": {
+    "description": "One entry of the form_fields list, as the list shows it. A recipe and the command line write checkbox, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-6fe9eb8f468b",
+    "other": "checkbox"
+  },
+  "Choice.form_fields.choice": {
+    "description": "One entry of the form_fields list, as the list shows it. A recipe and the command line write choice, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-cf83f0f98285",
+    "other": "choice"
+  },
+  "Choice.form_fields.none": {
+    "description": "One entry of the form_fields list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-140bedbf9c3f",
+    "other": "none"
+  },
+  "Choice.form_fields.radio": {
+    "description": "One entry of the form_fields list, as the list shows it. A recipe and the command line write radio, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-aa3a05d9d57c",
+    "other": "radio"
+  },
+  "Choice.form_fields.signature": {
+    "description": "One entry of the form_fields list, as the list shows it. A recipe and the command line write signature, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-1a2fc26dc7ea",
+    "other": "signature"
+  },
+  "Choice.form_fields.text": {
+    "description": "One entry of the form_fields list, as the list shows it. A recipe and the command line write text, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-982d9e3eb996",
+    "other": "text"
+  },
   "Choice.format.avif": {
     "description": "One entry of the format list, as the list shows it. A recipe and the command line write avif, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-2f47c57aae31",
@@ -934,6 +994,21 @@
     "hash": "sha256-473287f8298d",
     "other": "string"
   },
+  "Choice.images.jpg": {
+    "description": "One entry of the images list, as the list shows it. A recipe and the command line write jpg, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-f8146b6cb496",
+    "other": "jpg"
+  },
+  "Choice.images.none": {
+    "description": "One entry of the images list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-140bedbf9c3f",
+    "other": "none"
+  },
+  "Choice.images.png": {
+    "description": "One entry of the images list, as the list shows it. A recipe and the command line write png, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-8f8cbb7dcf46",
+    "other": "png"
+  },
   "Choice.ip_version.mixed": {
     "description": "One entry of the ip_version list, as the list shows it. A recipe and the command line write mixed, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-3f8fee624f43",
@@ -1018,6 +1093,26 @@
     "description": "One entry of the line_endings list, as the list shows it. A recipe and the command line write lf, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-39e741eddb03",
     "other": "lf"
+  },
+  "Choice.links.both": {
+    "description": "One entry of the links list, as the list shows it. A recipe and the command line write both, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-ff7772053abf",
+    "other": "both"
+  },
+  "Choice.links.external": {
+    "description": "One entry of the links list, as the list shows it. A recipe and the command line write external, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-3c4623849a49",
+    "other": "external"
+  },
+  "Choice.links.internal": {
+    "description": "One entry of the links list, as the list shows it. A recipe and the command line write internal, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-3bed2cb3a3ac",
+    "other": "internal"
+  },
+  "Choice.links.none": {
+    "description": "One entry of the links list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-140bedbf9c3f",
+    "other": "none"
   },
   "Choice.methods.get": {
     "description": "One entry of the methods list, as the list shows it. A recipe and the command line write get, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -1864,10 +1959,35 @@
     "hash": "sha256-918e5211764c",
     "other": "Whether every log record names the trace and the span it was written in. The file holds no spans, so those ids match nothing in it. It shapes log records, and beside signal traces or metrics it is refused."
   },
+  "Detail.format/pdf.attachment_format": {
+    "description": "The sentence under the attachment_format setting of the pdf format, after what it takes.",
+    "hash": "sha256-e9cf709eafb4",
+    "other": "The format of the attached files. A pdf carries a pdf too, which carries nothing itself."
+  },
+  "Detail.format/pdf.attachment_size": {
+    "description": "The sentence under the attachment_size setting of the pdf format, after what it takes.",
+    "hash": "sha256-550812264537",
+    "other": "How big each attached file is. The document grows by the files as they are, with nothing compressed."
+  },
+  "Detail.format/pdf.attachments": {
+    "description": "The sentence under the attachments setting of the pdf format, after what it takes.",
+    "hash": "sha256-5edc9c14b24c",
+    "other": "How many files the document carries, listed in the attachments panel of a reader. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe."
+  },
   "Detail.format/pdf.author": {
     "description": "The sentence under the author setting of the pdf format, after what it takes.",
     "hash": "sha256-33b1ee363d86",
     "other": "The author in the document properties. Left empty, the document names none."
+  },
+  "Detail.format/pdf.bookmarks": {
+    "description": "The sentence under the bookmarks setting of the pdf format, after what it takes.",
+    "hash": "sha256-6dc10157a37b",
+    "other": "Bookmarks a reader lists beside the pages. Pages gives one bookmark a page, named Page 1, Page 2 and so on, and asks the reader to open with the list showing."
+  },
+  "Detail.format/pdf.content": {
+    "description": "The sentence under the content setting of the pdf format, after what it takes.",
+    "hash": "sha256-c365ecafaaa8",
+    "other": "What every page shows under its heading. Text is lines of words. Table is items with a quantity, a unit price and an amount, and the total of the page under them. Print test is patches of the four printer inks and of red, green and blue, a ramp of greys, lines from 2 pt down to 0.1 pt and text from 6 pt to 12 pt, with a mark at each corner of the page. A page with little room shows fewer rows or parts, down to none."
   },
   "Detail.format/pdf.created": {
     "description": "The sentence under the created setting of the pdf format, after what it takes.",
@@ -1879,10 +1999,25 @@
     "hash": "sha256-57ed4066a447",
     "other": "The program the document says it was written in, such as Microsoft Word. Left empty, the document names none."
   },
+  "Detail.format/pdf.form_fields": {
+    "description": "The sentence under the form_fields setting of the pdf format, after what it takes.",
+    "hash": "sha256-90d5d344492e",
+    "other": "Empty form fields on the first page, for a person or a test to fill in. Each kind gives one field: text to type in, checkbox to tick, radio to pick A or B, choice to pick from a list, signature to sign in. All gives one of each. The signature field is empty and holds no signature."
+  },
+  "Detail.format/pdf.images": {
+    "description": "The sentence under the images setting of the pdf format, after what it takes.",
+    "hash": "sha256-9def1af06f40",
+    "other": "A picture on every page, between the heading and what the page shows. Jpg stores it as a JPEG and png as the compressed rows of a PNG. It is the same picture of 360 by 240 pixels in every file, drawn up to 120 pt tall and smaller on a page with little room."
+  },
   "Detail.format/pdf.keywords": {
     "description": "The sentence under the keywords setting of the pdf format, after what it takes.",
     "hash": "sha256-fa35deba8ee4",
     "other": "The keywords in the document properties, as one line of text. Left empty, the document has none."
+  },
+  "Detail.format/pdf.links": {
+    "description": "The sentence under the links setting of the pdf format, after what it takes.",
+    "hash": "sha256-1c8d24a7a1c8",
+    "other": "Links a person can click. Internal puts a Next page link under the heading of every page, the last one leading back to the first, and needs at least two pages. External puts a link to https://example.com/ on the first page, which a reader may ask about before it opens a browser. Both does the two."
   },
   "Detail.format/pdf.modified": {
     "description": "The sentence under the modified setting of the pdf format, after what it takes.",
@@ -2534,10 +2669,25 @@
     "hash": "sha256-b3393bfb2a55",
     "other": "Spans"
   },
+  "Group.format/pdf.Attached files": {
+    "description": "The heading over a block of settings of the pdf format.",
+    "hash": "sha256-ecc5a28d1f5e",
+    "other": "Attached files"
+  },
   "Group.format/pdf.Document properties": {
     "description": "The heading over a block of settings of the pdf format.",
     "hash": "sha256-7115a778ab47",
     "other": "Document properties"
+  },
+  "Group.format/pdf.Forms and links": {
+    "description": "The heading over a block of settings of the pdf format.",
+    "hash": "sha256-8a4c51142c9b",
+    "other": "Forms and links"
+  },
+  "Group.format/pdf.Page content": {
+    "description": "The heading over a block of settings of the pdf format.",
+    "hash": "sha256-c661980d2edb",
+    "other": "Page content"
   },
   "Group.format/png.Placeholder": {
     "description": "The heading over a block of settings of the png format.",
@@ -2698,6 +2848,11 @@
     "description": "The name beside the box of a setting a recipe writes as bom.",
     "hash": "sha256-1471d8c7a9cf",
     "other": "BOM"
+  },
+  "Label.bookmarks": {
+    "description": "The name beside the box of a setting a recipe writes as bookmarks.",
+    "hash": "sha256-96316f0f6404",
+    "other": "Bookmarks"
   },
   "Label.bulk": {
     "description": "The name beside the box of a setting a recipe writes as bulk.",
@@ -2879,6 +3034,11 @@
     "hash": "sha256-ad4e241834ec",
     "other": "Foreground"
   },
+  "Label.form_fields": {
+    "description": "The name beside the box of a setting a recipe writes as form_fields.",
+    "hash": "sha256-84afee7ec5e6",
+    "other": "Form fields"
+  },
   "Label.format": {
     "description": "The name beside the box of a setting a recipe writes as format.",
     "hash": "sha256-2f343666aaa8",
@@ -2948,6 +3108,11 @@
     "description": "The name beside the box of a setting a recipe writes as ids.",
     "hash": "sha256-f8f8e0aa3ac3",
     "other": "Feature IDs"
+  },
+  "Label.images": {
+    "description": "The name beside the box of a setting a recipe writes as images.",
+    "hash": "sha256-be7e2f201293",
+    "other": "Images"
   },
   "Label.inline": {
     "description": "The name beside the box of a setting a recipe writes as inline.",

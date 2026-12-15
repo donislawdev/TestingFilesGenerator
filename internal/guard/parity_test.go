@@ -289,6 +289,15 @@ var reachableFromTheWindow = []string{
 	"property:pdf.producer",
 	"property:pdf.created",
 	"property:pdf.modified",
+	// The forms and links of 2026-12-15, under the heading their Group gives.
+	"property:pdf.bookmarks",
+	"property:pdf.links",
+	"property:pdf.form_fields",
+	"property:pdf.content",
+	"property:pdf.images",
+	"property:pdf.attachments",
+	"property:pdf.attachment_format",
+	"property:pdf.attachment_size",
 	// The placeholder is one declaration shared by the picture formats that
 	// draw one (placeholder.Properties), so the window draws its fields from
 	// that declaration under the heading Placeholder, as it draws every other.

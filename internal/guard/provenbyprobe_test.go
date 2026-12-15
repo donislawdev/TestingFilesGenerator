@@ -605,4 +605,15 @@ var provenByProbe = map[string]string{
 		"one on it and one under a folder that is not ours, must give exactly the first.",
 	"TestThePanelOfMacOSIsNotShownOffTheMainThread": "broken on 2026-12-14 on the Mac by asking without looking " +
 		"at the thread: red, the test process ended on a fault inside AppKit within a second.",
+	"TestTheMinimumOfAPdfStandsWhateverTheSeedIsWithEveryPartAtOnce": "its own canary - the same plan asked one byte " +
+		"less for every odd seed must be seen - and broken on 2026-12-15 by leaving the rows of the table unpadded: " +
+		"red from seed 9 on every paper with a table.",
+	// Written on 2026-12-15 from the review of the first PDF pull request,
+	// each broken once by hand and restored.
+	"TestAPdfWhoseAttachedFilesAreTooLargeToCountIsRefused": "broken on 2026-12-15 by counting no attached file " +
+		"against the most a document may carry: red, three files of 2^62 B were planned.",
+	"TestAPdfSizedFromWhatItCarriesStatesThatSizeInItsLabel": "broken on 2026-12-15 by never laying the document out " +
+		"again for its label: red, a document of 9909 B was titled 0 B.",
+	"TestTheFewestPagesAPdfRefusalSuggestsAreAccepted": "broken on 2026-12-15 by reading no rule about pages: red, " +
+		"a document linking to its next page was told to set pages to 1.",
 }
