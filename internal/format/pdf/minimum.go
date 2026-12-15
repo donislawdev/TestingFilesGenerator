@@ -67,8 +67,14 @@ func carrying(label bool, o options, files int) core.Said {
 	return core.Says("pdf.Carrying", " carrying %s", core.A("What", what))
 }
 
+// cleanHint is what a person can do besides asking for more bytes: fewer
+// pages, shorter document properties, or a part left out. A document of one
+// page is not told to set pages to 1 - it already has.
 func cleanHint(label bool, o options, files int) core.Said {
 	drop := droppable(label, o, files)
+	if o.pages <= 1 {
+		return onePageHint(drop, o.info.asked)
+	}
 	switch {
 	case len(drop) > 0 && o.info.asked:
 		return core.Says("pdf.HintAll", ", ask for fewer pages by setting pages to 1, shorten the document properties, or drop %s", core.A("What", drop))
@@ -78,6 +84,20 @@ func cleanHint(label bool, o options, files int) core.Said {
 		return core.Says("pdf.HintProperties", ", ask for fewer pages by setting pages to 1, or shorten the document properties")
 	}
 	return core.Says("pdf.HintPages", " or ask for fewer pages by setting pages to 1")
+}
+
+// onePageHint is cleanHint for a document of one page, and nothing for one
+// that carries nothing a person can leave out.
+func onePageHint(drop core.Conjoined, asked bool) core.Said {
+	switch {
+	case len(drop) > 0 && asked:
+		return core.Says("pdf.HintShortenOrDrop", ", shorten the document properties, or drop %s", core.A("What", drop))
+	case len(drop) > 0:
+		return core.Says("pdf.HintOnlyDrop", " or drop %s", core.A("What", drop))
+	case asked:
+		return core.Says("pdf.HintOnlyProperties", " or shorten the document properties")
+	}
+	return core.Said{}
 }
 
 // droppable is what the document carries that a person can leave out: the

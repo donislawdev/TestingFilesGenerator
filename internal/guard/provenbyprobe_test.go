@@ -605,4 +605,7 @@ var provenByProbe = map[string]string{
 		"one on it and one under a folder that is not ours, must give exactly the first.",
 	"TestThePanelOfMacOSIsNotShownOffTheMainThread": "broken on 2026-12-14 on the Mac by asking without looking " +
 		"at the thread: red, the test process ended on a fault inside AppKit within a second.",
+	"TestTheMinimumOfAPdfStandsWhateverTheSeedIsWithEveryPartAtOnce": "its own canary - the same plan asked one byte " +
+		"less for every odd seed must be seen - and broken on 2026-12-15 by leaving the rows of the table unpadded: " +
+		"red from seed 9 on every paper with a table.",
 }
