@@ -10,8 +10,26 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
 
-// pageContent is what page index says, in the places its sheet s gives.
+// pageContent is what page index says, in the places its sheet s gives: its
+// frame and, between the two halves of it, what the page shows.
 func pageContent(m memo, s sheet, index int) string {
+	return pageHead(m, s, index) + pageBody(m, s, index) + pageFoot(m)
+}
+
+// pageFrame is the part of a compressed page that stays uncompressed: the
+// heading, the words of the links and the form, the picture and the label.
+//
+// The label names the seed and the size, so compressed it would change the
+// length of the file with the digits of the size it states - the loop
+// PictureLabel was cut out of. Everything else here is short and the same
+// for every seed.
+func pageFrame(m memo, s sheet, index int) string {
+	return pageHead(m, s, index) + pageFoot(m)
+}
+
+// pageHead is the heading of the page, the words a person clicks or fills
+// in, and the picture.
+func pageHead(m memo, s sheet, index int) string {
 	var b strings.Builder
 
 	b.WriteString("BT\n/F1 18 Tf\n")
@@ -40,25 +58,29 @@ func pageContent(m memo, s sheet, index int) string {
 	if s.pictureHeight > 0 {
 		b.WriteString(drawPicture(margin, s.picture, s.pictureHeight))
 	}
+	return b.String()
+}
 
+// pageBody is what an uncompressed page shows: text, a table or a print test,
+// drawn from the seed of the page.
+func pageBody(m memo, s sheet, index int) string {
 	paper := m.opts.geometry(index)
 	switch m.opts.content {
 	case contentTable:
-		b.WriteString(tableContent(m, s, index, paper.width))
+		return tableContent(core.NewRand(core.FileSeed(m.seed, index)), s, paper.width)
 	case contentPrintTest:
-		b.WriteString(printTest(s, paper.width, paper.height))
-	default:
-		b.WriteString(bodyText(m, s, index))
+		return printTest(s, paper.width, paper.height)
 	}
+	return bodyText(m, s, index)
+}
 
-	// The label lives in the footer, where it does not sit on top of the
-	// content a person is looking at.
-	if m.label != "" {
-		b.WriteString("BT\n/F1 8 Tf\n")
-		fmt.Fprintf(&b, "72 48 Td\n(%s) Tj\n", escapeString(m.label))
-		b.WriteString("ET\n")
+// pageFoot is the label, in the footer, where it does not sit on top of the
+// content a person is looking at.
+func pageFoot(m memo) string {
+	if m.label == "" {
+		return ""
 	}
-	return b.String()
+	return "BT\n/F1 8 Tf\n" + fmt.Sprintf("72 48 Td\n(%s) Tj\n", escapeString(m.label)) + "ET\n"
 }
 
 // bodyText is the lines of text of page index, from the first line its
@@ -125,7 +147,16 @@ func bodyLine(rng interface{ IntN(int) int }) string {
 
 	// Started at a word the seed chose and walked in order, so two seeds read
 	// differently without needing a draw per word.
-	at := rng.IntN(len(words))
+	line, _ := wordsFrom(rng.IntN(len(words)), 1)
+	return line
+}
+
+// wordsFrom is one line of body text from word at onwards, every stride-th
+// word, and the word the next line starts at. Whole words while the next one
+// still fits, then spaces to lineWidth.
+func wordsFrom(at, stride int) (string, int) {
+	var b strings.Builder
+	b.Grow(lineWidth)
 	for {
 		w := words[at%len(words)]
 		need := len(w)
@@ -139,11 +170,11 @@ func bodyLine(rng interface{ IntN(int) int }) string {
 			b.WriteByte(' ')
 		}
 		b.WriteString(w)
-		at++
+		at += stride
 	}
 	// Justified to the fixed width. Every vocabulary here is ASCII, so a byte
 	// and a character are the same thing and the count is the width.
-	return b.String() + strings.Repeat(" ", lineWidth-b.Len())
+	return b.String() + strings.Repeat(" ", lineWidth-b.Len()), at % len(words)
 }
 
 var words = []string{

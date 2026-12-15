@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/archive"
 )
 
 const (
@@ -59,7 +60,15 @@ type options struct {
 	// none when nobody asked, content is what the pages show and images
 	// the form of the picture on every page.
 	bookmarks, links, formFields, content, images string
+	// compression is the word asked for, and level the flate level it
+	// means - archive.CompressNone and 0 when nobody asked, which is every
+	// document written before the setting existed.
+	compression string
+	level       int
 }
+
+// compressed reports whether what the pages show is compressed.
+func (o options) compressed() bool { return o.compression != archive.CompressNone }
 
 // geometry is the paper page i is drawn on, the right way up.
 //
@@ -85,7 +94,7 @@ func readOptions(props map[string]string) (options, error) {
 	if err != nil {
 		return options{}, err
 	}
-	o := options{pages: pages, version: defaultVersion, orientation: orientPortrait, bookmarks: none, links: none, formFields: none, content: contentText, images: imagesNone}
+	o := options{pages: pages, version: defaultVersion, orientation: orientPortrait, bookmarks: none, links: none, formFields: none, content: contentText, images: imagesNone, compression: archive.CompressNone}
 	if o.sizes, o.sizeName, err = paperSizes(props, pages); err != nil {
 		return options{}, err
 	}
@@ -109,7 +118,25 @@ func readOptions(props map[string]string) (options, error) {
 	if o.info, err = readInfo(props); err != nil {
 		return options{}, err
 	}
+	if o.compression, o.level, err = compression(props); err != nil {
+		return options{}, err
+	}
 	return o, nil
+}
+
+// compression is the word asked for and the flate level it means. The
+// registry has refused any other word before a plan is made, so one here is a
+// caller that went around it.
+func compression(props map[string]string) (string, int, error) {
+	raw := props[archive.Compression]
+	if raw == "" {
+		raw = archive.CompressNone
+	}
+	level, known := archive.Level(raw)
+	if !known {
+		return "", 0, core.Defect(fmt.Errorf("pdf: compression %q is not one of the four words", raw))
+	}
+	return raw, level, nil
 }
 
 func pageCount(props map[string]string) (int, error) {

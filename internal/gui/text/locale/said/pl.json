@@ -556,6 +556,7 @@
   "pdf.HintPages": { "hash": "sha256-f311a3c5bdc2", "other": " albo poproś o mniej stron, ustawiając pole Strony na {{.Pages}}" },
   "pdf.HintProperties": { "hash": "sha256-b2753185adb5", "other": ", poproś o mniej stron, ustawiając pole Strony na {{.Pages}}, albo skróć właściwości dokumentu" },
   "pdf.HintShortenOrDrop": { "hash": "sha256-e0325beeab8e", "other": ", skróć właściwości dokumentu albo usuń {{.What}}" },
+  "pdf.LongestPageNeeds": { "hash": "sha256-b508ac401422", "other": "skompresowany {{.Opts}}{{.Carrying}} potrzebuje tyle, zanim dojdzie jakiekolwiek dopełnienie, gdy każda strona ma najdłuższy tekst, jaki może wylosować ziarno, a najmniejszy rozmiar musi pasować do każdego ziarna" },
   "pdf.MixedPagesNeedTwo": { "hash": "sha256-fcd5e39eacd4", "other": "mieszane strony wymagają co najmniej dwóch stron" },
   "pdf.MixedSize": { "hash": "sha256-20964137735f", "other": "w mieszanych rozmiarach" },
   "pdf.NextPageNeedsTwo": { "hash": "sha256-316f51b3a7c3", "other": "odnośnik do następnej strony wymaga co najmniej dwóch stron" },

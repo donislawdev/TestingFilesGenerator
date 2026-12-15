@@ -279,10 +279,26 @@ func offers(d format.Descriptor, name string) bool {
 // rather than taken from Container, because a container is not always an
 // archive - a mail message holds files too and squeezes none of them.
 func compresses(d format.Descriptor) bool {
+	if _, own := compressesWhatItShows[d.ID]; own {
+		return false
+	}
 	for _, p := range d.Properties {
 		if p.Name == archive.Compression {
 			return true
 		}
 	}
 	return false
+}
+
+// compressesWhatItShows is every container whose compression setting
+// squeezes what the file itself shows rather than the files it carries, with
+// why. The words, their levels and the default are the archive's, so a
+// recipe moved from a zip chooses the same way. What it squeezes is not, so
+// the guards above, which ask an archive about its members, do not ask these:
+// their length is known when the file is planned, with a size from the
+// contents and later with a password as well. That the setting squeezes
+// anything is asked by the format's own guard, named here.
+var compressesWhatItShows = map[string]string{
+	"pdf": "compresses its pages, and the files it carries are written as they are " +
+		"(docs/PDF-PR2-2026-12-15.md section 1.2 g) - checkPdfCompression counts its compressed streams",
 }

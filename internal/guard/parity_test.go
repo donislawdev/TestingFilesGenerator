@@ -281,6 +281,7 @@ var reachableFromTheWindow = []string{
 	"property:pdf.orientation",
 	"property:pdf.rotate",
 	"property:pdf.pdf_version",
+	"property:pdf.compression",
 	"property:pdf.title",
 	"property:pdf.author",
 	"property:pdf.subject",

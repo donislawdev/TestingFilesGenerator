@@ -80,12 +80,27 @@ func objectsOf(m memo) []object {
 	for i := 0; i < pages; i++ {
 		paper := m.opts.geometry(i)
 		s := sheetOf(m, i)
+		// A compressed page draws from two streams, its frame and then what it
+		// shows (ISO 32000-1 section 7.8.2), and an uncompressed one from one,
+		// as it always has.
+		contents, drawn := ref(contentNumber(i)), pageContent(m, s, i)
+		if n.bodies > 0 {
+			contents, drawn = fmt.Sprintf("[%s %s]", ref(contentNumber(i)), ref(n.bodies+i)), pageFrame(m, s, i)
+		}
 		objects = append(objects,
 			plain(fmt.Sprintf("<</Type/Page/Parent %s/MediaBox[0 0 %d %d]%s/Contents %s/Resources<</Font<</F1 %s>>%s>>%s>>",
-				ref(pagesNumber), paper.width, paper.height, rotate, ref(contentNumber(i)), ref(fontNumber),
+				ref(pagesNumber), paper.width, paper.height, rotate, contents, ref(fontNumber),
 				pictureResource(n), annotations(m.opts, n, i, f.widgets))),
-			streamed("", []byte(pageContent(m, s, i))),
+			streamed("", []byte(drawn)),
 		)
+	}
+	// What every compressed page shows, already compressed. The data ends
+	// wherever deflate ends it, so the line break before endstream is the
+	// document's own, as it is for a picture.
+	for _, data := range m.bodies {
+		o := streamed("/Filter/FlateDecode", data)
+		o.binary = true
+		objects = append(objects, o)
 	}
 	if n.outline > 0 {
 		objects = append(objects, outline(n.outline, pages)...)
@@ -110,6 +125,7 @@ func objectsOf(m memo) []object {
 // streams, so that only a file's own object can stand behind a file of any
 // size and nothing of the document's own is pushed towards largestOffset.
 type numbers struct {
+	bodies  int
 	outline int
 	links   int
 	form    int
@@ -121,6 +137,9 @@ type numbers struct {
 func numbersOf(o options, files int) numbers {
 	next := pageNumber(o.pages)
 	var n numbers
+	if o.compressed() {
+		n.bodies, next = next, next+o.pages
+	}
 	if o.bookmarks == bookmarksPages {
 		n.outline, next = next, next+1+o.pages
 	}

@@ -58,7 +58,7 @@ func TestEveryPdfSettingSurvivesItsReferenceTool(t *testing.T) {
 		t.Fatalf("pdf is not registered: %v", err)
 	}
 
-	cases := pdfWitnessCases()
+	cases := append(pdfWitnessCases(), pdfCompressionCases()...)
 
 	// Every setting the format declares is set by at least one case. A setting
 	// added tomorrow with no case here would otherwise be one this guard never
@@ -104,6 +104,7 @@ func TestEveryPdfSettingSurvivesItsReferenceTool(t *testing.T) {
 			checkPdfContent(t, path, c.set["content"], words)
 			pages, _ := strconv.Atoi(info["Pages"])
 			checkPdfPictures(t, path, c.set["images"], pages, words, widgets)
+			checkPdfCompression(t, d, pdftotext, path, c.set, words, pages)
 			checkPdfAnnots(t, path, len(widgets) > 0 || slices.ContainsFunc(c.structure, func(s string) bool { return strings.HasPrefix(s, "link ") }))
 			checkPdfAttachments(t, path, c.set)
 			if res := oracle.Strict("pdf", path); res.Available && res.Err != nil {

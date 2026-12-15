@@ -41,6 +41,11 @@ var mayBeConcurrent = map[string]string{
 	// 4 to 5 ms (internal/format/pdf/image.go). Documents are planned beside
 	// each other, and the once hands the first two the same picture.
 	"internal/format/pdf/image.go": "the picture of a PDF page is made once, when the first document asks for it, and documents are planned beside each other",
+	// The same reason for what a compressed page shows: every variant of a
+	// layout is made and compressed once, when the first page laid out that
+	// way asks, and two documents planned beside each other can ask at once
+	// (docs/PDF-PR2-2026-12-15.md section 10.3).
+	"internal/format/pdf/compress.go": "the variants of a compressed PDF page are made once a layout, when the first page asks, and documents are planned beside each other",
 	// A tool reads a file of any size, and a window that waits for it is a
 	// window the desktop calls not responding - the reason the run of the
 	// engine happens beside the window, one file over. Closing the window

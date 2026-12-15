@@ -48,6 +48,12 @@ because it turns other people's test suites red.
   that starts after 9 999 999 999 B, so files that would start the last one
   past that point are refused with what to ask instead.
 
+- **PDF pages can be compressed.** `compression` takes the same words as ZIP
+  and TAR.GZ, and `none` stays the default. The text, tables and print tests
+  on the pages take about a third of the room, while attached files and
+  pictures stay as they are. The smallest size allows for the longest page any
+  seed can draw, 20 to 40 bytes a page above what one file needs.
+
 - **`tfg formats --json` describes when a setting does something and what one
   setting requires of another.** Each setting with a condition carries
   `applies_when`, a list of alternatives, and a format carries `requirements`.

@@ -809,6 +809,46 @@
       "bytes": 4363,
       "sha256": "dbbb44ad3feae17ed93de8beb9a41dcd0e555d74d0cb57f9bba4e8a5b171db25",
       "measured_on": "2026-11-16"
+    },
+    "pdf_attached_csv": {
+      "bytes": 16384,
+      "sha256": "3fc2ffb5c7293ccae74b5dbe1ffd21894eec675ef3a773592f855c92692f9981",
+      "measured_on": "2026-12-15"
+    },
+    "pdf_compressed_table": {
+      "bytes": 16384,
+      "sha256": "42fc7fb708996432280d7e9492a118605ab4385421d6d4d0eb9c987073106ec3",
+      "measured_on": "2026-12-15"
+    },
+    "pdf_compressed_text": {
+      "bytes": 16384,
+      "sha256": "aa27462893dfe47e7779218afbc1bbdfab7347e22d3722a7f202b1159bcdf743",
+      "measured_on": "2026-12-15"
+    },
+    "pdf_form_links_bookmarks": {
+      "bytes": 16384,
+      "sha256": "33921ac07a085ab38dfa7b19f85c6d2198f4d181a9ab76cf04d08db029c9899a",
+      "measured_on": "2026-12-15"
+    },
+    "pdf_jpg_picture": {
+      "bytes": 32768,
+      "sha256": "8ae99390a34d9a87cc3ba0ebfe78b5c9f4e08af61e15444f998b031653051ec9",
+      "measured_on": "2026-12-15"
+    },
+    "pdf_png_picture": {
+      "bytes": 32768,
+      "sha256": "8a9d5311cf247272e2bdea26aad1a119d7934e8fa92bf49861f1d29165d4b72c",
+      "measured_on": "2026-12-15"
+    },
+    "pdf_print_test": {
+      "bytes": 16384,
+      "sha256": "8f8451f1b06d486636a52e9288ce545ab641f9fd0f1299422e257ea027ca7ff4",
+      "measured_on": "2026-12-15"
+    },
+    "pdf_table": {
+      "bytes": 16384,
+      "sha256": "984e16f411aaac82b19d5fa68d64343a49d5b1a1ef7e5a2246cd11106869d756",
+      "measured_on": "2026-12-15"
     }
   },
   "remeasured": [

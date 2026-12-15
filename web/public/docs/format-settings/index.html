@@ -1002,6 +1002,12 @@
         <td>The version written at the start of the file. Nothing else changes, because the document uses nothing newer than 1.4.</td>
       </tr>
       <tr>
+        <td><code>compression</code></td>
+        <td><code>best</code>, <code>default</code>, <code>fast</code>, <code>none</code></td>
+        <td><code>none</code></td>
+        <td>Compresses the text, tables and print tests on the pages, the way most PDF writers do, so a page takes about a third of its size with none. Attached files and pictures stay as they are. Fast leaves pages a few percent larger than default, and best is almost the same as default. The smallest size you can ask for allows for the longest page any seed can draw, so it is 20 to 40 bytes a page above what one particular file needs.</td>
+      </tr>
+      <tr>
         <td><code>content</code></td>
         <td><code>print-test</code>, <code>table</code>, <code>text</code></td>
         <td><code>text</code></td>

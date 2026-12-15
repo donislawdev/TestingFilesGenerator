@@ -29,6 +29,7 @@ import (
 // day they arrive rather than the day somebody remembers this file.
 func TestEveryContainerDeclaresTheSharedAxesAsTheyAreDeclaredOnce(t *testing.T) {
 	containers := 0
+	ownCompression := map[string]bool{}
 	for _, d := range format.All() {
 		if d.Container == nil {
 			continue
@@ -45,6 +46,12 @@ func TestEveryContainerDeclaresTheSharedAxesAsTheyAreDeclaredOnce(t *testing.T) 
 				continue
 			}
 			want := archive.Axes(axis)[0]
+			if _, own := compressesWhatItShows[d.ID]; own && axis == archive.Compression {
+				// The same setting in every way a recipe sees, and a sentence
+				// of its own about what it squeezes.
+				p.Detail, want.Detail = "", ""
+				ownCompression[d.ID] = true
+			}
 			if !reflect.DeepEqual(p, want) {
 				t.Errorf("%s declares %q its own way rather than the way the archive package declares it\n"+
 					"  container: %+v\n"+
@@ -56,6 +63,14 @@ func TestEveryContainerDeclaresTheSharedAxesAsTheyAreDeclaredOnce(t *testing.T) 
 
 	if containers == 0 {
 		t.Fatal("no container is registered, so this proved nothing")
+	}
+	// An exception nothing uses any more is one the next format inherits
+	// without a reason of its own.
+	for id := range compressesWhatItShows {
+		if !ownCompression[id] {
+			t.Errorf("%s is excused for compressing what it shows and is not a container declaring %s - "+
+				"take it off compressesWhatItShows", id, archive.Compression)
+		}
 	}
 }
 

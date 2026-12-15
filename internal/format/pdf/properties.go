@@ -113,6 +113,18 @@ var properties = []format.Property{
 			"because the document uses nothing newer than 1.4.",
 	},
 	{
+		// The same words as the archives, so a person choosing how hard to
+		// squeeze chooses the same way in every format that offers it.
+		Name: archive.Compression, Kind: format.PropertyChoice,
+		Choices: []string{archive.CompressBest, archive.CompressDefault, archive.CompressFast, archive.CompressNone},
+		Default: archive.CompressNone,
+		Detail: "Compresses the text, tables and print tests on the pages, the way most PDF writers do, " +
+			"so a page takes about a third of its size with none. Attached files and pictures stay as they are. " +
+			"Fast leaves pages a few percent larger than default, and best is almost the same as default. " +
+			"The smallest size you can ask for allows for the longest page any seed can draw, " +
+			"so it is 20 to 40 bytes a page above what one particular file needs.",
+	},
+	{
 		Name: "content", Kind: format.PropertyChoice, Group: pageContentGroup,
 		Choices: []string{contentText, contentTable, contentPrintTest},
 		Default: contentText,

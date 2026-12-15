@@ -2791,6 +2791,11 @@
     "hash": "sha256-e0325beeab8e",
     "other": ", shorten the document properties, or drop {{.What}}"
   },
+  "pdf.LongestPageNeeds": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Opts}}, {{.Carrying}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-b508ac401422",
+    "other": "a compressed {{.Opts}}{{.Carrying}} needs that much before any padding when every page holds the longest text a seed can draw, and the smallest size has to suit every seed"
+  },
   "pdf.MixedPagesNeedTwo": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-fcd5e39eacd4",

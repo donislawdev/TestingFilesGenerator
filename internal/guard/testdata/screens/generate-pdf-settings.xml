@@ -441,6 +441,33 @@
 																				</container>
 																			</container>
 																		</container>
+																		<container pos="195,76" size="179x60">
+																			<container size="179x60">
+																				<container size="179x24">
+																					<text color="rgba(211,211,215,255)" pos="0,3" size="87x16">Compression</text>
+																					<widget pos="95,0" size="24x24" type="*parts.DetailButton">
+																						<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
+																						<rectangle radius="6" size="24x24"/>
+																						<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
+																					</widget>
+																				</container>
+																				<container pos="0,32" size="179x28">
+																					<container size="179x28">
+																						<widget size="179x28" type="*parts.Chooser">
+																							<rectangle fillColor="inputBackground" radius="6" size="179x28"/>
+																							<rectangle size="0x0"/>
+																							<widget pos="3,3" size="150x22" type="*widget.RichText">
+																								<text pos="3,3" size="33x16">none</text>
+																							</widget>
+																							<widget pos="153,4" size="20x20" type="*widget.Icon">
+																								<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="primary"/>
+																							</widget>
+																						</widget>
+																						<rectangle radius="6" size="179x28" strokeColor="inputBorder" strokeWidth="1"/>
+																					</container>
+																				</container>
+																			</container>
+																		</container>
 																		<container pos="0,153" size="764x36">
 																			<container size="764x36">
 																				<container pos="-8,0" size="772x36">

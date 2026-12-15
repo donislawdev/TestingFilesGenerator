@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strconv"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
@@ -57,6 +58,12 @@ type memo struct {
 	// own bytes, a few kilobytes a page, and the attached files between them,
 	// which their generators write when the document is written.
 	parts []part
+	// bodies is what every page of a compressed document shows, compressed,
+	// and longest the longest variant of each page - views into layouts, nil
+	// for a document that compresses nothing. A document built from longest
+	// is the longest any seed gives, and the smallest size it may be asked
+	// for.
+	bodies, longest [][]byte
 	// suffix is startxref, the offset and the closing marker. Its length does
 	// not depend on the padding, because the offset it carries points at the
 	// cross reference table, which sits before the padding.
@@ -93,6 +100,13 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 		// A document asked to be as large as what it carries is the
 		// document with no padding.
 		r.Bytes = bare
+	} else if m.opts.compressed() && r.Bytes < longestAtMost(m, bare)+minComment {
+		// A compressed document is as long as its words compress to, which
+		// the seed decides. The smallest size has to suit every seed, so it
+		// is the document whose every page holds its longest variant, and a
+		// comment's worth more - padding is then never the one byte no
+		// comment can be. Built only for a request close enough to need it.
+		floor = longestLength(m) + minComment
 	}
 
 	p := format.Plan{
@@ -107,15 +121,19 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 	}
 	describeAttachments(p.Properties, m.files, groups)
 
+	reason := core.Says("format.AAlreadyNeedsThatMuchBefore", "a %s%s already needs that much before any padding", core.A("Opts", documentWords(opts)), core.A("Carrying", carrying(r.Label, opts, len(files))))
+	if floor != bare {
+		reason = core.Says("pdf.LongestPageNeeds", "a compressed %s%s needs that much before any padding when every page holds the longest text a seed can draw, and the smallest size has to suit every seed", core.A("Opts", documentWords(opts)), core.A("Carrying", carrying(r.Label, opts, len(files))))
+	}
 	switch {
-	case r.Bytes == bare:
+	case r.Bytes == bare && floor == bare:
 		m.padLen = 0
 	case r.Bytes < floor:
 		return format.Plan{}, &format.BelowMinimumError{
 			Format:    "PDF",
 			Requested: r.Bytes,
 			Minimum:   floor,
-			Reason:    core.Says("format.AAlreadyNeedsThatMuchBefore", "a %s%s already needs that much before any padding", core.A("Opts", documentWords(opts)), core.A("Carrying", carrying(r.Label, opts, len(files)))),
+			Reason:    reason,
 			Hint:      core.Says("format.AskForBOrMore2", "Ask for %d B or more%s.", core.A("Floor", floor), core.A("CleanHint", cleanHint(r.Label, opts, len(files), fewestPages(r.Properties)))),
 		}
 	case r.Bytes < bare+minComment:
@@ -186,6 +204,9 @@ func memoOf(ctx context.Context, r format.Request) (memo, []format.Content, erro
 	if r.Label {
 		m.label = r.LabelText("pdf")
 	}
+	if m.bodies, m.longest, err = pageBodies(m); err != nil {
+		return memo{}, nil, err
+	}
 	if m.picture, err = pictureOf(opts); err != nil {
 		return memo{}, nil, err
 	}
@@ -209,8 +230,8 @@ func described(m memo, labelled bool) map[string]any {
 		"pdf_version":                o.version,
 		"fonts_embedded":             false,
 		format.PropertyLabelEmbedded: labelled,
-		"compressed":                 false,
-		"content_streams":            o.pages,
+		"compressed":                 o.compressed(),
+		"content_streams":            contentStreams(o),
 		"title":                      titleOf(m),
 		"producer":                   o.info.producer,
 		"form_fields":                o.formFields,
@@ -240,6 +261,40 @@ func described(m memo, labelled bool) map[string]any {
 		}
 	}
 	return props
+}
+
+// contentStreams is how many streams the pages draw from: one a page, and a
+// second for what a compressed page shows.
+func contentStreams(o options) int {
+	if o.compressed() {
+		return 2 * o.pages
+	}
+	return o.pages
+}
+
+// longestAtMost is a length the document m describes never exceeds with every
+// page showing its longest variant, bare being its length as it is: what each
+// longest variant adds, the digits that adds to its /Length, and ten for the
+// offset after startxref, which never has more (largestOffset).
+//
+// So a request at least this large is above the smallest size without the
+// document being built twice, which doubled the time a plan of 20 pages took,
+// 2.6 ms to 5.1 ms (2026-12-15). Only a request below it pays for
+// longestLength, and that is the one a refusal has to name the size for.
+func longestAtMost(m memo, bare int64) int64 {
+	grow := int64(10)
+	for i, body := range m.bodies {
+		grow += int64(len(m.longest[i])-len(body)) + int64(len(strconv.Itoa(len(m.longest[i]))))
+	}
+	return bare + grow
+}
+
+// longestLength is how long the document m describes comes to when every page
+// shows its longest variant.
+func longestLength(m memo) int64 {
+	m.bodies = m.longest
+	parts, suffix, _ := document(m, 0)
+	return sizeOf(parts) + int64(len(suffix))
 }
 
 func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {

@@ -1984,6 +1984,11 @@
     "hash": "sha256-6dc10157a37b",
     "other": "Bookmarks a reader lists beside the pages. Pages gives one bookmark a page, named Page 1, Page 2 and so on, and asks the reader to open with the list showing."
   },
+  "Detail.format/pdf.compression": {
+    "description": "The sentence under the compression setting of the pdf format, after what it takes.",
+    "hash": "sha256-96ea94ccdc46",
+    "other": "Compresses the text, tables and print tests on the pages, the way most PDF writers do, so a page takes about a third of its size with none. Attached files and pictures stay as they are. Fast leaves pages a few percent larger than default, and best is almost the same as default. The smallest size you can ask for allows for the longest page any seed can draw, so it is 20 to 40 bytes a page above what one particular file needs."
+  },
   "Detail.format/pdf.content": {
     "description": "The sentence under the content setting of the pdf format, after what it takes.",
     "hash": "sha256-c365ecafaaa8",

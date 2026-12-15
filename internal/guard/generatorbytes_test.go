@@ -410,7 +410,7 @@ func goldenCases() map[string]engine.Target {
 		// have to agree to the byte.
 		"targz_past_the_comment_limit": {ID: "g", Format: "targz", Sizes: engine.Uniform(1, 262144), Label: true},
 	}
-	for _, more := range []map[string]engine.Target{mapGoldenCases(), mailGoldenCases(), pageGoldenCases(), rtfGoldenCases(), cutLabelGoldenCases(), telemetryGoldenCases(), placeholderGoldenCases()} {
+	for _, more := range []map[string]engine.Target{mapGoldenCases(), mailGoldenCases(), pageGoldenCases(), rtfGoldenCases(), cutLabelGoldenCases(), telemetryGoldenCases(), placeholderGoldenCases(), pdfGoldenCases()} {
 		for name, target := range more {
 			cases[name] = target
 		}
@@ -450,6 +450,28 @@ func placeholderGoldenCases() map[string]engine.Target {
 // paragraphs in other scripts, the catalogue of every part, groups of nesting,
 // a document with no label at an odd size, and everything at once
 // (docs/RTF-2026-10-15.md).
+// pdfGoldenCases pins what a PDF page can carry and show besides text
+// (2026-12-14), each feature on its own so a drift names the one that moved,
+// and compressed pages (2026-12-15): which variant a page shows and the
+// deflate of it, for text and for a table, at two levels. The pictures and
+// the compressed pages go through image/jpeg and compress/zlib, so a newer Go
+// can move them the way it moves png and jpg (O169).
+func pdfGoldenCases() map[string]engine.Target {
+	pdf := func(bytes int64, props map[string]string) engine.Target {
+		return engine.Target{ID: "g", Format: "pdf", Sizes: engine.Uniform(1, bytes), Label: true, Properties: props}
+	}
+	return map[string]engine.Target{
+		"pdf_form_links_bookmarks": pdf(16384, map[string]string{"form_fields": "all", "links": "both", "bookmarks": "pages", "pages": "2"}),
+		"pdf_table":                pdf(16384, map[string]string{"content": "table"}),
+		"pdf_print_test":           pdf(16384, map[string]string{"content": "print-test"}),
+		"pdf_jpg_picture":          pdf(32768, map[string]string{"images": "jpg"}),
+		"pdf_png_picture":          pdf(32768, map[string]string{"images": "png"}),
+		"pdf_attached_csv":         pdf(16384, map[string]string{"attachments": "1", "attachment_format": "csv", "attachment_size": "2kb"}),
+		"pdf_compressed_text":      pdf(16384, map[string]string{"compression": "default", "pages": "3"}),
+		"pdf_compressed_table":     pdf(16384, map[string]string{"compression": "best", "content": "table", "pages": "2"}),
+	}
+}
+
 func rtfGoldenCases() map[string]engine.Target {
 	intl := func(encoding string) map[string]string {
 		return map[string]string{"characters": "international", "text_encoding": encoding}
