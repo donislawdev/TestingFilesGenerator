@@ -24,6 +24,13 @@ because it turns other people's test suites red.
   two. Both settings sit under Forms and links, and a PDF that asks for neither
   is byte for byte the file it was before.
 
+- **PDF documents can carry files of any format.** `attachments`,
+  `attachment_format` and `attachment_size` work as they do for EML, and a
+  recipe can list several kinds with `contains`. A reader lists them in its
+  attachments panel, named like `png_0001.png`. A PDF can point at nothing
+  that starts after 9 999 999 999 B, so files that would start the last one
+  past that point are refused with what to ask instead.
+
 - **`tfg formats --json` describes when a setting does something and what one
   setting requires of another.** Each setting with a condition carries
   `applies_when`, a list of alternatives, and a format carries `requirements`.

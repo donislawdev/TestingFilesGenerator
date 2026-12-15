@@ -1042,6 +1042,21 @@
     </tr>
     <tr>
       <td></td>
+      <td><code>attachments</code></td>
+      <td>0 - 10000</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachment_format</code></td>
+      <td>id формата, например `png` или `csv`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachment_size</code></td>
+      <td>размер, например `2mb`</td>
+    </tr>
+    <tr>
+      <td></td>
       <td><code>title</code></td>
       <td>любой текст</td>
     </tr>
@@ -1403,7 +1418,7 @@
 <section class="section" id="archives">
   <h2>Архивы содержат настоящие файлы</h2>
   <p>
-    <code>eml</code> и <code>targz</code> и <code>zip</code>
+    <code>eml</code> и <code>pdf</code> и <code>targz</code> и <code>zip</code>
     можно наполнить записями, а не оставлять пустой оболочкой. Созданный архив действительно
     содержит документы, которые заявляет, поэтому всё, что распаковывает его во время теста, находит
     внутри настоящие файлы.

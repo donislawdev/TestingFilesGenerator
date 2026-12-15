@@ -2661,6 +2661,16 @@
     "hash": "sha256-b21a2d65cac8",
     "other": "Write the date, a T, the time to the second and a Z, with no fraction of a second."
   },
+  "pdf.AskForAttachmentsOrFewer": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Max}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-2145e05752c5",
+    "other": "Ask for {{.Max}} attachments or fewer."
+  },
+  "pdf.AttachedFilesBeyondTheTable": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.At}}, {{.Largest}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-d8c4cf293f68",
+    "other": "pdf: the last attached file would start at {{.At}} B, and a PDF can point at nothing that starts after {{.Largest}} B. Ask for fewer or smaller attached files, since only the last one may reach past that point, or put them in a zip."
+  },
   "pdf.Carrying": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-83e9af0cb805",
@@ -2680,6 +2690,11 @@
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Pages}}, {{.Size}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-5f511b4e2ed1",
     "other": "{{.Pages}} page {{.Size}} upright and landscape document"
+  },
+  "pdf.DropAttachedFiles": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-71644d6bfb80",
+    "other": "the attached files"
   },
   "pdf.DropBookmarks": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -2740,6 +2755,16 @@
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-d525c57ec459",
     "other": "a link out of the document"
+  },
+  "pdf.TheAttachedFileCannotBe": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, {{.Err}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-fc534ee890a5",
+    "other": "pdf: the attached {{.Format}} file cannot be made: {{.Err}}"
+  },
+  "pdf.TheAttachedFiles": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Files}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-db19806f8acb",
+    "other": "{{.Files}} attached files"
   },
   "pdf.TheBookmarks": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",

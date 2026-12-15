@@ -208,7 +208,7 @@ var sameLayerAllowed = map[string][]string{
 	"internal/format/ico":   {"internal/format", "internal/format/imagelabel", "internal/format/imagedim"},
 	"internal/format/jpg":   {"internal/format", "internal/format/imagelabel", "internal/format/imagedim", "internal/format/placeholder"},
 	"internal/format/png":   {"internal/format", "internal/format/imagelabel", "internal/format/imagedim", "internal/format/placeholder"},
-	"internal/format/pdf":   {"internal/format", "internal/format/imagelabel"},
+	"internal/format/pdf":   {"internal/format", "internal/format/archive", "internal/format/imagelabel"},
 	"internal/format/zip":   {"internal/format", "internal/format/imagelabel", "internal/format/archive"},
 	"internal/format/targz": {"internal/format", "internal/format/archive"},
 	"internal/format/eml":   {"internal/format", "internal/format/archive", "internal/format/picture"},

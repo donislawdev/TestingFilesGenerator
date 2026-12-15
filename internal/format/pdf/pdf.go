@@ -34,10 +34,11 @@ func init() {
 		Oracle: "pdftotext",
 		// The metadata of the document starts folded: eight boxes of title,
 		// author and dates most runs leave as they are (UX-GUI-002). So do
-		// the forms and links, off in most runs.
-		Properties: format.Folding(format.Folding(format.Requiring(properties,
+		// the forms and links and the attached files, off in most runs.
+		Properties: format.Folding(format.Folding(format.Folding(format.Requiring(properties,
 			twoPagesForMixed("page_size"), twoPagesForMixed("orientation"), nextPageNeedsTwo),
-			documentProperties), formsAndLinks),
+			documentProperties), formsAndLinks), attachedFiles),
+		Container:        &members,
 		GeneratorVersion: generatorVersion,
 		Generator:        generator{},
 	})
@@ -49,14 +50,17 @@ type memo struct {
 	opts  options
 	seed  uint64
 	label string
-	// prefix is everything up to and including the trailer. Small - a few
-	// kilobytes per page - so holding it costs nothing next to the padding.
-	prefix []byte
+	// files are the files the document carries, planned and not yet made.
+	files []*attached
+	// parts is everything up to and including the trailer: the document's
+	// own bytes, a few kilobytes a page, and the attached files between them,
+	// which their generators write when the document is written.
+	parts []part
 	// suffix is startxref, the offset and the closing marker. Its length does
 	// not depend on the padding, because the offset it carries points at the
 	// cross reference table, which sits before the padding.
 	suffix []byte
-	// at is where the objects and the cross reference table start in prefix.
+	// at is where the objects and the cross reference table start in parts.
 	at places
 	// front is the padding between the header lines and the first object,
 	// which only a document a damage will cut has (splitForACut), and padLen
@@ -64,8 +68,17 @@ type memo struct {
 	front, padLen int64
 }
 
-func (generator) Plan(r format.Request) (format.Plan, error) {
+func (g generator) Plan(r format.Request) (format.Plan, error) {
+	return g.PlanContext(context.Background(), r)
+}
+
+// PlanContext is Plan, stoppable between one attached file and the next.
+func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan, error) {
 	opts, err := readOptions(r.Properties)
+	if err != nil {
+		return format.Plan{}, err
+	}
+	files, groups, err := attachments(ctx, r)
 	if err != nil {
 		return format.Plan{}, err
 	}
@@ -75,22 +88,34 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 		label = r.LabelText("pdf")
 	}
 
-	m := memo{opts: opts, seed: r.Seed, label: label}
-	m.prefix, m.suffix, m.at = document(m, 0)
+	m := memo{opts: opts, seed: r.Seed, label: label, files: files}
+	m.parts, m.suffix, m.at = document(m, 0)
+	if m.at.last > largestOffset {
+		return format.Plan{}, beyondTheTable(m.at.last)
+	}
 
 	// One number answers both questions: how much padding this file needs, and
 	// what is too small to make. Every line of body text is the same width
 	// whatever the seed drew, so the smallest document this format can produce
 	// is the same for everybody - see lineWidth.
-	bare := int64(len(m.prefix) + len(m.suffix))
+	bare := sizeOf(m.parts) + int64(len(m.suffix))
 	floor := bare
+	if r.SizeFromContents {
+		// A document asked to be as large as what it carries is the
+		// document with no padding.
+		r.Bytes = bare
+	}
 
 	p := format.Plan{
 		Bytes:       r.Bytes,
 		Exact:       true,
 		Determinism: format.DeterminismByte,
 		Properties:  described(m, r.Label),
+		// The attached files are written one after another, so what writing
+		// holds at once is the most any one of them holds.
+		Holds: format.OneAtATime(m.files, func(f *attached) format.Plan { return f.plan }),
 	}
+	describeAttachments(p.Properties, m.files, groups)
 
 	switch {
 	case r.Bytes == bare:
@@ -100,8 +125,8 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 			Format:    "PDF",
 			Requested: r.Bytes,
 			Minimum:   floor,
-			Reason:    core.Says("format.AAlreadyNeedsThatMuchBefore", "a %s%s already needs that much before any padding", core.A("Opts", documentWords(opts)), core.A("Carrying", carrying(r.Label, opts))),
-			Hint:      core.Says("format.AskForBOrMore2", "Ask for %d B or more%s.", core.A("Floor", floor), core.A("CleanHint", cleanHint(r.Label, opts))),
+			Reason:    core.Says("format.AAlreadyNeedsThatMuchBefore", "a %s%s already needs that much before any padding", core.A("Opts", documentWords(opts)), core.A("Carrying", carrying(r.Label, opts, len(files)))),
+			Hint:      core.Says("format.AskForBOrMore2", "Ask for %d B or more%s.", core.A("Floor", floor), core.A("CleanHint", cleanHint(r.Label, opts, len(files)))),
 		}
 	case r.Bytes < bare+minComment:
 		// A comment is a per cent sign and a newline at the very least, so
@@ -117,7 +142,7 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 		m.padLen = r.Bytes - bare
 	}
 	if m.front, m.padLen = splitForACut(m, r.Bytes, r.CutAt); m.front > 0 {
-		m.prefix, m.suffix, _ = document(m, m.front)
+		m.parts, m.suffix, _ = document(m, m.front)
 	}
 
 	p.Memo = m
@@ -190,7 +215,7 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 	// closing marker. The padding behind stands between two parts of the end.
 	objects := m.at.objects + m.front
 	table := m.at.xref + m.front
-	behind := int64(len(m.prefix)) + m.front
+	behind := sizeOf(m.parts) + m.front
 	format.Mark(w, format.RoleStructure, 0, m.at.objects)
 	format.Mark(w, format.RolePadding, m.at.objects, m.front)
 	format.Mark(w, format.RoleContent, objects, table-objects)
@@ -198,18 +223,36 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 	format.Mark(w, format.RolePadding, behind, m.padLen)
 	format.Mark(w, format.RoleEnd, behind+m.padLen, int64(len(m.suffix)))
 
-	if _, err := w.Write(m.prefix[:m.at.objects]); err != nil {
+	// The first part is always bytes - the header lines and the objects
+	// before any attached file - and the padding in front goes inside it.
+	first := m.parts[0].bytes
+	if _, err := w.Write(first[:m.at.objects]); err != nil {
 		return err
 	}
 	if err := writeComment(ctx, w, m.seed, m.front); err != nil {
 		return err
 	}
-	if _, err := w.Write(m.prefix[m.at.objects:]); err != nil {
+	if _, err := w.Write(first[m.at.objects:]); err != nil {
 		return err
+	}
+	for _, p := range m.parts[1:] {
+		if err := writePart(ctx, w, p); err != nil {
+			return err
+		}
 	}
 	if err := writeComment(ctx, w, m.seed, m.padLen); err != nil {
 		return err
 	}
 	_, err := w.Write(m.suffix)
+	return err
+}
+
+// writePart writes one part after the first: bytes as they are, or an attached
+// file through its own generator.
+func writePart(ctx context.Context, w io.Writer, p part) error {
+	if p.file != nil {
+		return writeAttached(ctx, w, p.file)
+	}
+	_, err := w.Write(p.bytes)
 	return err
 }

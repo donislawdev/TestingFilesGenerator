@@ -43,7 +43,7 @@ func splitForACut(m memo, whole, cutAt int64) (front, back int64) {
 	// padding is all of the padding with front of it in front: the closing
 	// lines carry the offset front moves.
 	padding := func(front int64) int64 {
-		return whole - int64(len(m.prefix)) - int64(len(closing(m.at.xref+front)))
+		return whole - sizeOf(m.parts) - int64(len(closing(m.at.xref+front)))
 	}
 	fits := func(front int64) bool {
 		back := padding(front) - front

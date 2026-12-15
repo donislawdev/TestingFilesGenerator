@@ -1034,6 +1034,21 @@
     </tr>
     <tr>
       <td></td>
+      <td><code>attachments</code></td>
+      <td>0 - 10000</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachment_format</code></td>
+      <td>格式的 id，例如 `png` 或 `csv`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachment_size</code></td>
+      <td>形如 `2mb` 的大小</td>
+    </tr>
+    <tr>
+      <td></td>
       <td><code>title</code></td>
       <td>任意文字</td>
     </tr>
@@ -1391,7 +1406,7 @@
 <section class="section" id="archives">
   <h2>壓縮檔裡裝的是真實檔案</h2>
   <p>
-    <code>eml</code> 與 <code>targz</code> 與 <code>zip</code>
+    <code>eml</code> 與 <code>pdf</code> 與 <code>targz</code> 與 <code>zip</code>
     可以填入項目，而不是只留一個空殼。產生的壓縮檔確實包含它宣稱包含的文件，所以測試期間解壓縮它的任何程式都會在裡面找到真實檔案。
   </p>
   <pre><code>targets:

@@ -29,7 +29,7 @@ func documentWords(o options) core.Said {
 // said about it, so a user who left the label on, or typed a title, and hits
 // the limit needs to be told why the number they were shown is not the number
 // they got.
-func carrying(label bool, o options) core.Said {
+func carrying(label bool, o options, files int) core.Said {
 	var what core.Conjoined
 	if label {
 		what = append(what, core.Says("pdf.TheLabel", "the self describing label"))
@@ -46,14 +46,17 @@ func carrying(label bool, o options) core.Said {
 	if o.linksOut() {
 		what = append(what, core.Says("pdf.TheAddressLink", "a link out of the document"))
 	}
+	if files > 0 {
+		what = append(what, core.Says("pdf.TheAttachedFiles", "%d attached files", core.A("Files", files)))
+	}
 	if len(what) == 0 {
 		return core.Said{}
 	}
 	return core.Says("pdf.Carrying", " carrying %s", core.A("What", what))
 }
 
-func cleanHint(label bool, o options) core.Said {
-	drop := droppable(label, o)
+func cleanHint(label bool, o options, files int) core.Said {
+	drop := droppable(label, o, files)
 	switch {
 	case len(drop) > 0 && o.info.asked:
 		return core.Says("pdf.HintAll", ", ask for fewer pages by setting pages to 1, shorten the document properties, or drop %s", core.A("What", drop))
@@ -67,7 +70,7 @@ func cleanHint(label bool, o options) core.Said {
 
 // droppable is what the document carries that a person can leave out: the
 // label, and every part a setting added.
-func droppable(label bool, o options) core.Conjoined {
+func droppable(label bool, o options, files int) core.Conjoined {
 	var drop core.Conjoined
 	if label {
 		drop = append(drop, core.Says("pdf.DropLabel", "the label"))
@@ -77,6 +80,9 @@ func droppable(label bool, o options) core.Conjoined {
 	}
 	if o.links != none {
 		drop = append(drop, core.Says("pdf.DropLinks", "the links"))
+	}
+	if files > 0 {
+		drop = append(drop, core.Says("pdf.DropAttachedFiles", "the attached files"))
 	}
 	return drop
 }
@@ -89,6 +95,6 @@ func minimumBytes() int64 {
 	if err != nil {
 		panic("pdf: the default settings are refused: " + err.Error())
 	}
-	prefix, suffix, _ := document(memo{opts: opts}, 0)
-	return int64(len(prefix) + len(suffix))
+	parts, suffix, _ := document(memo{opts: opts}, 0)
+	return sizeOf(parts) + int64(len(suffix))
 }

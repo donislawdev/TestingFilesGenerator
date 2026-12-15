@@ -43,7 +43,7 @@ import (
 // where it leads. Every case says what it must print, and a case that set
 // neither must print none - the file with nothing set is the negative control.
 func TestEveryPdfSettingSurvivesItsReferenceTool(t *testing.T) {
-	for _, tool := range []string{"pdfinfo", "pdftohtml"} {
+	for _, tool := range []string{"pdfinfo", "pdftohtml", "pdfdetach"} {
 		if _, err := exec.LookPath(tool); err != nil {
 			t.Skipf("%s is not installed, so no PDF setting was read back - install poppler to run this", tool)
 		}
@@ -153,7 +153,39 @@ func readPdfStructure(t *testing.T, path string) []string {
 			found = append(found, "link on "+page[1]+" to "+to+" "+m[2])
 		}
 	}
+	found = append(found, readPdfAttachments(t, path)...)
 	slices.Sort(found)
+	return found
+}
+
+// pdfEmbedded and pdfEmbeddedName are the lines of pdfdetach -list: how many
+// files the document carries, then one line a file.
+var (
+	pdfEmbedded     = regexp.MustCompile(`(?m)^(\d+) embedded files?\s*$`)
+	pdfEmbeddedName = regexp.MustCompile(`(?m)^\d+: (.+?)\s*$`)
+)
+
+// readPdfAttachments is every file the document carries, as "attachment
+// NAME", asked of pdfdetach - poppler's too.
+func readPdfAttachments(t *testing.T, path string) []string {
+	t.Helper()
+	out, err := exec.Command("pdfdetach", "-list", "-enc", "UTF-8", path).CombinedOutput()
+	if err != nil {
+		t.Fatalf("pdfdetach refused the file: %v %s", err, out)
+	}
+	// The count line is there for a document carrying nothing as well, so a
+	// reader that printed nothing is told apart from a document with nothing.
+	count := pdfEmbedded.FindStringSubmatch(string(out))
+	if count == nil {
+		t.Fatalf("pdfdetach printed no count of embedded files - every case would find none:\n%s", out)
+	}
+	var found []string
+	for _, m := range pdfEmbeddedName.FindAllStringSubmatch(string(out), -1) {
+		found = append(found, "attachment "+m[1])
+	}
+	if fmt.Sprint(len(found)) != count[1] {
+		t.Errorf("pdfdetach counts %s embedded files and lists %d:\n%s", count[1], len(found), out)
+	}
 	return found
 }
 
@@ -222,6 +254,14 @@ func pdfWitnessCases() []pdfWitnessCase {
 			set:       map[string]string{"pages": "2", "page_size": "a5", "orientation": "landscape", "links": "internal"},
 			want:      pagesWant("1.7", "0", "595 x 420", "595 x 420"),
 			structure: []string{"link on 1 to 2 Next page", "link on 2 to 1 Next page"},
+		},
+		{
+			// Two of one format and named in its order, the way eml and the
+			// archives name what they carry.
+			name:      "attached files",
+			set:       map[string]string{"attachments": "2", "attachment_format": "csv", "attachment_size": "2kb"},
+			want:      map[string]string{"Pages": "1"},
+			structure: []string{"attachment csv_0001.csv", "attachment csv_0002.csv"},
 		},
 		{
 			name:      "a link out of a single page",

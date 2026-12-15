@@ -3,15 +3,14 @@ package pdf
 // The document itself: its objects, the cross reference table and the trailer.
 
 import (
-	"bytes"
 	"fmt"
 	"strings"
 )
 
 // places is where the parts of a document start, for its map: the first
-// object, and the cross reference table the trailer follows.
+// object, the last, and the cross reference table the trailer follows.
 type places struct {
-	objects, xref int64
+	objects, last, xref int64
 }
 
 // document builds everything up to the trailer, and the closing lines, of a
@@ -21,11 +20,12 @@ type places struct {
 // The two are returned apart because the padding goes between them. The
 // closing lines carry the offset of the cross reference table, which sits in
 // the first part and therefore does not move. The front padding is not in the
-// first part - the writer puts it in at at.objects - but every offset counts
-// it. The cross reference table writes each offset in ten digits, so the first
-// part is the same length whatever front is.
-func document(m memo, front int64) (prefix, suffix []byte, at places) {
-	var body bytes.Buffer
+// first part - the writer puts it in at at.objects, inside the first part,
+// which is always bytes - but every offset counts it. The cross reference
+// table writes each offset in ten digits, so the first part is the same length
+// whatever front is.
+func document(m memo, front int64) (parts []part, suffix []byte, at places) {
+	var body body
 	// The version is the one asked for and nothing else follows from it: the
 	// file uses nothing newer than 1.4, so every version offered here is true
 	// of it. 2.0 is not offered, because it requires things this file does not
@@ -37,16 +37,15 @@ func document(m memo, front int64) (prefix, suffix []byte, at places) {
 
 	offsets := writeObjects(&body, objectsOf(m))
 
-	xrefPos := body.Len()
-	at = places{objects: int64(offsets[0]), xref: int64(xrefPos)}
+	at = places{objects: offsets[0], last: offsets[len(offsets)-1], xref: body.offset()}
 	fmt.Fprintf(&body, "xref\n0 %d\n", len(offsets)+1)
 	body.WriteString("0000000000 65535 f \n")
 	for _, off := range offsets {
-		fmt.Fprintf(&body, "%010d 00000 n \n", int64(off)+front)
+		fmt.Fprintf(&body, "%010d 00000 n \n", off+front)
 	}
 	fmt.Fprintf(&body, "trailer\n<</Size %d/Root %s/Info %s>>\n", len(offsets)+1, ref(catalogNumber), ref(infoNumber))
 
-	return body.Bytes(), closing(at.xref + front), at
+	return body.finish(), closing(at.xref + front), at
 }
 
 // objectsOf is every object of the document m describes, in the order of
@@ -57,11 +56,11 @@ func objectsOf(m memo) []object {
 	for i := 0; i < pages; i++ {
 		kids = append(kids, ref(pageNumber(i)))
 	}
-	n := numbersOf(m.opts)
+	n := numbersOf(m.opts, len(m.files))
 
 	objects := make([]object, 0, n.end-1)
 	objects = append(objects,
-		plain(catalog(n)),
+		plain(catalog(n, m.files)),
 		plain(fmt.Sprintf("<</Type/Pages/Kids[%s]/Count %d>>", strings.Join(kids, " "), pages)),
 		plain("<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>"),
 		plain(infoObject(m)),
@@ -87,6 +86,9 @@ func objectsOf(m memo) []object {
 	if n.outline > 0 {
 		objects = append(objects, outline(n.outline, pages)...)
 	}
+	if n.files > 0 {
+		objects = append(objects, fileObjects(m.files, n.files)...)
+	}
 	return objects
 }
 
@@ -94,16 +96,24 @@ func objectsOf(m memo) []object {
 // without them, and end the number after the last object. They come after
 // the last page in the order of the fields, which is the order objectsOf
 // writes them in.
+//
+// The attached files come last of all, their specifications and then their
+// streams, so that only a file's own object can stand behind a file of any
+// size and nothing of the document's own is pushed towards largestOffset.
 type numbers struct {
 	outline int
+	files   int
 	end     int
 }
 
-func numbersOf(o options) numbers {
+func numbersOf(o options, files int) numbers {
 	next := pageNumber(o.pages)
 	var n numbers
 	if o.bookmarks == bookmarksPages {
 		n.outline, next = next, next+1+o.pages
+	}
+	if files > 0 {
+		n.files, next = next, next+2*files
 	}
 	n.end = next
 	return n
@@ -111,11 +121,15 @@ func numbersOf(o options) numbers {
 
 // catalog is the root of the document. A document with bookmarks asks the
 // reader to open with them showing, or a person would have to know to look.
-func catalog(n numbers) string {
+// One with attached files lists them by name.
+func catalog(n numbers, files []*attached) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "<</Type/Catalog/Pages %s", ref(pagesNumber))
 	if n.outline > 0 {
 		fmt.Fprintf(&b, "/Outlines %s/PageMode/UseOutlines", ref(n.outline))
+	}
+	if n.files > 0 {
+		b.WriteString(embeddedFiles(files, n.files))
 	}
 	b.WriteString(">>")
 	return b.String()

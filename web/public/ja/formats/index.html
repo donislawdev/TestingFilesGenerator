@@ -1034,6 +1034,21 @@
     </tr>
     <tr>
       <td></td>
+      <td><code>attachments</code></td>
+      <td>0 - 10000</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachment_format</code></td>
+      <td>`png`や`csv`などの形式のID</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachment_size</code></td>
+      <td>`2mb`のようなサイズ</td>
+    </tr>
+    <tr>
+      <td></td>
       <td><code>title</code></td>
       <td>任意のテキスト</td>
     </tr>
@@ -1391,7 +1406,7 @@
 <section class="section" id="archives">
   <h2>アーカイブには本物のファイルが入ります</h2>
   <p>
-    <code>eml</code>と<code>targz</code>と<code>zip</code>は、空の殻のままではなく、エントリで満たせます。生成されたアーカイブは、含むと言っているドキュメントを実際に含むため、テスト中にそれを展開するものは、中に本物のファイルを見つけます。
+    <code>eml</code>と<code>pdf</code>と<code>targz</code>と<code>zip</code>は、空の殻のままではなく、エントリで満たせます。生成されたアーカイブは、含むと言っているドキュメントを実際に含むため、テスト中にそれを展開するものは、中に本物のファイルを見つけます。
   </p>
   <pre><code>targets:
   - id: bundle

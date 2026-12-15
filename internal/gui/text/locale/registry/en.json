@@ -1894,6 +1894,21 @@
     "hash": "sha256-918e5211764c",
     "other": "Whether every log record names the trace and the span it was written in. The file holds no spans, so those ids match nothing in it. It shapes log records, and beside signal traces or metrics it is refused."
   },
+  "Detail.format/pdf.attachment_format": {
+    "description": "The sentence under the attachment_format setting of the pdf format, after what it takes.",
+    "hash": "sha256-e9cf709eafb4",
+    "other": "The format of the attached files. A pdf carries a pdf too, which carries nothing itself."
+  },
+  "Detail.format/pdf.attachment_size": {
+    "description": "The sentence under the attachment_size setting of the pdf format, after what it takes.",
+    "hash": "sha256-550812264537",
+    "other": "How big each attached file is. The document grows by the files as they are, with nothing compressed."
+  },
+  "Detail.format/pdf.attachments": {
+    "description": "The sentence under the attachments setting of the pdf format, after what it takes.",
+    "hash": "sha256-5edc9c14b24c",
+    "other": "How many files the document carries, listed in the attachments panel of a reader. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe."
+  },
   "Detail.format/pdf.author": {
     "description": "The sentence under the author setting of the pdf format, after what it takes.",
     "hash": "sha256-33b1ee363d86",
@@ -2573,6 +2588,11 @@
     "description": "The heading over a block of settings of the otlp format.",
     "hash": "sha256-b3393bfb2a55",
     "other": "Spans"
+  },
+  "Group.format/pdf.Attached files": {
+    "description": "The heading over a block of settings of the pdf format.",
+    "hash": "sha256-ecc5a28d1f5e",
+    "other": "Attached files"
   },
   "Group.format/pdf.Document properties": {
     "description": "The heading over a block of settings of the pdf format.",

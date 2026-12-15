@@ -78,6 +78,21 @@ func Mark(w io.Writer, role Role, at, length int64) {
 	}
 }
 
+// Counter passes every byte to W and counts them. A file that holds files
+// writes each one through a Counter: it says how long the file came out, which
+// every offset after it rests on, and being no Mapper it keeps the file's marks
+// out of the holder's own map (Mark).
+type Counter struct {
+	W io.Writer
+	N int64
+}
+
+func (c *Counter) Write(p []byte) (int, error) {
+	n, err := c.W.Write(p)
+	c.N += int64(n)
+	return n, err
+}
+
 // MapRecorder passes every byte to W and keeps the regions marked on it.
 type MapRecorder struct {
 	W       io.Writer

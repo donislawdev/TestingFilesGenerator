@@ -9,6 +9,7 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/archive"
 )
 
 // documentProperties is the block of settings describing the document rather
@@ -106,6 +107,28 @@ var properties = []format.Property{
 			"the last one leading back to the first, and needs at least two pages. " +
 			"External puts a link to https://example.com/ on the first page, which a reader may ask about before " +
 			"it opens a browser. Both does the two.",
+	},
+	{
+		Name: attachmentsKey, Kind: format.PropertyInt, Group: attachedFiles,
+		Min: 0, Max: archive.MaxMembers,
+		Default: "0",
+		Detail: "How many files the document carries, listed in the attachments panel of a reader. " +
+			"When the files are not all alike, describe each kind on its own instead - " +
+			"with Add files inside on Several batches, or contains in a recipe.",
+	},
+	{
+		Name: attachmentFormatKey, Kind: format.PropertyText, Group: attachedFiles,
+		// Not a choice, for the reason the archives give: the allowed values
+		// are whatever this build registered.
+		Shape:   archive.FormatShape,
+		Default: archive.DefaultFormat,
+		Detail:  "The format of the attached files. A pdf carries a pdf too, which carries nothing itself.",
+	},
+	{
+		Name: attachmentSizeKey, Kind: format.PropertySize, Group: attachedFiles,
+		Default: archive.DefaultSizeText,
+		Detail: "How big each attached file is. The document grows by the files as they are, " +
+			"with nothing compressed.",
 	},
 	{
 		Name: "title", Kind: format.PropertyText, Shape: anyText, Group: documentProperties,

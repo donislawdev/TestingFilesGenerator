@@ -110,6 +110,11 @@ func standardReaderFor(id string) (func([]byte) error, bool) {
 			_, _, err := goReadMail(b)
 			return err
 		}, true
+	case "pdf":
+		// Go has no reader of PDF in its standard library. A tool written
+		// in Go finds the parts of a document through the cross reference
+		// table, which pdfOffsetsLand follows to every object.
+		return pdfOffsetsLand, true
 	}
 	return nil, false
 }

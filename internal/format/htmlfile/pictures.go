@@ -151,7 +151,7 @@ func writePictures(ctx context.Context, w io.Writer, lines []pictureLine, lead s
 		if err := core.WriteAll(w, []byte(p.open)); err != nil {
 			return err
 		}
-		c := counted{w: w}
+		c := format.Counter{W: w}
 		enc := base64.NewEncoder(base64.StdEncoding, &c)
 		if err := p.desc.Generator.Write(ctx, enc, p.plan); err != nil {
 			return err
@@ -162,25 +162,13 @@ func writePictures(ctx context.Context, w io.Writer, lines []pictureLine, lead s
 		// The size of the whole page rests on each picture coming out as its
 		// plan says, so one that does not is a defect, not a page of the
 		// wrong size.
-		if want := base64Length(p.plan.Bytes); c.n != want {
+		if want := base64Length(p.plan.Bytes); c.N != want {
 			return core.Defect(fmt.Errorf("html: the %s picture came out as %d B of base64 where its plan gives %d B",
-				p.desc.ID, c.n, want))
+				p.desc.ID, c.N, want))
 		}
 		if err := core.WriteAll(w, []byte(p.close)); err != nil {
 			return err
 		}
 	}
 	return nil
-}
-
-// counted is a writer that keeps count.
-type counted struct {
-	w io.Writer
-	n int64
-}
-
-func (c *counted) Write(p []byte) (int, error) {
-	n, err := c.w.Write(p)
-	c.n += int64(n)
-	return n, err
 }

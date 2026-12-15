@@ -1042,6 +1042,21 @@
     </tr>
     <tr>
       <td></td>
+      <td><code>attachments</code></td>
+      <td>0 - 10000</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachment_format</code></td>
+      <td>the id of a format, such as `png` or `csv`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>attachment_size</code></td>
+      <td>a size such as `2mb`</td>
+    </tr>
+    <tr>
+      <td></td>
       <td><code>title</code></td>
       <td>any text</td>
     </tr>
@@ -1402,7 +1417,7 @@
 <section class="section" id="archives">
   <h2>Archives hold real files</h2>
   <p>
-    <code>eml</code> and <code>targz</code> and <code>zip</code>
+    <code>eml</code> and <code>pdf</code> and <code>targz</code> and <code>zip</code>
     can be filled with entries rather than left as an empty shell. A generated archive genuinely
     contains the documents it claims to contain, so anything that unpacks it during a test finds real
     files inside.

@@ -1014,6 +1014,24 @@
         <td>Links a person can click. Internal puts a Next page link under the heading of every page, the last one leading back to the first, and needs at least two pages. External puts a link to https://example.com/ on the first page, which a reader may ask about before it opens a browser. Both does the two.</td>
       </tr>
       <tr>
+        <td><code>attachments</code></td>
+        <td>0 - 10000</td>
+        <td><code>0</code></td>
+        <td>How many files the document carries, listed in the attachments panel of a reader. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe.</td>
+      </tr>
+      <tr>
+        <td><code>attachment_format</code></td>
+        <td>the id of a format, such as <code>png</code> or <code>csv</code></td>
+        <td><code>txt</code></td>
+        <td>The format of the attached files. A pdf carries a pdf too, which carries nothing itself.</td>
+      </tr>
+      <tr>
+        <td><code>attachment_size</code></td>
+        <td>a size such as <code>2mb</code></td>
+        <td><code>8kb</code></td>
+        <td>How big each attached file is. The document grows by the files as they are, with nothing compressed.</td>
+      </tr>
+      <tr>
         <td><code>title</code></td>
         <td>any text</td>
         <td></td>

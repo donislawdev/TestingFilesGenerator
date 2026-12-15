@@ -329,13 +329,13 @@ func (m *message) attach(o *out, c *child) {
 
 // attachRaw writes a message inside the message as it is.
 func (m *message) attachRaw(o *out, c *child) {
-	w := counted{w: o.w}
+	w := format.Counter{W: o.w}
 	if err := c.desc.Generator.Write(o.ctx, &w, c.plan); err != nil {
 		o.err = err
 		return
 	}
-	o.n += w.n
-	o.expect(c, w.n)
+	o.n += w.N
+	o.expect(c, w.N)
 }
 
 // expect turns a file that came out other than its plan into a defect - the
@@ -345,18 +345,6 @@ func (o *out) expect(c *child, got int64) {
 		o.err = core.Defect(fmt.Errorf("eml: the attached %s file came out as %d B where its plan gives %d B",
 			c.desc.ID, got, c.encoded))
 	}
-}
-
-// counted is a writer that keeps count.
-type counted struct {
-	w io.Writer
-	n int64
-}
-
-func (c *counted) Write(p []byte) (int, error) {
-	n, err := c.w.Write(p)
-	c.n += int64(n)
-	return n, err
 }
 
 // lines cuts base64 into lines of 76 characters. The break goes in front of

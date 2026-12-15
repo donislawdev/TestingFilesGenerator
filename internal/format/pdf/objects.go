@@ -36,6 +36,73 @@ type object struct {
 	value    string
 	stream   []byte
 	isStream bool
+	// file is the attached file that is the stream, written by its own
+	// generator when the document is - nil for a stream of bytes.
+	file *attached
+}
+
+// attachedStream is an object whose stream is an attached file.
+func attachedStream(entries string, f *attached) object {
+	return object{value: entries, isStream: true, file: f}
+}
+
+// part is a piece of a document in the order it is written: bytes this
+// package made, or an attached file its own generator writes. The parts are
+// what the plan holds, so a document holds a few kilobytes a page and nothing
+// of the files it carries, however large.
+type part struct {
+	bytes []byte
+	file  *attached
+}
+
+func (p part) size() int64 {
+	if p.file != nil {
+		return p.file.plan.Bytes
+	}
+	return int64(len(p.bytes))
+}
+
+// sizeOf is how long parts come to.
+func sizeOf(parts []part) int64 {
+	var n int64
+	for _, p := range parts {
+		n += p.size()
+	}
+	return n
+}
+
+// body is a document as it is put together: the parts finished so far, and
+// the bytes after them in the buffer.
+type body struct {
+	bytes.Buffer
+	parts []part
+	done  int64
+}
+
+// offset is how far into the document the next byte lands.
+func (b *body) offset() int64 { return b.done + int64(b.Len()) }
+
+// attach puts f after the bytes so far.
+func (b *body) attach(f *attached) {
+	b.close()
+	b.parts = append(b.parts, part{file: f})
+	b.done += f.plan.Bytes
+}
+
+// close ends the bytes so far as a part of their own.
+func (b *body) close() {
+	if b.Len() == 0 {
+		return
+	}
+	b.parts = append(b.parts, part{bytes: bytes.Clone(b.Bytes())})
+	b.done += int64(b.Len())
+	b.Reset()
+}
+
+// finish is every part of the document.
+func (b *body) finish() []part {
+	b.close()
+	return b.parts
 }
 
 // plain is an object with no stream.
@@ -53,18 +120,27 @@ func streamed(entries string, data []byte) object {
 // Every object passes through here and nowhere else, which is the point of it:
 // a setting that changes how an object is written - its streams compressed,
 // its strings and streams encrypted - changes it in one place.
-func writeObjects(body *bytes.Buffer, objects []object) []int {
-	offsets := make([]int, 0, len(objects))
+func writeObjects(body *body, objects []object) []int64 {
+	offsets := make([]int64, 0, len(objects))
 	for i, o := range objects {
-		offsets = append(offsets, body.Len())
+		offsets = append(offsets, body.offset())
 		fmt.Fprintf(body, "%d 0 obj\n", i+1)
-		if o.isStream {
-			// The data of every stream here ends in a line break of its own,
-			// which counts in its length, so endstream follows it directly.
+		switch {
+		case o.file != nil:
+			// A file ends however its format ends, so the line break before
+			// endstream is the document's own and not counted in the length
+			// (ISO 32000-1 section 7.3.8.1).
+			fmt.Fprintf(body, "<</Length %d%s>>\nstream\n", o.file.plan.Bytes, o.value)
+			body.attach(o.file)
+			body.WriteString("\nendstream")
+		case o.isStream:
+			// The data of every stream this package draws ends in a line
+			// break of its own, which counts in its length, so endstream
+			// follows it directly.
 			fmt.Fprintf(body, "<</Length %d%s>>\nstream\n", len(o.stream), o.value)
 			body.Write(o.stream)
 			body.WriteString("endstream")
-		} else {
+		default:
 			body.WriteString(o.value)
 		}
 		body.WriteString("\nendobj\n")
