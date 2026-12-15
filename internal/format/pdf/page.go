@@ -29,6 +29,13 @@ func pageContent(m memo, s sheet, index int) string {
 		b.WriteString("0 g\nET\n")
 	}
 
+	// The words in front of the fields, in the colour of the text.
+	if s.form > 0 {
+		b.WriteString("BT\n/F1 11 Tf\n")
+		b.WriteString(formWords(m.opts, s))
+		b.WriteString("ET\n")
+	}
+
 	b.WriteString("BT\n/F1 11 Tf\n")
 	rng := core.NewRand(core.FileSeed(m.seed, index))
 	y := s.body

@@ -292,6 +292,7 @@ var reachableFromTheWindow = []string{
 	// The forms and links of 2026-12-15, under the heading their Group gives.
 	"property:pdf.bookmarks",
 	"property:pdf.links",
+	"property:pdf.form_fields",
 	"property:pdf.attachments",
 	"property:pdf.attachment_format",
 	"property:pdf.attachment_size",

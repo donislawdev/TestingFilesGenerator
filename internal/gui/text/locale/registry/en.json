@@ -619,6 +619,41 @@
     "hash": "sha256-c4a81dcefb6e",
     "other": "rfc2231"
   },
+  "Choice.form_fields.all": {
+    "description": "One entry of the form_fields list, as the list shows it. A recipe and the command line write all, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-5ef5ef0364b6",
+    "other": "all"
+  },
+  "Choice.form_fields.checkbox": {
+    "description": "One entry of the form_fields list, as the list shows it. A recipe and the command line write checkbox, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-6fe9eb8f468b",
+    "other": "checkbox"
+  },
+  "Choice.form_fields.choice": {
+    "description": "One entry of the form_fields list, as the list shows it. A recipe and the command line write choice, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-cf83f0f98285",
+    "other": "choice"
+  },
+  "Choice.form_fields.none": {
+    "description": "One entry of the form_fields list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-140bedbf9c3f",
+    "other": "none"
+  },
+  "Choice.form_fields.radio": {
+    "description": "One entry of the form_fields list, as the list shows it. A recipe and the command line write radio, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-aa3a05d9d57c",
+    "other": "radio"
+  },
+  "Choice.form_fields.signature": {
+    "description": "One entry of the form_fields list, as the list shows it. A recipe and the command line write signature, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-1a2fc26dc7ea",
+    "other": "signature"
+  },
+  "Choice.form_fields.text": {
+    "description": "One entry of the form_fields list, as the list shows it. A recipe and the command line write text, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-982d9e3eb996",
+    "other": "text"
+  },
   "Choice.format.avif": {
     "description": "One entry of the format list, as the list shows it. A recipe and the command line write avif, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-2f47c57aae31",
@@ -1929,6 +1964,11 @@
     "hash": "sha256-57ed4066a447",
     "other": "The program the document says it was written in, such as Microsoft Word. Left empty, the document names none."
   },
+  "Detail.format/pdf.form_fields": {
+    "description": "The sentence under the form_fields setting of the pdf format, after what it takes.",
+    "hash": "sha256-90d5d344492e",
+    "other": "Empty form fields on the first page, for a person or a test to fill in. Each kind gives one field: text to type in, checkbox to tick, radio to pick A or B, choice to pick from a list, signature to sign in. All gives one of each. The signature field is empty and holds no signature."
+  },
   "Detail.format/pdf.keywords": {
     "description": "The sentence under the keywords setting of the pdf format, after what it takes.",
     "hash": "sha256-fa35deba8ee4",
@@ -2948,6 +2988,11 @@
     "description": "The name beside the box of a setting a recipe writes as foreground.",
     "hash": "sha256-ad4e241834ec",
     "other": "Foreground"
+  },
+  "Label.form_fields": {
+    "description": "The name beside the box of a setting a recipe writes as form_fields.",
+    "hash": "sha256-84afee7ec5e6",
+    "other": "Form fields"
   },
   "Label.format": {
     "description": "The name beside the box of a setting a recipe writes as format.",

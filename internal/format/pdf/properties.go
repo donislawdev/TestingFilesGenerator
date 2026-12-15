@@ -93,6 +93,15 @@ var properties = []format.Property{
 			"because the document uses nothing newer than 1.4.",
 	},
 	{
+		Name: "form_fields", Kind: format.PropertyChoice, Group: formsAndLinks,
+		Choices: append(append([]string{none}, fieldKinds...), formAll),
+		Default: none,
+		Detail: "Empty form fields on the first page, for a person or a test to fill in. " +
+			"Each kind gives one field: text to type in, checkbox to tick, radio to pick A or B, " +
+			"choice to pick from a list, signature to sign in. All gives one of each. " +
+			"The signature field is empty and holds no signature.",
+	},
+	{
 		Name: "bookmarks", Kind: format.PropertyChoice, Group: formsAndLinks,
 		Choices: []string{none, bookmarksPages},
 		Default: none,

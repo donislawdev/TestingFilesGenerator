@@ -43,10 +43,14 @@ import (
 // where it leads. Every case says what it must print, and a case that set
 // neither must print none - the file with nothing set is the negative control.
 func TestEveryPdfSettingSurvivesItsReferenceTool(t *testing.T) {
-	for _, tool := range []string{"pdfinfo", "pdftohtml", "pdfdetach"} {
+	for _, tool := range []string{"pdfinfo", "pdftohtml", "pdfdetach", "pdftoppm"} {
 		if _, err := exec.LookPath(tool); err != nil {
 			t.Skipf("%s is not installed, so no PDF setting was read back - install poppler to run this", tool)
 		}
+	}
+	pdftotext := popplerTool("pdftotext")
+	if pdftotext == "" {
+		t.Skip("poppler's pdftotext is not installed, so no PDF setting was read back - install poppler to run this")
 	}
 	d, err := format.Get("pdf")
 	if err != nil {
@@ -88,6 +92,13 @@ func TestEveryPdfSettingSurvivesItsReferenceTool(t *testing.T) {
 			if got, want := readPdfStructure(t, path), slices.Sorted(slices.Values(c.structure)); !slices.Equal(got, want) {
 				t.Errorf("pdftohtml reads the bookmarks and links as\n%q\nand the file was asked for\n%q", got, want)
 			}
+			widgets := pdfWidgets(t, path)
+			if len(widgets) != c.widgets {
+				t.Errorf("the file has %d form fields a person can click, and was asked for %d", len(widgets), c.widgets)
+			}
+			if len(widgets) > 0 {
+				checkPdfForm(t, pdftotext, path, widgets)
+			}
 			if res := oracle.Strict("pdf", path); res.Available && res.Err != nil {
 				t.Errorf("the structural check refuses it: %v", res.Err)
 			}
@@ -106,6 +117,9 @@ type pdfWitnessCase struct {
 	// words of readPdfStructure, and nothing more. None for a case that asked
 	// for neither.
 	structure []string
+	// widgets is how many places of the first page a person clicks to fill
+	// the form in - two for the radio buttons, one for every other field.
+	widgets int
 }
 
 // pdfOutlineItem and pdfLink are the two lines of pdftohtml -xml this guard
@@ -197,7 +211,7 @@ func pdfWitnessCases() []pdfWitnessCase {
 			want: map[string]string{
 				"Producer": "Testing Files Generator", "CreationDate": "2020-01-01T00:00:00",
 				"Author": "", "Subject": "", "Keywords": "", "Creator": "", "ModDate": "",
-				"PDF version": "1.7", "Pages": "1",
+				"PDF version": "1.7", "Pages": "1", "Form": "none",
 				"Page    1 size": "595 x 842", "Page    1 rot": "0",
 			},
 		},
@@ -262,6 +276,33 @@ func pdfWitnessCases() []pdfWitnessCase {
 			set:       map[string]string{"attachments": "2", "attachment_format": "csv", "attachment_size": "2kb"},
 			want:      map[string]string{"Pages": "1"},
 			structure: []string{"attachment csv_0001.csv", "attachment csv_0002.csv"},
+		},
+		{
+			// The shortest first page there is, under both kinds of link: the
+			// form has the least room here, and every other paper is taller.
+			name: "a form of every kind on the shortest first page",
+			set: map[string]string{
+				"form_fields": "all", "pages": "2", "page_size": "a5", "orientation": "landscape", "links": "both",
+			},
+			want: map[string]string{"Form": "AcroForm", "Pages": "2"},
+			structure: []string{
+				"link on 1 to 2 Next page", "link on 2 to 1 Next page",
+				"link on 1 to https://example.com/ https://example.com/",
+			},
+			widgets: 6,
+		},
+		{
+			// The narrowest: every field still ends inside the page.
+			name:    "a form of every kind on the narrowest page",
+			set:     map[string]string{"form_fields": "all", "page_size": "a5"},
+			want:    map[string]string{"Form": "AcroForm"},
+			widgets: 6,
+		},
+		{
+			name:    "a single field to type in",
+			set:     map[string]string{"form_fields": "text"},
+			want:    map[string]string{"Form": "AcroForm"},
+			widgets: 1,
 		},
 		{
 			name:      "a link out of a single page",

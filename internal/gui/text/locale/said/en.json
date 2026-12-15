@@ -2701,6 +2701,11 @@
     "hash": "sha256-9b4db5ce4763",
     "other": "the bookmarks"
   },
+  "pdf.DropForm": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-2c0142d9179a",
+    "other": "the form"
+  },
   "pdf.DropLabel": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-f0121b18ad94",
@@ -2770,6 +2775,11 @@
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-b483d302eb92",
     "other": "a bookmark for every page"
+  },
+  "pdf.TheForm": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-e9979206fc15",
+    "other": "a form"
   },
   "pdf.TheLabel": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",

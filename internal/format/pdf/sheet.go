@@ -16,14 +16,15 @@ const (
 )
 
 // sheet is where things go on one page, top down: the heading, the links
-// under it, and the body text in what is left down to bottom. Each is the
-// baseline of a line, and 0 for a line the page does not have.
+// under it, the first row of the form on the first page, and the body text in
+// what is left down to bottom. Each is the baseline of a line, and 0 for a
+// line the page does not have.
 //
 // Worked out from the page's own paper, because a page lying wide is shorter
 // and a mixed document has pages of five heights. A page with less room has
 // fewer lines of body text, down to none, and never a line under another.
 type sheet struct {
-	heading, next, address, body int
+	heading, next, address, form, body int
 }
 
 func sheetOf(m memo, i int) sheet {
@@ -35,6 +36,13 @@ func sheetOf(m memo, i int) sheet {
 	}
 	if m.opts.linksOut() && i == 0 {
 		s.address, y = y, y-lineHeight
+	}
+	// A field is taller than a line, so the form starts a row below the
+	// line above it rather than a line below - its first box would touch
+	// the letters above it otherwise.
+	if rows := len(m.opts.fieldKinds()); rows > 0 && i == 0 {
+		y -= formRow - lineHeight
+		s.form, y = y, y-rows*formRow
 	}
 	s.body = y
 	return s

@@ -170,6 +170,7 @@ func described(m memo, labelled bool) map[string]any {
 		"content_streams":            o.pages,
 		"title":                      titleOf(m),
 		"producer":                   o.info.producer,
+		"form_fields":                o.formFields,
 		"bookmarks":                  o.bookmarks,
 		"links":                      o.links,
 	}

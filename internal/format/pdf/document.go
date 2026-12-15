@@ -57,10 +57,14 @@ func objectsOf(m memo) []object {
 		kids = append(kids, ref(pageNumber(i)))
 	}
 	n := numbersOf(m.opts, len(m.files))
+	var f form
+	if n.form > 0 {
+		f = formOf(m.opts, sheetOf(m, 0), n.form)
+	}
 
 	objects := make([]object, 0, n.end-1)
 	objects = append(objects,
-		plain(catalog(n, m.files)),
+		plain(catalog(n, f, m.files)),
 		plain(fmt.Sprintf("<</Type/Pages/Kids[%s]/Count %d>>", strings.Join(kids, " "), pages)),
 		plain("<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>"),
 		plain(infoObject(m)),
@@ -79,13 +83,14 @@ func objectsOf(m memo) []object {
 		objects = append(objects,
 			plain(fmt.Sprintf("<</Type/Page/Parent %s/MediaBox[0 0 %d %d]%s/Contents %s/Resources<</Font<</F1 %s>>>>%s>>",
 				ref(pagesNumber), paper.width, paper.height, rotate, ref(contentNumber(i)), ref(fontNumber),
-				annotations(m, s, i))),
+				annotations(m, s, i, f.widgets))),
 			streamed("", []byte(pageContent(m, s, i))),
 		)
 	}
 	if n.outline > 0 {
 		objects = append(objects, outline(n.outline, pages)...)
 	}
+	objects = append(objects, f.objects...)
 	if n.files > 0 {
 		objects = append(objects, fileObjects(m.files, n.files)...)
 	}
@@ -102,6 +107,7 @@ func objectsOf(m memo) []object {
 // size and nothing of the document's own is pushed towards largestOffset.
 type numbers struct {
 	outline int
+	form    int
 	files   int
 	end     int
 }
@@ -112,6 +118,9 @@ func numbersOf(o options, files int) numbers {
 	if o.bookmarks == bookmarksPages {
 		n.outline, next = next, next+1+o.pages
 	}
+	if k := formSize(o); k > 0 {
+		n.form, next = next, next+k
+	}
 	if files > 0 {
 		n.files, next = next, next+2*files
 	}
@@ -121,12 +130,16 @@ func numbersOf(o options, files int) numbers {
 
 // catalog is the root of the document. A document with bookmarks asks the
 // reader to open with them showing, or a person would have to know to look.
-// One with attached files lists them by name.
-func catalog(n numbers, files []*attached) string {
+// One with a form lists its fields, and one with attached files lists them
+// by name.
+func catalog(n numbers, f form, files []*attached) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "<</Type/Catalog/Pages %s", ref(pagesNumber))
 	if n.outline > 0 {
 		fmt.Fprintf(&b, "/Outlines %s/PageMode/UseOutlines", ref(n.outline))
+	}
+	if n.form > 0 {
+		b.WriteString(acroForm(f.fields))
 	}
 	if n.files > 0 {
 		b.WriteString(embeddedFiles(files, n.files))

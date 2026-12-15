@@ -37,6 +37,9 @@ func carrying(label bool, o options, files int) core.Said {
 	if o.info.asked {
 		what = append(what, core.Says("pdf.TheProperties", "the document properties that were set"))
 	}
+	if o.formFields != none {
+		what = append(what, core.Says("pdf.TheForm", "a form"))
+	}
 	if o.bookmarks != none {
 		what = append(what, core.Says("pdf.TheBookmarks", "a bookmark for every page"))
 	}
@@ -74,6 +77,9 @@ func droppable(label bool, o options, files int) core.Conjoined {
 	var drop core.Conjoined
 	if label {
 		drop = append(drop, core.Says("pdf.DropLabel", "the label"))
+	}
+	if o.formFields != none {
+		drop = append(drop, core.Says("pdf.DropForm", "the form"))
 	}
 	if o.bookmarks != none {
 		drop = append(drop, core.Says("pdf.DropBookmarks", "the bookmarks"))

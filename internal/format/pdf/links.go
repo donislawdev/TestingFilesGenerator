@@ -59,9 +59,10 @@ func outline(root, pages int) []object {
 }
 
 // annotations is what a person can click on page i, as the entry of its page
-// object, and nothing for a page with nothing to click. The areas sit over
-// the words the sheet puts there.
-func annotations(m memo, s sheet, i int) string {
+// object, and nothing for a page with nothing to click: the links, whose
+// areas sit over the words the sheet puts there, and on the first page the
+// widgets of the form.
+func annotations(m memo, s sheet, i int, widgets []int) string {
 	var a []string
 	if s.next > 0 {
 		// The last page leads back to the first, so every page has a next.
@@ -73,10 +74,18 @@ func annotations(m memo, s sheet, i int) string {
 		a = append(a, fmt.Sprintf("<</Type/Annot/Subtype/Link/Rect[%s]/Border[0 0 0]/A<</S/URI/URI(%s)>>>>",
 			linkArea(s.address), escapeString(exampleAddress)))
 	}
-	if len(a) == 0 {
+	var refs []string
+	if i == 0 {
+		for _, w := range widgets {
+			refs = append(refs, ref(w))
+		}
+	}
+	if len(a)+len(refs) == 0 {
 		return ""
 	}
-	return "/Annots[" + strings.Join(a, "") + "]"
+	// A dictionary closes itself, so the links need nothing between them.
+	// A reference needs a space.
+	return "/Annots[" + strings.Join(a, "") + strings.Join(refs, " ") + "]"
 }
 
 // linkArea is the area over a line of link text standing at baseline y: from

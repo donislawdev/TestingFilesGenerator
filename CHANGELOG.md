@@ -24,6 +24,11 @@ because it turns other people's test suites red.
   two. Both settings sit under Forms and links, and a PDF that asks for neither
   is byte for byte the file it was before.
 
+- **PDF documents can carry a form.** `form_fields` puts empty fields on the
+  first page: `text`, `checkbox`, `radio`, `choice` or `signature`, or
+  one of each with `all`. Each field is drawn the same in every reader before
+  anybody clicks it. The signature field is empty and holds no signature.
+
 - **PDF documents can carry files of any format.** `attachments`,
   `attachment_format` and `attachment_size` work as they do for EML, and a
   recipe can list several kinds with `contains`. A reader lists them in its
