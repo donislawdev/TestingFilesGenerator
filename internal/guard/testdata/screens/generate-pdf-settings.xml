@@ -62,10 +62,10 @@
 										</widget>
 									</container>
 								</container>
-								<container pos="0,73" size="820x622">
-									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x622" strokeColor="button" strokeWidth="1"/>
-									<container size="820x622">
-										<container pos="16,16" size="788x590">
+								<container pos="0,73" size="820x674">
+									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x674" strokeColor="button" strokeWidth="1"/>
+									<container size="820x674">
+										<container pos="16,16" size="788x642">
 											<container size="788x36">
 												<container pos="-8,0" size="796x36">
 													<container size="792x36">
@@ -88,7 +88,7 @@
 													</container>
 												</container>
 											</container>
-											<container pos="0,52" size="788x538">
+											<container pos="0,52" size="788x590">
 												<container size="185x83">
 													<container size="185x60">
 														<container size="185x24">
@@ -270,15 +270,15 @@
 														</container>
 													</container>
 												</container>
-												<container pos="0,184" size="788x353">
-													<container size="788x353">
-														<container size="788x353">
-															<rectangle radius="8" size="788x353" strokeColor="button" strokeWidth="1"/>
-															<container size="788x353">
-																<rectangle fillColor="rgba(211,211,215,255)" radius="4" size="4x353"/>
+												<container pos="0,184" size="788x405">
+													<container size="788x405">
+														<container size="788x405">
+															<rectangle radius="8" size="788x405" strokeColor="button" strokeWidth="1"/>
+															<container size="788x405">
+																<rectangle fillColor="rgba(211,211,215,255)" radius="4" size="4x405"/>
 															</container>
-															<container size="788x353">
-																<container pos="12,4" size="764x345">
+															<container size="788x405">
+																<container pos="12,4" size="764x397">
 																	<container size="764x36">
 																		<container pos="-8,0" size="772x36">
 																			<container size="768x36">
@@ -301,7 +301,7 @@
 																			</container>
 																		</container>
 																	</container>
-																	<container pos="0,52" size="764x293">
+																	<container pos="0,52" size="764x345">
 																		<container size="179x60">
 																			<container size="179x60">
 																				<container size="179x24">
@@ -446,6 +446,30 @@
 																				<container pos="-8,0" size="772x36">
 																					<container size="768x36">
 																						<widget size="768x36" type="*parts.FoldHead">
+																							<rectangle radius="6" size="134x36"/>
+																							<rectangle radius="6" size="134x36" strokeColor="hyperlink"/>
+																						</widget>
+																						<container size="768x36">
+																							<container pos="8,8" size="752x20">
+																								<widget size="20x20" type="*widget.Icon">
+																									<image fillMode="contain" rsc="menuExpandIcon" size="iconInlineSize" themed="placeholder"/>
+																								</widget>
+																								<text bold pos="24,0" size="90x20">Page content</text>
+																								<container pos="118,0" size="0x20">
+																								</container>
+																							</container>
+																						</container>
+																					</container>
+																					<container pos="772,0" size="0x36">
+																					</container>
+																				</container>
+																			</container>
+																		</container>
+																		<container pos="0,205" size="764x36">
+																			<container size="764x36">
+																				<container pos="-8,0" size="772x36">
+																					<container size="768x36">
+																						<widget size="768x36" type="*parts.FoldHead">
 																							<rectangle radius="6" size="151x36"/>
 																							<rectangle radius="6" size="151x36" strokeColor="hyperlink"/>
 																						</widget>
@@ -465,7 +489,7 @@
 																				</container>
 																			</container>
 																		</container>
-																		<container pos="0,205" size="764x36">
+																		<container pos="0,257" size="764x36">
 																			<container size="764x36">
 																				<container pos="-8,0" size="772x36">
 																					<container size="768x36">
@@ -489,7 +513,7 @@
 																				</container>
 																			</container>
 																		</container>
-																		<container pos="0,257" size="764x36">
+																		<container pos="0,309" size="764x36">
 																			<container size="764x36">
 																				<container pos="-8,0" size="772x36">
 																					<container size="768x36">
@@ -525,7 +549,7 @@
 										</container>
 									</container>
 								</container>
-								<container pos="0,719" size="820x222">
+								<container pos="0,771" size="820x222">
 									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x222" strokeColor="button" strokeWidth="1"/>
 									<container size="820x222">
 										<container pos="16,16" size="788x190">

@@ -1,6 +1,7 @@
 package pdf
 
-// What a page says: its heading, the body text and the footer label.
+// What a page says: its heading, its content - text, a table or a print
+// test - and the footer label.
 
 import (
 	"fmt"
@@ -36,14 +37,15 @@ func pageContent(m memo, s sheet, index int) string {
 		b.WriteString("ET\n")
 	}
 
-	b.WriteString("BT\n/F1 11 Tf\n")
-	rng := core.NewRand(core.FileSeed(m.seed, index))
-	y := s.body
-	for line := 0; line < bodyLines && y > bottom; line++ {
-		fmt.Fprintf(&b, "1 0 0 1 %d %d Tm\n(%s) Tj\n", margin, y, escapeString(bodyLine(rng)))
-		y -= lineHeight
+	paper := m.opts.geometry(index)
+	switch m.opts.content {
+	case contentTable:
+		b.WriteString(tableContent(m, s, index, paper.width))
+	case contentPrintTest:
+		b.WriteString(printTest(s, paper.width, paper.height))
+	default:
+		b.WriteString(bodyText(m, s, index))
 	}
-	b.WriteString("ET\n")
 
 	// The label lives in the footer, where it does not sit on top of the
 	// content a person is looking at.
@@ -52,6 +54,21 @@ func pageContent(m memo, s sheet, index int) string {
 		fmt.Fprintf(&b, "72 48 Td\n(%s) Tj\n", escapeString(m.label))
 		b.WriteString("ET\n")
 	}
+	return b.String()
+}
+
+// bodyText is the lines of text of page index, from the first line its
+// sheet s gives down to bottom.
+func bodyText(m memo, s sheet, index int) string {
+	var b strings.Builder
+	b.WriteString("BT\n/F1 11 Tf\n")
+	rng := core.NewRand(core.FileSeed(m.seed, index))
+	y := s.body
+	for line := 0; line < bodyLines && y > bottom; line++ {
+		fmt.Fprintf(&b, "1 0 0 1 %d %d Tm\n(%s) Tj\n", margin, y, escapeString(bodyLine(rng)))
+		y -= lineHeight
+	}
+	b.WriteString("ET\n")
 	return b.String()
 }
 

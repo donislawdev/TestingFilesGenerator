@@ -35,9 +35,9 @@ func init() {
 		// The metadata of the document starts folded: eight boxes of title,
 		// author and dates most runs leave as they are (UX-GUI-002). So do
 		// the forms and links and the attached files, off in most runs.
-		Properties: format.Folding(format.Folding(format.Folding(format.Requiring(properties,
+		Properties: format.Folding(format.Folding(format.Folding(format.Folding(format.Requiring(properties,
 			twoPagesForMixed("page_size"), twoPagesForMixed("orientation"), nextPageNeedsTwo),
-			documentProperties), formsAndLinks), attachedFiles),
+			documentProperties), formsAndLinks), attachedFiles), pageContentGroup),
 		Container:        &members,
 		GeneratorVersion: generatorVersion,
 		Generator:        generator{},
@@ -171,6 +171,7 @@ func described(m memo, labelled bool) map[string]any {
 		"title":                      titleOf(m),
 		"producer":                   o.info.producer,
 		"form_fields":                o.formFields,
+		"content":                    o.content,
 		"bookmarks":                  o.bookmarks,
 		"links":                      o.links,
 	}

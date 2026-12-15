@@ -56,8 +56,8 @@ type options struct {
 	version     string
 	info        docInfo
 	// bookmarks, links and formFields are the values of their settings,
-	// none when nobody asked.
-	bookmarks, links, formFields string
+	// none when nobody asked, and content is what the pages show.
+	bookmarks, links, formFields, content string
 }
 
 // geometry is the paper page i is drawn on, the right way up.
@@ -84,7 +84,7 @@ func readOptions(props map[string]string) (options, error) {
 	if err != nil {
 		return options{}, err
 	}
-	o := options{pages: pages, version: defaultVersion, orientation: orientPortrait, bookmarks: none, links: none, formFields: none}
+	o := options{pages: pages, version: defaultVersion, orientation: orientPortrait, bookmarks: none, links: none, formFields: none, content: contentText}
 	if o.sizes, o.sizeName, err = paperSizes(props, pages); err != nil {
 		return options{}, err
 	}
@@ -97,7 +97,9 @@ func readOptions(props map[string]string) (options, error) {
 	if raw := props["pdf_version"]; raw != "" {
 		o.version = raw
 	}
-	for key, value := range map[string]*string{"bookmarks": &o.bookmarks, "links": &o.links, "form_fields": &o.formFields} {
+	for key, value := range map[string]*string{
+		"bookmarks": &o.bookmarks, "links": &o.links, "form_fields": &o.formFields, "content": &o.content,
+	} {
 		if raw := props[key]; raw != "" {
 			*value = raw
 		}

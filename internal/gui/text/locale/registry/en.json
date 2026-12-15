@@ -279,6 +279,11 @@
     "hash": "sha256-4097889236a2",
     "other": "placeholder"
   },
+  "Choice.content.print-test": {
+    "description": "One entry of the content list, as the list shows it. A recipe and the command line write print-test, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-f4d0d2964f5a",
+    "other": "print test"
+  },
   "Choice.content.silence": {
     "description": "One entry of the content list, as the list shows it. A recipe and the command line write silence, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-e6c18fdbe597",
@@ -289,10 +294,20 @@
     "hash": "sha256-009bf8c7b1b8",
     "other": "rising tone"
   },
+  "Choice.content.table": {
+    "description": "One entry of the content list, as the list shows it. A recipe and the command line write table, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-0d4fc4a78d37",
+    "other": "table"
+  },
   "Choice.content.test": {
     "description": "One entry of the content list, as the list shows it. A recipe and the command line write test, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-4d1f108611d7",
     "other": "test pattern"
+  },
+  "Choice.content.text": {
+    "description": "One entry of the content list, as the list shows it. A recipe and the command line write text, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-982d9e3eb996",
+    "other": "text"
   },
   "Choice.content.tone": {
     "description": "One entry of the content list, as the list shows it. A recipe and the command line write tone, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -1954,6 +1969,11 @@
     "hash": "sha256-6dc10157a37b",
     "other": "Bookmarks a reader lists beside the pages. Pages gives one bookmark a page, named Page 1, Page 2 and so on, and asks the reader to open with the list showing."
   },
+  "Detail.format/pdf.content": {
+    "description": "The sentence under the content setting of the pdf format, after what it takes.",
+    "hash": "sha256-c365ecafaaa8",
+    "other": "What every page shows under its heading. Text is lines of words. Table is items with a quantity, a unit price and an amount, and the total of the page under them. Print test is patches of the four printer inks and of red, green and blue, a ramp of greys, lines from 2 pt down to 0.1 pt and text from 6 pt to 12 pt, with a mark at each corner of the page. A page with little room shows fewer rows or parts, down to none."
+  },
   "Detail.format/pdf.created": {
     "description": "The sentence under the created setting of the pdf format, after what it takes.",
     "hash": "sha256-c3a8f5b4f263",
@@ -2643,6 +2663,11 @@
     "description": "The heading over a block of settings of the pdf format.",
     "hash": "sha256-8a4c51142c9b",
     "other": "Forms and links"
+  },
+  "Group.format/pdf.Page content": {
+    "description": "The heading over a block of settings of the pdf format.",
+    "hash": "sha256-c661980d2edb",
+    "other": "Page content"
   },
   "Group.format/png.Placeholder": {
     "description": "The heading over a block of settings of the png format.",

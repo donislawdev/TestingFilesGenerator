@@ -22,6 +22,9 @@ const documentProperties = "Document properties"
 // properties, because most runs leave every one of them off.
 const formsAndLinks = "Forms and links"
 
+// pageContentGroup is the block of settings for what the pages show.
+const pageContentGroup = "Page content"
+
 // nextPageNeedsTwo is the rule a link to the next page has: two pages or more.
 // On a single page the link would lead to the page it is on, and a test of how
 // an application follows a link inside a document would follow nothing.
@@ -91,6 +94,16 @@ var properties = []format.Property{
 		Default: defaultVersion,
 		Detail: "The version written at the start of the file. Nothing else changes, " +
 			"because the document uses nothing newer than 1.4.",
+	},
+	{
+		Name: "content", Kind: format.PropertyChoice, Group: pageContentGroup,
+		Choices: []string{contentText, contentTable, contentPrintTest},
+		Default: contentText,
+		Detail: "What every page shows under its heading. Text is lines of words. " +
+			"Table is items with a quantity, a unit price and an amount, and the total of the page under them. " +
+			"Print test is patches of the four printer inks and of red, green and blue, a ramp of greys, " +
+			"lines from 2 pt down to 0.1 pt and text from 6 pt to 12 pt, with a mark at each corner of the page. " +
+			"A page with little room shows fewer rows or parts, down to none.",
 	},
 	{
 		Name: "form_fields", Kind: format.PropertyChoice, Group: formsAndLinks,

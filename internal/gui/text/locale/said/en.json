@@ -2716,6 +2716,16 @@
     "hash": "sha256-1c23ca5dd4b5",
     "other": "the links"
   },
+  "pdf.DropPrintTest": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-9b856c5556fd",
+    "other": "the print test"
+  },
+  "pdf.DropTable": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-fa8e3fd97bea",
+    "other": "the table"
+  },
   "pdf.HintAll": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-7836359429f1",
@@ -2791,10 +2801,20 @@
     "hash": "sha256-29aae5f05062",
     "other": "a link to the next page on every page"
   },
+  "pdf.ThePrintTest": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-8b611453458e",
+    "other": "a print test on every page"
+  },
   "pdf.TheProperties": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-a566d1539507",
     "other": "the document properties that were set"
+  },
+  "pdf.TheTable": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-0b64dd31e813",
+    "other": "a table on every page"
   },
   "picture.FloorHint": {
     "description": "Said by internal/format/picture - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, {{.Size}}, {{.Floor}}, written the way the program writes them - keep each spelled exactly that way.",

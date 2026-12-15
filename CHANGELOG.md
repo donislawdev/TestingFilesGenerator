@@ -29,6 +29,13 @@ because it turns other people's test suites red.
   one of each with `all`. Each field is drawn the same in every reader before
   anybody clicks it. The signature field is empty and holds no signature.
 
+- **PDF pages can show a table or a print test instead of text.** `content:
+  table` gives items with a quantity, a unit price and an amount, and the
+  total of the page, with the numbers lined up on the right. `content:
+  print-test` gives patches of the four printer inks and of red, green and
+  blue, a ramp of greys, lines from 2 pt to 0.1 pt, text from 6 pt to 12 pt and
+  a mark at each corner. A page with little room shows fewer rows or parts.
+
 - **PDF documents can carry files of any format.** `attachments`,
   `attachment_format` and `attachment_size` work as they do for EML, and a
   recipe can list several kinds with `contains`. A reader lists them in its

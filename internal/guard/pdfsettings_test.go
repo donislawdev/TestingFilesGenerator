@@ -96,9 +96,11 @@ func TestEveryPdfSettingSurvivesItsReferenceTool(t *testing.T) {
 			if len(widgets) != c.widgets {
 				t.Errorf("the file has %d form fields a person can click, and was asked for %d", len(widgets), c.widgets)
 			}
+			words := readPdfWords(t, pdftotext, path)
 			if len(widgets) > 0 {
-				checkPdfForm(t, pdftotext, path, widgets)
+				checkPdfForm(t, path, widgets, words)
 			}
+			checkPdfContent(t, path, c.set["content"], words)
 			if res := oracle.Strict("pdf", path); res.Available && res.Err != nil {
 				t.Errorf("the structural check refuses it: %v", res.Err)
 			}
@@ -281,8 +283,10 @@ func pdfWitnessCases() []pdfWitnessCase {
 			// The shortest first page there is, under both kinds of link: the
 			// form has the least room here, and every other paper is taller.
 			name: "a form of every kind on the shortest first page",
+			// The table under it has room for one row of items.
 			set: map[string]string{
 				"form_fields": "all", "pages": "2", "page_size": "a5", "orientation": "landscape", "links": "both",
+				"content": "table",
 			},
 			want: map[string]string{"Form": "AcroForm", "Pages": "2"},
 			structure: []string{
@@ -297,6 +301,16 @@ func pdfWitnessCases() []pdfWitnessCase {
 			set:     map[string]string{"form_fields": "all", "page_size": "a5"},
 			want:    map[string]string{"Form": "AcroForm"},
 			widgets: 6,
+		},
+		{
+			name: "a table on the narrowest page",
+			set:  map[string]string{"content": "table", "page_size": "a5"},
+			want: map[string]string{"Pages": "1"},
+		},
+		{
+			name: "a print test",
+			set:  map[string]string{"content": "print-test"},
+			want: map[string]string{"Pages": "1"},
 		},
 		{
 			name:    "a single field to type in",

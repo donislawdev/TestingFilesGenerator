@@ -70,11 +70,12 @@ func pdfWidgets(t *testing.T, path string) []pdfRect {
 	return out
 }
 
-// grayPage is a page drawn at 72 dots an inch, one pixel a point, a byte a
-// pixel from black at 0 to white at 255.
+// grayPage is a page as poppler draws it: a byte a pixel from black at 0 to
+// white at 255 in grey, three bytes a pixel in colour. At 72 dots an inch a
+// pixel is a point.
 type grayPage struct {
-	width, height int
-	pixels        []byte
+	width, height, channels int
+	pixels                  []byte
 }
 
 // at is the pixel at x, y counted the way the PDF counts, from the bottom.
@@ -83,32 +84,59 @@ func (p grayPage) at(x, y int) byte {
 	if x < 0 || x >= p.width || row < 0 || row >= p.height {
 		return 255
 	}
-	return p.pixels[row*p.width+x]
+	return p.pixels[(row*p.width+x)*p.channels]
 }
 
-// renderPdfPage is the first page of the PDF at path as poppler draws it.
+// colour is the pixel x across and row down from the top left corner, as
+// red, green and blue - all three the same on a grey page.
+func (p grayPage) colour(x, row int) [3]byte {
+	if x < 0 || x >= p.width || row < 0 || row >= p.height {
+		return [3]byte{255, 255, 255}
+	}
+	i := (row*p.width + x) * p.channels
+	if p.channels == 1 {
+		return [3]byte{p.pixels[i], p.pixels[i], p.pixels[i]}
+	}
+	return [3]byte{p.pixels[i], p.pixels[i+1], p.pixels[i+2]}
+}
+
+// renderPdfPage is the first page of the PDF at path as poppler draws it, in
+// grey at 72 dots an inch.
 func renderPdfPage(t *testing.T, path string) grayPage {
 	t.Helper()
+	return renderPdf(t, path, 72, true)
+}
+
+// renderPdf is the first page of the PDF at path at dpi dots an inch, in grey
+// or in colour.
+func renderPdf(t *testing.T, path string, dpi int, gray bool) grayPage {
+	t.Helper()
 	prefix := filepath.Join(t.TempDir(), "page")
+	args := []string{"-r", strconv.Itoa(dpi), "-f", "1", "-l", "1", "-singlefile"}
+	magic, ext, channels := "P6", ".ppm", 3
+	if gray {
+		args = append(args, "-gray")
+		magic, ext, channels = "P5", ".pgm", 1
+	}
 	// Its complaints about fonts it has no file for are no answer about the
-	// form, so only its exit is read.
-	if out, err := exec.Command("pdftoppm", "-r", "72", "-gray", "-f", "1", "-l", "1", "-singlefile", path, prefix).CombinedOutput(); err != nil {
+	// page, so only its exit is read.
+	if out, err := exec.Command("pdftoppm", append(args, path, prefix)...).CombinedOutput(); err != nil {
 		t.Fatalf("pdftoppm refused the file: %v %s", err, out)
 	}
-	data, err := os.ReadFile(prefix + ".pgm")
+	data, err := os.ReadFile(prefix + ext)
 	if err != nil {
 		t.Fatalf("pdftoppm wrote no picture: %v", err)
 	}
-	var p grayPage
-	var magic string
+	p := grayPage{channels: channels}
+	var got string
 	var depth int
 	r := bytes.NewReader(data)
-	if _, err := fmt.Fscan(r, &magic, &p.width, &p.height, &depth); err != nil || magic != "P5" || depth != 255 {
-		t.Fatalf("pdftoppm wrote a picture this guard cannot read: %v, %q of depth %d", err, magic, depth)
+	if _, err := fmt.Fscan(r, &got, &p.width, &p.height, &depth); err != nil || got != magic || depth != 255 {
+		t.Fatalf("pdftoppm wrote a picture this guard cannot read: %v, %q of depth %d", err, got, depth)
 	}
 	// One byte of white space ends the header, and the pixels follow.
 	p.pixels = data[len(data)-r.Len()+1:]
-	if len(p.pixels) != p.width*p.height {
+	if len(p.pixels) != p.width*p.height*channels {
 		t.Fatalf("pdftoppm wrote %d pixels for a page of %d by %d", len(p.pixels), p.width, p.height)
 	}
 	return p
@@ -122,21 +150,28 @@ type pageWord struct {
 	area pdfRect
 }
 
+// pdfPageHeight is the height of the first page pdftotext -bbox describes.
+var pdfPageHeight = regexp.MustCompile(`<page width="[\d.]+" height="([\d.]+)">`)
+
 // readPdfWords is every word of the first page of the PDF at path, with its
 // area counted from the bottom like a field's.
-func readPdfWords(t *testing.T, pdftotext, path string, height int) []pageWord {
+func readPdfWords(t *testing.T, pdftotext, path string) []pageWord {
 	t.Helper()
 	out, err := exec.Command(pdftotext, "-bbox", "-enc", "UTF-8", "-f", "1", "-l", "1", path, "-").Output()
 	if err != nil {
 		t.Fatalf("pdftotext refused the file: %v", err)
 	}
+	page := pdfPageHeight.FindStringSubmatch(string(out))
+	if page == nil {
+		t.Fatalf("pdftotext described no page:\n%s", out)
+	}
+	h, _ := strconv.ParseFloat(page[1], 64)
 	var words []pageWord
 	for _, m := range pdfWord.FindAllStringSubmatch(string(out), -1) {
 		var v [4]float64
 		for i := range v {
 			v[i], _ = strconv.ParseFloat(m[i+1], 64)
 		}
-		h := float64(height)
 		words = append(words, pageWord{text: m[5], area: pdfRect{v[0], h - v[3], v[2], h - v[1]}})
 	}
 	// The heading is always there, so a page with no words is a reader that
@@ -183,10 +218,9 @@ func formProblems(widgets []pdfRect, page grayPage, words []pageWord) []string {
 // checkPdfForm asks poppler about the fields of the PDF at path, and proves on
 // the same file that the asking can fail: a copy whose fields have lost their
 // appearances must show no border, and a word moved into a field must be seen.
-func checkPdfForm(t *testing.T, pdftotext, path string, widgets []pdfRect) {
+func checkPdfForm(t *testing.T, path string, widgets []pdfRect, words []pageWord) {
 	t.Helper()
 	page := renderPdfPage(t, path)
-	words := readPdfWords(t, pdftotext, path, page.height)
 	for _, p := range formProblems(widgets, page, words) {
 		t.Error(p)
 	}
