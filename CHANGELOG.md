@@ -127,6 +127,12 @@ because it turns other people's test suites red.
   code 1, as if the program were at fault. The refusal now names the file
   inside, its smallest size and what to ask for instead, and ends with exit
   code 4. `tfg validate --json` names the file inside in `what`.
+- **What the files inside a container left out is in the manifest.** A PNG
+  inside a zip, a message, a PDF, a page or an RTF document too small for its
+  label said so only when made on its own. The container's entry now carries
+  one note for each kind, such as `inside_label_omitted`, with how many files
+  inside carry it and the names of the first three. A code without `inside_`
+  is always about the container itself.
 - **A refused damage setting on Single batch is shown, even with its section
   shut.** Preview opens the damage's settings to mark the box it refused, as
   it already did for the format's settings.

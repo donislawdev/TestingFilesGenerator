@@ -145,6 +145,9 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 	p.Properties[format.PropertyLabelEmbedded] = m.labelLine != ""
 	p.Memo = m
 	p.Holds = format.OneAtATime(m.pictures, func(l pictureLine) format.Plan { return l.plan })
+	p.Notes = append(p.Notes, format.NotesInside(m.pictures, func(i int, l pictureLine) (string, format.Plan) {
+		return format.PictureName(i, l.desc.Extension), l.plan
+	})...)
 	return p, nil
 }
 

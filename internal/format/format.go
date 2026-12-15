@@ -730,6 +730,10 @@ type Note struct {
 	// Detail is one sentence for a person. The manifest carries its English,
 	// and a window says it in its own language.
 	Detail core.Said
+	// inside is what NotesInside gathered for this note, so a container
+	// around the one that gathered it gathers it again from the counts
+	// rather than from the sentence. Nil for a note a file says of itself.
+	inside *gathered
 }
 
 // Plan is the answer to "what exactly will be produced", worked out without

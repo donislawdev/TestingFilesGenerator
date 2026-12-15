@@ -264,6 +264,7 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 
 	p.Memo = m
 	p.Holds = format.OneAtATime(m.children, func(c child) format.Plan { return c.plan })
+	p.Notes = append(p.Notes, format.NotesInside(m.children, func(_ int, c child) (string, format.Plan) { return c.name, c.plan })...)
 	return p, nil
 }
 

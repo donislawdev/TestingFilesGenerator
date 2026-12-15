@@ -34,7 +34,7 @@ import (
 // 64 kB: through the command line for the code and the words, and through the
 // engine for the refusal itself and the parts a report lays out apart.
 func TestAFileInsideThatItsFormatRefusesIsRefusedAsThatFile(t *testing.T) {
-	cases := memberRefusalCases()
+	cases := memberCases("1", "1")
 	kinds := map[string]bool{}
 	for _, c := range cases {
 		kinds[c.kind] = true
@@ -72,24 +72,24 @@ func TestAFileInsideThatItsFormatRefusesIsRefusedAsThatFile(t *testing.T) {
 	}
 }
 
-type memberRefusalCase struct {
+type memberCase struct {
 	name, kind, format string
 	set                map[string]string
 }
 
-// memberRefusalCases is one PNG of 1 B in every container, through the
+// memberCases is count PNGs of size bytes in every container, through the
 // settings the container names its contents with, and in every format that
 // shows pictures inside, through the settings of pictures.
-func memberRefusalCases() []memberRefusalCase {
-	var out []memberRefusalCase
+func memberCases(count, size string) []memberCase {
+	var out []memberCase
 	for _, d := range format.All() {
 		if m := d.Container; m != nil {
-			out = append(out, memberRefusalCase{name: d.ID + " carrying", kind: "carried", format: d.ID,
-				set: map[string]string{m.Count: "1", m.Format: "png", m.Size: "1"}})
+			out = append(out, memberCase{name: d.ID + " carrying", kind: "carried", format: d.ID,
+				set: map[string]string{m.Count: count, m.Format: "png", m.Size: size}})
 		}
 		if slices.ContainsFunc(d.Properties, func(p format.Property) bool { return p.Name == pictures.Format }) {
-			out = append(out, memberRefusalCase{name: d.ID + " showing", kind: "pictures", format: d.ID,
-				set: map[string]string{pictures.Count: "1", pictures.Format: "png", pictures.Size: "1"}})
+			out = append(out, memberCase{name: d.ID + " showing", kind: "pictures", format: d.ID,
+				set: map[string]string{pictures.Count: count, pictures.Format: "png", pictures.Size: size}})
 		}
 	}
 	return out

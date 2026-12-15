@@ -103,6 +103,7 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 		// The attached files are written one after another, so what writing
 		// holds at once is the most any one of them holds.
 		Holds: format.OneAtATime(m.files, func(f *attached) format.Plan { return f.plan }),
+		Notes: format.NotesInside(m.files, func(_ int, f *attached) (string, format.Plan) { return f.name, f.plan }),
 	}
 	describeAttachments(p.Properties, m.files, groups)
 

@@ -619,4 +619,8 @@ var provenByProbe = map[string]string{
 	"TestAFileInsideThatItsFormatRefusesIsRefusedAsThatFile": "broken on 2026-12-15 by wrapping the refusal of a file " +
 		"inside a zip with %w again: red, the run ended with RUNTIME after 64 raises. Its canaries are the engine's fault " +
 		"of before and the wrapped refusal of before.",
+	"TestTheNotesOfTheFilesInsideAContainerReachItsEntry": "broken on 2026-12-15 by dropping the notes of the " +
+		"pictures inside an RTF: red, 0 inside_label_omitted notes. Its canaries are no notes and the file's own code.",
+	"TestTheNotesOfTheFilesInsideStayOneACodeAtAnyDepth": "broken on 2026-12-15 by prefixing a note passed up " +
+		"from a container inside a container again: red, inside_inside_label_omitted.",
 }
