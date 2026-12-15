@@ -69,8 +69,6 @@ idna==3.20
     #   anyio
     #   httpx
     #   requests
-importlib-metadata==8.7.1
-    # via opentelemetry-api
 jsonschema==4.25.1
     # via
     #   mcp
@@ -83,41 +81,52 @@ mcp==1.29.0
     # via semgrep
 mdurl==0.1.2
     # via markdown-it-py
-opentelemetry-api==1.37.0
+opentelemetry-api==1.45.3
     # via
+    #   opentelemetry-exporter-http-transport
     #   opentelemetry-exporter-otlp-proto-http
     #   opentelemetry-instrumentation
+    #   opentelemetry-instrumentation-logging
     #   opentelemetry-instrumentation-requests
     #   opentelemetry-instrumentation-threading
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions
     #   semgrep
-opentelemetry-exporter-otlp-proto-common==1.37.0
+opentelemetry-exporter-http-transport==0.66b3
     # via opentelemetry-exporter-otlp-proto-http
-opentelemetry-exporter-otlp-proto-http==1.37.0
+opentelemetry-exporter-otlp-common==0.66b3
+    # via opentelemetry-exporter-otlp-proto-http
+opentelemetry-exporter-otlp-proto-common==1.45.3
+    # via opentelemetry-exporter-otlp-proto-http
+opentelemetry-exporter-otlp-proto-http==1.45.3
     # via semgrep
-opentelemetry-instrumentation==0.58b0
+opentelemetry-instrumentation==0.66b3
     # via
+    #   opentelemetry-instrumentation-logging
     #   opentelemetry-instrumentation-requests
     #   opentelemetry-instrumentation-threading
-opentelemetry-instrumentation-requests==0.58b0
+opentelemetry-instrumentation-logging==0.66b3
     # via semgrep
-opentelemetry-instrumentation-threading==0.58b0
+opentelemetry-instrumentation-requests==0.66b3
     # via semgrep
-opentelemetry-proto==1.37.0
+opentelemetry-instrumentation-threading==0.66b3
+    # via semgrep
+opentelemetry-proto==1.45.3
     # via
     #   opentelemetry-exporter-otlp-proto-common
     #   opentelemetry-exporter-otlp-proto-http
-opentelemetry-sdk==1.37.0
+opentelemetry-sdk==1.45.3
     # via
+    #   opentelemetry-exporter-otlp-common
     #   opentelemetry-exporter-otlp-proto-http
     #   semgrep
-opentelemetry-semantic-conventions==0.58b0
+opentelemetry-semantic-conventions==0.66b3
     # via
     #   opentelemetry-instrumentation
+    #   opentelemetry-instrumentation-logging
     #   opentelemetry-instrumentation-requests
     #   opentelemetry-sdk
-opentelemetry-util-http==0.58b0
+opentelemetry-util-http==0.66b3
     # via opentelemetry-instrumentation-requests
 packaging==26.3
     # via
@@ -155,6 +164,7 @@ referencing==0.37.0
     #   jsonschema-specifications
 requests==2.34.2
     # via
+    #   opentelemetry-exporter-http-transport
     #   opentelemetry-exporter-otlp-proto-http
     #   semgrep
 rich==15.0.0
@@ -165,11 +175,9 @@ rpds-py==2026.9.1
     #   referencing
 ruamel-yaml==0.19.1
     # via semgrep
-ruamel-yaml-clib==0.2.15
-    # via semgrep
 semantic-version==2.10.0
     # via semgrep
-semgrep==1.187.0
+semgrep==1.188.0
     # via -r requirements-semgrep.in
 sse-starlette==3.5.0
     # via mcp
@@ -211,5 +219,3 @@ wrapt==1.17.3
     # via
     #   opentelemetry-instrumentation
     #   opentelemetry-instrumentation-threading
-zipp==4.1.1
-    # via importlib-metadata
