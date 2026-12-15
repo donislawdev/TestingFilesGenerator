@@ -214,6 +214,16 @@
     "hash": "sha256-982d9e3eb996",
     "other": "text"
   },
+  "Choice.bookmarks.none": {
+    "description": "One entry of the bookmarks list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-140bedbf9c3f",
+    "other": "none"
+  },
+  "Choice.bookmarks.pages": {
+    "description": "One entry of the bookmarks list, as the list shows it. A recipe and the command line write pages, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-bfa062de040f",
+    "other": "pages"
+  },
   "Choice.characters.ascii": {
     "description": "One entry of the characters list, as the list shows it. A recipe and the command line write ascii, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-c543ece81605",
@@ -1018,6 +1028,26 @@
     "description": "One entry of the line_endings list, as the list shows it. A recipe and the command line write lf, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-39e741eddb03",
     "other": "lf"
+  },
+  "Choice.links.both": {
+    "description": "One entry of the links list, as the list shows it. A recipe and the command line write both, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-ff7772053abf",
+    "other": "both"
+  },
+  "Choice.links.external": {
+    "description": "One entry of the links list, as the list shows it. A recipe and the command line write external, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-3c4623849a49",
+    "other": "external"
+  },
+  "Choice.links.internal": {
+    "description": "One entry of the links list, as the list shows it. A recipe and the command line write internal, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-3bed2cb3a3ac",
+    "other": "internal"
+  },
+  "Choice.links.none": {
+    "description": "One entry of the links list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-140bedbf9c3f",
+    "other": "none"
   },
   "Choice.methods.get": {
     "description": "One entry of the methods list, as the list shows it. A recipe and the command line write get, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -1869,6 +1899,11 @@
     "hash": "sha256-33b1ee363d86",
     "other": "The author in the document properties. Left empty, the document names none."
   },
+  "Detail.format/pdf.bookmarks": {
+    "description": "The sentence under the bookmarks setting of the pdf format, after what it takes.",
+    "hash": "sha256-6dc10157a37b",
+    "other": "Bookmarks a reader lists beside the pages. Pages gives one bookmark a page, named Page 1, Page 2 and so on, and asks the reader to open with the list showing."
+  },
   "Detail.format/pdf.created": {
     "description": "The sentence under the created setting of the pdf format, after what it takes.",
     "hash": "sha256-c3a8f5b4f263",
@@ -1883,6 +1918,11 @@
     "description": "The sentence under the keywords setting of the pdf format, after what it takes.",
     "hash": "sha256-fa35deba8ee4",
     "other": "The keywords in the document properties, as one line of text. Left empty, the document has none."
+  },
+  "Detail.format/pdf.links": {
+    "description": "The sentence under the links setting of the pdf format, after what it takes.",
+    "hash": "sha256-1c8d24a7a1c8",
+    "other": "Links a person can click. Internal puts a Next page link under the heading of every page, the last one leading back to the first, and needs at least two pages. External puts a link to https://example.com/ on the first page, which a reader may ask about before it opens a browser. Both does the two."
   },
   "Detail.format/pdf.modified": {
     "description": "The sentence under the modified setting of the pdf format, after what it takes.",
@@ -2539,6 +2579,11 @@
     "hash": "sha256-7115a778ab47",
     "other": "Document properties"
   },
+  "Group.format/pdf.Forms and links": {
+    "description": "The heading over a block of settings of the pdf format.",
+    "hash": "sha256-8a4c51142c9b",
+    "other": "Forms and links"
+  },
   "Group.format/png.Placeholder": {
     "description": "The heading over a block of settings of the png format.",
     "hash": "sha256-f4b24fed0274",
@@ -2698,6 +2743,11 @@
     "description": "The name beside the box of a setting a recipe writes as bom.",
     "hash": "sha256-1471d8c7a9cf",
     "other": "BOM"
+  },
+  "Label.bookmarks": {
+    "description": "The name beside the box of a setting a recipe writes as bookmarks.",
+    "hash": "sha256-96316f0f6404",
+    "other": "Bookmarks"
   },
   "Label.bulk": {
     "description": "The name beside the box of a setting a recipe writes as bulk.",

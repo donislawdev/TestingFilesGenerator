@@ -37,6 +37,15 @@ func carrying(label bool, o options) core.Said {
 	if o.info.asked {
 		what = append(what, core.Says("pdf.TheProperties", "the document properties that were set"))
 	}
+	if o.bookmarks != none {
+		what = append(what, core.Says("pdf.TheBookmarks", "a bookmark for every page"))
+	}
+	if o.linksWithin() {
+		what = append(what, core.Says("pdf.TheNextPageLinks", "a link to the next page on every page"))
+	}
+	if o.linksOut() {
+		what = append(what, core.Says("pdf.TheAddressLink", "a link out of the document"))
+	}
 	if len(what) == 0 {
 		return core.Said{}
 	}
@@ -44,15 +53,32 @@ func carrying(label bool, o options) core.Said {
 }
 
 func cleanHint(label bool, o options) core.Said {
+	drop := droppable(label, o)
 	switch {
-	case label && o.info.asked:
-		return core.Says("pdf.HintAll", ", ask for fewer pages by setting pages to 1, shorten the document properties, or drop the label")
-	case label:
-		return core.Says("pdf.HintLabel", ", ask for fewer pages by setting pages to 1, or drop the label")
+	case len(drop) > 0 && o.info.asked:
+		return core.Says("pdf.HintAll", ", ask for fewer pages by setting pages to 1, shorten the document properties, or drop %s", core.A("What", drop))
+	case len(drop) > 0:
+		return core.Says("pdf.HintDrop", ", ask for fewer pages by setting pages to 1, or drop %s", core.A("What", drop))
 	case o.info.asked:
 		return core.Says("pdf.HintProperties", ", ask for fewer pages by setting pages to 1, or shorten the document properties")
 	}
 	return core.Says("pdf.HintPages", " or ask for fewer pages by setting pages to 1")
+}
+
+// droppable is what the document carries that a person can leave out: the
+// label, and every part a setting added.
+func droppable(label bool, o options) core.Conjoined {
+	var drop core.Conjoined
+	if label {
+		drop = append(drop, core.Says("pdf.DropLabel", "the label"))
+	}
+	if o.bookmarks != none {
+		drop = append(drop, core.Says("pdf.DropBookmarks", "the bookmarks"))
+	}
+	if o.links != none {
+		drop = append(drop, core.Says("pdf.DropLinks", "the links"))
+	}
+	return drop
 }
 
 // minimumBytes is the smallest document this generator can produce: one A4

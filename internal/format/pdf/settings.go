@@ -55,6 +55,9 @@ type options struct {
 	rotate      int
 	version     string
 	info        docInfo
+	// bookmarks and links are the values of the two settings, none when
+	// nobody asked.
+	bookmarks, links string
 }
 
 // geometry is the paper page i is drawn on, the right way up.
@@ -81,7 +84,7 @@ func readOptions(props map[string]string) (options, error) {
 	if err != nil {
 		return options{}, err
 	}
-	o := options{pages: pages, version: defaultVersion, orientation: orientPortrait}
+	o := options{pages: pages, version: defaultVersion, orientation: orientPortrait, bookmarks: none, links: none}
 	if o.sizes, o.sizeName, err = paperSizes(props, pages); err != nil {
 		return options{}, err
 	}
@@ -93,6 +96,12 @@ func readOptions(props map[string]string) (options, error) {
 	}
 	if raw := props["pdf_version"]; raw != "" {
 		o.version = raw
+	}
+	if raw := props["bookmarks"]; raw != "" {
+		o.bookmarks = raw
+	}
+	if raw := props["links"]; raw != "" {
+		o.links = raw
 	}
 	if o.info, err = readInfo(props); err != nil {
 		return options{}, err

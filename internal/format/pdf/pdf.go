@@ -33,9 +33,11 @@ func init() {
 		Label:  format.LabelVisible,
 		Oracle: "pdftotext",
 		// The metadata of the document starts folded: eight boxes of title,
-		// author and dates most runs leave as they are (UX-GUI-002).
-		Properties: format.Folding(format.Requiring(properties,
-			twoPagesForMixed("page_size"), twoPagesForMixed("orientation")), documentProperties),
+		// author and dates most runs leave as they are (UX-GUI-002). So do
+		// the forms and links, off in most runs.
+		Properties: format.Folding(format.Folding(format.Requiring(properties,
+			twoPagesForMixed("page_size"), twoPagesForMixed("orientation"), nextPageNeedsTwo),
+			documentProperties), formsAndLinks),
 		GeneratorVersion: generatorVersion,
 		Generator:        generator{},
 	})
@@ -143,6 +145,8 @@ func described(m memo, labelled bool) map[string]any {
 		"content_streams":            o.pages,
 		"title":                      titleOf(m),
 		"producer":                   o.info.producer,
+		"bookmarks":                  o.bookmarks,
+		"links":                      o.links,
 	}
 	if o.sizeName == mixed {
 		cycle := make([]string, 0, len(o.sizes))

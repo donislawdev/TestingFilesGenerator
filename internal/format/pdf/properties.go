@@ -16,6 +16,20 @@ import (
 // it, see format.Property.Group.
 const documentProperties = "Document properties"
 
+// formsAndLinks is the block of settings for what a person can click and fill
+// in, and what a reader lists beside the pages. Folded like the document
+// properties, because most runs leave every one of them off.
+const formsAndLinks = "Forms and links"
+
+// nextPageNeedsTwo is the rule a link to the next page has: two pages or more.
+// On a single page the link would lead to the page it is on, and a test of how
+// an application follows a link inside a document would follow nothing.
+var nextPageNeedsTwo = format.Requirement{
+	When:    format.When("links", linksInternal, linksBoth),
+	Must:    format.Is{Setting: "pages", AtLeast: 2},
+	Because: core.Says("pdf.NextPageNeedsTwo", "a link to the next page needs at least two pages"),
+}
+
 // anyText is what a setting written as free text accepts, said once for the
 // six of them.
 const anyText = "any text"
@@ -76,6 +90,22 @@ var properties = []format.Property{
 		Default: defaultVersion,
 		Detail: "The version written at the start of the file. Nothing else changes, " +
 			"because the document uses nothing newer than 1.4.",
+	},
+	{
+		Name: "bookmarks", Kind: format.PropertyChoice, Group: formsAndLinks,
+		Choices: []string{none, bookmarksPages},
+		Default: none,
+		Detail: "Bookmarks a reader lists beside the pages. Pages gives one bookmark a page, " +
+			"named Page 1, Page 2 and so on, and asks the reader to open with the list showing.",
+	},
+	{
+		Name: "links", Kind: format.PropertyChoice, Group: formsAndLinks,
+		Choices: []string{none, linksInternal, linksExternal, linksBoth},
+		Default: none,
+		Detail: "Links a person can click. Internal puts a Next page link under the heading of every page, " +
+			"the last one leading back to the first, and needs at least two pages. " +
+			"External puts a link to https://example.com/ on the first page, which a reader may ask about before " +
+			"it opens a browser. Both does the two.",
 	},
 	{
 		Name: "title", Kind: format.PropertyText, Shape: anyText, Group: documentProperties,

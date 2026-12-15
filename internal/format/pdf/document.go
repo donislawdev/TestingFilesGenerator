@@ -57,10 +57,11 @@ func objectsOf(m memo) []object {
 	for i := 0; i < pages; i++ {
 		kids = append(kids, ref(pageNumber(i)))
 	}
+	n := numbersOf(m.opts)
 
-	objects := make([]object, 0, firstPageNumber-1+2*pages)
+	objects := make([]object, 0, n.end-1)
 	objects = append(objects,
-		plain(fmt.Sprintf("<</Type/Catalog/Pages %s>>", ref(pagesNumber))),
+		plain(catalog(n)),
 		plain(fmt.Sprintf("<</Type/Pages/Kids[%s]/Count %d>>", strings.Join(kids, " "), pages)),
 		plain("<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>"),
 		plain(infoObject(m)),
@@ -75,13 +76,49 @@ func objectsOf(m memo) []object {
 	}
 	for i := 0; i < pages; i++ {
 		paper := m.opts.geometry(i)
+		s := sheetOf(m, i)
 		objects = append(objects,
-			plain(fmt.Sprintf("<</Type/Page/Parent %s/MediaBox[0 0 %d %d]%s/Contents %s/Resources<</Font<</F1 %s>>>>>>",
-				ref(pagesNumber), paper.width, paper.height, rotate, ref(contentNumber(i)), ref(fontNumber))),
-			streamed("", []byte(pageContent(m, i))),
+			plain(fmt.Sprintf("<</Type/Page/Parent %s/MediaBox[0 0 %d %d]%s/Contents %s/Resources<</Font<</F1 %s>>>>%s>>",
+				ref(pagesNumber), paper.width, paper.height, rotate, ref(contentNumber(i)), ref(fontNumber),
+				annotations(m, s, i))),
+			streamed("", []byte(pageContent(m, s, i))),
 		)
 	}
+	if n.outline > 0 {
+		objects = append(objects, outline(n.outline, pages)...)
+	}
 	return objects
+}
+
+// numbers is where the objects a setting adds start, each 0 for a document
+// without them, and end the number after the last object. They come after
+// the last page in the order of the fields, which is the order objectsOf
+// writes them in.
+type numbers struct {
+	outline int
+	end     int
+}
+
+func numbersOf(o options) numbers {
+	next := pageNumber(o.pages)
+	var n numbers
+	if o.bookmarks == bookmarksPages {
+		n.outline, next = next, next+1+o.pages
+	}
+	n.end = next
+	return n
+}
+
+// catalog is the root of the document. A document with bookmarks asks the
+// reader to open with them showing, or a person would have to know to look.
+func catalog(n numbers) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "<</Type/Catalog/Pages %s", ref(pagesNumber))
+	if n.outline > 0 {
+		fmt.Fprintf(&b, "/Outlines %s/PageMode/UseOutlines", ref(n.outline))
+	}
+	b.WriteString(">>")
+	return b.String()
 }
 
 // closing is startxref, the offset of the cross reference table it points at,

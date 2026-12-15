@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -36,9 +37,16 @@ import (
 //
 // Named for the reference tool so the CI job that installs poppler runs it.
 // Without pdfinfo it skips, and says so.
+//
+// The bookmarks and the links are asked of pdftohtml, poppler's as well, which
+// writes the bookmarks as an outline and a link as the words under it with
+// where it leads. Every case says what it must print, and a case that set
+// neither must print none - the file with nothing set is the negative control.
 func TestEveryPdfSettingSurvivesItsReferenceTool(t *testing.T) {
-	if _, err := exec.LookPath("pdfinfo"); err != nil {
-		t.Skip("pdfinfo is not installed, so no PDF setting was read back - install poppler to run this")
+	for _, tool := range []string{"pdfinfo", "pdftohtml"} {
+		if _, err := exec.LookPath(tool); err != nil {
+			t.Skipf("%s is not installed, so no PDF setting was read back - install poppler to run this", tool)
+		}
 	}
 	d, err := format.Get("pdf")
 	if err != nil {
@@ -77,6 +85,9 @@ func TestEveryPdfSettingSurvivesItsReferenceTool(t *testing.T) {
 					t.Errorf("pdfinfo reads %s as %q, and the file was asked for %q", key, got, want)
 				}
 			}
+			if got, want := readPdfStructure(t, path), slices.Sorted(slices.Values(c.structure)); !slices.Equal(got, want) {
+				t.Errorf("pdftohtml reads the bookmarks and links as\n%q\nand the file was asked for\n%q", got, want)
+			}
 			if res := oracle.Strict("pdf", path); res.Available && res.Err != nil {
 				t.Errorf("the structural check refuses it: %v", res.Err)
 			}
@@ -91,6 +102,59 @@ type pdfWitnessCase struct {
 	// because poppler shortens a zone of +02:00 to +02. An empty value is a
 	// key it must NOT print.
 	want map[string]string
+	// structure is every bookmark and link pdftohtml has to find, in the
+	// words of readPdfStructure, and nothing more. None for a case that asked
+	// for neither.
+	structure []string
+}
+
+// pdfOutlineItem and pdfLink are the two lines of pdftohtml -xml this guard
+// reads: a bookmark with the page it leads to, and the words of a link with
+// where it leads - another page of the file as name.html#page, or an address.
+var (
+	pdfOutlineItem = regexp.MustCompile(`<item page="(\d+)">([^<]*)</item>`)
+	pdfLink        = regexp.MustCompile(`<a href="([^"]*)">([^<]*)</a>`)
+	pdfOwnPage     = regexp.MustCompile(`^[^#"]*\.html#(\d+)$`)
+	pdfPage        = regexp.MustCompile(`(?s)<page number="(\d+)"(.*?)</page>`)
+)
+
+// readPdfStructure is every bookmark, as "bookmark PAGE TITLE", and every link
+// with the page it stands on, as "link on PAGE to PAGE WORDS" for one inside
+// the file or "link on PAGE to ADDRESS WORDS" for one out of it, sorted.
+//
+// The page a link stands on is part of the answer, because without it a
+// document whose every page links to itself reads, sorted, exactly like one
+// whose every page links to the next - measured on 2026-12-15, when this guard
+// stayed green on that break.
+func readPdfStructure(t *testing.T, path string) []string {
+	t.Helper()
+	cmd := exec.Command("pdftohtml", "-xml", "-i", "-q", "-stdout", "-enc", "UTF-8", path)
+	var stderr strings.Builder
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("pdftohtml refused the file: %v %s", err, stderr.String())
+	}
+	// The reader answered in the shape this guard reads, or finding nothing
+	// would read as a file with no bookmarks and no links.
+	if !strings.Contains(string(out), "<pdf2xml") || !strings.Contains(string(out), "<page ") {
+		t.Fatalf("pdftohtml printed nothing this guard can read - every case would find no links:\n%s", out)
+	}
+	var found []string
+	for _, m := range pdfOutlineItem.FindAllStringSubmatch(string(out), -1) {
+		found = append(found, "bookmark "+m[1]+" "+m[2])
+	}
+	for _, page := range pdfPage.FindAllStringSubmatch(string(out), -1) {
+		for _, m := range pdfLink.FindAllStringSubmatch(page[2], -1) {
+			to := m[1]
+			if own := pdfOwnPage.FindStringSubmatch(to); own != nil {
+				to = own[1]
+			}
+			found = append(found, "link on "+page[1]+" to "+to+" "+m[2])
+		}
+	}
+	slices.Sort(found)
+	return found
 }
 
 func pdfWitnessCases() []pdfWitnessCase {
@@ -138,6 +202,32 @@ func pdfWitnessCases() []pdfWitnessCase {
 			name: "one size lying wide",
 			set:  map[string]string{"pages": "2", "page_size": "a5", "orientation": "landscape", "rotate": "270"},
 			want: pagesWant("1.7", "270", "595 x 420", "595 x 420"),
+		},
+		{
+			// The last page leads back to the first, and only the first page
+			// links out of the document.
+			name: "a bookmark for every page and both kinds of link",
+			set:  map[string]string{"pages": "3", "bookmarks": "pages", "links": "both"},
+			want: map[string]string{"Pages": "3"},
+			structure: []string{
+				"bookmark 1 Page 1", "bookmark 2 Page 2", "bookmark 3 Page 3",
+				"link on 1 to 2 Next page", "link on 2 to 3 Next page", "link on 3 to 1 Next page",
+				"link on 1 to https://example.com/ https://example.com/",
+			},
+		},
+		{
+			// The smallest page lying wide has room for the links above its
+			// body text.
+			name:      "links to the next page on small pages lying wide",
+			set:       map[string]string{"pages": "2", "page_size": "a5", "orientation": "landscape", "links": "internal"},
+			want:      pagesWant("1.7", "0", "595 x 420", "595 x 420"),
+			structure: []string{"link on 1 to 2 Next page", "link on 2 to 1 Next page"},
+		},
+		{
+			name:      "a link out of a single page",
+			set:       map[string]string{"links": "external"},
+			want:      map[string]string{"Pages": "1"},
+			structure: []string{"link on 1 to https://example.com/ https://example.com/"},
 		},
 	}
 }

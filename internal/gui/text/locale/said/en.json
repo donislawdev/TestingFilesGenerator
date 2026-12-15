@@ -2681,15 +2681,30 @@
     "hash": "sha256-5f511b4e2ed1",
     "other": "{{.Pages}} page {{.Size}} upright and landscape document"
   },
-  "pdf.HintAll": {
+  "pdf.DropBookmarks": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-447a5ca57f7b",
-    "other": ", ask for fewer pages by setting pages to 1, shorten the document properties, or drop the label"
+    "hash": "sha256-9b4db5ce4763",
+    "other": "the bookmarks"
   },
-  "pdf.HintLabel": {
+  "pdf.DropLabel": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-142534ffd01d",
-    "other": ", ask for fewer pages by setting pages to 1, or drop the label"
+    "hash": "sha256-f0121b18ad94",
+    "other": "the label"
+  },
+  "pdf.DropLinks": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-1c23ca5dd4b5",
+    "other": "the links"
+  },
+  "pdf.HintAll": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-7836359429f1",
+    "other": ", ask for fewer pages by setting pages to 1, shorten the document properties, or drop {{.What}}"
+  },
+  "pdf.HintDrop": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-f2c708c0321a",
+    "other": ", ask for fewer pages by setting pages to 1, or drop {{.What}}"
   },
   "pdf.HintPages": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -2711,15 +2726,35 @@
     "hash": "sha256-20964137735f",
     "other": "mixed size"
   },
+  "pdf.NextPageNeedsTwo": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-316f51b3a7c3",
+    "other": "a link to the next page needs at least two pages"
+  },
   "pdf.Size": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Size}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-a7df568dcb25",
     "other": "{{.Size}}"
   },
+  "pdf.TheAddressLink": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-d525c57ec459",
+    "other": "a link out of the document"
+  },
+  "pdf.TheBookmarks": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-b483d302eb92",
+    "other": "a bookmark for every page"
+  },
   "pdf.TheLabel": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-a51c21f8bbe2",
     "other": "the self describing label"
+  },
+  "pdf.TheNextPageLinks": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-29aae5f05062",
+    "other": "a link to the next page on every page"
   },
   "pdf.TheProperties": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",

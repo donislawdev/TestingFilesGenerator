@@ -9,23 +9,32 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
 
-// pageContent is what page index says. A page lying wide is shorter, so it
-// holds fewer lines - worked out from its own paper, never from the first
-// page's, because a mixed document has pages of five heights.
-func pageContent(m memo, index int) string {
+// pageContent is what page index says, in the places its sheet s gives.
+func pageContent(m memo, s sheet, index int) string {
 	var b strings.Builder
-	top := m.opts.geometry(index).height - 72
 
 	b.WriteString("BT\n/F1 18 Tf\n")
-	fmt.Fprintf(&b, "72 %d Td\n(%s) Tj\n", top, escapeString(fmt.Sprintf("Page %d of %d", index+1, m.opts.pages)))
+	fmt.Fprintf(&b, "%d %d Td\n(%s) Tj\n", margin, s.heading, escapeString(fmt.Sprintf("Page %d of %d", index+1, m.opts.pages)))
 	b.WriteString("ET\n")
+
+	// The words a person clicks, in blue as a reader expects a link to be.
+	if s.next > 0 || s.address > 0 {
+		b.WriteString("BT\n/F1 11 Tf\n0 0 1 rg\n")
+		if s.next > 0 {
+			fmt.Fprintf(&b, "1 0 0 1 %d %d Tm\n(%s) Tj\n", margin, s.next, nextPageText)
+		}
+		if s.address > 0 {
+			fmt.Fprintf(&b, "1 0 0 1 %d %d Tm\n(%s) Tj\n", margin, s.address, escapeString(exampleAddress))
+		}
+		b.WriteString("0 g\nET\n")
+	}
 
 	b.WriteString("BT\n/F1 11 Tf\n")
 	rng := core.NewRand(core.FileSeed(m.seed, index))
-	y := top - 36
-	for line := 0; line < 24 && y > 108; line++ {
-		fmt.Fprintf(&b, "1 0 0 1 72 %d Tm\n(%s) Tj\n", y, escapeString(bodyLine(rng)))
-		y -= 16
+	y := s.body
+	for line := 0; line < bodyLines && y > bottom; line++ {
+		fmt.Fprintf(&b, "1 0 0 1 %d %d Tm\n(%s) Tj\n", margin, y, escapeString(bodyLine(rng)))
+		y -= lineHeight
 	}
 	b.WriteString("ET\n")
 

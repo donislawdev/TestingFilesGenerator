@@ -179,6 +179,12 @@ var allowedURLs = map[string]string{
 	// RFC 2606 keeps for examples. A field is never followed by opening the
 	// document, and this program never follows it (docs/RTF-2026-10-15.md).
 	"internal/format/rtf/catalogue.go|https://example.com/tfg/link": "a link written into a document, on a domain kept for examples",
+	// The link out of a PDF document links: external asks for, written INTO
+	// the document on a domain RFC 2606 keeps for examples - a reader follows
+	// it when a person clicks, this program never does - and the same address
+	// in the sentence under the setting (docs/PDF-PR1-2026-12-14.md).
+	"internal/format/pdf/links.go|https://example.com/":      "a link written into a document, on a domain kept for examples",
+	"internal/format/pdf/properties.go|https://example.com/": "the address the sentence under the links setting names, on a domain kept for examples",
 	// The kinds of link the list of an RTF document goes through, every one on
 	// a domain RFC 2606 keeps for examples (docs/RTF-2-2026-10-15.md 2.5).
 	"internal/format/rtf/links.go|https://example.com/path/page.html?a=1&b=2#part": "a link written into a document, on a domain kept for examples",

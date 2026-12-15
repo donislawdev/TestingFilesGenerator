@@ -773,7 +773,7 @@ recipe. `tfg formats <id>` prints the allowed range or list for each:
 
 | format | settings |
 |---|---|
-| `pdf` | `pages`, `page_size`, `orientation`, `rotate`, `pdf_version`, and the document properties `title`, `author`, `subject`, `keywords`, `creator`, `producer`, `created`, `modified` |
+| `pdf` | `pages`, `page_size`, `orientation`, `rotate`, `pdf_version`, the forms and links `bookmarks`, `links`, and the document properties `title`, `author`, `subject`, `keywords`, `creator`, `producer`, `created`, `modified` |
 | `png` | `width`, `height`, `content`, `text`, `background`, `foreground`, `guides` |
 | `bmp`, `tiff`, `webp` | `width`, `height` |
 | `gif` | `width`, `height`, `frames` |
