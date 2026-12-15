@@ -1,6 +1,7 @@
 package guard
 
 import (
+	"archive/zip"
 	"bytes"
 	"context"
 	"encoding/binary"
@@ -72,6 +73,7 @@ func TestTheStructuralCheckerRefusesBrokenBytesInsteadOfStopping(t *testing.T) {
 		{"docx with bytes after its end", "docx", appended(docx, 64), oracle.StrictFail, "the comment declares 0 B and 64 follow"},
 		{"docx with a part that does not match its checksum", "docx", flipped(t, docx), oracle.StrictFail, "cannot be read from the archive"},
 		{"docx with a compression method nobody knows", "docx", unknownMethod(t, docx), oracle.StrictFail, "compression method"},
+		{"docx with a part in bzip2", "docx", bzippedPart(t, docx), oracle.StrictFail, "its compression method is 12"},
 		{"pdf whose cross reference names an offset that is not a number", "pdf", garbledOffset(t, pdf), oracle.StrictFail, "which is not a number"},
 		{"html whose label heading is never closed", "html", unclosedLabel(t, html), oracle.StrictFail, "never closed on its line"},
 		// RFC 4180 lets no control character into a field. Before 2026-11-10 a
@@ -377,6 +379,46 @@ func unknownMethod(t *testing.T, b []byte) []byte {
 	}
 	binary.LittleEndian.PutUint16(out[at+10:], 77)
 	return out
+}
+
+// bzippedPart is the package with its content types part compressed with
+// bzip2 by Python's own ZIP writer: a part every ZIP reader of today reads, in
+// a method the Open Packaging Conventions leave out - they keep to deflate and
+// stored (ISO/IEC 29500-2 section 10 and Annex C, as the Library of Congress
+// format description fdd000355 gives them, read 2026-12-15). Until 2026-12-15
+// the checker passed such a package, because it asked only whether the part
+// could be read.
+func bzippedPart(t *testing.T, b []byte) []byte {
+	python, _ := strictProgram(t)
+	dir := t.TempDir()
+	in, out := filepath.Join(dir, "in.docx"), filepath.Join(dir, "out.docx")
+	if err := os.WriteFile(in, b, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	const rewrite = `import sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as src, zipfile.ZipFile(sys.argv[2], "w") as dst:
+    for info in src.infolist():
+        bzip = info.filename == "[Content_Types].xml"
+        dst.writestr(info, src.read(info.filename), compress_type=zipfile.ZIP_BZIP2 if bzip else info.compress_type)
+`
+	if said, err := exec.Command(python, "-I", "-c", rewrite, in, out).CombinedOutput(); err != nil {
+		t.Fatalf("python could not rewrite the package: %v: %s", err, said)
+	}
+	body, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := zip.NewReader(bytes.NewReader(body), int64(len(body)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range r.File {
+		if f.Name == "[Content_Types].xml" && f.Method == 12 {
+			return body
+		}
+	}
+	t.Fatal("the rewritten package holds no content types part in bzip2, so this case would test nothing")
+	return nil
 }
 
 // garbledOffset is the PDF with the first digit of object 1's offset in its
