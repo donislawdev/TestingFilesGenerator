@@ -293,7 +293,7 @@ func planChildren(ctx context.Context, r format.Request, groups []format.Content
 				Label: r.Label,
 			})
 			if err != nil {
-				return nil, format.StopOr(ctx, core.Defect(fmt.Errorf("targz: the %s file inside cannot be made: %w", g.Format, err)))
+				return nil, format.MemberRefused(ctx, core.Says("format.TargzTheFileInsideCannotBe", "targz: the %s file inside cannot be made: %w", core.A("Format", g.Format), core.A("Err", err)), err)
 			}
 			numbered[g.Format]++
 			out = append(out, child{

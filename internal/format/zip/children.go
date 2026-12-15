@@ -55,7 +55,7 @@ func planChildren(ctx context.Context, r format.Request, groups []format.Content
 				Label: r.Label,
 			})
 			if err != nil {
-				return nil, format.StopOr(ctx, core.Refuse(core.Says("format.ZipTheFileInsideCannotBe", "zip: the %s file inside cannot be made: %w", core.A("Format", g.Format), core.A("Err", err))))
+				return nil, format.MemberRefused(ctx, core.Says("format.ZipTheFileInsideCannotBe", "zip: the %s file inside cannot be made: %w", core.A("Format", g.Format), core.A("Err", err)), err)
 			}
 			numbered[g.Format]++
 			out = append(out, child{

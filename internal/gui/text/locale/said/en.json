@@ -2110,6 +2110,11 @@
     "hash": "sha256-1978d684bebc",
     "other": "it takes a whole number of {{.Unit}}"
   },
+  "format.TargzTheFileInsideCannotBe": {
+    "description": "Said by internal/format/targz - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, {{.Err}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-35259cda98d1",
+    "other": "targz: the {{.Format}} file inside cannot be made: {{.Err}}"
+  },
   "format.TargzThePaddingOfThisCompressed": {
     "description": "Said by internal/format/targz - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.SolveRounds}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-aacb4fd044e0",

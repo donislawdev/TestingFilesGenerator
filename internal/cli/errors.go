@@ -385,6 +385,13 @@ func classifyFormat(err error) (int, bool) {
 	if errors.As(err, &nesting) {
 		return ExitFormat, true
 	}
+	// A file inside that its own format cannot make is a request no format
+	// here can deliver, the same class as a size below the minimum. It ended
+	// with RUNTIME, a fault of this program, until 2026-12-15 (O378).
+	var member *format.MemberRefusedError
+	if errors.As(err, &member) {
+		return ExitFormat, true
+	}
 	// A setting the format cannot carry is the same class again: the request
 	// is well formed and this file format has nowhere to put it. Deliberately
 	// not the code a misspelt key gets - that one is a typo in what somebody

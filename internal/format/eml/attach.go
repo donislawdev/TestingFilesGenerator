@@ -123,7 +123,7 @@ func (p *planner) attachment(c child) {
 func (p *planner) plan(desc format.Descriptor, size int64, place int) (child, error) {
 	cp, err := format.PlanWith(p.ctx, desc.Generator, p.request(desc, size, place))
 	if err != nil {
-		return child{}, format.StopOr(p.ctx, core.Refuse(core.Says("eml.TheAttachedFileCannotBe", "eml: the attached %s file cannot be made: %w", core.A("Format", desc.ID), core.A("Err", err))))
+		return child{}, format.MemberRefused(p.ctx, core.Says("eml.TheAttachedFileCannotBe", "eml: the attached %s file cannot be made: %w", core.A("Format", desc.ID), core.A("Err", err)), err)
 	}
 	if cp.Bytes > maxMessage {
 		return child{}, tooLarge(cp.Bytes)

@@ -1,6 +1,7 @@
 package format
 
 import (
+	"context"
 	"sort"
 	"strings"
 
@@ -95,6 +96,88 @@ func (e *NestingUnsupportedError) Said() core.Said {
 	return core.Says("format.NestingUnsupported",
 		"%s cannot hold %s yet - a file inside a file of its own format needs a depth limit first. Hold a different format, or make the inner file its own target",
 		core.A("Format", e.Format), core.A("Inner", e.Format))
+}
+
+// MemberRefusedError is a file a container carries that its own format
+// refused to make - too small for it, a value it does not take. The refusal is
+// about that file, and it says which one.
+//
+// It does not unwrap to the file's own refusal, on purpose. Wrapped with %w,
+// a PNG refusing 1 B read as the container refusing its size to everything
+// that asks errors.As for one: the engine raised the size of the container 64
+// times and gave up with a fault of the program (O378, measured on 2026-12-15
+// in zip, targz, eml, pdf, html and rtf). The sentence carries the file's own
+// refusal whole.
+type MemberRefusedError struct {
+	said core.Said
+	// member is the file's own refusal, read for its parts and never
+	// unwrapped.
+	member error
+}
+
+// MemberRefused is what a container gives back when planning a file it
+// carries failed with err: a stop as the stop, a fault of the program as a
+// fault, and a refusal as a MemberRefusedError saying said - the container's
+// sentence about the file, which takes err with %w for its words.
+func MemberRefused(ctx context.Context, said core.Said, err error) error {
+	if stop := ctx.Err(); stop != nil {
+		return stop
+	}
+	if core.IsDefect(err) {
+		return core.Refuse(said)
+	}
+	return &MemberRefusedError{said: said, member: err}
+}
+
+func (e *MemberRefusedError) Error() string { return e.said.String() }
+
+// Said is the whole refusal, for a window that says it in its own language.
+func (e *MemberRefusedError) Said() core.Said { return e.said }
+
+// What is the container's sentence with the file's own what in place of the
+// file's whole refusal, and Why and Instead are the file's. A report that lays
+// a refusal out in parts (tfg validate --json) gave the parts of the file
+// alone until 2026-12-15, with nothing saying it was a file inside.
+//
+// Only a refusal that is itself in parts is read for them, and only while the
+// sentence ends with it - the layouts of every container take the file's
+// refusal last. Anything else is the whole sentence with no parts.
+func (e *MemberRefusedError) What() string {
+	whole := e.said.String()
+	parted, ok := e.parted()
+	if !ok {
+		return whole
+	}
+	return strings.TrimSuffix(whole, e.member.Error()) + parted.What()
+}
+
+func (e *MemberRefusedError) Why() string {
+	if parted, ok := e.parted(); ok {
+		return parted.Why()
+	}
+	return ""
+}
+
+func (e *MemberRefusedError) Instead() string {
+	if parted, ok := e.parted(); ok {
+		return parted.Instead()
+	}
+	return ""
+}
+
+// parted is the file's own refusal in parts, when it is one and the
+// container's sentence ends with it.
+func (e *MemberRefusedError) parted() (inParts, bool) {
+	parted, ok := e.member.(inParts)
+	return parted, ok && strings.HasSuffix(e.said.String(), e.member.Error())
+}
+
+// inParts is a refusal that says what happened, why and what to do instead
+// apart, for a reader that lays them out apart.
+type inParts interface {
+	What() string
+	Why() string
+	Instead() string
 }
 
 // Containers lists the formats that accept contains, for a message that tells

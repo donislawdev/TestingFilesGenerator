@@ -121,6 +121,12 @@ because it turns other people's test suites red.
 
 ### Fixed
 
+- **A file inside that is too small for its format is refused as that file.**
+  A PNG of 1 B inside a message, a PDF, a page, an RTF document, a zip or a
+  tar.gz of a stated size ended with "did not settle in 64 raises" and exit
+  code 1, as if the program were at fault. The refusal now names the file
+  inside, its smallest size and what to ask for instead, and ends with exit
+  code 4. `tfg validate --json` names the file inside in `what`.
 - **A refused damage setting on Single batch is shown, even with its section
   shut.** Preview opens the damage's settings to mark the box it refused, as
   it already did for the format's settings.

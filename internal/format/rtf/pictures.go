@@ -157,8 +157,8 @@ func planPictures(ctx context.Context, r format.Request, s settings, fixed int64
 	for i := 0; i < s.pictures.Count; i++ {
 		cp, err := format.PlanWith(ctx, desc.Generator, format.Request{Bytes: s.pictures.Size, Seed: core.FileSeed(r.Seed, i), Label: r.Label})
 		if err != nil {
-			return nil, 0, format.StopOr(ctx, core.Refuse(core.Says("rtf.ThePictureCannotBe", "rtf: the %s picture cannot be made: %w",
-				core.A("Format", desc.ID), core.A("Err", err))))
+			return nil, 0, format.MemberRefused(ctx, core.Says("rtf.ThePictureCannotBe", "rtf: the %s picture cannot be made: %w",
+				core.A("Format", desc.ID), core.A("Err", err)), err)
 		}
 		if cp.Bytes > maxDocument {
 			return nil, 0, documentTooLarge(cp.Bytes)

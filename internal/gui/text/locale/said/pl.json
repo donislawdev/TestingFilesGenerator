@@ -420,6 +420,7 @@
   "format.TakesTrueOrFalse": { "hash": "sha256-20eb24e18b8f", "other": "przyjmuje true albo false" },
   "format.TakesWholeNumber": { "hash": "sha256-b075aeaef437", "other": "przyjmuje liczbę całkowitą" },
   "format.TakesWholeNumberOf": { "hash": "sha256-1978d684bebc", "other": "przyjmuje liczbę całkowitą {{.Unit}}" },
+  "format.TargzTheFileInsideCannotBe": { "hash": "sha256-35259cda98d1", "other": "targz: plik {{.Format}} w środku nie może powstać: {{.Err}}" },
   "format.TargzThePaddingOfThisCompressed": { "hash": "sha256-aacb4fd044e0", "other": "targz: dopełnienie tego skompresowanego archiwum nie ustala się po {{.SolveRounds}} rundach. Poproś o inny rozmiar albo ustaw Kompresję na brak" },
   "format.ThatIsWhatTheContentsCome": { "hash": "sha256-5a2c6dc3bbe0", "other": "tyle zajmuje zawartość po skompresowaniu, więc nic nie da się już odjąć" },
   "format.TheArchiveCommentCarriesAtMost": { "hash": "sha256-2b5084f09b68", "other": "komentarz archiwum mieści najwyżej {{.CommentLimit}} B, a najmniejsza dodatkowa część kosztuje {{.FillerOverhead}} B, więc nic pomiędzy tymi dwiema wartościami nie jest osiągalne" },

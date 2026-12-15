@@ -92,8 +92,8 @@ func planPictures(ctx context.Context, r format.Request, page settings, fixed in
 	for i := 0; i < s.Count; i++ {
 		cp, err := format.PlanWith(ctx, desc.Generator, format.Request{Bytes: s.Size, Seed: core.FileSeed(r.Seed, i), Label: r.Label})
 		if err != nil {
-			return nil, 0, format.StopOr(ctx, core.Refuse(core.Says("html.ThePictureCannotBe", "html: the %s picture cannot be made: %w",
-				core.A("Format", desc.ID), core.A("Err", err))))
+			return nil, 0, format.MemberRefused(ctx, core.Says("html.ThePictureCannotBe", "html: the %s picture cannot be made: %w",
+				core.A("Format", desc.ID), core.A("Err", err)), err)
 		}
 		if cp.Bytes > maxPage {
 			return nil, 0, pageTooLarge(cp.Bytes)
