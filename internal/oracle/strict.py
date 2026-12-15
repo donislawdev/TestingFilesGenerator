@@ -1670,8 +1670,17 @@ def opc_part(z, name):
     whose compression method no reader knows is a defect in the package, and
     it has to read as one rather than as a stack trace from the ZIP reader.
     Office packages are written with deflate or stored entries only.
+
+    Any other method is named here rather than left to the ZIP reader, whose
+    words for it differ between versions: 3.14 says the method is not
+    supported, 3.15 that the central directory and the local header disagree
+    (measured on 2026-12-15).
     """
     import zipfile
+    method = z.getinfo(name).compress_type
+    if method not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+        fail("the part %s cannot be read from the archive: its compression method is %d, "
+             "and an Office package uses 0 (stored) or 8 (deflate)" % (name, method))
     try:
         return z.read(name)
     except (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError) as exc:
