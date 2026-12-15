@@ -36,6 +36,11 @@ because it turns other people's test suites red.
   blue, a ramp of greys, lines from 2 pt to 0.1 pt, text from 6 pt to 12 pt and
   a mark at each corner. A page with little room shows fewer rows or parts.
 
+- **PDF pages can show a picture.** `images: jpg` puts a picture on every page
+  stored as a JPEG, and `images: png` stores it as the compressed rows of a
+  PNG. It is the same grey picture of 360 by 240 pixels in every file, drawn
+  under the heading up to 120 pt tall and smaller on a page with little room.
+
 - **PDF documents can carry files of any format.** `attachments`,
   `attachment_format` and `attachment_size` work as they do for EML, and a
   recipe can list several kinds with `contains`. A reader lists them in its

@@ -43,6 +43,9 @@ func carrying(label bool, o options, files int) core.Said {
 	case contentPrintTest:
 		what = append(what, core.Says("pdf.ThePrintTest", "a print test on every page"))
 	}
+	if o.images != imagesNone {
+		what = append(what, core.Says("pdf.ThePicture", "a picture on every page"))
+	}
 	if o.formFields != none {
 		what = append(what, core.Says("pdf.TheForm", "a form"))
 	}
@@ -89,6 +92,9 @@ func droppable(label bool, o options, files int) core.Conjoined {
 		drop = append(drop, core.Says("pdf.DropTable", "the table"))
 	case contentPrintTest:
 		drop = append(drop, core.Says("pdf.DropPrintTest", "the print test"))
+	}
+	if o.images != imagesNone {
+		drop = append(drop, core.Says("pdf.DropPictures", "the pictures"))
 	}
 	if o.formFields != none {
 		drop = append(drop, core.Says("pdf.DropForm", "the form"))

@@ -994,6 +994,21 @@
     "hash": "sha256-473287f8298d",
     "other": "string"
   },
+  "Choice.images.jpg": {
+    "description": "One entry of the images list, as the list shows it. A recipe and the command line write jpg, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-f8146b6cb496",
+    "other": "jpg"
+  },
+  "Choice.images.none": {
+    "description": "One entry of the images list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-140bedbf9c3f",
+    "other": "none"
+  },
+  "Choice.images.png": {
+    "description": "One entry of the images list, as the list shows it. A recipe and the command line write png, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-8f8cbb7dcf46",
+    "other": "png"
+  },
   "Choice.ip_version.mixed": {
     "description": "One entry of the ip_version list, as the list shows it. A recipe and the command line write mixed, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-3f8fee624f43",
@@ -1988,6 +2003,11 @@
     "description": "The sentence under the form_fields setting of the pdf format, after what it takes.",
     "hash": "sha256-90d5d344492e",
     "other": "Empty form fields on the first page, for a person or a test to fill in. Each kind gives one field: text to type in, checkbox to tick, radio to pick A or B, choice to pick from a list, signature to sign in. All gives one of each. The signature field is empty and holds no signature."
+  },
+  "Detail.format/pdf.images": {
+    "description": "The sentence under the images setting of the pdf format, after what it takes.",
+    "hash": "sha256-9def1af06f40",
+    "other": "A picture on every page, between the heading and what the page shows. Jpg stores it as a JPEG and png as the compressed rows of a PNG. It is the same picture of 360 by 240 pixels in every file, drawn up to 120 pt tall and smaller on a page with little room."
   },
   "Detail.format/pdf.keywords": {
     "description": "The sentence under the keywords setting of the pdf format, after what it takes.",
@@ -3088,6 +3108,11 @@
     "description": "The name beside the box of a setting a recipe writes as ids.",
     "hash": "sha256-f8f8e0aa3ac3",
     "other": "Feature IDs"
+  },
+  "Label.images": {
+    "description": "The name beside the box of a setting a recipe writes as images.",
+    "hash": "sha256-be7e2f201293",
+    "other": "Images"
   },
   "Label.inline": {
     "description": "The name beside the box of a setting a recipe writes as inline.",

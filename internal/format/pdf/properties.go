@@ -106,6 +106,15 @@ var properties = []format.Property{
 			"A page with little room shows fewer rows or parts, down to none.",
 	},
 	{
+		Name: "images", Kind: format.PropertyChoice, Group: pageContentGroup,
+		Choices: []string{imagesNone, imagesJPG, imagesPNG},
+		Default: imagesNone,
+		Detail: "A picture on every page, between the heading and what the page shows. " +
+			"Jpg stores it as a JPEG and png as the compressed rows of a PNG. " +
+			"It is the same picture of 360 by 240 pixels in every file, drawn up to 120 pt tall " +
+			"and smaller on a page with little room.",
+	},
+	{
 		Name: "form_fields", Kind: format.PropertyChoice, Group: formsAndLinks,
 		Choices: append(append([]string{none}, fieldKinds...), formAll),
 		Default: none,

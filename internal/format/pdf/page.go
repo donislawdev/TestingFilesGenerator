@@ -37,6 +37,10 @@ func pageContent(m memo, s sheet, index int) string {
 		b.WriteString("ET\n")
 	}
 
+	if s.pictureHeight > 0 {
+		b.WriteString(drawPicture(margin, s.picture, s.pictureHeight))
+	}
+
 	paper := m.opts.geometry(index)
 	switch m.opts.content {
 	case contentTable:

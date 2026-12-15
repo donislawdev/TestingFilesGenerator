@@ -36,6 +36,9 @@ type object struct {
 	value    string
 	stream   []byte
 	isStream bool
+	// binary is a stream that does not end in a line break of its own, a
+	// picture, so one is written after it and not counted in its length.
+	binary bool
 	// file is the attached file that is the stream, written by its own
 	// generator when the document is - nil for a stream of bytes.
 	file *attached
@@ -114,6 +117,15 @@ func streamed(entries string, data []byte) object {
 	return object{value: entries, stream: data, isStream: true}
 }
 
+// streamEnd is what follows the data of a stream of bytes: endstream, after
+// a line break that is the document's own for a picture.
+func (o object) streamEnd() string {
+	if o.binary {
+		return "\nendstream"
+	}
+	return "endstream"
+}
+
 // writeObjects writes objects one after another, numbered in order from 1,
 // and says where in body each one starts.
 //
@@ -136,10 +148,11 @@ func writeObjects(body *body, objects []object) []int64 {
 		case o.isStream:
 			// The data of every stream this package draws ends in a line
 			// break of its own, which counts in its length, so endstream
-			// follows it directly.
+			// follows it directly. A picture's does not, so it gets one
+			// that is the document's, as an attached file does.
 			fmt.Fprintf(body, "<</Length %d%s>>\nstream\n", len(o.stream), o.value)
 			body.Write(o.stream)
-			body.WriteString("endstream")
+			body.WriteString(o.streamEnd())
 		default:
 			body.WriteString(o.value)
 		}

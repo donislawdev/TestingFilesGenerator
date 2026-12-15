@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -43,7 +44,7 @@ import (
 // where it leads. Every case says what it must print, and a case that set
 // neither must print none - the file with nothing set is the negative control.
 func TestEveryPdfSettingSurvivesItsReferenceTool(t *testing.T) {
-	for _, tool := range []string{"pdfinfo", "pdftohtml", "pdfdetach", "pdftoppm"} {
+	for _, tool := range []string{"pdfinfo", "pdftohtml", "pdfdetach", "pdftoppm", "pdfimages"} {
 		if _, err := exec.LookPath(tool); err != nil {
 			t.Skipf("%s is not installed, so no PDF setting was read back - install poppler to run this", tool)
 		}
@@ -101,6 +102,8 @@ func TestEveryPdfSettingSurvivesItsReferenceTool(t *testing.T) {
 				checkPdfForm(t, path, widgets, words)
 			}
 			checkPdfContent(t, path, c.set["content"], words)
+			pages, _ := strconv.Atoi(info["Pages"])
+			checkPdfPictures(t, path, c.set["images"], pages, words, widgets)
 			if res := oracle.Strict("pdf", path); res.Available && res.Err != nil {
 				t.Errorf("the structural check refuses it: %v", res.Err)
 			}
@@ -306,6 +309,25 @@ func pdfWitnessCases() []pdfWitnessCase {
 			name: "a table on the narrowest page",
 			set:  map[string]string{"content": "table", "page_size": "a5"},
 			want: map[string]string{"Pages": "1"},
+		},
+		{
+			name: "a picture as a JPEG on pages of every size",
+			set:  map[string]string{"images": "jpg", "pages": "5", "page_size": "mixed", "content": "table"},
+			want: map[string]string{"Pages": "5"},
+		},
+		{
+			// The least room a picture has: under both links and the whole
+			// form, on the shortest paper.
+			name: "a picture as the rows of a PNG under a form on the shortest page",
+			set: map[string]string{
+				"images": "png", "form_fields": "all", "pages": "2", "page_size": "a5", "orientation": "landscape", "links": "both",
+			},
+			want: map[string]string{"Form": "AcroForm", "Pages": "2"},
+			structure: []string{
+				"link on 1 to 2 Next page", "link on 2 to 1 Next page",
+				"link on 1 to https://example.com/ https://example.com/",
+			},
+			widgets: 6,
 		},
 		{
 			name: "a print test",

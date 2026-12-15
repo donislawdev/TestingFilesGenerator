@@ -52,6 +52,8 @@ type memo struct {
 	label string
 	// files are the files the document carries, planned and not yet made.
 	files []*attached
+	// picture is the picture every page shows, nil for a document without.
+	picture *encodedPicture
 	// parts is everything up to and including the trailer: the document's
 	// own bytes, a few kilobytes a page, and the attached files between them,
 	// which their generators write when the document is written.
@@ -74,21 +76,11 @@ func (g generator) Plan(r format.Request) (format.Plan, error) {
 
 // PlanContext is Plan, stoppable between one attached file and the next.
 func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan, error) {
-	opts, err := readOptions(r.Properties)
+	m, groups, err := memoOf(ctx, r)
 	if err != nil {
 		return format.Plan{}, err
 	}
-	files, groups, err := attachments(ctx, r)
-	if err != nil {
-		return format.Plan{}, err
-	}
-
-	label := ""
-	if r.Label {
-		label = r.LabelText("pdf")
-	}
-
-	m := memo{opts: opts, seed: r.Seed, label: label, files: files}
+	opts, files := m.opts, m.files
 	m.parts, m.suffix, m.at = document(m, 0)
 	if m.at.last > largestOffset {
 		return format.Plan{}, beyondTheTable(m.at.last)
@@ -149,6 +141,28 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 	return p, nil
 }
 
+// memoOf is the document a request asks for before its size is worked out:
+// its settings, the files it carries, its label and the picture its pages
+// show - and the groups of files it was asked to carry, for the manifest.
+func memoOf(ctx context.Context, r format.Request) (memo, []format.Content, error) {
+	opts, err := readOptions(r.Properties)
+	if err != nil {
+		return memo{}, nil, err
+	}
+	files, groups, err := attachments(ctx, r)
+	if err != nil {
+		return memo{}, nil, err
+	}
+	m := memo{opts: opts, seed: r.Seed, files: files}
+	if r.Label {
+		m.label = r.LabelText("pdf")
+	}
+	if m.picture, err = pictureOf(opts); err != nil {
+		return memo{}, nil, err
+	}
+	return m, groups, nil
+}
+
 // described is what the manifest says about the file: what is in it, so a
 // test can assert on it without opening the PDF.
 //
@@ -172,6 +186,7 @@ func described(m memo, labelled bool) map[string]any {
 		"producer":                   o.info.producer,
 		"form_fields":                o.formFields,
 		"content":                    o.content,
+		"images":                     o.images,
 		"bookmarks":                  o.bookmarks,
 		"links":                      o.links,
 	}

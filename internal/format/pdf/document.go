@@ -81,9 +81,9 @@ func objectsOf(m memo) []object {
 		paper := m.opts.geometry(i)
 		s := sheetOf(m, i)
 		objects = append(objects,
-			plain(fmt.Sprintf("<</Type/Page/Parent %s/MediaBox[0 0 %d %d]%s/Contents %s/Resources<</Font<</F1 %s>>>>%s>>",
+			plain(fmt.Sprintf("<</Type/Page/Parent %s/MediaBox[0 0 %d %d]%s/Contents %s/Resources<</Font<</F1 %s>>%s>>%s>>",
 				ref(pagesNumber), paper.width, paper.height, rotate, ref(contentNumber(i)), ref(fontNumber),
-				annotations(m, s, i, f.widgets))),
+				pictureResource(n), annotations(m, s, i, f.widgets))),
 			streamed("", []byte(pageContent(m, s, i))),
 		)
 	}
@@ -91,6 +91,9 @@ func objectsOf(m memo) []object {
 		objects = append(objects, outline(n.outline, pages)...)
 	}
 	objects = append(objects, f.objects...)
+	if n.picture > 0 {
+		objects = append(objects, pictureObject(*m.picture))
+	}
 	if n.files > 0 {
 		objects = append(objects, fileObjects(m.files, n.files)...)
 	}
@@ -108,6 +111,7 @@ func objectsOf(m memo) []object {
 type numbers struct {
 	outline int
 	form    int
+	picture int
 	files   int
 	end     int
 }
@@ -120,6 +124,9 @@ func numbersOf(o options, files int) numbers {
 	}
 	if k := formSize(o); k > 0 {
 		n.form, next = next, next+k
+	}
+	if o.images != imagesNone {
+		n.picture, next = next, next+1
 	}
 	if files > 0 {
 		n.files, next = next, next+2*files
