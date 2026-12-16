@@ -1,6 +1,9 @@
 package preset
 
 import (
+	"strconv"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 )
 
@@ -225,8 +228,18 @@ func expandPdfIntake(args Args) ([]byte, error) {
 		return nil, err
 	}
 
+	// The count as a number writes it, rather than as it was typed: 0500 and
+	// +7 are whole numbers the parameter takes, and the file name and the
+	// purpose would carry them as they stand.
+	pages, err := strconv.Atoi(args[longPagesParam])
+	if err != nil {
+		// The parameter's declaration has already judged the value, so only a
+		// fault of this program reaches here.
+		return nil, core.Defect(err)
+	}
+
 	files := everydayFiles(pdf)
-	files = append(files, longFile(pdf, args[longPagesParam]), attachedFile(pdf))
+	files = append(files, longFile(pdf, strconv.Itoa(pages)), attachedFile(pdf))
 	files = append(files, lockedFiles(pdf)...)
 	files = append(files, damagedFiles(pdf)...)
 

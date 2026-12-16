@@ -80,6 +80,8 @@ func TestEjectingAPresetGivesTheBytesItAlwaysGave(t *testing.T) {
 		{id: "tabular-import", args: preset.Args{"rows": "100"}, bytes: 6042, sum: "7187e6a619e46a6f376361af433a45f9f4035c06f185c3cce7836179a3d4c2c0"},
 		{id: "tabular-import", args: preset.Args{"columns": "5"}, bytes: 6042, sum: "81b712fe1186372ffdbf0d7c92ca753e5fac0f9083bb101695c4f0d37d8d4644"},
 		{id: "pdf-intake", args: preset.Args{}, bytes: 7992, sum: "9728089289047213a04b0b621af3b1f08896bf5f9193d1790a1b7269b76aa07b"},
+		// The page count is written as a number writes it, so 0500 is the default set.
+		{id: "pdf-intake", args: preset.Args{"pages": "0500"}, bytes: 7992, sum: "9728089289047213a04b0b621af3b1f08896bf5f9193d1790a1b7269b76aa07b"},
 		{id: "pdf-intake", args: preset.Args{"pages": "2"}, bytes: 7984, sum: "c55126479bf2df73169d506be2099dc09ec922e812637a615fb745c2c73badf3"},
 		{id: "pdf-intake", args: preset.Args{"pages": "5000"}, bytes: 7996, sum: "c3e3a378e328976bbb02c2c804d02e20bcf1514511f25b4f35a133241085783f"},
 		{id: "pdf-intake", args: preset.Args{"pages": "1"}, refused: "pdf-intake: pages cannot be \"1\" - it takes a whole number of pages from 2 to 5000"},
