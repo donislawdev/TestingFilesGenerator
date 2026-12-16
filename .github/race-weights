@@ -30,12 +30,19 @@
 # 97.8 s and 73.5 s on an Intel Xeon 8370C in the run on main after #279,
 # where their parts took 1.00 and 1.08 of their weights, so as measured.
 #
+# TestTheMinimumOfAPdfStandsWhateverTheSeedIsWithEveryPartAtOnce came on
+# 2026-12-16: 172.7 s in a part on an EPYC 7763 whose listed tests took 0.98
+# of their weights (median of ten, tools/race-ratio.py), so 175.9. The same
+# part took TestTheMinimumStandsWhateverTheSeedIsUnderEveryDeclaredChoice to
+# 41.7 s, up from 27.9, because PDF has more settings to combine, so 42.6.
+#
 # A test that is not here and takes 60 s or more fails its part with the line
 # to add. A test that is here and no longer exists fails every part.
 unlisted 0.58
 348.3 TestAFormatRefusesASizeItCannotDescribe
 343.3 TestAFilmStoppedHalfWayLeavesNoHelperRunning
 329.9 TestEveryFormatHitsTheOrderedSizeExactly
+175.9 TestTheMinimumOfAPdfStandsWhateverTheSeedIsWithEveryPartAtOnce
 167.5 TestACompressedZipIsEitherWrittenAtItsSizeOrRefusedInWords
 162.6 TestEveryScreenStillDrawsItsStoredPicture
 142.2 TestEveryTileOfAFilmIsGav1dsCodingOfItsPixelsAndDecodesAsItDoesAlone
@@ -67,6 +74,7 @@ unlisted 0.58
 52.2 TestChoosingAToolLaysTheScreenOutAsIfItOpenedWithIt
 52.2 TestThePicturesPlannedAtOnceHoldNoMoreThanTheMemorySettingLeaves
 52.0 TestEveryLanguageDescribesEverythingTheProgramCanProduce
+42.6 TestTheMinimumStandsWhateverTheSeedIsUnderEveryDeclaredChoice
 38.6 TestAContainerStopsBetweenTheFilesItPlans
 37.5 TestEveryPictureNamedAfterARefusalShowsOne
 36.7 TestJxlStillFitsWhenTheQualityIsNotTheOneTheCeilingsWereMeasuredAt
@@ -74,7 +82,6 @@ unlisted 0.58
 35.9 TestTheArchiveScanFindsEveryTrapItNames
 34.0 TestOurOwnGeneratorsHaveNotDrifted
 29.9 TestTheSameSeedGivesTheSameBytes
-27.9 TestTheMinimumStandsWhateverTheSeedIsUnderEveryDeclaredChoice
 24.9 TestEveryEMLSettingSurvivesItsReferenceTool
 24.2 TestAPictureSaysItCarriesItsLabelOnlyWhenItsTextIsWhole
 23.2 TestAnAVIFLargerThanOneAV1TileSurvivesItsReferenceTool
