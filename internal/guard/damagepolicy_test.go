@@ -43,6 +43,9 @@ func TestTheManifestSaysTheOutcomeDependsWhereReadersDiffer(t *testing.T) {
 		{"png", nil, damage.AppendJunk, false},
 		{"txt", nil, damage.AppendJunk, true},
 		{"txt", map[string]string{"encoding": "utf-16le"}, damage.AppendJunk, false},
+		// What follows the closing boundary is the epilogue RFC 2046 tells a
+		// reader to ignore.
+		{"multipart", nil, damage.AppendJunk, false},
 		{"png", nil, damage.ZeroHead, true},
 	} {
 		dir := t.TempDir()

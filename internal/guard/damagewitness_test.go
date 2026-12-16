@@ -85,6 +85,9 @@ var policyRefusals = map[[2]string][]string{
 	{damage.AppendJunk, "xlsx"}:  {"the comment declares"},
 	{damage.AppendJunk, "pptx"}:  {"the comment declares"},
 	{damage.AppendJunk, "targz"}: {"of trailer should follow the stream"},
+	// The epilogue RFC 2046 tells a reader to ignore, which the check of the
+	// shape this tool writes does not take.
+	{damage.AppendJunk, "multipart"}: {"has bytes after its closing boundary"},
 	{damage.AppendJunk, "eml"}: {"a part is not shaped the way this tool writes one", "RFC 5322 asks for",
 		"after its closing boundary", "is not a line of base64",
 		// A rule the junk breaks only when its random bytes hold a CR or an
