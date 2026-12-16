@@ -186,6 +186,11 @@ type setFile struct {
 	// usually leaves expected empty, so the engine judges it from what the
 	// damage declares rather than from a second copy of that here.
 	damage string
+	// contains is the files a container holds, and nil for every other file.
+	// A file with contents takes its size from them rather than from size,
+	// the way a form around one file of exactly a limit is that file and the
+	// bytes of the form, whatever they come to.
+	contains []format.Content
 }
 
 // bytes is the size this file is asked for.
@@ -207,8 +212,15 @@ func (f setFile) bytes() int64 {
 // one level down: a set missing the three files the run was about still looks
 // like a set.
 func (f setFile) refused() error {
-	_, err := f.desc.Plan(f.request())
+	_, err := f.planned()
 	return err
+}
+
+// planned is refused with the size the format would write the file at, for a
+// set that has to know how much a container adds around what it holds.
+func (f setFile) planned() (int64, error) {
+	p, err := f.desc.Plan(f.request())
+	return p.Bytes, err
 }
 
 // sampleAtLeast is how big a file about its name or its insides is: the
@@ -226,6 +238,9 @@ func sampleAtLeast(desc format.Descriptor, sample int64) int64 {
 // request is what refused asks the format - one place, so that a set that
 // skips a question it has already asked keys it by the question itself.
 func (f setFile) request() format.Request {
+	if f.contains != nil {
+		return format.Request{Label: true, Properties: f.props, SizeFromContents: true, Contains: f.contains}
+	}
 	return format.Request{Label: true, Properties: f.props, Bytes: f.bytes()}
 }
 
@@ -238,13 +253,25 @@ func (f setFile) draft() recipe.TargetDraft {
 	if f.damage != "" {
 		damage = []recipe.DamageDraft{{Type: f.damage}}
 	}
+	size := strconv.FormatInt(f.bytes(), 10)
+	var contains []recipe.ContentDraft
+	if f.contains != nil {
+		size = ""
+		contains = make([]recipe.ContentDraft, 0, len(f.contains))
+		for _, c := range f.contains {
+			contains = append(contains, recipe.ContentDraft{
+				Format: c.Format, Count: strconv.Itoa(c.Count), Size: strconv.FormatInt(c.Bytes, 10),
+			})
+		}
+	}
 	return recipe.TargetDraft{
 		ID: f.id, Format: f.desc.ID, Count: count,
-		Size: strconv.FormatInt(f.bytes(), 10), Name: f.name, Group: f.group,
+		Size: size, Name: f.name, Group: f.group,
 		Purpose:  f.purpose,
 		SendAs:   f.sendAs,
 		Expected: f.expected, ExpectedReason: f.reason,
 		Properties: f.props,
+		Contains:   contains,
 		Damage:     damage,
 	}
 }

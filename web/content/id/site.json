@@ -282,6 +282,27 @@
       "details": {
         "pages": "Berapa halaman dokumen panjang itu. Nama filenya memuat angka tersebut, dan anggaran di atas ikut berubah."
       }
+    },
+    "server-limits": {
+      "question": "Apakah server saya menolak permintaan begitu melewati batasnya, dan apakah ia ikut menghitung formulir di sekitar file?",
+      "title": "Batas server",
+      "pageTitle": "Permintaan uji untuk batas unggahan - ukuran permintaan, ukuran file, dan jumlah file",
+      "description": "Body permintaan tepat di batas unggahan server Anda dan sedikit melewatinya - untuk seluruh permintaan, satu file, dan jumlah file - dikirim sebagai formulir atau sebagai JSON dengan file dalam base64. Dimulai dari nilai bawaan nginx, PHP, Spring, atau ASP.NET.",
+      "catches": [
+        "kesalahan selisih satu di setiap batas",
+        "batas yang menghitung file dan bukan seluruh permintaan, sehingga formulir yang sedikit melewati batas tetap lolos",
+        "permintaan di atas batas yang diteruskan dengan formulir kosong dan disimpan sebagai unggahan tanpa file",
+        "file di atas batas file yang diteruskan dengan galat di sampingnya yang tidak pernah diperiksa kode",
+        "batas yang diperiksa pada file hasil dekode, sehingga body JSON dengan file dalam base64 lolos di atas batas",
+        "file yang melewati batas jumlah dibuang tanpa pemberitahuan, sehingga file yang tersimpan lebih sedikit daripada yang dikirim"
+      ],
+      "details": {
+        "stack": "Server tempat API Anda berjalan. Set ini dimulai dari batas yang dimiliki server itu ketika tidak ada yang mengubahnya, dan tiga pengaturan di bawah menggantikan yang mana pun.",
+        "body-limit": "Permintaan terbesar yang diterima server Anda, formulir beserta file-filenya. Biarkan kosong untuk nilai bawaan server yang dipilih.",
+        "file-limit": "File tunggal terbesar yang diterima server Anda. Biarkan kosong untuk nilai bawaan server yang dipilih, atau tanpa batas seperti itu jika servernya tidak punya.",
+        "max-files": "Berapa banyak file yang diterima server Anda dalam satu permintaan. Biarkan kosong untuk nilai bawaan server yang dipilih. Nol berarti tanpa batas seperti itu, dan file-file tersebut dikeluarkan dari set.",
+        "format": "Jenis file di dalam permintaan. Permintaannya berupa formulir, dan untuk nginx dan ASP.NET juga body JSON."
+      }
     }
   },
   "commands": {

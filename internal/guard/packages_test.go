@@ -79,6 +79,14 @@ func packages(t *testing.T) []pkg {
 	var out []pkg
 	nestedModules = nil
 	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		// A folder that is gone by the time the walk opens it held no
+		// package of this module. The guard of a path that leads into the
+		// tree (packagingrefusal_test.go) makes one in the root for its own
+		// run, and the commit gate runs guards side by side, so another
+		// guard's walk once listed it and failed to open it (2026-12-16).
+		if err != nil && p != root && errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
 		if err != nil {
 			return err
 		}

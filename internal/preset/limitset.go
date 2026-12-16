@@ -45,6 +45,17 @@ type step struct {
 	accept bool
 }
 
+// expectation is what a reasonably built system does with a file at this
+// step: takes it at and under the limit, and turns it away over it for
+// size_limit. An accepted file states no reason. Every set laid out around a
+// limit asks this, so the sentence exists once.
+func (one step) expectation() (expected, reason string) {
+	if one.accept {
+		return "accept", ""
+	}
+	return "reject", "size_limit"
+}
+
 // limitSet is a declared limit and everything needed to lay files out around it.
 type limitSet struct {
 	// preset and setting name what a refusal is about: which preset could not
@@ -175,15 +186,11 @@ func (s limitSet) drafts(set []step) []recipe.TargetDraft {
 			// The id stays as it was. It derives the seed, so putting the limit
 			// in it would move the bytes of every file in this set for a change
 			// that is about telling two directories apart.
-			Name:     s.limitText + "_" + one.id + s.desc.Extension,
-			Group:    s.group,
-			Expected: "accept",
-			Purpose:  s.purpose(one),
+			Name:    s.limitText + "_" + one.id + s.desc.Extension,
+			Group:   s.group,
+			Purpose: s.purpose(one),
 		}
-		if !one.accept {
-			draft.Expected = "reject"
-			draft.ExpectedReason = "size_limit"
-		}
+		draft.Expected, draft.ExpectedReason = one.expectation()
 		out = append(out, draft)
 	}
 	return out

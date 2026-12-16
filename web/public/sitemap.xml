@@ -76,6 +76,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/presets/picture-sizes/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/presets/server-limits/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/presets/size-boundaries/</loc>
   </url>
   <url>
@@ -134,6 +137,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/ar/presets/picture-sizes/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/ar/presets/server-limits/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/ar/presets/size-boundaries/</loc>
@@ -196,6 +202,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/cs/predvolby/picture-sizes/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/cs/predvolby/server-limits/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/cs/predvolby/size-boundaries/</loc>
   </url>
   <url>
@@ -254,6 +263,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/de/presets/picture-sizes/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/de/presets/server-limits/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/de/presets/size-boundaries/</loc>
@@ -316,6 +328,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/es/presets/picture-sizes/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/es/presets/server-limits/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/es/presets/size-boundaries/</loc>
   </url>
   <url>
@@ -374,6 +389,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/fr/prereglages/picture-sizes/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/fr/prereglages/server-limits/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/fr/prereglages/size-boundaries/</loc>
@@ -436,6 +454,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/hi/presets/picture-sizes/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/hi/presets/server-limits/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/hi/presets/size-boundaries/</loc>
   </url>
   <url>
@@ -494,6 +515,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/id/preset/picture-sizes/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/id/preset/server-limits/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/id/preset/size-boundaries/</loc>
@@ -556,6 +580,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/it/preset/picture-sizes/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/it/preset/server-limits/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/it/preset/size-boundaries/</loc>
   </url>
   <url>
@@ -614,6 +641,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/ja/presets/picture-sizes/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/ja/presets/server-limits/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/ja/presets/size-boundaries/</loc>
@@ -676,6 +706,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/ko/presets/picture-sizes/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/ko/presets/server-limits/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/ko/presets/size-boundaries/</loc>
   </url>
   <url>
@@ -734,6 +767,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/nl/presets/picture-sizes/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/nl/presets/server-limits/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/nl/presets/size-boundaries/</loc>
@@ -796,6 +832,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/pl/presety/picture-sizes/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/pl/presety/server-limits/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/pl/presety/size-boundaries/</loc>
   </url>
   <url>
@@ -854,6 +893,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/pt-br/presets/picture-sizes/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/pt-br/presets/server-limits/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/pt-br/presets/size-boundaries/</loc>
@@ -916,6 +958,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/ro/presetari/picture-sizes/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/ro/presetari/server-limits/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/ro/presetari/size-boundaries/</loc>
   </url>
   <url>
@@ -974,6 +1019,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/ru/presets/picture-sizes/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/ru/presets/server-limits/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/ru/presets/size-boundaries/</loc>
@@ -1036,6 +1084,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/th/presets/picture-sizes/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/th/presets/server-limits/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/th/presets/size-boundaries/</loc>
   </url>
   <url>
@@ -1094,6 +1145,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/tr/hazir-ayarlar/picture-sizes/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/tr/hazir-ayarlar/server-limits/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/tr/hazir-ayarlar/size-boundaries/</loc>
@@ -1156,6 +1210,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/uk/presets/picture-sizes/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/uk/presets/server-limits/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/uk/presets/size-boundaries/</loc>
   </url>
   <url>
@@ -1214,6 +1271,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/vi/preset/picture-sizes/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/vi/preset/server-limits/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/vi/preset/size-boundaries/</loc>
@@ -1276,6 +1336,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/zh-hans/presets/picture-sizes/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/zh-hans/presets/server-limits/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/zh-hans/presets/size-boundaries/</loc>
   </url>
   <url>
@@ -1334,6 +1397,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/zh-hant/presets/picture-sizes/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/zh-hant/presets/server-limits/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/zh-hant/presets/size-boundaries/</loc>

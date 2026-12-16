@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"slices"
 	"sort"
+	"strings"
 	"sync"
 	"testing"
 
@@ -171,8 +172,16 @@ func outcomesOf(id, dir string) ([]site.Outcome, error) {
 // a copy nobody compares is the defect this whole site exists to prevent: the
 // questions were copies for a month before this and nothing held them. And the
 // number of sentences - a Polish page with one catch fewer renders without a
-// complaint and says less than the English one.
+// complaint and says less than the English one. A word that is only spaces
+// renders as nothing as well, and is as missing as one left out.
 func TestEveryPresetIsDescribedInEveryLanguage(t *testing.T) {
+	// The canary: a catch and a setting of nothing but spaces and a tab have
+	// to be found, beside words that are there.
+	spaces := site.PresetText{Question: "q", Title: "t", PageTitle: "p", Description: "d",
+		Catches: []string{"c", " "}, Details: map[string]string{"x": "x", "y": "\t "}}
+	if got := blankParts(spaces); len(got) != 2 {
+		t.Fatalf("canary: a catch and a setting of spaces read as %q, not as two blank parts - nothing blank would be found", got)
+	}
 	langs := languagesOnDisk(t)
 	sawEnglish := false
 	for _, lang := range langs {
@@ -198,8 +207,8 @@ func TestEveryPresetIsDescribedInEveryLanguage(t *testing.T) {
 
 func describesItsPreset(t *testing.T, lang site.Language, p preset.Preset, text site.PresetText) {
 	t.Helper()
-	if text.Question == "" || text.Title == "" || text.PageTitle == "" || text.Description == "" {
-		t.Errorf("the preset %q is missing a question, title, page title or description in %s", p.ID, lang.Code)
+	if blank := blankParts(text); len(blank) > 0 {
+		t.Errorf("the preset %q has nothing to say for %s in %s", p.ID, strings.Join(blank, ", "), lang.Code)
 	}
 	if len(text.Catches) != len(p.Catches) {
 		t.Errorf("the registry says %d things %q catches and %s says %d", len(p.Catches), p.ID, lang.Code, len(text.Catches))
@@ -218,6 +227,14 @@ func describesItsPreset(t *testing.T, lang site.Language, p preset.Preset, text 
 			if ok && lang.Code == "en" && said != param.Shape {
 				t.Errorf("the registry says --%s of %q takes %q and the English page says %q", param.Name, p.ID, param.Shape, said)
 			}
+		}
+	}
+	// A flag the preset reads with a sentence of its own is described like a
+	// parameter, and one without stays with the shared sentence of the site.
+	for name := range p.ReadDetails {
+		declared[name] = true
+		if _, ok := text.Details[name]; !ok {
+			t.Errorf("--%s of %q has a sentence of its own in the program and none in %s", name, p.ID, lang.Code)
 		}
 	}
 	for name := range text.Details {
@@ -241,6 +258,37 @@ func describesItsPreset(t *testing.T, lang site.Language, p preset.Preset, text 
 			t.Errorf("the registry describes --%s of %q as %q and the English page says %q", param.Name, p.ID, param.Detail, said)
 		}
 	}
+	for name, detail := range p.ReadDetails {
+		if said := text.Details[name]; said != detail {
+			t.Errorf("the registry describes --%s of %q as %q and the English page says %q", name, p.ID, detail, said)
+		}
+	}
+}
+
+// blankParts names each part of a preset page that is empty or only spaces.
+func blankParts(text site.PresetText) []string {
+	var out []string
+	parts := []struct{ name, said string }{
+		{"the question", text.Question}, {"the title", text.Title},
+		{"the page title", text.PageTitle}, {"the description", text.Description},
+	}
+	for _, part := range parts {
+		if strings.TrimSpace(part.said) == "" {
+			out = append(out, part.name)
+		}
+	}
+	for i, c := range text.Catches {
+		if strings.TrimSpace(c) == "" {
+			out = append(out, fmt.Sprintf("catch %d", i+1))
+		}
+	}
+	for name, detail := range text.Details {
+		if strings.TrimSpace(detail) == "" {
+			out = append(out, "--"+name)
+		}
+	}
+	sort.Strings(out)
+	return out
 }
 
 // TestEveryReactionHasItsMeaningInEveryLanguage asks for the words of every

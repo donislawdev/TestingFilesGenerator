@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="content-language" content="vi">
+<title>Yêu cầu kiểm thử giới hạn tải lên - kích thước yêu cầu, kích thước tệp và số tệp</title>
+<meta name="description" content="Thân yêu cầu đúng ở các giới hạn tải lên của máy chủ bạn và vượt quá một chút - cho cả yêu cầu, một tệp và số tệp - gửi dưới dạng biểu mẫu hoặc JSON chứa tệp ở dạng base64. Bắt đầu từ giá trị mặc định của nginx, PHP, Spring hoặc ASP.NET.">
+<link rel="canonical" href="https://testingfilesgenerator.donislawdev.com/vi/preset/server-limits/">
+<link rel="alternate" hreflang="en" href="https://testingfilesgenerator.donislawdev.com/presets/server-limits/">
+<link rel="alternate" hreflang="ar" href="https://testingfilesgenerator.donislawdev.com/ar/presets/server-limits/">
+<link rel="alternate" hreflang="cs" href="https://testingfilesgenerator.donislawdev.com/cs/predvolby/server-limits/">
+<link rel="alternate" hreflang="de" href="https://testingfilesgenerator.donislawdev.com/de/presets/server-limits/">
+<link rel="alternate" hreflang="es" href="https://testingfilesgenerator.donislawdev.com/es/presets/server-limits/">
+<link rel="alternate" hreflang="fr" href="https://testingfilesgenerator.donislawdev.com/fr/prereglages/server-limits/">
+<link rel="alternate" hreflang="hi" href="https://testingfilesgenerator.donislawdev.com/hi/presets/server-limits/">
+<link rel="alternate" hreflang="id" href="https://testingfilesgenerator.donislawdev.com/id/preset/server-limits/">
+<link rel="alternate" hreflang="it" href="https://testingfilesgenerator.donislawdev.com/it/preset/server-limits/">
+<link rel="alternate" hreflang="ja" href="https://testingfilesgenerator.donislawdev.com/ja/presets/server-limits/">
+<link rel="alternate" hreflang="ko" href="https://testingfilesgenerator.donislawdev.com/ko/presets/server-limits/">
+<link rel="alternate" hreflang="nl" href="https://testingfilesgenerator.donislawdev.com/nl/presets/server-limits/">
+<link rel="alternate" hreflang="pl" href="https://testingfilesgenerator.donislawdev.com/pl/presety/server-limits/">
+<link rel="alternate" hreflang="pt-BR" href="https://testingfilesgenerator.donislawdev.com/pt-br/presets/server-limits/">
+<link rel="alternate" hreflang="ro" href="https://testingfilesgenerator.donislawdev.com/ro/presetari/server-limits/">
+<link rel="alternate" hreflang="ru" href="https://testingfilesgenerator.donislawdev.com/ru/presets/server-limits/">
+<link rel="alternate" hreflang="th" href="https://testingfilesgenerator.donislawdev.com/th/presets/server-limits/">
+<link rel="alternate" hreflang="tr" href="https://testingfilesgenerator.donislawdev.com/tr/hazir-ayarlar/server-limits/">
+<link rel="alternate" hreflang="uk" href="https://testingfilesgenerator.donislawdev.com/uk/presets/server-limits/">
+<link rel="alternate" hreflang="vi" href="https://testingfilesgenerator.donislawdev.com/vi/preset/server-limits/">
+<link rel="alternate" hreflang="zh-Hans" href="https://testingfilesgenerator.donislawdev.com/zh-hans/presets/server-limits/">
+<link rel="alternate" hreflang="zh-Hant" href="https://testingfilesgenerator.donislawdev.com/zh-hant/presets/server-limits/">
+<link rel="alternate" hreflang="x-default" href="https://testingfilesgenerator.donislawdev.com/presets/server-limits/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Testing Files Generator">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Yêu cầu kiểm thử giới hạn tải lên - kích thước yêu cầu, kích thước tệp và số tệp">
+<meta property="og:description" content="Thân yêu cầu đúng ở các giới hạn tải lên của máy chủ bạn và vượt quá một chút - cho cả yêu cầu, một tệp và số tệp - gửi dưới dạng biểu mẫu hoặc JSON chứa tệp ở dạng base64. Bắt đầu từ giá trị mặc định của nginx, PHP, Spring hoặc ASP.NET.">
+<meta property="og:url" content="https://testingfilesgenerator.donislawdev.com/vi/preset/server-limits/">
+<meta property="og:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Testing Files Generator - tệp kiểm thử thật đúng kích thước, kèm manifest nêu cách hệ thống của bạn cần phản ứng với từng tệp">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ar_AR">
+<meta property="og:locale:alternate" content="cs_CZ">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="hi_IN">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="nl_NL">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ro_RO">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="th_TH">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:locale:alternate" content="uk_UA">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Yêu cầu kiểm thử giới hạn tải lên - kích thước yêu cầu, kích thước tệp và số tệp">
+<meta name="twitter:description" content="Thân yêu cầu đúng ở các giới hạn tải lên của máy chủ bạn và vượt quá một chút - cho cả yêu cầu, một tệp và số tệp - gửi dưới dạng biểu mẫu hoặc JSON chứa tệp ở dạng base64. Bắt đầu từ giá trị mặc định của nginx, PHP, Spring hoặc ASP.NET.">
+<meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Testing Files Generator - tệp kiểm thử thật đúng kích thước, kèm manifest nêu cách hệ thống của bạn cần phản ứng với từng tệp">
+<meta name="theme-color" content="#131417">
+<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Trang chủ",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com/vi/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Preset",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com\/vi\/preset\/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Giới hạn máy chủ",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com\/vi\/preset\/server-limits\/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Chuyển đến nội dung</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/vi/">
+      <img src="/assets/icon.png" width="28" height="28" alt="" loading="lazy">
+      <span>Testing Files Generator</span>
+    </a>
+    <nav class="mainnav" aria-label="Chính">
+      <a href="/vi/">Trang chủ</a>
+      <a href="/vi/dinh-dang/">Định dạng</a>
+      <a href="/vi/preset/" aria-current="true">Preset</a>
+      <a href="/vi/tai-lieu/">Tài liệu</a>
+      <a href="/vi/truong-hop-su-dung/">Trường hợp sử dụng</a>
+      <a href="/vi/tao-tep-kich-thuoc-chinh-xac/">Kích thước chính xác</a>
+      <a href="/vi/faq/">FAQ</a>
+      <a href="/vi/tep-kiem-thu-bi-hong/">Tệp bị hỏng</a>
+      <a href="/vi/tep-mau/">Tệp mẫu</a>
+      <a href="/vi/tep-kiem-thu-trong-ci/">Tệp kiểm thử trong CI</a>
+    </nav>
+    <details class="langmenu">
+      <summary aria-label="Ngôn ngữ: Tiếng Việt">
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 4 6 4 9.5s-1.4 6.7-4 9.5c-2.6-2.8-4-6-4-9.5s1.4-6.7 4-9.5z"/></svg>
+        <span>Tiếng Việt</span>
+      </summary>
+      <ul class="langlist">
+        <li><a href="/presets/server-limits/" hreflang="en" lang="en" rel="alternate">English</a></li>
+        <li><a href="/ar/presets/server-limits/" hreflang="ar" lang="ar" rel="alternate">العربية</a></li>
+        <li><a href="/cs/predvolby/server-limits/" hreflang="cs" lang="cs" rel="alternate">Čeština</a></li>
+        <li><a href="/de/presets/server-limits/" hreflang="de" lang="de" rel="alternate">Deutsch</a></li>
+        <li><a href="/es/presets/server-limits/" hreflang="es" lang="es" rel="alternate">Español</a></li>
+        <li><a href="/fr/prereglages/server-limits/" hreflang="fr" lang="fr" rel="alternate">Français</a></li>
+        <li><a href="/hi/presets/server-limits/" hreflang="hi" lang="hi" rel="alternate">हिन्दी</a></li>
+        <li><a href="/id/preset/server-limits/" hreflang="id" lang="id" rel="alternate">Bahasa Indonesia</a></li>
+        <li><a href="/it/preset/server-limits/" hreflang="it" lang="it" rel="alternate">Italiano</a></li>
+        <li><a href="/ja/presets/server-limits/" hreflang="ja" lang="ja" rel="alternate">日本語</a></li>
+        <li><a href="/ko/presets/server-limits/" hreflang="ko" lang="ko" rel="alternate">한국어</a></li>
+        <li><a href="/nl/presets/server-limits/" hreflang="nl" lang="nl" rel="alternate">Nederlands</a></li>
+        <li><a href="/pl/presety/server-limits/" hreflang="pl" lang="pl" rel="alternate">Polski</a></li>
+        <li><a href="/pt-br/presets/server-limits/" hreflang="pt-BR" lang="pt-BR" rel="alternate">Português (Brasil)</a></li>
+        <li><a href="/ro/presetari/server-limits/" hreflang="ro" lang="ro" rel="alternate">Română</a></li>
+        <li><a href="/ru/presets/server-limits/" hreflang="ru" lang="ru" rel="alternate">Русский</a></li>
+        <li><a href="/th/presets/server-limits/" hreflang="th" lang="th" rel="alternate">ไทย</a></li>
+        <li><a href="/tr/hazir-ayarlar/server-limits/" hreflang="tr" lang="tr" rel="alternate">Türkçe</a></li>
+        <li><a href="/uk/presets/server-limits/" hreflang="uk" lang="uk" rel="alternate">Українська</a></li>
+        <li><a href="/zh-hans/presets/server-limits/" hreflang="zh-Hans" lang="zh-Hans" rel="alternate">简体中文</a></li>
+        <li><a href="/zh-hant/presets/server-limits/" hreflang="zh-Hant" lang="zh-Hant" rel="alternate">繁體中文</a></li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+<p class="eyebrow"><a href="/vi/preset/">Preset</a></p>
+<h1>Giới hạn máy chủ</h1>
+<p class="lead">Máy chủ của tôi có từ chối yêu cầu ngay khi yêu cầu vượt quá giới hạn của nó không, và có tính cả biểu mẫu bao quanh tệp không?</p>
+<p>
+  Preset <code>server-limits</code> dựng bằng một lệnh cả một bộ tệp kiểm thử thật cho câu hỏi này, kèm
+  một <code>manifest.json</code> bên cạnh nêu cách hệ thống của bạn cần phản ứng với từng tệp. Mọi
+  thứ bên dưới được đọc từ chương trình, ở các giá trị mặc định của phiên bản này.
+</p>
+
+
+<section class="section" id="catches">
+  <h2>Nó thường tìm thấy gì?</h2>
+  <ul class="ticks">
+    <li>lỗi lệch một ở mỗi giới hạn</li>
+    <li>giới hạn chỉ tính tệp chứ không tính cả yêu cầu, nên biểu mẫu vượt giới hạn một chút vẫn lọt qua</li>
+    <li>yêu cầu vượt giới hạn được chuyển tiếp với biểu mẫu trống và được lưu như một lần tải lên không có tệp</li>
+    <li>tệp vượt giới hạn tệp được chuyển tiếp kèm một lỗi bên cạnh mà mã không bao giờ kiểm tra</li>
+    <li>giới hạn được kiểm tra trên tệp đã giải mã, nên thân JSON chứa tệp ở dạng base64 vượt giới hạn vẫn lọt qua</li>
+    <li>các tệp vượt giới hạn số lượng bị bỏ đi mà không báo gì, nên số tệp được giữ ít hơn số đã gửi</li>
+  </ul>
+</section>
+
+
+<section class="section" id="set">
+  <h2>Trong bộ có gì?</h2>
+  <p>Ở các giá trị mặc định, như <code>tfg preset show server-limits</code> báo cáo:</p>
+  <div class="tablewrap">
+    <table class="data">
+      <tbody>
+        <tr><th scope="row">Tệp</th><td>6</td></tr>
+        <tr><th scope="row">Target trong công thức của nó</th><td>6</td></tr>
+        <tr><th scope="row">Tổng kích thước</th><td>6 291 637 B</td></tr>
+        <tr><th scope="row">Định dạng</th><td>json-base64, multipart</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Và điều manifest của bộ đó mong đợi từ hệ thống của bạn:</p>
+  <div class="tablewrap">
+    <table class="data">
+      <thead>
+        <tr><th>Mong đợi</th><th>Ý nghĩa</th><th class="num">Tệp</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>accept</code></td><td>Hệ thống của bạn nên nhận tệp.</td><td class="num">3</td></tr>
+        <tr><td><code>reject</code></td><td>Hệ thống của bạn nên từ chối tệp.</td><td class="num">3</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="settings">
+  <h2>Bạn có thể đổi gì?</h2>
+  <div class="tablewrap">
+    <table class="data">
+      <thead>
+        <tr><th>Thiết lập</th><th>Nhận</th><th>Mặc định</th><th>Tác dụng</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>--stack</code></td>
+          <td><code>aspnet</code>, <code>nginx</code>, <code>php</code>, <code>spring</code></td>
+          <td><code>nginx</code></td>
+          <td>Máy chủ chạy API của bạn. Bộ này bắt đầu từ các giới hạn máy chủ đó có khi chưa ai thay đổi, và ba thiết lập bên dưới thay thế bất kỳ giới hạn nào trong số đó. <strong>Giá trị mặc định này là giá trị tạm của chúng tôi, không phải giá trị của hệ thống bạn. Hãy truyền giá trị của riêng bạn.</strong></td>
+        </tr>
+        <tr>
+          <td><code>--body-limit</code></td>
+          <td>kích thước như <code>2mb</code></td>
+          <td><code></code></td>
+          <td>Yêu cầu lớn nhất mà máy chủ của bạn nhận, gồm cả biểu mẫu và các tệp. Để trống để dùng giá trị mặc định của máy chủ đã chọn.</td>
+        </tr>
+        <tr>
+          <td><code>--file-limit</code></td>
+          <td>kích thước như <code>2mb</code></td>
+          <td><code></code></td>
+          <td>Tệp đơn lớn nhất mà máy chủ của bạn nhận. Để trống để dùng giá trị mặc định của máy chủ đã chọn, hoặc không có giới hạn này nếu máy chủ không có.</td>
+        </tr>
+        <tr>
+          <td><code>--max-files</code></td>
+          <td>0 - 9998 tệp</td>
+          <td><code></code></td>
+          <td>Số tệp máy chủ của bạn nhận trong một yêu cầu. Để trống để dùng giá trị mặc định của máy chủ đã chọn. Số không nghĩa là không có giới hạn này, và các tệp đó bị loại khỏi bộ.</td>
+        </tr>
+        <tr>
+          <td><code>--format</code></td>
+          <td>id định dạng từ trang định dạng</td>
+          <td><code>jpg</code></td>
+          <td>Loại tệp bên trong các yêu cầu. Các yêu cầu là biểu mẫu, và với nginx và ASP.NET còn có thân JSON.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="run">
+  <h2>Chạy nó thế nào?</h2>
+  <p>Xem bộ sẽ tốn bao nhiêu, dựng nó, hoặc lấy công thức của nó để chỉnh sửa:</p>
+  <pre><code>tfg preset show server-limits
+tfg generate --preset server-limits --stack nginx --out ./server-limits
+tfg preset eject server-limits &gt; server-limits.yaml</code></pre>
+  <p>Hoặc xây trên nó trong công thức của riêng bạn, bên cạnh các bài kiểm thử:</p>
+  <pre><code>version: 1
+extends: preset:server-limits
+with:
+  stack: nginx</code></pre>
+</section>
+
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-col">
+      <p class="footer-brand">Testing Files Generator 0.6.0</p>
+      <p class="muted">Tệp kiểm thử cho QA, đúng kích thước, kèm manifest nêu cách hệ thống của bạn cần phản ứng với từng tệp.</p>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Dự án</p>
+      <ul class="plain">
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator">Mã nguồn trên GitHub</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/releases">Tải xuống</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/issues">Báo lỗi</a></li>
+        <li><a href="https://donislawdev.com/support/">Ủng hộ dự án</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Trang</p>
+      <ul class="plain">
+        <li><a href="/vi/">Trang chủ</a></li>
+        <li><a href="/vi/dinh-dang/">Định dạng</a></li>
+        <li><a href="/vi/preset/">Preset</a></li>
+        <li><a href="/vi/tai-lieu/">Tài liệu</a></li>
+        <li><a href="/vi/truong-hop-su-dung/">Trường hợp sử dụng</a></li>
+        <li><a href="/vi/tao-tep-kich-thuoc-chinh-xac/">Kích thước chính xác</a></li>
+        <li><a href="/vi/faq/">FAQ</a></li>
+        <li><a href="/vi/tep-kiem-thu-bi-hong/">Tệp bị hỏng</a></li>
+        <li><a href="/vi/tep-mau/">Tệp mẫu</a></li>
+        <li><a href="/vi/tep-kiem-thu-trong-ci/">Tệp kiểm thử trong CI</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-legal">
+    <p class="muted">Copyright (C) 2026 DonislawDev. Phát hành theo Giấy phép Công cộng GNU, phiên bản 3. Tệp bạn tạo ra là của bạn - giấy phép áp dụng cho công cụ, không áp dụng cho kết quả của nó.</p>
+    <p class="muted">Trang này không tải phông chữ, tập lệnh hay công cụ theo dõi từ bất kỳ đâu. Nó không đặt cookie.</p>
+  </div>
+</footer>
+</body>
+</html>

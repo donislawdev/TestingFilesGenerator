@@ -297,13 +297,23 @@ func (v view) settingRows(f PresetFacts, text PresetText) ([]SettingRow, error) 
 		if err != nil {
 			return nil, err
 		}
-		detail, err := v.Word("read." + r.Name)
+		detail, err := v.readDetail(r.Name, text)
 		if err != nil {
 			return nil, err
 		}
 		out = append(out, SettingRow{Flag: r.Name, Takes: withCode(takes), Default: r.Default, Detail: withCode(detail)})
 	}
 	return out, nil
+}
+
+// readDetail is the sentence under a flag of the tool. A preset that reads the
+// flag more narrowly than the shared sentence says writes its own beside its
+// settings (preset.ReadDetails), and every other preset shares the word list's.
+func (v view) readDetail(name string, text PresetText) (string, error) {
+	if detail, ok := text.Details[name]; ok {
+		return detail, nil
+	}
+	return v.Word("read." + name)
 }
 
 // outcomeRows says what each reaction in the set means, in the language being

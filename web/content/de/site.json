@@ -282,6 +282,27 @@
       "details": {
         "pages": "Wie viele Seiten das lange Dokument hat. Die Zahl steht im Dateinamen, und das Budget oben ändert sich mit ihr."
       }
+    },
+    "server-limits": {
+      "question": "Lehnt mein Server eine Anfrage ab, sobald sie sein Limit überschreitet, und zählt er das Formular um die Datei mit?",
+      "title": "Server-Limits",
+      "pageTitle": "Testanfragen für Upload-Limits - Anfragegröße, Dateigröße und Dateianzahl",
+      "description": "Anfragen genau an den Upload-Limits deines Servers und knapp darüber - für die ganze Anfrage, eine Datei und die Zahl der Dateien - als Formular oder als JSON mit der Datei in Base64. Das Set beginnt mit den Standardwerten von nginx, PHP, Spring oder ASP.NET.",
+      "catches": [
+        "Off-by-one-Fehler an jedem Limit",
+        "ein Limit, das die Datei zählt und nicht die ganze Anfrage, sodass ein Formular knapp über dem Limit durchkommt",
+        "eine Anfrage über dem Limit, die mit geleertem Formular weitergereicht und als Upload ohne Datei gespeichert wird",
+        "eine Datei über dem Dateilimit, die mit einem Fehler daneben weitergereicht wird, den der Code nie prüft",
+        "ein Limit, das an der dekodierten Datei geprüft wird, sodass ein JSON-Body mit der Datei in Base64 über dem Limit durchkommt",
+        "Dateien über dem Anzahllimit, die kommentarlos verworfen werden, sodass weniger Dateien ankommen, als gesendet wurden"
+      ],
+      "details": {
+        "stack": "Der Server, auf dem deine API läuft. Das Set beginnt mit den Limits, die dieser Server hat, wenn niemand sie geändert hat, und die drei Einstellungen darunter ersetzen jedes davon.",
+        "body-limit": "Die größte Anfrage, die dein Server annimmt, Formular und Dateien zusammen. Leer lassen für den Standardwert des gewählten Servers.",
+        "file-limit": "Die größte einzelne Datei, die dein Server annimmt. Leer lassen für den Standardwert des gewählten Servers oder für kein solches Limit, wo der Server keines hat.",
+        "max-files": "Wie viele Dateien dein Server in einer Anfrage annimmt. Leer lassen für den Standardwert des gewählten Servers. Null bedeutet kein solches Limit und lässt diese Dateien aus dem Set weg.",
+        "format": "Welche Art von Datei in den Anfragen steckt. Die Anfragen sind Formulare, bei nginx und ASP.NET auch JSON-Bodys."
+      }
     }
   },
   "commands": {

@@ -282,6 +282,27 @@
       "details": {
         "pages": "Le nombre de pages du long document. Le nom du fichier porte ce nombre, et le budget ci-dessus change avec lui."
       }
+    },
+    "server-limits": {
+      "question": "Mon serveur refuse-t-il une requête dès qu'elle dépasse sa limite, et compte-t-il le formulaire autour du fichier ?",
+      "title": "Limites du serveur",
+      "pageTitle": "Requêtes de test pour les limites d'envoi - taille de requête, taille de fichier et nombre de fichiers",
+      "description": "Des corps de requête exactement aux limites d'envoi de votre serveur et juste au-delà - pour la requête entière, un fichier et le nombre de fichiers - envoyés comme formulaire ou comme JSON avec le fichier en base64. Le jeu part des valeurs par défaut de nginx, PHP, Spring ou ASP.NET.",
+      "catches": [
+        "des erreurs d'un à chaque limite",
+        "une limite qui compte le fichier et non la requête entière, si bien qu'un formulaire juste au-dessus de la limite passe",
+        "une requête au-dessus de la limite transmise avec son formulaire vidé, puis gardée comme un envoi sans fichier",
+        "un fichier au-dessus de la limite de fichier transmis avec, à côté, une erreur que le code ne vérifie jamais",
+        "une limite vérifiée sur le fichier décodé, si bien qu'un corps JSON avec le fichier en base64 passe au-dessus de la limite",
+        "des fichiers au-delà de la limite de nombre écartés sans un mot, si bien qu'il reste moins de fichiers qu'il n'en a été envoyé"
+      ],
+      "details": {
+        "stack": "Le serveur sur lequel tourne votre API. Le jeu part des limites qu'a ce serveur quand personne ne les a changées, et les trois réglages ci-dessous remplacent n'importe laquelle d'entre elles.",
+        "body-limit": "La plus grande requête que votre serveur accepte, le formulaire et ses fichiers ensemble. Laissez vide pour la valeur par défaut du serveur choisi.",
+        "file-limit": "Le plus grand fichier seul que votre serveur accepte. Laissez vide pour la valeur par défaut du serveur choisi, ou pour aucune limite de ce genre là où le serveur n'en a pas.",
+        "max-files": "Combien de fichiers votre serveur accepte dans une requête. Laissez vide pour la valeur par défaut du serveur choisi. Zéro signifie aucune limite de ce genre, et laisse ces fichiers hors du jeu.",
+        "format": "Le type de fichier dans les requêtes. Les requêtes sont des formulaires, et pour nginx et ASP.NET aussi des corps JSON."
+      }
     }
   },
   "commands": {

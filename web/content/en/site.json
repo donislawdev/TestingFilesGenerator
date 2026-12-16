@@ -295,6 +295,27 @@
         "content": "What the picture shows. A test pattern is for checking how a file is read. A placeholder is a flat colour with words in the middle, for laying out a page before the real pictures exist."
       }
     },
+    "server-limits": {
+      "question": "Does my server refuse a request where its limit says, and does it count the form around the file?",
+      "title": "Server limits",
+      "pageTitle": "Upload Limit Test Requests - Request Size, File Size and File Count",
+      "description": "Request bodies at your server's upload limits and just past them - on the whole request, on one file and on the number of files - sent as a form or as JSON with the file in base64. It starts from the defaults of nginx, PHP, Spring or ASP.NET.",
+      "catches": [
+        "off by one errors at each limit",
+        "a limit that counts the file and not the whole request, so a form just over the limit gets through",
+        "a request over the limit passed on with its form emptied, and kept as an upload with no file",
+        "a file over the file limit passed on with an error beside it that the code never checks",
+        "a limit checked against the decoded file, so a JSON body with the file in base64 gets through over the limit",
+        "files past the count limit dropped without a word, so fewer files are kept than were sent"
+      ],
+      "details": {
+        "stack": "The server your API runs on. The set starts from the limits that server has when nobody changed them, and the three settings below replace any of them.",
+        "body-limit": "The largest request your server takes, the form and its files together. Leave it empty for the default of the stack.",
+        "file-limit": "The largest single file your server takes. Leave it empty for the default of the stack, or for no such limit where the stack has none.",
+        "max-files": "How many files your server takes in one request. Leave it empty for the default of the stack. 0 means no such limit, and leaves those files out of the set.",
+        "format": "The kind of file inside the requests. The requests are forms, and for nginx and ASP.NET also JSON bodies."
+      }
+    },
     "size-boundaries": {
       "question": "Is a size limit enforced exactly where it is declared?",
       "title": "Size boundaries",

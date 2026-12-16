@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="content-language" content="zh-Hant">
+<title>上傳限制測試請求 - 請求大小、檔案大小和檔案數量</title>
+<meta name="description" content="正好位於你伺服器上傳限制以及略微超出限制的請求本文，分別針對整個請求、單一檔案和檔案數量，以表單或以 base64 攜帶檔案的 JSON 傳送。起點是 nginx、PHP、Spring 或 ASP.NET 的預設值。">
+<link rel="canonical" href="https://testingfilesgenerator.donislawdev.com/zh-hant/presets/server-limits/">
+<link rel="alternate" hreflang="en" href="https://testingfilesgenerator.donislawdev.com/presets/server-limits/">
+<link rel="alternate" hreflang="ar" href="https://testingfilesgenerator.donislawdev.com/ar/presets/server-limits/">
+<link rel="alternate" hreflang="cs" href="https://testingfilesgenerator.donislawdev.com/cs/predvolby/server-limits/">
+<link rel="alternate" hreflang="de" href="https://testingfilesgenerator.donislawdev.com/de/presets/server-limits/">
+<link rel="alternate" hreflang="es" href="https://testingfilesgenerator.donislawdev.com/es/presets/server-limits/">
+<link rel="alternate" hreflang="fr" href="https://testingfilesgenerator.donislawdev.com/fr/prereglages/server-limits/">
+<link rel="alternate" hreflang="hi" href="https://testingfilesgenerator.donislawdev.com/hi/presets/server-limits/">
+<link rel="alternate" hreflang="id" href="https://testingfilesgenerator.donislawdev.com/id/preset/server-limits/">
+<link rel="alternate" hreflang="it" href="https://testingfilesgenerator.donislawdev.com/it/preset/server-limits/">
+<link rel="alternate" hreflang="ja" href="https://testingfilesgenerator.donislawdev.com/ja/presets/server-limits/">
+<link rel="alternate" hreflang="ko" href="https://testingfilesgenerator.donislawdev.com/ko/presets/server-limits/">
+<link rel="alternate" hreflang="nl" href="https://testingfilesgenerator.donislawdev.com/nl/presets/server-limits/">
+<link rel="alternate" hreflang="pl" href="https://testingfilesgenerator.donislawdev.com/pl/presety/server-limits/">
+<link rel="alternate" hreflang="pt-BR" href="https://testingfilesgenerator.donislawdev.com/pt-br/presets/server-limits/">
+<link rel="alternate" hreflang="ro" href="https://testingfilesgenerator.donislawdev.com/ro/presetari/server-limits/">
+<link rel="alternate" hreflang="ru" href="https://testingfilesgenerator.donislawdev.com/ru/presets/server-limits/">
+<link rel="alternate" hreflang="th" href="https://testingfilesgenerator.donislawdev.com/th/presets/server-limits/">
+<link rel="alternate" hreflang="tr" href="https://testingfilesgenerator.donislawdev.com/tr/hazir-ayarlar/server-limits/">
+<link rel="alternate" hreflang="uk" href="https://testingfilesgenerator.donislawdev.com/uk/presets/server-limits/">
+<link rel="alternate" hreflang="vi" href="https://testingfilesgenerator.donislawdev.com/vi/preset/server-limits/">
+<link rel="alternate" hreflang="zh-Hans" href="https://testingfilesgenerator.donislawdev.com/zh-hans/presets/server-limits/">
+<link rel="alternate" hreflang="zh-Hant" href="https://testingfilesgenerator.donislawdev.com/zh-hant/presets/server-limits/">
+<link rel="alternate" hreflang="x-default" href="https://testingfilesgenerator.donislawdev.com/presets/server-limits/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Testing Files Generator">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="上傳限制測試請求 - 請求大小、檔案大小和檔案數量">
+<meta property="og:description" content="正好位於你伺服器上傳限制以及略微超出限制的請求本文，分別針對整個請求、單一檔案和檔案數量，以表單或以 base64 攜帶檔案的 JSON 傳送。起點是 nginx、PHP、Spring 或 ASP.NET 的預設值。">
+<meta property="og:url" content="https://testingfilesgenerator.donislawdev.com/zh-hant/presets/server-limits/">
+<meta property="og:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Testing Files Generator - 精確大小的真實測試檔案，並附上說明系統應如何回應每個檔案的清單">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ar_AR">
+<meta property="og:locale:alternate" content="cs_CZ">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="hi_IN">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="nl_NL">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ro_RO">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="th_TH">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:locale:alternate" content="uk_UA">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="上傳限制測試請求 - 請求大小、檔案大小和檔案數量">
+<meta name="twitter:description" content="正好位於你伺服器上傳限制以及略微超出限制的請求本文，分別針對整個請求、單一檔案和檔案數量，以表單或以 base64 攜帶檔案的 JSON 傳送。起點是 nginx、PHP、Spring 或 ASP.NET 的預設值。">
+<meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Testing Files Generator - 精確大小的真實測試檔案，並附上說明系統應如何回應每個檔案的清單">
+<meta name="theme-color" content="#131417">
+<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首頁",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com/zh-hant/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "預設集",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com\/zh-hant\/presets\/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "伺服器限制",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com\/zh-hant\/presets\/server-limits\/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到內容</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/zh-hant/">
+      <img src="/assets/icon.png" width="28" height="28" alt="" loading="lazy">
+      <span>Testing Files Generator</span>
+    </a>
+    <nav class="mainnav" aria-label="主選單">
+      <a href="/zh-hant/">首頁</a>
+      <a href="/zh-hant/formats/">格式</a>
+      <a href="/zh-hant/presets/" aria-current="true">預設集</a>
+      <a href="/zh-hant/docs/">文件</a>
+      <a href="/zh-hant/use-cases/">使用情境</a>
+      <a href="/zh-hant/create-file-exact-size/">精確大小</a>
+      <a href="/zh-hant/faq/">常見問題</a>
+      <a href="/zh-hant/corrupt-test-files/">損毀檔案</a>
+      <a href="/zh-hant/sample-files/">範例檔案</a>
+      <a href="/zh-hant/test-files-in-ci/">CI 中的測試檔案</a>
+    </nav>
+    <details class="langmenu">
+      <summary aria-label="語言: 繁體中文">
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 4 6 4 9.5s-1.4 6.7-4 9.5c-2.6-2.8-4-6-4-9.5s1.4-6.7 4-9.5z"/></svg>
+        <span>繁體中文</span>
+      </summary>
+      <ul class="langlist">
+        <li><a href="/presets/server-limits/" hreflang="en" lang="en" rel="alternate">English</a></li>
+        <li><a href="/ar/presets/server-limits/" hreflang="ar" lang="ar" rel="alternate">العربية</a></li>
+        <li><a href="/cs/predvolby/server-limits/" hreflang="cs" lang="cs" rel="alternate">Čeština</a></li>
+        <li><a href="/de/presets/server-limits/" hreflang="de" lang="de" rel="alternate">Deutsch</a></li>
+        <li><a href="/es/presets/server-limits/" hreflang="es" lang="es" rel="alternate">Español</a></li>
+        <li><a href="/fr/prereglages/server-limits/" hreflang="fr" lang="fr" rel="alternate">Français</a></li>
+        <li><a href="/hi/presets/server-limits/" hreflang="hi" lang="hi" rel="alternate">हिन्दी</a></li>
+        <li><a href="/id/preset/server-limits/" hreflang="id" lang="id" rel="alternate">Bahasa Indonesia</a></li>
+        <li><a href="/it/preset/server-limits/" hreflang="it" lang="it" rel="alternate">Italiano</a></li>
+        <li><a href="/ja/presets/server-limits/" hreflang="ja" lang="ja" rel="alternate">日本語</a></li>
+        <li><a href="/ko/presets/server-limits/" hreflang="ko" lang="ko" rel="alternate">한국어</a></li>
+        <li><a href="/nl/presets/server-limits/" hreflang="nl" lang="nl" rel="alternate">Nederlands</a></li>
+        <li><a href="/pl/presety/server-limits/" hreflang="pl" lang="pl" rel="alternate">Polski</a></li>
+        <li><a href="/pt-br/presets/server-limits/" hreflang="pt-BR" lang="pt-BR" rel="alternate">Português (Brasil)</a></li>
+        <li><a href="/ro/presetari/server-limits/" hreflang="ro" lang="ro" rel="alternate">Română</a></li>
+        <li><a href="/ru/presets/server-limits/" hreflang="ru" lang="ru" rel="alternate">Русский</a></li>
+        <li><a href="/th/presets/server-limits/" hreflang="th" lang="th" rel="alternate">ไทย</a></li>
+        <li><a href="/tr/hazir-ayarlar/server-limits/" hreflang="tr" lang="tr" rel="alternate">Türkçe</a></li>
+        <li><a href="/uk/presets/server-limits/" hreflang="uk" lang="uk" rel="alternate">Українська</a></li>
+        <li><a href="/vi/preset/server-limits/" hreflang="vi" lang="vi" rel="alternate">Tiếng Việt</a></li>
+        <li><a href="/zh-hans/presets/server-limits/" hreflang="zh-Hans" lang="zh-Hans" rel="alternate">简体中文</a></li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+<p class="eyebrow"><a href="/zh-hant/presets/">預設集</a></p>
+<h1>伺服器限制</h1>
+<p class="lead">我的伺服器會在請求超過限制時拒絕它，並把檔案外面的表單也算進去嗎？</p>
+<p>
+  <code>server-limits</code> 預設集用一個指令為這個問題建立出整組真實測試檔案，並在旁邊放一個
+  <code>manifest.json</code>，說明你的系統應如何回應每個檔案。以下所有內容都依此版本的預設值從程式中讀取。
+</p>
+
+
+<section class="section" id="catches">
+  <h2>它通常能發現什麼？</h2>
+  <ul class="ticks">
+    <li>每個限制處的差一錯誤</li>
+    <li>限制只計算檔案而不是整個請求，導致略超限制的表單通過</li>
+    <li>超過限制的請求以清空的表單被繼續傳遞，並被儲存為沒有檔案的上傳</li>
+    <li>超過檔案限制的檔案帶著一個程式碼從不檢查的錯誤被繼續傳遞</li>
+    <li>限制按解碼後的檔案檢查，導致以 base64 攜帶檔案的 JSON 請求本文超過限制仍然通過</li>
+    <li>超出數量限制的檔案被悄無聲息地丟棄，導致保留的檔案少於傳送的檔案</li>
+  </ul>
+</section>
+
+
+<section class="section" id="set">
+  <h2>組合裡有什麼？</h2>
+  <p>使用預設值時，如 <code>tfg preset show server-limits</code> 所回報的：</p>
+  <div class="tablewrap">
+    <table class="data">
+      <tbody>
+        <tr><th scope="row">檔案數</th><td>6</td></tr>
+        <tr><th scope="row">其配方中的 target 數</th><td>6</td></tr>
+        <tr><th scope="row">總大小</th><td>6 291 637 B</td></tr>
+        <tr><th scope="row">格式</th><td>json-base64, multipart</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>以及該組合的清單對你的系統有何預期：</p>
+  <div class="tablewrap">
+    <table class="data">
+      <thead>
+        <tr><th>預期</th><th>意義</th><th class="num">檔案數</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>accept</code></td><td>你的系統應該接受這個檔案。</td><td class="num">3</td></tr>
+        <tr><td><code>reject</code></td><td>你的系統應該拒絕這個檔案。</td><td class="num">3</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="settings">
+  <h2>你可以變更什麼？</h2>
+  <div class="tablewrap">
+    <table class="data">
+      <thead>
+        <tr><th>設定</th><th>接受</th><th>預設值</th><th>作用</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>--stack</code></td>
+          <td><code>aspnet</code>, <code>nginx</code>, <code>php</code>, <code>spring</code></td>
+          <td><code>nginx</code></td>
+          <td>你的 API 所執行的伺服器。這個組合從該伺服器在無人修改時的限制出發，下面的三個設定可以取代其中任何一個。 <strong>這個預設值是我們的預留值，不是你的系統的值。請傳入你自己的值。</strong></td>
+        </tr>
+        <tr>
+          <td><code>--body-limit</code></td>
+          <td>形如 <code>2mb</code> 的大小</td>
+          <td><code></code></td>
+          <td>你的伺服器接受的最大請求，包括表單及其檔案。留空則使用所選伺服器的預設值。</td>
+        </tr>
+        <tr>
+          <td><code>--file-limit</code></td>
+          <td>形如 <code>2mb</code> 的大小</td>
+          <td><code></code></td>
+          <td>你的伺服器接受的最大單一檔案。留空則使用所選伺服器的預設值，若伺服器沒有此限制則不設此限制。</td>
+        </tr>
+        <tr>
+          <td><code>--max-files</code></td>
+          <td>0 - 9998 個檔案</td>
+          <td><code></code></td>
+          <td>你的伺服器在一個請求中接受多少個檔案。留空則使用所選伺服器的預設值。零表示沒有此限制，並把這些檔案排除在組合之外。</td>
+        </tr>
+        <tr>
+          <td><code>--format</code></td>
+          <td>格式頁面中的格式 id</td>
+          <td><code>jpg</code></td>
+          <td>請求中所含檔案的類型。請求為表單，對 nginx 和 ASP.NET 還有 JSON 請求本文。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="run">
+  <h2>如何執行？</h2>
+  <p>查看組合的開銷、建置它，或取出它的配方來編輯：</p>
+  <pre><code>tfg preset show server-limits
+tfg generate --preset server-limits --stack nginx --out ./server-limits
+tfg preset eject server-limits &gt; server-limits.yaml</code></pre>
+  <p>也可以在你自己的配方中以它為基礎，放在測試旁邊：</p>
+  <pre><code>version: 1
+extends: preset:server-limits
+with:
+  stack: nginx</code></pre>
+</section>
+
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-col">
+      <p class="footer-brand">Testing Files Generator 0.6.0</p>
+      <p class="muted">專為 QA 設計的精確大小測試檔案，並附上說明系統應如何回應每個檔案的清單。</p>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">專案</p>
+      <ul class="plain">
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator">GitHub 上的原始碼</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/releases">下載</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/issues">回報問題</a></li>
+        <li><a href="https://donislawdev.com/support/">支持本專案</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">頁面</p>
+      <ul class="plain">
+        <li><a href="/zh-hant/">首頁</a></li>
+        <li><a href="/zh-hant/formats/">格式</a></li>
+        <li><a href="/zh-hant/presets/">預設集</a></li>
+        <li><a href="/zh-hant/docs/">文件</a></li>
+        <li><a href="/zh-hant/use-cases/">使用情境</a></li>
+        <li><a href="/zh-hant/create-file-exact-size/">精確大小</a></li>
+        <li><a href="/zh-hant/faq/">常見問題</a></li>
+        <li><a href="/zh-hant/corrupt-test-files/">損毀檔案</a></li>
+        <li><a href="/zh-hant/sample-files/">範例檔案</a></li>
+        <li><a href="/zh-hant/test-files-in-ci/">CI 中的測試檔案</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-legal">
+    <p class="muted">Copyright (C) 2026 DonislawDev。依 GNU 通用公共授權條款第 3 版發布。你產生的檔案歸你所有，授權涵蓋的是工具本身，而不是它的輸出。</p>
+    <p class="muted">本站不會從任何地方載入字型、指令碼或追蹤器，也不會設定 Cookie。</p>
+  </div>
+</footer>
+</body>
+</html>

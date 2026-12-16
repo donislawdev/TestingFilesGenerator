@@ -79,6 +79,36 @@
     "hash": "sha256-538591dbed57",
     "other": "a 4K picture that runs out of time or memory on its way to a thumbnail, although the file itself is small"
   },
+  "Catch.server-limits.1": {
+    "description": "One line of what the server-limits preset typically finds, on the preset screen.",
+    "hash": "sha256-9adc0d51f55d",
+    "other": "off by one errors at each limit"
+  },
+  "Catch.server-limits.2": {
+    "description": "One line of what the server-limits preset typically finds, on the preset screen.",
+    "hash": "sha256-15eefe5ba379",
+    "other": "a limit that counts the file and not the whole request, so a form just over the limit gets through"
+  },
+  "Catch.server-limits.3": {
+    "description": "One line of what the server-limits preset typically finds, on the preset screen.",
+    "hash": "sha256-81b23f74377c",
+    "other": "a request over the limit passed on with its form emptied, and kept as an upload with no file"
+  },
+  "Catch.server-limits.4": {
+    "description": "One line of what the server-limits preset typically finds, on the preset screen.",
+    "hash": "sha256-f49e1e986215",
+    "other": "a file over the file limit passed on with an error beside it that the code never checks"
+  },
+  "Catch.server-limits.5": {
+    "description": "One line of what the server-limits preset typically finds, on the preset screen.",
+    "hash": "sha256-49960e8b781c",
+    "other": "a limit checked against the decoded file, so a JSON body with the file in base64 gets through over the limit"
+  },
+  "Catch.server-limits.6": {
+    "description": "One line of what the server-limits preset typically finds, on the preset screen.",
+    "hash": "sha256-123544794700",
+    "other": "files past the count limit dropped without a word, so fewer files are kept than were sent"
+  },
   "Catch.size-boundaries.1": {
     "description": "One line of what the size-boundaries preset typically finds, on the preset screen.",
     "hash": "sha256-1c7f6a00f596",
@@ -1424,6 +1454,26 @@
     "hash": "sha256-b5ac69fc467c",
     "other": "traces"
   },
+  "Choice.stack.aspnet": {
+    "description": "One entry of the stack list, as the list shows it. A recipe and the command line write aspnet, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-cc66fad3cf6a",
+    "other": "aspnet"
+  },
+  "Choice.stack.nginx": {
+    "description": "One entry of the stack list, as the list shows it. A recipe and the command line write nginx, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-5be1ecc7935f",
+    "other": "nginx"
+  },
+  "Choice.stack.php": {
+    "description": "One entry of the stack list, as the list shows it. A recipe and the command line write php, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-12a5d18ee896",
+    "other": "php"
+  },
+  "Choice.stack.spring": {
+    "description": "One entry of the stack list, as the list shows it. A recipe and the command line write spring, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-622a494d3ea8",
+    "other": "spring"
+  },
   "Choice.status_mix.client-errors": {
     "description": "One entry of the status_mix list, as the list shows it. A recipe and the command line write client-errors, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-1f234ccd9f7f",
@@ -2654,6 +2704,31 @@
     "hash": "sha256-132f33fd1602",
     "other": "Which sizes the set holds: `screens` for the sizes of screens, `avatars` for profile pictures and `social` for covers, banners, posts and thumbnails. Leave it at `all` for every one of them."
   },
+  "Detail.preset/server-limits.body-limit": {
+    "description": "The sentence under the body-limit setting of the server-limits preset, after what it takes.",
+    "hash": "sha256-b08a24d3cbe4",
+    "other": "The largest request your server takes, the form and its files together. Leave it empty for the default of the stack."
+  },
+  "Detail.preset/server-limits.file-limit": {
+    "description": "The sentence under the file-limit setting of the server-limits preset, after what it takes.",
+    "hash": "sha256-53f1dcb42daa",
+    "other": "The largest single file your server takes. Leave it empty for the default of the stack, or for no such limit where the stack has none."
+  },
+  "Detail.preset/server-limits.format": {
+    "description": "The sentence under the format setting of the server-limits preset, after what it takes.",
+    "hash": "sha256-c557072dca37",
+    "other": "The kind of file inside the requests. The requests are forms, and for nginx and ASP.NET also JSON bodies."
+  },
+  "Detail.preset/server-limits.max-files": {
+    "description": "The sentence under the max-files setting of the server-limits preset, after what it takes.",
+    "hash": "sha256-5adebc0a7d57",
+    "other": "How many files your server takes in one request. Leave it empty for the default of the stack. 0 means no such limit, and leaves those files out of the set."
+  },
+  "Detail.preset/server-limits.stack": {
+    "description": "The sentence under the stack setting of the server-limits preset, after what it takes.",
+    "hash": "sha256-97ce671379b8",
+    "other": "The server your API runs on. The set starts from the limits that server has when nobody changed them, and the three settings below replace any of them."
+  },
   "Detail.preset/size-boundaries.format": {
     "description": "The sentence under the format setting of the size-boundaries preset, after what it takes.",
     "hash": "sha256-30738a4e7806",
@@ -3204,6 +3279,11 @@
     "hash": "sha256-6ccaa6415b5e",
     "other": "Body"
   },
+  "Label.body-limit": {
+    "description": "The name beside the box of a setting a recipe writes as body-limit.",
+    "hash": "sha256-bf36c70d62a5",
+    "other": "Request size limit"
+  },
   "Label.bom": {
     "description": "The name beside the box of a setting a recipe writes as bom.",
     "hash": "sha256-1471d8c7a9cf",
@@ -3383,6 +3463,11 @@
     "description": "The name beside the box of what the checksum tool works on.",
     "hash": "sha256-50009ce1da4d",
     "other": "File"
+  },
+  "Label.file-limit": {
+    "description": "The name beside the box of a setting a recipe writes as file-limit.",
+    "hash": "sha256-948b0ec4666b",
+    "other": "File size limit"
   },
   "Label.file_encoding": {
     "description": "The name beside the box of a setting a recipe writes as file_encoding.",
@@ -3579,6 +3664,11 @@
     "hash": "sha256-3c99f1f33643",
     "other": "Manifest"
   },
+  "Label.max-files": {
+    "description": "The name beside the box of a setting a recipe writes as max-files.",
+    "hash": "sha256-d879c331fd7a",
+    "other": "Files per request"
+  },
   "Label.message_depth": {
     "description": "The name beside the box of a setting a recipe writes as message_depth.",
     "hash": "sha256-8a18b09b1f37",
@@ -3754,6 +3844,11 @@
     "hash": "sha256-3de7c6087466",
     "other": "Distances from the limit"
   },
+  "Label.stack": {
+    "description": "The name beside the box of a setting a recipe writes as stack.",
+    "hash": "sha256-e551641242ce",
+    "other": "Stack"
+  },
   "Label.start": {
     "description": "The name beside the box of a setting a recipe writes as start.",
     "hash": "sha256-e4bb9f1ece9a",
@@ -3879,6 +3974,11 @@
     "hash": "sha256-0e75d1e26c8b",
     "other": "Code from other projects is compiled into this program. Their licences and\ncopyright notices are in THIRD-PARTY-NOTICES.md, which comes with the source\nand with the full release."
   },
+  "Note.server-limits.stack": {
+    "description": "What a run of the server-limits preset says when nobody gave its stack.",
+    "hash": "sha256-f90ea8f13d3d",
+    "other": "no stack was given, so this set is built for nginx - that is our placeholder and not your server. Give the stack your API runs on, or the limits in the set are nginx's."
+  },
   "Note.size-boundaries.limit": {
     "description": "What a run of the size-boundaries preset says when nobody gave its limit.",
     "hash": "sha256-188ae54516cc",
@@ -3908,6 +4008,11 @@
     "description": "The question the picture-sizes preset answers, at the top of the preset screen.",
     "hash": "sha256-9a6f545b5c86",
     "other": "Does my system take pictures at the sizes screens and platforms use?"
+  },
+  "Question.server-limits": {
+    "description": "The question the server-limits preset answers, at the top of the preset screen.",
+    "hash": "sha256-8c1dfc502761",
+    "other": "Does my server refuse a request where its limit says, and does it count the form around the file?"
   },
   "Question.size-boundaries": {
     "description": "The question the size-boundaries preset answers, at the top of the preset screen.",
@@ -4053,6 +4158,11 @@
     "description": "What the picture-sizes preset is called, beside its id in the list of presets.",
     "hash": "sha256-f8376682bd1a",
     "other": "Picture sizes"
+  },
+  "Title.server-limits": {
+    "description": "What the server-limits preset is called, beside its id in the list of presets.",
+    "hash": "sha256-9a0461969101",
+    "other": "Server limits"
   },
   "Title.size-boundaries": {
     "description": "What the size-boundaries preset is called, beside its id in the list of presets.",

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="content-language" content="cs">
+<title>Testovací požadavky na limity nahrávání - velikost požadavku, velikost souboru a počet souborů</title>
+<meta name="description" content="Těla požadavků přesně na limitech nahrávání vašeho serveru a těsně za nimi - pro celý požadavek, jeden soubor a počet souborů - odeslaná jako formulář nebo jako JSON se souborem v base64. Sada vychází z výchozích hodnot nginx, PHP, Spring nebo ASP.NET.">
+<link rel="canonical" href="https://testingfilesgenerator.donislawdev.com/cs/predvolby/server-limits/">
+<link rel="alternate" hreflang="en" href="https://testingfilesgenerator.donislawdev.com/presets/server-limits/">
+<link rel="alternate" hreflang="ar" href="https://testingfilesgenerator.donislawdev.com/ar/presets/server-limits/">
+<link rel="alternate" hreflang="cs" href="https://testingfilesgenerator.donislawdev.com/cs/predvolby/server-limits/">
+<link rel="alternate" hreflang="de" href="https://testingfilesgenerator.donislawdev.com/de/presets/server-limits/">
+<link rel="alternate" hreflang="es" href="https://testingfilesgenerator.donislawdev.com/es/presets/server-limits/">
+<link rel="alternate" hreflang="fr" href="https://testingfilesgenerator.donislawdev.com/fr/prereglages/server-limits/">
+<link rel="alternate" hreflang="hi" href="https://testingfilesgenerator.donislawdev.com/hi/presets/server-limits/">
+<link rel="alternate" hreflang="id" href="https://testingfilesgenerator.donislawdev.com/id/preset/server-limits/">
+<link rel="alternate" hreflang="it" href="https://testingfilesgenerator.donislawdev.com/it/preset/server-limits/">
+<link rel="alternate" hreflang="ja" href="https://testingfilesgenerator.donislawdev.com/ja/presets/server-limits/">
+<link rel="alternate" hreflang="ko" href="https://testingfilesgenerator.donislawdev.com/ko/presets/server-limits/">
+<link rel="alternate" hreflang="nl" href="https://testingfilesgenerator.donislawdev.com/nl/presets/server-limits/">
+<link rel="alternate" hreflang="pl" href="https://testingfilesgenerator.donislawdev.com/pl/presety/server-limits/">
+<link rel="alternate" hreflang="pt-BR" href="https://testingfilesgenerator.donislawdev.com/pt-br/presets/server-limits/">
+<link rel="alternate" hreflang="ro" href="https://testingfilesgenerator.donislawdev.com/ro/presetari/server-limits/">
+<link rel="alternate" hreflang="ru" href="https://testingfilesgenerator.donislawdev.com/ru/presets/server-limits/">
+<link rel="alternate" hreflang="th" href="https://testingfilesgenerator.donislawdev.com/th/presets/server-limits/">
+<link rel="alternate" hreflang="tr" href="https://testingfilesgenerator.donislawdev.com/tr/hazir-ayarlar/server-limits/">
+<link rel="alternate" hreflang="uk" href="https://testingfilesgenerator.donislawdev.com/uk/presets/server-limits/">
+<link rel="alternate" hreflang="vi" href="https://testingfilesgenerator.donislawdev.com/vi/preset/server-limits/">
+<link rel="alternate" hreflang="zh-Hans" href="https://testingfilesgenerator.donislawdev.com/zh-hans/presets/server-limits/">
+<link rel="alternate" hreflang="zh-Hant" href="https://testingfilesgenerator.donislawdev.com/zh-hant/presets/server-limits/">
+<link rel="alternate" hreflang="x-default" href="https://testingfilesgenerator.donislawdev.com/presets/server-limits/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Testing Files Generator">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:title" content="Testovací požadavky na limity nahrávání - velikost požadavku, velikost souboru a počet souborů">
+<meta property="og:description" content="Těla požadavků přesně na limitech nahrávání vašeho serveru a těsně za nimi - pro celý požadavek, jeden soubor a počet souborů - odeslaná jako formulář nebo jako JSON se souborem v base64. Sada vychází z výchozích hodnot nginx, PHP, Spring nebo ASP.NET.">
+<meta property="og:url" content="https://testingfilesgenerator.donislawdev.com/cs/predvolby/server-limits/">
+<meta property="og:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Testing Files Generator - skutečné testovací soubory v přesné velikosti s manifestem, který říká, jak má váš systém na každý z nich reagovat">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ar_AR">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="hi_IN">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="nl_NL">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ro_RO">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="th_TH">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:locale:alternate" content="uk_UA">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Testovací požadavky na limity nahrávání - velikost požadavku, velikost souboru a počet souborů">
+<meta name="twitter:description" content="Těla požadavků přesně na limitech nahrávání vašeho serveru a těsně za nimi - pro celý požadavek, jeden soubor a počet souborů - odeslaná jako formulář nebo jako JSON se souborem v base64. Sada vychází z výchozích hodnot nginx, PHP, Spring nebo ASP.NET.">
+<meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Testing Files Generator - skutečné testovací soubory v přesné velikosti s manifestem, který říká, jak má váš systém na každý z nich reagovat">
+<meta name="theme-color" content="#131417">
+<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Úvod",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com/cs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Předvolby",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com\/cs\/predvolby\/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Limity serveru",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com\/cs\/predvolby\/server-limits\/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Přejít na obsah</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/cs/">
+      <img src="/assets/icon.png" width="28" height="28" alt="" loading="lazy">
+      <span>Testing Files Generator</span>
+    </a>
+    <nav class="mainnav" aria-label="Hlavní">
+      <a href="/cs/">Úvod</a>
+      <a href="/cs/formaty/">Formáty</a>
+      <a href="/cs/predvolby/" aria-current="true">Předvolby</a>
+      <a href="/cs/dokumentace/">Dokumentace</a>
+      <a href="/cs/pripady-pouziti/">Případy použití</a>
+      <a href="/cs/vytvoreni-souboru-presne-velikosti/">Přesná velikost</a>
+      <a href="/cs/faq/">FAQ</a>
+      <a href="/cs/poskozene-testovaci-soubory/">Poškozené soubory</a>
+      <a href="/cs/ukazkove-soubory/">Ukázkové soubory</a>
+      <a href="/cs/testovaci-soubory-v-ci/">Testovací soubory v CI</a>
+    </nav>
+    <details class="langmenu">
+      <summary aria-label="Jazyk: Čeština">
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 4 6 4 9.5s-1.4 6.7-4 9.5c-2.6-2.8-4-6-4-9.5s1.4-6.7 4-9.5z"/></svg>
+        <span>Čeština</span>
+      </summary>
+      <ul class="langlist">
+        <li><a href="/presets/server-limits/" hreflang="en" lang="en" rel="alternate">English</a></li>
+        <li><a href="/ar/presets/server-limits/" hreflang="ar" lang="ar" rel="alternate">العربية</a></li>
+        <li><a href="/de/presets/server-limits/" hreflang="de" lang="de" rel="alternate">Deutsch</a></li>
+        <li><a href="/es/presets/server-limits/" hreflang="es" lang="es" rel="alternate">Español</a></li>
+        <li><a href="/fr/prereglages/server-limits/" hreflang="fr" lang="fr" rel="alternate">Français</a></li>
+        <li><a href="/hi/presets/server-limits/" hreflang="hi" lang="hi" rel="alternate">हिन्दी</a></li>
+        <li><a href="/id/preset/server-limits/" hreflang="id" lang="id" rel="alternate">Bahasa Indonesia</a></li>
+        <li><a href="/it/preset/server-limits/" hreflang="it" lang="it" rel="alternate">Italiano</a></li>
+        <li><a href="/ja/presets/server-limits/" hreflang="ja" lang="ja" rel="alternate">日本語</a></li>
+        <li><a href="/ko/presets/server-limits/" hreflang="ko" lang="ko" rel="alternate">한국어</a></li>
+        <li><a href="/nl/presets/server-limits/" hreflang="nl" lang="nl" rel="alternate">Nederlands</a></li>
+        <li><a href="/pl/presety/server-limits/" hreflang="pl" lang="pl" rel="alternate">Polski</a></li>
+        <li><a href="/pt-br/presets/server-limits/" hreflang="pt-BR" lang="pt-BR" rel="alternate">Português (Brasil)</a></li>
+        <li><a href="/ro/presetari/server-limits/" hreflang="ro" lang="ro" rel="alternate">Română</a></li>
+        <li><a href="/ru/presets/server-limits/" hreflang="ru" lang="ru" rel="alternate">Русский</a></li>
+        <li><a href="/th/presets/server-limits/" hreflang="th" lang="th" rel="alternate">ไทย</a></li>
+        <li><a href="/tr/hazir-ayarlar/server-limits/" hreflang="tr" lang="tr" rel="alternate">Türkçe</a></li>
+        <li><a href="/uk/presets/server-limits/" hreflang="uk" lang="uk" rel="alternate">Українська</a></li>
+        <li><a href="/vi/preset/server-limits/" hreflang="vi" lang="vi" rel="alternate">Tiếng Việt</a></li>
+        <li><a href="/zh-hans/presets/server-limits/" hreflang="zh-Hans" lang="zh-Hans" rel="alternate">简体中文</a></li>
+        <li><a href="/zh-hant/presets/server-limits/" hreflang="zh-Hant" lang="zh-Hant" rel="alternate">繁體中文</a></li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+<p class="eyebrow"><a href="/cs/predvolby/">Předvolby</a></p>
+<h1>Limity serveru</h1>
+<p class="lead">Odmítne můj server požadavek, jakmile překročí jeho limit, a počítá i formulář kolem souboru?</p>
+<p>
+  Předvolba <code>server-limits</code> sestaví jediným příkazem celou sadu skutečných testovacích souborů
+  pro tuto otázku a vedle nich <code>manifest.json</code>, který říká, jak má váš systém na každý
+  soubor reagovat. Vše níže se čte z programu při výchozích hodnotách této verze.
+</p>
+
+
+<section class="section" id="catches">
+  <h2>Co obvykle najde?</h2>
+  <ul class="ticks">
+    <li>chyby o jedna na každém limitu</li>
+    <li>limit, který počítá soubor, a ne celý požadavek, takže formulář těsně nad limitem projde</li>
+    <li>požadavek nad limitem předaný dál s prázdným formulářem a uložený jako nahrání bez souboru</li>
+    <li>soubor nad limitem souboru předaný dál s chybou vedle sebe, kterou kód nikdy nekontroluje</li>
+    <li>limit kontrolovaný na dekódovaném souboru, takže tělo JSON se souborem v base64 projde nad limitem</li>
+    <li>soubory nad limitem počtu zahozené bez jediného slova, takže se uloží méně souborů, než bylo odesláno</li>
+  </ul>
+</section>
+
+
+<section class="section" id="set">
+  <h2>Co je v sadě?</h2>
+  <p>Při výchozích hodnotách, jak je hlásí <code>tfg preset show server-limits</code>:</p>
+  <div class="tablewrap">
+    <table class="data">
+      <tbody>
+        <tr><th scope="row">Soubory</th><td>6</td></tr>
+        <tr><th scope="row">Targety v receptu</th><td>6</td></tr>
+        <tr><th scope="row">Celková velikost</th><td>6 291 637 B</td></tr>
+        <tr><th scope="row">Formáty</th><td>json-base64, multipart</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>A co od vašeho systému očekává manifest té sady:</p>
+  <div class="tablewrap">
+    <table class="data">
+      <thead>
+        <tr><th>Očekáváno</th><th>Význam</th><th class="num">Soubory</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>accept</code></td><td>Váš systém má soubor přijmout.</td><td class="num">3</td></tr>
+        <tr><td><code>reject</code></td><td>Váš systém má soubor odmítnout.</td><td class="num">3</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="settings">
+  <h2>Co můžete změnit?</h2>
+  <div class="tablewrap">
+    <table class="data">
+      <thead>
+        <tr><th>Nastavení</th><th>Přijímá</th><th>Výchozí</th><th>Co dělá</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>--stack</code></td>
+          <td><code>aspnet</code>, <code>nginx</code>, <code>php</code>, <code>spring</code></td>
+          <td><code>nginx</code></td>
+          <td>Server, na kterém běží vaše API. Sada vychází z limitů, které tento server má, když je nikdo nezměnil, a tři nastavení níže kterýkoli z nich nahradí. <strong>Tato výchozí hodnota je náš zástupný údaj, ne hodnota vašeho systému. Zadejte vlastní.</strong></td>
+        </tr>
+        <tr>
+          <td><code>--body-limit</code></td>
+          <td>velikost, například <code>2mb</code></td>
+          <td><code></code></td>
+          <td>Největší požadavek, který váš server přijme, formulář i se soubory. Nechte prázdné pro výchozí hodnotu zvoleného serveru.</td>
+        </tr>
+        <tr>
+          <td><code>--file-limit</code></td>
+          <td>velikost, například <code>2mb</code></td>
+          <td><code></code></td>
+          <td>Největší jednotlivý soubor, který váš server přijme. Nechte prázdné pro výchozí hodnotu zvoleného serveru, nebo pro žádný takový limit, pokud ho server nemá.</td>
+        </tr>
+        <tr>
+          <td><code>--max-files</code></td>
+          <td>0 - 9998 souborů</td>
+          <td><code></code></td>
+          <td>Kolik souborů váš server přijme v jednom požadavku. Nechte prázdné pro výchozí hodnotu zvoleného serveru. Nula znamená žádný takový limit a tyto soubory ze sady vynechá.</td>
+        </tr>
+        <tr>
+          <td><code>--format</code></td>
+          <td>id formátu ze stránky formátů</td>
+          <td><code>jpg</code></td>
+          <td>Jaký druh souboru je uvnitř požadavků. Požadavky jsou formuláře, u nginx a ASP.NET také těla JSON.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="run">
+  <h2>Jak ji spustit?</h2>
+  <p>Podívejte se, kolik by sada stála, sestavte ji, nebo si vezměte její recept k úpravě:</p>
+  <pre><code>tfg preset show server-limits
+tfg generate --preset server-limits --stack nginx --out ./server-limits
+tfg preset eject server-limits &gt; server-limits.yaml</code></pre>
+  <p>Nebo na ní stavte ve vlastním receptu vedle svých testů:</p>
+  <pre><code>version: 1
+extends: preset:server-limits
+with:
+  stack: nginx</code></pre>
+</section>
+
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-col">
+      <p class="footer-brand">Testing Files Generator 0.6.0</p>
+      <p class="muted">Testovací soubory pro QA v přesné velikosti s manifestem, který říká, jak má váš systém na každý z nich reagovat.</p>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Projekt</p>
+      <ul class="plain">
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator">Zdrojový kód na GitHubu</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/releases">Stažení</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/issues">Nahlásit problém</a></li>
+        <li><a href="https://donislawdev.com/support/">Podpořit projekt</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Stránky</p>
+      <ul class="plain">
+        <li><a href="/cs/">Úvod</a></li>
+        <li><a href="/cs/formaty/">Formáty</a></li>
+        <li><a href="/cs/predvolby/">Předvolby</a></li>
+        <li><a href="/cs/dokumentace/">Dokumentace</a></li>
+        <li><a href="/cs/pripady-pouziti/">Případy použití</a></li>
+        <li><a href="/cs/vytvoreni-souboru-presne-velikosti/">Přesná velikost</a></li>
+        <li><a href="/cs/faq/">FAQ</a></li>
+        <li><a href="/cs/poskozene-testovaci-soubory/">Poškozené soubory</a></li>
+        <li><a href="/cs/ukazkove-soubory/">Ukázkové soubory</a></li>
+        <li><a href="/cs/testovaci-soubory-v-ci/">Testovací soubory v CI</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-legal">
+    <p class="muted">Copyright (C) 2026 DonislawDev. Vydáno pod licencí GNU General Public License, verze 3. Soubory, které vygenerujete, jsou vaše - licence se vztahuje na nástroj, ne na jeho výstup.</p>
+    <p class="muted">Tento web odnikud nenačítá písma, skripty ani sledovače. Nenastavuje cookies.</p>
+  </div>
+</footer>
+</body>
+</html>
