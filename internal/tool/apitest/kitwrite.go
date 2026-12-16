@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
 )
@@ -78,7 +79,7 @@ func placeKit(t *target, k kit, manifestPath, output string) (*kitRun, error) {
 	}
 	k.self = names[len(names)-1]
 	k.manifest = filepath.ToSlash(filepath.Join(from, filepath.Base(manifestPath)))
-	p := &planner{dir: dir, from: from, target: t, post: k.post, media: knownMediaTypes()}
+	p := &planner{dir: dir, from: from, target: t, post: k.post, media: format.KnownNameTypes()}
 	return &kitRun{t: t, k: k, p: p, manifest: manifestPath, out: out, names: names}, nil
 }
 
@@ -94,7 +95,9 @@ func (run *kitRun) write(ctx context.Context, r io.Reader) ([]string, error) {
 		return []string{kitPath}, nil
 	}
 	planPath := filepath.Join(run.out, run.names[1])
-	if _, err := core.WriteNew(planPath, run.t.plan(run.k, run.names[0]), 0o644); err != nil {
+	k := run.k
+	k.bodies = run.p.bodies > 0
+	if _, err := core.WriteNew(planPath, run.t.plan(k, run.names[0]), 0o644); err != nil {
 		err = taken(err, planPath)
 		if core.RemoveOwn(kitPath, own) != nil {
 			return nil, &LeftBehindError{Kept: kitPath, Cause: err}
@@ -160,7 +163,7 @@ func put(w *bufio.Writer, pieces ...string) {
 
 // leftOut is how many entries the planner left out, for every reason.
 func (p *planner) leftOut() int {
-	return len(p.notWritten) + len(p.missing) + len(p.cannotName) + len(p.cannotCarry)
+	return len(p.notWritten) + len(p.missing) + len(p.cannotName) + len(p.cannotCarry) + len(p.noHeader)
 }
 
 // nothingToSend is the refusal of a manifest none of whose files could go
@@ -171,7 +174,8 @@ func (p *planner) nothingToSend(manifestPath string) *NothingToSendError {
 	for _, g := range []struct {
 		reason string
 		paths  []string
-	}{{noteMissing, p.missing}, {noteNotWritten, p.notWritten}, {noteCannotName, p.cannotName}, {noteCannotCarry, p.cannotCarry}} {
+	}{{noteMissing, p.missing}, {noteNotWritten, p.notWritten}, {noteCannotName, p.cannotName}, {noteCannotCarry, p.cannotCarry},
+		{noteNoHeader, p.noHeader}} {
 		if len(g.paths) > e.Count {
 			e.Reason, e.Count, e.First = g.reason, len(g.paths), g.paths[0]
 		}

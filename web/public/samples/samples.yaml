@@ -81,6 +81,14 @@ targets:
     name: sample.json
     group: formats
     expected: accept
+  - id: sample_json_base64
+    format: json-base64
+    size: 1mb
+    name: sample-json-base64.json
+    group: formats
+    expected: accept
+    properties:
+      file_format: jpg
   - id: sample_jxl
     format: jxl
     size: 1mb
@@ -105,6 +113,14 @@ targets:
     name: sample.mp4
     group: formats
     expected: accept
+  - id: sample_multipart
+    format: multipart
+    size: 1mb
+    name: sample.multipart
+    group: formats
+    expected: accept
+    properties:
+      file_format: jpg
   - id: sample_otlp
     format: otlp
     size: 1mb

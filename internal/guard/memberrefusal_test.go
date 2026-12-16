@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -34,6 +35,11 @@ import (
 // 64 kB: through the command line for the code and the words, and through the
 // engine for the refusal itself and the parts a report lays out apart.
 func TestAFileInsideThatItsFormatRefusesIsRefusedAsThatFile(t *testing.T) {
+	for id := range lastFileFills {
+		if d, err := format.Get(id); err != nil || d.Container == nil {
+			t.Errorf("lastFileFills names %s, which is not a container, so it changes no case", id)
+		}
+	}
 	cases := memberCases("1", "1")
 	kinds := map[string]bool{}
 	for _, c := range cases {
@@ -80,12 +86,21 @@ type memberCase struct {
 // memberCases is count PNGs of size bytes in every container, through the
 // settings the container names its contents with, and in every format that
 // shows pictures inside, through the settings of pictures.
+//
+// A container whose last file takes whatever room its size leaves carries one
+// PNG more, so the count asked for keep the size asked for and the last one
+// grows to fill the file.
 func memberCases(count, size string) []memberCase {
 	var out []memberCase
 	for _, d := range format.All() {
 		if m := d.Container; m != nil {
+			carried := count
+			if _, fills := lastFileFills[d.ID]; fills {
+				n, _ := strconv.Atoi(count)
+				carried = strconv.Itoa(n + 1)
+			}
 			out = append(out, memberCase{name: d.ID + " carrying", kind: "carried", format: d.ID,
-				set: map[string]string{m.Count: count, m.Format: "png", m.Size: size}})
+				set: map[string]string{m.Count: carried, m.Format: "png", m.Size: size}})
 		}
 		if slices.ContainsFunc(d.Properties, func(p format.Property) bool { return p.Name == pictures.Format }) {
 			out = append(out, memberCase{name: d.ID + " showing", kind: "pictures", format: d.ID,
@@ -93,6 +108,13 @@ func memberCases(count, size string) []memberCase {
 		}
 	}
 	return out
+}
+
+// lastFileFills is every container whose size is made up by its last file
+// rather than by bytes of its own, so that file never keeps the size asked
+// for when the container is given one.
+var lastFileFills = map[string]string{
+	"multipart": "nothing outside the files is free in a form body, so the last file takes the rest (docs/API-TESTING-2026-12-16.md section 11.18)",
 }
 
 // memberRefusalProblems is what is wrong with how a run refused a file

@@ -322,6 +322,7 @@ func ListKindArchives() string  { return say("ListKindArchives", "Archives") }
 func ListKindDocuments() string { return say("ListKindDocuments", "Documents") }
 func ListKindMail() string      { return say("ListKindMail", "Mail") }
 func ListKindPictures() string  { return say("ListKindPictures", "Pictures") }
+func ListKindRequests() string  { return say("ListKindRequests", "Request bodies") }
 func ListKindSound() string     { return say("ListKindSound", "Sound") }
 func ListKindText() string      { return say("ListKindText", "Text and data") }
 func ListKindVideo() string     { return say("ListKindVideo", "Video") }

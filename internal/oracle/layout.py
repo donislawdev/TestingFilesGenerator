@@ -717,12 +717,50 @@ def layout_tiff(data):
             [END, ifd_at, len(data) - ifd_at]]
 
 
+def layout_multipart(data):
+    """The boundary line and the headers of the first part, then everything
+    from the first file's first byte to the last file's last byte - the lines
+    between files with them, as an archive's entries are content with their
+    headers - and the line break and closing boundary at the end (RFC 2046
+    section 5.1.1)."""
+    eol = b"\r\n" if data.split(b"\n", 1)[0].endswith(b"\r") else b"\n"
+    first = data.split(eol, 1)[0]
+    if not first.startswith(b"--"):
+        raise NoMap("the body does not open with a boundary line")
+    closing = eol + first + b"--" + eol
+    if not data.endswith(closing):
+        raise NoMap("the body does not end with its closing boundary")
+    head = data.find(eol + eol)
+    if head < 0:
+        raise NoMap("the first part has no blank line after its headers")
+    start, end = head + 2 * len(eol), len(data) - len(closing)
+    return [[STRUCTURE, 0, start], [CONTENT, start, end - start], [END, end, len(closing)]]
+
+
+def layout_json_base64(data):
+    """The keys and everything in front of the file's text as structure - a
+    data URL's head with them - the text itself as content, and the closing
+    quote and brace as the end, with the spaces between them the padding."""
+    quote = data.rfind(b'"')
+    opening = data.rfind(b'"', 0, quote)
+    if quote < 0 or opening < 0 or not re.fullmatch(rb" *[}]", data[quote + 1:]):
+        raise NoMap("the body does not end with a quote, spaces and a brace")
+    start = opening + 1
+    if data.startswith(b"data:", start):
+        start = data.index(b",", start) + 1
+    spaces = len(data) - quote - 2
+    return [[STRUCTURE, 0, start], [CONTENT, start, quote - start], [END, quote, 1],
+            [PADDING, quote + 1, spaces], [END, quote + 1 + spaces, 1]]
+
+
 TEXT = ("csv", "eml", "geojson", "html", "json", "log", "md", "otlp", "rtf",
         "svg", "toml", "txt", "xml", "yaml")
 
 LAYOUTS = {"png": layout_png, "wav": layout_wav, "bmp": layout_bmp, "tiff": layout_tiff, "ico": layout_ico, "gif": layout_gif, "jpg": layout_jpg, "webp": layout_webp, "avif": layout_avif, "jxl": layout_jxl, "mp4": layout_mp4, "webm": layout_webm, "pdf": layout_pdf, "zip": layout_zip, "docx": layout_zip, "xlsx": layout_zip, "pptx": layout_zip}
 LAYOUTS.update({kind: layout_text for kind in TEXT})
 LAYOUTS["targz"] = layout_targz
+LAYOUTS["multipart"] = layout_multipart
+LAYOUTS["json-base64"] = layout_json_base64
 
 # The readers that take the settings the file was made with as well as its
 # bytes - only where the map's shape follows a setting the file does not say.

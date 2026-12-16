@@ -711,6 +711,11 @@ type Request struct {
 	Number int
 	// Properties are format specific settings, straight from the recipe.
 	Properties map[string]string
+	// SendAs is the name the target's files are handed to the system under
+	// test under (the send-as setting), or empty for their own names. Read by
+	// a format that is itself the body of a request, which writes it as the
+	// name of the file it carries, and by nothing else.
+	SendAs string
 	// Measured is what earlier rounds of a walk to the smallest file measured,
 	// handed to the next round (Measure), or nil outside one. It changes how
 	// long a plan takes and never what the plan says, so RequestKey leaves it
@@ -800,6 +805,23 @@ type Plan struct {
 // public name under untouchable rule 10 - somebody's test asserts on it - so
 // what is centralised here is where it is written, not what it says.
 const PropertyLabelEmbedded = "label_embedded"
+
+// PropertyContentType is the property of a request body's plan that holds the
+// Content-Type header the body is sent under - with the boundary of a form
+// body, which differs from file to file. Spelled once for the reason
+// PropertyLabelEmbedded is: the formats write it and the request kits read it.
+const PropertyContentType = "content_type"
+
+// RequestBody is a Generator whose file is the whole body of an HTTP request
+// rather than a file a request carries, and whose plan says the header it is
+// sent under in PropertyContentType. A kit sends such a file as it is, under
+// that header, where it would put any other file inside a form of its own.
+//
+// Asked of the generator rather than declared on the Descriptor, for the
+// reason ContextPlanner is: only the few formats it is true of say anything.
+type RequestBody interface {
+	IsRequestBody()
+}
 
 // Generator turns a request into bytes.
 type Generator interface {

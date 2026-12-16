@@ -5,6 +5,9 @@ import (
 	"bytes"
 	"compress/gzip"
 	"context"
+	"errors"
+	"io"
+	"mime/multipart"
 	"testing"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
@@ -115,6 +118,35 @@ func standardReaderFor(id string) (func([]byte) error, bool) {
 		// in Go finds the parts of a document through the cross reference
 		// table, which pdfOffsetsLand follows to every object.
 		return pdfOffsetsLand, true
+	case "multipart":
+		return goReadForm, true
 	}
 	return nil, false
+}
+
+// goReadForm reads a form body the way a server in Go does: mime/multipart,
+// with the boundary its first line names - in a request it comes from the
+// Content-Type header, which the file does not carry - and every part read to
+// its last byte, because a part is refused only where it breaks.
+func goReadForm(b []byte) error {
+	first, _, _ := bytes.Cut(b, []byte("\r\n"))
+	r := multipart.NewReader(bytes.NewReader(b), string(bytes.TrimPrefix(first, []byte("--"))))
+	parts := 0
+	for {
+		p, err := r.NextPart()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return err
+		}
+		parts++
+		if _, err := io.Copy(io.Discard, p); err != nil {
+			return err
+		}
+	}
+	if parts == 0 {
+		return errors.New("the body holds no part")
+	}
+	return nil
 }

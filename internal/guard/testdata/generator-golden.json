@@ -869,6 +869,56 @@
       "bytes": 65536,
       "sha256": "497158ba8745e90a6216dac6a7738ca671bbeb21c68eb32237f7641f32850d9c",
       "measured_on": "2026-12-16"
+    },
+    "json_base64_8kib": {
+      "bytes": 8192,
+      "sha256": "8adf74d7f4c6ecd3c3211b72d26dfac9f25dcb54edb7bd20f283a3fda900a8ec",
+      "measured_on": "2026-12-16"
+    },
+    "json_base64_8kib_data_url_unnamed": {
+      "bytes": 8192,
+      "sha256": "4e7e476ba541317ad59e8169aff597ef8c43cd21b792c0b6348b0ea654c1cb33",
+      "measured_on": "2026-12-16"
+    },
+    "json_base64_8kib_sent_as": {
+      "bytes": 8192,
+      "sha256": "30736400f66fabfdeff6e7971032820e0aa7e3608f4dade90aa968abb5af0e12",
+      "measured_on": "2026-12-16"
+    },
+    "json_base64_8kib_url_png": {
+      "bytes": 8192,
+      "sha256": "7c2ffb44e4ee3856d4f7e7a5d1e44856ba6789366d56daa78d20a5ebb175fa26",
+      "measured_on": "2026-12-16"
+    },
+    "json_base64_odd_mime_untyped": {
+      "bytes": 8193,
+      "sha256": "e6f528ad6a0ed6580ddaecd8246e780d93d1692e572b18b4b20298b0bd32fa65",
+      "measured_on": "2026-12-16"
+    },
+    "multipart_64kib_three_png_raw_lf_content": {
+      "bytes": 65536,
+      "sha256": "45e294d11e4757acfe92f2e32c82f55ea5a0b0a3e7bac5d2920834a1e3a04efb",
+      "measured_on": "2026-12-16"
+    },
+    "multipart_8kib": {
+      "bytes": 8192,
+      "sha256": "e4375b1c16cb23c5fb43601364d426112484c6a3325d3348f1ff82408d7bfaa5",
+      "measured_on": "2026-12-16"
+    },
+    "multipart_8kib_both_octet_sent_as": {
+      "bytes": 8192,
+      "sha256": "2642e122b205b212ea2b3c3997c50853fa16764b1f472a8e5cab3f9b580ba254",
+      "measured_on": "2026-12-16"
+    },
+    "multipart_8kib_rfc5987_untyped": {
+      "bytes": 8192,
+      "sha256": "c218f76464a90cae10d6346a7f19c7d2a0ffc02662ad528b14b23456ea094a30",
+      "measured_on": "2026-12-16"
+    },
+    "multipart_no_file": {
+      "bytes": 182,
+      "sha256": "e9356dfebcf4c3d70c3abfd66a66b313f0741e5ed163f68271ef1ab0d554c431",
+      "measured_on": "2026-12-16"
     }
   },
   "remeasured": [

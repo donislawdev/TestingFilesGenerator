@@ -30,6 +30,8 @@ func Register(d Descriptor) {
 	if _, exists := registry[d.ID]; exists {
 		panic(fmt.Sprintf("format: %q is registered twice", d.ID))
 	}
+	// What a name is sent under may be this format's answer now.
+	nameTypes = nil
 	if d.Generator == nil {
 		panic(fmt.Sprintf("format: %q has no generator", d.ID))
 	}
@@ -163,6 +165,8 @@ func RequestKey(id string, r Request) (string, bool) {
 	fmt.Fprintf(&b, " %d %q %d", r.OnDisk, r.Damage, r.CutAt)
 	// The number is a word of a placeholder's text where {index} asks for it.
 	fmt.Fprintf(&b, " %d", r.Number)
+	// The name the files are sent as is written into a request body.
+	fmt.Fprintf(&b, " %q", r.SendAs)
 	for _, name := range names {
 		fmt.Fprintf(&b, " %q=%q", name, r.Properties[name])
 	}

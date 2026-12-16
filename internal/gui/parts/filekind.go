@@ -63,6 +63,10 @@ func KindOfFile(id string) fyne.Resource {
 		return theme.MediaVideoIcon()
 	case kindMail:
 		return theme.MailComposeIcon()
+	case kindRequest:
+		// An arrow up, because a request body is what a client sends to a
+		// server, and the file inside it is the upload.
+		return theme.UploadIcon()
 	case kindWords:
 		return theme.ListIcon()
 	case kindUnknown:
@@ -94,6 +98,8 @@ func KindHeading(id string) string {
 		return text.ListKindVideo()
 	case kindMail:
 		return text.ListKindMail()
+	case kindRequest:
+		return text.ListKindRequests()
 	case kindWords:
 		return text.ListKindText()
 	case kindUnknown:
@@ -132,6 +138,11 @@ const (
 	// kindMail is a message a mail program opens. eml was the first, on
 	// 2026-10-07, and the backlog names four more of the family.
 	kindMail
+	// kindRequest is the body of an HTTP request that uploads a file, sent to
+	// an API as it is. multipart and json-base64 were the first, on
+	// 2026-12-16: a form body holds files the way an archive does, and a JSON
+	// body is text, but neither is opened the way those are.
+	kindRequest
 	// kindWords is text and structured data: what a parser reads.
 	kindWords
 )
@@ -142,38 +153,40 @@ const (
 // classification can be read at once and the guard can compare it against the
 // registry in one place.
 var fileKinds = map[string]fileKind{
-	"bmp":     kindPicture,
-	"gif":     kindPicture,
-	"ico":     kindPicture,
-	"jpg":     kindPicture,
-	"png":     kindPicture,
-	"svg":     kindPicture,
-	"tiff":    kindPicture,
-	"webp":    kindPicture,
-	"avif":    kindPicture,
-	"jxl":     kindPicture,
-	"docx":    kindDocument,
-	"pdf":     kindDocument,
-	"pptx":    kindDocument,
-	"rtf":     kindDocument,
-	"xlsx":    kindDocument,
-	"targz":   kindArchive,
-	"zip":     kindArchive,
-	"wav":     kindSound,
-	"webm":    kindMoving,
-	"mp4":     kindMoving,
-	"eml":     kindMail,
-	"csv":     kindWords,
-	"geojson": kindWords,
-	"html":    kindWords,
-	"json":    kindWords,
-	"log":     kindWords,
-	"md":      kindWords,
-	"otlp":    kindWords,
-	"toml":    kindWords,
-	"txt":     kindWords,
-	"xml":     kindWords,
-	"yaml":    kindWords,
+	"bmp":         kindPicture,
+	"gif":         kindPicture,
+	"ico":         kindPicture,
+	"jpg":         kindPicture,
+	"png":         kindPicture,
+	"svg":         kindPicture,
+	"tiff":        kindPicture,
+	"webp":        kindPicture,
+	"avif":        kindPicture,
+	"jxl":         kindPicture,
+	"docx":        kindDocument,
+	"pdf":         kindDocument,
+	"pptx":        kindDocument,
+	"rtf":         kindDocument,
+	"xlsx":        kindDocument,
+	"targz":       kindArchive,
+	"zip":         kindArchive,
+	"wav":         kindSound,
+	"webm":        kindMoving,
+	"mp4":         kindMoving,
+	"eml":         kindMail,
+	"multipart":   kindRequest,
+	"json-base64": kindRequest,
+	"csv":         kindWords,
+	"geojson":     kindWords,
+	"html":        kindWords,
+	"json":        kindWords,
+	"log":         kindWords,
+	"md":          kindWords,
+	"otlp":        kindWords,
+	"toml":        kindWords,
+	"txt":         kindWords,
+	"xml":         kindWords,
+	"yaml":        kindWords,
 }
 
 // FileKinds is the table, for the guard that keeps it in step with the

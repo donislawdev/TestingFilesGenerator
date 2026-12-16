@@ -156,6 +156,7 @@
   "ListKindDocuments": { "hash": "sha256-b4e929d8bcfe", "other": "Dokumenty" },
   "ListKindMail": { "hash": "sha256-07ed6ccf6bf6", "other": "Poczta" },
   "ListKindPictures": { "hash": "sha256-1e6245009d67", "other": "Obrazy" },
+  "ListKindRequests": { "hash": "sha256-f9825b9d47d0", "other": "Treści żądań" },
   "ListKindSound": { "hash": "sha256-46124e023603", "other": "Dźwięk" },
   "ListKindText": { "hash": "sha256-c04c0f52d26a", "other": "Tekst i dane" },
   "ListKindVideo": { "hash": "sha256-d534be829e32", "other": "Wideo" },

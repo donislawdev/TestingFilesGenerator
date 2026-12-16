@@ -275,6 +275,8 @@ var endClosesTheFile = map[string]string{
 	"pptx":  "a ZIP package, laid out as APPNOTE 4.3.6 lays out a ZIP: the central directory after every part",
 	"targz": "POSIX tar puts the end of archive marker after every entry, and RFC 1952 closes a gzip member with its trailer",
 	"pdf":   "ISO 32000-1 section 7.5 puts the cross reference table and the trailer after the body, and the end of file marker last",
+	// 43 B with crlf, so a cut of 1% of 4 KiB falls in it.
+	"multipart": "RFC 2046 section 5.1.1 closes a multipart body with a line break and its closing boundary after the last part",
 }
 
 // onlyTheEndBehind is whether nothing but the end stands behind the content of

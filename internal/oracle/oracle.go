@@ -355,6 +355,10 @@ var checkers = map[string]Checker{
 	// Python's email package. See mailscripts.go.
 	"python-email": pythonEmail,
 
+	// The two request bodies. See bodyscripts.go.
+	"python-email-form":  pythonEmailForm,
+	"python-json-base64": pythonJSONBase64,
+
 	// pandoc's RTF reader. See rtfscripts.go.
 	"pandoc-rtf": pandocRTF,
 

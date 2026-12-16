@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="content-language" content="pl">
-<title>32 formatów plików testowych - PDF, DOCX, PNG, ZIP</title>
+<title>34 formatów plików testowych - PDF, DOCX, PNG, ZIP</title>
 <meta name="description" content="Wszystkie formaty, jakie generuje to narzędzie, najmniejszy możliwy plik każdego z nich i ustawienia, które przyjmuje. Każdy otwiera się w swoim programie.">
 <link rel="canonical" href="https://testingfilesgenerator.donislawdev.com/pl/formaty/">
 <link rel="alternate" hreflang="en" href="https://testingfilesgenerator.donislawdev.com/formats/">
@@ -33,7 +33,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Testing Files Generator">
 <meta property="og:locale" content="pl_PL">
-<meta property="og:title" content="32 formatów plików testowych - PDF, DOCX, PNG, ZIP">
+<meta property="og:title" content="34 formatów plików testowych - PDF, DOCX, PNG, ZIP">
 <meta property="og:description" content="Wszystkie formaty, jakie generuje to narzędzie, najmniejszy możliwy plik każdego z nich i ustawienia, które przyjmuje. Każdy otwiera się w swoim programie.">
 <meta property="og:url" content="https://testingfilesgenerator.donislawdev.com/pl/formaty/">
 <meta property="og:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
@@ -62,7 +62,7 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="32 formatów plików testowych - PDF, DOCX, PNG, ZIP">
+<meta name="twitter:title" content="34 formatów plików testowych - PDF, DOCX, PNG, ZIP">
 <meta name="twitter:description" content="Wszystkie formaty, jakie generuje to narzędzie, najmniejszy możliwy plik każdego z nich i ustawienia, które przyjmuje. Każdy otwiera się w swoim programie.">
 <meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Testing Files Generator - prawdziwe pliki testowe o dokładnym rozmiarze, z manifestem mówiącym, jak system ma na nie zareagować">
@@ -145,7 +145,7 @@
 </header>
 
 <main id="main" class="wrap">
-<h1>32 formatów plików, każdy generowany o dokładnym rozmiarze</h1>
+<h1>34 formatów plików, każdy generowany o dokładnym rozmiarze</h1>
 <p class="lead">
   Każdy z nich to <strong>prawdziwy plik tego formatu</strong>. Otwiera się w programie, do którego
   należy, i ma dokładnie tyle bajtów, ile zamówiłeś. Żaden nie jest zerami z doklejonym rozszerzeniem.
@@ -253,6 +253,14 @@
       <td>node-json</td>
     </tr>
     <tr>
+      <td><code>json-base64</code></td>
+      <td>JSON body with a file in base64</td>
+      <td><code>.json</code></td>
+      <td class="num">65</td>
+      <td>full</td>
+      <td>python-json-base64</td>
+    </tr>
+    <tr>
       <td><code>jxl</code></td>
       <td>JPEG XL</td>
       <td><code>.jxl</code></td>
@@ -283,6 +291,14 @@
       <td class="num">3312</td>
       <td>full</td>
       <td>libaom</td>
+    </tr>
+    <tr>
+      <td><code>multipart</code></td>
+      <td>Form upload body</td>
+      <td><code>.multipart</code></td>
+      <td class="num">180</td>
+      <td>full</td>
+      <td>python-email-form</td>
     </tr>
     <tr>
       <td><code>otlp</code></td>
@@ -791,6 +807,31 @@
       <td>`indented`, `minified`, `record-per-line`</td>
     </tr>
     <tr>
+      <td><code>json-base64</code></td>
+      <td><code>file_encoding</code></td>
+      <td>`base64`, `base64url`, `data-uri`, `mime`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>file_format</code></td>
+      <td>identyfikator formatu, na przykład `png` albo `csv`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>field</code></td>
+      <td>dowolny tekst</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>name_field</code></td>
+      <td>dowolny tekst</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>type_field</code></td>
+      <td>dowolny tekst</td>
+    </tr>
+    <tr>
       <td><code>jxl</code></td>
       <td><code>width</code></td>
       <td>1 - 16384 pikseli</td>
@@ -889,6 +930,41 @@
       <td></td>
       <td><code>quality</code></td>
       <td>1 - 100</td>
+    </tr>
+    <tr>
+      <td><code>multipart</code></td>
+      <td><code>line_endings</code></td>
+      <td>`crlf`, `lf`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>files</code></td>
+      <td>0 - 10000</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>file_format</code></td>
+      <td>identyfikator formatu, na przykład `png` albo `csv`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>file_size</code></td>
+      <td>rozmiar, na przykład `2mb`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>field</code></td>
+      <td>dowolny tekst</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>filename_style</code></td>
+      <td>`both`, `browser`, `none`, `raw`, `rfc5987`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>part_type</code></td>
+      <td>`content`, `extension`, `none`, `octet-stream`</td>
     </tr>
     <tr>
       <td><code>otlp</code></td>
@@ -1458,7 +1534,7 @@
 <section class="section" id="archives">
   <h2>Archiwa zawierają prawdziwe pliki</h2>
   <p>
-    <code>eml</code> oraz <code>pdf</code> oraz <code>targz</code> oraz <code>zip</code>
+    <code>eml</code> oraz <code>multipart</code> oraz <code>pdf</code> oraz <code>targz</code> oraz <code>zip</code>
     można wypełnić wpisami, zamiast zostawiać jako pustą skorupę. Wygenerowane archiwum naprawdę
     zawiera dokumenty, o których mówi, więc cokolwiek rozpakowuje je w trakcie testu, znajduje
     w środku prawdziwe pliki.

@@ -548,11 +548,13 @@ func strictTakesSettings(t *testing.T) map[string]bool {
 		t.Fatal("strict.py no longer declares TAKES_SETTINGS on one line, so this guard cannot tell which checks take settings")
 	}
 	out := map[string]bool{}
-	for _, name := range regexp.MustCompile(`"([a-z0-9]+)"`).FindAllSubmatch(line[1], -1) {
+	for _, name := range regexp.MustCompile(`"([a-z0-9-]+)"`).FindAllSubmatch(line[1], -1) {
 		out[string(name[1])] = true
 	}
-	if !out["csv"] {
-		t.Fatalf("read %v as the checks that take settings, and csv - which always has - is not among them", out)
+	// A format id may hold a hyphen, json-base64 the first: read without it,
+	// the check of such a format was never told its settings.
+	if !out["csv"] || !out["json-base64"] {
+		t.Fatalf("read %v as the checks that take settings, and csv or json-base64 - which always have - is not among them", out)
 	}
 	return out
 }

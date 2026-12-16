@@ -23,7 +23,7 @@
 
 **Testing Files Generator** is a tool for QA engineers and developers who need real
 files to test against - an upload form, a parser, anything that takes a file and
-has an opinion about it. You pick one of its 32 formats and the size you want,
+has an opinion about it. You pick one of its 34 formats and the size you want,
 and you get **exactly that**: ask for a 10 MB PDF and you get a PDF that a reader
 will open, at 10 MB to the byte. Every run also leaves a manifest saying **what
 your system should do with each file**, which is the part other generators leave
@@ -38,8 +38,8 @@ needs it finds out it exists.
 
 - **Hit an exact size, to the byte** - ask for 10485761 bytes and get exactly
   that, never a silently rounded file.
-- **Write 32 real formats** - documents, pictures, text, archives, mail,
-  telemetry, sound and video. A generated PNG opens in an image viewer, a DOCX
+- **Write 34 real formats** - documents, pictures, text, archives, mail,
+  telemetry, sound, video and the bodies of upload requests. A generated PNG opens in an image viewer, a DOCX
   opens in Word, a ZIP extracts. Not padded zeros with an extension.
 - **Take settings per format** - image dimensions, JPEG quality, PDF pages,
   spreadsheet rows and columns, what goes inside an archive.
@@ -279,6 +279,7 @@ owns it, at the exact size you asked for:
 | 🗺️ **Maps** | `geojson` (RFC 7946) |
 | ✉️ **Mail** | `eml` (RFC 5322 with MIME, real files attached) |
 | 📡 **Telemetry** | `otlp` (OpenTelemetry traces, logs and metrics as OTLP JSON) |
+| 📤 **Request bodies** | `multipart` (a form upload with real files inside, as a browser sends it), `json-base64` (one real file in base64 inside JSON) - the file is the whole body of the request, so its size is the size a server's limit counts |
 | 🗜️ **Archives** | `zip`, `targz` (`.tar.gz`) |
 | 🔊 **Audio** | `wav` |
 | 🎞️ **Video** | `webm`, `mp4` (both AV1, no sound) |
@@ -841,6 +842,8 @@ recipe. `tfg formats <id>` prints the allowed range or list for each:
 | `txt`, `md`, `xml` | `encoding`, `bom` |
 | `json` | `formatting` |
 | `geojson` | `geometry`, `formatting`, `precision`, `altitude`, `vertices`, `holes`, `winding`, `antimeridian`, `unlocated`, `ids`, `bbox` |
+| `multipart` | `files`, `file_format`, `file_size`, `field`, `filename_style`, `part_type`, `line_endings` |
+| `json-base64` | `file_encoding`, `file_format`, `field`, `name_field`, `type_field` |
 | `otlp` | `signal`, `formatting`, `batch`, `start`, `rate`, `depth`, `status_mix`, `level_mix`, `trace_context`, `metric_kind`, `temporality`, `exemplars`, `interval`, `id_encoding`, `enum_encoding`, `key_case`, `large_numbers`, `bom`, `time_order`, `end_before_start`, `empty_envelope`, `body`, `non_finite` |
 | `eml` | `body`, `layout`, `text_encoding`, `charset`, `headers`, `recipients`, `line_endings`, `attachments`, `attachment_format`, `attachment_size`, `filename_style`, `message_depth`, `inline`, `inline_format`, `inline_size` |
 | `svg` | `width`, `height`, `content`, `text`, `background`, `foreground`, `guides` |

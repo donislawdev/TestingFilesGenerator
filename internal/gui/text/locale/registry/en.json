@@ -659,10 +659,35 @@
     "hash": "sha256-b4dc66dde806",
     "other": "off"
   },
+  "Choice.file_encoding.base64": {
+    "description": "One entry of the file_encoding list, as the list shows it. A recipe and the command line write base64, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-371a286d5872",
+    "other": "base64"
+  },
+  "Choice.file_encoding.base64url": {
+    "description": "One entry of the file_encoding list, as the list shows it. A recipe and the command line write base64url, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-f552f1853cdb",
+    "other": "base64url"
+  },
+  "Choice.file_encoding.data-uri": {
+    "description": "One entry of the file_encoding list, as the list shows it. A recipe and the command line write data-uri, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-6c0a792c03c1",
+    "other": "data URL"
+  },
+  "Choice.file_encoding.mime": {
+    "description": "One entry of the file_encoding list, as the list shows it. A recipe and the command line write mime, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-caadff608748",
+    "other": "mime"
+  },
   "Choice.filename_style.both": {
     "description": "One entry of the filename_style list, as the list shows it. A recipe and the command line write both, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-ff7772053abf",
     "other": "both"
+  },
+  "Choice.filename_style.browser": {
+    "description": "One entry of the filename_style list, as the list shows it. A recipe and the command line write browser, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-d4c3e8a11256",
+    "other": "browser"
   },
   "Choice.filename_style.content-type": {
     "description": "One entry of the filename_style list, as the list shows it. A recipe and the command line write content-type, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -674,6 +699,11 @@
     "hash": "sha256-140bedbf9c3f",
     "other": "none"
   },
+  "Choice.filename_style.raw": {
+    "description": "One entry of the filename_style list, as the list shows it. A recipe and the command line write raw, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-d7439bee2477",
+    "other": "raw"
+  },
   "Choice.filename_style.rfc2047": {
     "description": "One entry of the filename_style list, as the list shows it. A recipe and the command line write rfc2047, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-1eeb8be955da",
@@ -683,6 +713,11 @@
     "description": "One entry of the filename_style list, as the list shows it. A recipe and the command line write rfc2231, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-c4a81dcefb6e",
     "other": "rfc2231"
+  },
+  "Choice.filename_style.rfc5987": {
+    "description": "One entry of the filename_style list, as the list shows it. A recipe and the command line write rfc5987, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-4f11448d15ab",
+    "other": "rfc5987"
   },
   "Choice.form_fields.all": {
     "description": "One entry of the form_fields list, as the list shows it. A recipe and the command line write all, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -774,6 +809,11 @@
     "hash": "sha256-02bd175f3297",
     "other": "json"
   },
+  "Choice.format.json-base64": {
+    "description": "One entry of the format list, as the list shows it. A recipe and the command line write json-base64, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-570838c6bf1e",
+    "other": "json-base64"
+  },
   "Choice.format.jxl": {
     "description": "One entry of the format list, as the list shows it. A recipe and the command line write jxl, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-87953914d2ad",
@@ -793,6 +833,11 @@
     "description": "One entry of the format list, as the list shows it. A recipe and the command line write mp4, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-862c4ec62def",
     "other": "mp4"
+  },
+  "Choice.format.multipart": {
+    "description": "One entry of the format list, as the list shows it. A recipe and the command line write multipart, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-8172978f4154",
+    "other": "multipart"
   },
   "Choice.format.otlp": {
     "description": "One entry of the format list, as the list shows it. A recipe and the command line write otlp, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -1263,6 +1308,26 @@
     "description": "One entry of the page_size list, as the list shows it. A recipe and the command line write mixed, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-3f8fee624f43",
     "other": "mixed"
+  },
+  "Choice.part_type.content": {
+    "description": "One entry of the part_type list, as the list shows it. A recipe and the command line write content, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-fbb9c99949f6",
+    "other": "from the file format"
+  },
+  "Choice.part_type.extension": {
+    "description": "One entry of the part_type list, as the list shows it. A recipe and the command line write extension, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-6f5160b8ce6e",
+    "other": "from the file name"
+  },
+  "Choice.part_type.none": {
+    "description": "One entry of the part_type list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-140bedbf9c3f",
+    "other": "none"
+  },
+  "Choice.part_type.octet-stream": {
+    "description": "One entry of the part_type list, as the list shows it. A recipe and the command line write octet-stream, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-1e86d1bc52f2",
+    "other": "application/octet-stream"
   },
   "Choice.pdf_version.1.4": {
     "description": "One entry of the pdf_version list, as the list shows it. A recipe and the command line write 1.4, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -1844,6 +1909,31 @@
     "hash": "sha256-3085ac44f0e0",
     "other": "How wide the picture is. Left out, a size is chosen that fits the bytes you asked for."
   },
+  "Detail.format/json-base64.field": {
+    "description": "The sentence under the field setting of the json-base64 format, after what it takes.",
+    "hash": "sha256-c52d8e75bda5",
+    "other": "The key that carries the file."
+  },
+  "Detail.format/json-base64.file_encoding": {
+    "description": "The sentence under the file_encoding setting of the json-base64 format, after what it takes.",
+    "hash": "sha256-3405534899d5",
+    "other": "How the file is written into the JSON. base64 is the standard alphabet with = at the end (RFC 4648). base64url uses - and _ and leaves the = out, the way JWT does. data URL writes it with data:, the file's type and base64 in front of it (RFC 2397). mime breaks the base64 into lines of 76 characters with \\r\\n written into the text, the way Java's MIME encoder does. Python's b64decode, Java's MIME decoder and PHP's base64_decode can read base64url as other bytes without an error, and Node, Java's MIME decoder and PHP can do the same with a data URL. Whether a decoder errs or misreads depends on the file."
+  },
+  "Detail.format/json-base64.file_format": {
+    "description": "The sentence under the file_format setting of the json-base64 format, after what it takes.",
+    "hash": "sha256-6c8df1206dd0",
+    "other": "The format of the file in the body. The size is the size of the whole body, and the file takes what the keys leave - about three quarters of it, because base64 is a third larger than the file."
+  },
+  "Detail.format/json-base64.name_field": {
+    "description": "The sentence under the name_field setting of the json-base64 format, after what it takes.",
+    "hash": "sha256-9fb0f680003c",
+    "other": "The key that carries the file's name, or none to leave the name out. Send as puts its name here."
+  },
+  "Detail.format/json-base64.type_field": {
+    "description": "The sentence under the type_field setting of the json-base64 format, after what it takes.",
+    "hash": "sha256-cad4af1b12ce",
+    "other": "The key that carries the file's type, taken from the end of its name the way a browser takes it, or none to leave the type out."
+  },
   "Detail.format/json.formatting": {
     "description": "The sentence under the formatting setting of the json format, after what it takes.",
     "hash": "sha256-fc49d1b8da7d",
@@ -1948,6 +2038,41 @@
     "description": "The sentence under the width setting of the mp4 format, after what it takes.",
     "hash": "sha256-3085ac44f0e0",
     "other": "How wide the picture is. Left out, a size is chosen that fits the bytes you asked for."
+  },
+  "Detail.format/multipart.field": {
+    "description": "The sentence under the field setting of the multipart format, after what it takes.",
+    "hash": "sha256-42fa3e92af55",
+    "other": "The name of the form field the files are sent in, which is the name the server reads them by. PHP keeps only the last of several files in one field unless its name ends in []."
+  },
+  "Detail.format/multipart.file_format": {
+    "description": "The sentence under the file_format setting of the multipart format, after what it takes.",
+    "hash": "sha256-53f20493a217",
+    "other": "The format of the files in the body."
+  },
+  "Detail.format/multipart.file_size": {
+    "description": "The sentence under the file_size setting of the multipart format, after what it takes.",
+    "hash": "sha256-b5ea330fae0f",
+    "other": "How big each file but the last is. The last file takes whatever room the body's size leaves, so with one file this changes nothing, and the manifest says so when it was set."
+  },
+  "Detail.format/multipart.filename_style": {
+    "description": "The sentence under the filename_style setting of the multipart format, after what it takes.",
+    "hash": "sha256-345734c01134",
+    "other": "How the name of each file is written in its part. browser writes it the way browsers do - a quote as %22, a line break as %0D or %0A and letters outside ASCII as they are. multer and Flask turn %22 back into a quote and the other servers tested keep it, and multer reads letters outside ASCII as Latin-1. raw writes the name exactly as it is, so a quote ends it early and a line break starts a new header line. rfc5987 writes only filename*, which RFC 7578 forbids, and PHP and Starlette then see a form field instead of a file. both writes filename with letters outside ASCII as _ and filename* with the whole name, so the name that arrives shows which one the server read. none writes no name, and every server tested then sees a form field instead of a file."
+  },
+  "Detail.format/multipart.files": {
+    "description": "The sentence under the files setting of the multipart format, after what it takes.",
+    "hash": "sha256-54bee649019e",
+    "other": "How many files the body carries, each in a part of its own. 0 sends what a browser sends for a form with no file chosen - one part with an empty name and no bytes. By default PHP keeps 20 files and drops the rest without an error, and Spring Boot answers 413 past 50 parts. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe."
+  },
+  "Detail.format/multipart.line_endings": {
+    "description": "The sentence under the line_endings setting of the multipart format, after what it takes.",
+    "hash": "sha256-54120e633118",
+    "other": "How the boundary and header lines of the body end. The files inside keep their own bytes. The standard is crlf. With lf PHP, Go and Flask still read the file, Spring Boot answers 413, and multer, Starlette and ASP.NET Core answer 400. Django answers 400 too, except for a body under 1 KB, where it reads no file and answers 200."
+  },
+  "Detail.format/multipart.part_type": {
+    "description": "The sentence under the part_type setting of the multipart format, after what it takes.",
+    "hash": "sha256-f36ab908d989",
+    "other": "The Content-Type line of each file's part. From the file name takes the type from the end of the name, the way a browser does, so a PDF sent as photo.jpg goes as image/jpeg. From the file format gives the type of what the file really is. application/octet-stream gives that type to every file. none leaves the line out, and RFC 7578 then reads the part as text/plain."
   },
   "Detail.format/otlp.batch": {
     "description": "The sentence under the batch setting of the otlp format, after what it takes.",
@@ -2606,13 +2731,13 @@
   },
   "Detail.tool/api-requests.field": {
     "description": "The sentence under the field setting of the api-requests tool, after what it takes.",
-    "hash": "sha256-70bc03e20202",
-    "other": "The name of the form field each file goes in, such as file or files[]. Only used with POST."
+    "hash": "sha256-05057dafcef4",
+    "other": "The name of the form field each file goes in, such as file or files[]. Only used with POST, and not for multipart and json-base64 files, which name their own fields."
   },
   "Detail.tool/api-requests.method": {
     "description": "The sentence under the method setting of the api-requests tool, after what it takes.",
-    "hash": "sha256-c680017c5d6a",
-    "other": "POST sends each file in a form, under its name, the way a browser does. PUT sends the file alone as the body, the way an upload to a signed storage address expects, and sends no name."
+    "hash": "sha256-2af05fbc7e78",
+    "other": "POST sends each file in a form, under its name, the way a browser does. PUT sends the file alone as the body, the way an upload to a signed storage address expects, and sends no name. Files of the formats multipart and json-base64 are already whole request bodies, so they go as they are with either method, under the Content-Type their entry in the manifest names."
   },
   "Detail.tool/api-requests.output": {
     "description": "The sentence under the output setting of the api-requests tool, after what it takes.",
@@ -2709,6 +2834,11 @@
     "hash": "sha256-777439b29237",
     "other": "JavaScript Object Notation"
   },
+  "Format.json-base64": {
+    "description": "What the json-base64 format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
+    "hash": "sha256-2d1dea8243fb",
+    "other": "JSON body with a file in base64"
+  },
   "Format.jxl": {
     "description": "What the jxl format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
     "hash": "sha256-5dab1bf80f83",
@@ -2728,6 +2858,11 @@
     "description": "What the mp4 format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
     "hash": "sha256-1f5265d4bfbb",
     "other": "MP4 video"
+  },
+  "Format.multipart": {
+    "description": "What the multipart format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
+    "hash": "sha256-d1a9612d361d",
+    "other": "Form upload body"
   },
   "Format.otlp": {
     "description": "What the otlp format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
@@ -2833,6 +2968,16 @@
     "description": "The heading over a block of settings of the jpg format.",
     "hash": "sha256-f4b24fed0274",
     "other": "Placeholder"
+  },
+  "Group.format/json-base64.File in the body": {
+    "description": "The heading over a block of settings of the json-base64 format.",
+    "hash": "sha256-ef24da5a17e8",
+    "other": "File in the body"
+  },
+  "Group.format/multipart.Files in the body": {
+    "description": "The heading over a block of settings of the multipart format.",
+    "hash": "sha256-643e39ff6874",
+    "other": "Files in the body"
   },
   "Group.format/otlp.Edge cases": {
     "description": "The heading over a block of settings of the otlp format.",
@@ -3239,10 +3384,30 @@
     "hash": "sha256-50009ce1da4d",
     "other": "File"
   },
+  "Label.file_encoding": {
+    "description": "The name beside the box of a setting a recipe writes as file_encoding.",
+    "hash": "sha256-689e33407448",
+    "other": "File encoding"
+  },
+  "Label.file_format": {
+    "description": "The name beside the box of a setting a recipe writes as file_format.",
+    "hash": "sha256-d63b2b691e7e",
+    "other": "File format"
+  },
+  "Label.file_size": {
+    "description": "The name beside the box of a setting a recipe writes as file_size.",
+    "hash": "sha256-ff0442941bd8",
+    "other": "File size"
+  },
   "Label.filename_style": {
     "description": "The name beside the box of a setting a recipe writes as filename_style.",
     "hash": "sha256-fbfbf4d41f13",
     "other": "Filename style"
+  },
+  "Label.files": {
+    "description": "The name beside the box of a setting a recipe writes as files.",
+    "hash": "sha256-abc7e9892806",
+    "other": "Files"
   },
   "Label.folder": {
     "description": "The name beside the box of what the checksum-write tool works on.",
@@ -3444,6 +3609,11 @@
     "hash": "sha256-e8ce5dcaf408",
     "other": "Modified"
   },
+  "Label.name_field": {
+    "description": "The name beside the box of a setting a recipe writes as name_field.",
+    "hash": "sha256-d87034e43148",
+    "other": "Name field"
+  },
   "Label.nesting": {
     "description": "The name beside the box of a setting a recipe writes as nesting.",
     "hash": "sha256-f342629fc0e1",
@@ -3483,6 +3653,11 @@
     "description": "The name beside the box of a setting a recipe writes as paragraphs.",
     "hash": "sha256-d2ef75e86bb7",
     "other": "Paragraphs"
+  },
+  "Label.part_type": {
+    "description": "The name beside the box of a setting a recipe writes as part_type.",
+    "hash": "sha256-6c50c007f2c8",
+    "other": "Part type"
   },
   "Label.password": {
     "description": "The name beside the box of a setting a recipe writes as password.",
@@ -3643,6 +3818,11 @@
     "description": "The name beside the box of a setting a recipe writes as trace_context.",
     "hash": "sha256-07b45d3adabb",
     "other": "Trace context"
+  },
+  "Label.type_field": {
+    "description": "The name beside the box of a setting a recipe writes as type_field.",
+    "hash": "sha256-d6a9ef5df367",
+    "other": "Type field"
   },
   "Label.unlocated": {
     "description": "The name beside the box of a setting a recipe writes as unlocated.",
@@ -4033,6 +4213,11 @@
     "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
     "hash": "sha256-c05d009f7f96",
     "other": "Left out, because they are no longer on the disk:"
+  },
+  "Tool.api-requests.Note.no_content_type": {
+    "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-c7a249395f9f",
+    "other": "Left out, because each is the whole body of a request and its entry in the manifest does not name the Content-Type to send it under:"
   },
   "Tool.api-requests.Note.not_judged": {
     "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",

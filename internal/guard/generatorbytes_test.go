@@ -410,7 +410,7 @@ func goldenCases() map[string]engine.Target {
 		// have to agree to the byte.
 		"targz_past_the_comment_limit": {ID: "g", Format: "targz", Sizes: engine.Uniform(1, 262144), Label: true},
 	}
-	for _, more := range []map[string]engine.Target{mapGoldenCases(), mailGoldenCases(), pageGoldenCases(), rtfGoldenCases(), cutLabelGoldenCases(), telemetryGoldenCases(), placeholderGoldenCases(), pdfGoldenCases()} {
+	for _, more := range []map[string]engine.Target{mapGoldenCases(), mailGoldenCases(), bodyGoldenCases(), pageGoldenCases(), rtfGoldenCases(), cutLabelGoldenCases(), telemetryGoldenCases(), placeholderGoldenCases(), pdfGoldenCases()} {
 		for name, target := range more {
 			cases[name] = target
 		}
@@ -708,6 +708,41 @@ func mailGoldenCases() map[string]engine.Target {
 			Properties: map[string]string{"attachments": "2", "attachment_format": "eml", "attachment_size": "2kb", "line_endings": "lf"}},
 		"eml_8kib_newsletter_alternative_quoted": {ID: "m", Format: "eml", Sizes: engine.Uniform(1, 8192), Label: true,
 			Properties: map[string]string{"layout": "newsletter", "body": "alternative", "text_encoding": "quoted-printable"}},
+	}
+}
+
+// bodyGoldenCases are the golden cases of the two request bodies, one for each
+// path their bytes take (docs/API-TESTING-2026-12-16.md section 11.16).
+func bodyGoldenCases() map[string]engine.Target {
+	return map[string]engine.Target{
+		// A form body: the default, three pictures with raw names, LF and the
+		// type of what each file is, a name in filename* alone with no type
+		// line and a PHP field, an ASCII name beside filename* under a name
+		// with a letter outside ASCII and a quote, and the form with no file
+		// chosen at the one size it has.
+		"multipart_8kib": {ID: "b", Format: "multipart", Sizes: engine.Uniform(1, 8192), Label: true},
+		"multipart_64kib_three_png_raw_lf_content": {ID: "b", Format: "multipart", Sizes: engine.Uniform(1, 65536), Label: true,
+			Properties: map[string]string{"files": "3", "file_format": "png", "file_size": "4kb", "filename_style": "raw",
+				"line_endings": "lf", "part_type": "content"}},
+		"multipart_8kib_rfc5987_untyped": {ID: "b", Format: "multipart", Sizes: engine.Uniform(1, 8192), Label: true,
+			Properties: map[string]string{"filename_style": "rfc5987", "part_type": "none", "field": "upload[]"}},
+		"multipart_8kib_both_octet_sent_as": {ID: "b", Format: "multipart", Sizes: engine.Uniform(1, 8192), Label: true,
+			SendAs: "zdj\u0119cie \"1\".jpg", Properties: map[string]string{"filename_style": "both", "part_type": "octet-stream"}},
+		"multipart_no_file": {ID: "b", Format: "multipart", Sizes: engine.Uniform(1, 182), Label: true,
+			Properties: map[string]string{"files": "0"}},
+
+		// A JSON body: the default, base64url with a picture, a data URL
+		// with no name key, MIME lines at an odd size with no type key under
+		// a key of its own, and a name sent as with a quote and a backslash.
+		"json_base64_8kib": {ID: "j", Format: "json-base64", Sizes: engine.Uniform(1, 8192), Label: true},
+		"json_base64_8kib_url_png": {ID: "j", Format: "json-base64", Sizes: engine.Uniform(1, 8192), Label: true,
+			Properties: map[string]string{"file_encoding": "base64url", "file_format": "png"}},
+		"json_base64_8kib_data_url_unnamed": {ID: "j", Format: "json-base64", Sizes: engine.Uniform(1, 8192), Label: true,
+			Properties: map[string]string{"file_encoding": "data-uri", "name_field": "none", "file_format": "pdf"}},
+		"json_base64_odd_mime_untyped": {ID: "j", Format: "json-base64", Sizes: engine.Uniform(1, 8193), Label: true,
+			Properties: map[string]string{"file_encoding": "mime", "type_field": "none", "field": "document"}},
+		"json_base64_8kib_sent_as": {ID: "j", Format: "json-base64", Sizes: engine.Uniform(1, 8192), Label: true,
+			SendAs: "a\"b\\c.jpg", Properties: map[string]string{"file_format": "jpg"}},
 	}
 }
 

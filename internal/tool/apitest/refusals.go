@@ -263,6 +263,9 @@ func (e *NothingToSendError) why() core.Said {
 	case noteCannotName:
 		return core.SaysN("apitest.ToGoUnderAnotherName", "%d of them is to be sent under a name other than its name on the disk, which this tool cannot do: %s",
 			"%d of them are to be sent under a name other than their name on the disk, which this tool cannot do, the first %s", core.A("Count", e.Count), core.A("First", e.First))
+	case noteNoHeader:
+		return core.SaysN("apitest.BodyWithNoContentType", "%d of them is the whole body of a request and its entry names no Content-Type to send it under: %s",
+			"%d of them are the whole body of a request and their entries name no Content-Type to send them under, the first %s", core.A("Count", e.Count), core.A("First", e.First))
 	case noteCannotCarry:
 		return core.SaysN("apitest.PathTheFileCannotHold", "%d of them has a path or an id the file of this tool cannot hold as it is: %s",
 			"%d of them have a path or an id the file of this tool cannot hold as it is, the first %s", core.A("Count", e.Count), core.A("First", e.First))
@@ -278,6 +281,8 @@ func (e *NothingToSendError) instead() core.Said {
 		return core.Says("apitest.GiveARunThatWroteItsFiles", "give the manifest of a run that wrote its files to the disk")
 	case noteCannotName:
 		return core.Says("apitest.ChooseCurlOrK6ForAnyName", "choose curl or k6, which send a file under any name")
+	case noteNoHeader:
+		return core.Says("apitest.GiveTheManifestTheRunWrote", "give the manifest its run wrote, where every request body names its Content-Type")
 	case noteCannotCarry:
 		return core.Says("apitest.ChooseCurlOrK6ForAnyPath", "choose curl or k6, which hold any path, and check that the ids in the manifest are the ones its run wrote")
 	}

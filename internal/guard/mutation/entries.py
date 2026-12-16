@@ -2369,7 +2369,7 @@ MUTATIONS = [
         # registered or the suite goes red.
         "a registered format is left out of the table that says what kind of file it is",
         "internal/gui/parts/filekind.go",
-        '"svg":     kindPicture,',
+        '"svg":         kindPicture,',
         "",
         "TestEveryRegisteredFormatHasAKind",
     ),
@@ -3136,8 +3136,8 @@ MUTATIONS = [
         # nowhere, however many cases the table holds.
         "a format quietly stops having its bytes pinned anywhere",
         "internal/guard/generatorbytes_test.go",
-        "telemetryGoldenCases(), placeholderGoldenCases()}",
-        "placeholderGoldenCases()}",
+        "telemetryGoldenCases(), placeholderGoldenCases(), pdfGoldenCases()}",
+        "placeholderGoldenCases(), pdfGoldenCases()}",
         "TestEveryFormatHasAGoldenValue",
     ),
     (
@@ -5857,8 +5857,8 @@ MUTATIONS = [
     (
         "the damage floor stops following the settings and answers with the default",
         "internal/damage/zerohead.go",
-        "\t\tFloor: func(v Values) int64 { return int64(headBytes(v)) },",
-        "\t\tFloor: func(v Values) int64 { return defaultHead },",
+        "\t\tFloor:          func(v Values) int64 { return int64(headBytes(v)) },",
+        "\t\tFloor:          func(v Values) int64 { return defaultHead },",
         "TestTheFloorFollowsThePairOfSettings",
     ),
     (
@@ -8849,7 +8849,7 @@ MUTATIONS = [
     (
         "the smallest file a damage announces stops following its declaration",
         "internal/cli/damagecmd.go",
-        "\treturn d.Floor(d.Defaults())",
+        "\treturn engine.DamageFloor(d)",
         "\treturn 1",
         "TestTheSmallestFileTheDamageCommandAnnouncesIsOneARunAccepts",
     ),
@@ -10389,8 +10389,8 @@ MUTATIONS = [
         "one format is laid out twice, which the counts of formats and of empty "
         "files cannot see because both of them are counts of a map",
         "internal/preset/emptyandminimal.go",
-        "\t\t\tminimal = append(minimal, minimalFile{desc: d, size: floor})\n\t\t\tcontinue\n",
-        "\t\t\tminimal = append(minimal, minimalFile{desc: d, size: floor}, minimalFile{desc: d, size: floor})\n\t\t\tcontinue\n",
+        "\t\t\tminimal = append(minimal, minimalFile{desc: d, size: floor, sharesExtension: shares})\n\t\t\tcontinue\n",
+        "\t\t\tminimal = append(minimal, minimalFile{desc: d, size: floor, sharesExtension: shares}, minimalFile{desc: d, size: floor, sharesExtension: shares})\n\t\t\tcontinue\n",
         "TestTheMinimalSetSitsOnEveryFormatsFloor",
     ),
     (
@@ -10405,16 +10405,16 @@ MUTATIONS = [
         "the minimal set asks for one byte more than the floor, so every file "
         "still generates and verifies and none of them is a minimum any more",
         "internal/preset/emptyandminimal.go",
-        "\t\t\tminimal = append(minimal, minimalFile{desc: d, size: floor})\n",
-        "\t\t\tminimal = append(minimal, minimalFile{desc: d, size: floor + 1})\n",
+        "\t\t\tminimal = append(minimal, minimalFile{desc: d, size: floor, sharesExtension: shares})\n",
+        "\t\t\tminimal = append(minimal, minimalFile{desc: d, size: floor + 1, sharesExtension: shares})\n",
         "TestTheMinimalSetSitsOnEveryFormatsFloor",
     ),
     (
         "a format that reaches nought bytes stops bringing its one byte file, "
         "so two formats quietly leave the positive control",
         "internal/preset/emptyandminimal.go",
-        "\t\tminimal = append(minimal, minimalFile{desc: d, size: 1})\n",
-        "\t\t_ = d\n",
+        "\t\tminimal = append(minimal, minimalFile{desc: d, size: 1, sharesExtension: shares})\n",
+        "",
         "TestTheMinimalSetSitsOnEveryFormatsFloor",
     ),
     (
