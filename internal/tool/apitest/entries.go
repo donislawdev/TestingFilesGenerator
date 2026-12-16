@@ -4,6 +4,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
@@ -71,10 +72,10 @@ func bodyOf(f manifest.File) (media string, raw, sound bool) {
 }
 
 // headerValue says whether text can stand as the value of a header line as
-// it is: printable ASCII and not empty, so no line break in it can start a
-// header of its own.
+// it is: printable ASCII with something besides spaces, so no line break in it
+// can start a header of its own and a server has a type to read.
 func headerValue(v string) bool {
-	if v == "" {
+	if strings.Trim(v, " ") == "" {
 		return false
 	}
 	for i := 0; i < len(v); i++ {

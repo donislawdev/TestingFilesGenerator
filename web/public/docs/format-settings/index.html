@@ -867,7 +867,7 @@
         <td><code>line_endings</code></td>
         <td><code>crlf</code>, <code>lf</code></td>
         <td><code>crlf</code></td>
-        <td>How every line of the body ends. The standard is crlf. With lf PHP, Go and Flask still read the file, Spring Boot answers 413, and multer, Starlette and ASP.NET Core answer 400. Django answers 400 too, except for a body under 1 KB, where it reads no file and answers 200.</td>
+        <td>How the boundary and header lines of the body end. The files inside keep their own bytes. The standard is crlf. With lf PHP, Go and Flask still read the file, Spring Boot answers 413, and multer, Starlette and ASP.NET Core answer 400. Django answers 400 too, except for a body under 1 KB, where it reads no file and answers 200.</td>
       </tr>
       <tr>
         <td><code>files</code></td>

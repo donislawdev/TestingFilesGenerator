@@ -115,6 +115,9 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 	if err != nil {
 		return format.Plan{}, err
 	}
+	if err := nameCarried(r, s, groups); err != nil {
+		return format.Plan{}, err
+	}
 	b, err := planBody(ctx, r, s, groups)
 	if err != nil {
 		return format.Plan{}, err
@@ -224,6 +227,31 @@ func nameOf(r format.Request, desc format.Descriptor, n int) string {
 	return fileName(desc, n)
 }
 
+// nameCarried refuses send-as where the body would write no file name: with
+// filename_style none, or with no file in it. Taken, the name would be lost
+// without a word (rule 6), since a kit sends the body as it is and cannot put
+// it back. json-base64 refuses the same with name_field none.
+func nameCarried(r format.Request, s settings, groups []format.Content) error {
+	if r.SendAs == "" {
+		return nil
+	}
+	if s.names == NoName {
+		return &format.PropertyValueError{Format: ID, Key: FilenameStyle, Value: NoName,
+			Reason: core.Says("multipart.NoNameForSendAs", "send-as gives the files a name, and with filename_style none the body writes no file name"),
+			Remedy: core.Says("multipart.NoNameForSendAsFix", "Choose another filename_style, or drop send-as")}
+	}
+	files := 0
+	for _, g := range groups {
+		files += g.Count
+	}
+	if files == 0 {
+		return &format.PropertyValueError{Format: ID, Key: Files, Value: "0",
+			Reason: core.Says("multipart.NoFileForSendAs", "send-as gives the files a name, and a body with no file has none to give it"),
+			Remedy: core.Says("multipart.NoFileForSendAsFix", "Ask for at least one file, or drop send-as")}
+	}
+	return nil
+}
+
 // emptyBody is the body of a form with no file chosen: one part with an empty
 // name and no bytes, which is what a browser sends (section 11.10). Its size
 // is fixed, so it is the one size this format has to refuse above as well as
@@ -234,13 +262,14 @@ func emptyBody(b *body, r format.Request) (*body, error) {
 	if r.SizeFromContents || r.Bytes == b.size {
 		return b, nil
 	}
+	// One size fits, so the advice names it on both sides: "or more" below
+	// would send a person to a size refused from above.
 	reason := core.Says("multipart.ABodyWithNoFileIsOnePart", "a body with no file chosen is one empty part and its boundaries")
+	hint := core.Says("multipart.AskForTheEmptyBodyOrFiles", "Ask for %d B, or for at least one file to take the rest.", core.A("Size", b.size))
 	if r.Bytes < b.size {
-		return nil, &format.BelowMinimumError{Format: "multipart", Requested: r.Bytes, Minimum: b.size, Reason: reason,
-			Hint: core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", b.size))}
+		return nil, &format.BelowMinimumError{Format: "multipart", Requested: r.Bytes, Minimum: b.size, Reason: reason, Hint: hint}
 	}
-	return nil, &format.AboveMaximumError{Format: "multipart", Requested: r.Bytes, Maximum: b.size, Reason: reason,
-		Hint: core.Says("multipart.AskForTheEmptyBodyOrFiles", "Ask for %d B, or for at least one file to take the rest.", core.A("Size", b.size))}
+	return nil, &format.AboveMaximumError{Format: "multipart", Requested: r.Bytes, Maximum: b.size, Reason: reason, Hint: hint}
 }
 
 // add plans one file of the size asked and puts it in the body.

@@ -123,4 +123,7 @@ var probedPart2 = map[string]string{
 	"TestARunLineQuotesWhatAShellWouldRead":                   "its own canary - a plain name must stay as it is.",
 	"TestAKitWrittenThroughALinkedFolderFindsItsFiles":        "its own canary - the way between the names must lead nowhere from the folder the link points at.",
 	"TestARequestBodyGoesAsItIsUnderItsOwnHeader":             "its own canary - a file sent inside a form must not read as one sent as the body.",
+	"TestAJSONBodyRefusesKeysItCannotKeepApart":               "its own controls - three distinct keys, two keys left out, a key of 256 bytes and send-as with a key for it must be taken, beside each refusal.",
+	"TestAFormBodyRefusesASendAsItCannotWrite":                "its own canary - advice of a size or more must read as misleading - and its controls, send-as with a file to carry it and filename_style none without send-as.",
+	"TestTheBodyChecksRefuseWhatTheSettingsForbid":            "its own controls - the generated body with no file in three styles and one byte in three encodings must pass, so no refusal is the check refusing everything.",
 }

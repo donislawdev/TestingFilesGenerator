@@ -183,7 +183,7 @@ func lineEndings() format.Property {
 		Name: LineEndings, Kind: format.PropertyChoice,
 		Choices: []string{CRLF, LF},
 		Default: CRLF,
-		Detail: "How every line of the body ends. The standard is crlf. " +
+		Detail: "How the boundary and header lines of the body end. The files inside keep their own bytes. The standard is crlf. " +
 			"With lf PHP, Go and Flask still read the file, Spring Boot answers 413, and multer, Starlette and ASP.NET Core answer 400. " +
 			"Django answers 400 too, except for a body under 1 KB, where it reads no file and answers 200.",
 	}

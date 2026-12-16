@@ -5020,12 +5020,14 @@ def check_otlp(data, settings=None):
 MULTIPART_DEFAULTS = (("line_endings", "crlf"), ("filename_style", "browser"), ("part_type", "extension"),
                       ("field", "file"), ("files", "1"))
 
+# Each shape below is held to the whole value with fullmatch: a pattern
+# ending in $ also matches before a final line break.
 # RFC 2046 section 5.1.1: the characters a boundary may hold, and at most 70.
-BOUNDARY_SHAPE = re.compile(rb"^[0-9A-Za-z'()+_,\-./:=?]{1,70}$")
+BOUNDARY_SHAPE = re.compile(rb"[0-9A-Za-z'()+_,\-./:=?]{1,70}")
 # A media type as a part's Content-Type line carries it.
-MEDIA_SHAPE = re.compile(rb"^[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*$")
+MEDIA_SHAPE = re.compile(rb"[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*")
 # RFC 5987 section 3.2.1: what a filename* value carries as it is.
-ATTR_CHARS = re.compile(rb"^(?:[A-Za-z0-9!#$&+\-.^_`|~]|%[0-9A-F]{2})*$")
+ATTR_CHARS = re.compile(rb"(?:[A-Za-z0-9!#$&+\-.^_`|~]|%[0-9A-F]{2})*")
 
 
 def check_multipart(data, settings=None):
@@ -5046,7 +5048,7 @@ def check_multipart(data, settings=None):
     s = {k: given.get(k, v) for k, v in MULTIPART_DEFAULTS}
     eol = b"\r\n" if s["line_endings"] == "crlf" else b"\n"
     first, _, _ = data.partition(eol)
-    if not first.startswith(b"--") or not BOUNDARY_SHAPE.match(first[2:]):
+    if not first.startswith(b"--") or not BOUNDARY_SHAPE.fullmatch(first[2:]):
         fail("the body does not open with a boundary line RFC 2046 allows")
     boundary = first[2:]
     closing = eol + b"--" + boundary + b"--" + eol
@@ -5066,6 +5068,8 @@ def check_multipart(data, settings=None):
         lines = head.split(eol)
         multipart_disposition(number, lines[0], field, s["filename_style"], empty=want == 0)
         multipart_type(number, lines[1:], s["part_type"])
+        if want == 0 and body:
+            fail(f"part {number} is the part of a form with no file chosen and holds {len(body)} B")
         held += len(body)
     ok(f"{len(parts)} parts, {held} B in them, boundary {len(boundary)} characters")
 
@@ -5082,15 +5086,20 @@ def multipart_disposition(number, line, field, style, empty):
             fail(f"part {number} names its file and filename_style none was ordered")
         return
     if style == "rfc5987":
-        if not rest.startswith(b"; filename*=UTF-8''") or not ATTR_CHARS.match(rest[len(b"; filename*=UTF-8''"):]):
+        star = rest[len(b"; filename*=UTF-8''"):]
+        if not rest.startswith(b"; filename*=UTF-8''") or not ATTR_CHARS.fullmatch(star):
             fail(f"part {number} does not write its name as filename* alone: {rest[:80]!r}")
+        if empty and star:
+            fail(f"part {number} is the part of a form with no file chosen and names a file")
         return
     if not rest.startswith(b'; filename="'):
         fail(f"part {number} does not write filename: {rest[:80]!r}")
     if style == "both":
         name, sep, star = rest[len(b'; filename="'):].partition(b"\"; filename*=UTF-8''")
-        if not sep or not ATTR_CHARS.match(star) or any(c >= 0x80 for c in name):
+        if not sep or not ATTR_CHARS.fullmatch(star) or any(c >= 0x80 for c in name):
             fail(f"part {number} does not write filename in ASCII and filename* beside it: {rest[:80]!r}")
+        if empty and (name or star):
+            fail(f"part {number} is the part of a form with no file chosen and names a file")
         return
     if not rest.endswith(b'"'):
         fail(f"part {number} does not close the name's quotes: {rest[:80]!r}")
@@ -5111,7 +5120,7 @@ def multipart_type(number, lines, style):
     if len(lines) != 1 or not lines[0].startswith(b"Content-Type: "):
         fail(f"part {number} does not carry one Content-Type line under its Content-Disposition")
     media = lines[0][len(b"Content-Type: "):]
-    if not MEDIA_SHAPE.match(media):
+    if not MEDIA_SHAPE.fullmatch(media):
         fail(f"part {number} declares {media[:80]!r}, which is not a media type")
     if style == "octet-stream" and media != b"application/octet-stream":
         fail(f"part {number} declares {media.decode('latin-1')} and part_type octet-stream was ordered")
@@ -5119,8 +5128,8 @@ def multipart_type(number, lines, style):
 
 JSON_BASE64_DEFAULTS = (("file_encoding", "base64"), ("field", "file"), ("name_field", "filename"),
                         ("type_field", "content_type"))
-STANDARD_BASE64 = re.compile(r"^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$")
-URL_BASE64 = re.compile(r"^[A-Za-z0-9_-]*$")
+STANDARD_BASE64 = re.compile(r"(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?")
+URL_BASE64 = re.compile(r"[A-Za-z0-9_-]*")
 
 
 def check_json_base64(data, settings=None):
@@ -5152,6 +5161,9 @@ def check_json_base64(data, settings=None):
     keys = [k for k in (s["name_field"], s["type_field"]) if k != "none"] + [s["field"]]
     if not isinstance(doc, dict) or list(doc) != keys:
         fail(f"the keys are {list(doc) if isinstance(doc, dict) else type(doc).__name__} where {keys} were ordered")
+    for key in keys:
+        if not isinstance(doc[key], str):
+            fail(f"{key} carries {type(doc[key]).__name__} where text was ordered")
     value = doc[s["field"]]
     media = doc.get(s["type_field"]) if s["type_field"] != "none" else None
     encoding = s["file_encoding"]
@@ -5168,10 +5180,10 @@ def check_json_base64(data, settings=None):
             fail("the MIME lines are not 76 characters each, the last one at most")
         value = "".join(lines)
     if encoding == "base64url":
-        if not URL_BASE64.match(value) or len(value) % 4 == 1:
+        if not URL_BASE64.fullmatch(value) or len(value) % 4 == 1:
             fail("the file is not base64url with the = left out")
         base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
-    elif not STANDARD_BASE64.match(value):
+    elif not STANDARD_BASE64.fullmatch(value):
         fail(f"the file is not {encoding} in the standard alphabet with its = at the end")
     held = len(base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))) if encoding == "base64url" else len(base64.b64decode(value))
     ok(f"{held} B of file in {encoding} under {len(keys)} keys")

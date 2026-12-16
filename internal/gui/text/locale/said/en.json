@@ -3164,6 +3164,26 @@
     "hash": "sha256-f691e92c42cb",
     "other": "a field name is text in UTF-8 of up to {{.Most}} bytes"
   },
+  "multipart.NoFileForSendAs": {
+    "description": "Said by internal/format/multipart - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-ca1b443ca5cd",
+    "other": "send-as gives the files a name, and a body with no file has none to give it"
+  },
+  "multipart.NoFileForSendAsFix": {
+    "description": "Said by internal/format/multipart - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-4ce1257aa164",
+    "other": "Ask for at least one file, or drop send-as"
+  },
+  "multipart.NoNameForSendAs": {
+    "description": "Said by internal/format/multipart - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-14cff004b83c",
+    "other": "send-as gives the files a name, and with filename_style none the body writes no file name"
+  },
+  "multipart.NoNameForSendAsFix": {
+    "description": "Said by internal/format/multipart - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-4d3922d98095",
+    "other": "Choose another filename_style, or drop send-as"
+  },
   "multipart.TheFileCannotBe": {
     "description": "Said by internal/format/multipart - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, {{.Err}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-b5869578f8bd",

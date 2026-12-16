@@ -19,8 +19,8 @@ because it turns other people's test suites red.
 - **Request bodies ready to send: `multipart` and `json-base64`.** `format:
   multipart` writes the body of a form upload with files inside it, and
   `json-base64` a JSON body that carries one file in base64. The manifest
-  names the Content-Type to send each under, and `tfg tool api-requests` sends
-  them as the whole body of the request. Settings change what servers disagree
+  names the Content-Type to send each under, and `tfg tool api-requests`
+  writes requests that send them as the whole body of the request. Settings change what servers disagree
   about, such as line endings and how the file name is written, and each one
   says which servers read it differently. With a `size`, the last file inside
   a `multipart` body grows or shrinks to fit.

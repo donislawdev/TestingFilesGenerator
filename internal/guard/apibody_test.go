@@ -26,8 +26,8 @@ import (
 // request, and its entry names the header it goes under - a form body's
 // carries the boundary its bytes are cut at. Every kit sends it as it is under
 // that header, with POST as well as PUT, while the other files of the same
-// manifest still go in a form. An entry naming no header a line can carry is
-// left out and named, never sent under one made up.
+// manifest still go in a form. An entry naming no header a line can carry,
+// or one of spaces alone, is left out and named, never sent under one made up.
 //
 // curl is run against a server here. The other three kits are read the way
 // their tools read them, and all four were run against a server with
@@ -48,6 +48,7 @@ func bodyEntries() []bodyEntry {
 		{disk: "upload.json", format: "json-base64", header: "application/json", content: `{"filename":"a.pdf","file":"JVBERi0x"}`},
 		{disk: "bare.multipart", format: "multipart", content: "--x--\r\n"},
 		{disk: "split.json", format: "json-base64", header: "application/json\r\nX-Injected: 1", content: `{"file":""}`},
+		{disk: "blank.json", format: "json-base64", header: "  ", content: `{"file":""}`},
 	}
 }
 
@@ -132,10 +133,11 @@ func TestARequestBodyGoesAsItIsUnderItsOwnHeader(t *testing.T) {
 	curlSendsBodies(t, manifestPath)
 }
 
-// kitLeavesOutTheBodiesWithNoHeader holds what a kit said to the two entries
-// no header can be sent from: left out and named, and the other three in it.
+// kitLeavesOutTheBodiesWithNoHeader holds what a kit said to the three
+// entries no header can be sent from: left out and named, and the other three
+// in it.
 func kitLeavesOutTheBodiesWithNoHeader(k apitest.Kit) error {
-	want := []string{"bare.multipart", "split.json"}
+	want := []string{"bare.multipart", "split.json", "blank.json"}
 	if k.Requests != 3 || !slices.Equal(k.LeftOut.NoHeader, want) {
 		return fmt.Errorf("holds %d requests and leaves out %q for want of a header, want 3 and %q", k.Requests, k.LeftOut.NoHeader, want)
 	}
@@ -143,7 +145,8 @@ func kitLeavesOutTheBodiesWithNoHeader(k apitest.Kit) error {
 }
 
 // postmanSendsBodies reads the collection the way Newman does: the two bodies
-// as a file under their header with POST, the text file in a form.
+// as a file under their header with POST, the text file as the one file part
+// of a form, under the field file.
 func postmanSendsBodies(collection []byte) error {
 	var c struct {
 		Item []struct {
@@ -158,6 +161,9 @@ func postmanSendsBodies(collection []byte) error {
 					File *struct {
 						Src string `json:"src"`
 					} `json:"file"`
+					FormData []struct {
+						Key, Type, Src string
+					} `json:"formdata"`
 				} `json:"body"`
 			} `json:"request"`
 		} `json:"item"`
@@ -177,7 +183,9 @@ func postmanSendsBodies(collection []byte) error {
 			}
 		}
 		raw := r.Body.Mode == "file" && r.Body.File != nil && strings.HasSuffix(r.Body.File.Src, e.disk) && header == e.header
-		if r.Method != http.MethodPost || raw != (e.header != "") {
+		form := r.Body.Mode == "formdata" && len(r.Body.FormData) == 1 && r.Body.FormData[0].Key == "file" &&
+			r.Body.FormData[0].Type == "file" && strings.HasSuffix(r.Body.FormData[0].Src, e.disk)
+		if r.Method != http.MethodPost || raw != (e.header != "") || form != (e.header == "") {
 			return fmt.Errorf("sends %s with %s as %s under %q", e.disk, r.Method, r.Body.Mode, header)
 		}
 	}
@@ -246,7 +254,12 @@ func curlSendsBodies(t *testing.T, manifestPath string) {
 	var mu sync.Mutex
 	var got []bodyRequest
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		raw, _ := io.ReadAll(r.Body)
+		raw, err := io.ReadAll(r.Body)
+		if err != nil {
+			t.Errorf("the guard's server could not read a request whole: %v", err)
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
 		mu.Lock()
 		got = append(got, bodyRequest{method: r.Method, header: r.Header.Get("Content-Type"), body: raw})
 		mu.Unlock()
