@@ -339,7 +339,16 @@ func menuWidth(c *Chooser) float32 {
 	// In bold on a menu with a filter, because the filter draws the part of a
 	// value that matched in bold, and bold letters are wider - so a value
 	// typed in full is the widest that value is ever drawn.
-	style := fyne.TextStyle{Bold: c.Filtered}
+	//
+	// Not on a list that names its values. Such a list works out its own
+	// width (listWidth), from the values in bold and the names beside them,
+	// so it is never drawn at the width of its box, and the box answers only
+	// for what it draws itself: the value chosen, in plain letters. Counting
+	// the list's bold row here as well put the format box 2 px past a column
+	// of the opening window once json-base64 became the longest format id,
+	// and the field took two columns (owner's decision, 2026-12-16).
+	named := c.NameOf != nil
+	style := fyne.TextStyle{Bold: c.Filtered && !named}
 	var widest float32
 	for _, option := range c.Options {
 		if w := fyne.MeasureText(c.shown(option), size, style).Width; w > widest {
@@ -383,7 +392,7 @@ func menuWidth(c *Chooser) float32 {
 		// - see menuLook.placeKind.
 		box += th.Size(theme.SizeNameInlineIcon) + rowGap
 	}
-	if row := RowWidthFor(widest, c.KindOf != nil); row > box {
+	if row := RowWidthFor(widest, c.KindOf != nil); row > box && !named {
 		box = row
 	}
 	// The toolkit's own width: the placeholder alone, in plain letters, with

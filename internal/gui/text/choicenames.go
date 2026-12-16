@@ -48,6 +48,10 @@ var named = map[string]map[string]string{
 		"test":       "test pattern",
 		"tone":       "steady tone",
 	},
+	// json-base64: a data URL is what RFC 2397 and every browser call it.
+	"file_encoding": {
+		"data-uri": "data URL",
+	},
 	"entry_format": {
 		"apache-combined": "Apache combined",
 		"apache-common":   "Apache common",
@@ -84,6 +88,13 @@ var named = map[string]map[string]string{
 	},
 	"metric_kind": {
 		"exponential-histogram": "exponential histogram",
+	},
+	// multipart: where the type on each part's Content-Type line comes from,
+	// and the one value that is the type itself, spelled out.
+	"part_type": {
+		"content":      "from the file format",
+		"extension":    "from the file name",
+		"octet-stream": "application/octet-stream",
 	},
 	"permissions": {
 		"no-copy":  "no copying",

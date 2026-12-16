@@ -11,8 +11,9 @@ import (
 )
 
 // jmeterWriter writes the list of files a JMeter plan reads, one line each:
-// the label of the request, the path, the type and the pattern its status has
-// to match. The plan beside it is jmeterPlan.
+// the label of the request, the path, the type, the pattern its status has to
+// match and the form field the file goes in - empty for a file sent as the
+// whole body. The plan beside it is jmeterPlan.
 //
 // A list read a line at a time rather than a request written into the plan
 // for each file, so a set of a million files is a plan of one request and a
@@ -34,7 +35,11 @@ func (j *jmeterWriter) add(r request) error {
 	default:
 		label = r.id + " not judged"
 	}
-	_, err := j.w.WriteString(strings.Join([]string{tsvField(label), tsvField(r.path), tsvField(r.media), tsvField(expect)}, "\t") + "\n")
+	param := ""
+	if j.k.post && !r.raw {
+		param = j.k.field
+	}
+	_, err := j.w.WriteString(strings.Join([]string{tsvField(label), tsvField(r.path), tsvField(r.media), tsvField(expect), tsvField(param)}, "\t") + "\n")
 	return err
 }
 
@@ -113,7 +118,7 @@ func jmeterList(b *bytes.Buffer, list string) {
         <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="files">
           <stringProp name="filename">%s</stringProp>
           <stringProp name="fileEncoding">UTF-8</stringProp>
-          <stringProp name="variableNames">label,path,media,expect</stringProp>
+          <stringProp name="variableNames">label,path,media,expect,param</stringProp>
           <boolProp name="ignoreFirstLine">false</boolProp>
           <stringProp name="delimiter">\t</stringProp>
           <boolProp name="quotedData">true</boolProp>
@@ -142,10 +147,19 @@ func jmeterToken(b *bytes.Buffer) {
 
 // jmeterSampler is the request each line of the list becomes, and the check
 // of its status.
+//
+// The form field comes from the list. In a kit that posts a request body as
+// well as files in a form, the sampler is not told to make a form at all:
+// JMeter then sends a file with a field in a form and a file with none as the
+// whole body, under the type of its line - measured on JMeter 5.6.3
+// (docs/API-TESTING-2026-12-16.md section 11.19).
 func jmeterSampler(b *bytes.Buffer, k kit) {
-	method, multipart, param := "POST", "true", xmlText(k.field)
+	method, multipart := methodPost, "true"
 	if !k.post {
-		method, multipart, param = "PUT", "false", ""
+		method, multipart = methodPut, "false"
+	}
+	if k.bodies {
+		multipart = "false"
 	}
 	fmt.Fprintf(b, `        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="${label}">
           <stringProp name="HTTPSampler.path">${tfg_url}</stringProp>
@@ -160,7 +174,7 @@ func jmeterSampler(b *bytes.Buffer, k kit) {
             <collectionProp name="HTTPFileArgs.files">
               <elementProp name="${path}" elementType="HTTPFileArg">
                 <stringProp name="File.path">${path}</stringProp>
-                <stringProp name="File.paramname">%s</stringProp>
+                <stringProp name="File.paramname">${param}</stringProp>
                 <stringProp name="File.mimetype">${media}</stringProp>
               </elementProp>
             </collectionProp>
@@ -181,5 +195,5 @@ func jmeterSampler(b *bytes.Buffer, k kit) {
     </hashTree>
   </hashTree>
 </jmeterTestPlan>
-`, method, multipart, param)
+`, method, multipart)
 }

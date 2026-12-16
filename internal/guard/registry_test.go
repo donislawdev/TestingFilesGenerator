@@ -29,8 +29,8 @@ func TestEveryFormatDeclaresTheFullSet(t *testing.T) {
 
 	for _, d := range all {
 		t.Run(d.ID, func(t *testing.T) {
-			if d.ID == "" {
-				t.Error("no id")
+			if !idShape.MatchString(d.ID) {
+				t.Errorf("the id %q is not lower case letters and digits joined by single hyphens", d.ID)
 			}
 			nameShowsAsItIs(t, d.Name)
 			if !strings.HasPrefix(d.Extension, ".") {
@@ -127,7 +127,13 @@ func nameShowsAsItIs(t *testing.T, name string) {
 // registry lists them. Lower case because a type is compared without case and
 // written in one, and a mail message carrying Application/PDF beside every
 // other sender's application/pdf is a difference a test would trip over.
-var mediaTypeShape = regexp.MustCompile(`^(application|audio|font|image|message|model|text|video)/[a-z0-9][a-z0-9.+-]*$`)
+// idShape is what a format's id has to be: the word a recipe, a flag and the
+// name of a file on every system carry as it is, and "tfg formats" prints it
+// in a column counted in bytes, which is characters only while it is ASCII.
+// Empty fails it too.
+var idShape = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
+
+var mediaTypeShape = regexp.MustCompile(`^(application|audio|font|image|message|model|multipart|text|video)/[a-z0-9][a-z0-9.+-]*$`)
 
 // mediaTypeIsSpelledOut asks for the media type a mail message puts on an
 // attachment of this format. Empty is the failure that matters: a message would

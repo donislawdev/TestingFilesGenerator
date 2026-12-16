@@ -23,6 +23,10 @@ type kit struct {
 	// kit's folder to the manifest - both only for the lines that tell a
 	// person how to run it.
 	self, manifest string
+	// bodies marks a kit holding at least one request body, known only once
+	// every entry has been read - so only JMeter's plan, written after its
+	// list, can take its sampler from it.
+	bodies bool
 }
 
 // writer writes one kit as its requests arrive: the start, one request at a

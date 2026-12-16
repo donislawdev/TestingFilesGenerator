@@ -32,6 +32,9 @@ type k6Writer struct {
 	at    map[string]int
 	paths []string
 	bytes int64
+	// raw marks a script holding a request body, sent as it is rather than
+	// in a form, so its end has the branch that sends one.
+	raw bool
 }
 
 func (s *k6Writer) begin() error {
@@ -82,7 +85,13 @@ func (s *k6Writer) add(r request) error {
 		want = manifest.OutcomeUnspecified
 	}
 	s.n++
-	_, err := fmt.Fprintf(s.w, "[%s, %d, %s, %s, %s],\n", jsString(r.id), at, jsString(r.name), jsString(r.media), jsString(want))
+	// A sixth element only on a request body: a case without one reads it
+	// as undefined, so a script with no body is the script it always was.
+	body := ""
+	if r.raw && s.k.post {
+		body, s.raw = ", 1", true
+	}
+	_, err := fmt.Fprintf(s.w, "[%s, %d, %s, %s, %s%s],\n", jsString(r.id), at, jsString(r.name), jsString(r.media), jsString(want), body)
 	return err
 }
 
@@ -100,10 +109,17 @@ func (s *k6Writer) end() error {
 	put(s.w, "  maxRedirects: 0,\n")
 	put(s.w, "};\n\n")
 	put(s.w, "export default function () {\n")
-	put(s.w, "  const [id, at, name, media, want] = cases[exec.scenario.iterationInTest];\n")
-	if s.k.post {
+	put(s.w, "  const [id, at, name, media, want, body] = cases[exec.scenario.iterationInTest];\n")
+	switch {
+	case s.raw:
+		// A request body as it is, under its own header - measured on k6
+		// 2.4.0 (docs/API-TESTING-2026-12-16.md section 11.17).
+		put(s.w, "  const res = body\n")
+		put(s.w, "    ? http.post(url, files[at], { headers: Object.assign({ 'Content-Type': media }, auth), tags: { name: 'upload' } })\n")
+		put(s.w, "    : http.post(url, { [field]: http.file(files[at], name, media) }, { headers: auth, tags: { name: 'upload' } });\n")
+	case s.k.post:
 		put(s.w, "  const res = http.post(url, { [field]: http.file(files[at], name, media) }, { headers: auth, tags: { name: 'upload' } });\n")
-	} else {
+	default:
 		put(s.w, "  const res = http.put(url, files[at], { headers: Object.assign({ 'Content-Type': media }, auth), tags: { name: 'upload' } });\n")
 	}
 	fmt.Fprintf(s.w, "  console.log(%s + id + '\\t' + res.status);\n", jsString(resultPrefix))

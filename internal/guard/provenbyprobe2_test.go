@@ -122,4 +122,5 @@ var probedPart2 = map[string]string{
 	"TestAKitLooksAtThePathItHoldsAndARefusalNamesWhy":        "its own canary - curl, which holds any path, must take the same file.",
 	"TestARunLineQuotesWhatAShellWouldRead":                   "its own canary - a plain name must stay as it is.",
 	"TestAKitWrittenThroughALinkedFolderFindsItsFiles":        "its own canary - the way between the names must lead nowhere from the folder the link points at.",
+	"TestARequestBodyGoesAsItIsUnderItsOwnHeader":             "its own canary - a file sent inside a form must not read as one sent as the body.",
 }

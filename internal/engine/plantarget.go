@@ -222,5 +222,6 @@ func requestFor(t *Target, idx int, seed uint64, damaged string) format.Request 
 		Label:            t.Label,
 		Damage:           damaged,
 		Properties:       t.Properties,
+		SendAs:           t.SendAs,
 	}
 }

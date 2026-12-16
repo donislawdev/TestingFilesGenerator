@@ -18,6 +18,7 @@ func (run *kitRun) result(written []string) tool.Result {
 		LeftOut: KitLeftOut{
 			NotWritten: orEmpty(p.notWritten), Missing: orEmpty(p.missing),
 			CannotName: orEmpty(p.cannotName), CannotCarry: orEmpty(p.cannotCarry),
+			NoHeader: orEmpty(p.noHeader),
 		},
 	}
 	notes := []tool.Noted{
@@ -51,6 +52,7 @@ func (run *kitRun) result(written []string) tool.Result {
 	notes = appendNote(notes, noteMissing, p.missing)
 	notes = appendNote(notes, noteCannotName, p.cannotName)
 	notes = appendNote(notes, noteCannotCarry, p.cannotCarry)
+	notes = appendNote(notes, noteNoHeader, p.noHeader)
 	notes = appendNote(notes, noteRenamed, p.renamed)
 	notes = appendCount(notes, noteNotJudged, p.notJudged)
 	notes = appendCount(notes, noteSanitized, p.sanitized)

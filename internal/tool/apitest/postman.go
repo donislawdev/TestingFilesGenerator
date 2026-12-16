@@ -125,11 +125,16 @@ func (p *postmanWriter) add(r request) error {
 	if p.k.bearer {
 		item.Request.Header = append(item.Request.Header, pmHeader{Key: "Authorization", Value: "Bearer {{" + tokenVariable + "}}"})
 	}
+	item.Request.Method = methodPut
 	if p.k.post {
-		item.Request.Method = "POST"
+		item.Request.Method = methodPost
+	}
+	if p.k.post && !r.raw {
 		item.Request.Body = pmBody{Mode: "formdata", FormData: []pmFormPart{{Key: p.k.field, Type: "file", Src: r.path, ContentType: r.media}}}
 	} else {
-		item.Request.Method = "PUT"
+		// The file as the whole body, under the header named here -
+		// measured on Newman 6.1.3 for a request body under POST
+		// (docs/API-TESTING-2026-12-16.md section 11.17).
 		item.Request.Header = append(item.Request.Header, pmHeader{Key: "Content-Type", Value: r.media})
 		item.Request.Body = pmBody{Mode: "file", File: &pmFile{Src: r.path}}
 	}

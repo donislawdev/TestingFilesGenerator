@@ -93,6 +93,14 @@ targets:
     group: minimal
     purpose: "The smallest valid JavaScript Object Notation file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
     expected: accept
+  - id: minimal_json-base64
+    format: json-base64
+    count: 1
+    size: 65
+    name: minimal_json-base64.json
+    group: minimal
+    purpose: "The smallest valid JSON body with a file in base64 file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
+    expected: accept
   - id: minimal_jxl
     format: jxl
     count: 1
@@ -124,6 +132,14 @@ targets:
     name: minimal.mp4
     group: minimal
     purpose: "The smallest valid MP4 video file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
+    expected: accept
+  - id: minimal_multipart
+    format: multipart
+    count: 1
+    size: 180
+    name: minimal.multipart
+    group: minimal
+    purpose: "The smallest valid Form upload body file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
     expected: accept
   - id: minimal_otlp
     format: otlp

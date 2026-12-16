@@ -172,6 +172,10 @@ type minimalFile struct {
 	// empty marks the file that is nought bytes, which is the half of this set
 	// nobody can promise an answer for.
 	empty bool
+	// sharesExtension marks a format whose extension an earlier format of the
+	// set already ends its name with - json-base64 after json - so its name
+	// carries its id as well, and the names before it stay what they were.
+	sharesExtension bool
 }
 
 func (f minimalFile) id() string {
@@ -182,10 +186,14 @@ func (f minimalFile) id() string {
 }
 
 func (f minimalFile) name() string {
+	stem := minimalGroup
 	if f.empty {
-		return emptyGroup + f.desc.Extension
+		stem = emptyGroup
 	}
-	return minimalGroup + f.desc.Extension
+	if f.sharesExtension {
+		stem += "_" + f.desc.ID
+	}
+	return stem + f.desc.Extension
 }
 
 // draft is this file as a target of the recipe.
@@ -235,14 +243,17 @@ func (f minimalFile) draft() recipe.TargetDraft {
 func layOut(descs []format.Descriptor) []minimalFile {
 	minimal := make([]minimalFile, 0, len(descs))
 	var empty []minimalFile
+	taken := map[string]bool{}
 	for _, d := range descs {
+		shares := taken[d.Extension]
+		taken[d.Extension] = true
 		floor := smallest(d)
 		if floor > 0 {
-			minimal = append(minimal, minimalFile{desc: d, size: floor})
+			minimal = append(minimal, minimalFile{desc: d, size: floor, sharesExtension: shares})
 			continue
 		}
-		minimal = append(minimal, minimalFile{desc: d, size: 1})
-		empty = append(empty, minimalFile{desc: d, size: 0, empty: true})
+		minimal = append(minimal, minimalFile{desc: d, size: 1, sharesExtension: shares})
+		empty = append(empty, minimalFile{desc: d, size: 0, empty: true, sharesExtension: shares})
 	}
 	return append(minimal, empty...)
 }

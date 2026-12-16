@@ -149,7 +149,7 @@
     themselves, with the smallest file of each, is on <a href="/formats/">Formats</a>.
   </p>
   <p>
-    <a href="#avif"><code>avif</code></a> <a href="#bmp"><code>bmp</code></a> <a href="#csv"><code>csv</code></a> <a href="#docx"><code>docx</code></a> <a href="#eml"><code>eml</code></a> <a href="#geojson"><code>geojson</code></a> <a href="#gif"><code>gif</code></a> <a href="#html"><code>html</code></a> <a href="#ico"><code>ico</code></a> <a href="#jpg"><code>jpg</code></a> <a href="#json"><code>json</code></a> <a href="#jxl"><code>jxl</code></a> <a href="#log"><code>log</code></a> <a href="#md"><code>md</code></a> <a href="#mp4"><code>mp4</code></a> <a href="#otlp"><code>otlp</code></a> <a href="#pdf"><code>pdf</code></a> <a href="#png"><code>png</code></a> <a href="#pptx"><code>pptx</code></a> <a href="#rtf"><code>rtf</code></a> <a href="#svg"><code>svg</code></a> <a href="#targz"><code>targz</code></a> <a href="#tiff"><code>tiff</code></a> <a href="#txt"><code>txt</code></a> <a href="#wav"><code>wav</code></a> <a href="#webm"><code>webm</code></a> <a href="#webp"><code>webp</code></a> <a href="#xlsx"><code>xlsx</code></a> <a href="#xml"><code>xml</code></a> <a href="#zip"><code>zip</code></a>
+    <a href="#avif"><code>avif</code></a> <a href="#bmp"><code>bmp</code></a> <a href="#csv"><code>csv</code></a> <a href="#docx"><code>docx</code></a> <a href="#eml"><code>eml</code></a> <a href="#geojson"><code>geojson</code></a> <a href="#gif"><code>gif</code></a> <a href="#html"><code>html</code></a> <a href="#ico"><code>ico</code></a> <a href="#jpg"><code>jpg</code></a> <a href="#json"><code>json</code></a> <a href="#json-base64"><code>json-base64</code></a> <a href="#jxl"><code>jxl</code></a> <a href="#log"><code>log</code></a> <a href="#md"><code>md</code></a> <a href="#mp4"><code>mp4</code></a> <a href="#multipart"><code>multipart</code></a> <a href="#otlp"><code>otlp</code></a> <a href="#pdf"><code>pdf</code></a> <a href="#png"><code>png</code></a> <a href="#pptx"><code>pptx</code></a> <a href="#rtf"><code>rtf</code></a> <a href="#svg"><code>svg</code></a> <a href="#targz"><code>targz</code></a> <a href="#tiff"><code>tiff</code></a> <a href="#txt"><code>txt</code></a> <a href="#wav"><code>wav</code></a> <a href="#webm"><code>webm</code></a> <a href="#webp"><code>webp</code></a> <a href="#xlsx"><code>xlsx</code></a> <a href="#xml"><code>xml</code></a> <a href="#zip"><code>zip</code></a>
   </p>
 </section>
 
@@ -652,6 +652,47 @@
   </div>
 </section>
 
+<section class="section" id="json-base64">
+  <h2><code>json-base64</code> JSON body with a file in base64</h2>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Setting</th><th>Accepts</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>file_encoding</code></td>
+        <td><code>base64</code>, <code>base64url</code>, <code>data-uri</code>, <code>mime</code></td>
+        <td><code>base64</code></td>
+        <td>How the file is written into the JSON. base64 is the standard alphabet with = at the end (RFC 4648). base64url uses - and _ and leaves the = out, the way JWT does. data URL writes it with data:, the file&#39;s type and base64 in front of it (RFC 2397). mime breaks the base64 into lines of 76 characters with \r\n written into the text, the way Java&#39;s MIME encoder does. Python&#39;s b64decode, Java&#39;s MIME decoder and PHP&#39;s base64_decode can read base64url as other bytes without an error, and Node, Java&#39;s MIME decoder and PHP can do the same with a data URL. Whether a decoder errs or misreads depends on the file.</td>
+      </tr>
+      <tr>
+        <td><code>file_format</code></td>
+        <td>the id of a format, such as <code>png</code> or <code>csv</code></td>
+        <td><code>txt</code></td>
+        <td>The format of the file in the body. The size is the size of the whole body, and the file takes what the keys leave - about three quarters of it, because base64 is a third larger than the file.</td>
+      </tr>
+      <tr>
+        <td><code>field</code></td>
+        <td>any text</td>
+        <td><code>file</code></td>
+        <td>The key that carries the file.</td>
+      </tr>
+      <tr>
+        <td><code>name_field</code></td>
+        <td>any text</td>
+        <td><code>filename</code></td>
+        <td>The key that carries the file&#39;s name, or none to leave the name out. Send as puts its name here.</td>
+      </tr>
+      <tr>
+        <td><code>type_field</code></td>
+        <td>any text</td>
+        <td><code>content_type</code></td>
+        <td>The key that carries the file&#39;s type, taken from the end of its name the way a browser takes it, or none to leave the type out.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
 <section class="section" id="jxl">
   <h2><code>jxl</code> JPEG XL</h2>
   <div class="tablewrap">
@@ -810,6 +851,59 @@
         <td>1 - 100</td>
         <td><code>60</code></td>
         <td>How much detail the picture keeps. Higher looks better and takes more of the file, leaving less room for padding.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="multipart">
+  <h2><code>multipart</code> Form upload body</h2>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Setting</th><th>Accepts</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>line_endings</code></td>
+        <td><code>crlf</code>, <code>lf</code></td>
+        <td><code>crlf</code></td>
+        <td>How every line of the body ends. The standard is crlf. With lf PHP, Go and Flask still read the file, Spring Boot answers 413, and multer, Starlette and ASP.NET Core answer 400. Django answers 400 too, except for a body under 1 KB, where it reads no file and answers 200.</td>
+      </tr>
+      <tr>
+        <td><code>files</code></td>
+        <td>0 - 10000</td>
+        <td><code>1</code></td>
+        <td>How many files the body carries, each in a part of its own. 0 sends what a browser sends for a form with no file chosen - one part with an empty name and no bytes. By default PHP keeps 20 files and drops the rest without an error, and Spring Boot answers 413 past 50 parts. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe.</td>
+      </tr>
+      <tr>
+        <td><code>file_format</code></td>
+        <td>the id of a format, such as <code>png</code> or <code>csv</code></td>
+        <td><code>txt</code></td>
+        <td>The format of the files in the body.</td>
+      </tr>
+      <tr>
+        <td><code>file_size</code></td>
+        <td>a size such as <code>2mb</code></td>
+        <td><code>8kb</code></td>
+        <td>How big each file but the last is. The last file takes whatever room the body&#39;s size leaves, so with one file this changes nothing, and the manifest says so when it was set.</td>
+      </tr>
+      <tr>
+        <td><code>field</code></td>
+        <td>any text</td>
+        <td><code>file</code></td>
+        <td>The name of the form field the files are sent in, which is the name the server reads them by. PHP keeps only the last of several files in one field unless its name ends in [].</td>
+      </tr>
+      <tr>
+        <td><code>filename_style</code></td>
+        <td><code>both</code>, <code>browser</code>, <code>none</code>, <code>raw</code>, <code>rfc5987</code></td>
+        <td><code>browser</code></td>
+        <td>How the name of each file is written in its part. browser writes it the way browsers do - a quote as %22, a line break as %0D or %0A and letters outside ASCII as they are. multer and Flask turn %22 back into a quote and the other servers tested keep it, and multer reads letters outside ASCII as Latin-1. raw writes the name exactly as it is, so a quote ends it early and a line break starts a new header line. rfc5987 writes only filename*, which RFC 7578 forbids, and PHP and Starlette then see a form field instead of a file. both writes filename with letters outside ASCII as _ and filename* with the whole name, so the name that arrives shows which one the server read. none writes no name, and every server tested then sees a form field instead of a file.</td>
+      </tr>
+      <tr>
+        <td><code>part_type</code></td>
+        <td><code>content</code>, <code>extension</code>, <code>none</code>, <code>octet-stream</code></td>
+        <td><code>extension</code></td>
+        <td>The Content-Type line of each file&#39;s part. From the file name takes the type from the end of the name, the way a browser does, so a PDF sent as photo.jpg goes as image/jpeg. From the file format gives the type of what the file really is. application/octet-stream gives that type to every file. none leaves the line out, and RFC 7578 then reads the part as text/plain.</td>
       </tr>
     </tbody>
   </table>

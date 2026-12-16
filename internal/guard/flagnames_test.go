@@ -130,6 +130,10 @@ var othersFlags = map[string]string{
 	"internal/tool/apitest/postman.go| Give the token with --env-var ":                            "the same, in the description of the collection",
 	"internal/tool/apitest/kitsaid.go|k6 run --log-format raw --log-output file=results.txt ":     "k6 writes the lines the judge reads only with these flags",
 	"internal/tool/apitest/k6.go|//   k6 run --log-format raw --log-output file=results.txt %s\n": "the same, at the head of the script",
+	// Not a flag at all, and not a message: the boundary of a form body, which
+	// is bytes of the file. A boundary line opens with two dashes (RFC 2046),
+	// and browsers put four more in front of the boundary they make.
+	"internal/format/multipart/part.go|----tfgFormBoundary%016x": "the boundary written into a form body, the way browsers spell theirs",
 }
 
 // forgivenAsOthers says whether the literal at rel (a path from the root of

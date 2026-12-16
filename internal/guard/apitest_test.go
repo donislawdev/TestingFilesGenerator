@@ -493,7 +493,7 @@ func jmeterPaths(body []byte) ([]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		if len(fields) != 4 {
+		if len(fields) != 5 {
 			return nil, fmt.Errorf("%q has %d fields", sc.Text(), len(fields))
 		}
 		paths = append(paths, fields[1])

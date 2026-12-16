@@ -351,19 +351,20 @@ Flags:
 
 // printTable is the list a person reads: one row a format.
 //
-// The name column is as wide as the longest name rather than a number written
-// here, so the next longer name keeps every column after it in line. Counted
-// in bytes, which is characters: a name is ASCII, held by
-// TestEveryFormatDeclaresTheFullSet.
+// The id and name columns are as wide as the longest id and name rather than
+// a number written here, so the next longer one keeps every column after it in
+// line. Counted in bytes, which is characters: an id and a name are ASCII,
+// held by TestEveryFormatDeclaresTheFullSet.
 func printTable(out io.Writer) {
-	named := len("NAME")
+	id, named := len("FORMAT"), len("NAME")
 	for _, d := range format.All() {
+		id = max(id, len(d.ID))
 		named = max(named, len(d.Name))
 	}
-	fmt.Fprintf(out, "%-8s %-*s %-10s %-12s %-10s %s\n", "FORMAT", named, "NAME", "FIDELITY", "DETERMINISM", "MINIMUM", "PADDING CHANNEL")
+	fmt.Fprintf(out, "%-*s %-*s %-10s %-12s %-10s %s\n", id, "FORMAT", named, "NAME", "FIDELITY", "DETERMINISM", "MINIMUM", "PADDING CHANNEL")
 	for _, d := range format.All() {
-		fmt.Fprintf(out, "%-8s %-*s %-10s %-12s %-10d %s\n",
-			d.ID, named, d.Name, d.Fidelity, d.Determinism, smallestAccepted(d), d.Padding.Name)
+		fmt.Fprintf(out, "%-*s %-*s %-10s %-12s %-10d %s\n",
+			id, d.ID, named, d.Name, d.Fidelity, d.Determinism, smallestAccepted(d), d.Padding.Name)
 	}
 	fmt.Fprint(out, "\nRun \"tfg formats <id>\" for what one format accepts.\n")
 }

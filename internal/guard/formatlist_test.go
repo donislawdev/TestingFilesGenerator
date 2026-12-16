@@ -212,7 +212,9 @@ func TestTypingIntoTheFormatListNarrowsItAndLandsOnWhatStartsWithIt(t *testing.T
 // 2026-08-25 wrote down, before there were any headings to step over. geojson
 // joined the second heading on 2026-10-07, and the walk goes through it both
 // ways rather than around it. otlp joined on 2026-11-11 by its name, which
-// ends in JSON, and is where the walk now turns round.
+// ends in JSON, and is where the walk now turns round. json-base64 joined on
+// 2026-12-16 under a heading of its own, so Down from jxl now steps over two
+// headings before geojson.
 func TestTheArrowsInTheFormatListStepOverTheHeadings(t *testing.T) {
 	_, _, list, filter := openFormatList(t)
 	typeInto(filter, "j")
@@ -221,12 +223,14 @@ func TestTheArrowsInTheFormatListStepOverTheHeadings(t *testing.T) {
 		want string
 	}{
 		{fyne.KeyDown, "jxl"},
+		{fyne.KeyDown, "json-base64"},
 		{fyne.KeyDown, "geojson"},
 		{fyne.KeyDown, "json"},
 		{fyne.KeyDown, "otlp"},
 		{fyne.KeyDown, "otlp"},
 		{fyne.KeyUp, "json"},
 		{fyne.KeyUp, "geojson"},
+		{fyne.KeyUp, "json-base64"},
 		{fyne.KeyUp, "jxl"},
 		{fyne.KeyUp, "jpg"},
 		{fyne.KeyUp, "jpg"},

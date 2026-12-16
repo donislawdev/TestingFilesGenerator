@@ -49,6 +49,12 @@
     "hash": "sha256-89a5c66e4375",
     "other": "a status is written exactly, so the requests mean the same in every tool that reads them"
   },
+  "apitest.BodyWithNoContentType": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, {{.First}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-beecfe557a8b",
+    "one": "{{.Count}} of them is the whole body of a request and its entry names no Content-Type to send it under: {{.First}}",
+    "other": "{{.Count}} of them are the whole body of a request and their entries name no Content-Type to send them under, the first {{.First}}"
+  },
   "apitest.Cause": {
     "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Cause}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-f68bc08e9a1e",
@@ -134,6 +140,11 @@
     "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-20c1504f66b3",
     "other": "give the manifest the requests were written from"
+  },
+  "apitest.GiveTheManifestTheRunWrote": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-43f78af1581a",
+    "other": "give the manifest its run wrote, where every request body names its Content-Type"
   },
   "apitest.GiveTheResultsOfTheseRequests": {
     "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -2907,6 +2918,61 @@
     "hash": "sha256-c1343585d922",
     "other": "it has to be {{.Indented}}, {{.Minified}} or {{.RecordPerLine}}"
   },
+  "jsonbase64.ABodyHoldsItsKeysAndFile": {
+    "description": "Said by internal/format/jsonbase64 - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-cb692b5a8d8a",
+    "other": "a JSON body holds its keys and the file in base64, which is a third larger than the file"
+  },
+  "jsonbase64.ABodyThisLargeCannotBe": {
+    "description": "Said by internal/format/jsonbase64 - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-fa0ebc444a57",
+    "other": "a body this large cannot be counted to the byte in this build"
+  },
+  "jsonbase64.AskForBOrLess": {
+    "description": "Said by internal/format/jsonbase64 - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-1eb2d904628b",
+    "other": "Ask for {{.Most}} B or less."
+  },
+  "jsonbase64.KeyShape": {
+    "description": "Said by internal/format/jsonbase64 - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-1f66c045d3bd",
+    "other": "a key is text in UTF-8 of up to {{.Most}} bytes"
+  },
+  "jsonbase64.KeyShapeFix": {
+    "description": "Said by internal/format/jsonbase64 - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-1fe5d76989e5",
+    "other": "Use a shorter key"
+  },
+  "jsonbase64.KeyTwice": {
+    "description": "Said by internal/format/jsonbase64 - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Other}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-e28d5d6a91ea",
+    "other": "{{.Other}} names the same key"
+  },
+  "jsonbase64.KeyTwiceFix": {
+    "description": "Said by internal/format/jsonbase64 - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-127740312e5a",
+    "other": "Give each of field, name_field and type_field a key of its own"
+  },
+  "jsonbase64.NoKeyForTheName": {
+    "description": "Said by internal/format/jsonbase64 - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-b57f8c1567ee",
+    "other": "send-as gives the file a name, and with name_field none the body has no key to carry it"
+  },
+  "jsonbase64.NoKeyForTheNameFix": {
+    "description": "Said by internal/format/jsonbase64 - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-fae8c533a3db",
+    "other": "Name a key in name_field, or drop send-as"
+  },
+  "jsonbase64.TheFileCannotBe": {
+    "description": "Said by internal/format/jsonbase64 - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, {{.Err}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-7223b7b2a125",
+    "other": "json-base64: the {{.Format}} file cannot be made: {{.Err}}"
+  },
+  "jsonbase64.TheFileHasAMaximum": {
+    "description": "Said by internal/format/jsonbase64 - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-078d1153cf93",
+    "other": "the file takes what the keys leave, and a {{.Format}} file is at most {{.Most}} B"
+  },
   "jxl.MinimumReason": {
     "description": "Said by internal/format/jxl - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Coded}}, {{.Container}}, {{.Box}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-0c3cd13e8d89",
@@ -3052,6 +3118,66 @@
     "description": "Said by internal/format/mp4 - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Duration}}, {{.FPS}}, {{.Interval}}, {{.Width}}, {{.Height}}, {{.Change}}, {{.Bytes}}, {{.Free}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-0c2a2c450da2",
     "other": "a film of {{.Duration}} at {{.FPS}} frames a second with a key frame every {{.Interval}} and a new {{.Width}}x{{.Height}} picture every {{.Change}} takes {{.Bytes}} B, and the file always carries a padding box, which costs {{.Free}} B even when it holds nothing"
+  },
+  "multipart.ABodyHoldsItsFilesAndFrame": {
+    "description": "Said by internal/format/multipart - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-45d668af0f8e",
+    "other": "a form body holds a boundary line and part headers around every file, and the files themselves"
+  },
+  "multipart.ABodyThisLargeCannotBe": {
+    "description": "Said by internal/format/multipart - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-fa0ebc444a57",
+    "other": "a body this large cannot be counted to the byte in this build"
+  },
+  "multipart.ABodyWithNoFileIsOnePart": {
+    "description": "Said by internal/format/multipart - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-7f9f85cc4a81",
+    "other": "a body with no file chosen is one empty part and its boundaries"
+  },
+  "multipart.AskForBOrLess": {
+    "description": "Said by internal/format/multipart - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-1eb2d904628b",
+    "other": "Ask for {{.Most}} B or less."
+  },
+  "multipart.AskForFilesOrFewer": {
+    "description": "Said by internal/format/multipart - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Max}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-728524069a91",
+    "other": "Ask for {{.Max}} files or fewer."
+  },
+  "multipart.AskForSmallerFiles": {
+    "description": "Said by internal/format/multipart - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-321fe2e808ae",
+    "other": "Ask for fewer or smaller files."
+  },
+  "multipart.AskForTheEmptyBodyOrFiles": {
+    "description": "Said by internal/format/multipart - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Size}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-30065a323566",
+    "other": "Ask for {{.Size}} B, or for at least one file to take the rest."
+  },
+  "multipart.FieldNameFix": {
+    "description": "Said by internal/format/multipart - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-af4c2e2e7dff",
+    "other": "Use a shorter name, such as file or file[]"
+  },
+  "multipart.FieldNameShape": {
+    "description": "Said by internal/format/multipart - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-f691e92c42cb",
+    "other": "a field name is text in UTF-8 of up to {{.Most}} bytes"
+  },
+  "multipart.TheFileCannotBe": {
+    "description": "Said by internal/format/multipart - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, {{.Err}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-b5869578f8bd",
+    "other": "multipart: the {{.Format}} file cannot be made: {{.Err}}"
+  },
+  "multipart.TheLastFileHasAMaximum": {
+    "description": "Said by internal/format/multipart - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-d5343b7abfe6",
+    "other": "the last file takes what the body has left, and a {{.Format}} file is at most {{.Most}} B"
+  },
+  "multipart.TheLastFileIsResized": {
+    "description": "Said by internal/format/multipart - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Bytes}}, {{.Name}}, {{.Got}}, {{.Asked}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-db05ee48e44e",
+    "other": "The body is {{.Bytes}} B, so its last file, {{.Name}}, is {{.Got}} B rather than the {{.Asked}} B asked for. The other files keep their sizes."
   },
   "otlp.AFileHoldsWholeRecords": {
     "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run.",

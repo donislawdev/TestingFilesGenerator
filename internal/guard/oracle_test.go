@@ -196,6 +196,12 @@ var structurallyChecked = map[string]bool{
 	// only this layer knows the batch, the clock and the depth that were
 	// ordered (docs/OTLP-2026-11-10.md section 3).
 	"otlp": true,
+	// Since 2026-12-16, from their first day: the eight form parsers tested
+	// disagree about one body once a name or a line ending moves off the
+	// standard, four base64 decoders hand back other bytes without an error,
+	// and only this layer knows which name, line ending and encoding were
+	// ordered (docs/API-TESTING-2026-12-16.md section 11.17).
+	"multipart": true, "json-base64": true,
 }
 
 func TestTheStructuralCheckerCoversEveryFormatItShould(t *testing.T) {

@@ -45,11 +45,12 @@ func (c *curlWriter) add(r request) error {
 	fmt.Fprintf(c.w, "url = %s\n", curlQuoted(c.k.url))
 	// The address is not a pattern: [ and { in it are sent as they are.
 	put(c.w, "globoff\n")
-	if c.k.post {
+	if c.k.post && !r.raw {
 		form := c.k.field + "=@" + formQuoted(r.path) + ";filename=" + formQuoted(r.name) + ";type=" + r.media
 		fmt.Fprintf(c.w, "form = %s\n", curlQuoted(form))
 	} else {
 		fmt.Fprintf(c.w, "upload-file = %s\n", curlQuoted(r.path))
+		c.postIfAsked()
 		fmt.Fprintf(c.w, "header = %s\n", curlQuoted("Content-Type: "+r.media))
 	}
 	if c.k.bearer {
@@ -63,6 +64,16 @@ func (c *curlWriter) add(r request) error {
 }
 
 func (c *curlWriter) end() error { return nil }
+
+// postIfAsked makes a file sent as the whole body go with POST in a kit that
+// posts. upload-file sends with PUT unless told otherwise, and with request
+// set it sends the file byte for byte under the header of its block -
+// measured on curl 8.23.0 (docs/API-TESTING-2026-12-16.md section 11.17).
+func (c *curlWriter) postIfAsked() {
+	if c.k.post {
+		put(c.w, "request = \"POST\"\n")
+	}
+}
 
 // curlQuoted is a value of a curl config file in double quotes. The config
 // reader knows five escapes and takes every other character as it is

@@ -19,6 +19,7 @@ const (
 	noteMissing     = "missing"
 	noteCannotName  = "cannot_name"
 	noteCannotCarry = "cannot_carry"
+	noteNoHeader    = "no_content_type"
 	noteRenamed     = "renamed"
 	noteNotJudged   = "not_judged"
 	noteSanitized   = "sanitized"
@@ -66,12 +67,15 @@ func requestSettings() []format.Property {
 		{
 			Name: SettingMethod, Kind: format.PropertyChoice, Choices: []string{methodPost, methodPut}, Default: methodPost,
 			Detail: "POST sends each file in a form, under its name, the way a browser does. " +
-				"PUT sends the file alone as the body, the way an upload to a signed storage address expects, and sends no name.",
+				"PUT sends the file alone as the body, the way an upload to a signed storage address expects, and sends no name. " +
+				"Files of the formats multipart and json-base64 are already whole request bodies, so they go as they are with either method, " +
+				"under the Content-Type their entry in the manifest names.",
 		},
 		{
 			Name: SettingField, Kind: format.PropertyText, Default: "file",
-			Shape:  "letters, digits and _ - . [ ]",
-			Detail: "The name of the form field each file goes in, such as file or files[]. Only used with POST.",
+			Shape: "letters, digits and _ - . [ ]",
+			Detail: "The name of the form field each file goes in, such as file or files[]. Only used with POST, " +
+				"and not for multipart and json-base64 files, which name their own fields.",
 		},
 		acceptSetting(),
 		rejectSetting(),
@@ -124,6 +128,7 @@ func requestNotes() []tool.Note {
 		{ID: noteMissing, Says: "Left out, because they are no longer on the disk:"},
 		{ID: noteCannotName, Says: "Left out, because this tool sends a file only under its name on the disk, and these are to be sent under another:"},
 		{ID: noteCannotCarry, Says: "Left out, because the file this tool reads cannot hold their path or their id as it is:"},
+		{ID: noteNoHeader, Says: "Left out, because each is the whole body of a request and its entry in the manifest does not name the Content-Type to send it under:"},
 		{ID: noteRenamed, Says: "Sent when they run, but this tool changes these names on the way, so the server sees them spelled differently:"},
 		{ID: noteNotJudged, Says: "Sent without a check when they run, because the manifest leaves the answer to the policy of your application:"},
 		{ID: noteSanitized, Says: "Checked as accepted when they run, though the manifest expects the name cleaned up, which a status cannot show:"},
@@ -149,4 +154,7 @@ type KitLeftOut struct {
 	Missing     []string `json:"missing"`
 	CannotName  []string `json:"cannot_name"`
 	CannotCarry []string `json:"cannot_carry"`
+	// NoHeader are request bodies whose entry names no Content-Type a header
+	// can carry - an entry edited by hand, because the run always writes one.
+	NoHeader []string `json:"no_content_type"`
 }

@@ -81,6 +81,12 @@ func StrictKnows(formatID string) bool {
 		// The same reason for mail: four readers took a message with no From
 		// line (docs/EML-2026-10-07.md section 5.1).
 		"eml",
+		// The two request bodies from their first day: the eight form
+		// parsers tested disagree about one body once a name or a line ending
+		// moves off the standard, and four base64 decoders read one encoding
+		// as another without an error (docs/API-TESTING-2026-12-16.md section
+		// 11.17).
+		"multipart", "json-base64",
 		"bmp", "gif", "ico", "jpg", "tiff", "webp", "avif", "jxl", "docx", "xlsx", "pptx",
 		// The two text formats joined on 2026-09-07, when they gained an
 		// encoding. Before that there was nothing here to check against

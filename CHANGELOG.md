@@ -16,6 +16,15 @@ because it turns other people's test suites red.
 
 ### Added
 
+- **Request bodies ready to send: `multipart` and `json-base64`.** `format:
+  multipart` writes the body of a form upload with files inside it, and
+  `json-base64` a JSON body that carries one file in base64. The manifest
+  names the Content-Type to send each under, and `tfg tool api-requests` sends
+  them as the whole body of the request. Settings change what servers disagree
+  about, such as line endings and how the file name is written, and each one
+  says which servers read it differently. With a `size`, the last file inside
+  a `multipart` body grows or shrinks to fit.
+
 - **Send the generated files to your API and check the answers.** `tfg tool
   api-requests <manifest> --url <address>` writes requests for curl, Postman,
   k6 or JMeter that upload the files the manifest lists, and names any file it
@@ -125,6 +134,14 @@ because it turns other people's test suites red.
   recipe it saves.
 
 ### Changed
+
+- **`empty-and-minimal` now includes `json-base64` and `multipart`.** With
+  `formats` left at `all` the preset gains two targets, so the recipe `tfg
+  preset eject empty-and-minimal` prints is two targets longer and a manifest
+  from a run of that preset records a different `recipe_hash`. Every file the
+  preset wrote before is written as it was. The files that come after
+  `json-base64` in the run take a later `id`, and a run that names its
+  `formats` is untouched.
 
 - **The window shows a format's settings only while they change the file.**
   OTLP listed the settings of spans, log records and metrics together, and one
