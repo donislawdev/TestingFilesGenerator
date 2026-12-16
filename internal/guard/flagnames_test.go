@@ -115,7 +115,40 @@ func opensAnInternationalLabel(value string, i int) bool {
 	return !inName
 }
 
+// othersFlags are the literals below the surfaces that spell a flag of ANOTHER
+// program: a command line a person copies into that program, which has no other
+// spelling and no field of this window to point at. The request kits print how
+// to run them (docs/API-TESTING-2026-12-16.md section 10), and k6 writes the
+// lines the judge reads only with these two flags.
+//
+// Keyed file|literal and exact in both directions, as the address registry of
+// notelemetry_test.go is: a flag spelled and not listed fails, and an entry no
+// file holds any more fails too. Keyed by the file, so a flag of tfg written
+// in another file is never forgiven by the words of an entry here.
+var othersFlags = map[string]string{
+	"internal/tool/apitest/kitsaid.go| --env-var ":                                                "Newman takes a variable of a collection only on its command line",
+	"internal/tool/apitest/postman.go| Give the token with --env-var ":                            "the same, in the description of the collection",
+	"internal/tool/apitest/kitsaid.go|k6 run --log-format raw --log-output file=results.txt ":     "k6 writes the lines the judge reads only with these flags",
+	"internal/tool/apitest/k6.go|//   k6 run --log-format raw --log-output file=results.txt %s\n": "the same, at the head of the script",
+}
+
+// forgivenAsOthers says whether the literal at rel (a path from the root of
+// the repository) is listed in othersFlags, and marks the entry as used.
+func forgivenAsOthers(rel, value string, used map[string]bool) bool {
+	key := rel + "|" + value
+	if _, ok := othersFlags[key]; !ok {
+		return false
+	}
+	used[key] = true
+	return true
+}
+
 func TestNoMessageBelowTheSurfacesIsWrittenInFlagSpelling(t *testing.T) {
+	// The canary of the registry: an entry forgives its own file only.
+	if forgivenAsOthers("internal/core/says.go", " --env-var ", map[string]bool{}) ||
+		!forgivenAsOthers("internal/tool/apitest/kitsaid.go", " --env-var ", map[string]bool{}) {
+		t.Fatal("othersFlags forgives a literal by its words alone or not at all, so this guard reads the registry wrongly")
+	}
 	// The canary: what the reading must find and what it must leave alone, so
 	// a change to what is forgiven shows here rather than as a quiet pass.
 	for value, flag := range map[string]bool{
@@ -132,6 +165,7 @@ func TestNoMessageBelowTheSurfacesIsWrittenInFlagSpelling(t *testing.T) {
 
 	dirs := packagesBelowTheSurfaces(t)
 	scanned, found := 0, 0
+	used := map[string]bool{}
 	for _, dir := range dirs {
 		matches, err := filepath.Glob(filepath.Join(dir, "*.go"))
 		if err != nil {
@@ -145,6 +179,7 @@ func TestNoMessageBelowTheSurfacesIsWrittenInFlagSpelling(t *testing.T) {
 				continue
 			}
 			scanned++
+			rel := "internal/" + filepath.ToSlash(strings.TrimPrefix(path, ".."+string(filepath.Separator)))
 			file, err := parser.ParseFile(token.NewFileSet(), path, nil, 0)
 			if err != nil {
 				t.Fatalf("%s: %v", path, err)
@@ -160,7 +195,7 @@ func TestNoMessageBelowTheSurfacesIsWrittenInFlagSpelling(t *testing.T) {
 				if err != nil {
 					return true
 				}
-				if spellsAFlag(value) {
+				if spellsAFlag(value) && !forgivenAsOthers(rel, value, used) {
 					found++
 					t.Errorf("%s writes a setting in command line spelling:\n  %q\n"+
 						"This text is shown by the window too, and there are no flags on it.",
@@ -173,5 +208,11 @@ func TestNoMessageBelowTheSurfacesIsWrittenInFlagSpelling(t *testing.T) {
 	if scanned == 0 {
 		t.Fatal("no files were read, so this guard proved nothing")
 	}
-	t.Logf("read %d files below the surfaces, %d wrote a flag", scanned, found)
+	for key := range othersFlags {
+		if !used[key] {
+			t.Errorf("othersFlags forgives %q, and no file below the surfaces writes it any more. "+
+				"Remove the entry, because a permission nothing uses is one the next flag hides behind", key)
+		}
+	}
+	t.Logf("read %d files below the surfaces, %d wrote a flag, %d flag(s) of other programs forgiven", scanned, found, len(used))
 }

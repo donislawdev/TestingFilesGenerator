@@ -16791,15 +16791,15 @@ MUTATIONS = [
     (
         "another run's record is let go once it is past the old ceiling",
         "internal/manifest/read.go",
-        "err = decode(ctx, bufio.NewReaderSize(f, readBuffer), path, &m, func(e File) {",
-        "err = decode(ctx, bufio.NewReaderSize(io.LimitReader(f, MaxBytes), readBuffer), path, &m, func(e File) {",
+        "if err := decode(ctx, bufio.NewReaderSize(r, readBuffer), path, &m, each); err != nil {",
+        "if err := decode(ctx, bufio.NewReaderSize(io.LimitReader(r, MaxBytes), readBuffer), path, &m, each); err != nil {",
         "TestAnotherRunsRecordIsAnotherRunsRecordHoweverLongItIs",
     ),
     (
         "the manifest of a run past the old ceiling is cut short where the old reader stopped",
         "internal/manifest/read.go",
-        "err = decode(ctx, bufio.NewReaderSize(f, readBuffer), path, &m, func(e File) {",
-        "err = decode(ctx, bufio.NewReaderSize(io.LimitReader(f, MaxBytes+1), readBuffer), path, &m, func(e File) {",
+        "if err := decode(ctx, bufio.NewReaderSize(r, readBuffer), path, &m, each); err != nil {",
+        "if err := decode(ctx, bufio.NewReaderSize(io.LimitReader(r, MaxBytes+1), readBuffer), path, &m, each); err != nil {",
         "TestTheManifestOfARunPastTheOldCeilingIsVerifiedAndCleanedUp",
     ),
     (
@@ -17740,5 +17740,19 @@ MUTATIONS = [
         "Hidden: p.Secret,",
         "Hidden: false,",
         "TestTheTwoHalvesOfALockHaveToAgree",
+    ),
+    (
+        "api-judge takes every answer that is not an acceptance for a refusal, so 401, 404, 429 and 5xx pass a file expected refused",
+        "internal/tool/apitest/judge.go",
+        "\tcase reject.has(e.code) && e.outcome == manifest.OutcomeReject:",
+        "\tcase !accept.has(e.code) && e.outcome == manifest.OutcomeReject:",
+        "TestTheJudgeNeverTakesAnAnswerAboutSomethingElseForOneAboutTheFile",
+    ),
+    (
+        "the curl kit leaves a backslash in a name unescaped, so a name ending in one or holding one before a quote is sent as another",
+        "internal/tool/apitest/curl.go",
+        "strings.NewReplacer(`\\`, `\\\\`, `\"`, `\\\"`)",
+        "strings.NewReplacer(`\"`, `\\\"`)",
+        "TestTheCurlKitSendsEveryFileUnderItsNameAndTheJudgeReadsWhatItPrinted",
     ),
 ]

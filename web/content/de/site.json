@@ -409,7 +409,9 @@
     "archive-scan": "Lässt sich dieses Archiv sicher entpacken?",
     "checksum": "Ist diese Datei die, die sie zu sein vorgibt?",
     "checksum-check": "Ist jede Datei noch so, wie ihre Prüfsummendatei sagt?",
-    "checksum-write": "Woran erkenne ich später, dass sich keine dieser Dateien geändert hat?"
+    "checksum-write": "Woran erkenne ich später, dass sich keine dieser Dateien geändert hat?",
+    "api-judge": "Hat meine API auf jede Datei so geantwortet, wie das Manifest es erwartet?",
+    "api-requests": "Wie schicke ich alle diese Dateien an meine API?"
   },
   "docs": {
     "guides": {

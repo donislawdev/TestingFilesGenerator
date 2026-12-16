@@ -110,8 +110,9 @@ func TestEveryValueInAMenuFitsInTheListItOpens(t *testing.T) {
 			if list == nil {
 				t.Fatalf("pressing a menu of %v on the %s screen opened no list", menu.Options, tab)
 			}
-			slot := wordSlotOf(t, list, menu.Options)
-			for _, option := range menu.Options {
+			words := drawnValues(menu)
+			slot := wordSlotOf(t, list, words)
+			for _, option := range words {
 				needs := fyne.MeasureText(option, theme.TextSize(), fyne.TextStyle{}).Width
 				if needs > tightest {
 					tightest, tightestIn = needs, slot
@@ -131,6 +132,20 @@ func TestEveryValueInAMenuFitsInTheListItOpens(t *testing.T) {
 		t.Fatal("no menu opened a list, so this guard checked nothing")
 	}
 	t.Logf("%d menus opened, every value fits. The tightest is %.0f px of word in a %.0f px slot", checked, tightest, tightestIn)
+}
+
+// drawnValues is every value of a menu as its list draws it: a menu whose values
+// are words of the command line (none, bearer) shows them in the window's own
+// words (no token, bearer token), and those are what has to fit.
+func drawnValues(menu *parts.Chooser) []string {
+	if menu.ShownAs == nil {
+		return menu.Options
+	}
+	out := make([]string, len(menu.Options))
+	for i, v := range menu.Options {
+		out[i] = menu.ShownAs(v)
+	}
+	return out
 }
 
 // wordSlotOf is the room a row of this list gives its words.

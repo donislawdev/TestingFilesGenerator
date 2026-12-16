@@ -56,7 +56,9 @@ func EnglishLabel(key string) string {
 // a label belongs to the key: every format, preset and tool declaring one key
 // shares one Label entry in the catalogue.
 var respelled = map[string]string{
+	"accept":        "Statuses that accept",
 	"allow":         "Allowed types",
+	"auth":          "Token",
 	"batch":         "Records per line",
 	"bbox":          "Bounding box",
 	"bom":           "BOM",
@@ -65,6 +67,7 @@ var respelled = map[string]string{
 	"embed":         "Picture inside",
 	"expected":      "Expected checksum",
 	"far-over":      "Far over the limit",
+	"field":         "Form field",
 	"id_encoding":   "ID encoding",
 	"ids":           "Feature IDs",
 	"inline":        "Pictures",
@@ -73,11 +76,15 @@ var respelled = map[string]string{
 	"ip_version":    "IP version",
 	"missing":       "Part cut off",
 	"non_finite":    "NaN and Infinity",
+	"output":        "Folder for the requests",
 	"pdf_version":   "PDF version",
+	"reject":        "Statuses that refuse",
 	"rotate":        "Rotation",
 	"sample":        "File size",
 	"spread":        "Distances from the limit",
+	"target":        "Send with",
 	"unlocated":     "Features without a place",
+	"url":           "Address",
 }
 
 // RespelledKeys are the keys EnglishLabel does not spell out of themselves,

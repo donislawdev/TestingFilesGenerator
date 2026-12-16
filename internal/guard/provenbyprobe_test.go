@@ -25,7 +25,29 @@ package guard
 // A separate list rather than a note in the one above, because "unproven" and
 // "proven another way" are different states and lumping them together would
 // send a later session to re-prove what is already proven.
-var provenByProbe = map[string]string{
+var provenByProbe, probedTwice = joinProbeLists(probedPart1, probedPart2)
+
+// joinProbeLists is the parts of the list as one map, and every guard named in
+// more than one part, which TestEveryGuardIsEitherProvenByMutationOrListedAsNotProven
+// refuses: a second entry would quietly win over the first.
+func joinProbeLists(parts ...map[string]string) (all map[string]string, twice []string) {
+	all = map[string]string{}
+	for _, part := range parts {
+		for name, how := range part {
+			if _, ok := all[name]; ok {
+				twice = append(twice, name)
+			}
+			all[name] = how
+		}
+	}
+	return all, twice
+}
+
+// probedPart1 is the first part of the list, whole groups, oldest first. The
+// list is cut into parts because one file of it reached the crowding band of
+// testshape_test.go. A new entry goes into the last part, provenbyprobe2_test.go,
+// and when that one reaches the band a new part starts.
+var probedPart1 = map[string]string{
 	// Written on 2026-11-14 with the placeholder typeface and rasteriser
 	// (docs/PLACEHOLDER-2026-11-14.md section 13).
 	"TestThePlaceholderTypefaceIsInter": "its own canary - a Chinese letter must be reported missing - and red on 2026-11-14 the first " +
@@ -534,107 +556,4 @@ var provenByProbe = map[string]string{
 		"entry touching that package would be CAPPED, which is neither caught nor a failure. The companion guard that CAN be scored, " +
 		"TestTheOpenGLBindingIsThePinnedModulePlusExactlyThePatch, holds the copy to the published module plus the patch and has entries " +
 		"that touch nothing the compiler reads.",
-	// The Copy command button, 2026-11-25 (docs, the analysis of that day).
-	// Each was broken by hand once and restored, and the ones on real shells
-	// carry a canary of their own.
-	"TestACommandCopiedFromSingleBatchMakesTheFilesTheWindowMakes": "broken by hand on 2026-11-25 by taking the seed the form " +
-		"states as the command line's default, so the line left out --seed 42: red, the files differed.",
-	"TestACommandCopiedFromPresetsMakesTheFilesTheWindowMakes": "broken by hand on 2026-11-25 the same way on the Presets " +
-		"screen, the line leaving out --seed 7: red.",
-	"TestACommandCopiedFromToolsReadsTheFileTheBoxNames": "broken by hand on 2026-11-25 by leaving the file out of the line: " +
-		"red, the command refused. The checksum it asks for is worked out in the guard, not by the tool.",
-	"TestCopyCommandRefusesWhatGenerateRefusesAndCopiesNothing": "its own canary - the same form with the box put right must " +
-		"copy a line, so an empty clipboard is a refusal and not a press that reached nothing.",
-	"TestEveryValueReachesTheProgramAsItWasWritten": "its own canary - a line written badly on purpose, a bare -foo.txt in " +
-		"PowerShell and a bare $HOME in sh, must not arrive whole, and a line with an extra '' must arrive with the empty " +
-		"argument - and broken by hand on 2026-11-25 by no longer doubling the typographic quote U+2019: red in PowerShell 7, " +
-		"the quote closed the value and split the line. The empty argument canary was red with a reader that skipped empty lines.",
-	"TestACommandCopiedFromSeveralBatchesMakesTheFilesTheWindowMakes": "its own canary - the same script with quoting that " +
-		"expands must save something other than the recipe - and broken by hand on 2026-11-25 by leaving the seed out of the " +
-		"saved recipe: red in pwsh and powershell, the files differed. Also red with an emptied output folder no longer refused. " +
-		"Leaving -Encoding utf8 out stayed GREEN on this machine, whose code page is UTF-8 (65001), so 5.1 writes UTF-8 anyway.",
-	"TestTheLineStartsTfgTheWayThisComputerFindsIt": "its own canary in every case that finds tfg - the same machine without " +
-		"the file must find nothing.",
-	"TestAValueNoLineCanCarryIsRefusedUnderItsSetting": "every row requires a refusal of one kind under one setting, so a " +
-		"writer that refused nothing, or refused under another name, fails every row. The rows of a saved text were red on " +
-		"2026-11-25 with the check of the line that ends it switched off.",
-	// The review of #264, 2026-11-26 (docs/REVIEW-264-2026-11-25.md). Each was
-	// broken once through go test -overlay, the tree untouched, and the row
-	// for an emptied batch name of the guard above was red the same way with
-	// the window no longer asking engine.MissingID.
-	"TestTheBarsButtonsNeverStandOverOneAnother": "its own canary - a bar whose offers stand in a row that cannot wrap, in " +
-		"a column as wide as the window allows, must be found with buttons over one another - and broken on 2026-11-26 by " +
-		"building the work screens' row with ButtonRow again: red.",
-	"TestTheFormDoesNotMoveWhenARunStartsAfterOneThatOfferedSomething": "broken on 2026-11-26 by no longer holding the row " +
-		"before the offers are taken away: red, the form grew 41 px at the press of Generate. It asserts that the offers " +
-		"stood on a line of their own first, or it asks nothing.",
-	"TestCopyCommandLeavesTheWindowFreeWhileItLooksForTfg": "broken on 2026-11-26, after the review of #266 moved the " +
-		"hold inside the search, by searching on the thread of the press: red, the press had not returned. And by " +
-		"starting a search per press: red, three searches for three presses. It asks that the line of the last press " +
-		"reaches the clipboard once the search is let go, so a press that copied nothing does not pass.",
-	"TestARefusedPressCopiesNothingWhileAnEarlierSearchAnswers": "broken on 2026-11-26 by forgetting the earlier " +
-		"press only after the form was taken: red, the earlier search copied its line over the refusal. It asserts " +
-		"the refusal first.",
-	"TestAnOfferWiderThanTheRunButtonsStaysInsideTheBar": "broken on 2026-11-26 by leaving the widest offer out of " +
-		"the row's minimum: red, the offer ended at 423 px in a window 107 px wide.",
-	// O375, 2026-12-01. Each broken once through go test -overlay, the tree
-	// untouched.
-	"TestAPatternNoShellTurnedIntoNamesIsRefusedWithAdvice": "its own canary - the answer PowerShell got before the " +
-		"fix, code 5 and the system's error 123, must fail the check - and broken on 2026-12-01 by no longer asking " +
-		"the tools: red for all four, code 5. And by no longer asking generate: red, code 5.",
-	"TestAPathThatOnlyLooksLikeAPatternIsRead": "broken on 2026-12-01 by looking for the * or ? in the whole path, " +
-		"volume included: red on Windows, a long path to nothing was called a pattern. The row with a file that is " +
-		"there stayed green under that break, which is why the row to nothing is there.",
-	"TestAFolderThatCannotBeSearchedIsSaidAndNotCalledAPattern": "broken on 2026-12-01 by counting any refused " +
-		"lookup as nothing there, the first version of #274: a probe calling cli.Run the way this guard does got " +
-		"code 2 and the sentence about a pattern on Linux (WSL, uid 1000) and macOS (uid 501), and code 5 with " +
-		"permission refused once fixed. It skips on Windows, and loudly when the system lets this user in anyway.",
-	// O76, the system's file chooser, 2026-12-14
-	// (docs/SYSTEM-CHOOSER-2026-12-14.md section 7). Each break made once by
-	// hand and the file restored.
-	"TestTheDialogOfWindowsHoldsWhatItWasAskedFor": "its own canary - each row is a pair of questions differing in " +
-		"one thing, and a dialog that kept nothing reads the same for both - and broken on 2026-12-14 by setting " +
-		"the options through method 11, the folder through 11 (the default folder), the kinds through 5 and reading " +
-		"the folder through 14: red each time.",
-	"TestAQuestionToThePortalOfTheDesktop": "broken on 2026-12-14 by taking the answer of any request on the bus: " +
-		"red in a second. And by leaving out the upper case rule of a kind: red.",
-	"TestThePortalIsAskedOnlyOverASocketOfThisComputer": "broken on 2026-12-14 in WSL by keeping every entry of " +
-		"the bus address instead of the unix ones alone: red, the client went to the TCP listener first and the " +
-		"portal heard no question.",
-	"TestCIsWrittenOnlyWhereItWasPutOnPurpose": "its own canary - a planted tree with a file writing C off the list, " +
-		"one on it and one under a folder that is not ours, must give exactly the first.",
-	"TestThePanelOfMacOSIsNotShownOffTheMainThread": "broken on 2026-12-14 on the Mac by asking without looking " +
-		"at the thread: red, the test process ended on a fault inside AppKit within a second.",
-	"TestTheMinimumOfAPdfStandsWhateverTheSeedIsWithEveryPartAtOnce": "its own canary - the same plan asked one byte " +
-		"less for every odd seed must be seen - and broken on 2026-12-15 by leaving the rows of the table unpadded: " +
-		"red from seed 9 on every paper with a table.",
-	// Written on 2026-12-15 from the review of the first PDF pull request,
-	// each broken once by hand and restored.
-	"TestAPdfWhoseAttachedFilesAreTooLargeToCountIsRefused": "broken on 2026-12-15 by counting no attached file " +
-		"against the most a document may carry: red, three files of 2^62 B were planned.",
-	"TestAPdfSizedFromWhatItCarriesStatesThatSizeInItsLabel": "broken on 2026-12-15 by never laying the document out " +
-		"again for its label: red, a document of 9909 B was titled 0 B.",
-	"TestTheFewestPagesAPdfRefusalSuggestsAreAccepted": "broken on 2026-12-15 by reading no rule about pages: red, " +
-		"a document linking to its next page was told to set pages to 1.",
-	"TestAFileInsideThatItsFormatRefusesIsRefusedAsThatFile": "broken on 2026-12-15 by wrapping the refusal of a file " +
-		"inside a zip with %w again: red, the run ended with RUNTIME after 64 raises. Its canaries are the engine's fault " +
-		"of before and the wrapped refusal of before.",
-	"TestTheNotesOfTheFilesInsideAContainerReachItsEntry": "broken on 2026-12-15 by dropping the notes of the " +
-		"pictures inside an RTF: red, 0 inside_label_omitted notes. Its canaries are no notes and the file's own code.",
-	"TestTheNotesOfTheFilesInsideStayOneACodeAtAnyDepth": "broken on 2026-12-15 by prefixing a note passed up " +
-		"from a container inside a container again: red, inside_inside_label_omitted.",
-	"TestEveryScannedPdfPageSurvivesItsReferenceTool": "its own canaries - a line of print more than the manifest " +
-		"gives, a line one character longer than its print, a stream that is not deflate - and broken on 2026-12-16 " +
-		"by flipping a bit of the Adler-32 of every compressed scan: red, zlib: invalid checksum on three pages, " +
-		"where poppler drew the pages as before.",
-	"TestEveryLockedPdfSurvivesItsReferenceTool": "its own canaries - a locked document with one hex digit of its U " +
-		"changed, and a document with no lock, must both be seen - and broken on 2026-12-16 by leaving the strings " +
-		"of every object unencrypted: red in all six cases, the title read back as noise.",
-	"TestEveryPlaceAFormatDeclaresIsMarkedOnceWhereItsBytesAre": "its own canary - every mark of the first file moved one byte on must be refused by its reader.",
-	"TestEveryPlaceADamageAimsAtIsMarkedByAFormat":              "it compares two lists the registries hold, red the day one names a place the other does not.",
-	"TestADamageAimedAtAPlaceTrustsOnlyAMarkMadeInTime":         "broken on 2026-12-16 by trusting a place marked after its first byte had gone out: red.",
-	"TestADamageAimedAtAPlaceIsRefusedForAFormatWithoutIt":      "its controls, the same damages on a PDF, must all be planned, so refusing every one is red.",
-	"TestADamageTheNewFormatCannotTakeStaysChosenAndIsRefused":  "it asserts the damage was chosen on a PDF first, so a screen that never offered it is red.",
-	"TestThePdfPresetTakesThePagesThePdfDeclares":               "its own canary - a preset taking a page more than the PDF must be reported.",
-	"TestARefusedRecipeKeepsItsPasswordsOutOfTheRefusal":        "its own canaries - a refusal quoting a password, and one with a lone full stop, must be seen.",
 }

@@ -329,19 +329,13 @@ func menuWidth(c *Chooser) float32 {
 	// Measured on the two row table with tools/probes/guirender -boxes, and
 	// visible on the screen as a first row wider than the second.
 	//
-	// Whether the placeholder fits is not this function's to answer, and is
-	// answered: TestAMenuIsWideEnoughForTheWordsTheToolkitPutsInIt asks every
-	// menu whether the width it asks for here, and the width it is laid out
-	// at, cover the toolkit's own MinSize, which is the one measurement that
-	// knows the placeholder. The floor at the end of this function is what
-	// covers it today: without it the menu of compression levels asks for 90
-	// px where the toolkit needs 131 (measured 2026-10-19).
-	//
-	// Since 2026-10-06 every menu is made with the window's own placeholder
-	// (NewChooser), so the toolkit no longer puts one in and the two widths
-	// cannot come back from that side. It is still not measured here: the
-	// floor at the end of this function covers it, and the guard above says so
-	// of every menu laid out.
+	// The placeholder is measured once, at the end of this function, the way
+	// the toolkit measures it. Every menu is made with the window's own
+	// placeholder (NewChooser), so the toolkit never swaps one in, and a
+	// setting's menu holds "default: ..." there, which can be wider than
+	// every value: "default: no token" needs 155.67 px against the floor of
+	// 140 (measured 2026-12-16). TestAMenuIsWideEnoughForTheWordsTheToolkitPutsInIt
+	// asks every menu laid out whether this width covers the toolkit's own.
 	// In bold on a menu with a filter, because the filter draws the part of a
 	// value that matched in bold, and bold letters are wider - so a value
 	// typed in full is the widest that value is ever drawn.
@@ -391,6 +385,13 @@ func menuWidth(c *Chooser) float32 {
 	}
 	if row := RowWidthFor(widest, c.KindOf != nil); row > box {
 		box = row
+	}
+	// The toolkit's own width: the placeholder alone, in plain letters, with
+	// the padding and the icon around it (selectRenderer.MinSize in the
+	// pinned module's widget/select.go).
+	if held := fyne.MeasureText(c.PlaceHolder, th.Size(theme.SizeNameText), fyne.TextStyle{}).Width +
+		pad*4 + th.Size(theme.SizeNameInlineIcon); held > box {
+		box = held
 	}
 	// What an open list holds besides its values - headings, the filter box,
 	// the sentence saying nothing matched - is not counted here. It was until

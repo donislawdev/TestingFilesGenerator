@@ -32,14 +32,16 @@ import (
 // to make a check possible rather than checking the structure there is. The
 // same choice was made, for the same reason, in boundaryresolution_test.go.
 func TestWhatIsRenamedIntoPlaceIsOnTheDiskFirst(t *testing.T) {
-	// The manifest reaches the sequence below through its reservation, and
-	// the instructions and an ejected recipe through WriteNew. Asked rather
-	// than assumed: a caller that stopped going through the function checked
-	// here would leave this guard reading, honestly and green, a function
-	// nothing is written through any more.
+	// The manifest reaches the sequence below through its reservation, the
+	// instructions and an ejected recipe through WriteNew, and a request kit
+	// of api-requests through WriteNewFrom, which WriteNew is with one piece
+	// since 2026-12-16. Asked rather than assumed: a caller that stopped going
+	// through the function checked here would leave this guard reading,
+	// honestly and green, a function nothing is written through any more.
 	for _, via := range []struct{ file, caller, callee string }{
 		{"internal/manifest/reservation.go", "Reservation.Save", "saveReserved("},
-		{"internal/core/writenew.go", "WriteNew", "writeAndKeep("},
+		{"internal/core/writenew.go", "WriteNew", "WriteNewFrom("},
+		{"internal/core/writenew.go", "WriteNewFrom", "writeAndKeep("},
 	} {
 		if !strings.Contains(functionSource(t, via.file, via.caller), via.callee) {
 			t.Fatalf("%s in %s no longer calls %s, so the flush checked below is not the one it writes through",
@@ -66,15 +68,16 @@ func TestWhatIsRenamedIntoPlaceIsOnTheDiskFirst(t *testing.T) {
 		},
 		{
 			// The instructions beside the manifest and a recipe written by
-			// "preset eject -o", since 2026-09-29.
+			// "preset eject -o", since 2026-09-29, and the request kits since
+			// 2026-12-16. write is what the caller hands in to fill the file.
 			file:     "internal/core/writenew.go",
 			function: "writeAndKeep",
-			order:    []string{"f.Write(content)", "f.Sync()", "Finish(f, nil)"},
+			order:    []string{"write(f)", "f.Sync()", "Finish(f, nil)"},
 		},
 		{
 			file:     "internal/core/writenew.go",
-			function: "WriteNew",
-			order:    []string{"writeAndKeep(f, content)", "Publish(tmp, path)"},
+			function: "WriteNewFrom",
+			order:    []string{"writeAndKeep(f, write)", "Publish(tmp, path)"},
 		},
 		{
 			file:     "internal/core/replace.go",

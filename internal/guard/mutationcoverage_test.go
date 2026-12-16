@@ -214,6 +214,13 @@ func TestEveryGuardIsEitherProvenByMutationOrListedAsNotProven(t *testing.T) {
 			t.Errorf("notProvenByMutation names %s and no such guard exists - it was renamed or removed", name)
 		}
 	}
+	// The canary of the join: a name in two parts must come back as twice.
+	if _, twice := joinProbeLists(map[string]string{"TestA": "x"}, map[string]string{"TestA": "y"}); len(twice) != 1 {
+		t.Fatal("joinProbeLists let a name in two parts through, so a second entry would win over the first unseen")
+	}
+	for _, name := range probedTwice {
+		t.Errorf("%s is in two parts of provenByProbe - keep the entry that says what was broken and remove the other", name)
+	}
 	for name, how := range provenByProbe {
 		if !exists[name] {
 			t.Errorf("provenByProbe names %s and no such guard exists - it was renamed or removed", name)

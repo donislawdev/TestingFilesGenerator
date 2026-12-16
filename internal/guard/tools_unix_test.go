@@ -40,19 +40,40 @@ func TestAToolNeverWaitsOnAPipe(t *testing.T) {
 		asked++
 		refusesThePipe(t, d, pipe)
 	}
-	// checksum, checksum-check and archive-scan read a file. Fewer is a walk
-	// that stopped reaching the tools it is for.
-	if asked < 3 {
-		t.Fatalf("%d tool(s) reading a file were asked about a pipe, and at least three read one", asked)
+	// checksum, checksum-check, archive-scan, api-requests and api-judge read
+	// a file. Fewer is a walk that stopped reaching the tools it is for.
+	if asked < 5 {
+		t.Fatalf("%d tool(s) reading a file were asked about a pipe, and at least five read one", asked)
 	}
 }
 
+// pipeRequestValues are the settings a tool refuses to start without, given
+// so the request reaches the file. A tool that turns the request away for a
+// setting missing here fails below with that refusal, which names it, rather
+// than passing without opening the pipe.
+var pipeRequestValues = map[string]string{
+	"url": "http://127.0.0.1:8080/upload",
+}
+
 // refusesThePipe holds one tool to turning a pipe away without waiting on it.
+// The pipe is named in every file the tool works on, so whichever it opens
+// first is the pipe.
 func refusesThePipe(t *testing.T, d tool.Descriptor, pipe string) {
 	t.Helper()
+	req := tool.Request{Inputs: map[string]string{}, Values: map[string]string{}}
+	for _, in := range d.Inputs {
+		if in.Kind == tool.File {
+			req.Inputs[in.Name] = pipe
+		}
+	}
+	for _, p := range d.Settings {
+		if v, ok := pipeRequestValues[p.Name]; ok {
+			req.Values[p.Name] = v
+		}
+	}
 	answered := make(chan error, 1)
 	go func() {
-		_, err := d.Start(context.Background(), tool.Request{Inputs: map[string]string{d.Inputs[0].Name: pipe}}, nil)
+		_, err := d.Start(context.Background(), req, nil)
 		answered <- err
 	}()
 	select {

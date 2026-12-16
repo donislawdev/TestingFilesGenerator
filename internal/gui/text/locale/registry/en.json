@@ -194,6 +194,16 @@
     "hash": "sha256-a396244643b5",
     "other": "sha512"
   },
+  "Choice.auth.bearer": {
+    "description": "One entry of the auth list, as the list shows it. A recipe and the command line write bearer, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-0063f0d11476",
+    "other": "bearer token"
+  },
+  "Choice.auth.none": {
+    "description": "One entry of the auth list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-4fb0ec253762",
+    "other": "no token"
+  },
   "Choice.bit_depth.16": {
     "description": "One entry of the bit_depth list, as the list shows it. A recipe and the command line write 16, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-b17ef6d19c7a",
@@ -1154,6 +1164,16 @@
     "hash": "sha256-140bedbf9c3f",
     "other": "none"
   },
+  "Choice.method.POST": {
+    "description": "One entry of the method list, as the list shows it. A recipe and the command line write POST, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-9aee6b1bcdf6",
+    "other": "POST"
+  },
+  "Choice.method.PUT": {
+    "description": "One entry of the method list, as the list shows it. A recipe and the command line write PUT, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-907bf9a40f9c",
+    "other": "PUT"
+  },
   "Choice.methods.get": {
     "description": "One entry of the methods list, as the list shows it. A recipe and the command line write get, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-00dc16a60bf9",
@@ -1383,6 +1403,26 @@
     "description": "One entry of the styles list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-140bedbf9c3f",
     "other": "none"
+  },
+  "Choice.target.curl": {
+    "description": "One entry of the target list, as the list shows it. A recipe and the command line write curl, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-427e4b79b1f0",
+    "other": "curl"
+  },
+  "Choice.target.jmeter": {
+    "description": "One entry of the target list, as the list shows it. A recipe and the command line write jmeter, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-8abcfb612088",
+    "other": "JMeter"
+  },
+  "Choice.target.k6": {
+    "description": "One entry of the target list, as the list shows it. A recipe and the command line write k6, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-1d92ad4b6987",
+    "other": "k6"
+  },
+  "Choice.target.postman": {
+    "description": "One entry of the target list, as the list shows it. A recipe and the command line write postman, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-213985e12832",
+    "other": "Postman"
   },
   "Choice.temporality.cumulative": {
     "description": "One entry of the temporality list, as the list shows it. A recipe and the command line write cumulative, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -2544,6 +2584,56 @@
     "hash": "sha256-be929d76067d",
     "other": "The size limit your upload form declares. This set takes one step either side of it - for a file at every distance, run the size-boundaries preset."
   },
+  "Detail.tool/api-judge.accept": {
+    "description": "The sentence under the accept setting of the api-judge tool, after what it takes.",
+    "hash": "sha256-5e2f77a87f28",
+    "other": "The answers that mean the server took the file."
+  },
+  "Detail.tool/api-judge.reject": {
+    "description": "The sentence under the reject setting of the api-judge tool, after what it takes.",
+    "hash": "sha256-5be553e8f972",
+    "other": "The answers that mean the server turned the file away. 401, 403, 404, 429 and 5xx are left out on purpose, because they say nothing about the file. Any answer in neither list is a failure with its cause named."
+  },
+  "Detail.tool/api-requests.accept": {
+    "description": "The sentence under the accept setting of the api-requests tool, after what it takes.",
+    "hash": "sha256-5e2f77a87f28",
+    "other": "The answers that mean the server took the file."
+  },
+  "Detail.tool/api-requests.auth": {
+    "description": "The sentence under the auth setting of the api-requests tool, after what it takes.",
+    "hash": "sha256-bd15ed67d6ff",
+    "other": "With bearer token, the requests send the token from the environment variable TFG_API_TOKEN in the Authorization header when they run. The token is never written into the file."
+  },
+  "Detail.tool/api-requests.field": {
+    "description": "The sentence under the field setting of the api-requests tool, after what it takes.",
+    "hash": "sha256-70bc03e20202",
+    "other": "The name of the form field each file goes in, such as file or files[]. Only used with POST."
+  },
+  "Detail.tool/api-requests.method": {
+    "description": "The sentence under the method setting of the api-requests tool, after what it takes.",
+    "hash": "sha256-c680017c5d6a",
+    "other": "POST sends each file in a form, under its name, the way a browser does. PUT sends the file alone as the body, the way an upload to a signed storage address expects, and sends no name."
+  },
+  "Detail.tool/api-requests.output": {
+    "description": "The sentence under the output setting of the api-requests tool, after what it takes.",
+    "hash": "sha256-a8cc788cec02",
+    "other": "The folder the requests are written into. Left empty, they go beside the manifest, and tfg verify then lists them as a file the run did not write."
+  },
+  "Detail.tool/api-requests.reject": {
+    "description": "The sentence under the reject setting of the api-requests tool, after what it takes.",
+    "hash": "sha256-5be553e8f972",
+    "other": "The answers that mean the server turned the file away. 401, 403, 404, 429 and 5xx are left out on purpose, because they say nothing about the file. Any answer in neither list is a failure with its cause named."
+  },
+  "Detail.tool/api-requests.target": {
+    "description": "The sentence under the target setting of the api-requests tool, after what it takes.",
+    "hash": "sha256-18a268f1b6e8",
+    "other": "The tool that sends the requests. With curl and k6, tfg tool api-judge reads what they print. Postman and JMeter check the answers themselves."
+  },
+  "Detail.tool/api-requests.url": {
+    "description": "The sentence under the url setting of the api-requests tool, after what it takes.",
+    "hash": "sha256-620ea65cf71b",
+    "other": "The address every file is sent to, such as http://127.0.0.1:8080/upload on a server of your own. It only goes into the file written here, and nothing connects to it until you run that file."
+  },
   "Detail.tool/archive-scan.unpacked_limit": {
     "description": "The sentence under the unpacked_limit setting of the archive-scan tool, after what it takes.",
     "hash": "sha256-2d979a19400d",
@@ -2804,6 +2894,21 @@
     "hash": "sha256-f4b24fed0274",
     "other": "Placeholder"
   },
+  "Input.api-judge.manifest": {
+    "description": "The sentence under the manifest box of the api-judge tool.",
+    "hash": "sha256-8407c5442d90",
+    "other": "The manifest the requests were written from. It is only read."
+  },
+  "Input.api-judge.results": {
+    "description": "The sentence under the results box of the api-judge tool.",
+    "hash": "sha256-fa6ef13d2cfd",
+    "other": "What the requests printed: curl's output or k6's log. It is only read."
+  },
+  "Input.api-requests.manifest": {
+    "description": "The sentence under the manifest box of the api-requests tool.",
+    "hash": "sha256-b07fc69e53ba",
+    "other": "The manifest of the files to send. It is only read."
+  },
   "Input.archive-scan.archive": {
     "description": "The sentence under the archive box of the archive-scan tool.",
     "hash": "sha256-4ad898a798a7",
@@ -2874,6 +2979,11 @@
     "hash": "sha256-034a00624882",
     "other": "folder"
   },
+  "Label.accept": {
+    "description": "The name beside the box of a setting a recipe writes as accept.",
+    "hash": "sha256-b470f1a74d5b",
+    "other": "Statuses that accept"
+  },
   "Label.algorithm": {
     "description": "The name beside the box of a setting a recipe writes as algorithm.",
     "hash": "sha256-d704d8af25be",
@@ -2913,6 +3023,11 @@
     "description": "The name beside the box of a setting a recipe writes as attachments.",
     "hash": "sha256-634de1147750",
     "other": "Attachments"
+  },
+  "Label.auth": {
+    "description": "The name beside the box of a setting a recipe writes as auth.",
+    "hash": "sha256-d2089be67295",
+    "other": "Token"
   },
   "Label.author": {
     "description": "The name beside the box of a setting a recipe writes as author.",
@@ -3114,6 +3229,11 @@
     "hash": "sha256-a547261596f8",
     "other": "Far over the limit"
   },
+  "Label.field": {
+    "description": "The name beside the box of a setting a recipe writes as field.",
+    "hash": "sha256-b55f21700080",
+    "other": "Form field"
+  },
   "Label.file": {
     "description": "The name beside the box of what the checksum tool works on.",
     "hash": "sha256-50009ce1da4d",
@@ -3289,10 +3409,20 @@
     "hash": "sha256-9024c197d849",
     "other": "Links"
   },
+  "Label.manifest": {
+    "description": "The name beside the box of what the api-requests tool works on.",
+    "hash": "sha256-3c99f1f33643",
+    "other": "Manifest"
+  },
   "Label.message_depth": {
     "description": "The name beside the box of a setting a recipe writes as message_depth.",
     "hash": "sha256-8a18b09b1f37",
     "other": "Message depth"
+  },
+  "Label.method": {
+    "description": "The name beside the box of a setting a recipe writes as method.",
+    "hash": "sha256-52a0f9b65b27",
+    "other": "Method"
   },
   "Label.methods": {
     "description": "The name beside the box of a setting a recipe writes as methods.",
@@ -3328,6 +3458,11 @@
     "description": "The name beside the box of a setting a recipe writes as orientation.",
     "hash": "sha256-e3d11242200f",
     "other": "Orientation"
+  },
+  "Label.output": {
+    "description": "The name beside the box of a setting a recipe writes as output.",
+    "hash": "sha256-954528c964f8",
+    "other": "Folder for the requests"
   },
   "Label.owner_password": {
     "description": "The name beside the box of a setting a recipe writes as owner_password.",
@@ -3399,6 +3534,16 @@
     "hash": "sha256-1e8568a82c26",
     "other": "Recipients"
   },
+  "Label.reject": {
+    "description": "The name beside the box of a setting a recipe writes as reject.",
+    "hash": "sha256-a811054fdffd",
+    "other": "Statuses that refuse"
+  },
+  "Label.results": {
+    "description": "The name beside the box of what the api-judge tool works on.",
+    "hash": "sha256-219c4a6c86a7",
+    "other": "Results"
+  },
   "Label.rotate": {
     "description": "The name beside the box of a setting a recipe writes as rotate.",
     "hash": "sha256-57b5e2fc1bba",
@@ -3459,6 +3604,11 @@
     "hash": "sha256-68971283841a",
     "other": "Subject"
   },
+  "Label.target": {
+    "description": "The name beside the box of a setting a recipe writes as target.",
+    "hash": "sha256-0a6d10406c26",
+    "other": "Send with"
+  },
   "Label.temporality": {
     "description": "The name beside the box of a setting a recipe writes as temporality.",
     "hash": "sha256-ea2c5cea729a",
@@ -3503,6 +3653,11 @@
     "description": "The name beside the box of a setting a recipe writes as unpacked_limit.",
     "hash": "sha256-ea378e1bd7aa",
     "other": "Unpacked limit"
+  },
+  "Label.url": {
+    "description": "The name beside the box of a setting a recipe writes as url.",
+    "hash": "sha256-56ef8f20955f",
+    "other": "Address"
   },
   "Label.vertices": {
     "description": "The name beside the box of a setting a recipe writes as vertices.",
@@ -3609,6 +3764,11 @@
     "hash": "sha256-d8f0b52f069d",
     "other": "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`"
   },
+  "Shape.a folder": {
+    "description": "What the text in a box has to look like, in the sentence under it.",
+    "hash": "sha256-1bf53459f734",
+    "other": "a folder"
+  },
   "Shape.a moment in UTC such as `2026-08-01T12:00:00Z`": {
     "description": "What the text in a box has to look like, in the sentence under it.",
     "hash": "sha256-55d08f72c053",
@@ -3618,6 +3778,11 @@
     "description": "What the text in a box has to look like, in the sentence under it.",
     "hash": "sha256-33a9134780e7",
     "other": "algorithm names separated by commas, or `all`"
+  },
+  "Shape.an address starting with http:// or https://": {
+    "description": "What the text in a box has to look like, in the sentence under it.",
+    "hash": "sha256-8b1a5a84d84f",
+    "other": "an address starting with http:// or https://"
   },
   "Shape.any text": {
     "description": "What the text in a box has to look like, in the sentence under it.",
@@ -3644,6 +3809,11 @@
     "hash": "sha256-d3b510e50dba",
     "other": "group names separated by commas, or `all`"
   },
+  "Shape.letters, digits and _ - . [ ]": {
+    "description": "What the text in a box has to look like, in the sentence under it.",
+    "hash": "sha256-bec93556d705",
+    "other": "letters, digits and _ - . [ ]"
+  },
   "Shape.one line of up to 100 characters": {
     "description": "What the text in a box has to look like, in the sentence under it.",
     "hash": "sha256-4a7c0c62ca18",
@@ -3658,6 +3828,16 @@
     "description": "What the text in a box has to look like, in the sentence under it.",
     "hash": "sha256-f7e5e8c54e6f",
     "other": "sizes separated by commas"
+  },
+  "Shape.statuses and classes separated by commas, such as 2xx or 200,201": {
+    "description": "What the text in a box has to look like, in the sentence under it.",
+    "hash": "sha256-a4187f5e4da2",
+    "other": "statuses and classes separated by commas, such as 2xx or 200,201"
+  },
+  "Shape.statuses and classes separated by commas, such as 400,413": {
+    "description": "What the text in a box has to look like, in the sentence under it.",
+    "hash": "sha256-3d31a74dc276",
+    "other": "statuses and classes separated by commas, such as 400,413"
   },
   "Shape.the id of a format, such as `png` or `csv`": {
     "description": "What the text in a box has to look like, in the sentence under it.",
@@ -3713,6 +3893,196 @@
     "description": "What the upload-validation preset is called, beside its id in the list of presets.",
     "hash": "sha256-ba4463cda83e",
     "other": "Upload validation"
+  },
+  "Tool.api-judge.Conclusion.expected": {
+    "description": "The answer a run of the api-judge tool comes to, shown under the lines of its result.",
+    "hash": "sha256-7151c5d553a2",
+    "other": "Every file judged got the answer the manifest expects."
+  },
+  "Tool.api-judge.Conclusion.nothing_judged": {
+    "description": "The answer a run of the api-judge tool comes to, shown under the lines of its result.",
+    "hash": "sha256-3387967585e0",
+    "other": "Nothing was judged, because the manifest leaves every answer to the policy of your application."
+  },
+  "Tool.api-judge.Conclusion.unexpected": {
+    "description": "The answer a run of the api-judge tool comes to, shown under the lines of its result.",
+    "hash": "sha256-f78ed4abeb3e",
+    "other": "Some files did not get the answer the manifest expects."
+  },
+  "Tool.api-judge.Detail": {
+    "description": "One sentence under the question of the api-judge tool, saying what it does.",
+    "hash": "sha256-1dade079b1da",
+    "other": "Reads what the requests from tfg tool api-requests printed, with curl or k6, and says which files did not get the answer the manifest expects, and why."
+  },
+  "Tool.api-judge.Note.accepted_wrongly": {
+    "description": "A line of the result of the api-judge tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-967650d06307",
+    "other": "Accepted, though the manifest expects them turned away:"
+  },
+  "Tool.api-judge.Note.broke": {
+    "description": "A line of the result of the api-judge tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-38c00e4d9145",
+    "other": "Answered with a server error, which is not a refusal of the file:"
+  },
+  "Tool.api-judge.Note.how_often": {
+    "description": "A line of the result of the api-judge tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-2a1f2a247681",
+    "other": "Answered that there were too many requests, so the file was never looked at:"
+  },
+  "Tool.api-judge.Note.no_answer": {
+    "description": "A line of the result of the api-judge tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-813edd96575d",
+    "other": "Got no answer at all, because the server was not reached or the connection broke:"
+  },
+  "Tool.api-judge.Note.no_result": {
+    "description": "A line of the result of the api-judge tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-070f310ee07c",
+    "other": "Have no line in the results. curl stops at the first file it cannot read, so look at what it printed before them:"
+  },
+  "Tool.api-judge.Note.not_judged": {
+    "description": "A line of the result of the api-judge tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-bce2f62b89a0",
+    "other": "Not judged, because the manifest leaves the answer to the policy of your application:"
+  },
+  "Tool.api-judge.Note.other": {
+    "description": "A line of the result of the api-judge tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-5b0f9d949357",
+    "other": "Answered with a status that is neither an acceptance nor a refusal in the settings:"
+  },
+  "Tool.api-judge.Note.passed": {
+    "description": "A line of the result of the api-judge tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-4889c0365da2",
+    "other": "Got the answer the manifest expects:"
+  },
+  "Tool.api-judge.Note.redirect": {
+    "description": "A line of the result of the api-judge tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-dac226f450f9",
+    "other": "Answered with a redirect, which the requests do not follow:"
+  },
+  "Tool.api-judge.Note.refused_wrongly": {
+    "description": "A line of the result of the api-judge tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-1d04262dfb9a",
+    "other": "Turned away, though the manifest expects them accepted:"
+  },
+  "Tool.api-judge.Note.sanitized": {
+    "description": "A line of the result of the api-judge tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-28f900026632",
+    "other": "Accepted, though whether the name was cleaned up is not something a status shows:"
+  },
+  "Tool.api-judge.Note.twice": {
+    "description": "A line of the result of the api-judge tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-8f187ff6f164",
+    "other": "In the results more than once, so none of their answers is judged. Two runs kept in one file do this, and so does an answer of the server that names a file:"
+  },
+  "Tool.api-judge.Note.unknown": {
+    "description": "A line of the result of the api-judge tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-644d58c5488e",
+    "other": "In the results, but not files of this manifest:"
+  },
+  "Tool.api-judge.Note.unreadable": {
+    "description": "A line of the result of the api-judge tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-1e6bc9ef346d",
+    "other": "Lines that start like a result and cannot be read:"
+  },
+  "Tool.api-judge.Note.where": {
+    "description": "A line of the result of the api-judge tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-bbc124376c2a",
+    "other": "Answered that the address or the method is wrong, so the file was never looked at:"
+  },
+  "Tool.api-judge.Note.who": {
+    "description": "A line of the result of the api-judge tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-85d6b7b862d4",
+    "other": "Answered about who may send, not about the file:"
+  },
+  "Tool.api-judge.Question": {
+    "description": "The question the api-judge tool answers - its name in the list of tools and the title over it.",
+    "hash": "sha256-c12f34f6f44e",
+    "other": "Did my API answer every file the way the manifest expects?"
+  },
+  "Tool.api-requests.Detail": {
+    "description": "One sentence under the question of the api-requests tool, saying what it does.",
+    "hash": "sha256-07ac603996db",
+    "other": "Writes the requests that send the files a manifest lists to an address, for curl, Postman, k6 or JMeter. Nothing is sent until you run them. Postman, k6 and JMeter check each answer against what the manifest expects, and for curl tfg tool api-judge does it afterwards."
+  },
+  "Tool.api-requests.Note.beside": {
+    "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-2bc062aa5a62",
+    "other": "Written beside the manifest, so a check of that folder against it names them as files the run did not write:"
+  },
+  "Tool.api-requests.Note.cannot_carry": {
+    "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-5e78ecaf8161",
+    "other": "Left out, because the file this tool reads cannot hold their path or their id as it is:"
+  },
+  "Tool.api-requests.Note.cannot_name": {
+    "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-f29aa626c2c4",
+    "other": "Left out, because this tool sends a file only under its name on the disk, and these are to be sent under another:"
+  },
+  "Tool.api-requests.Note.code_page": {
+    "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-a488e28b640c",
+    "other": "Run that line in PowerShell, not in Git Bash. The curl.exe Git Bash finds stops with error 26 at a path holding a character outside the code page of the system. Paths holding a character outside ASCII:"
+  },
+  "Tool.api-requests.Note.judge": {
+    "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-3742825fda32",
+    "other": "Then judge the answers:"
+  },
+  "Tool.api-requests.Note.missing": {
+    "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-c05d009f7f96",
+    "other": "Left out, because they are no longer on the disk:"
+  },
+  "Tool.api-requests.Note.not_judged": {
+    "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-5e98d5e5dbc4",
+    "other": "Sent without a check when they run, because the manifest leaves the answer to the policy of your application:"
+  },
+  "Tool.api-requests.Note.not_written": {
+    "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-efcd93ec605c",
+    "other": "Left out, because the run did not write them to the disk:"
+  },
+  "Tool.api-requests.Note.renamed": {
+    "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-6ca783cbe3da",
+    "other": "Sent when they run, but this tool changes these names on the way, so the server sees them spelled differently:"
+  },
+  "Tool.api-requests.Note.requests": {
+    "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-e102ebaf06a5",
+    "other": "Requests in it:"
+  },
+  "Tool.api-requests.Note.run": {
+    "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-4bc8935bab2a",
+    "other": "Run them in the folder they are in:"
+  },
+  "Tool.api-requests.Note.sanitized": {
+    "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-fa5dd7de9e3b",
+    "other": "Checked as accepted when they run, though the manifest expects the name cleaned up, which a status cannot show:"
+  },
+  "Tool.api-requests.Note.statuses": {
+    "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-42de8d3cb11f",
+    "other": "Give the judge these statuses as well, because it does not read them from what the requests print:"
+  },
+  "Tool.api-requests.Note.token": {
+    "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-0d1d188cb580",
+    "other": "They read the token from this environment variable when they run:"
+  },
+  "Tool.api-requests.Note.written": {
+    "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-a460d3635ba3",
+    "other": "Written:"
+  },
+  "Tool.api-requests.Question": {
+    "description": "The question the api-requests tool answers - its name in the list of tools and the title over it.",
+    "hash": "sha256-67d5ee3f2b1b",
+    "other": "How do I send all of these files to my API?"
   },
   "Tool.archive-scan.Conclusion.safe": {
     "description": "The answer a run of the archive-scan tool comes to, shown under the lines of its result.",

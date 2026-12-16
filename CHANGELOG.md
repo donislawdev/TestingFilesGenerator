@@ -16,6 +16,15 @@ because it turns other people's test suites red.
 
 ### Added
 
+- **Send the generated files to your API and check the answers.** `tfg tool
+  api-requests <manifest> --url <address>` writes requests for curl, Postman,
+  k6 or JMeter that upload the files the manifest lists, and names any file it
+  leaves out. 2xx counts as taken and 400, 413, 415 or 422 as refused, and
+  `--accept` and `--reject` change that.
+  `tfg tool api-judge` reads what curl or k6 printed and names every file that
+  got an answer the manifest does not expect. Nothing is sent until you run the
+  requests. The Tools tab offers both.
+
 - **A preset for the PDF files people send: `pdf-intake`.** `tfg generate
   --preset pdf-intake` writes 20 PDF files: a page of text, a table, a
   picture, mixed paper sizes, a turned page, bookmarks and links, a form, a

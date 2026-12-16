@@ -31,6 +31,12 @@ var layer = map[string]int{
 	// with itself depending on who asked.
 	"internal/legal": 0,
 
+	// How a value is quoted on a line pasted into a terminal. It imports
+	// nothing of ours, and both the window's Copy command (through
+	// internal/commandline) and the run lines of the request kits (in
+	// internal/tool/apitest, below the surfaces) need the same rule.
+	"internal/shellquote": 0,
+
 	// The generator of the bill of materials. A main package, so nothing can
 	// import it and it cannot reach a binary by accident. It sits with the
 	// other commands because it imports the registry and the version, and
@@ -109,6 +115,7 @@ var layer = map[string]int{
 	"internal/tool":             4,
 	"internal/tool/checksum":    4,
 	"internal/tool/archivescan": 4,
+	"internal/tool/apitest":     4,
 	"internal/tool/all":         4,
 
 	"internal/cli":           5,
@@ -227,7 +234,8 @@ var sameLayerAllowed = map[string][]string{
 	// pulls every tool in reaches each of them - the arrangement of the formats.
 	"internal/tool/checksum":    {"internal/tool"},
 	"internal/tool/archivescan": {"internal/tool"},
-	"internal/tool/all":         {"internal/tool/checksum", "internal/tool/archivescan"},
+	"internal/tool/apitest":     {"internal/tool"},
+	"internal/tool/all":         {"internal/tool/checksum", "internal/tool/archivescan", "internal/tool/apitest"},
 
 	// A recipe checks the damages it names against the registry that holds
 	// them, the same way it checks a format against the format registry. It

@@ -1,4 +1,396 @@
 {
+  "apitest.AFieldNameIsPartOfEveryRequest": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-7b9fa6787cfb",
+    "other": "the field name goes into every request, and a quote, an equals sign or a semicolon would end it early in some of the four tools"
+  },
+  "apitest.AFileIsNeverWrittenOver": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-01da8214b0a0",
+    "other": "a file is never written over, and this one may hold requests somebody changed by hand"
+  },
+  "apitest.AFileIsUploadedOverHttp": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-ddd9cb399624",
+    "other": "a file is uploaded over HTTP, and the four tools speak nothing else"
+  },
+  "apitest.ALineOfResultsStartsWith": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Prefix}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-6495c00783c3",
+    "other": "a line of results starts with {{.Prefix}} and a tab, and with none there is nothing to judge, which is not the same as every file passing"
+  },
+  "apitest.AListIsHalfAKit": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-c9eb54cac4de",
+    "other": "a list without its plan is half of a kit, and it would be in the way of the next one"
+  },
+  "apitest.AManifestIsOneFile": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-a1751af175db",
+    "other": "a manifest is one file, the one written beside the files it lists"
+  },
+  "apitest.APathInTheKitStartsInItsFolder": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-54a4cebe3543",
+    "other": "every path in the requests starts in their folder, and no such path reaches another drive"
+  },
+  "apitest.ARequestNeedsAServer": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-8f89202a5b82",
+    "other": "a request needs a server and a port it can reach, and every request would stop here before sending a file"
+  },
+  "apitest.AResultNamesAFileByItsID": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-093592c9e11c",
+    "other": "a line of results names a file by its id, so an answer could belong to either of them"
+  },
+  "apitest.AStatusIsWrittenExactly": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-89a5c66e4375",
+    "other": "a status is written exactly, so the requests mean the same in every tool that reads them"
+  },
+  "apitest.Cause": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Cause}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-f68bc08e9a1e",
+    "other": "{{.Cause}}"
+  },
+  "apitest.CheckTheFilesAreStillThere": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-0331ade9c7b1",
+    "other": "check that the files are still where the manifest says"
+  },
+  "apitest.ChooseCurl": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-06ee5d7ca3e8",
+    "other": "choose curl, which reads each file as it sends it, or split the run into smaller ones"
+  },
+  "apitest.ChooseCurlOrK6ForAnyName": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-d76337eb9f51",
+    "other": "choose curl or k6, which send a file under any name"
+  },
+  "apitest.ChooseCurlOrK6ForAnyPath": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-1c58474c380a",
+    "other": "choose curl or k6, which hold any path, and check that the ids in the manifest are the ones its run wrote"
+  },
+  "apitest.CurlAddsTheNameOfTheFile": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-59b09a1562bf",
+    "other": "curl adds the name of each file to such an address when it sends the file alone, so it would go somewhere else"
+  },
+  "apitest.DoesNotStartWithHttp": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Given}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-6ebe0bbccb11",
+    "other": "{{.Given}} does not start with http:// or https://"
+  },
+  "apitest.EncodeItYourself": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-125ed0c8c827",
+    "other": "write the address encoded the way it is to be sent, such as %20 for a space"
+  },
+  "apitest.EndTheAddressWithAName": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-842bf105d0b3",
+    "other": "end the address with the name to store the file under, or use POST"
+  },
+  "apitest.EndsWithoutAName": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Given}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-99bee79074b8",
+    "other": "{{.Given}} ends without the name the file is stored under"
+  },
+  "apitest.EveryRequestIsSentToIt": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-8b3686ed48ba",
+    "other": "every request in the file is sent to it"
+  },
+  "apitest.Files": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-83589d643302",
+    "one": "{{.Count}} file",
+    "other": "{{.Count}} files"
+  },
+  "apitest.GenerateFilesFirst": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-ad0bf0ed04f5",
+    "other": "generate the files first, and give the manifest written beside them"
+  },
+  "apitest.GiveARunThatWroteItsFiles": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-88a9a14b9281",
+    "other": "give the manifest of a run that wrote its files to the disk"
+  },
+  "apitest.GiveAnAddress": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-d1e39e8fa126",
+    "other": "give the whole address, such as http://127.0.0.1:8080/upload"
+  },
+  "apitest.GiveEachFileAnIDOfItsOwn": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-5a8513bcace4",
+    "other": "give each file an id of its own in the manifest, as a run writes them, and write the requests again"
+  },
+  "apitest.GiveTheManifestTheRequestsCameFrom": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-20c1504f66b3",
+    "other": "give the manifest the requests were written from"
+  },
+  "apitest.GiveTheResultsOfTheseRequests": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-d6974b006b67",
+    "other": "give what the requests written from this manifest printed, or the manifest they were written from"
+  },
+  "apitest.HoldsACharacter": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Given}}, {{.Char}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-c53385bb80c7",
+    "other": "{{.Given}} holds {{.Char}}, which no address may hold as it is"
+  },
+  "apitest.HoldsANameOrPassword": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Given}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-37bccf339f4a",
+    "other": "{{.Given}} holds a name or a password before the server"
+  },
+  "apitest.HoldsMoreStrayLines": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, {{.Lines}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-1f01c4b75a6e",
+    "other": "{{.Path}} holds more than {{.Lines}} that start like a result and are not an answer about a file of the manifest"
+  },
+  "apitest.HoldsNoResult": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-2d465749a3a2",
+    "other": "{{.Path}} holds no line of results"
+  },
+  "apitest.HoldsNoResultItCanRead": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, {{.Lines}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-2184f5a2e799",
+    "other": "{{.Path}} holds no line of results that can be read, and {{.Lines}} that start like one and cannot be"
+  },
+  "apitest.IsAFolder": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-68457377891f",
+    "other": "{{.Path}} is a folder"
+  },
+  "apitest.IsAlreadyThere": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-f3786e37e4f3",
+    "other": "{{.Path}} is already there, so nothing was written"
+  },
+  "apitest.IsInBothSettings": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Code}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-643bb88f4f9d",
+    "other": "{{.Code}} is both an answer that accepts and one that refuses"
+  },
+  "apitest.IsNotAFieldName": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Given}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-2f13411198be",
+    "other": "{{.Given}} is not a field name every kit can write as it is"
+  },
+  "apitest.IsNotAFile": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-28957d41213f",
+    "other": "{{.Path}} is not a file but a device, a pipe or a socket"
+  },
+  "apitest.IsNotAFolder": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-af4f8d039b36",
+    "other": "{{.Path}} is not a folder"
+  },
+  "apitest.IsNotAStatus": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Given}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-02c1b5287285",
+    "other": "{{.Given}} is not a status or a class of them"
+  },
+  "apitest.IsOnAnotherDrive": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-120cb0313eba",
+    "other": "{{.Path}} is on another drive than the manifest"
+  },
+  "apitest.ItWouldBeSentSomewhereElse": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-efc607eaea9b",
+    "other": "encoding it here would send the files somewhere you did not write"
+  },
+  "apitest.ItWouldPassEitherWay": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-5e0f13a77184",
+    "other": "a file answered with it would pass whichever the manifest expects, so nothing would be tested"
+  },
+  "apitest.K6ReadsEveryFileFirst": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-f15875ef7eb7",
+    "other": "k6 reads every file before the first request and needs about five times their size in memory"
+  },
+  "apitest.Lines": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-5bf41fe14626",
+    "one": "{{.Count}} line",
+    "other": "{{.Count}} lines"
+  },
+  "apitest.ListsNoFileThatCanBeSent": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Manifest}}, {{.Files}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-7238cd4bc2d6",
+    "other": "{{.Manifest}} lists {{.Files}} and none of them can be sent"
+  },
+  "apitest.ListsNoFiles": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Manifest}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-f3ed801f798b",
+    "other": "{{.Manifest}} lists no files"
+  },
+  "apitest.ListsTwoFilesUnderOneID": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Manifest}}, {{.ID}}, {{.First}}, {{.Second}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-dd829be1f334",
+    "other": "{{.Manifest}} lists two files under the id {{.ID}}: {{.First}} and {{.Second}}"
+  },
+  "apitest.MoreRequestsThan": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-5ab42e8242d3",
+    "other": "the manifest has more files to send than {{.Most}}, the most a Postman collection is written with"
+  },
+  "apitest.MoveItAway": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-da0f3682a808",
+    "other": "move it away, or write into another folder with the output setting"
+  },
+  "apitest.NameAFolderThatIsThere": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-8b1796793544",
+    "other": "name a folder that is there, on the drive of the manifest, or leave the setting empty to write beside the manifest"
+  },
+  "apitest.NameTheFile": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Example}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-28e985b2c797",
+    "other": "name the file itself, such as {{.Example}}"
+  },
+  "apitest.NamesAPortThatIsNot": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Given}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-4e9d67ad1011",
+    "other": "{{.Given}} names a port that is not a number from 1 to 65535"
+  },
+  "apitest.NamesNoServer": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Given}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-64f012e855e2",
+    "other": "{{.Given}} names no server"
+  },
+  "apitest.NewmanKeepsEveryRequest": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-5a5725915daa",
+    "other": "Newman keeps every request of a run in memory, about 45 KB each"
+  },
+  "apitest.NoAddressWasGiven": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-e91d0191b8ed",
+    "other": "no address was given"
+  },
+  "apitest.NoLongerOnTheDisk": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, {{.First}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-3c456889b087",
+    "one": "{{.Count}} of them is no longer on the disk: {{.First}}",
+    "other": "{{.Count}} of them are no longer on the disk, the first {{.First}}"
+  },
+  "apitest.NoResultNamesAFileOf": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Results}}, {{.Lines}}, {{.Manifest}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-be1955900fab",
+    "other": "{{.Results}} holds {{.Lines}} and none of them names a file {{.Manifest}} lists"
+  },
+  "apitest.NotWrittenToTheDisk": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, {{.First}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-6023e094a800",
+    "one": "{{.Count}} of them was not written to the disk by its run: {{.First}}",
+    "other": "{{.Count}} of them were not written to the disk by their run, the first {{.First}}"
+  },
+  "apitest.PathTheFileCannotHold": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, {{.First}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-3cce7cf513cc",
+    "one": "{{.Count}} of them has a path or an id the file of this tool cannot hold as it is: {{.First}}",
+    "other": "{{.Count}} of them have a path or an id the file of this tool cannot hold as it is, the first {{.First}}"
+  },
+  "apitest.RemoveItThenWriteAgain": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Kept}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-1cd30ac28c99",
+    "other": "remove {{.Kept}}, then write the requests again"
+  },
+  "apitest.RequestsPrintNoStrayLines": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-c6a4c4307dcb",
+    "other": "the requests written from the manifest print none, and each is kept to be named"
+  },
+  "apitest.RequestsWithoutAFileTestNothing": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-db50b0f985a3",
+    "other": "requests that send no file would test nothing, and would look as if they had"
+  },
+  "apitest.Results": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-28ea82574bb5",
+    "one": "{{.Count}} result",
+    "other": "{{.Count}} results"
+  },
+  "apitest.ResultsAreOneFile": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-8e0dcbbee432",
+    "other": "the results are one file of what the requests printed"
+  },
+  "apitest.RunThemAsWritingThemShows": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-c67f7ee162a6",
+    "other": "run the requests the way writing them shows, which keeps what they print in results.txt, and give that file"
+  },
+  "apitest.TakeItOutOfOne": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-dc0ac511bb84",
+    "other": "take it out of the statuses that accept or out of those that refuse"
+  },
+  "apitest.TheFileIsTextPeopleCommit": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-bae8d73b4ee5",
+    "other": "the file written is text people keep and share, so a password in it would be shared too"
+  },
+  "apitest.TheFilesComeToMoreThan": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-706a47b7d198",
+    "other": "the files come to more than {{.Most}}, the most a k6 script is written for"
+  },
+  "apitest.ThePlanWasNotWritten": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Kept}}, {{.Cause}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-454188cf3b8d",
+    "other": "the plan that reads {{.Kept}} was not written ({{.Cause}}), and removing the list again failed as well"
+  },
+  "apitest.TheRequestsAreWrittenIntoIt": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-c45ced0c3d33",
+    "other": "the requests are written into it, and a folder is not made for them"
+  },
+  "apitest.ThereIsNoFolder": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-b004645f80cc",
+    "other": "there is no folder {{.Path}}"
+  },
+  "apitest.TheyComeFromAnotherRun": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-7a2c4bc995fb",
+    "other": "they come from the requests of another manifest, and judging them against this one would judge nothing"
+  },
+  "apitest.ToGoUnderAnotherName": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, {{.First}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-5ad859d6883c",
+    "one": "{{.Count}} of them is to be sent under a name other than its name on the disk, which this tool cannot do: {{.First}}",
+    "other": "{{.Count}} of them are to be sent under a name other than their name on the disk, which this tool cannot do, the first {{.First}}"
+  },
+  "apitest.UseAuthBearer": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Variable}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-26ae18484600",
+    "other": "leave them out, and give a token with the auth setting set to bearer and the environment variable {{.Variable}}"
+  },
+  "apitest.UseLettersDigits": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-615f2110217a",
+    "other": "use letters, digits and _ - . [ ], up to 100 of them, such as file or files[]"
+  },
+  "apitest.WriteStatuses": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-bd6b98634285",
+    "other": "write three digit statuses from 100 to 599 and classes such as 2xx, separated by commas"
+  },
   "archive.ALockedArchiveNeedsAPassword": {
     "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-38ad60d366c7",

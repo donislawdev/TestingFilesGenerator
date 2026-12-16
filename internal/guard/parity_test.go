@@ -437,6 +437,23 @@ var reachableFromTheWindow = []string{
 	"tool:archive-scan",
 	"tool:archive-scan.archive",
 	"tool:archive-scan.unpacked_limit",
+	// The request kits and their judge, drawn from the declaration the same
+	// way and held by the two guards above it.
+	"tool:api-requests",
+	"tool:api-requests.accept",
+	"tool:api-requests.auth",
+	"tool:api-requests.field",
+	"tool:api-requests.manifest",
+	"tool:api-requests.method",
+	"tool:api-requests.output",
+	"tool:api-requests.reject",
+	"tool:api-requests.target",
+	"tool:api-requests.url",
+	"tool:api-judge",
+	"tool:api-judge.accept",
+	"tool:api-judge.manifest",
+	"tool:api-judge.reject",
+	"tool:api-judge.results",
 }
 
 // notYetReachable is everything the engine can do that the window cannot.
