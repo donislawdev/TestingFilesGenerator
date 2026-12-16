@@ -266,6 +266,22 @@
         "groups": "Bộ chứa những kích thước nào: `screens` cho kích thước màn hình, `avatars` cho ảnh đại diện và `social` cho ảnh bìa, biểu ngữ, bài đăng và hình thu nhỏ. Để `all` để có tất cả.",
         "content": "Hình ảnh hiển thị gì. Mẫu thử dùng để kiểm tra cách một tệp được đọc. Ảnh giữ chỗ là một màu trơn có chữ ở giữa, để dàn trang trước khi có ảnh thật."
       }
+    },
+    "pdf-intake": {
+      "question": "Hệ thống của tôi có xử lý được những tệp PDF mà mọi người thực sự gửi không?",
+      "title": "Tiếp nhận PDF",
+      "pageTitle": "Tệp PDF mẫu để kiểm thử - bản quét, biểu mẫu, bị khóa và hỏng",
+      "description": "Các tệp PDF như mọi người vẫn gửi: từ một trang đến 500, có bản quét, biểu mẫu, trang xoay, tệp đính kèm, hai tệp bị khóa và bảy tệp hỏng, mỗi tệp kèm điều nên xảy ra.",
+      "catches": [
+        "một bản quét không có chữ để chọn, bị lưu thành tài liệu trống hoặc bị từ chối vì không đọc được",
+        "một trang mà tài liệu yêu cầu xoay lại hiển thị thẳng, hoặc một trang ngang bị cắt theo bề rộng của trang dọc",
+        "một tài liệu bị khóa làm hỏng việc trích xuất văn bản thay vì bị từ chối kèm lý do",
+        "một lần tải lên bị cắt ngang do mất kết nối, được lưu như thể còn nguyên vẹn",
+        "một tài liệu dài khiến bản xem trước hết thời gian chờ, hoặc chỉ được giữ lại vài trang đầu"
+      ],
+      "details": {
+        "pages": "Tài liệu dài có bao nhiêu trang. Tên tệp chứa con số này, và ngân sách ở trên thay đổi theo nó."
+      }
     }
   },
   "commands": {
@@ -290,7 +306,12 @@
   "damages": {
     "append-junk": "Ghi các byte ngẫu nhiên sau phần cuối tệp và giữ đúng kích thước bạn yêu cầu, giống như một tệp đến nơi với thứ gì đó dính ở cuối.",
     "truncate": "Cắt bỏ phần cuối tệp và giữ đúng kích thước bạn yêu cầu, giống như một lần tải lên hoặc sao chép bị ngắt giữa chừng để lại.",
-    "zero-head": "Ghi đè các byte đầu của tệp bằng số không, giữ nguyên độ dài. Hầu hết trình đọc nhìn vào đó trước, nên gần như mọi thứ đều nhận ra hỏng hóc này."
+    "zero-head": "Ghi đè các byte đầu của tệp bằng số không, giữ nguyên độ dài. Hầu hết trình đọc nhìn vào đó trước, nên gần như mọi thứ đều nhận ra hỏng hóc này.",
+    "pdf-eof-marker": "Đổi dòng %%EOF kết thúc một PDF thành %%EOX, nên tệp không còn dấu kết thúc tệp.",
+    "pdf-missing-pages": "Cho danh mục của một PDF trỏ tới một cây trang không có trong tệp, nên trình đọc không tìm thấy trang nào trong tài liệu. Trình đọc từ chối tệp như vậy hoặc mở nó mà không có trang nào.",
+    "pdf-startxref": "Cho dòng startxref ở cuối một PDF trỏ tới byte đầu tiên của tệp, nơi không có bảng tham chiếu chéo.",
+    "pdf-stream-length": "Làm sai độ dài mà luồng đầu tiên của một PDF khai báo, nên trình đọc tin vào nó sẽ đọc quá cuối luồng hoặc dừng trước đó.",
+    "pdf-xref-offsets": "Dời mọi độ lệch trong bảng tham chiếu chéo của một PDF thêm một byte, nên không đối tượng nào nằm ở chỗ bảng chỉ ra."
   },
   "terms": {
     "oracleNone": "không áp dụng",
@@ -305,6 +326,7 @@
     "rows": "dòng",
     "columns": "cột",
     "slides": "trang chiếu",
+    "pages": "trang",
     "hertz": "hertz",
     "megapixels": "megapixel",
     "decimal places": "chữ số thập phân",
@@ -324,6 +346,7 @@
     "one line of up to 100 characters": "một dòng tối đa 100 ký tự",
     "a colour such as `cccccc` or `ccc`": "một màu như `cccccc` hoặc `ccc`",
     "the password, in plain text": "mật khẩu, ở dạng văn bản thuần",
+    "printable ASCII, up to 32 characters, or 127 with aes-256": "ASCII in được, tối đa 32 ký tự, hoặc 127 với aes-256",
     "any text": "văn bản bất kỳ",
     "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`": "ngày như `2024-02-29` hoặc `2024-02-29T13:45:00+02:00`, hoặc `none`",
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "thời điểm theo UTC như `2026-08-01T12:00:00Z`"

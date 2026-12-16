@@ -1,12 +1,14 @@
 package window
 
 import (
+	"slices"
 	"strings"
 
 	"fyne.io/fyne/v2"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
@@ -32,12 +34,59 @@ type batchDamage struct {
 
 // damageMenu is the list of damages, with not damaged first - the one menu
 // both screens offer. A menu cannot be empty, and not damaged is what a batch
-// opens on: damage is the exception rather than the ordinary run.
+// opens on: damage is the exception rather than the ordinary run. Every
+// damage until a format is chosen, and then the ones it takes (see
+// offerDamagesFor).
 func damageMenu(changed func(string)) *parts.Chooser {
-	pick := parts.NewChooser(append([]string{text.DamageNone()}, damage.Names()...), nil)
+	pick := parts.NewChooser(damageOptions(""), nil)
 	pick.SetSelected(text.DamageNone())
 	pick.OnChanged = changed
 	return pick
+}
+
+// damageOptions is not damaged and every damage a file of the format id can
+// be given, asked of the registry: every one for no format or one this build
+// does not know, which the format menu answers for on its own.
+func damageOptions(formatID string) []string {
+	options := []string{text.DamageNone()}
+	f, err := format.Get(formatID)
+	for _, d := range damage.All() {
+		if err != nil || d.Fits(f) {
+			options = append(options, d.ID)
+		}
+	}
+	return options
+}
+
+// offerDamagesFor narrows a damage menu to the damages a file of the format
+// id can be given.
+//
+// A damage chosen before that no longer fits stays chosen rather than being
+// dropped. Dropped, the choice would go with no word said (untouchable rule
+// 6). Kept, the run refuses it with the reason and what to do instead -
+// damage.PlaceError, the refusal a recipe and the command line get as well.
+func offerDamagesFor(pick *parts.Chooser, formatID string) {
+	pick.Options = damageOptions(formatID)
+	pick.Refresh()
+}
+
+// keepDamage puts the damage id on the menu of a batch making formatID files
+// when that menu does not offer it: chosen through a menu that offers every
+// damage, then narrowed again by offerDamagesFor, which keeps it chosen. That
+// is the state of a batch whose format changed under its damage, so a copy of
+// such a batch holds what the batch held and is refused for the same reason,
+// rather than arriving undamaged with no word said (review of #288). A damage
+// the menu offers, or one the registry does not know, is left to the caller.
+func keepDamage(pick *parts.Chooser, formatID, id string) {
+	if slices.Contains(pick.Options, id) {
+		return
+	}
+	if _, err := damage.Get(id); err != nil {
+		return
+	}
+	pick.Options = damageOptions("")
+	pick.SetSelected(id)
+	offerDamagesFor(pick, formatID)
 }
 
 // damageChosen is the damage a menu stands on, or nothing.

@@ -234,6 +234,36 @@ tfg generate --format jpg --size 500kb --damage append-junk --out ./tail</code><
       <td><code>bytes</code></td>
     </tr>
     <tr>
+      <td><code>pdf-eof-marker</code></td>
+      <td>Mengubah baris %%EOF yang mengakhiri PDF menjadi %%EOX, jadi file tidak punya penanda akhir file.</td>
+      <td class="num">3463</td>
+      <td><span class="muted">tidak ada</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-missing-pages</code></td>
+      <td>Mengarahkan katalog PDF ke pohon halaman yang tidak ada di file, jadi pembaca tidak menemukan halaman apa pun di dokumen. Pembaca menolak file seperti itu atau membukanya tanpa halaman.</td>
+      <td class="num">3469</td>
+      <td><span class="muted">tidak ada</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-startxref</code></td>
+      <td>Mengarahkan baris startxref di akhir PDF ke byte pertama file, tempat tidak ada tabel referensi silang.</td>
+      <td class="num">3461</td>
+      <td><span class="muted">tidak ada</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-stream-length</code></td>
+      <td>Membuat panjang yang dinyatakan stream pertama PDF menjadi salah, jadi pembaca yang memercayainya membaca melewati akhir stream atau berhenti sebelumnya.</td>
+      <td class="num">3469</td>
+      <td><span class="muted">tidak ada</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-xref-offsets</code></td>
+      <td>Menggeser setiap offset di tabel referensi silang PDF satu byte lebih jauh, jadi tidak ada objek yang berada di tempat yang disebut tabel.</td>
+      <td class="num">3467</td>
+      <td><span class="muted">tidak ada</span></td>
+    </tr>
+    <tr>
       <td><code>truncate</code></td>
       <td>Memotong ujung file dan mempertahankan ukuran persis yang Anda minta, seperti yang ditinggalkan unggahan atau salinan yang terputus.</td>
       <td class="num">4</td>

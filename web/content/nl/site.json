@@ -266,6 +266,22 @@
         "groups": "Welke formaten de set bevat: `screens` voor schermformaten, `avatars` voor profielfoto's en `social` voor omslagfoto's, banners, berichten en miniaturen. Laat het op `all` staan voor allemaal.",
         "content": "Wat de afbeelding toont. Een testpatroon is om te controleren hoe een bestand wordt gelezen. Een placeholder is een egale kleur met tekst in het midden, om een pagina op te maken voordat de echte afbeeldingen er zijn."
       }
+    },
+    "pdf-intake": {
+      "question": "Verwerkt mijn systeem de pdf's die mensen echt versturen?",
+      "title": "Pdf-ontvangst",
+      "pageTitle": "Pdf-testbestanden - scans, formulieren, beveiligd en beschadigd",
+      "description": "Pdf's zoals mensen ze versturen: van één pagina tot 500, met een scan, een formulier, een gedraaide pagina, een bijlage, twee beveiligde en zeven beschadigde, elk met wat er moet gebeuren.",
+      "catches": [
+        "een scan zonder selecteerbare tekst, opgeslagen als leeg document of geweigerd als onleesbaar",
+        "een pagina die het document wil laten draaien rechtop getoond, of een liggende pagina afgesneden op de breedte van een staande",
+        "een beveiligd document dat de tekstextractie laat vastlopen in plaats van met een reden te worden geweigerd",
+        "een upload die door een verbroken verbinding is afgebroken, opgeslagen alsof hij compleet is",
+        "een lang document waarbij het voorbeeld een time-out krijgt, of waarvan alleen de eerste pagina's worden bewaard"
+      ],
+      "details": {
+        "pages": "Hoeveel pagina's het lange document heeft. De bestandsnaam bevat het getal, en het budget hierboven verandert mee."
+      }
     }
   },
   "commands": {
@@ -290,7 +306,12 @@
   "damages": {
     "append-junk": "Schrijft willekeurige bytes achter het einde van het bestand en houdt precies de gevraagde grootte, zoals een bestand binnenkomt waar iets aan het einde aan vastzit.",
     "truncate": "Knipt het einde van het bestand af en houdt precies de gevraagde grootte, zoals een afgebroken upload of kopie het achterlaat.",
-    "zero-head": "Overschrijft de eerste bytes van het bestand met nullen en laat de lengte ongemoeid. De meeste lezers kijken daar eerst, dus bijna alles merkt deze beschadiging."
+    "zero-head": "Overschrijft de eerste bytes van het bestand met nullen en laat de lengte ongemoeid. De meeste lezers kijken daar eerst, dus bijna alles merkt deze beschadiging.",
+    "pdf-eof-marker": "Verandert de regel %%EOF waarmee een PDF eindigt in %%EOX, zodat het bestand geen einde-van-bestandmarkering heeft.",
+    "pdf-missing-pages": "Laat de catalogus van een PDF wijzen naar een paginaboom die niet in het bestand staat, zodat een lezer geen enkele pagina in het document vindt. Lezers weigeren zo'n bestand of openen het zonder pagina's.",
+    "pdf-startxref": "Laat de regel startxref aan het eind van een PDF wijzen naar de eerste byte van het bestand, waar geen kruisverwijzingstabel staat.",
+    "pdf-stream-length": "Maakt de lengte die de eerste stream van een PDF opgeeft fout, zodat een lezer die erop vertrouwt voorbij het einde van de stream leest of ervoor stopt.",
+    "pdf-xref-offsets": "Schuift elke offset in de kruisverwijzingstabel van een PDF een byte verder, zodat geen enkel object staat waar de tabel zegt."
   },
   "terms": {
     "oracleNone": "niet van toepassing",
@@ -305,6 +326,7 @@
     "rows": "rijen",
     "columns": "kolommen",
     "slides": "dia's",
+    "pages": "pagina's",
     "hertz": "hertz",
     "megapixels": "megapixels",
     "decimal places": "decimalen",
@@ -324,6 +346,7 @@
     "one line of up to 100 characters": "één regel van maximaal 100 tekens",
     "a colour such as `cccccc` or `ccc`": "een kleur zoals `cccccc` of `ccc`",
     "the password, in plain text": "het wachtwoord, als platte tekst",
+    "printable ASCII, up to 32 characters, or 127 with aes-256": "afdrukbare ASCII, tot 32 tekens, of 127 met aes-256",
     "any text": "willekeurige tekst",
     "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`": "een datum zoals `2024-02-29` of `2024-02-29T13:45:00+02:00`, of `none`",
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "een moment in UTC zoals `2026-08-01T12:00:00Z`"

@@ -6064,9 +6064,9 @@ MUTATIONS = [
     (
         "the damage menu stops offering what the registry holds",
         "internal/gui/window/recipedamage.go",
-        "\tpick := parts.NewChooser(append([]string{text.DamageNone()}, damage.Names()...), nil)",
-        "\tpick := parts.NewChooser(append([]string{text.DamageNone()}, []string{}...), nil)",
-        "TestTheWindowOffersEveryDamageThereIs",
+        "\t\tif err != nil || d.Fits(f) {",
+        "\t\tif err != nil || !d.Fits(f) {",
+        "TestEachDamageMenuOffersTheDamagesItsFormatTakes",
     ),
     (
         "the window draws the damage menu and drops what was chosen",

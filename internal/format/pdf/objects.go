@@ -5,7 +5,9 @@ package pdf
 
 import (
 	"bytes"
+	"context"
 	"fmt"
+	"io"
 )
 
 // The numbers of the objects every document has, in the order they have
@@ -39,28 +41,35 @@ type object struct {
 	// binary is a stream that does not end in a line break of its own, a
 	// picture, so one is written after it and not counted in its length.
 	binary bool
-	// file is the attached file that is the stream, written by its own
-	// generator when the document is - nil for a stream of bytes.
-	file *attached
+	// src is the stream when the plan does not hold it - an attached file,
+	// or the picture of a scanned page - and nil for a stream of bytes.
+	src source
 }
 
-// attachedStream is an object whose stream is an attached file.
-func attachedStream(entries string, f *attached) object {
-	return object{value: entries, isStream: true, file: f}
+// source is a stream written when the document is, not held by the plan:
+// as long as it says it will be, which every offset after it rests on.
+type source interface {
+	length() int64
+	writeTo(ctx context.Context, w io.Writer) error
+}
+
+// sourceStream is an object whose stream is a source.
+func sourceStream(entries string, src source) object {
+	return object{value: entries, isStream: true, src: src}
 }
 
 // part is a piece of a document in the order it is written: bytes this
-// package made, or an attached file its own generator writes. The parts are
-// what the plan holds, so a document holds a few kilobytes a page and nothing
-// of the files it carries, however large.
+// package made, or a source written when the document is. The parts are what
+// the plan holds, so a document holds a few kilobytes a page and nothing of
+// the files it carries or the pictures of its scanned pages, however large.
 type part struct {
 	bytes []byte
-	file  *attached
+	src   source
 }
 
 func (p part) size() int64 {
-	if p.file != nil {
-		return p.file.plan.Bytes
+	if p.src != nil {
+		return p.src.length()
 	}
 	return int64(len(p.bytes))
 }
@@ -85,11 +94,11 @@ type body struct {
 // offset is how far into the document the next byte lands.
 func (b *body) offset() int64 { return b.done + int64(b.Len()) }
 
-// attach puts f after the bytes so far.
-func (b *body) attach(f *attached) {
+// attach puts src after the bytes so far.
+func (b *body) attach(src source) {
 	b.close()
-	b.parts = append(b.parts, part{file: f})
-	b.done += f.plan.Bytes
+	b.parts = append(b.parts, part{src: src})
+	b.done += src.length()
 }
 
 // close ends the bytes so far as a part of their own.
@@ -136,14 +145,14 @@ func writeObjects(body *body, objects []object) []int64 {
 	offsets := make([]int64, 0, len(objects))
 	for i, o := range objects {
 		offsets = append(offsets, body.offset())
-		fmt.Fprintf(body, "%d 0 obj\n", i+1)
+		body.WriteString(objectHeader(i + 1))
 		switch {
-		case o.file != nil:
-			// A file ends however its format ends, so the line break before
-			// endstream is the document's own and not counted in the length
-			// (ISO 32000-1 section 7.3.8.1).
-			fmt.Fprintf(body, "<</Length %d%s>>\nstream\n", o.file.plan.Bytes, o.value)
-			body.attach(o.file)
+		case o.src != nil:
+			// A file ends however its format ends, and a picture wherever its
+			// rows do, so the line break before endstream is the document's
+			// own and not counted in the length (ISO 32000-1 section 7.3.8.1).
+			fmt.Fprintf(body, "<</Length %d%s>>\nstream\n", o.src.length(), o.value)
+			body.attach(o.src)
 			body.WriteString("\nendstream")
 		case o.isStream:
 			// The data of every stream this package draws ends in a line

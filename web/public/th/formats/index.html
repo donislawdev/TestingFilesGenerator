@@ -1030,8 +1030,13 @@
     </tr>
     <tr>
       <td></td>
+      <td><code>compression</code></td>
+      <td>`best`, `default`, `fast`, `none`</td>
+    </tr>
+    <tr>
+      <td></td>
       <td><code>content</code></td>
-      <td>`print-test`, `table`, `text`</td>
+      <td>`print-test`, `scan`, `table`, `text`</td>
     </tr>
     <tr>
       <td></td>
@@ -1107,6 +1112,26 @@
       <td></td>
       <td><code>modified</code></td>
       <td>วันที่ เช่น `2024-02-29` หรือ `2024-02-29T13:45:00&#43;02:00` หรือ `none`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>encryption</code></td>
+      <td>`aes-128`, `aes-256`, `none`, `rc4-128`, `rc4-40`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>password</code></td>
+      <td>ASCII ที่พิมพ์ได้ ไม่เกิน 32 ตัวอักษร หรือ 127 ตัวเมื่อใช้ aes-256</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>owner_password</code></td>
+      <td>ASCII ที่พิมพ์ได้ ไม่เกิน 32 ตัวอักษร หรือ 127 ตัวเมื่อใช้ aes-256</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>permissions</code></td>
+      <td>`all`, `no-copy`, `no-edit`, `no-print`, `none`</td>
     </tr>
     <tr>
       <td><code>png</code></td>

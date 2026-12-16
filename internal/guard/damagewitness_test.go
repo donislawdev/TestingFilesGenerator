@@ -113,6 +113,13 @@ var policyRefusals = map[[2]string][]string{
 	{damage.AppendJunk, "otlp"}: {"not valid UTF-8"},
 	{damage.AppendJunk, "ico"}:  {},
 	{damage.AppendJunk, "tiff"}: {},
+	// The rules of a PDF's structure that readers repair, measured on ten
+	// readers 2026-12-16 (docs/PDF-PR2-2026-12-15.md section 13.4): the check
+	// names the broken rule, and the readers rebuild what it broke.
+	{damage.PdfXrefOffsets, "pdf"}:  {"the xref table sends object"},
+	{damage.PdfStartxref, "pdf"}:    {"startxref points at"},
+	{damage.PdfEOFMarker, "pdf"}:    {"the end of file marker is not near the end"},
+	{damage.PdfStreamLength, "pdf"}: {"declares a stream of"},
 }
 
 // TestEveryDamageIsRefusedByTheStructuralCheckInEveryFormat is the witness
@@ -161,7 +168,7 @@ func TestEveryDamageIsRefusedByTheStructuralCheckInEveryFormat(t *testing.T) {
 
 	var cases []witnessCase
 	formats := format.All()
-	swept := 0
+	swept, want, aimed := 0, 0, 0
 	for _, f := range formats {
 		if !oracle.StrictKnows(f.ID) {
 			t.Errorf("%s has no structural check, so nobody can say what a damage does there.\n"+
@@ -170,8 +177,15 @@ func TestEveryDamageIsRefusedByTheStructuralCheckInEveryFormat(t *testing.T) {
 				"Give it a check in internal/oracle/strict.py before it is registered.", f.ID)
 			continue
 		}
-		atDefaults := witnessCasesOf(t, dir, f, points)
-		bySetting := settingCasesOf(t, dir, f, defaults)
+		fitting := pointsFitting(t, points, f)
+		want += len(fitting)
+		atDefaults := witnessCasesOf(t, dir, f, fitting)
+		bySetting := settingCasesOf(t, dir, f, pointsFitting(t, defaults, f))
+		for _, c := range append(atDefaults, bySetting...) {
+			if d, _ := damage.Get(c.point.id); d.Place != "" {
+				aimed++
+			}
+		}
 		swept += len(bySetting)
 		cases = append(cases, atDefaults...)
 		cases = append(cases, bySetting...)
@@ -198,9 +212,14 @@ func TestEveryDamageIsRefusedByTheStructuralCheckInEveryFormat(t *testing.T) {
 	}
 	j.staleReasons()
 
-	if want := len(formats) * len(points); len(cases)-swept < want {
-		t.Errorf("%d pair(s) judged at the defaults, and %d formats by %d damage points need at least %d",
-			len(cases)-swept, len(formats), len(points), want)
+	if len(cases)-swept < want {
+		t.Errorf("%d pair(s) judged at the defaults, and the %d damage points that fit each of %d formats need at least %d",
+			len(cases)-swept, len(points), len(formats), want)
+	}
+	// A damage aimed at a place meets only the formats that mark it, so the
+	// filter above could leave it judged nowhere and this guard green.
+	if aimed == 0 {
+		t.Error("no damage aimed at a place in a format's structure was judged, so this guard says nothing about any of them")
 	}
 	// Both answers reached, so neither half of this guard is green by never
 	// being asked.
@@ -303,6 +322,25 @@ func (j *witnessJudge) staleReasons() {
 			}
 		}
 	}
+}
+
+// pointsFitting is the points whose damage can be given a file of the format
+// f - every one for a damage any file takes, and one aimed at a place only
+// where the format marks that place. The rest are refused before a byte is
+// written, which TestADamageAimedAtAPlaceIsRefusedForAFormatWithoutIt holds.
+func pointsFitting(t *testing.T, points []damagePoint, f format.Descriptor) []damagePoint {
+	t.Helper()
+	var out []damagePoint
+	for _, p := range points {
+		d, err := damage.Get(p.id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d.Fits(f) {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 // damagePointsOf is one damage with its defaults, and with each parameter at

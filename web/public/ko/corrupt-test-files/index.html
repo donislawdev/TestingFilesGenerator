@@ -226,6 +226,36 @@ tfg generate --format jpg --size 500kb --damage append-junk --out ./tail</code><
       <td><code>bytes</code></td>
     </tr>
     <tr>
+      <td><code>pdf-eof-marker</code></td>
+      <td>PDF를 끝맺는 %%EOF 줄을 %%EOX로 바꾸므로, 파일에 파일 끝 표시가 없어집니다.</td>
+      <td class="num">3463</td>
+      <td><span class="muted">없음</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-missing-pages</code></td>
+      <td>PDF의 카탈로그가 파일에 없는 페이지 트리를 가리키게 하므로, 리더가 문서에서 페이지를 하나도 찾지 못합니다. 리더는 이런 파일을 거부하거나 페이지 없이 엽니다.</td>
+      <td class="num">3469</td>
+      <td><span class="muted">없음</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-startxref</code></td>
+      <td>PDF 끝의 startxref 줄이 상호 참조 테이블이 없는 파일의 첫 바이트를 가리키게 합니다.</td>
+      <td class="num">3461</td>
+      <td><span class="muted">없음</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-stream-length</code></td>
+      <td>PDF의 첫 스트림이 선언하는 길이를 틀리게 만들므로, 그 값을 믿는 리더는 스트림 끝을 지나서 읽거나 그 전에 멈춥니다.</td>
+      <td class="num">3469</td>
+      <td><span class="muted">없음</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-xref-offsets</code></td>
+      <td>PDF 상호 참조 테이블의 모든 오프셋을 1바이트 뒤로 옮기므로, 어떤 객체도 테이블이 가리키는 곳에 있지 않습니다.</td>
+      <td class="num">3467</td>
+      <td><span class="muted">없음</span></td>
+    </tr>
+    <tr>
       <td><code>truncate</code></td>
       <td>파일의 끝을 잘라 내고 요청한 크기를 그대로 유지합니다. 중간에 끊긴 업로드나 복사가 남기는 모양과 같습니다.</td>
       <td class="num">4</td>

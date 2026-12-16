@@ -232,6 +232,36 @@ tfg generate --format jpg --size 500kb --damage append-junk --out ./tail</code><
       <td><code>bytes</code></td>
     </tr>
     <tr>
+      <td><code>pdf-eof-marker</code></td>
+      <td>Změní řádek %%EOF, kterým PDF končí, na %%EOX, takže soubor nemá značku konce souboru.</td>
+      <td class="num">3463</td>
+      <td><span class="muted">žádné</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-missing-pages</code></td>
+      <td>Nasměruje katalog PDF na strom stránek, který v souboru není, takže čtečka v dokumentu nenajde žádnou stránku. Čtečky takový soubor odmítnou nebo ho otevřou bez stránek.</td>
+      <td class="num">3469</td>
+      <td><span class="muted">žádné</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-startxref</code></td>
+      <td>Nasměruje řádek startxref na konci PDF na první bajt souboru, kde žádná tabulka křížových odkazů není.</td>
+      <td class="num">3461</td>
+      <td><span class="muted">žádné</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-stream-length</code></td>
+      <td>Pokazí délku, kterou udává první proud (stream) PDF, takže čtečka, která jí věří, čte za konec proudu nebo skončí před ním.</td>
+      <td class="num">3469</td>
+      <td><span class="muted">žádné</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-xref-offsets</code></td>
+      <td>Posune každý offset v tabulce křížových odkazů PDF o jeden bajt dál, takže žádný objekt není tam, kde tabulka říká.</td>
+      <td class="num">3467</td>
+      <td><span class="muted">žádné</span></td>
+    </tr>
+    <tr>
       <td><code>truncate</code></td>
       <td>Odřízne konec souboru a zachová přesně velikost, o kterou jste požádali, tak jak ho nechá přerušené nahrávání nebo kopírování.</td>
       <td class="num">4</td>

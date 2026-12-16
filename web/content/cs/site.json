@@ -266,6 +266,22 @@
         "groups": "Jaké velikosti sada obsahuje: `screens` pro velikosti obrazovek, `avatars` pro profilové fotky a `social` pro titulní obrázky, bannery, příspěvky a náhledy. Ponechte `all` pro všechny.",
         "content": "Co obrázek ukazuje. Testovací obrazec slouží ke kontrole, jak se soubor čte. Zástupný obrázek je jednolitá barva s textem uprostřed, pro rozvržení stránky dřív, než existují skutečné obrázky."
       }
+    },
+    "pdf-intake": {
+      "question": "Zvládne můj systém PDF, která lidé skutečně posílají?",
+      "title": "Příjem PDF",
+      "pageTitle": "Testovací PDF soubory - skeny, formuláře, zamčené a poškozené",
+      "description": "PDF, jaká lidé posílají: od jedné stránky po 500, se skenem, formulářem, otočenou stránkou, přílohou, dvěma zamčenými a sedmi poškozenými, každé s tím, co se má stát.",
+      "catches": [
+        "sken bez textu k označení, uložený jako prázdný dokument nebo odmítnutý jako nečitelný",
+        "stránka, kterou dokument žádá otočit, zobrazená rovně, nebo stránka na šířku oříznutá na šířku stránky na výšku",
+        "zamčený dokument, který shodí extrakci textu, místo aby byl odmítnut s důvodem",
+        "nahrávání přerušené výpadkem spojení, uložené, jako by bylo celé",
+        "dlouhý dokument, u kterého náhledu vyprší čas, nebo se uloží jen jeho první stránky"
+      ],
+      "details": {
+        "pages": "Kolik stránek má dlouhý dokument. Číslo je v názvu souboru a rozpočet nahoře se s ním mění."
+      }
     }
   },
   "commands": {
@@ -290,7 +306,12 @@
   "damages": {
     "append-junk": "Zapíše náhodné bajty za konec souboru a zachová přesně velikost, o kterou jste požádali, tak jak přijde soubor, na jehož konci něco visí.",
     "truncate": "Odřízne konec souboru a zachová přesně velikost, o kterou jste požádali, tak jak ho nechá přerušené nahrávání nebo kopírování.",
-    "zero-head": "Přepíše prvních několik bajtů souboru nulami a jeho délku nechá být. Většina čteček se dívá nejdřív tam, takže si tohoto poškození všimne téměř cokoli."
+    "zero-head": "Přepíše prvních několik bajtů souboru nulami a jeho délku nechá být. Většina čteček se dívá nejdřív tam, takže si tohoto poškození všimne téměř cokoli.",
+    "pdf-eof-marker": "Změní řádek %%EOF, kterým PDF končí, na %%EOX, takže soubor nemá značku konce souboru.",
+    "pdf-missing-pages": "Nasměruje katalog PDF na strom stránek, který v souboru není, takže čtečka v dokumentu nenajde žádnou stránku. Čtečky takový soubor odmítnou nebo ho otevřou bez stránek.",
+    "pdf-startxref": "Nasměruje řádek startxref na konci PDF na první bajt souboru, kde žádná tabulka křížových odkazů není.",
+    "pdf-stream-length": "Pokazí délku, kterou udává první proud (stream) PDF, takže čtečka, která jí věří, čte za konec proudu nebo skončí před ním.",
+    "pdf-xref-offsets": "Posune každý offset v tabulce křížových odkazů PDF o jeden bajt dál, takže žádný objekt není tam, kde tabulka říká."
   },
   "terms": {
     "oracleNone": "nelze použít",
@@ -305,6 +326,7 @@
     "rows": "řádků",
     "columns": "sloupců",
     "slides": "snímků",
+    "pages": "stránek",
     "hertz": "hertzů",
     "megapixels": "megapixelů",
     "decimal places": "desetinných míst",
@@ -324,6 +346,7 @@
     "one line of up to 100 characters": "jeden řádek o nejvýše 100 znacích",
     "a colour such as `cccccc` or `ccc`": "barva, například `cccccc` nebo `ccc`",
     "the password, in plain text": "heslo ve formě prostého textu",
+    "printable ASCII, up to 32 characters, or 127 with aes-256": "tisknutelné znaky ASCII, nejvýše 32 znaků, nebo 127 s aes-256",
     "any text": "libovolný text",
     "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`": "datum, například `2024-02-29` nebo `2024-02-29T13:45:00+02:00`, nebo `none`",
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "okamžik v UTC, například `2026-08-01T12:00:00Z`"

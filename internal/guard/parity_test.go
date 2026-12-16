@@ -82,6 +82,8 @@ var reachableFromTheWindow = []string{
 	"preset:tabular-import",
 	"preset:tabular-import.rows",
 	"preset:tabular-import.columns",
+	"preset:pdf-intake",
+	"preset:pdf-intake.pages",
 	"preset:upload-validation",
 	"preset:upload-validation.limit",
 	"preset:upload-validation.allow",
@@ -281,6 +283,7 @@ var reachableFromTheWindow = []string{
 	"property:pdf.orientation",
 	"property:pdf.rotate",
 	"property:pdf.pdf_version",
+	"property:pdf.compression",
 	"property:pdf.title",
 	"property:pdf.author",
 	"property:pdf.subject",
@@ -298,6 +301,12 @@ var reachableFromTheWindow = []string{
 	"property:pdf.attachments",
 	"property:pdf.attachment_format",
 	"property:pdf.attachment_size",
+	// The lock of 2026-12-16, under the heading its Group gives, the two
+	// passwords in boxes that hide what is typed, as the archive's does.
+	"property:pdf.encryption",
+	"property:pdf.password",
+	"property:pdf.owner_password",
+	"property:pdf.permissions",
 	// The placeholder is one declaration shared by the picture formats that
 	// draw one (placeholder.Properties), so the window draws its fields from
 	// that declaration under the heading Placeholder, as it draws every other.

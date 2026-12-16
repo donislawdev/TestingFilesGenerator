@@ -628,6 +628,7 @@ func (r *Recipe) onFormatChosen(b *batch, id string) {
 	// that is reported to the live check, which must not run on a screen
 	// half registered.
 	b.word.offer(waysFor(batchWays, id))
+	offerDamagesFor(b.damage.pick, id)
 	r.rebuild()
 }
 

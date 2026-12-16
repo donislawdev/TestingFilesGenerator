@@ -157,7 +157,14 @@ var pdfPageHeight = regexp.MustCompile(`<page width="[\d.]+" height="([\d.]+)">`
 // area counted from the bottom like a field's.
 func readPdfWords(t *testing.T, pdftotext, path string) []pageWord {
 	t.Helper()
-	out, err := exec.Command(pdftotext, "-bbox", "-enc", "UTF-8", "-f", "1", "-l", "1", path, "-").Output()
+	return readPdfPageWords(t, pdftotext, path, 1)
+}
+
+// readPdfPageWords is readPdfWords for the page numbered number, from one.
+func readPdfPageWords(t *testing.T, pdftotext, path string, number int) []pageWord {
+	t.Helper()
+	n := strconv.Itoa(number)
+	out, err := exec.Command(pdftotext, "-bbox", "-enc", "UTF-8", "-f", n, "-l", n, path, "-").Output()
 	if err != nil {
 		t.Fatalf("pdftotext refused the file: %v", err)
 	}

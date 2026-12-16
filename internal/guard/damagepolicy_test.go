@@ -145,9 +145,14 @@ func TestAChainThatCutsAwayWhatItAddedIsRefused(t *testing.T) {
 		t.Errorf("truncate before append-junk was refused, and it is a file with junk after a cut: %v", err)
 	}
 
-	if _, err := recipe.Parse([]byte("version: 1\ntargets:\n  - id: t\n    format: png\n    size: 20kb\n"+
-		"    damage: [append-junk, truncate]\n"), "r.yaml"); err == nil || !strings.Contains(err.Error(), "cuts away") {
+	_, err := recipe.Parse([]byte("version: 1\ntargets:\n  - id: t\n    format: png\n    size: 20kb\n"+
+		"    damage: [append-junk, truncate]\n"), "r.yaml")
+	if err == nil || !strings.Contains(err.Error(), "cuts away") {
 		t.Errorf("the recipe reader read truncate after append-junk without the refusal: %v", err)
+	} else if said := strings.TrimSpace(err.Error()); !strings.HasSuffix(said, "before append-junk.") || strings.Contains(said, "..") {
+		// The fix is a whole sentence of its own, so the problem must not
+		// add a second full stop after it (recipe.Problem.Said).
+		t.Errorf("the refusal should end with one full stop after its fix:\n%s", said)
 	}
 
 	dir := t.TempDir()

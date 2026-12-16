@@ -120,7 +120,9 @@ type File struct {
 // text), the only thing broken is the shape this tool writes (a CSV with no
 // line break after the last row, which RFC 4180 allows), or the bytes sit
 // after the format's own end, where the rules forbid them and readers skip
-// them (data after a PNG's IEND).
+// them (data after a PNG's IEND). A fourth came with the damages aimed at a
+// PDF's structure: a rule the format states and readers are built to repair,
+// such as a cross reference table they rebuild from the objects themselves.
 type PolicyCase struct {
 	// Format is the id of the format.
 	Format string
@@ -194,6 +196,17 @@ type Descriptor struct {
 	// away what was added and the manifest lists a damage the file does not
 	// have.
 	AddsTail bool
+
+	// WritesOverHead says this damage writes over the first bytes of what
+	// reaches it, where the first parts of a file's structure stand.
+	WritesOverHead bool
+
+	// Place is the place of a format's structure this damage is aimed at
+	// (format.Place), empty for a damage that breaks any file. A damage aimed
+	// at a place fits only the formats that mark it (Fits), and cannot share a
+	// list with one that cuts the tail or writes over the head, either of
+	// which can take away or write over the place it broke.
+	Place string
 
 	// Policy is where this damage leaves a file whose fate depends on the
 	// reader. Everywhere else the result breaks its format's rules and the

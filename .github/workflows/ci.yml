@@ -296,7 +296,7 @@ jobs:
           echo "dependencies unchanged, $(echo "$expected" | wc -l) modules"
 
           linked=$(go list -deps -tags "$(cat .github/build-tags)" -f '{{if .Module}}{{.Module.Path}}{{end}}' ./cmd/tfg | LC_ALL=C sort -u | grep -v '^github.com/donislawdev/TestingFilesGenerator$' | grep .)
-          wanted=$(printf '%s\n' github.com/gen2brain/gav1d github.com/gen2brain/jxl github.com/goccy/go-yaml golang.org/x/text)
+          wanted=$(printf '%s\n' github.com/gen2brain/gav1d github.com/gen2brain/jxl github.com/goccy/go-yaml golang.org/x/image golang.org/x/text)
           if [ "$RUNNER_OS" != "Windows" ]; then
             wanted=$(printf '%s\n' $wanted golang.org/x/sys | LC_ALL=C sort)
           fi
@@ -1153,7 +1153,7 @@ jobs:
         # in somebody else's file.
         run: |
           set -euo pipefail
-          watched='internal/format/registry.go internal/damage/damage.go internal/format/pdf/image.go cmd/tfg/main.go internal/gui/window/run.go internal/gui/run_cgo.go internal/gui/window/tidy.go internal/audit/parallel.go internal/engine/parallel.go internal/tool/tool.go internal/gui/window/tools.go internal/gui/window/work.go internal/gui/window/closing.go internal/gui/window/dropping.go internal/gui/window/copycommand.go internal/gui/window/recipeopen.go internal/gui/choosing.go internal/gui/chooser/dialog_windows.go internal/gui/chooser/inspect_windows.go internal/gui/chooser/portal_linux.go internal/format/video/ahead.go go.mod .github/workflows/ci.yml .github/build-tags .github/race-weights .github/scripts/race_parts.py .github/scripts/guard_part.sh internal/guard/guardpart_test.go'
+          watched='internal/format/registry.go internal/damage/damage.go internal/format/pdf/image.go internal/format/pdf/compress.go internal/format/pdf/scanband.go cmd/tfg/main.go internal/gui/window/run.go internal/gui/run_cgo.go internal/gui/window/tidy.go internal/audit/parallel.go internal/engine/parallel.go internal/tool/tool.go internal/gui/window/tools.go internal/gui/window/work.go internal/gui/window/closing.go internal/gui/window/dropping.go internal/gui/window/copycommand.go internal/gui/window/recipeopen.go internal/gui/choosing.go internal/gui/chooser/dialog_windows.go internal/gui/chooser/inspect_windows.go internal/gui/chooser/portal_linux.go internal/format/video/ahead.go go.mod .github/workflows/ci.yml .github/build-tags .github/race-weights .github/scripts/race_parts.py .github/scripts/guard_part.sh internal/guard/guardpart_test.go'
           # On a pull request there is no "before" - the field belongs to a push
           # - so this asked for something empty and every pull request answered
           # "touched". That quietly undid the decision of 2026-08-20, because

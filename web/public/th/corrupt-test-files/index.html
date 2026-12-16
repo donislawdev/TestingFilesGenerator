@@ -231,6 +231,36 @@ tfg generate --format jpg --size 500kb --damage append-junk --out ./tail</code><
       <td><code>bytes</code></td>
     </tr>
     <tr>
+      <td><code>pdf-eof-marker</code></td>
+      <td>เปลี่ยนบรรทัด %%EOF ที่ปิดท้าย PDF เป็น %%EOX ไฟล์จึงไม่มีเครื่องหมายสิ้นสุดไฟล์</td>
+      <td class="num">3463</td>
+      <td><span class="muted">ไม่มี</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-missing-pages</code></td>
+      <td>ทำให้แค็ตตาล็อกของ PDF ชี้ไปที่ต้นไม้หน้าที่ไม่มีอยู่ในไฟล์ ตัวอ่านจึงหาหน้าใดในเอกสารไม่พบ ตัวอ่านจะปฏิเสธไฟล์แบบนี้หรือเปิดโดยไม่มีหน้า</td>
+      <td class="num">3469</td>
+      <td><span class="muted">ไม่มี</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-startxref</code></td>
+      <td>ทำให้บรรทัด startxref ท้าย PDF ชี้ไปที่ไบต์แรกของไฟล์ ซึ่งไม่มีตารางอ้างอิงไขว้อยู่</td>
+      <td class="num">3461</td>
+      <td><span class="muted">ไม่มี</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-stream-length</code></td>
+      <td>ทำให้ความยาวที่สตรีมแรกของ PDF ประกาศไว้ผิด ตัวอ่านที่เชื่อค่านั้นจึงอ่านเลยท้ายสตรีมหรือหยุดก่อนถึง</td>
+      <td class="num">3469</td>
+      <td><span class="muted">ไม่มี</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-xref-offsets</code></td>
+      <td>เลื่อนออฟเซ็ตทุกค่าในตารางอ้างอิงไขว้ของ PDF ไปอีกหนึ่งไบต์ จึงไม่มีออบเจ็กต์ใดอยู่ตรงที่ตารางบอก</td>
+      <td class="num">3467</td>
+      <td><span class="muted">ไม่มี</span></td>
+    </tr>
+    <tr>
       <td><code>truncate</code></td>
       <td>ตัดส่วนท้ายของไฟล์ทิ้งและคงขนาดที่คุณขอไว้พอดี เหมือนที่การอัปโหลดหรือการคัดลอกที่ถูกขัดจังหวะทิ้งไว้</td>
       <td class="num">4</td>

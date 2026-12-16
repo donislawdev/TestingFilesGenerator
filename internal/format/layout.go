@@ -132,3 +132,57 @@ func (m *MapRecorder) Map(whole int64, complete bool) []Region {
 	}
 	return out
 }
+
+// Places of a format's structure: a named stretch a damage aims at, finer than
+// a role and free to lie inside one - the cross reference table of a PDF is in
+// its end, the digits of a stream's length in its content. Kept apart from the
+// regions for that reason: Map fills the length a region left open from the
+// next one marked, and a place inside a region would cut the region short
+// (docs/PDF-PR2-2026-12-15.md section 13.2).
+//
+// A place's name is qualified by the family of the structure, "pdf.xref", and
+// is the whole of the agreement between a format and a damage: a damage aims
+// at a name, and fits every format that declares it. Not a public name - no
+// recipe, manifest or listing carries it.
+
+// Place is one named stretch of a file, marked by its generator.
+type Place struct {
+	Name string
+	// At is the offset of the place's first byte in the file the generator
+	// writes.
+	At int64
+	// Length is how many bytes the place takes, always known: a damage holds
+	// them back until the last one is in.
+	Length int64
+}
+
+// PlaceMapper is a writer that wants the places of the file written through
+// it, which is a damage aimed at one.
+type PlaceMapper interface {
+	MarkPlace(Place)
+}
+
+// MarkPlace says that the place called name takes length bytes from offset at
+// of the file written to w. Marked before the place's first byte, which a
+// damage aimed at it checks, and nothing at all when no damage asks.
+func MarkPlace(w io.Writer, name string, at, length int64) {
+	if m, ok := w.(PlaceMapper); ok {
+		m.MarkPlace(Place{Name: name, At: at, Length: length})
+	}
+}
+
+// PlaceDeclarer is a generator that marks named places while it writes, and
+// says which ahead of writing - so a damage aimed at one is known to fit a
+// format, or refused, before a file exists.
+type PlaceDeclarer interface {
+	Places() []string
+}
+
+// Places is every place the format d marks while writing, none for a format
+// whose damages are only the ones that fit every format.
+func Places(d Descriptor) []string {
+	if p, ok := d.Generator.(PlaceDeclarer); ok {
+		return p.Places()
+	}
+	return nil
+}

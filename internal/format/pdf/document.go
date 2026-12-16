@@ -5,12 +5,16 @@ package pdf
 import (
 	"fmt"
 	"strings"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 )
 
 // places is where the parts of a document start, for its map: the first
-// object, the last, and the cross reference table the trailer follows.
+// object, the last, and the cross reference table the trailer follows - and
+// the places inside them a damage can be aimed at (bodyPlaces).
 type places struct {
 	objects, last, xref int64
+	named               []format.Place
 }
 
 // document builds everything up to the trailer, and the closing lines, of a
@@ -24,18 +28,24 @@ type places struct {
 // which is always bytes - but every offset counts it. The cross reference
 // table writes each offset in ten digits, so the first part is the same length
 // whatever front is.
-func document(m memo, front int64) (parts []part, suffix []byte, at places) {
+func document(m memo, front int64) (parts []part, suffix []byte, at places, err error) {
 	var body body
-	// The version is the one asked for and nothing else follows from it: the
-	// file uses nothing newer than 1.4, so every version offered here is true
-	// of it. 2.0 is not offered, because it requires things this file does not
+	// The version is the one asked for and nothing else follows from it: but
+	// for AES encryption, which aesNeedsVersion keeps at 1.7, the file uses
+	// nothing newer than 1.4, so every version offered here is true of it. 2.0 is not offered, because it requires things this file does not
 	// have yet - a file identifier and the widths of the font's characters.
 	body.WriteString("%PDF-" + m.opts.version + "\n")
 	// A comment of high bytes tells any tool handling the file that it is
 	// binary, which stops a transfer from mangling the line endings.
 	body.Write([]byte{'%', 0xe2, 0xe3, 0xcf, 0xd3, '\n'})
 
-	offsets := writeObjects(&body, objectsOf(m))
+	objects, n := objectsOf(m), numbersOf(m.opts, len(m.files))
+	if m.lock != nil {
+		if objects, err = m.lock.seal(objects, n.encrypt); err != nil {
+			return nil, nil, places{}, err
+		}
+	}
+	offsets := writeObjects(&body, objects)
 
 	at = places{objects: offsets[0], last: offsets[len(offsets)-1], xref: body.offset()}
 	fmt.Fprintf(&body, "xref\n0 %d\n", len(offsets)+1)
@@ -43,9 +53,11 @@ func document(m memo, front int64) (parts []part, suffix []byte, at places) {
 	for _, off := range offsets {
 		fmt.Fprintf(&body, "%010d 00000 n \n", off+front)
 	}
-	fmt.Fprintf(&body, "trailer\n<</Size %d/Root %s/Info %s>>\n", len(offsets)+1, ref(catalogNumber), ref(infoNumber))
+	at.named = bodyPlaces(objects, offsets, at.xref, body.offset())
+	fmt.Fprintf(&body, "trailer\n<</Size %d/Root %s/Info %s%s>>\n", len(offsets)+1, ref(catalogNumber), ref(infoNumber),
+		m.lock.trailer(n.encrypt))
 
-	return body.finish(), closing(at.xref + front), at
+	return body.finish(), closing(at.xref + front), at, nil
 }
 
 // objectsOf is every object of the document m describes, in the order of
@@ -64,28 +76,20 @@ func objectsOf(m memo) []object {
 
 	objects := make([]object, 0, n.end-1)
 	objects = append(objects,
-		plain(catalog(n, f, m.files)),
+		plain(catalog(n, f, m.files, m.lock.extensions())),
 		plain(fmt.Sprintf("<</Type/Pages/Kids[%s]/Count %d>>", strings.Join(kids, " "), pages)),
 		plain("<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>"),
 		plain(infoObject(m)),
 	)
 
-	// A page that asks to be turned says so after its paper, and a page that
-	// does not says nothing - an explicit /Rotate 0 would be bytes the file
-	// never had before it could be turned.
-	rotate := ""
-	if m.opts.rotate != 0 {
-		rotate = fmt.Sprintf("/Rotate %d", m.opts.rotate)
-	}
-	for i := 0; i < pages; i++ {
-		paper := m.opts.geometry(i)
-		s := sheetOf(m, i)
-		objects = append(objects,
-			plain(fmt.Sprintf("<</Type/Page/Parent %s/MediaBox[0 0 %d %d]%s/Contents %s/Resources<</Font<</F1 %s>>%s>>%s>>",
-				ref(pagesNumber), paper.width, paper.height, rotate, ref(contentNumber(i)), ref(fontNumber),
-				pictureResource(n), annotations(m.opts, n, i, f.widgets))),
-			streamed("", []byte(pageContent(m, s, i))),
-		)
+	objects = append(objects, pageObjects(m, n, f)...)
+	// What every compressed page shows, already compressed. The data ends
+	// wherever deflate ends it, so the line break before endstream is the
+	// document's own, as it is for a picture.
+	for _, data := range m.bodies {
+		o := streamed("/Filter/FlateDecode", data)
+		o.binary = true
+		objects = append(objects, o)
 	}
 	if n.outline > 0 {
 		objects = append(objects, outline(n.outline, pages)...)
@@ -95,8 +99,54 @@ func objectsOf(m memo) []object {
 	if n.picture > 0 {
 		objects = append(objects, pictureObject(*m.picture))
 	}
+	// The scans are written when the document is, as the attached files are.
+	for _, p := range m.scans {
+		objects = append(objects, sourceStream(p.entries(), scanSource{page: p, label: m.label, longest: m.scanLongest}))
+	}
+	if n.encrypt > 0 {
+		objects = append(objects, plain(m.lock.dictionary()))
+	}
 	if n.files > 0 {
 		objects = append(objects, fileObjects(m.files, n.files)...)
+	}
+	return objects
+}
+
+// pageObjects is every page of the document m describes and what it draws,
+// a page and then its content.
+func pageObjects(m memo, n numbers, f form) []object {
+	// A page that asks to be turned says so after its paper, and a page that
+	// does not says nothing - an explicit /Rotate 0 would be bytes the file
+	// never had before it could be turned.
+	rotate := ""
+	if m.opts.rotate != 0 {
+		rotate = fmt.Sprintf("/Rotate %d", m.opts.rotate)
+	}
+	objects := make([]object, 0, 2*m.opts.pages)
+	for i := 0; i < m.opts.pages; i++ {
+		paper := m.opts.geometry(i)
+		s := sheetOf(m, i)
+		// A compressed page draws from two streams, its frame and then what it
+		// shows (ISO 32000-1 section 7.8.2), and an uncompressed one from one,
+		// as it always has. A scanned page draws its picture, compressed or not.
+		// What a compressed page shows is already in m.bodies, and a scanned
+		// page shows a picture, so the text of a page is made only for a page
+		// that draws it - 5000 tables are not drawn to be thrown away.
+		contents, drawn := ref(contentNumber(i)), ""
+		switch {
+		case n.scans > 0:
+			drawn = scanFrame(m, s, i)
+		case n.bodies > 0:
+			contents, drawn = fmt.Sprintf("[%s %s]", ref(contentNumber(i)), ref(n.bodies+i)), pageFrame(m, s, i)
+		default:
+			drawn = pageContent(m, s, i)
+		}
+		objects = append(objects,
+			plain(fmt.Sprintf("<</Type/Page/Parent %s/MediaBox[0 0 %d %d]%s/Contents %s/Resources<</Font<</F1 %s>>%s>>%s>>",
+				ref(pagesNumber), paper.width, paper.height, rotate, contents, ref(fontNumber),
+				drawnPictures(n, i), annotations(m.opts, n, i, f.widgets))),
+			streamed("", []byte(drawn)),
+		)
 	}
 	return objects
 }
@@ -108,12 +158,17 @@ func objectsOf(m memo) []object {
 //
 // The attached files come last of all, their specifications and then their
 // streams, so that only a file's own object can stand behind a file of any
-// size and nothing of the document's own is pushed towards largestOffset.
+// size and nothing of the document's own is pushed towards largestOffset. The
+// scans, a picture a page, come right before them for the same reason, and
+// the encryption dictionary between the two.
 type numbers struct {
+	bodies  int
 	outline int
 	links   int
 	form    int
 	picture int
+	scans   int
+	encrypt int
 	files   int
 	end     int
 }
@@ -121,6 +176,9 @@ type numbers struct {
 func numbersOf(o options, files int) numbers {
 	next := pageNumber(o.pages)
 	var n numbers
+	if o.splitsPages() {
+		n.bodies, next = next, next+o.pages
+	}
 	if o.bookmarks == bookmarksPages {
 		n.outline, next = next, next+1+o.pages
 	}
@@ -133,6 +191,12 @@ func numbersOf(o options, files int) numbers {
 	if o.images != imagesNone {
 		n.picture, next = next, next+1
 	}
+	if o.content == contentScan {
+		n.scans, next = next, next+o.pages
+	}
+	if o.lock.locked() {
+		n.encrypt, next = next, next+1
+	}
 	if files > 0 {
 		n.files, next = next, next+2*files
 	}
@@ -143,10 +207,10 @@ func numbersOf(o options, files int) numbers {
 // catalog is the root of the document. A document with bookmarks asks the
 // reader to open with them showing, or a person would have to know to look.
 // One with a form lists its fields, and one with attached files lists them
-// by name.
-func catalog(n numbers, f form, files []*attached) string {
+// by name. extensions is what a lock adds (lock.extensions).
+func catalog(n numbers, f form, files []*attached, extensions string) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "<</Type/Catalog/Pages %s", ref(pagesNumber))
+	fmt.Fprintf(&b, "<</Type/Catalog/Pages %s%s", ref(pagesNumber), extensions)
 	if n.outline > 0 {
 		fmt.Fprintf(&b, "/Outlines %s/PageMode/UseOutlines", ref(n.outline))
 	}

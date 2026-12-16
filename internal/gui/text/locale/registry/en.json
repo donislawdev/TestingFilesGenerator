@@ -34,6 +34,31 @@
     "hash": "sha256-c7a8efdaa07d",
     "other": "a length limit counted in characters where the storage counts bytes"
   },
+  "Catch.pdf-intake.1": {
+    "description": "One line of what the pdf-intake preset typically finds, on the preset screen.",
+    "hash": "sha256-a121a1d25f01",
+    "other": "a scan with no text to select, stored as an empty document or refused as unreadable"
+  },
+  "Catch.pdf-intake.2": {
+    "description": "One line of what the pdf-intake preset typically finds, on the preset screen.",
+    "hash": "sha256-5cc90720dc96",
+    "other": "a page the document asks to turn shown upright, or a landscape page cut to the width of an upright one"
+  },
+  "Catch.pdf-intake.3": {
+    "description": "One line of what the pdf-intake preset typically finds, on the preset screen.",
+    "hash": "sha256-af8f833c6b44",
+    "other": "a locked document that breaks the text extraction rather than being refused with a reason"
+  },
+  "Catch.pdf-intake.4": {
+    "description": "One line of what the pdf-intake preset typically finds, on the preset screen.",
+    "hash": "sha256-79664a72d0e4",
+    "other": "an upload cut short by a dropped connection, stored as if it were whole"
+  },
+  "Catch.pdf-intake.5": {
+    "description": "One line of what the pdf-intake preset typically finds, on the preset screen.",
+    "hash": "sha256-d27c64e14783",
+    "other": "a long document that times out the preview, or is kept with its first pages and the rest dropped"
+  },
   "Catch.picture-sizes.1": {
     "description": "One line of what the picture-sizes preset typically finds, on the preset screen.",
     "hash": "sha256-0bb5043c2fa4",
@@ -284,6 +309,11 @@
     "hash": "sha256-f4d0d2964f5a",
     "other": "print test"
   },
+  "Choice.content.scan": {
+    "description": "One entry of the content list, as the list shows it. A recipe and the command line write scan, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-59ad1b2fc742",
+    "other": "scan"
+  },
   "Choice.content.silence": {
     "description": "One entry of the content list, as the list shows it. A recipe and the command line write silence, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-e6c18fdbe597",
@@ -388,6 +418,16 @@
     "description": "One entry of the encryption list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-140bedbf9c3f",
     "other": "none"
+  },
+  "Choice.encryption.rc4-128": {
+    "description": "One entry of the encryption list, as the list shows it. A recipe and the command line write rc4-128, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-b287132f4fc8",
+    "other": "rc4-128"
+  },
+  "Choice.encryption.rc4-40": {
+    "description": "One entry of the encryption list, as the list shows it. A recipe and the command line write rc4-40, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-322b9e20d26e",
+    "other": "rc4-40"
   },
   "Choice.encryption.zipcrypto": {
     "description": "One entry of the encryption list, as the list shows it. A recipe and the command line write zipcrypto, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -1214,6 +1254,31 @@
     "hash": "sha256-8f65223004a7",
     "other": "1.7"
   },
+  "Choice.permissions.all": {
+    "description": "One entry of the permissions list, as the list shows it. A recipe and the command line write all, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-5ef5ef0364b6",
+    "other": "all"
+  },
+  "Choice.permissions.no-copy": {
+    "description": "One entry of the permissions list, as the list shows it. A recipe and the command line write no-copy, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-6109291e1f51",
+    "other": "no copying"
+  },
+  "Choice.permissions.no-edit": {
+    "description": "One entry of the permissions list, as the list shows it. A recipe and the command line write no-edit, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-18637d63859e",
+    "other": "no editing"
+  },
+  "Choice.permissions.no-print": {
+    "description": "One entry of the permissions list, as the list shows it. A recipe and the command line write no-print, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-34c795a1783f",
+    "other": "no printing"
+  },
+  "Choice.permissions.none": {
+    "description": "One entry of the permissions list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-140bedbf9c3f",
+    "other": "none"
+  },
   "Choice.picture_data.binary": {
     "description": "One entry of the picture_data list, as the list shows it. A recipe and the command line write binary, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-9a3a45d01531",
@@ -1984,10 +2049,15 @@
     "hash": "sha256-6dc10157a37b",
     "other": "Bookmarks a reader lists beside the pages. Pages gives one bookmark a page, named Page 1, Page 2 and so on, and asks the reader to open with the list showing."
   },
+  "Detail.format/pdf.compression": {
+    "description": "The sentence under the compression setting of the pdf format, after what it takes.",
+    "hash": "sha256-d35593e06203",
+    "other": "Compresses what the pages show, the way most PDF writers do. A page of text takes about a third of its size with none, and a scanned page of A4 about 20 KB instead of 484 KB. Attached files and pictures stay as they are. Fast leaves pages a few percent larger than default, and best is almost the same as default. The smallest size you can ask for allows for the longest page any seed can draw, so it is 20 to 40 bytes a page above what one particular file needs."
+  },
   "Detail.format/pdf.content": {
     "description": "The sentence under the content setting of the pdf format, after what it takes.",
-    "hash": "sha256-c365ecafaaa8",
-    "other": "What every page shows under its heading. Text is lines of words. Table is items with a quantity, a unit price and an amount, and the total of the page under them. Print test is patches of the four printer inks and of red, green and blue, a ramp of greys, lines from 2 pt down to 0.1 pt and text from 6 pt to 12 pt, with a mark at each corner of the page. A page with little room shows fewer rows or parts, down to none."
+    "hash": "sha256-6b96e2e1e81f",
+    "other": "What every page shows under its heading. Text is lines of words. Table is items with a quantity, a unit price and an amount, and the total of the page under them. Print test is patches of the four printer inks and of red, green and blue, a ramp of greys, lines from 2 pt down to 0.1 pt and text from 6 pt to 12 pt, with a mark at each corner of the page. Scan is a black and white picture of a printed page at 200 dpi, with its heading, lines of words and label, and no text a reader can select. The manifest lists the words as ocr_text, so a test can check what OCR reads. Links, form fields and pictures are drawn over the scan, so their words can still be selected. A scanned page of A4 is 484 KB with compression none and about 20 KB compressed. A page with little room shows fewer rows or parts, down to none."
   },
   "Detail.format/pdf.created": {
     "description": "The sentence under the created setting of the pdf format, after what it takes.",
@@ -1998,6 +2068,11 @@
     "description": "The sentence under the creator setting of the pdf format, after what it takes.",
     "hash": "sha256-57ed4066a447",
     "other": "The program the document says it was written in, such as Microsoft Word. Left empty, the document names none."
+  },
+  "Detail.format/pdf.encryption": {
+    "description": "The sentence under the encryption setting of the pdf format, after what it takes.",
+    "hash": "sha256-94f1286d953d",
+    "other": "Locks the document the way PDF writers do. A reader asks for the password before it shows anything, unless the password is left empty. RC4 is the old method every reader opens, and AES needs PDF 1.7. A locked document from this tool is a fixture rather than protection - the key comes from the run seed, so the same recipe gives the same document on any machine, and the passwords are written into the manifest beside it."
   },
   "Detail.format/pdf.form_fields": {
     "description": "The sentence under the form_fields setting of the pdf format, after what it takes.",
@@ -2029,6 +2104,11 @@
     "hash": "sha256-e3b372e39fb9",
     "other": "Whether pages stand upright or lie wide. Mixed alternates the two, starting upright, and needs at least two pages."
   },
+  "Detail.format/pdf.owner_password": {
+    "description": "The sentence under the owner_password setting of the pdf format, after what it takes.",
+    "hash": "sha256-fe851ef12c79",
+    "other": "The password that opens the document with every permission, the one its author would use. Left empty, it is the same as the password. It is written into the manifest as you typed it."
+  },
   "Detail.format/pdf.page_size": {
     "description": "The sentence under the page_size setting of the pdf format, after what it takes.",
     "hash": "sha256-5bac95d9b758",
@@ -2039,10 +2119,20 @@
     "hash": "sha256-298488d25c0b",
     "other": "How many pages the document has."
   },
+  "Detail.format/pdf.password": {
+    "description": "The sentence under the password setting of the pdf format, after what it takes.",
+    "hash": "sha256-2b06ac1d4094",
+    "other": "The password a reader asks for before it opens the document. Left empty, the document opens without asking and only the permissions hold. It is written into the manifest as you typed it."
+  },
   "Detail.format/pdf.pdf_version": {
     "description": "The sentence under the pdf_version setting of the pdf format, after what it takes.",
-    "hash": "sha256-be65b8f13fa3",
-    "other": "The version written at the start of the file. Nothing else changes, because the document uses nothing newer than 1.4."
+    "hash": "sha256-3327bd11db00",
+    "other": "The version written at the start of the file. AES encryption needs 1.7. Otherwise nothing else changes, because the rest of the document uses nothing newer than 1.4."
+  },
+  "Detail.format/pdf.permissions": {
+    "description": "The sentence under the permissions setting of the pdf format, after what it takes.",
+    "hash": "sha256-adef080a806c",
+    "other": "What a reader lets a person do once the document is open. No printing stops printing, no copying stops copying text and pictures out, no editing stops changes to pages, notes and form fields, and none stops all three. They need an owner password. A reader decides itself whether to honour them, and some do not."
   },
   "Detail.format/pdf.producer": {
     "description": "The sentence under the producer setting of the pdf format, after what it takes.",
@@ -2379,6 +2469,11 @@
     "hash": "sha256-30738a4e7806",
     "other": "What kind of file the whole set is made of."
   },
+  "Detail.preset/pdf-intake.pages": {
+    "description": "The sentence under the pages setting of the pdf-intake preset, after what it takes.",
+    "hash": "sha256-1ef35d7a7a69",
+    "other": "How many pages the long document has. Its file name carries the number, and the budget above moves with it."
+  },
   "Detail.preset/picture-sizes.content": {
     "description": "The sentence under the content setting of the picture-sizes preset, after what it takes.",
     "hash": "sha256-3fdc1bf34bb6",
@@ -2688,6 +2783,11 @@
     "description": "The heading over a block of settings of the pdf format.",
     "hash": "sha256-c661980d2edb",
     "other": "Page content"
+  },
+  "Group.format/pdf.Password and permissions": {
+    "description": "The heading over a block of settings of the pdf format.",
+    "hash": "sha256-5fe34061d04e",
+    "other": "Password and permissions"
   },
   "Group.format/png.Placeholder": {
     "description": "The heading over a block of settings of the png format.",
@@ -3229,6 +3329,11 @@
     "hash": "sha256-e3d11242200f",
     "other": "Orientation"
   },
+  "Label.owner_password": {
+    "description": "The name beside the box of a setting a recipe writes as owner_password.",
+    "hash": "sha256-832ccc8d69af",
+    "other": "Owner password"
+  },
   "Label.page_size": {
     "description": "The name beside the box of a setting a recipe writes as page_size.",
     "hash": "sha256-bd69e66e00ef",
@@ -3253,6 +3358,11 @@
     "description": "The name beside the box of a setting a recipe writes as pdf_version.",
     "hash": "sha256-7a4d61286488",
     "other": "PDF version"
+  },
+  "Label.permissions": {
+    "description": "The name beside the box of a setting a recipe writes as permissions.",
+    "hash": "sha256-abccc78cc93c",
+    "other": "Permissions"
   },
   "Label.picture_data": {
     "description": "The name beside the box of a setting a recipe writes as picture_data.",
@@ -3454,6 +3564,11 @@
     "hash": "sha256-e558318318a2",
     "other": "Will my system store, show and give back a file name it did not expect?"
   },
+  "Question.pdf-intake": {
+    "description": "The question the pdf-intake preset answers, at the top of the preset screen.",
+    "hash": "sha256-545ba187afef",
+    "other": "Does my system handle the PDFs people actually send?"
+  },
   "Question.picture-sizes": {
     "description": "The question the picture-sizes preset answers, at the top of the preset screen.",
     "hash": "sha256-9a6f545b5c86",
@@ -3534,6 +3649,11 @@
     "hash": "sha256-4a7c0c62ca18",
     "other": "one line of up to 100 characters"
   },
+  "Shape.printable ASCII, up to 32 characters, or 127 with aes-256": {
+    "description": "What the text in a box has to look like, in the sentence under it.",
+    "hash": "sha256-0293ac1d7364",
+    "other": "printable ASCII, up to 32 characters, or 127 with aes-256"
+  },
   "Shape.sizes separated by commas": {
     "description": "What the text in a box has to look like, in the sentence under it.",
     "hash": "sha256-f7e5e8c54e6f",
@@ -3563,6 +3683,11 @@
     "description": "What the filename-handling preset is called, beside its id in the list of presets.",
     "hash": "sha256-314f9b08db3f",
     "other": "File name handling"
+  },
+  "Title.pdf-intake": {
+    "description": "What the pdf-intake preset is called, beside its id in the list of presets.",
+    "hash": "sha256-c93fdcc59465",
+    "other": "PDF intake"
   },
   "Title.picture-sizes": {
     "description": "What the picture-sizes preset is called, beside its id in the list of presets.",
@@ -3858,6 +3983,11 @@
     "description": "What a number counts, after it, as in: from 1 to 20000 million cells. Written the way the language puts a noun after a number.",
     "hash": "sha256-95a765354101",
     "other": "million cells"
+  },
+  "Unit.pages": {
+    "description": "What a number counts, after it, as in: from 1 to 20000 pages. Written the way the language puts a noun after a number.",
+    "hash": "sha256-bfa062de040f",
+    "other": "pages"
   },
   "Unit.paragraphs": {
     "description": "What a number counts, after it, as in: from 1 to 20000 paragraphs. Written the way the language puts a noun after a number.",

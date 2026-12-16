@@ -16,6 +16,14 @@ because it turns other people's test suites red.
 
 ### Added
 
+- **A preset for the PDF files people send: `pdf-intake`.** `tfg generate
+  --preset pdf-intake` writes 20 PDF files: a page of text, a table, a
+  picture, mixed paper sizes, a turned page, bookmarks and links, a form, a
+  scan, a title in Polish and Japanese, a long document of 500 pages
+  (`--pages`), one with an attached file, two locked ones and seven broken
+  ones. The manifest says which your system should take, which depend on your
+  own rules and which it should refuse. The Presets screen offers it too.
+
 - **PDF documents can carry bookmarks and links.** `bookmarks: pages` gives one
   bookmark a page, and the reader opens with the list of them showing.
   `links: internal` puts a Next page link on every page, the last one leading
@@ -47,6 +55,36 @@ because it turns other people's test suites red.
   attachments panel, named like `png_0001.png`. A PDF can point at nothing
   that starts after 9 999 999 999 B, so files that would start the last one
   past that point are refused with what to ask instead.
+
+- **PDF pages can be compressed.** `compression` takes the same words as ZIP
+  and TAR.GZ, and `none` stays the default. The text, tables and print tests
+  on the pages take about a third of the room, while attached files and
+  pictures stay as they are. The smallest size allows for the longest page any
+  seed can draw, 20 to 40 bytes a page above what one file needs.
+
+- **PDF pages can be scanned pictures.** `content: scan` makes every page a
+  black and white picture of a printed page at 200 dpi, with no text a reader
+  can select. The heading, the lines of words and the label are in the
+  picture, and the manifest lists them as `ocr_text`, so a test can compare
+  what OCR reads with what the page shows. A page of A4 is 484 KB with
+  `compression: none` and about 20 KB compressed. Links, form fields and
+  pictures are drawn over the scan as usual.
+
+- **PDF documents can be locked with a password.** `encryption` takes
+  `rc4-40`, `rc4-128`, `aes-128` or `aes-256`, `password` is what a reader
+  asks for, and leaving it empty gives a document that opens without asking
+  but keeps its `permissions`: `no-print`, `no-copy`, `no-edit` or `none`.
+  Permissions need an `owner_password`, and AES needs `pdf_version: 1.7`. The
+  passwords are written into the manifest, as they are for a locked ZIP.
+
+- **Five ways to break the structure of a PDF on purpose.**
+  `pdf-xref-offsets`, `pdf-startxref`, `pdf-eof-marker`, `pdf-stream-length`
+  and `pdf-missing-pages` each break the part of the file they name and keep
+  the size you asked for. `tfg damage` says what each does and where readers
+  repair it. They work on PDF files only: another format is refused before
+  anything is written, and the damage list in the window shows only what the
+  chosen format takes. One listed twice is refused, because the second can undo
+  the first.
 
 - **`tfg formats --json` describes when a setting does something and what one
   setting requires of another.** Each setting with a condition carries
@@ -121,6 +159,13 @@ because it turns other people's test suites red.
 
 ### Fixed
 
+- **A refused recipe ends its advice with one full stop.** The advice under a
+  refused list of damages, such as `truncate` placed after `append-junk`,
+  ended with two, and a refusal with no advice ended with a line holding
+  only a full stop.
+- **A refused recipe no longer prints the passwords it holds.** A recipe
+  setting a password for a PDF or a zip without encryption was refused with
+  the password in the message. It now names the setting only.
 - **A file inside that is too small for its format is refused as that file.**
   A PNG of 1 B inside a message, a PDF, a page, an RTF document, a zip or a
   tar.gz of a stated size ended with "did not settle in 64 raises" and exit

@@ -236,6 +236,36 @@ tfg generate --format jpg --size 500kb --damage append-junk --out ./tail</code><
       <td><code>bytes</code></td>
     </tr>
     <tr>
+      <td><code>pdf-eof-marker</code></td>
+      <td>Verandert de regel %%EOF waarmee een PDF eindigt in %%EOX, zodat het bestand geen einde-van-bestandmarkering heeft.</td>
+      <td class="num">3463</td>
+      <td><span class="muted">geen</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-missing-pages</code></td>
+      <td>Laat de catalogus van een PDF wijzen naar een paginaboom die niet in het bestand staat, zodat een lezer geen enkele pagina in het document vindt. Lezers weigeren zo&#39;n bestand of openen het zonder pagina&#39;s.</td>
+      <td class="num">3469</td>
+      <td><span class="muted">geen</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-startxref</code></td>
+      <td>Laat de regel startxref aan het eind van een PDF wijzen naar de eerste byte van het bestand, waar geen kruisverwijzingstabel staat.</td>
+      <td class="num">3461</td>
+      <td><span class="muted">geen</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-stream-length</code></td>
+      <td>Maakt de lengte die de eerste stream van een PDF opgeeft fout, zodat een lezer die erop vertrouwt voorbij het einde van de stream leest of ervoor stopt.</td>
+      <td class="num">3469</td>
+      <td><span class="muted">geen</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-xref-offsets</code></td>
+      <td>Schuift elke offset in de kruisverwijzingstabel van een PDF een byte verder, zodat geen enkel object staat waar de tabel zegt.</td>
+      <td class="num">3467</td>
+      <td><span class="muted">geen</span></td>
+    </tr>
+    <tr>
       <td><code>truncate</code></td>
       <td>Knipt het einde van het bestand af en houdt precies de gevraagde grootte, zoals een afgebroken upload of kopie het achterlaat.</td>
       <td class="num">4</td>

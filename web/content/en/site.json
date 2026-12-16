@@ -263,6 +263,22 @@
       ],
       "details": {}
     },
+    "pdf-intake": {
+      "question": "Does my system handle the PDFs people actually send?",
+      "title": "PDF intake",
+      "pageTitle": "Sample PDF Test Files - Scans, Forms, Locked and Corrupt",
+      "description": "PDF files people send, from one page to 500, with a scan, a form, a rotated page, an attachment, two locked and seven broken ones, each marked with what should happen.",
+      "catches": [
+        "a scan with no text to select, stored as an empty document or refused as unreadable",
+        "a page the document asks to turn shown upright, or a landscape page cut to the width of an upright one",
+        "a locked document that breaks the text extraction rather than being refused with a reason",
+        "an upload cut short by a dropped connection, stored as if it were whole",
+        "a long document that times out the preview, or is kept with its first pages and the rest dropped"
+      ],
+      "details": {
+        "pages": "How many pages the long document has. Its file name carries the number, and the budget above moves with it."
+      }
+    },
     "picture-sizes": {
       "question": "Does my system take pictures at the sizes screens and platforms use?",
       "title": "Picture sizes",
@@ -381,6 +397,7 @@
     "rows": "rows",
     "columns": "columns",
     "slides": "slides",
+    "pages": "pages",
     "hertz": "hertz",
     "megapixels": "megapixels",
     "decimal places": "decimal places",
@@ -400,6 +417,7 @@
     "one line of up to 100 characters": "one line of up to 100 characters",
     "a colour such as `cccccc` or `ccc`": "a colour such as `cccccc` or `ccc`",
     "the password, in plain text": "the password, in plain text",
+    "printable ASCII, up to 32 characters, or 127 with aes-256": "printable ASCII, up to 32 characters, or 127 with aes-256",
     "any text": "any text",
     "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`": "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`",
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "a moment in UTC such as `2026-08-01T12:00:00Z`"
@@ -460,6 +478,11 @@
   ],
   "damages": {
     "append-junk": "Writes random bytes after the end of the file and keeps exactly the size you asked for, the way a file with something stuck to its end arrives.",
+    "pdf-eof-marker": "Changes the %%EOF line that ends a PDF to %%EOX, so the file has no end of file marker.",
+    "pdf-missing-pages": "Points the catalog of a PDF at a page tree that is not in the file, so the document has no pages a reader can find. Readers refuse such a file or open it with no pages.",
+    "pdf-startxref": "Points the startxref line at the end of a PDF at the first byte of the file, where there is no cross reference table.",
+    "pdf-stream-length": "Makes the length the first stream of a PDF declares wrong, so a reader that trusts it reads past the end of the stream or stops short of it.",
+    "pdf-xref-offsets": "Moves every offset in the cross reference table of a PDF one byte further, so no object is where the table says it is.",
     "truncate": "Cuts the end off the file and keeps exactly the size you asked for, the way an interrupted upload or copy leaves it.",
     "zero-head": "Overwrites the first bytes of the file with zeros, leaving its length alone. Most readers look there first, so this is the damage almost anything notices."
   },

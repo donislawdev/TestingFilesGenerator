@@ -266,6 +266,22 @@
         "groups": "Ce dimensiuni conține setul: `screens` pentru dimensiunile ecranelor, `avatars` pentru fotografiile de profil și `social` pentru coperte, bannere, postări și miniaturi. Lasă `all` pentru toate.",
         "content": "Ce arată imaginea. Un model de test servește la verificarea felului în care este citit un fișier. Un substituent este o culoare uniformă cu text în mijloc, pentru a așeza o pagină înainte să existe imaginile reale."
       }
+    },
+    "pdf-intake": {
+      "question": "Se descurcă sistemul meu cu PDF-urile pe care oamenii le trimit cu adevărat?",
+      "title": "Primire PDF",
+      "pageTitle": "Fișiere PDF de test - scanări, formulare, blocate și corupte",
+      "description": "PDF-uri așa cum le trimit oamenii: de la o pagină la 500, cu o scanare, un formular, o pagină rotită, un atașament, două blocate și șapte deteriorate, fiecare cu ce ar trebui să se întâmple.",
+      "catches": [
+        "o scanare fără text de selectat, salvată ca document gol sau respinsă ca ilizibilă",
+        "o pagină pe care documentul cere să fie rotită afișată dreaptă, sau o pagină orizontală tăiată la lățimea uneia verticale",
+        "un document blocat care strică extragerea textului în loc să fie respins cu un motiv",
+        "o încărcare întreruptă de o conexiune căzută, salvată ca și cum ar fi întreagă",
+        "un document lung care depășește timpul previzualizării, sau din care se păstrează doar primele pagini"
+      ],
+      "details": {
+        "pages": "Câte pagini are documentul lung. Numele fișierului poartă numărul, iar bugetul de mai sus se schimbă odată cu el."
+      }
     }
   },
   "commands": {
@@ -290,7 +306,12 @@
   "damages": {
     "append-junk": "Scrie octeți aleatori după sfârșitul fișierului și păstrează exact dimensiunea cerută, așa cum sosește un fișier cu ceva lipit la capăt.",
     "truncate": "Taie sfârșitul fișierului și păstrează exact dimensiunea cerută, așa cum îl lasă o încărcare sau o copiere întreruptă.",
-    "zero-head": "Suprascrie cu zerouri primii octeți ai fișierului, fără să îi schimbe lungimea. Majoritatea cititorilor se uită întâi acolo, deci aproape orice observă această deteriorare."
+    "zero-head": "Suprascrie cu zerouri primii octeți ai fișierului, fără să îi schimbe lungimea. Majoritatea cititorilor se uită întâi acolo, deci aproape orice observă această deteriorare.",
+    "pdf-eof-marker": "Schimbă linia %%EOF care încheie un PDF în %%EOX, deci fișierul rămâne fără marcaj de sfârșit de fișier.",
+    "pdf-missing-pages": "Face catalogul unui PDF să indice un arbore de pagini care nu se află în fișier, deci un cititor nu găsește nicio pagină în document. Cititorii refuză un asemenea fișier sau îl deschid fără pagini.",
+    "pdf-startxref": "Face linia startxref de la sfârșitul unui PDF să indice primul octet al fișierului, unde nu există niciun tabel de referințe încrucișate.",
+    "pdf-stream-length": "Face greșită lungimea pe care o declară primul flux al unui PDF, deci un cititor care are încredere în ea citește dincolo de sfârșitul fluxului sau se oprește înainte.",
+    "pdf-xref-offsets": "Mută fiecare offset din tabelul de referințe încrucișate al unui PDF cu un octet mai departe, deci niciun obiect nu este acolo unde spune tabelul."
   },
   "terms": {
     "oracleNone": "nu se aplică",
@@ -305,6 +326,7 @@
     "rows": "rânduri",
     "columns": "coloane",
     "slides": "diapozitive",
+    "pages": "pagini",
     "hertz": "herți",
     "megapixels": "megapixeli",
     "decimal places": "zecimale",
@@ -324,6 +346,7 @@
     "one line of up to 100 characters": "un singur rând de cel mult 100 de caractere",
     "a colour such as `cccccc` or `ccc`": "o culoare precum `cccccc` sau `ccc`",
     "the password, in plain text": "parola, în text simplu",
+    "printable ASCII, up to 32 characters, or 127 with aes-256": "ASCII imprimabil, până la 32 de caractere, sau 127 cu aes-256",
     "any text": "orice text",
     "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`": "o dată precum `2024-02-29` sau `2024-02-29T13:45:00+02:00`, sau `none`",
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "un moment în UTC precum `2026-08-01T12:00:00Z`"

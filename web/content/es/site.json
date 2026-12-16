@@ -266,6 +266,22 @@
         "groups": "Qué tamaños contiene el conjunto: `screens` para tamaños de pantalla, `avatars` para fotos de perfil y `social` para portadas, banners, publicaciones y miniaturas. Déjalo en `all` para tenerlos todos.",
         "content": "Lo que muestra la imagen. Un patrón de prueba sirve para comprobar cómo se lee un archivo. Un marcador de posición es un color liso con texto en el centro, para maquetar una página antes de tener las imágenes reales."
       }
+    },
+    "pdf-intake": {
+      "question": "¿Mi sistema gestiona los PDF que la gente envía de verdad?",
+      "title": "Recepción de PDF",
+      "pageTitle": "PDF de prueba - escaneos, formularios, bloqueados y corruptos",
+      "description": "PDF como los que envía la gente: de una página a 500, con un escaneo, un formulario, una página girada, un adjunto, dos bloqueados y siete dañados, cada uno con lo que debería pasar.",
+      "catches": [
+        "un escaneo sin texto seleccionable, guardado como documento vacío o rechazado como ilegible",
+        "una página que el documento pide girar mostrada derecha, o una página horizontal recortada al ancho de una vertical",
+        "un documento bloqueado que hace fallar la extracción de texto en vez de rechazarse con un motivo",
+        "una subida cortada por una conexión caída, guardada como si estuviera completa",
+        "un documento largo que agota el tiempo de la vista previa, o del que solo se guardan las primeras páginas"
+      ],
+      "details": {
+        "pages": "Cuántas páginas tiene el documento largo. El nombre del archivo lleva el número, y el presupuesto de arriba cambia con él."
+      }
     }
   },
   "commands": {
@@ -290,7 +306,12 @@
   "damages": {
     "append-junk": "Escribe bytes aleatorios después del final del archivo y mantiene exactamente el tamaño que pediste, como llega un archivo con algo pegado al final.",
     "truncate": "Corta el final del archivo y mantiene exactamente el tamaño que pediste, como lo deja una subida o una copia interrumpida.",
-    "zero-head": "Sobrescribe los primeros bytes del archivo con ceros sin tocar su longitud. La mayoría de los lectores miran ahí primero, así que casi todo nota este daño."
+    "zero-head": "Sobrescribe los primeros bytes del archivo con ceros sin tocar su longitud. La mayoría de los lectores miran ahí primero, así que casi todo nota este daño.",
+    "pdf-eof-marker": "Cambia la línea %%EOF que cierra un PDF por %%EOX, así que el archivo queda sin marca de fin de archivo.",
+    "pdf-missing-pages": "Hace que el catálogo de un PDF apunte a un árbol de páginas que no está en el archivo, así que un lector no encuentra ninguna página en el documento. Los lectores rechazan un archivo así o lo abren sin páginas.",
+    "pdf-startxref": "Hace que la línea startxref del final de un PDF apunte al primer byte del archivo, donde no hay ninguna tabla de referencias cruzadas.",
+    "pdf-stream-length": "Vuelve incorrecta la longitud que declara el primer flujo de un PDF, así que un lector que confía en ella lee más allá del final del flujo o se detiene antes.",
+    "pdf-xref-offsets": "Mueve cada desplazamiento de la tabla de referencias cruzadas de un PDF un byte más adelante, así que ningún objeto está donde dice la tabla."
   },
   "terms": {
     "oracleNone": "no aplicable",
@@ -305,6 +326,7 @@
     "rows": "filas",
     "columns": "columnas",
     "slides": "diapositivas",
+    "pages": "páginas",
     "hertz": "hercios",
     "megapixels": "megapíxeles",
     "decimal places": "decimales",
@@ -324,6 +346,7 @@
     "one line of up to 100 characters": "una línea de hasta 100 caracteres",
     "a colour such as `cccccc` or `ccc`": "un color como `cccccc` o `ccc`",
     "the password, in plain text": "la contraseña, en texto plano",
+    "printable ASCII, up to 32 characters, or 127 with aes-256": "ASCII imprimible, hasta 32 caracteres, o 127 con aes-256",
     "any text": "cualquier texto",
     "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`": "una fecha como `2024-02-29` o `2024-02-29T13:45:00+02:00`, o `none`",
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "un instante en UTC como `2026-08-01T12:00:00Z`"

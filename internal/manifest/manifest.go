@@ -747,7 +747,7 @@ func (m *Manifest) Save(path string) error {
 // in a process that never registered anything, which would answer "no secrets"
 // quietly. So the fact is written twice and a guard compares the two, which is
 // the same arrangement the licence notices and the registry already have.
-var secretProperties = []string{"password"}
+var secretProperties = []string{"owner_password", "password"}
 
 // SecretProperties is what this package treats as a credential.
 //

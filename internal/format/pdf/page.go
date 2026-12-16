@@ -10,13 +10,42 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
 
-// pageContent is what page index says, in the places its sheet s gives.
+// pageContent is what page index says, in the places its sheet s gives: its
+// frame and, between the two halves of it, what the page shows.
 func pageContent(m memo, s sheet, index int) string {
-	var b strings.Builder
+	return pageHead(m, s, index) + pageBody(m, s, index) + pageFoot(m)
+}
 
-	b.WriteString("BT\n/F1 18 Tf\n")
-	fmt.Fprintf(&b, "%d %d Td\n(%s) Tj\n", margin, s.heading, escapeString(fmt.Sprintf("Page %d of %d", index+1, m.opts.pages)))
-	b.WriteString("ET\n")
+// pageFrame is the part of a compressed page that stays uncompressed: the
+// heading, the words of the links and the form, the picture and the label.
+//
+// The label names the seed and the size, so compressed it would change the
+// length of the file with the digits of the size it states - the loop
+// PictureLabel was cut out of. Everything else here is short and the same
+// for every seed.
+func pageFrame(m memo, s sheet, index int) string {
+	return pageHead(m, s, index) + pageFoot(m)
+}
+
+// pageHead is the heading of the page, the words a person clicks or fills
+// in, and the picture.
+func pageHead(m memo, s sheet, index int) string {
+	return "BT\n/F1 18 Tf\n" +
+		fmt.Sprintf("%d %d Td\n(%s) Tj\n", margin, s.heading, escapeString(fmt.Sprintf("Page %d of %d", index+1, m.opts.pages))) +
+		"ET\n" + pageExtras(m, s)
+}
+
+// scanFrame is all a scanned page draws: its picture, and over it the words a
+// person clicks or fills in and the picture a setting adds. The heading and
+// the label are in the scan.
+func scanFrame(m memo, s sheet, index int) string {
+	return drawScan(m.opts.geometry(index)) + pageExtras(m, s)
+}
+
+// pageExtras is what the settings add to the top of a page: the words a
+// person clicks or fills in, and the picture.
+func pageExtras(m memo, s sheet) string {
+	var b strings.Builder
 
 	// The words a person clicks, in blue as a reader expects a link to be.
 	if s.next > 0 || s.address > 0 {
@@ -40,26 +69,33 @@ func pageContent(m memo, s sheet, index int) string {
 	if s.pictureHeight > 0 {
 		b.WriteString(drawPicture(margin, s.picture, s.pictureHeight))
 	}
+	return b.String()
+}
 
+// pageBody is what an uncompressed page shows: text, a table or a print test,
+// drawn from the seed of the page.
+func pageBody(m memo, s sheet, index int) string {
 	paper := m.opts.geometry(index)
 	switch m.opts.content {
 	case contentTable:
-		b.WriteString(tableContent(m, s, index, paper.width))
+		return tableContent(core.NewRand(core.FileSeed(m.seed, index)), s, paper.width)
 	case contentPrintTest:
-		b.WriteString(printTest(s, paper.width, paper.height))
-	default:
-		b.WriteString(bodyText(m, s, index))
+		return printTest(s, paper.width, paper.height)
 	}
-
-	// The label lives in the footer, where it does not sit on top of the
-	// content a person is looking at.
-	if m.label != "" {
-		b.WriteString("BT\n/F1 8 Tf\n")
-		fmt.Fprintf(&b, "72 48 Td\n(%s) Tj\n", escapeString(m.label))
-		b.WriteString("ET\n")
-	}
-	return b.String()
+	return bodyText(m, s, index)
 }
+
+// pageFoot is the label, in the footer, where it does not sit on top of the
+// content a person is looking at.
+func pageFoot(m memo) string {
+	if m.label == "" {
+		return ""
+	}
+	return "BT\n/F1 8 Tf\n" + fmt.Sprintf("%d %d Td\n(%s) Tj\n", margin, labelBaseline, escapeString(m.label)) + "ET\n"
+}
+
+// labelBaseline is how high above the bottom of a page the label stands.
+const labelBaseline = 48
 
 // bodyText is the lines of text of page index, from the first line its
 // sheet s gives down to bottom.
@@ -125,25 +161,42 @@ func bodyLine(rng interface{ IntN(int) int }) string {
 
 	// Started at a word the seed chose and walked in order, so two seeds read
 	// differently without needing a draw per word.
-	at := rng.IntN(len(words))
+	line, _ := wordsFrom(rng.IntN(len(words)), 1)
+	return line
+}
+
+// wordsFrom is one line of body text from word at onwards, every stride-th
+// word, and the word the next line starts at. Whole words while the next one
+// still fits, then spaces to lineWidth.
+func wordsFrom(at, stride int) (string, int) {
+	line, next := wordsWithin(at, stride, lineWidth)
+	// Justified to the fixed width. Every vocabulary here is ASCII, so a byte
+	// and a character are the same thing and the count is the width.
+	return line + strings.Repeat(" ", lineWidth-len(line)), next
+}
+
+// wordsWithin is the whole words from word at onwards, every stride-th, that
+// fit in width characters with a space between them, and the word the next
+// line starts at.
+func wordsWithin(at, stride, width int) (string, int) {
+	var b strings.Builder
+	b.Grow(width)
 	for {
 		w := words[at%len(words)]
 		need := len(w)
 		if b.Len() > 0 {
 			need++ // the space in front of it
 		}
-		if b.Len()+need > lineWidth {
+		if b.Len()+need > width {
 			break
 		}
 		if b.Len() > 0 {
 			b.WriteByte(' ')
 		}
 		b.WriteString(w)
-		at++
+		at += stride
 	}
-	// Justified to the fixed width. Every vocabulary here is ASCII, so a byte
-	// and a character are the same thing and the count is the width.
-	return b.String() + strings.Repeat(" ", lineWidth-b.Len())
+	return b.String(), at % len(words)
 }
 
 var words = []string{

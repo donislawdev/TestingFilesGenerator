@@ -623,4 +623,18 @@ var provenByProbe = map[string]string{
 		"pictures inside an RTF: red, 0 inside_label_omitted notes. Its canaries are no notes and the file's own code.",
 	"TestTheNotesOfTheFilesInsideStayOneACodeAtAnyDepth": "broken on 2026-12-15 by prefixing a note passed up " +
 		"from a container inside a container again: red, inside_inside_label_omitted.",
+	"TestEveryScannedPdfPageSurvivesItsReferenceTool": "its own canaries - a line of print more than the manifest " +
+		"gives, a line one character longer than its print, a stream that is not deflate - and broken on 2026-12-16 " +
+		"by flipping a bit of the Adler-32 of every compressed scan: red, zlib: invalid checksum on three pages, " +
+		"where poppler drew the pages as before.",
+	"TestEveryLockedPdfSurvivesItsReferenceTool": "its own canaries - a locked document with one hex digit of its U " +
+		"changed, and a document with no lock, must both be seen - and broken on 2026-12-16 by leaving the strings " +
+		"of every object unencrypted: red in all six cases, the title read back as noise.",
+	"TestEveryPlaceAFormatDeclaresIsMarkedOnceWhereItsBytesAre": "its own canary - every mark of the first file moved one byte on must be refused by its reader.",
+	"TestEveryPlaceADamageAimsAtIsMarkedByAFormat":              "it compares two lists the registries hold, red the day one names a place the other does not.",
+	"TestADamageAimedAtAPlaceTrustsOnlyAMarkMadeInTime":         "broken on 2026-12-16 by trusting a place marked after its first byte had gone out: red.",
+	"TestADamageAimedAtAPlaceIsRefusedForAFormatWithoutIt":      "its controls, the same damages on a PDF, must all be planned, so refusing every one is red.",
+	"TestADamageTheNewFormatCannotTakeStaysChosenAndIsRefused":  "it asserts the damage was chosen on a PDF first, so a screen that never offered it is red.",
+	"TestThePdfPresetTakesThePagesThePdfDeclares":               "its own canary - a preset taking a page more than the PDF must be reported.",
+	"TestARefusedRecipeKeepsItsPasswordsOutOfTheRefusal":        "its own canaries - a refusal quoting a password, and one with a lone full stop, must be seen.",
 }

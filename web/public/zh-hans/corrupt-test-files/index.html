@@ -221,6 +221,36 @@ tfg generate --format jpg --size 500kb --damage append-junk --out ./tail</code><
       <td><code>bytes</code></td>
     </tr>
     <tr>
+      <td><code>pdf-eof-marker</code></td>
+      <td>把结束 PDF 的 %%EOF 行改成 %%EOX，文件因此没有文件结束标记。</td>
+      <td class="num">3463</td>
+      <td><span class="muted">无</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-missing-pages</code></td>
+      <td>让 PDF 的目录指向文件中不存在的页面树，读取器因此在文档中找不到任何页面。读取器会拒绝这样的文件，或打开后没有页面。</td>
+      <td class="num">3469</td>
+      <td><span class="muted">无</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-startxref</code></td>
+      <td>让 PDF 末尾的 startxref 行指向文件的第一个字节，而那里没有交叉引用表。</td>
+      <td class="num">3461</td>
+      <td><span class="muted">无</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-stream-length</code></td>
+      <td>让 PDF 第一个流声明的长度出错，信任它的读取器会读过流的结尾或提前停下。</td>
+      <td class="num">3469</td>
+      <td><span class="muted">无</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-xref-offsets</code></td>
+      <td>把 PDF 交叉引用表中的每个偏移量往后移一个字节，因此没有任何对象位于表中所说的位置。</td>
+      <td class="num">3467</td>
+      <td><span class="muted">无</span></td>
+    </tr>
+    <tr>
       <td><code>truncate</code></td>
       <td>截掉文件的末尾，并完全保持你要求的大小，就像中断的上传或复制留下的那样。</td>
       <td class="num">4</td>

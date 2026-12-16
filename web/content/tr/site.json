@@ -266,6 +266,22 @@
         "groups": "Setin hangi boyutları içerdiği: ekran boyutları için `screens`, profil fotoğrafları için `avatars` ve kapaklar, afişler, gönderiler ve küçük resimler için `social`. Hepsi için `all` bırakın.",
         "content": "Resmin ne gösterdiği. Test deseni bir dosyanın nasıl okunduğunu denetlemek içindir. Yer tutucu, ortasında yazı olan düz bir renktir ve gerçek resimler hazır olmadan sayfayı düzenlemeye yarar."
       }
+    },
+    "pdf-intake": {
+      "question": "Sistemim insanların gerçekten gönderdiği PDF'leri işleyebiliyor mu?",
+      "title": "PDF kabulü",
+      "pageTitle": "Test için örnek PDF dosyaları - tarama, form, kilitli ve bozuk",
+      "description": "İnsanların gönderdiği gibi PDF'ler: bir sayfadan 500'e, tarama, form, döndürülmüş sayfa, ek, iki kilitli ve yedi bozuk dosya, her biri ne olması gerektiğiyle.",
+      "catches": [
+        "seçilebilir metni olmayan bir taramanın boş belge olarak kaydedilmesi ya da okunamaz diye reddedilmesi",
+        "belgenin döndürülmesini istediği bir sayfanın dik gösterilmesi ya da yatay bir sayfanın dikey sayfa genişliğine kırpılması",
+        "gerekçeyle reddedilmek yerine metin çıkarmayı çökerten kilitli bir belge",
+        "kopan bağlantı yüzünden yarım kalmış bir yüklemenin tamammış gibi kaydedilmesi",
+        "önizlemenin zaman aşımına uğradığı ya da yalnızca ilk sayfaları saklanan uzun bir belge"
+      ],
+      "details": {
+        "pages": "Uzun belgenin kaç sayfası olduğu. Sayı dosya adında yer alır ve yukarıdaki bütçe onunla birlikte değişir."
+      }
     }
   },
   "commands": {
@@ -290,7 +306,12 @@
   "damages": {
     "append-junk": "Dosyanın sonundan sonra rastgele baytlar yazar ve istediğiniz boyutu tam olarak korur, tıpkı sonuna bir şey yapışmış bir dosyanın gelişi gibi.",
     "truncate": "Dosyanın sonunu keser ve istediğiniz boyutu tam olarak korur, tıpkı yarıda kalan bir yüklemenin ya da kopyalamanın bıraktığı gibi.",
-    "zero-head": "Dosyanın ilk baytlarını uzunluğuna dokunmadan sıfırlarla ezer. Okuyucuların çoğu önce oraya bakar, bu yüzden hemen her şey bu hasarı fark eder."
+    "zero-head": "Dosyanın ilk baytlarını uzunluğuna dokunmadan sıfırlarla ezer. Okuyucuların çoğu önce oraya bakar, bu yüzden hemen her şey bu hasarı fark eder.",
+    "pdf-eof-marker": "Bir PDF'i bitiren %%EOF satırını %%EOX yapar, böylece dosyada dosya sonu işareti kalmaz.",
+    "pdf-missing-pages": "Bir PDF'in kataloğunu dosyada olmayan bir sayfa ağacına yönlendirir, böylece okuyucu belgede hiç sayfa bulamaz. Okuyucular böyle bir dosyayı reddeder ya da sayfasız açar.",
+    "pdf-startxref": "Bir PDF'in sonundaki startxref satırını, çapraz başvuru tablosunun olmadığı dosyanın ilk baytına yönlendirir.",
+    "pdf-stream-length": "Bir PDF'in ilk akışının bildirdiği uzunluğu yanlış yapar, böylece ona güvenen bir okuyucu akışın sonundan öteye okur ya da daha önce durur.",
+    "pdf-xref-offsets": "Bir PDF'in çapraz başvuru tablosundaki her konumu bir bayt ileri kaydırır, böylece hiçbir nesne tablonun gösterdiği yerde olmaz."
   },
   "terms": {
     "oracleNone": "uygulanamaz",
@@ -305,6 +326,7 @@
     "rows": "satır",
     "columns": "sütun",
     "slides": "slayt",
+    "pages": "sayfa",
     "hertz": "hertz",
     "megapixels": "megapiksel",
     "decimal places": "ondalık basamak",
@@ -324,6 +346,7 @@
     "one line of up to 100 characters": "en fazla 100 karakterlik tek satır",
     "a colour such as `cccccc` or `ccc`": "`cccccc` veya `ccc` gibi bir renk",
     "the password, in plain text": "parola, düz metin olarak",
+    "printable ASCII, up to 32 characters, or 127 with aes-256": "yazdırılabilir ASCII, en fazla 32 karakter, aes-256 ile 127",
     "any text": "herhangi bir metin",
     "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`": "`2024-02-29` veya `2024-02-29T13:45:00+02:00` gibi bir tarih, veya `none`",
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "`2026-08-01T12:00:00Z` gibi UTC'de bir an"

@@ -999,13 +999,19 @@
         <td><code>pdf_version</code></td>
         <td><code>1.4</code>, <code>1.7</code></td>
         <td><code>1.7</code></td>
-        <td>The version written at the start of the file. Nothing else changes, because the document uses nothing newer than 1.4.</td>
+        <td>The version written at the start of the file. AES encryption needs 1.7. Otherwise nothing else changes, because the rest of the document uses nothing newer than 1.4.</td>
+      </tr>
+      <tr>
+        <td><code>compression</code></td>
+        <td><code>best</code>, <code>default</code>, <code>fast</code>, <code>none</code></td>
+        <td><code>none</code></td>
+        <td>Compresses what the pages show, the way most PDF writers do. A page of text takes about a third of its size with none, and a scanned page of A4 about 20 KB instead of 484 KB. Attached files and pictures stay as they are. Fast leaves pages a few percent larger than default, and best is almost the same as default. The smallest size you can ask for allows for the longest page any seed can draw, so it is 20 to 40 bytes a page above what one particular file needs.</td>
       </tr>
       <tr>
         <td><code>content</code></td>
-        <td><code>print-test</code>, <code>table</code>, <code>text</code></td>
+        <td><code>print-test</code>, <code>scan</code>, <code>table</code>, <code>text</code></td>
         <td><code>text</code></td>
-        <td>What every page shows under its heading. Text is lines of words. Table is items with a quantity, a unit price and an amount, and the total of the page under them. Print test is patches of the four printer inks and of red, green and blue, a ramp of greys, lines from 2 pt down to 0.1 pt and text from 6 pt to 12 pt, with a mark at each corner of the page. A page with little room shows fewer rows or parts, down to none.</td>
+        <td>What every page shows under its heading. Text is lines of words. Table is items with a quantity, a unit price and an amount, and the total of the page under them. Print test is patches of the four printer inks and of red, green and blue, a ramp of greys, lines from 2 pt down to 0.1 pt and text from 6 pt to 12 pt, with a mark at each corner of the page. Scan is a black and white picture of a printed page at 200 dpi, with its heading, lines of words and label, and no text a reader can select. The manifest lists the words as ocr_text, so a test can check what OCR reads. Links, form fields and pictures are drawn over the scan, so their words can still be selected. A scanned page of A4 is 484 KB with compression none and about 20 KB compressed. A page with little room shows fewer rows or parts, down to none.</td>
       </tr>
       <tr>
         <td><code>images</code></td>
@@ -1096,6 +1102,30 @@
         <td>a date such as <code>2024-02-29</code> or <code>2024-02-29T13:45:00+02:00</code>, or <code>none</code></td>
         <td></td>
         <td>When the document says it was last changed, written the same way as created. Left empty, the document has no such date.</td>
+      </tr>
+      <tr>
+        <td><code>encryption</code></td>
+        <td><code>aes-128</code>, <code>aes-256</code>, <code>none</code>, <code>rc4-128</code>, <code>rc4-40</code></td>
+        <td><code>none</code></td>
+        <td>Locks the document the way PDF writers do. A reader asks for the password before it shows anything, unless the password is left empty. RC4 is the old method every reader opens, and AES needs PDF 1.7. A locked document from this tool is a fixture rather than protection - the key comes from the run seed, so the same recipe gives the same document on any machine, and the passwords are written into the manifest beside it.</td>
+      </tr>
+      <tr>
+        <td><code>password</code></td>
+        <td>printable ASCII, up to 32 characters, or 127 with aes-256</td>
+        <td></td>
+        <td>The password a reader asks for before it opens the document. Left empty, the document opens without asking and only the permissions hold. It is written into the manifest as you typed it.</td>
+      </tr>
+      <tr>
+        <td><code>owner_password</code></td>
+        <td>printable ASCII, up to 32 characters, or 127 with aes-256</td>
+        <td></td>
+        <td>The password that opens the document with every permission, the one its author would use. Left empty, it is the same as the password. It is written into the manifest as you typed it.</td>
+      </tr>
+      <tr>
+        <td><code>permissions</code></td>
+        <td><code>all</code>, <code>no-copy</code>, <code>no-edit</code>, <code>no-print</code>, <code>none</code></td>
+        <td><code>all</code></td>
+        <td>What a reader lets a person do once the document is open. No printing stops printing, no copying stops copying text and pictures out, no editing stops changes to pages, notes and form fields, and none stops all three. They need an owner password. A reader decides itself whether to honour them, and some do not.</td>
       </tr>
     </tbody>
   </table>

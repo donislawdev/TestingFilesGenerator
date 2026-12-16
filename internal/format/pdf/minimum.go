@@ -42,6 +42,8 @@ func carrying(label bool, o options, files int) core.Said {
 		what = append(what, core.Says("pdf.TheTable", "a table on every page"))
 	case contentPrintTest:
 		what = append(what, core.Says("pdf.ThePrintTest", "a print test on every page"))
+	case contentScan:
+		what = append(what, core.Says("pdf.TheScan", "a scanned picture of every page"))
 	}
 	if o.images != imagesNone {
 		what = append(what, core.Says("pdf.ThePicture", "a picture on every page"))
@@ -60,6 +62,9 @@ func carrying(label bool, o options, files int) core.Said {
 	}
 	if files > 0 {
 		what = append(what, core.Says("pdf.TheAttachedFiles", "%d attached files", core.A("Files", files)))
+	}
+	if o.lock.locked() {
+		what = append(what, core.Says("pdf.TheEncryption", "the encryption"))
 	}
 	if len(what) == 0 {
 		return core.Said{}
@@ -115,6 +120,8 @@ func droppable(label bool, o options, files int) core.Conjoined {
 		drop = append(drop, core.Says("pdf.DropTable", "the table"))
 	case contentPrintTest:
 		drop = append(drop, core.Says("pdf.DropPrintTest", "the print test"))
+	case contentScan:
+		drop = append(drop, core.Says("pdf.DropScan", "the scan"))
 	}
 	if o.images != imagesNone {
 		drop = append(drop, core.Says("pdf.DropPictures", "the pictures"))
@@ -131,6 +138,9 @@ func droppable(label bool, o options, files int) core.Conjoined {
 	if files > 0 {
 		drop = append(drop, core.Says("pdf.DropAttachedFiles", "the attached files"))
 	}
+	if o.lock.locked() {
+		drop = append(drop, core.Says("pdf.DropEncryption", "the encryption"))
+	}
 	return drop
 }
 
@@ -142,6 +152,9 @@ func minimumBytes() int64 {
 	if err != nil {
 		panic("pdf: the default settings are refused: " + err.Error())
 	}
-	parts, suffix, _ := document(memo{opts: opts}, 0)
+	parts, suffix, _, err := document(memo{opts: opts}, 0)
+	if err != nil {
+		panic("pdf: the default document cannot be laid out: " + err.Error())
+	}
 	return sizeOf(parts) + int64(len(suffix))
 }

@@ -47,6 +47,34 @@ func SmallestDamaged(d format.Descriptor, chain damage.Chain, r format.Request) 
 	return max(floor, d.SmallestAccepted(r))
 }
 
+// DamageFloor is the smallest file the damage d is given with its settings at
+// their defaults, the number tfg damage and the site print.
+//
+// For a damage any file takes, its own floor: the bytes it needs, whatever
+// the format needs on top - the list says a format can need more. For one
+// aimed at a place in some formats' structure, the smallest damaged file of
+// those formats, with the label both surfaces write by default. Its own floor
+// is nothing there, and printed as 0 B it would read as an empty file someone
+// could break, when the smallest it can be given is a whole PDF.
+func DamageFloor(d damage.Descriptor) int64 {
+	formats := d.Formats()
+	if len(formats) == 0 {
+		return d.Floor(d.Defaults())
+	}
+	smallest := int64(-1)
+	for _, id := range formats {
+		f, err := format.Get(id)
+		if err != nil {
+			continue
+		}
+		n := SmallestDamaged(f, damage.Chain{{ID: d.ID}}, format.Request{Label: true})
+		if smallest < 0 || n < smallest {
+			smallest = n
+		}
+	}
+	return max(smallest, 0)
+}
+
 // damagedFormat is d, planning through chain.
 func damagedFormat(d format.Descriptor, chain damage.Chain) format.Descriptor {
 	d.Generator = &damagedGenerator{inner: d.Generator, format: d.ID, chain: chain}

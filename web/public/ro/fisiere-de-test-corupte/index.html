@@ -235,6 +235,36 @@ tfg generate --format jpg --size 500kb --damage append-junk --out ./tail</code><
       <td><code>bytes</code></td>
     </tr>
     <tr>
+      <td><code>pdf-eof-marker</code></td>
+      <td>Schimbă linia %%EOF care încheie un PDF în %%EOX, deci fișierul rămâne fără marcaj de sfârșit de fișier.</td>
+      <td class="num">3463</td>
+      <td><span class="muted">niciuna</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-missing-pages</code></td>
+      <td>Face catalogul unui PDF să indice un arbore de pagini care nu se află în fișier, deci un cititor nu găsește nicio pagină în document. Cititorii refuză un asemenea fișier sau îl deschid fără pagini.</td>
+      <td class="num">3469</td>
+      <td><span class="muted">niciuna</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-startxref</code></td>
+      <td>Face linia startxref de la sfârșitul unui PDF să indice primul octet al fișierului, unde nu există niciun tabel de referințe încrucișate.</td>
+      <td class="num">3461</td>
+      <td><span class="muted">niciuna</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-stream-length</code></td>
+      <td>Face greșită lungimea pe care o declară primul flux al unui PDF, deci un cititor care are încredere în ea citește dincolo de sfârșitul fluxului sau se oprește înainte.</td>
+      <td class="num">3469</td>
+      <td><span class="muted">niciuna</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-xref-offsets</code></td>
+      <td>Mută fiecare offset din tabelul de referințe încrucișate al unui PDF cu un octet mai departe, deci niciun obiect nu este acolo unde spune tabelul.</td>
+      <td class="num">3467</td>
+      <td><span class="muted">niciuna</span></td>
+    </tr>
+    <tr>
       <td><code>truncate</code></td>
       <td>Taie sfârșitul fișierului și păstrează exact dimensiunea cerută, așa cum îl lasă o încărcare sau o copiere întreruptă.</td>
       <td class="num">4</td>

@@ -38,6 +38,15 @@ var levels = map[string]int{
 	CompressBest:    9,
 }
 
+// Level is the flate level a word of the compression setting means, for a
+// format that compresses with the same words and refuses on its own terms -
+// a PDF compresses what its pages show, so neither refusal of ReadCompression
+// is true of it. False for a word that is not one of the four.
+func Level(word string) (int, bool) {
+	level, known := levels[word]
+	return level, known
+}
+
 // Squeeze is what a container should do with the bytes.
 type Squeeze struct {
 	// Name is the word the person asked for, for the manifest.

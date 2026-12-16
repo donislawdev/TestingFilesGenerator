@@ -266,6 +266,22 @@
         "groups": "Jakie rozmiary zawiera zestaw: `screens` to rozmiary ekranów, `avatars` to zdjęcia profilowe, a `social` to okładki, banery, posty i miniatury. Zostaw `all`, żeby dostać wszystkie.",
         "content": "Co pokazuje obrazek. Obraz testowy to wzór do sprawdzania, jak plik jest odczytywany. Obraz zastępczy to jednolity kolor z napisem na środku, do układania strony, zanim powstaną prawdziwe obrazki."
       }
+    },
+    "pdf-intake": {
+      "question": "Czy mój system radzi sobie z PDF-ami, które ludzie naprawdę wysyłają?",
+      "title": "Przyjmowanie PDF-ów",
+      "pageTitle": "Pliki PDF do testów - skany, formularze, hasła i uszkodzone",
+      "description": "Pliki PDF, jakie ludzie wysyłają: od jednej strony do 500, skan, formularz, obrócona strona, załącznik, dwa zablokowane i siedem uszkodzonych, każdy z opisem, co powinno się stać.",
+      "catches": [
+        "skan bez tekstu do zaznaczenia, zapisany jako pusty dokument albo odrzucony jako nieczytelny",
+        "strona, którą dokument każe obrócić, pokazana prosto, albo strona pozioma przycięta do szerokości pionowej",
+        "zablokowany dokument, który wywraca wyciąganie tekstu, zamiast zostać odrzucony z podaniem powodu",
+        "plik ucięty przez zerwane połączenie, zapisany tak, jakby był cały",
+        "długi dokument, przy którym podgląd przekracza limit czasu, albo zapisany tylko z pierwszymi stronami"
+      ],
+      "details": {
+        "pages": "Ile stron ma długi dokument. Liczba jest w nazwie pliku, a budżet powyżej zmienia się razem z nią."
+      }
     }
   },
   "commands": {
@@ -300,6 +316,7 @@
     "rows": "wierszy",
     "columns": "kolumn",
     "slides": "slajdów",
+    "pages": "stron",
     "hertz": "herców",
     "megapixels": "megapikseli",
     "decimal places": "miejsc po przecinku",
@@ -319,6 +336,7 @@
     "one line of up to 100 characters": "jeden wiersz do 100 znaków",
     "a colour such as `cccccc` or `ccc`": "kolor, na przykład `cccccc` albo `ccc`",
     "the password, in plain text": "hasło, zwykłym tekstem",
+    "printable ASCII, up to 32 characters, or 127 with aes-256": "drukowalne znaki ASCII, do 32 znaków albo do 127 przy aes-256",
     "any text": "dowolny tekst",
     "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`": "data, np. `2024-02-29` albo `2024-02-29T13:45:00+02:00`, albo `none`",
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "chwila w UTC, np. `2026-08-01T12:00:00Z`"
@@ -380,7 +398,12 @@
   "damages": {
     "append-junk": "Dopisuje losowe bajty za końcem pliku i zachowuje dokładnie rozmiar, o który prosiłeś, tak jak przychodzi plik z czymś przyklejonym na końcu.",
     "truncate": "Odcina koniec pliku i zachowuje dokładnie rozmiar, o który prosiłeś, tak jak zostawia go przerwane wysyłanie albo kopiowanie.",
-    "zero-head": "Nadpisuje pierwsze bajty pliku zerami, nie zmieniając jego długości. Większość czytników zagląda tam najpierw, więc to uszkodzenie zauważy prawie wszystko."
+    "zero-head": "Nadpisuje pierwsze bajty pliku zerami, nie zmieniając jego długości. Większość czytników zagląda tam najpierw, więc to uszkodzenie zauważy prawie wszystko.",
+    "pdf-eof-marker": "Zmienia linię %%EOF, która kończy PDF, na %%EOX, więc plik nie ma znacznika końca pliku.",
+    "pdf-missing-pages": "Kieruje katalog PDF-a do drzewa stron, którego nie ma w pliku, więc czytnik nie znajduje w dokumencie żadnej strony. Czytniki odrzucają taki plik albo otwierają go bez stron.",
+    "pdf-startxref": "Kieruje linię startxref na końcu PDF-a na pierwszy bajt pliku, gdzie nie ma tablicy odsyłaczy (xref).",
+    "pdf-stream-length": "Psuje długość, którą deklaruje pierwszy strumień PDF-a, więc czytnik, który jej ufa, czyta za koniec strumienia albo kończy przed nim.",
+    "pdf-xref-offsets": "Przesuwa o jeden bajt dalej każdy adres w tablicy odsyłaczy (xref) PDF-a, więc żaden obiekt nie leży tam, gdzie wskazuje tablica."
   },
   "tools": {
     "archive-scan": "Czy to archiwum można bezpiecznie rozpakować?",

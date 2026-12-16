@@ -296,6 +296,7 @@ for, and the manifest says how your system should react to it:
 |---|---|
 | `empty-and-minimal` | Does a file that is valid and as small as the format allows get through? |
 | `filename-handling` | Will my system store, show and give back a file name it did not expect? |
+| `pdf-intake` | Does my system handle the PDFs people actually send? |
 | `picture-sizes` | Does my system take pictures at the sizes screens and platforms use? |
 | `size-boundaries` | Is a size limit enforced exactly where it is declared? |
 | `tabular-import` | Does my table import survive what real tools export? |
@@ -553,6 +554,26 @@ format:
 | `truncate` | cuts the end off, the way an interrupted upload leaves a file (`missing`, the percent of the whole file that is gone, 50 unless you say otherwise) |
 | `append-junk` | writes random bytes after the end (`bytes`, 64 unless you say otherwise) |
 
+Five more break one part of a PDF's structure and change nothing else, so the
+file keeps its size and every other byte:
+
+| damage | what it does |
+|---|---|
+| `pdf-xref-offsets` | moves every entry of the cross reference table one byte further |
+| `pdf-startxref` | points the startxref line at the start of the file, where there is no table |
+| `pdf-eof-marker` | changes the closing `%%EOF` to `%%EOX` |
+| `pdf-stream-length` | makes the length the first stream declares wrong |
+| `pdf-missing-pages` | points the catalog at a page tree the file does not have |
+
+They work on PDF files only. `tfg damage` prints `Only for: pdf` under each and
+`tfg damage --json` carries `formats`. A run asking for one on another format
+is refused before anything is written, with exit code 4 when the damage comes
+from `--damage` and 3 when it comes from a recipe. The damage list in the window
+shows only the damages the chosen format takes. PDF readers rebuild a
+broken cross reference table and read a file with no `%%EOF`, so for the first
+four the manifest says the outcome depends on your system. Every reader refuses
+a PDF with no pages, so for `pdf-missing-pages` it expects a rejection.
+
 Where the damage breaks the rules of the format, the manifest records the file as
 expected to be rejected, with certainty. Where readers differ - a text cut short is
 still text, and most viewers skip bytes after the end of a PNG - it says the outcome
@@ -603,7 +624,10 @@ Write `sanitize` if the system under test is meant to repair the file, or
 `unspecified` if that is the question you are asking - both of those, and
 `reject`, work as they always did. `truncate` placed after `append-junk` is
 refused, because it would cut away the bytes that were added, and so is a damage
-that changes the length of an archive that takes its size from what it holds.
+that changes the length of an archive that takes its size from what it holds. A
+PDF damage listed with `truncate` or `zero-head` is refused for the same reason:
+either could cut away or write over the part it breaks. So is one PDF damage listed
+twice, because the second can put back the bytes the first broke.
 
 ## 📜 Recipes
 
@@ -773,7 +797,7 @@ recipe. `tfg formats <id>` prints the allowed range or list for each:
 
 | format | settings |
 |---|---|
-| `pdf` | `pages`, `page_size`, `orientation`, `rotate`, `pdf_version`, the page content `content` and `images`, the forms and links `form_fields`, `bookmarks`, `links`, the attached files `attachments`, `attachment_format`, `attachment_size`, and the document properties `title`, `author`, `subject`, `keywords`, `creator`, `producer`, `created`, `modified` |
+| `pdf` | `pages`, `page_size`, `orientation`, `rotate`, `pdf_version`, `compression`, the page content `content` and `images`, the forms and links `form_fields`, `bookmarks`, `links`, the attached files `attachments`, `attachment_format`, `attachment_size`, the lock `encryption`, `password`, `owner_password`, `permissions`, and the document properties `title`, `author`, `subject`, `keywords`, `creator`, `producer`, `created`, `modified` |
 | `png` | `width`, `height`, `content`, `text`, `background`, `foreground`, `guides` |
 | `bmp`, `tiff`, `webp` | `width`, `height` |
 | `gif` | `width`, `height`, `frames` |
@@ -807,11 +831,12 @@ tfg generate --format jpg --size 500kb --set width=1920 --set height=1080 --set 
 wrong size.** The message names the format, the smallest it can be, the reason
 for that floor and what to do instead. `tfg formats` lists every floor.
 
-**A locked archive is a fixture, not protection.** `password` and `encryption`
-produce an archive that real readers open with a password, which is what makes it
-useful for testing one. It offers no confidentiality: the key is worked out from
-the run seed so that the same recipe gives the same archive on every machine, and
-the password is written into the manifest beside the file so a test can open it.
+**A locked archive or PDF is a fixture, not protection.** `password` and `encryption`
+produce a file that real readers open with a password, which is what makes it
+useful for testing one. It offers no confidentiality: the lock is worked out from
+the run seed and the password so that the same recipe gives the same file on every
+machine, and the passwords are written into the manifest beside the file so a test
+can open it.
 
 ## 🧾 The manifest
 

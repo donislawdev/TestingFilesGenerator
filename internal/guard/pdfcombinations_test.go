@@ -3,6 +3,7 @@ package guard
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"testing"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
@@ -24,9 +25,10 @@ func TestTheMinimumOfAPdfStandsWhateverTheSeedIsWithEveryPartAtOnce(t *testing.T
 		t.Fatalf("pdf is not registered: %v", err)
 	}
 	seeds := sweptSeeds()
-	checked := 0
+	checked, squeezed, scanned := 0, 0, 0
+	methods := map[string]int{}
 	for _, props := range everyPartAtOnce() {
-		name := fmt.Sprintf("%s %s %s %s", props["page_size"], props["orientation"], props["content"], props["images"])
+		name := fmt.Sprintf("%s %s %s %s %s %s", props["page_size"], props["orientation"], props["content"], props["images"], props["compression"], props["encryption"])
 		r := format.Request{Label: true, Properties: props}
 		floor := d.SmallestAccepted(r)
 		plan := func(seed uint64, bytes int64) error {
@@ -42,9 +44,18 @@ func TestTheMinimumOfAPdfStandsWhateverTheSeedIsWithEveryPartAtOnce(t *testing.T
 			t.Errorf("%s: %s", name, problem)
 		}
 		checked++
+		if props["compression"] != "" {
+			squeezed++
+		}
+		if props["content"] == "scan" {
+			scanned++
+		}
+		if method := props["encryption"]; method != "" {
+			methods[method]++
+		}
 	}
-	if checked < 30 {
-		t.Fatalf("checked %d combinations, so the papers or the parts were not all reached", checked)
+	if checked < 30 || squeezed < 18 || scanned < 18 || len(methods) < 4 {
+		t.Fatalf("checked %d combinations, %d of them compressed and %d scanned, locked %v, so the papers, the parts or the methods were not all reached", checked, squeezed, scanned, methods)
 	}
 
 	// The check sees a floor that moves: the same plan asked one byte less
@@ -66,18 +77,41 @@ func TestTheMinimumOfAPdfStandsWhateverTheSeedIsWithEveryPartAtOnce(t *testing.T
 // everyPartAtOnce is a document carrying every part a setting adds - the
 // form, bookmarks, both links, an attached file, the document properties and a
 // picture - under each kind of page content, on every paper both ways up.
+//
+// And the same with the pages compressed, where the length of a page comes
+// from the longest of its variants and those differ with the height its
+// content starts at - and for a scan with the width of its paper and the
+// number of lines the page has room for. Only on A5, where the parts leave the least room, and on
+// mixed paper, where the pages of one document start at different heights:
+// the sweep without compression takes 22 s (2026-12-15), and all of it again
+// compressed would about double that. The three levels take turns. On mixed
+// paper the compressed pages are locked as well, the four methods in turn:
+// AES grows a stream a block at a time, so the longest variant of a page has
+// to stay the longest once it is encrypted.
 func everyPartAtOnce() []map[string]string {
 	var out []map[string]string
+	levels := []string{"fast", "default", "best"}
+	methods, lockedSoFar := []string{"aes-128", "aes-256", "rc4-40", "rc4-128"}, 0
 	for _, paper := range []string{"a4", "a5", "a3", "letter", "legal", "mixed"} {
 		for _, turn := range []string{"portrait", "landscape", "mixed"} {
-			for _, look := range [][2]string{{"text", "jpg"}, {"table", "png"}, {"print-test", "jpg"}} {
-				out = append(out, map[string]string{
+			for _, look := range [][2]string{{"text", "jpg"}, {"table", "png"}, {"print-test", "jpg"}, {"scan", "png"}} {
+				part := map[string]string{
 					"pages": "3", "page_size": paper, "orientation": turn,
 					"content": look[0], "images": look[1],
 					"form_fields": "all", "bookmarks": "pages", "links": "both",
 					"attachments": "1", "attachment_format": "txt", "attachment_size": "1kb",
 					"title": "Every part", "author": "Accounts",
-				})
+				}
+				out = append(out, part)
+				if paper == "a5" || paper == "mixed" {
+					squeezed := maps.Clone(part)
+					squeezed["compression"] = levels[len(out)%len(levels)]
+					if paper == "mixed" {
+						squeezed["encryption"], squeezed["password"] = methods[lockedSoFar%len(methods)], "secret"
+						lockedSoFar++
+					}
+					out = append(out, squeezed)
+				}
 			}
 		}
 	}
@@ -99,6 +133,12 @@ func carriesEveryPart(described map[string]any, asked map[string]string) error {
 	}
 	if got := fmt.Sprint(described["attachments"]); got != "1" {
 		return fmt.Errorf("the manifest says %s attached files and one was asked for", got)
+	}
+	if level := asked["compression"]; level != "" && described["compressed"] != true {
+		return fmt.Errorf("the manifest says compressed %v and compression %s was asked for", described["compressed"], level)
+	}
+	if method := asked["encryption"]; method != "" && described["encryption"] != method {
+		return fmt.Errorf("the manifest says encryption %v and %s was asked for", described["encryption"], method)
 	}
 	return nil
 }

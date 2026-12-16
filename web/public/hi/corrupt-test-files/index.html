@@ -232,6 +232,36 @@ tfg generate --format jpg --size 500kb --damage append-junk --out ./tail</code><
       <td><code>bytes</code></td>
     </tr>
     <tr>
+      <td><code>pdf-eof-marker</code></td>
+      <td>PDF को ख़त्म करने वाली %%EOF लाइन को %%EOX बना देता है, इसलिए फ़ाइल में फ़ाइल-अंत का निशान नहीं रहता।</td>
+      <td class="num">3463</td>
+      <td><span class="muted">कोई नहीं</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-missing-pages</code></td>
+      <td>PDF के कैटलॉग को ऐसे पेज ट्री की ओर भेजता है जो फ़ाइल में है ही नहीं, इसलिए रीडर को दस्तावेज़ में कोई पेज नहीं मिलता। रीडर ऐसी फ़ाइल को ठुकरा देते हैं या बिना पेज के खोलते हैं।</td>
+      <td class="num">3469</td>
+      <td><span class="muted">कोई नहीं</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-startxref</code></td>
+      <td>PDF के अंत की startxref लाइन को फ़ाइल के पहले बाइट की ओर भेजता है, जहाँ कोई क्रॉस-रेफ़रेंस टेबल नहीं है।</td>
+      <td class="num">3461</td>
+      <td><span class="muted">कोई नहीं</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-stream-length</code></td>
+      <td>PDF की पहली स्ट्रीम जो लंबाई बताती है उसे ग़लत कर देता है, इसलिए उस पर भरोसा करने वाला रीडर स्ट्रीम के अंत के आगे तक पढ़ता है या उससे पहले रुक जाता है।</td>
+      <td class="num">3469</td>
+      <td><span class="muted">कोई नहीं</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-xref-offsets</code></td>
+      <td>PDF की क्रॉस-रेफ़रेंस टेबल के हर ऑफ़सेट को एक बाइट आगे खिसका देता है, इसलिए कोई ऑब्जेक्ट वहाँ नहीं मिलता जहाँ टेबल बताती है।</td>
+      <td class="num">3467</td>
+      <td><span class="muted">कोई नहीं</span></td>
+    </tr>
+    <tr>
       <td><code>truncate</code></td>
       <td>फ़ाइल का अंत काट देता है और ठीक वही आकार रखता है जो आपने माँगा, जैसे बीच में टूटा अपलोड या कॉपी उसे छोड़ता है।</td>
       <td class="num">4</td>

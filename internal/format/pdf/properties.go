@@ -25,6 +25,44 @@ const formsAndLinks = "Forms and links"
 // pageContentGroup is the block of settings for what the pages show.
 const pageContentGroup = "Page content"
 
+// lockGroup is the block of settings for the password and what a reader lets
+// a person do. Folded, because most runs leave the document open.
+const lockGroup = "Password and permissions"
+
+// The methods that lock a document, which the password and the permissions
+// say something about.
+var lockMethods = []string{archive.AES128, archive.AES256, rc4Bits128, rc4Bits40}
+
+// whileLocked is when the password and the permissions say anything: a menu
+// opens on its default and sends it, so a password with the encryption left at
+// none is somebody who did not choose how to lock with it, refused for the
+// reason the archives give (archive.whileLocked).
+var whileLocked = format.When(archive.Encryption, lockMethods...).
+	For(core.Says("pdf.APasswordLocks", "a password locks the document"))
+
+// aesNeedsVersion is the rule AES has: PDF 1.7. AES-128 came in 1.6 and
+// AES-256 as an extension of 1.7, so a document saying 1.4 and locked with
+// either would claim a version that cannot have it, and raising the version
+// unasked would write a file the recipe did not describe.
+var aesNeedsVersion = format.Requirement{
+	When:    format.When(archive.Encryption, archive.AES128, archive.AES256),
+	Must:    format.Is{Setting: "pdf_version", Values: []string{defaultVersion}},
+	Because: core.Says("pdf.AesNeedsVersion", "AES encryption needs PDF 1.7"),
+}
+
+// permissionsNeedAnOwner is the rule permissions have: an owner password. An
+// empty one is the password, and a reader opening the document with the
+// owner password allows everything, so without one the permissions would
+// hold against nobody.
+var permissionsNeedAnOwner = format.Requirement{
+	When:    format.When(permissionsKey, noCopy, noEdit, noPrint, none),
+	Must:    format.Is{Setting: ownerPasswordKey, Given: true},
+	Because: core.Says("pdf.PermissionsNeedAnOwner", "permissions hold only against a reader without the owner password"),
+}
+
+// passwordShape is what a password accepts - words for a person, no password.
+const passwordShape = "printable ASCII, up to 32 characters, or 127 with aes-256" //nolint:gosec // G101: words about a password, not one
+
 // nextPageNeedsTwo is the rule a link to the next page has: two pages or more.
 // On a single page the link would lead to the page it is on, and a test of how
 // an application follows a link inside a document would follow nothing.
@@ -107,19 +145,37 @@ var properties = []format.Property{
 	},
 	{
 		Name: "pdf_version", Kind: format.PropertyChoice,
-		Choices: []string{"1.4", defaultVersion},
-		Default: defaultVersion,
-		Detail: "The version written at the start of the file. Nothing else changes, " +
-			"because the document uses nothing newer than 1.4.",
+		Choices:  []string{"1.4", defaultVersion},
+		Default:  defaultVersion,
+		Requires: []format.Requirement{aesNeedsVersion},
+		Detail: "The version written at the start of the file. AES encryption needs 1.7. " +
+			"Otherwise nothing else changes, because the rest of the document uses nothing newer than 1.4.",
+	},
+	{
+		// The same words as the archives, so a person choosing how hard to
+		// squeeze chooses the same way in every format that offers it.
+		Name: archive.Compression, Kind: format.PropertyChoice,
+		Choices: []string{archive.CompressBest, archive.CompressDefault, archive.CompressFast, archive.CompressNone},
+		Default: archive.CompressNone,
+		Detail: "Compresses what the pages show, the way most PDF writers do. " +
+			"A page of text takes about a third of its size with none, and a scanned page of A4 about 20 KB instead of 484 KB. " +
+			"Attached files and pictures stay as they are. " +
+			"Fast leaves pages a few percent larger than default, and best is almost the same as default. " +
+			"The smallest size you can ask for allows for the longest page any seed can draw, " +
+			"so it is 20 to 40 bytes a page above what one particular file needs.",
 	},
 	{
 		Name: "content", Kind: format.PropertyChoice, Group: pageContentGroup,
-		Choices: []string{contentText, contentTable, contentPrintTest},
+		Choices: []string{contentText, contentTable, contentPrintTest, contentScan},
 		Default: contentText,
 		Detail: "What every page shows under its heading. Text is lines of words. " +
 			"Table is items with a quantity, a unit price and an amount, and the total of the page under them. " +
 			"Print test is patches of the four printer inks and of red, green and blue, a ramp of greys, " +
 			"lines from 2 pt down to 0.1 pt and text from 6 pt to 12 pt, with a mark at each corner of the page. " +
+			"Scan is a black and white picture of a printed page at 200 dpi, with its heading, lines of words and label, " +
+			"and no text a reader can select. The manifest lists the words as ocr_text, so a test can check what OCR reads. " +
+			"Links, form fields and pictures are drawn over the scan, so their words can still be selected. " +
+			"A scanned page of A4 is 484 KB with compression none and about 20 KB compressed. " +
 			"A page with little room shows fewer rows or parts, down to none.",
 	},
 	{
@@ -215,5 +271,43 @@ var properties = []format.Property{
 		Name: "modified", Kind: format.PropertyText, Shape: dateText, Group: documentProperties,
 		Detail: "When the document says it was last changed, written the same way as created. " +
 			"Left empty, the document has no such date.",
+	},
+	{
+		// The same word and the AES words of the archives, so a person
+		// locking a file locks it the same way in every format that offers it.
+		Name: archive.Encryption, Kind: format.PropertyChoice, Group: lockGroup,
+		Choices: append([]string{archive.NoEncryption}, lockMethods...),
+		Default: archive.NoEncryption,
+		Detail: "Locks the document the way PDF writers do. A reader asks for the password before it shows anything, " +
+			"unless the password is left empty. RC4 is the old method every reader opens, and AES needs PDF 1.7. " +
+			"A locked document from this tool is a fixture rather than protection - the key comes from the run seed, " +
+			"so the same recipe gives the same document on any machine, and the passwords are written into the manifest beside it.",
+	},
+	{
+		Name: archive.Password, Kind: format.PropertyText, Group: lockGroup,
+		Secret:   true,
+		OnlyWhen: whileLocked,
+		Shape:    passwordShape,
+		Detail: "The password a reader asks for before it opens the document. Left empty, the document opens " +
+			"without asking and only the permissions hold. It is written into the manifest as you typed it.",
+	},
+	{
+		Name: ownerPasswordKey, Kind: format.PropertyText, Group: lockGroup,
+		Secret:   true,
+		OnlyWhen: whileLocked,
+		Requires: []format.Requirement{permissionsNeedAnOwner},
+		Shape:    passwordShape,
+		Detail: "The password that opens the document with every permission, the one its author would use. " +
+			"Left empty, it is the same as the password. It is written into the manifest as you typed it.",
+	},
+	{
+		Name: permissionsKey, Kind: format.PropertyChoice, Group: lockGroup,
+		OnlyWhen: whileLocked,
+		Choices:  []string{permitAll, noCopy, noEdit, noPrint, none},
+		Default:  permitAll,
+		Detail: "What a reader lets a person do once the document is open. No printing stops printing, " +
+			"no copying stops copying text and pictures out, no editing stops changes to pages, notes and form fields, " +
+			"and none stops all three. They need an owner password. A reader decides itself whether to honour them, " +
+			"and some do not.",
 	},
 }

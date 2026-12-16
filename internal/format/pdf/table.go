@@ -6,14 +6,13 @@ package pdf
 import (
 	"fmt"
 	"strings"
-
-	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
 
 const (
 	contentText      = "text"
 	contentTable     = "table"
 	contentPrintTest = "print-test"
+	contentScan      = "scan"
 
 	// tableRow is the height of one row of the table, and tableItems the most
 	// rows of items a page has, however tall its paper.
@@ -64,17 +63,16 @@ type item struct {
 	cents, amount int64
 }
 
-// tableContent is the table of page index, in the room its sheet s leaves
-// from the first line of body text down to bottom, on paper width wide. A
-// page with no room for one item has no table, the way a page with no room
-// for a line has no text.
-func tableContent(m memo, s sheet, index, width int) string {
+// tableContent is a table with rows drawn from rng, in the room the sheet s
+// leaves from the first line of body text down to bottom, on paper width
+// wide. A page with no room for one item has no table, the way a page with no
+// room for a line has no text.
+func tableContent(rng interface{ IntN(int) int }, s sheet, width int) string {
 	top := s.body + tableTop
 	items := min(tableItems, (top-bottom)/tableRow-2)
 	if items < 1 {
 		return ""
 	}
-	rng := core.NewRand(core.FileSeed(m.seed, index))
 	rows := make([]item, items)
 	var total int64
 	for i := range rows {
