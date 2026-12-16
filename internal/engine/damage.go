@@ -57,6 +57,12 @@ func prepareDamage(t *Target, desc format.Descriptor) (format.Descriptor, error)
 	if eaten := t.Damage.Eaten(); eaten != nil {
 		return desc, eaten
 	}
+	if aimed := t.Damage.PlaceConflict(desc); aimed != nil {
+		return desc, aimed
+	}
+	if over := t.Damage.Overwritten(); over != nil {
+		return desc, over
+	}
 	if sized := t.Damage.SizeConflict(t.SizeFromContents, t.Smallest); sized != nil {
 		return desc, sized
 	}

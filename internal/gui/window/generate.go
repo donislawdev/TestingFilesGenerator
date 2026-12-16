@@ -459,6 +459,7 @@ func (g *Generate) onFormatChosen(id string) {
 	g.propBox.RemoveAll()
 	g.props = nil
 	g.sizing.offerFor(id)
+	offerDamagesFor(g.damage.pick, id)
 	// The fields of the format that was chosen before this one go with their
 	// boxes. Left in the registry they would be places a refusal could still be
 	// put, under widgets no longer on the screen.

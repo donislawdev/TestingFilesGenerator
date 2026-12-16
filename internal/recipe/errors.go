@@ -61,6 +61,12 @@ func (p Problem) Reworded(name string, w core.Wording) string {
 // Said is the whole problem, for a window that says it in its own language,
 // with the setting slot left for the window to fill.
 func (p Problem) Said() core.Said {
+	// A fix borrowed from a refusal said on its own as well - a damage's
+	// Instead - is a whole sentence, and a second full stop after it would be
+	// one too many.
+	if strings.HasSuffix(p.Fix.String(), ".") {
+		return core.Says("recipe.ProblemFixEnds", "%s - %s.\n  %s", core.A("What", p.What), core.A("Why", p.Why), core.A("Fix", p.Fix))
+	}
 	return core.Says("recipe.Problem", "%s - %s.\n  %s.", core.A("What", p.What), core.A("Why", p.Why), core.A("Fix", p.Fix))
 }
 

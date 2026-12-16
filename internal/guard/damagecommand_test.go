@@ -12,6 +12,7 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/cli"
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
+	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	_ "github.com/donislawdev/TestingFilesGenerator/internal/format/all"
 )
@@ -128,14 +129,21 @@ func TestTheSmallestFileTheDamageCommandAnnouncesIsOneARunAccepts(t *testing.T) 
 
 	for _, d := range all {
 		floor := announcedFloor(t, d.ID)
-		if floor < smallestFile {
+		on, flags := "txt", []string{"--clean"}
+		if fits := d.Formats(); len(fits) > 0 {
+			// A damage made for some formats announces the smallest damaged
+			// file of them, with the label both surfaces write by default
+			// (engine.DamageFloor) - so it is asked of the format that gave
+			// the number, label and all.
+			on, flags = carrierOf(t, d, floor), nil
+		} else if floor < smallestFile {
 			t.Fatalf("%s says it needs %d B and the smallest txt is %d B, so this "+
 				"guard can no longer put the question", d.ID, floor, smallestFile)
 		}
 
 		at := strconv.FormatInt(floor, 10)
-		code, _, errOut := run(t, "generate", "--format", "txt", "--size", at,
-			"--damage", d.ID, "--clean", "--out", t.TempDir())
+		code, _, errOut := run(t, append([]string{"generate", "--format", on, "--size", at,
+			"--damage", d.ID, "--out", t.TempDir()}, flags...)...)
 		if code != cli.ExitOK {
 			t.Errorf("%s announces %s B as the smallest file and a run of exactly that "+
 				"ended with %d: %s", d.ID, at, code, errOut)
@@ -145,8 +153,8 @@ func TestTheSmallestFileTheDamageCommandAnnouncesIsOneARunAccepts(t *testing.T) 
 		// everything. One byte under has to be refused, and the refusal has to
 		// name the number that was announced rather than only saying no.
 		under := strconv.FormatInt(floor-1, 10)
-		code, _, errOut = run(t, "generate", "--format", "txt", "--size", under,
-			"--damage", d.ID, "--clean", "--out", t.TempDir())
+		code, _, errOut = run(t, append([]string{"generate", "--format", on, "--size", under,
+			"--damage", d.ID, "--out", t.TempDir()}, flags...)...)
 		if code == cli.ExitOK {
 			t.Errorf("%s announces %s B as the smallest file and a run of %s B was accepted",
 				d.ID, at, under)
@@ -156,6 +164,23 @@ func TestTheSmallestFileTheDamageCommandAnnouncesIsOneARunAccepts(t *testing.T) 
 				d.ID, under, at, errOut)
 		}
 	}
+}
+
+// carrierOf is the format, among those the damage d is made for, whose
+// smallest damaged file is the floor announced.
+func carrierOf(t *testing.T, d damage.Descriptor, floor int64) string {
+	t.Helper()
+	for _, id := range d.Formats() {
+		f, err := format.Get(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if engine.SmallestDamaged(f, damage.Chain{{ID: d.ID}}, format.Request{Label: true}) == floor {
+			return id
+		}
+	}
+	t.Fatalf("%s announces %d B, and no format it is made for has that smallest file", d.ID, floor)
+	return ""
 }
 
 // announcedFloor is the smallest file the command prints for one damage, read
@@ -191,9 +216,10 @@ func TestTheMachineReadableDamageListCarriesTheWholeDeclaration(t *testing.T) {
 	}
 
 	var entries []struct {
-		ID                string `json:"id"`
-		Detail            string `json:"detail"`
-		SmallestFileBytes int64  `json:"smallest_file_bytes"`
+		ID                string   `json:"id"`
+		Detail            string   `json:"detail"`
+		SmallestFileBytes int64    `json:"smallest_file_bytes"`
+		Formats           []string `json:"formats"`
 		Parameters        []struct {
 			Name    string `json:"name"`
 			Kind    string `json:"kind"`
@@ -232,9 +258,12 @@ func TestTheMachineReadableDamageListCarriesTheWholeDeclaration(t *testing.T) {
 		if e.Detail != d.Detail {
 			t.Errorf("%s: the list says %q and the registry says %q", e.ID, e.Detail, d.Detail)
 		}
-		if e.SmallestFileBytes != d.Floor(d.Defaults()) {
+		if e.SmallestFileBytes != engine.DamageFloor(d) {
 			t.Errorf("%s: the list says %d B and the declaration says %d B",
-				e.ID, e.SmallestFileBytes, d.Floor(d.Defaults()))
+				e.ID, e.SmallestFileBytes, engine.DamageFloor(d))
+		}
+		if strings.Join(e.Formats, ",") != strings.Join(d.Formats(), ",") {
+			t.Errorf("%s: the list says it is made for %v and the declaration fits %v", e.ID, e.Formats, d.Formats())
 		}
 		if e.PolicyDependent == nil {
 			t.Errorf("%s: policy_dependent is missing, and it is promised for every damage so a script reads one key", e.ID)
@@ -330,7 +359,13 @@ func TestTheDamageCommandSaysInWordsWhereTheOutcomeDependsOnTheReader(t *testing
 			}
 		}
 		if len(d.Policy) == 0 {
-			if strings.TrimSpace(under) != d.Detail {
+			// The sentence, and for a damage made for some formats the line
+			// naming them - nothing about readers.
+			want := d.Detail
+			if fits := d.Formats(); len(fits) > 0 {
+				want += "\n    Only for: " + strings.Join(fits, ", ")
+			}
+			if strings.TrimSpace(under) != want {
 				t.Errorf("%s declares no format where readers differ, and the list prints more than its sentence under it:\n%s", d.ID, under)
 			}
 			continue

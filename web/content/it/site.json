@@ -290,7 +290,12 @@
   "damages": {
     "append-junk": "Scrive byte casuali dopo la fine del file e mantiene esattamente la dimensione richiesta, come arriva un file con qualcosa attaccato in fondo.",
     "truncate": "Taglia la fine del file e mantiene esattamente la dimensione richiesta, come la lascia un caricamento o una copia interrotti.",
-    "zero-head": "Sovrascrive con zeri i primi byte del file, lasciandone intatta la lunghezza. La maggior parte dei lettori guarda prima lì, quindi quasi tutto si accorge di questo danno."
+    "zero-head": "Sovrascrive con zeri i primi byte del file, lasciandone intatta la lunghezza. La maggior parte dei lettori guarda prima lì, quindi quasi tutto si accorge di questo danno.",
+    "pdf-eof-marker": "Cambia la riga %%EOF che chiude un PDF in %%EOX, quindi il file non ha più il marcatore di fine file.",
+    "pdf-missing-pages": "Fa puntare il catalogo di un PDF a un albero delle pagine che non è nel file, quindi un lettore non trova nessuna pagina nel documento. I lettori rifiutano un file così o lo aprono senza pagine.",
+    "pdf-startxref": "Fa puntare la riga startxref alla fine di un PDF al primo byte del file, dove non c'è nessuna tabella dei riferimenti incrociati.",
+    "pdf-stream-length": "Rende sbagliata la lunghezza dichiarata dal primo stream di un PDF, quindi un lettore che se ne fida legge oltre la fine dello stream o si ferma prima.",
+    "pdf-xref-offsets": "Sposta ogni offset della tabella dei riferimenti incrociati di un PDF di un byte più avanti, quindi nessun oggetto si trova dove dice la tabella."
   },
   "terms": {
     "oracleNone": "non applicabile",

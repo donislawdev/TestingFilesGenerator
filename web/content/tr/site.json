@@ -290,7 +290,12 @@
   "damages": {
     "append-junk": "Dosyanın sonundan sonra rastgele baytlar yazar ve istediğiniz boyutu tam olarak korur, tıpkı sonuna bir şey yapışmış bir dosyanın gelişi gibi.",
     "truncate": "Dosyanın sonunu keser ve istediğiniz boyutu tam olarak korur, tıpkı yarıda kalan bir yüklemenin ya da kopyalamanın bıraktığı gibi.",
-    "zero-head": "Dosyanın ilk baytlarını uzunluğuna dokunmadan sıfırlarla ezer. Okuyucuların çoğu önce oraya bakar, bu yüzden hemen her şey bu hasarı fark eder."
+    "zero-head": "Dosyanın ilk baytlarını uzunluğuna dokunmadan sıfırlarla ezer. Okuyucuların çoğu önce oraya bakar, bu yüzden hemen her şey bu hasarı fark eder.",
+    "pdf-eof-marker": "Bir PDF'i bitiren %%EOF satırını %%EOX yapar, böylece dosyada dosya sonu işareti kalmaz.",
+    "pdf-missing-pages": "Bir PDF'in kataloğunu dosyada olmayan bir sayfa ağacına yönlendirir, böylece okuyucu belgede hiç sayfa bulamaz. Okuyucular böyle bir dosyayı reddeder ya da sayfasız açar.",
+    "pdf-startxref": "Bir PDF'in sonundaki startxref satırını, çapraz başvuru tablosunun olmadığı dosyanın ilk baytına yönlendirir.",
+    "pdf-stream-length": "Bir PDF'in ilk akışının bildirdiği uzunluğu yanlış yapar, böylece ona güvenen bir okuyucu akışın sonundan öteye okur ya da daha önce durur.",
+    "pdf-xref-offsets": "Bir PDF'in çapraz başvuru tablosundaki her konumu bir bayt ileri kaydırır, böylece hiçbir nesne tablonun gösterdiği yerde olmaz."
   },
   "terms": {
     "oracleNone": "uygulanamaz",

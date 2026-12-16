@@ -630,4 +630,9 @@ var provenByProbe = map[string]string{
 	"TestEveryLockedPdfSurvivesItsReferenceTool": "its own canaries - a locked document with one hex digit of its U " +
 		"changed, and a document with no lock, must both be seen - and broken on 2026-12-16 by leaving the strings " +
 		"of every object unencrypted: red in all six cases, the title read back as noise.",
+	"TestEveryPlaceAFormatDeclaresIsMarkedOnceWhereItsBytesAre": "its own canary - every mark of the first file moved one byte on must be refused by its reader.",
+	"TestEveryPlaceADamageAimsAtIsMarkedByAFormat":              "it compares two lists the registries hold, red the day one names a place the other does not.",
+	"TestADamageAimedAtAPlaceTrustsOnlyAMarkMadeInTime":         "broken on 2026-12-16 by trusting a place marked after its first byte had gone out: red.",
+	"TestADamageAimedAtAPlaceIsRefusedForAFormatWithoutIt":      "its controls, the same damages on a PDF, must all be planned, so refusing every one is red.",
+	"TestADamageTheNewFormatCannotTakeStaysChosenAndIsRefused":  "it asserts the damage was chosen on a PDF first, so a screen that never offered it is red.",
 }

@@ -386,6 +386,7 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 	format.Mark(w, format.RoleEnd, table, behind-table)
 	format.Mark(w, format.RolePadding, behind, m.padLen)
 	format.Mark(w, format.RoleEnd, behind+m.padLen, int64(len(m.suffix)))
+	markPlaces(w, m, behind+m.padLen)
 
 	// The first part is always bytes - the header lines and the objects
 	// before any attached file - and the padding in front goes inside it.

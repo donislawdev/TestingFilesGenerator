@@ -10,6 +10,7 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
+	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 )
 
 // damageEntry is what "tfg damage --json" returns.
@@ -22,7 +23,8 @@ type damageEntry struct {
 	ID     string `json:"id"`
 	Detail string `json:"detail"`
 	// SmallestFileBytes is the smallest file this damage can be given, with
-	// its settings left at their defaults.
+	// its settings left at their defaults. For a damage made for some formats
+	// (Formats), the smallest file of those formats it can break.
 	//
 	// At the defaults on purpose, because that is the number somebody reading
 	// this column is about to ask a run for. The floor is a function of the
@@ -42,6 +44,12 @@ type damageEntry struct {
 	// file, and this is how a script learns before generating which files the
 	// manifest will be certain about.
 	PolicyDependent []policyEntry `json:"policy_dependent"`
+	// Formats is every format this damage can be given, for a damage aimed
+	// at one place of a format's structure - a PDF's cross reference table.
+	// Absent for a damage that breaks a file of any format, which is every
+	// damage written before these, so a script that never asked keeps
+	// reading the list the same way.
+	Formats []string `json:"formats,omitempty"`
 }
 
 // policyEntry is one format where a damage leaves the outcome to the reader.
@@ -69,6 +77,7 @@ func damageEntryFor(d damage.Descriptor) damageEntry {
 	return damageEntry{
 		ID: d.ID, Detail: d.Detail,
 		SmallestFileBytes: defaultFloor(d), Parameters: params, PolicyDependent: policy,
+		Formats: d.Formats(),
 	}
 }
 
@@ -104,10 +113,11 @@ func settingsNarrowing(when map[string][]string) string {
 // defaultFloor is the smallest file this damage takes when nobody states a
 // setting.
 //
-// Asked of the declaration rather than worked out here, so a damage whose floor
-// is arithmetic on two settings answers for itself.
+// Asked of the engine rather than worked out here, so a damage whose floor is
+// arithmetic on two settings answers for itself, and one made for some formats
+// gives the smallest file of those (engine.DamageFloor).
 func defaultFloor(d damage.Descriptor) int64 {
-	return d.Floor(d.Defaults())
+	return engine.DamageFloor(d)
 }
 
 // damageExample is the flag a person would type to use this damage, with its
@@ -138,6 +148,9 @@ func describeOneDamage(d damage.Descriptor, out io.Writer) {
 	fmt.Fprintf(out, "%s - smallest file %s with the settings below\n",
 		d.ID, core.ExactBytes(defaultFloor(d)))
 	fmt.Fprintf(out, "  %s\n", d.Detail)
+	if only := d.Formats(); len(only) > 0 {
+		fmt.Fprintf(out, "  Only for: %s\n", strings.Join(only, ", "))
+	}
 
 	describeDamageSettings(d, out)
 
@@ -180,21 +193,32 @@ func settingsColumn(d damage.Descriptor) string {
 }
 
 func listDamages(out io.Writer) {
-	fmt.Fprintf(out, "%-14s %-14s %s\n", "DAMAGE", "SMALLEST FILE", "SETTINGS")
-	for _, d := range damage.All() {
-		fmt.Fprintf(out, "%-14s %-14s %s\n",
-			d.ID, core.ExactBytes(defaultFloor(d)), settingsColumn(d))
+	all := damage.All()
+	// As wide as the longest id, so a new damage with a longer name never
+	// pushes its own row out of line.
+	width := len("DAMAGE")
+	for _, d := range all {
+		width = max(width, len(d.ID))
+	}
+	fmt.Fprintf(out, "%-*s %-14s %s\n", width, "DAMAGE", "SMALLEST FILE", "SETTINGS")
+	for _, d := range all {
+		fmt.Fprintf(out, "%-*s %-14s %s\n",
+			width, d.ID, core.ExactBytes(defaultFloor(d)), settingsColumn(d))
 		// The sentence under the row rather than in a column of its own. A
 		// damage id is not self describing the way a format id is - nobody
 		// reads "zero-head" and knows what comes out - so a list of names
 		// would say no more than the --damage flag help already says.
 		fmt.Fprintf(out, "    %s\n", d.Detail)
+		if only := d.Formats(); len(only) > 0 {
+			fmt.Fprintf(out, "    Only for: %s\n", strings.Join(only, ", "))
+		}
 		if len(d.Policy) > 0 {
 			fmt.Fprintf(out, "    Depends on your system in: %s\n", policyFormats(d))
 		}
 	}
 	fmt.Fprint(out, "\nRun \"tfg damage <id>\" for what one damage takes and why the outcome depends on your system where it does.\n")
 	fmt.Fprint(out, "The smallest file is what the default settings need. A format can need more, because some damages start from a larger file.\n")
+	fmt.Fprint(out, "A damage with an \"Only for\" line breaks one part of the structure of those formats, and any other format is refused.\n")
 }
 
 func damageUsage(w io.Writer, fs *flag.FlagSet, errOut io.Writer) {

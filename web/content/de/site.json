@@ -290,7 +290,12 @@
   "damages": {
     "append-junk": "Schreibt zufällige Bytes hinter das Ende der Datei und behält genau die angegebene Größe, so wie eine Datei ankommt, an deren Ende etwas hängt.",
     "truncate": "Schneidet das Ende der Datei ab und behält genau die angegebene Größe, so wie ein abgebrochener Upload oder Kopiervorgang die Datei hinterlässt.",
-    "zero-head": "Überschreibt die ersten Bytes der Datei mit Nullen und lässt ihre Länge unverändert. Die meisten Leser schauen zuerst dorthin, deshalb bemerkt fast alles diese Beschädigung."
+    "zero-head": "Überschreibt die ersten Bytes der Datei mit Nullen und lässt ihre Länge unverändert. Die meisten Leser schauen zuerst dorthin, deshalb bemerkt fast alles diese Beschädigung.",
+    "pdf-eof-marker": "Ändert die Zeile %%EOF am Ende einer PDF in %%EOX, sodass die Datei keine Dateiende-Markierung hat.",
+    "pdf-missing-pages": "Lässt den Katalog einer PDF auf einen Seitenbaum zeigen, der nicht in der Datei steht, sodass ein Leser im Dokument keine Seiten findet. Leser lehnen eine solche Datei ab oder öffnen sie ohne Seiten.",
+    "pdf-startxref": "Lässt die Zeile startxref am Ende einer PDF auf das erste Byte der Datei zeigen, wo keine Querverweistabelle steht.",
+    "pdf-stream-length": "Macht die Länge falsch, die der erste Stream einer PDF angibt, sodass ein Leser, der ihr vertraut, über das Ende des Streams hinaus liest oder vorher aufhört.",
+    "pdf-xref-offsets": "Verschiebt jeden Offset in der Querverweistabelle einer PDF um ein Byte nach hinten, sodass kein Objekt dort steht, wo die Tabelle es angibt."
   },
   "terms": {
     "oracleNone": "nicht zutreffend",

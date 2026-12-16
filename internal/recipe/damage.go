@@ -202,6 +202,17 @@ func refuseImpossibleDamage(p *problems, where spot, t Target) {
 		what, why, instead := eaten.Parts()
 		p.add(where.of(KeyDamage), whereWhat(where, what), why, instead)
 	}
+	if over := t.Damage.Overwritten(); over != nil {
+		what, why, instead := over.Parts()
+		p.add(where.of(KeyDamage), whereWhat(where, what), why, instead)
+	}
+	// A format this build does not know is refused on its own line.
+	if d, err := format.Get(t.Format); err == nil {
+		if aimed := t.Damage.PlaceConflict(d); aimed != nil {
+			what, why, instead := aimed.Parts()
+			p.add(where.of(KeyDamage), whereWhat(where, what), why, instead)
+		}
+	}
 	if sized := t.Damage.SizeConflict(t.SizeFromContents, t.Smallest); sized != nil {
 		what, why, instead := sized.Parts()
 		p.add(where.of(sized.AboutSetting()), whereWhat(where, what), why, instead)

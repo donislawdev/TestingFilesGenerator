@@ -145,7 +145,7 @@ func writeObjects(body *body, objects []object) []int64 {
 	offsets := make([]int64, 0, len(objects))
 	for i, o := range objects {
 		offsets = append(offsets, body.offset())
-		fmt.Fprintf(body, "%d 0 obj\n", i+1)
+		body.WriteString(objectHeader(i + 1))
 		switch {
 		case o.src != nil:
 			// A file ends however its format ends, and a picture wherever its

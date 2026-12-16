@@ -5,12 +5,16 @@ package pdf
 import (
 	"fmt"
 	"strings"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 )
 
 // places is where the parts of a document start, for its map: the first
-// object, the last, and the cross reference table the trailer follows.
+// object, the last, and the cross reference table the trailer follows - and
+// the places inside them a damage can be aimed at (bodyPlaces).
 type places struct {
 	objects, last, xref int64
+	named               []format.Place
 }
 
 // document builds everything up to the trailer, and the closing lines, of a
@@ -49,6 +53,7 @@ func document(m memo, front int64) (parts []part, suffix []byte, at places, err 
 	for _, off := range offsets {
 		fmt.Fprintf(&body, "%010d 00000 n \n", off+front)
 	}
+	at.named = bodyPlaces(objects, offsets, at.xref, body.offset())
 	fmt.Fprintf(&body, "trailer\n<</Size %d/Root %s/Info %s%s>>\n", len(offsets)+1, ref(catalogNumber), ref(infoNumber),
 		m.lock.trailer(n.encrypt))
 

@@ -381,7 +381,12 @@
   "damages": {
     "append-junk": "Dopisuje losowe bajty za końcem pliku i zachowuje dokładnie rozmiar, o który prosiłeś, tak jak przychodzi plik z czymś przyklejonym na końcu.",
     "truncate": "Odcina koniec pliku i zachowuje dokładnie rozmiar, o który prosiłeś, tak jak zostawia go przerwane wysyłanie albo kopiowanie.",
-    "zero-head": "Nadpisuje pierwsze bajty pliku zerami, nie zmieniając jego długości. Większość czytników zagląda tam najpierw, więc to uszkodzenie zauważy prawie wszystko."
+    "zero-head": "Nadpisuje pierwsze bajty pliku zerami, nie zmieniając jego długości. Większość czytników zagląda tam najpierw, więc to uszkodzenie zauważy prawie wszystko.",
+    "pdf-eof-marker": "Zmienia linię %%EOF, która kończy PDF, na %%EOX, więc plik nie ma znacznika końca pliku.",
+    "pdf-missing-pages": "Kieruje katalog PDF-a do drzewa stron, którego nie ma w pliku, więc czytnik nie znajduje w dokumencie żadnej strony. Czytniki odrzucają taki plik albo otwierają go bez stron.",
+    "pdf-startxref": "Kieruje linię startxref na końcu PDF-a na pierwszy bajt pliku, gdzie nie ma tablicy odsyłaczy (xref).",
+    "pdf-stream-length": "Psuje długość, którą deklaruje pierwszy strumień PDF-a, więc czytnik, który jej ufa, czyta za koniec strumienia albo kończy przed nim.",
+    "pdf-xref-offsets": "Przesuwa o jeden bajt dalej każdy adres w tablicy odsyłaczy (xref) PDF-a, więc żaden obiekt nie leży tam, gdzie wskazuje tablica."
   },
   "tools": {
     "archive-scan": "Czy to archiwum można bezpiecznie rozpakować?",

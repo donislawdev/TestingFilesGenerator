@@ -553,6 +553,25 @@ format:
 | `truncate` | cuts the end off, the way an interrupted upload leaves a file (`missing`, the percent of the whole file that is gone, 50 unless you say otherwise) |
 | `append-junk` | writes random bytes after the end (`bytes`, 64 unless you say otherwise) |
 
+Five more break one part of a PDF's structure and change nothing else, so the
+file keeps its size and every other byte:
+
+| damage | what it does |
+|---|---|
+| `pdf-xref-offsets` | moves every entry of the cross reference table one byte further |
+| `pdf-startxref` | points the startxref line at the start of the file, where there is no table |
+| `pdf-eof-marker` | changes the closing `%%EOF` to `%%EOX` |
+| `pdf-stream-length` | makes the length the first stream declares wrong |
+| `pdf-missing-pages` | points the catalog at a page tree the file does not have |
+
+They work on PDF files only. `tfg damage` prints `Only for: pdf` under each and
+`tfg damage --json` carries `formats`. A run asking for one on another format
+is refused before anything is written, with exit code 4, and the damage list in
+the window shows only the damages the chosen format takes. PDF readers rebuild a
+broken cross reference table and read a file with no `%%EOF`, so for the first
+four the manifest says the outcome depends on your system. Every reader refuses
+a PDF with no pages, so for `pdf-missing-pages` it expects a rejection.
+
 Where the damage breaks the rules of the format, the manifest records the file as
 expected to be rejected, with certainty. Where readers differ - a text cut short is
 still text, and most viewers skip bytes after the end of a PNG - it says the outcome
@@ -603,7 +622,9 @@ Write `sanitize` if the system under test is meant to repair the file, or
 `unspecified` if that is the question you are asking - both of those, and
 `reject`, work as they always did. `truncate` placed after `append-junk` is
 refused, because it would cut away the bytes that were added, and so is a damage
-that changes the length of an archive that takes its size from what it holds.
+that changes the length of an archive that takes its size from what it holds. A
+PDF damage listed with `truncate` or `zero-head` is refused for the same reason:
+either could cut away or write over the part it breaks.
 
 ## 📜 Recipes
 

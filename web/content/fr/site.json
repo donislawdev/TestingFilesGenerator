@@ -290,7 +290,12 @@
   "damages": {
     "append-junk": "Écrit des octets aléatoires après la fin du fichier et garde exactement la taille demandée, comme arrive un fichier avec quelque chose collé à sa fin.",
     "truncate": "Coupe la fin du fichier et garde exactement la taille demandée, comme le laisse un envoi ou une copie interrompus.",
-    "zero-head": "Écrase les premiers octets du fichier avec des zéros, sans toucher à sa longueur. La plupart des lecteurs regardent d'abord là, donc presque tout remarque ce dommage."
+    "zero-head": "Écrase les premiers octets du fichier avec des zéros, sans toucher à sa longueur. La plupart des lecteurs regardent d'abord là, donc presque tout remarque ce dommage.",
+    "pdf-eof-marker": "Remplace la ligne %%EOF qui termine un PDF par %%EOX, donc le fichier n'a plus de marqueur de fin de fichier.",
+    "pdf-missing-pages": "Fait pointer le catalogue d'un PDF vers une arborescence de pages absente du fichier, donc un lecteur ne trouve aucune page dans le document. Les lecteurs refusent un tel fichier ou l'ouvrent sans pages.",
+    "pdf-startxref": "Fait pointer la ligne startxref à la fin d'un PDF vers le premier octet du fichier, où il n'y a pas de table de références croisées.",
+    "pdf-stream-length": "Rend fausse la longueur que déclare le premier flux d'un PDF, donc un lecteur qui s'y fie lit au-delà de la fin du flux ou s'arrête avant.",
+    "pdf-xref-offsets": "Décale chaque position de la table de références croisées d'un PDF d'un octet plus loin, donc aucun objet ne se trouve là où la table l'indique."
   },
   "terms": {
     "oracleNone": "sans objet",

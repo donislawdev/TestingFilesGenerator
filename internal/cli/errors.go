@@ -344,6 +344,18 @@ func classifyDamage(err error) (int, bool) {
 	if errors.As(err, &unsized) {
 		return ExitUsage, true
 	}
+	var overwritten *damage.OverwrittenError
+	if errors.As(err, &overwritten) {
+		return ExitUsage, true
+	}
+	// A damage made for the structure of other formats is well formed, and
+	// this format has nothing it could break - the class of a size below the
+	// minimum. A script walking formats and damages reads it as a pair to
+	// skip.
+	var aimed *damage.PlaceError
+	if errors.As(err, &aimed) {
+		return ExitFormat, true
+	}
 	// The same class once more: a setting a damage does not take, or a value
 	// it does not allow, is wrong for every format and size. Asked before
 	// classifyFormat on purpose, because the refusal it wraps is the one a

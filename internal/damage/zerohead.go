@@ -61,7 +61,8 @@ func init() {
 					"Below four, some formats come out with damage no reader complains about.",
 			},
 		},
-		Floor: func(v Values) int64 { return int64(headBytes(v)) },
+		Floor:          func(v Values) int64 { return int64(headBytes(v)) },
+		WritesOverHead: true,
 		// A zeroed head breaks the rules of every format, measured 2026-11-09
 		// and again with every setting of every format on 2026-11-10
 		// (docs/DAMAGE-ETAP-2-2026-11-09.md section 2). The policy cases are

@@ -233,6 +233,36 @@ tfg generate --format jpg --size 500kb --damage append-junk --out ./tail</code><
       <td><code>bytes</code></td>
     </tr>
     <tr>
+      <td><code>pdf-eof-marker</code></td>
+      <td>Changes the %%EOF line that ends a PDF to %%EOX, so the file has no end of file marker.</td>
+      <td class="num">3463</td>
+      <td><span class="muted">none</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-missing-pages</code></td>
+      <td>Points the catalog of a PDF at a page tree that is not in the file, so the document has no pages a reader can find. Readers refuse such a file or open it with no pages.</td>
+      <td class="num">3469</td>
+      <td><span class="muted">none</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-startxref</code></td>
+      <td>Points the startxref line at the end of a PDF at the first byte of the file, where there is no cross reference table.</td>
+      <td class="num">3461</td>
+      <td><span class="muted">none</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-stream-length</code></td>
+      <td>Makes the length the first stream of a PDF declares wrong, so a reader that trusts it reads past the end of the stream or stops short of it.</td>
+      <td class="num">3469</td>
+      <td><span class="muted">none</span></td>
+    </tr>
+    <tr>
+      <td><code>pdf-xref-offsets</code></td>
+      <td>Moves every offset in the cross reference table of a PDF one byte further, so no object is where the table says it is.</td>
+      <td class="num">3467</td>
+      <td><span class="muted">none</span></td>
+    </tr>
+    <tr>
       <td><code>truncate</code></td>
       <td>Cuts the end off the file and keeps exactly the size you asked for, the way an interrupted upload or copy leaves it.</td>
       <td class="num">4</td>

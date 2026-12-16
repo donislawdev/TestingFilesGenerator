@@ -290,7 +290,12 @@
   "damages": {
     "append-junk": "Grava bytes aleatórios depois do fim do arquivo e mantém exatamente o tamanho que você pediu, como chega um arquivo com algo grudado no fim.",
     "truncate": "Corta o fim do arquivo e mantém exatamente o tamanho que você pediu, como um upload ou uma cópia interrompidos o deixam.",
-    "zero-head": "Sobrescreve os primeiros bytes do arquivo com zeros, sem mexer no comprimento. A maioria dos leitores olha ali primeiro, então quase tudo percebe este dano."
+    "zero-head": "Sobrescreve os primeiros bytes do arquivo com zeros, sem mexer no comprimento. A maioria dos leitores olha ali primeiro, então quase tudo percebe este dano.",
+    "pdf-eof-marker": "Troca a linha %%EOF que encerra um PDF por %%EOX, então o arquivo fica sem marcador de fim de arquivo.",
+    "pdf-missing-pages": "Faz o catálogo de um PDF apontar para uma árvore de páginas que não está no arquivo, então um leitor não encontra nenhuma página no documento. Os leitores recusam um arquivo assim ou o abrem sem páginas.",
+    "pdf-startxref": "Faz a linha startxref no fim de um PDF apontar para o primeiro byte do arquivo, onde não há tabela de referências cruzadas.",
+    "pdf-stream-length": "Torna errado o comprimento que o primeiro fluxo de um PDF declara, então um leitor que confia nele lê além do fim do fluxo ou para antes.",
+    "pdf-xref-offsets": "Move cada deslocamento da tabela de referências cruzadas de um PDF um byte adiante, então nenhum objeto está onde a tabela diz."
   },
   "terms": {
     "oracleNone": "não se aplica",

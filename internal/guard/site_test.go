@@ -17,6 +17,7 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/cli"
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
+	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	_ "github.com/donislawdev/TestingFilesGenerator/internal/format/all"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
@@ -156,7 +157,7 @@ func factsFromTheProgram(t *testing.T) site.Facts {
 func damagesTheProgramHas() []site.Damage {
 	out := make([]site.Damage, 0, len(damage.All()))
 	for _, d := range damage.All() {
-		out = append(out, site.Damage{ID: d.ID, Smallest: d.Floor(d.Defaults()), Settings: d.ParameterNames()})
+		out = append(out, site.Damage{ID: d.ID, Smallest: engine.DamageFloor(d), Settings: d.ParameterNames()})
 	}
 	return out
 }

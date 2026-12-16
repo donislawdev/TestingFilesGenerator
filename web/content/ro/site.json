@@ -290,7 +290,12 @@
   "damages": {
     "append-junk": "Scrie octeți aleatori după sfârșitul fișierului și păstrează exact dimensiunea cerută, așa cum sosește un fișier cu ceva lipit la capăt.",
     "truncate": "Taie sfârșitul fișierului și păstrează exact dimensiunea cerută, așa cum îl lasă o încărcare sau o copiere întreruptă.",
-    "zero-head": "Suprascrie cu zerouri primii octeți ai fișierului, fără să îi schimbe lungimea. Majoritatea cititorilor se uită întâi acolo, deci aproape orice observă această deteriorare."
+    "zero-head": "Suprascrie cu zerouri primii octeți ai fișierului, fără să îi schimbe lungimea. Majoritatea cititorilor se uită întâi acolo, deci aproape orice observă această deteriorare.",
+    "pdf-eof-marker": "Schimbă linia %%EOF care încheie un PDF în %%EOX, deci fișierul rămâne fără marcaj de sfârșit de fișier.",
+    "pdf-missing-pages": "Face catalogul unui PDF să indice un arbore de pagini care nu se află în fișier, deci un cititor nu găsește nicio pagină în document. Cititorii refuză un asemenea fișier sau îl deschid fără pagini.",
+    "pdf-startxref": "Face linia startxref de la sfârșitul unui PDF să indice primul octet al fișierului, unde nu există niciun tabel de referințe încrucișate.",
+    "pdf-stream-length": "Face greșită lungimea pe care o declară primul flux al unui PDF, deci un cititor care are încredere în ea citește dincolo de sfârșitul fluxului sau se oprește înainte.",
+    "pdf-xref-offsets": "Mută fiecare offset din tabelul de referințe încrucișate al unui PDF cu un octet mai departe, deci niciun obiect nu este acolo unde spune tabelul."
   },
   "terms": {
     "oracleNone": "nu se aplică",

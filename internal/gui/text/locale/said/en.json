@@ -807,6 +807,11 @@
     "hash": "sha256-bd0ef3c0b19a",
     "other": "the manifest would list a damage whose bytes the file no longer holds"
   },
+  "damage.Listed": {
+    "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Name}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-1a0545a47535",
+    "other": "{{.Name}}"
+  },
   "damage.NeedsSize": {
     "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, {{.Instead}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-6749ebcea05d",
@@ -856,6 +861,51 @@
     "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-c7feb2a26728",
     "other": "the file would be accepted by every reader while the manifest called it broken, so the run stops rather than writing it"
+  },
+  "damage.Overwritten": {
+    "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, {{.Instead}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-6749ebcea05d",
+    "other": "{{.What}}. {{.Instead}}"
+  },
+  "damage.OverwrittenCutWhat": {
+    "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Aimed}}, {{.Other}}, {{.Other2}}, {{.Aimed2}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-0716ee03498a",
+    "other": "{{.Aimed}} and {{.Other}} are in one list, and {{.Other2}} can cut away the part {{.Aimed2}} breaks"
+  },
+  "damage.OverwrittenInstead": {
+    "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-75546fc178a6",
+    "other": "Damage the file with one of them, or make two targets, one with each."
+  },
+  "damage.OverwrittenWhat": {
+    "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Aimed}}, {{.Other}}, {{.Other2}}, {{.Aimed2}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-c5b176d650a3",
+    "other": "{{.Aimed}} and {{.Other}} are in one list, and {{.Other2}} can write over the part {{.Aimed2}} breaks"
+  },
+  "damage.OverwrittenWhy": {
+    "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-bd0ef3c0b19a",
+    "other": "the manifest would list a damage whose bytes the file no longer holds"
+  },
+  "damage.Place": {
+    "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, {{.Instead}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-6749ebcea05d",
+    "other": "{{.What}}. {{.Instead}}"
+  },
+  "damage.PlaceInstead": {
+    "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Any}}, {{.Fits}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-4537b14bd983",
+    "other": "Choose a damage that breaks any file - {{.Any}} - or make {{.Fits}} files."
+  },
+  "damage.PlaceWhat": {
+    "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Damage}}, {{.Fits}}, {{.Format}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-d1d6fa6d6270",
+    "other": "{{.Damage}} is made for {{.Fits}} files, and this target makes {{.Format}} files"
+  },
+  "damage.PlaceWhy": {
+    "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-e832bb5fcfd9",
+    "other": "it breaks one part of their structure, and a {{.Format}} file has no such part"
   },
   "damage.TooSmall": {
     "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, {{.Instead}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -3904,6 +3954,11 @@
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, {{.Why}}, {{.Fix}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-f2a3b0708fd9",
     "other": "{{.What}} - {{.Why}}.\n  {{.Fix}}."
+  },
+  "recipe.ProblemFixEnds": {
+    "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, {{.Why}}, {{.Fix}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-8c3d3dcea057",
+    "other": "{{.What}} - {{.Why}}.\n  {{.Fix}}"
   },
   "recipe.PropertyIsAListOrA": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Where}}, {{.K}}, written the way the program writes them - keep each spelled exactly that way.",

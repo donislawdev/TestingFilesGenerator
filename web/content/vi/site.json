@@ -290,7 +290,12 @@
   "damages": {
     "append-junk": "Ghi các byte ngẫu nhiên sau phần cuối tệp và giữ đúng kích thước bạn yêu cầu, giống như một tệp đến nơi với thứ gì đó dính ở cuối.",
     "truncate": "Cắt bỏ phần cuối tệp và giữ đúng kích thước bạn yêu cầu, giống như một lần tải lên hoặc sao chép bị ngắt giữa chừng để lại.",
-    "zero-head": "Ghi đè các byte đầu của tệp bằng số không, giữ nguyên độ dài. Hầu hết trình đọc nhìn vào đó trước, nên gần như mọi thứ đều nhận ra hỏng hóc này."
+    "zero-head": "Ghi đè các byte đầu của tệp bằng số không, giữ nguyên độ dài. Hầu hết trình đọc nhìn vào đó trước, nên gần như mọi thứ đều nhận ra hỏng hóc này.",
+    "pdf-eof-marker": "Đổi dòng %%EOF kết thúc một PDF thành %%EOX, nên tệp không còn dấu kết thúc tệp.",
+    "pdf-missing-pages": "Cho danh mục của một PDF trỏ tới một cây trang không có trong tệp, nên trình đọc không tìm thấy trang nào trong tài liệu. Trình đọc từ chối tệp như vậy hoặc mở nó mà không có trang nào.",
+    "pdf-startxref": "Cho dòng startxref ở cuối một PDF trỏ tới byte đầu tiên của tệp, nơi không có bảng tham chiếu chéo.",
+    "pdf-stream-length": "Làm sai độ dài mà luồng đầu tiên của một PDF khai báo, nên trình đọc tin vào nó sẽ đọc quá cuối luồng hoặc dừng trước đó.",
+    "pdf-xref-offsets": "Dời mọi độ lệch trong bảng tham chiếu chéo của một PDF thêm một byte, nên không đối tượng nào nằm ở chỗ bảng chỉ ra."
   },
   "terms": {
     "oracleNone": "không áp dụng",

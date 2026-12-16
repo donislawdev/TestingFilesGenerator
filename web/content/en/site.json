@@ -461,6 +461,11 @@
   ],
   "damages": {
     "append-junk": "Writes random bytes after the end of the file and keeps exactly the size you asked for, the way a file with something stuck to its end arrives.",
+    "pdf-eof-marker": "Changes the %%EOF line that ends a PDF to %%EOX, so the file has no end of file marker.",
+    "pdf-missing-pages": "Points the catalog of a PDF at a page tree that is not in the file, so the document has no pages a reader can find. Readers refuse such a file or open it with no pages.",
+    "pdf-startxref": "Points the startxref line at the end of a PDF at the first byte of the file, where there is no cross reference table.",
+    "pdf-stream-length": "Makes the length the first stream of a PDF declares wrong, so a reader that trusts it reads past the end of the stream or stops short of it.",
+    "pdf-xref-offsets": "Moves every offset in the cross reference table of a PDF one byte further, so no object is where the table says it is.",
     "truncate": "Cuts the end off the file and keeps exactly the size you asked for, the way an interrupted upload or copy leaves it.",
     "zero-head": "Overwrites the first bytes of the file with zeros, leaving its length alone. Most readers look there first, so this is the damage almost anything notices."
   },

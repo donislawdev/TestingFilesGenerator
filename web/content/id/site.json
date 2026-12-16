@@ -290,7 +290,12 @@
   "damages": {
     "append-junk": "Menulis byte acak setelah akhir file dan mempertahankan ukuran persis yang Anda minta, seperti file yang tiba dengan sesuatu menempel di ujungnya.",
     "truncate": "Memotong ujung file dan mempertahankan ukuran persis yang Anda minta, seperti yang ditinggalkan unggahan atau salinan yang terputus.",
-    "zero-head": "Menimpa byte pertama file dengan nol tanpa mengubah panjangnya. Sebagian besar pembaca melihat ke sana lebih dulu, jadi hampir semua hal menyadari kerusakan ini."
+    "zero-head": "Menimpa byte pertama file dengan nol tanpa mengubah panjangnya. Sebagian besar pembaca melihat ke sana lebih dulu, jadi hampir semua hal menyadari kerusakan ini.",
+    "pdf-eof-marker": "Mengubah baris %%EOF yang mengakhiri PDF menjadi %%EOX, jadi file tidak punya penanda akhir file.",
+    "pdf-missing-pages": "Mengarahkan katalog PDF ke pohon halaman yang tidak ada di file, jadi pembaca tidak menemukan halaman apa pun di dokumen. Pembaca menolak file seperti itu atau membukanya tanpa halaman.",
+    "pdf-startxref": "Mengarahkan baris startxref di akhir PDF ke byte pertama file, tempat tidak ada tabel referensi silang.",
+    "pdf-stream-length": "Membuat panjang yang dinyatakan stream pertama PDF menjadi salah, jadi pembaca yang memercayainya membaca melewati akhir stream atau berhenti sebelumnya.",
+    "pdf-xref-offsets": "Menggeser setiap offset di tabel referensi silang PDF satu byte lebih jauh, jadi tidak ada objek yang berada di tempat yang disebut tabel."
   },
   "terms": {
     "oracleNone": "tidak berlaku",

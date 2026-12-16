@@ -17,36 +17,108 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
+	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
 
-// The window offers every damage the registry holds.
+// Each screen's damage menu offers every damage the registry holds that a file
+// of the chosen format can be given, and nothing else.
 //
-// Asked of the registry rather than of a list written here, so a second damage
-// appears in this menu on the day it is registered - the same bargain the
+// Asked of the registry rather than of a list written here, so a damage
+// appears in these menus on the day it is registered - the same bargain the
 // format menu makes, and the reason D1 is answered by declaring rather than by
-// remembering.
-func TestTheWindowOffersEveryDamageThereIs(t *testing.T) {
+// remembering. Every format on both screens, because a damage aimed at one
+// place of a PDF is offered where that place is and nowhere else, and a menu
+// that kept the list of the format chosen before would offer it everywhere.
+func TestEachDamageMenuOffersTheDamagesItsFormatTakes(t *testing.T) {
 	_, content := screen(t)
-
-	control := controlUnder(content, text.FieldDamage())
-	picker, ok := control.(*parts.Chooser)
+	single, ok := controlUnder(content, text.FieldDamage()).(*parts.Chooser)
 	if !ok {
-		t.Fatalf("the damage field is %T rather than a list to choose from", control)
+		t.Fatalf("the damage field is %T rather than a list to choose from", controlUnder(content, text.FieldDamage()))
 	}
-
-	offered := append([]string{}, picker.Options...)
-	want := append([]string{text.DamageNone()}, damage.Names()...)
-	sort.Strings(offered)
-	sort.Strings(want)
-	if strings.Join(offered, ",") != strings.Join(want, ",") {
-		t.Errorf("the window offers %v and the registry has %v", offered, want)
-	}
-
 	// It opens on none, because damage is the exception rather than the
 	// ordinary run - and because a menu cannot be empty, so "not damaged" has
 	// to be one of its values rather than the absence of a choice.
-	if picker.Selected != text.DamageNone() {
-		t.Errorf("the window opens with %q chosen rather than %q", picker.Selected, text.DamageNone())
+	if single.Selected != text.DamageNone() {
+		t.Errorf("the window opens with %q chosen rather than %q", single.Selected, text.DamageNone())
+	}
+	singleFormat := controlUnder(content, text.FieldFormat()).(*parts.Chooser)
+
+	batches := window.NewRecipe(newFakeHost(t))
+	batches.Object()
+	batchFormat := chooserIn(t, batches.Fields(), recipe.TargetAddress(1, recipe.KeyFormat))
+
+	narrower, wider := 0, 0
+	for _, f := range format.All() {
+		want := []string{text.DamageNone()}
+		for _, d := range damage.All() {
+			if d.Fits(f) {
+				want = append(want, d.ID)
+			}
+		}
+		if len(want) == len(damage.All())+1 {
+			wider++
+		} else {
+			narrower++
+		}
+		singleFormat.SetSelected(f.ID)
+		batchFormat.SetSelected(f.ID)
+		batch := chooserIn(t, batches.Fields(), recipe.TargetAddress(1, recipe.KeyDamage))
+		for screen, menu := range map[string]*parts.Chooser{"Generate": single, "Several batches": batch} {
+			offered := append([]string{}, menu.Options...)
+			sort.Strings(offered)
+			sorted := append([]string{}, want...)
+			sort.Strings(sorted)
+			if strings.Join(offered, ",") != strings.Join(sorted, ",") {
+				t.Errorf("%s with %s offers %v and the registry has %v for it", screen, f.ID, offered, sorted)
+			}
+		}
+	}
+	// Both kinds of format met, so the menu was seen to narrow and to widen
+	// again - a registry where every damage fit every format would pass the
+	// loop above with menus that never change.
+	if narrower == 0 || wider == 0 {
+		t.Errorf("%d format(s) take fewer damages than the registry holds and %d take all of them, "+
+			"so one half of the rule went unchecked", narrower, wider)
+	}
+}
+
+// A damage chosen for one format stays chosen when the format changes to one
+// that cannot take it, and the run is refused under the damage menu with
+// nothing written.
+//
+// The decision of docs/PDF-PR2-2026-12-15.md section 13.2: dropping the choice
+// would change what the person asked for with no word said (untouchable rule
+// 6), and the refusal says why and what to choose instead.
+func TestADamageTheNewFormatCannotTakeStaysChosenAndIsRefused(t *testing.T) {
+	dir := t.TempDir()
+
+	host := newFakeHost(t)
+	gen := window.NewGenerate(host)
+	content := gen.Object()
+	t.Cleanup(func() { join(host) })
+
+	fields := gen.Fields()
+	chooserIn(t, fields, "format").SetSelected("pdf")
+	chooser := controlUnder(content, text.FieldDamage()).(*parts.Chooser)
+	chooser.SetSelected(damage.PdfEOFMarker)
+	if chooser.Selected != damage.PdfEOFMarker {
+		t.Fatalf("a pdf screen does not let %s be chosen, so there is nothing to carry over", damage.PdfEOFMarker)
+	}
+	chooserIn(t, fields, "format").SetSelected("png")
+	if chooser.Selected != damage.PdfEOFMarker {
+		t.Errorf("the format changed and the damage menu moved to %q on its own", chooser.Selected)
+	}
+	setBox(t, fields, "size", "20kb")
+	entryUnder(t, content, text.FieldOutputDir()).SetText(dir)
+	press(t, content, text.ButtonGenerate())
+	join(host)
+
+	if made, _ := filepath.Glob(filepath.Join(dir, "*")); len(made) != 0 {
+		t.Errorf("a refused run left %v behind", made)
+	}
+	said := fields.Lookup(recipe.KeyDamage).Saying()
+	if !strings.Contains(said, "made for pdf files") {
+		t.Errorf("the damage menu says %q - the refusal went somewhere else. Marked: %v", said, fields.Marked())
 	}
 }
 

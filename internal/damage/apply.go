@@ -354,7 +354,7 @@ func (c Chain) Open(out io.Writer, size int64, seed uint64) (io.Writer, []Stream
 		streams[i] = s
 		w = s
 	}
-	return w, streams, nil
+	return withPlaces(w, streams), streams, nil
 }
 
 // Finish ends every damage of the chain in the order of the list, after the
