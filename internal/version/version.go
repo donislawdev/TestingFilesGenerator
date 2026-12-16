@@ -9,7 +9,8 @@ package version
 //
 // Set to 0.1.0 by the owner on 2026-08-02, raised to 0.2.0 on 2026-08-28, to
 // 0.3.0-rc1 on 2026-09-03, to 0.3.0 on 2026-09-09, to 0.4.0 on 2026-09-25, to
-// 0.5.0 on 2026-10-20, to 0.6.0-rc1 on 2026-11-18 and to 0.6.0 on 2026-11-28,
+// 0.5.0 on 2026-10-20, to 0.6.0-rc1 on 2026-11-18, to 0.6.0 on 2026-11-28 and
+// to 0.7.0 on 2026-12-16,
 // every one of them by the owner. It stopped being an internal number the day 0.1.0 was published: this
 // is what somebody compares their build against when a hash they stored months
 // ago does not match.
@@ -51,7 +52,7 @@ package version
 // section on 2026-09-09 for the same reason the version has one place: someone
 // upgrading from 0.2.0 needs one list of what changed, not two. The entries
 // of 0.6.0-rc1 went into the 0.6.0 section the same way.
-const Version = "0.6.0"
+const Version = "0.7.0"
 
 // LicenceNotice is what "tfg license" prints and what the window's about
 // screen shows.

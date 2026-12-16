@@ -14,6 +14,8 @@ because it turns other people's test suites red.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-16
+
 ### Added
 
 - **A preset for the upload limits of your server: `server-limits`.** `tfg
@@ -3511,7 +3513,8 @@ because it turns other people's test suites red.
 
 Initial release.
 
-[Unreleased]: https://github.com/donislawdev/TestingFilesGenerator/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/donislawdev/TestingFilesGenerator/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/donislawdev/TestingFilesGenerator/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/donislawdev/TestingFilesGenerator/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/donislawdev/TestingFilesGenerator/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/donislawdev/TestingFilesGenerator/compare/v0.3.0...v0.4.0

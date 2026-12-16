@@ -35,7 +35,8 @@ jobs:
   check:
     name: the tree is green and the tag agrees with the code
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Room for the test step's own limit below, and the steps after it.
+    timeout-minutes: 60
     outputs:
       version: ${{ steps.version.outputs.version }}
     env:
@@ -54,12 +55,14 @@ jobs:
         # cannot be taken back, because the binaries are already on somebody's
         # disk. This is the same command CI runs.
         #
-        # Including the timeout, and that is the point of saying so. Go allows
-        # ten minutes PER PACKAGE by default while this job allows thirty for
-        # all of it, and the suite measured 399 s to 491 s across the three
-        # systems on 2026-09-03. A release run dying on the default would look
-        # like a red tree and stop a release that was fine.
-        run: go test -tags "$(cat .github/build-tags)" ./... -count=1 -timeout 18m
+        # Not the same timeout, and that is the point of saying so. CI splits
+        # the guards into two parts on each system, each under 18 minutes, and
+        # this runs them in one process. The step took 13.6 minutes for 0.6.0
+        # on 2026-11-28, and the two parts on ubuntu took 23.4 minutes
+        # together on 2026-12-16, so 18 minutes would stop a release that was
+        # fine with what looks like a red tree. 45 leaves room for the runner
+        # swinging by more than a quarter between two runs of one branch.
+        run: go test -tags "$(cat .github/build-tags)" ./... -count=1 -timeout 45m
 
       - name: what version the code says
         id: version
