@@ -325,6 +325,7 @@
     "one line of up to 100 characters": "سطر واحد من 100 حرف كحد أقصى",
     "a colour such as `cccccc` or `ccc`": "لون مثل `cccccc` أو `ccc`",
     "the password, in plain text": "كلمة المرور، كنص عادي",
+    "printable ASCII, up to 32 characters, or 127 with aes-256": "نص ASCII قابل للطباعة، حتى 32 حرفًا، أو 127 مع aes-256",
     "any text": "أي نص",
     "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`": "تاريخ مثل `2024-02-29` أو `2024-02-29T13:45:00+02:00`، أو `none`",
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "لحظة بالتوقيت العالمي المنسق مثل `2026-08-01T12:00:00Z`"

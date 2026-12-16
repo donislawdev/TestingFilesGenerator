@@ -1794,6 +1794,11 @@
     "hash": "sha256-d857b651efd9",
     "other": "{{.Format}}: {{.Key}} cannot be given"
   },
+  "format.CannotBeTheValueGiven": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, {{.Key}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-de5bd7a3d184",
+    "other": "{{.Format}}: {{.Key}} cannot be the value given"
+  },
   "format.CannotTake": {
     "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, {{.Key}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-f4cf771e6ee1",
@@ -2204,6 +2209,16 @@
     "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-e8e5faeb4de3",
     "other": "the size is being left to the contents, and how far they compress is only known once they have been compressed"
+  },
+  "format.TheValueGivenRefused": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, {{.Why}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-3f7add2e0402",
+    "other": "{{.Format}}: {{.Setting}} cannot be the value given - {{.Why}}"
+  },
+  "format.TheValueGivenRefusedBare": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Subject}}, {{.Why}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-7925cf748f90",
+    "other": "{{.Subject}} cannot be the value given - {{.Why}}"
   },
   "format.TheseContentsComeOutOfThe": {
     "description": "Said by internal/format/zip - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -2681,6 +2696,26 @@
     "hash": "sha256-b21a2d65cac8",
     "other": "Write the date, a T, the time to the second and a Z, with no fraction of a second."
   },
+  "pdf.APasswordIsAscii": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-39086fe3a46c",
+    "other": "a password is printable ASCII, and this one has another character"
+  },
+  "pdf.APasswordIsRead": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, {{.Length}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-c05cf4394ed6",
+    "other": "a reader reads {{.Most}} characters of a password with this encryption, and this one has {{.Length}}"
+  },
+  "pdf.APasswordLocks": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-fad78c8736a1",
+    "other": "a password locks the document"
+  },
+  "pdf.AesNeedsVersion": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-8bd6d13b4e34",
+    "other": "AES encryption needs PDF 1.7"
+  },
   "pdf.AskForAttachmentsOrFewer": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Max}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-2145e05752c5",
@@ -2725,6 +2760,11 @@
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-9b4db5ce4763",
     "other": "the bookmarks"
+  },
+  "pdf.DropEncryption": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-da542dfaf694",
+    "other": "the encryption"
   },
   "pdf.DropForm": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -2816,6 +2856,26 @@
     "hash": "sha256-316f51b3a7c3",
     "other": "a link to the next page needs at least two pages"
   },
+  "pdf.PermissionsNeedAnOwner": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-7b33070f143d",
+    "other": "permissions hold only against a reader without the owner password"
+  },
+  "pdf.PermissionsNotEnforced": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-e0665741f705",
+    "other": "The owner password is the same as the password, so whoever opens the document may do everything the permissions forbid."
+  },
+  "pdf.ShortenOrAes256": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, {{.Longest}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-eba4ffb8ad05",
+    "other": "Shorten it to {{.Most}} characters or choose aes-256, which reads {{.Longest}}."
+  },
+  "pdf.ShortenThePassword": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-27d9efd74592",
+    "other": "Shorten it to {{.Most}} characters."
+  },
   "pdf.Size": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Size}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-a7df568dcb25",
@@ -2845,6 +2905,11 @@
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-b483d302eb92",
     "other": "a bookmark for every page"
+  },
+  "pdf.TheEncryption": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-da542dfaf694",
+    "other": "the encryption"
   },
   "pdf.TheForm": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -2885,6 +2950,11 @@
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-0b64dd31e813",
     "other": "a table on every page"
+  },
+  "pdf.UseAsciiInAPassword": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-0935448baa07",
+    "other": "Use letters, digits, spaces and punctuation from ASCII only."
   },
   "picture.FloorHint": {
     "description": "Said by internal/format/picture - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, {{.Size}}, {{.Floor}}, written the way the program writes them - keep each spelled exactly that way.",

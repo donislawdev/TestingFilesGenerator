@@ -319,6 +319,7 @@
     "one line of up to 100 characters": "jeden wiersz do 100 znaków",
     "a colour such as `cccccc` or `ccc`": "kolor, na przykład `cccccc` albo `ccc`",
     "the password, in plain text": "hasło, zwykłym tekstem",
+    "printable ASCII, up to 32 characters, or 127 with aes-256": "drukowalne znaki ASCII, do 32 znaków albo do 127 przy aes-256",
     "any text": "dowolny tekst",
     "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`": "data, np. `2024-02-29` albo `2024-02-29T13:45:00+02:00`, albo `none`",
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "chwila w UTC, np. `2026-08-01T12:00:00Z`"

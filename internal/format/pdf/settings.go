@@ -65,6 +65,9 @@ type options struct {
 	// document written before the setting existed.
 	compression string
 	level       int
+	// lock is how the document is locked, archive.NoEncryption when it is
+	// not.
+	lock lockSettings
 }
 
 // compressed reports whether what the pages show is compressed.
@@ -124,6 +127,9 @@ func readOptions(props map[string]string) (options, error) {
 		return options{}, err
 	}
 	if o.compression, o.level, err = compression(props); err != nil {
+		return options{}, err
+	}
+	if o.lock, err = readLock(props); err != nil {
 		return options{}, err
 	}
 	return o, nil

@@ -859,6 +859,16 @@
       "bytes": 65536,
       "sha256": "0c605aadbf36232caecf1b41e1c85aa117837ae8c46666bb59ed0d12e0b5a8eb",
       "measured_on": "2026-12-16"
+    },
+    "pdf_aes_256_compressed": {
+      "bytes": 65536,
+      "sha256": "b0925bf955c5452971247c6f635adfd31eebe008a0df73152dae534d769dafdf",
+      "measured_on": "2026-12-16"
+    },
+    "pdf_rc4_40": {
+      "bytes": 65536,
+      "sha256": "497158ba8745e90a6216dac6a7738ca671bbeb21c68eb32237f7641f32850d9c",
+      "measured_on": "2026-12-16"
     }
   },
   "remeasured": [

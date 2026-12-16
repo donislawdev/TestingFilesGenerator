@@ -210,22 +210,15 @@ func (p *scanPage) measure() error {
 	length := int64(2 + len(closingBlock) + 4)
 	at := p.variant % len(words)
 	for _, b := range bands {
-		switch b.kind {
-		case bandWhite:
-			w, err := whiteOf(b.rows, p.paper.row, p.level)
-			if err != nil {
-				return err
-			}
-			length += int64(len(w.data))
-		case bandHeading:
-			length += int64(len(p.head.data))
-		case bandLine:
-			line := p.line(at)
-			length += int64(len(line.data))
-			at = line.next
-		case bandLabel:
+		if b.kind == bandLabel {
 			length += storedLength(b.rows * p.paper.row)
+			continue
 		}
+		pk, next, err := p.packedBand(b, at, "")
+		if err != nil {
+			return err
+		}
+		length, at = length+int64(len(pk.data)), next
 	}
 	p.length = length
 	p.longest = length + int64(p.set.longest[p.lines]-p.linesLength())
@@ -316,22 +309,8 @@ func (p *scanPage) write(ctx context.Context, w io.Writer, label string) error {
 			return err
 		}
 		var pk packed
-		switch b.kind {
-		case bandWhite:
-			if pk, err = whiteOf(b.rows, p.paper.row, p.level); err != nil {
-				return err
-			}
-		case bandHeading:
-			pk = p.head
-		case bandLine:
-			line := p.line(at)
-			pk, at = line.packed, line.next
-		case bandLabel:
-			raw, err := textBand(p.paper, b.rows, label)
-			if err != nil {
-				return err
-			}
-			pk = packed{data: stored(raw), sum: adler32.Checksum(raw)}
+		if pk, at, err = p.packedBand(b, at, label); err != nil {
+			return err
 		}
 		if _, err := w.Write(pk.data); err != nil {
 			return err
@@ -340,6 +319,25 @@ func (p *scanPage) write(ctx context.Context, w io.Writer, label string) error {
 	}
 	_, err = w.Write(binary.BigEndian.AppendUint32(bytes.Clone(closingBlock), sum))
 	return err
+}
+
+// packedBand is band b compressed, and the word the line after it starts at:
+// white rows and the heading as they were compressed before, the line that
+// starts at word at, and the label as a stored block, so its length is the
+// same whatever it says.
+func (p *scanPage) packedBand(b band, at int, label string) (packed, int, error) {
+	switch b.kind {
+	case bandWhite:
+		w, err := whiteOf(b.rows, p.paper.row, p.level)
+		return w, at, err
+	case bandHeading:
+		return p.head, at, nil
+	case bandLine:
+		line := p.line(at)
+		return line.packed, line.next, nil
+	}
+	raw, err := textBand(p.paper, b.rows, label)
+	return packed{data: stored(raw), sum: adler32.Checksum(raw)}, at, err
 }
 
 // writeRaw draws the picture of a page nothing compresses: its rows as they
@@ -351,28 +349,39 @@ func (p *scanPage) writeRaw(ctx context.Context, w io.Writer, bands []band, labe
 			return err
 		}
 		var text string
-		switch b.kind {
-		case bandWhite:
-			if err := writeWhite(w, b.rows*p.paper.row); err != nil {
-				return err
-			}
-			continue
-		case bandHeading:
-			text = p.heading
-		case bandLine:
-			text, lines = lines[0], lines[1:]
-		case bandLabel:
-			text = label
-		}
-		raw, err := textBand(p.paper, b.rows, text)
-		if err != nil {
-			return err
-		}
-		if _, err := w.Write(raw); err != nil {
+		text, lines = bandText(b, p.heading, label, lines)
+		if err := p.writeRawBand(w, b, text); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// bandText is the text band b shows, and the lines after it.
+func bandText(b band, heading, label string, lines []string) (string, []string) {
+	switch b.kind {
+	case bandHeading:
+		return heading, lines
+	case bandLine:
+		return lines[0], lines[1:]
+	case bandLabel:
+		return label, lines
+	}
+	return "", lines
+}
+
+// writeRawBand writes the rows of band b, which shows text: white rows
+// without drawing anything.
+func (p *scanPage) writeRawBand(w io.Writer, b band, text string) error {
+	if b.kind == bandWhite {
+		return writeWhite(w, b.rows*p.paper.row)
+	}
+	raw, err := textBand(p.paper, b.rows, text)
+	if err != nil {
+		return err
+	}
+	_, err = w.Write(raw)
+	return err
 }
 
 // drawScan is the content that draws a page's picture over the whole of it,

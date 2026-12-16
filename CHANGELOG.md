@@ -62,6 +62,13 @@ because it turns other people's test suites red.
   `compression: none` and about 20 KB compressed. Links, form fields and
   pictures are drawn over the scan as usual.
 
+- **PDF documents can be locked with a password.** `encryption` takes
+  `rc4-40`, `rc4-128`, `aes-128` or `aes-256`, `password` is what a reader
+  asks for, and leaving it empty gives a document that opens without asking
+  but keeps its `permissions`: `no-print`, `no-copy`, `no-edit` or `none`.
+  Permissions need an `owner_password`, and AES needs `pdf_version: 1.7`. The
+  passwords are written into the manifest, as they are for a locked ZIP.
+
 - **`tfg formats --json` describes when a setting does something and what one
   setting requires of another.** Each setting with a condition carries
   `applies_when`, a list of alternatives, and a format carries `requirements`.

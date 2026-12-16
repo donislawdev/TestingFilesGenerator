@@ -324,6 +324,7 @@
     "one line of up to 100 characters": "jeden řádek o nejvýše 100 znacích",
     "a colour such as `cccccc` or `ccc`": "barva, například `cccccc` nebo `ccc`",
     "the password, in plain text": "heslo ve formě prostého textu",
+    "printable ASCII, up to 32 characters, or 127 with aes-256": "tisknutelné znaky ASCII, nejvýše 32 znaků, nebo 127 s aes-256",
     "any text": "libovolný text",
     "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`": "datum, například `2024-02-29` nebo `2024-02-29T13:45:00+02:00`, nebo `none`",
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "okamžik v UTC, například `2026-08-01T12:00:00Z`"

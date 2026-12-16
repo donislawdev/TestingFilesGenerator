@@ -324,6 +324,7 @@
     "one line of up to 100 characters": "최대 100자의 한 줄",
     "a colour such as `cccccc` or `ccc`": "`cccccc` 또는 `ccc` 같은 색",
     "the password, in plain text": "암호(평문)",
+    "printable ASCII, up to 32 characters, or 127 with aes-256": "인쇄 가능한 ASCII, 최대 32자 (aes-256은 127자)",
     "any text": "임의의 텍스트",
     "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`": "`2024-02-29` 또는 `2024-02-29T13:45:00+02:00` 같은 날짜, 또는 `none`",
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "`2026-08-01T12:00:00Z` 같은 UTC 시각"

@@ -627,4 +627,7 @@ var provenByProbe = map[string]string{
 		"gives, a line one character longer than its print, a stream that is not deflate - and broken on 2026-12-16 " +
 		"by flipping a bit of the Adler-32 of every compressed scan: red, zlib: invalid checksum on three pages, " +
 		"where poppler drew the pages as before.",
+	"TestEveryLockedPdfSurvivesItsReferenceTool": "its own canaries - a locked document with one hex digit of its U " +
+		"changed, and a document with no lock, must both be seen - and broken on 2026-12-16 by leaving the strings " +
+		"of every object unencrypted: red in all six cases, the title read back as noise.",
 }

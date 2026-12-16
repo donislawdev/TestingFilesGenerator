@@ -63,6 +63,9 @@ func carrying(label bool, o options, files int) core.Said {
 	if files > 0 {
 		what = append(what, core.Says("pdf.TheAttachedFiles", "%d attached files", core.A("Files", files)))
 	}
+	if o.lock.locked() {
+		what = append(what, core.Says("pdf.TheEncryption", "the encryption"))
+	}
 	if len(what) == 0 {
 		return core.Said{}
 	}
@@ -135,6 +138,9 @@ func droppable(label bool, o options, files int) core.Conjoined {
 	if files > 0 {
 		drop = append(drop, core.Says("pdf.DropAttachedFiles", "the attached files"))
 	}
+	if o.lock.locked() {
+		drop = append(drop, core.Says("pdf.DropEncryption", "the encryption"))
+	}
 	return drop
 }
 
@@ -146,6 +152,9 @@ func minimumBytes() int64 {
 	if err != nil {
 		panic("pdf: the default settings are refused: " + err.Error())
 	}
-	parts, suffix, _ := document(memo{opts: opts}, 0)
+	parts, suffix, _, err := document(memo{opts: opts}, 0)
+	if err != nil {
+		panic("pdf: the default document cannot be laid out: " + err.Error())
+	}
 	return sizeOf(parts) + int64(len(suffix))
 }

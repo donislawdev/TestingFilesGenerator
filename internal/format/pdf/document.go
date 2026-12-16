@@ -24,7 +24,7 @@ type places struct {
 // which is always bytes - but every offset counts it. The cross reference
 // table writes each offset in ten digits, so the first part is the same length
 // whatever front is.
-func document(m memo, front int64) (parts []part, suffix []byte, at places) {
+func document(m memo, front int64) (parts []part, suffix []byte, at places, err error) {
 	var body body
 	// The version is the one asked for and nothing else follows from it: the
 	// file uses nothing newer than 1.4, so every version offered here is true
@@ -35,7 +35,13 @@ func document(m memo, front int64) (parts []part, suffix []byte, at places) {
 	// binary, which stops a transfer from mangling the line endings.
 	body.Write([]byte{'%', 0xe2, 0xe3, 0xcf, 0xd3, '\n'})
 
-	offsets := writeObjects(&body, objectsOf(m))
+	objects, n := objectsOf(m), numbersOf(m.opts, len(m.files))
+	if m.lock != nil {
+		if objects, err = m.lock.seal(objects, n.encrypt); err != nil {
+			return nil, nil, places{}, err
+		}
+	}
+	offsets := writeObjects(&body, objects)
 
 	at = places{objects: offsets[0], last: offsets[len(offsets)-1], xref: body.offset()}
 	fmt.Fprintf(&body, "xref\n0 %d\n", len(offsets)+1)
@@ -43,9 +49,10 @@ func document(m memo, front int64) (parts []part, suffix []byte, at places) {
 	for _, off := range offsets {
 		fmt.Fprintf(&body, "%010d 00000 n \n", off+front)
 	}
-	fmt.Fprintf(&body, "trailer\n<</Size %d/Root %s/Info %s>>\n", len(offsets)+1, ref(catalogNumber), ref(infoNumber))
+	fmt.Fprintf(&body, "trailer\n<</Size %d/Root %s/Info %s%s>>\n", len(offsets)+1, ref(catalogNumber), ref(infoNumber),
+		m.lock.trailer(n.encrypt))
 
-	return body.finish(), closing(at.xref + front), at
+	return body.finish(), closing(at.xref + front), at, nil
 }
 
 // objectsOf is every object of the document m describes, in the order of
@@ -64,7 +71,7 @@ func objectsOf(m memo) []object {
 
 	objects := make([]object, 0, n.end-1)
 	objects = append(objects,
-		plain(catalog(n, f, m.files)),
+		plain(catalog(n, f, m.files, m.lock.extensions())),
 		plain(fmt.Sprintf("<</Type/Pages/Kids[%s]/Count %d>>", strings.Join(kids, " "), pages)),
 		plain("<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>"),
 		plain(infoObject(m)),
@@ -90,6 +97,9 @@ func objectsOf(m memo) []object {
 	// The scans are written when the document is, as the attached files are.
 	for _, p := range m.scans {
 		objects = append(objects, sourceStream(p.entries(), scanSource{page: p, label: m.label, longest: m.scanLongest}))
+	}
+	if n.encrypt > 0 {
+		objects = append(objects, plain(m.lock.dictionary()))
 	}
 	if n.files > 0 {
 		objects = append(objects, fileObjects(m.files, n.files)...)
@@ -139,7 +149,8 @@ func pageObjects(m memo, n numbers, f form) []object {
 // The attached files come last of all, their specifications and then their
 // streams, so that only a file's own object can stand behind a file of any
 // size and nothing of the document's own is pushed towards largestOffset. The
-// scans, a picture a page, come right before them for the same reason.
+// scans, a picture a page, come right before them for the same reason, and
+// the encryption dictionary between the two.
 type numbers struct {
 	bodies  int
 	outline int
@@ -147,6 +158,7 @@ type numbers struct {
 	form    int
 	picture int
 	scans   int
+	encrypt int
 	files   int
 	end     int
 }
@@ -172,6 +184,9 @@ func numbersOf(o options, files int) numbers {
 	if o.content == contentScan {
 		n.scans, next = next, next+o.pages
 	}
+	if o.lock.locked() {
+		n.encrypt, next = next, next+1
+	}
 	if files > 0 {
 		n.files, next = next, next+2*files
 	}
@@ -182,10 +197,10 @@ func numbersOf(o options, files int) numbers {
 // catalog is the root of the document. A document with bookmarks asks the
 // reader to open with them showing, or a person would have to know to look.
 // One with a form lists its fields, and one with attached files lists them
-// by name.
-func catalog(n numbers, f form, files []*attached) string {
+// by name. extensions is what a lock adds (lock.extensions).
+func catalog(n numbers, f form, files []*attached, extensions string) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "<</Type/Catalog/Pages %s", ref(pagesNumber))
+	fmt.Fprintf(&b, "<</Type/Catalog/Pages %s%s", ref(pagesNumber), extensions)
 	if n.outline > 0 {
 		fmt.Fprintf(&b, "/Outlines %s/PageMode/UseOutlines", ref(n.outline))
 	}

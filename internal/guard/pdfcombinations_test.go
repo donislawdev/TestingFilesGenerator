@@ -26,8 +26,9 @@ func TestTheMinimumOfAPdfStandsWhateverTheSeedIsWithEveryPartAtOnce(t *testing.T
 	}
 	seeds := sweptSeeds()
 	checked, squeezed, scanned := 0, 0, 0
+	methods := map[string]int{}
 	for _, props := range everyPartAtOnce() {
-		name := fmt.Sprintf("%s %s %s %s %s", props["page_size"], props["orientation"], props["content"], props["images"], props["compression"])
+		name := fmt.Sprintf("%s %s %s %s %s %s", props["page_size"], props["orientation"], props["content"], props["images"], props["compression"], props["encryption"])
 		r := format.Request{Label: true, Properties: props}
 		floor := d.SmallestAccepted(r)
 		plan := func(seed uint64, bytes int64) error {
@@ -49,9 +50,12 @@ func TestTheMinimumOfAPdfStandsWhateverTheSeedIsWithEveryPartAtOnce(t *testing.T
 		if props["content"] == "scan" {
 			scanned++
 		}
+		if method := props["encryption"]; method != "" {
+			methods[method]++
+		}
 	}
-	if checked < 30 || squeezed < 18 || scanned < 18 {
-		t.Fatalf("checked %d combinations, %d of them compressed and %d scanned, so the papers or the parts were not all reached", checked, squeezed, scanned)
+	if checked < 30 || squeezed < 18 || scanned < 18 || len(methods) < 4 {
+		t.Fatalf("checked %d combinations, %d of them compressed and %d scanned, locked %v, so the papers, the parts or the methods were not all reached", checked, squeezed, scanned, methods)
 	}
 
 	// The check sees a floor that moves: the same plan asked one byte less
@@ -80,10 +84,14 @@ func TestTheMinimumOfAPdfStandsWhateverTheSeedIsWithEveryPartAtOnce(t *testing.T
 // number of lines the page has room for. Only on A5, where the parts leave the least room, and on
 // mixed paper, where the pages of one document start at different heights:
 // the sweep without compression takes 22 s (2026-12-15), and all of it again
-// compressed would about double that. The three levels take turns.
+// compressed would about double that. The three levels take turns. On mixed
+// paper the compressed pages are locked as well, the four methods in turn:
+// AES grows a stream a block at a time, so the longest variant of a page has
+// to stay the longest once it is encrypted.
 func everyPartAtOnce() []map[string]string {
 	var out []map[string]string
 	levels := []string{"fast", "default", "best"}
+	methods, lockedSoFar := []string{"aes-128", "aes-256", "rc4-40", "rc4-128"}, 0
 	for _, paper := range []string{"a4", "a5", "a3", "letter", "legal", "mixed"} {
 		for _, turn := range []string{"portrait", "landscape", "mixed"} {
 			for _, look := range [][2]string{{"text", "jpg"}, {"table", "png"}, {"print-test", "jpg"}, {"scan", "png"}} {
@@ -98,6 +106,10 @@ func everyPartAtOnce() []map[string]string {
 				if paper == "a5" || paper == "mixed" {
 					squeezed := maps.Clone(part)
 					squeezed["compression"] = levels[len(out)%len(levels)]
+					if paper == "mixed" {
+						squeezed["encryption"], squeezed["password"] = methods[lockedSoFar%len(methods)], "secret"
+						lockedSoFar++
+					}
 					out = append(out, squeezed)
 				}
 			}
@@ -124,6 +136,9 @@ func carriesEveryPart(described map[string]any, asked map[string]string) error {
 	}
 	if level := asked["compression"]; level != "" && described["compressed"] != true {
 		return fmt.Errorf("the manifest says compressed %v and compression %s was asked for", described["compressed"], level)
+	}
+	if method := asked["encryption"]; method != "" && described["encryption"] != method {
+		return fmt.Errorf("the manifest says encryption %v and %s was asked for", described["encryption"], method)
 	}
 	return nil
 }

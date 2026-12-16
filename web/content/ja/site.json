@@ -324,6 +324,7 @@
     "one line of up to 100 characters": "100文字以内の1行",
     "a colour such as `cccccc` or `ccc`": "`cccccc` や `ccc` のような色",
     "the password, in plain text": "パスワード（平文）",
+    "printable ASCII, up to 32 characters, or 127 with aes-256": "印字可能な ASCII、32 文字まで (aes-256 では 127 文字まで)",
     "any text": "任意のテキスト",
     "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`": "`2024-02-29`や`2024-02-29T13:45:00+02:00`のような日付、または`none`",
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "`2026-08-01T12:00:00Z`のようなUTCの時刻"

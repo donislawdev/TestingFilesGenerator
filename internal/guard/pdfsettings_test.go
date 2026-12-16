@@ -58,13 +58,21 @@ func TestEveryPdfSettingSurvivesItsReferenceTool(t *testing.T) {
 		t.Fatalf("pdf is not registered: %v", err)
 	}
 
-	cases := append(pdfWitnessCases(), pdfCompressionCases()...)
+	cases := append(append(pdfWitnessCases(), pdfCompressionCases()...), pdfLockWitnessCases()...)
 
 	// Every setting the format declares is set by at least one case. A setting
 	// added tomorrow with no case here would otherwise be one this guard never
 	// asks about, and it would stay green.
 	covered := map[string]bool{}
 	for _, c := range cases {
+		for k := range c.set {
+			covered[k] = true
+		}
+	}
+	// A password keeps every tool here out, so a locked document with one is
+	// read back by TestEveryLockedPdfSurvivesItsReferenceTool, which opens it
+	// with the password, and its cases count here.
+	for _, c := range pdfLockCases() {
 		for k := range c.set {
 			covered[k] = true
 		}

@@ -324,6 +324,7 @@
     "one line of up to 100 characters": "één regel van maximaal 100 tekens",
     "a colour such as `cccccc` or `ccc`": "een kleur zoals `cccccc` of `ccc`",
     "the password, in plain text": "het wachtwoord, als platte tekst",
+    "printable ASCII, up to 32 characters, or 127 with aes-256": "afdrukbare ASCII, tot 32 tekens, of 127 met aes-256",
     "any text": "willekeurige tekst",
     "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`": "een datum zoals `2024-02-29` of `2024-02-29T13:45:00+02:00`, of `none`",
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "een moment in UTC zoals `2026-08-01T12:00:00Z`"

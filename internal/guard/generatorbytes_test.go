@@ -471,6 +471,11 @@ func pdfGoldenCases() map[string]engine.Target {
 		"pdf_compressed_table":     pdf(16384, map[string]string{"compression": "best", "content": "table", "pages": "2"}),
 		"pdf_scan":                 pdf(512*1024, map[string]string{"content": "scan"}),
 		"pdf_scan_compressed":      pdf(65536, map[string]string{"content": "scan", "compression": "default", "pages": "2"}),
+		"pdf_rc4_40":               pdf(65536, map[string]string{"encryption": "rc4-40", "password": "secret"}),
+		"pdf_aes_256_compressed": pdf(65536, map[string]string{
+			"encryption": "aes-256", "password": "secret", "owner_password": "boss", "permissions": "no-print",
+			"compression": "default", "pages": "2", "attachments": "1", "attachment_format": "txt", "attachment_size": "1KB",
+		}),
 	}
 }
 

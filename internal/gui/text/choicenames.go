@@ -79,6 +79,11 @@ var named = map[string]map[string]string{
 	"metric_kind": {
 		"exponential-histogram": "exponential histogram",
 	},
+	"permissions": {
+		"no-copy":  "no copying",
+		"no-edit":  "no editing",
+		"no-print": "no printing",
+	},
 	"rotate": {
 		"0":   "0 degrees",
 		"90":  "90 degrees",

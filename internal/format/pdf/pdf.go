@@ -36,8 +36,8 @@ func init() {
 		// The metadata of the document starts folded: eight boxes of title,
 		// author and dates most runs leave as they are (UX-GUI-002). So do
 		// the forms and links and the attached files, off in most runs.
-		Properties: format.Folding(format.Folding(format.Folding(format.Folding(format.Requiring(properties, pageRules...),
-			documentProperties), formsAndLinks), attachedFiles), pageContentGroup),
+		Properties: format.Folding(format.Folding(format.Folding(format.Folding(format.Folding(format.Requiring(properties, pageRules...),
+			documentProperties), formsAndLinks), attachedFiles), pageContentGroup), lockGroup),
 		Container:        &members,
 		GeneratorVersion: generatorVersion,
 		Generator:        generator{},
@@ -59,6 +59,9 @@ type memo struct {
 	// page at the longest picture any seed gives it (longestLength).
 	scans       []*scanPage
 	scanLongest bool
+	// lock is the lock of a locked document, worked out once a file because
+	// the AES-256 one costs milliseconds, and nil for another.
+	lock *lock
 	// parts is everything up to and including the trailer: the document's
 	// own bytes, a few kilobytes a page, and the attached files between them,
 	// which their generators write when the document is written.
@@ -100,18 +103,14 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 	if err != nil {
 		return format.Plan{}, err
 	}
-	floor := bare
 	if r.SizeFromContents {
 		// A document asked to be as large as what it carries is the
 		// document with no padding.
 		r.Bytes = bare
-	} else if m.opts.compressed() && r.Bytes < longestAtMost(m, bare)+minComment {
-		// A compressed document is as long as its words compress to, which
-		// the seed decides. The smallest size has to suit every seed, so it
-		// is the document whose every page holds its longest variant, and a
-		// comment's worth more - padding is then never the one byte no
-		// comment can be. Built only for a request close enough to need it.
-		floor = longestLength(m) + minComment
+	}
+	floor, err := floorOf(m, r, bare)
+	if err != nil {
+		return format.Plan{}, err
 	}
 
 	p := format.Plan{
@@ -125,11 +124,8 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 		Notes: format.NotesInside(m.files, func(_ int, f *attached) (string, format.Plan) { return f.name, f.plan }),
 	}
 	describeAttachments(p.Properties, m.files, groups)
+	p.Notes = append(p.Notes, lockNotes(opts.lock)...)
 
-	reason := core.Says("format.AAlreadyNeedsThatMuchBefore", "a %s%s already needs that much before any padding", core.A("Opts", documentWords(opts)), core.A("Carrying", carrying(r.Label, opts, len(files))))
-	if floor != bare {
-		reason = core.Says("pdf.LongestPageNeeds", "a compressed %s%s needs that much before any padding when every page holds the longest text a seed can draw, and the smallest size has to suit every seed", core.A("Opts", documentWords(opts)), core.A("Carrying", carrying(r.Label, opts, len(files))))
-	}
 	switch {
 	case r.Bytes == bare && floor == bare:
 		m.padLen = 0
@@ -138,7 +134,7 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 			Format:    "PDF",
 			Requested: r.Bytes,
 			Minimum:   floor,
-			Reason:    reason,
+			Reason:    floorReason(m, r.Label, floor != bare),
 			Hint:      core.Says("format.AskForBOrMore2", "Ask for %d B or more%s.", core.A("Floor", floor), core.A("CleanHint", cleanHint(r.Label, opts, len(files), fewestPages(r.Properties)))),
 		}
 	case r.Bytes < bare+minComment:
@@ -155,11 +151,39 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 		m.padLen = r.Bytes - bare
 	}
 	if m.front, m.padLen = splitForACut(m, r.Bytes, r.CutAt); m.front > 0 {
-		m.parts, m.suffix, _ = document(m, m.front)
+		if m.parts, m.suffix, _, err = document(m, m.front); err != nil {
+			return format.Plan{}, err
+		}
 	}
 
 	p.Memo = m
 	return p, nil
+}
+
+// floorOf is the smallest size the document m describes may be asked for,
+// bare being its length as it is.
+//
+// A compressed document is as long as its words compress to, which the seed
+// decides. The smallest size has to suit every seed, so it is the document
+// whose every page holds its longest variant, and a comment's worth more -
+// padding is then never the one byte no comment can be. Built only for a
+// request close enough to need it.
+func floorOf(m memo, r format.Request, bare int64) (int64, error) {
+	if r.SizeFromContents || !m.opts.compressed() || r.Bytes >= longestAtMost(m, bare)+minComment {
+		return bare, nil
+	}
+	longest, err := longestLength(m)
+	return longest + minComment, err
+}
+
+// floorReason is why the document m describes cannot be smaller than its
+// floor: what it carries, and for a compressed one whose floor is its longest
+// variant, the seed.
+func floorReason(m memo, labelled, longest bool) core.Said {
+	if longest {
+		return core.Says("pdf.LongestPageNeeds", "a compressed %s%s needs that much before any padding when every page holds the longest text a seed can draw, and the smallest size has to suit every seed", core.A("Opts", documentWords(m.opts)), core.A("Carrying", carrying(labelled, m.opts, len(m.files))))
+	}
+	return core.Says("format.AAlreadyNeedsThatMuchBefore", "a %s%s already needs that much before any padding", core.A("Opts", documentWords(m.opts)), core.A("Carrying", carrying(labelled, m.opts, len(m.files))))
 }
 
 // settleRounds is how many times layOut lays a document out again for its
@@ -177,14 +201,19 @@ const settleRounds = 8
 // move the length, so it is laid out again until the two agree, the way eml
 // settles its own (eml.settle).
 func layOut(m *memo, r format.Request) (int64, error) {
-	m.parts, m.suffix, m.at = document(*m, 0)
+	var err error
+	if m.parts, m.suffix, m.at, err = document(*m, 0); err != nil {
+		return 0, err
+	}
 	bare := sizeOf(m.parts) + int64(len(m.suffix))
 	for round := 0; r.SizeFromContents && r.Label && m.label != r.LabelSized("pdf", bare); round++ {
 		if round == settleRounds {
 			return 0, core.Defect(fmt.Errorf("pdf: the label and the length did not agree in %d rounds, the last at %d B", settleRounds, bare))
 		}
 		m.label = r.LabelSized("pdf", bare)
-		m.parts, m.suffix, m.at = document(*m, 0)
+		if m.parts, m.suffix, m.at, err = document(*m, 0); err != nil {
+			return 0, err
+		}
 		bare = sizeOf(m.parts) + int64(len(m.suffix))
 	}
 	if m.at.last > largestOffset {
@@ -218,6 +247,9 @@ func memoOf(ctx context.Context, r format.Request) (memo, []format.Content, erro
 	if m.scans, err = scanPages(m, r.Label); err != nil {
 		return memo{}, nil, err
 	}
+	if m.lock, err = lockOf(opts.lock, r.Seed); err != nil {
+		return memo{}, nil, err
+	}
 	return m, groups, nil
 }
 
@@ -247,6 +279,7 @@ func described(m memo, labelled bool) map[string]any {
 		"images":                     o.images,
 		"bookmarks":                  o.bookmarks,
 		"links":                      o.links,
+		"encryption":                 o.lock.method,
 	}
 	if o.sizeName == mixed {
 		cycle := make([]string, 0, len(o.sizes))
@@ -267,6 +300,11 @@ func described(m memo, labelled bool) map[string]any {
 		if d.pdf != "" {
 			props[key] = d.asked
 		}
+	}
+	if o.lock.locked() {
+		props["password"] = o.lock.password
+		props[ownerPasswordKey] = o.lock.ownerOrPassword()
+		props[permissionsKey] = o.lock.permissions
 	}
 	if m.scans != nil {
 		text := make([]string, 0, len(m.scans))
@@ -298,21 +336,28 @@ func contentStreams(o options) int {
 // longestLength, and that is the one a refusal has to name the size for.
 func longestAtMost(m memo, bare int64) int64 {
 	grow := int64(10)
+	// What each longest variant adds, encrypted when the document is locked:
+	// AES grows a stream a block at a time, so the difference can be a block
+	// more than the plain one.
+	more := func(longest, length int64) int64 {
+		longest = m.lock.sealedLength(longest)
+		return longest - m.lock.sealedLength(length) + int64(len(strconv.FormatInt(longest, 10)))
+	}
 	for i, body := range m.bodies {
-		grow += int64(len(m.longest[i])-len(body)) + int64(len(strconv.Itoa(len(m.longest[i]))))
+		grow += more(int64(len(m.longest[i])), int64(len(body)))
 	}
 	for _, p := range m.scans {
-		grow += p.longest - p.length + int64(len(strconv.FormatInt(p.longest, 10)))
+		grow += more(p.longest, p.length)
 	}
 	return bare + grow
 }
 
 // longestLength is how long the document m describes comes to when every page
 // shows its longest variant.
-func longestLength(m memo) int64 {
+func longestLength(m memo) (int64, error) {
 	m.bodies, m.scanLongest = m.longest, true
-	parts, suffix, _ := document(m, 0)
-	return sizeOf(parts) + int64(len(suffix))
+	parts, suffix, _, err := document(m, 0)
+	return sizeOf(parts) + int64(len(suffix)), err
 }
 
 func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {

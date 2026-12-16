@@ -324,6 +324,7 @@
     "one line of up to 100 characters": "一行，最多 100 个字符",
     "a colour such as `cccccc` or `ccc`": "颜色，例如 `cccccc` 或 `ccc`",
     "the password, in plain text": "明文密码",
+    "printable ASCII, up to 32 characters, or 127 with aes-256": "可打印 ASCII 字符，最多 32 个，使用 aes-256 时最多 127 个",
     "any text": "任意文本",
     "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`": "形如 `2024-02-29` 或 `2024-02-29T13:45:00+02:00` 的日期，或 `none`",
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "形如 `2026-08-01T12:00:00Z` 的 UTC 时刻"

@@ -62,17 +62,25 @@ func textBand(p scanPaper, rows int, text string) ([]byte, error) {
 // drawGlyph inks the character whose rows are glyph into raw, its left edge at
 // pixel left, every pixel of the font scanScale pixels across and down.
 func drawGlyph(raw []byte, p scanPaper, left int, glyph [13]uint8) {
-	for y, bits := range glyph {
-		for x := range 6 {
-			if bits&(0x20>>x) == 0 {
-				continue
-			}
-			for d := range scanScale * scanScale {
-				px, row := left+x*scanScale+d%scanScale, y*scanScale+d/scanScale
-				if px < p.width {
-					raw[row*p.row+(px>>3)] &^= 0x80 >> (px & 7)
-				}
-			}
+	for cell := range len(glyph) * glyphColumns {
+		y, x := cell/glyphColumns, cell%glyphColumns
+		if glyph[y]&(0x20>>x) != 0 {
+			inkSquare(raw, p, left+x*scanScale, y*scanScale)
+		}
+	}
+}
+
+// glyphColumns is how many pixels across a character of basicfont Face7x13
+// has ink in, the six highest bits of each of its rows.
+const glyphColumns = 6
+
+// inkSquare inks the square of scanScale pixels whose top left corner is at
+// x, y - one pixel of the font - and nothing past the right edge of the page.
+func inkSquare(raw []byte, p scanPaper, x, y int) {
+	for d := range scanScale * scanScale {
+		px, row := x+d%scanScale, y+d/scanScale
+		if px < p.width {
+			raw[row*p.row+(px>>3)] &^= 0x80 >> (px & 7)
 		}
 	}
 }
@@ -143,19 +151,19 @@ func lineSetOf(p scanPaper, level int) (*lineSet, error) {
 func (s *lineSet) make(p scanPaper, level int) error {
 	chars := p.charsAcross()
 	s.lines = make([]scanLine, variantCount)
-	for si, stride := range strides {
-		for at := range words {
-			text, next := wordsWithin(at, stride, chars)
-			raw, err := textBand(p, scanPitch, text)
-			if err != nil {
-				return err
-			}
-			pk, err := squeeze(raw, level)
-			if err != nil {
-				return err
-			}
-			s.lines[si*len(words)+at] = scanLine{packed: pk, next: next}
+	// Line v starts at word v modulo the words and steps by stride v over
+	// them, the numbering scanPage.line reads it by.
+	for v := range variantCount {
+		text, next := wordsWithin(v%len(words), strides[v/len(words)], chars)
+		raw, err := textBand(p, scanPitch, text)
+		if err != nil {
+			return err
 		}
+		pk, err := squeeze(raw, level)
+		if err != nil {
+			return err
+		}
+		s.lines[v] = scanLine{packed: pk, next: next}
 	}
 	for v := range variantCount {
 		at, si, total := v%len(words), v/len(words), 0

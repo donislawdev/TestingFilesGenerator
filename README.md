@@ -773,7 +773,7 @@ recipe. `tfg formats <id>` prints the allowed range or list for each:
 
 | format | settings |
 |---|---|
-| `pdf` | `pages`, `page_size`, `orientation`, `rotate`, `pdf_version`, `compression`, the page content `content` and `images`, the forms and links `form_fields`, `bookmarks`, `links`, the attached files `attachments`, `attachment_format`, `attachment_size`, and the document properties `title`, `author`, `subject`, `keywords`, `creator`, `producer`, `created`, `modified` |
+| `pdf` | `pages`, `page_size`, `orientation`, `rotate`, `pdf_version`, `compression`, the page content `content` and `images`, the forms and links `form_fields`, `bookmarks`, `links`, the attached files `attachments`, `attachment_format`, `attachment_size`, the lock `encryption`, `password`, `owner_password`, `permissions`, and the document properties `title`, `author`, `subject`, `keywords`, `creator`, `producer`, `created`, `modified` |
 | `png` | `width`, `height`, `content`, `text`, `background`, `foreground`, `guides` |
 | `bmp`, `tiff`, `webp` | `width`, `height` |
 | `gif` | `width`, `height`, `frames` |
@@ -807,11 +807,12 @@ tfg generate --format jpg --size 500kb --set width=1920 --set height=1080 --set 
 wrong size.** The message names the format, the smallest it can be, the reason
 for that floor and what to do instead. `tfg formats` lists every floor.
 
-**A locked archive is a fixture, not protection.** `password` and `encryption`
-produce an archive that real readers open with a password, which is what makes it
-useful for testing one. It offers no confidentiality: the key is worked out from
-the run seed so that the same recipe gives the same archive on every machine, and
-the password is written into the manifest beside the file so a test can open it.
+**A locked archive or PDF is a fixture, not protection.** `password` and `encryption`
+produce a file that real readers open with a password, which is what makes it
+useful for testing one. It offers no confidentiality: the lock is worked out from
+the run seed and the password so that the same recipe gives the same file on every
+machine, and the passwords are written into the manifest beside the file so a test
+can open it.
 
 ## 🧾 The manifest
 

@@ -210,6 +210,12 @@ type PropertyValueError struct {
 	// printed to a terminal, kept in CI logs and shown on a screen somebody
 	// may be sharing. The setting is still named, so the reader knows which.
 	Hidden bool
+	// OfTheValue says a Hidden refusal is of the value given rather than of
+	// giving one at all - a password a reader would not read whole, beside
+	// one given where it changes nothing. The first reads "cannot be the
+	// value given", because "cannot be given" would tell a person to leave
+	// out a password the document needs.
+	OfTheValue bool
 }
 
 // AboutSettings is every setting this refusal is about - see Boxes.
@@ -228,6 +234,9 @@ func (e *PropertyValueError) AboutSettings() []string {
 func (e *PropertyValueError) What() string { return e.what().String() }
 
 func (e *PropertyValueError) what() core.Said {
+	if e.Hidden && e.OfTheValue {
+		return core.Says("format.CannotBeTheValueGiven", "%s: %s cannot be the value given", core.A("Format", e.Format), core.A("Key", e.Key))
+	}
 	if e.Hidden {
 		return core.Says("format.CannotBeGiven", "%s: %s cannot be given", core.A("Format", e.Format), core.A("Key", e.Key))
 	}
@@ -249,6 +258,10 @@ func (e *PropertyValueError) Parts() (what, why, instead core.Said) {
 func (e *PropertyValueError) Said() core.Said { return e.said(e.Reason) }
 
 func (e *PropertyValueError) said(why any) core.Said {
+	if e.Hidden && e.OfTheValue {
+		return core.Says("format.TheValueGivenRefused", "%s: {setting} cannot be the value given - %s",
+			core.A("Format", e.Format), core.A("Why", why))
+	}
 	if e.Hidden {
 		return core.Says("format.GivenRefused", "%s: {setting} cannot be given - %s",
 			core.A("Format", e.Format), core.A("Why", why))
@@ -261,6 +274,10 @@ func (e *PropertyValueError) said(why any) core.Said {
 // names the format another way - the text the command line prints after
 // "format: ".
 func (e *PropertyValueError) Bare() core.Said {
+	if e.Hidden && e.OfTheValue {
+		return core.Says("format.TheValueGivenRefusedBare", "%s cannot be the value given - %s",
+			core.A("Subject", e.SettingSaid()), core.A("Why", e.Reason))
+	}
 	if e.Hidden {
 		return core.Says("format.GivenRefusedBare", "%s cannot be given - %s",
 			core.A("Subject", e.SettingSaid()), core.A("Why", e.Reason))
