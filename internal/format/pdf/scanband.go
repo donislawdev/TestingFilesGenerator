@@ -42,12 +42,14 @@ var glyphs = sync.OnceValues(func() ([128][13]uint8, error) {
 })
 
 // textBand is rows of white with text drawn from the margin, its tops of
-// letters on the first row. What does not fit across is cut at the edge.
+// letters on the first row. Only the characters a line holds are drawn
+// (within), so the picture shows whole letters and the manifest can say which.
 func textBand(p scanPaper, rows int, text string) ([]byte, error) {
 	font, err := glyphs()
 	if err != nil {
 		return nil, err
 	}
+	text = p.within(text)
 	raw := bytes.Repeat([]byte{0xff}, rows*p.row)
 	for i := 0; i < len(text); i++ {
 		c := text[i]

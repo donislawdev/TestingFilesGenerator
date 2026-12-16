@@ -567,8 +567,9 @@ file keeps its size and every other byte:
 
 They work on PDF files only. `tfg damage` prints `Only for: pdf` under each and
 `tfg damage --json` carries `formats`. A run asking for one on another format
-is refused before anything is written, with exit code 4, and the damage list in
-the window shows only the damages the chosen format takes. PDF readers rebuild a
+is refused before anything is written, with exit code 4 when the damage comes
+from `--damage` and 3 when it comes from a recipe. The damage list in the window
+shows only the damages the chosen format takes. PDF readers rebuild a
 broken cross reference table and read a file with no `%%EOF`, so for the first
 four the manifest says the outcome depends on your system. Every reader refuses
 a PDF with no pages, so for `pdf-missing-pages` it expects a rejection.
@@ -625,7 +626,8 @@ Write `sanitize` if the system under test is meant to repair the file, or
 refused, because it would cut away the bytes that were added, and so is a damage
 that changes the length of an archive that takes its size from what it holds. A
 PDF damage listed with `truncate` or `zero-head` is refused for the same reason:
-either could cut away or write over the part it breaks.
+either could cut away or write over the part it breaks. So is one PDF damage listed
+twice, because the second can put back the bytes the first broke.
 
 ## 📜 Recipes
 

@@ -61,6 +61,12 @@ func (p Problem) Reworded(name string, w core.Wording) string {
 // Said is the whole problem, for a window that says it in its own language,
 // with the setting slot left for the window to fill.
 func (p Problem) Said() core.Said {
+	// A refusal whose reason already says what to change - a setting that
+	// changes nothing while another holds - has no fix of its own, and a
+	// line under it would hold a full stop and nothing else.
+	if p.Fix.IsZero() {
+		return core.Says("recipe.ProblemNoFix", "%s - %s.", core.A("What", p.What), core.A("Why", p.Why))
+	}
 	// A fix borrowed from a refusal said on its own as well - a damage's
 	// Instead - is a whole sentence, and a second full stop after it would be
 	// one too many.
@@ -151,7 +157,19 @@ func whereWhat(where spot, what core.Said) core.Said {
 
 // cannotBe is a declared setting refused its value, with the place in front.
 // The setting is named as a registry word, so a window says its label.
+//
+// A secret is named and never quoted, as the format's own refusal does it
+// (format.PropertyValueError, Hidden): this sentence is printed to a terminal
+// and kept in CI logs, which the manifest beside the file is not.
 func cannotBe(where spot, value *format.PropertyValueError) core.Said {
+	if value.Hidden && value.OfTheValue {
+		return core.Says("recipe.CannotBeTheValueGiven", "%s: %s cannot be the value given",
+			core.A("Where", where), core.A("Key", core.LabelTerm(value.Key)))
+	}
+	if value.Hidden {
+		return core.Says("recipe.CannotBeGiven", "%s: %s cannot be given",
+			core.A("Where", where), core.A("Key", core.LabelTerm(value.Key)))
+	}
 	return core.Says("recipe.CannotBe", "%s: %s cannot be %q",
 		core.A("Where", where), core.A("Key", core.LabelTerm(value.Key)), core.A("Value", value.Value))
 }

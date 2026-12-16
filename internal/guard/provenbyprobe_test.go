@@ -636,4 +636,5 @@ var provenByProbe = map[string]string{
 	"TestADamageAimedAtAPlaceIsRefusedForAFormatWithoutIt":      "its controls, the same damages on a PDF, must all be planned, so refusing every one is red.",
 	"TestADamageTheNewFormatCannotTakeStaysChosenAndIsRefused":  "it asserts the damage was chosen on a PDF first, so a screen that never offered it is red.",
 	"TestThePdfPresetTakesThePagesThePdfDeclares":               "its own canary - a preset taking a page more than the PDF must be reported.",
+	"TestARefusedRecipeKeepsItsPasswordsOutOfTheRefusal":        "its own canaries - a refusal quoting a password, and one with a lone full stop, must be seen.",
 }

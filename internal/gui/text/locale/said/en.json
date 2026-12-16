@@ -927,6 +927,16 @@
     "hash": "sha256-17c864ed0120",
     "other": "a file smaller than the damage would come out unchanged, and an unchanged file described as broken is the one thing this tool must not write"
   },
+  "damage.TwiceInstead": {
+    "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Aimed}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-8b0d12d1cf8f",
+    "other": "List {{.Aimed}} once."
+  },
+  "damage.TwiceWhat": {
+    "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Aimed}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-3a941aa88505",
+    "other": "{{.Aimed}} is in the list twice, and the second can put back the bytes the first broke"
+  },
   "damage.Unknown": {
     "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, {{.Known}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-8ac340989b2f",
@@ -2916,6 +2926,11 @@
     "hash": "sha256-e0665741f705",
     "other": "The owner password is the same as the password, so whoever opens the document may do everything the permissions forbid."
   },
+  "pdf.ScanLabelCut": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Holds}}, {{.Has}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-ba0e84b0e8b1",
+    "other": "A line of a scanned page holds {{.Holds}} characters and the label has {{.Has}}, so the picture shows only its start and this file carries no readable label. Its name and the manifest still identify it."
+  },
   "pdf.ShortenOrAes256": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, {{.Longest}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-eba4ffb8ad05",
@@ -3695,6 +3710,16 @@
     "hash": "sha256-f03796441e95",
     "other": "{{.Where}}: {{.Key}} cannot be {{.Value}}"
   },
+  "recipe.CannotBeGiven": {
+    "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Where}}, {{.Key}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-d149ad163a69",
+    "other": "{{.Where}}: {{.Key}} cannot be given"
+  },
+  "recipe.CannotBeTheValueGiven": {
+    "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Where}}, {{.Key}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-e6bcd90b40ff",
+    "other": "{{.Where}}: {{.Key}} cannot be the value given"
+  },
   "recipe.DeclaresAReasonThatIsNot": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Where}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-5b2a54855ceb",
@@ -3959,6 +3984,11 @@
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, {{.Why}}, {{.Fix}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-8c3d3dcea057",
     "other": "{{.What}} - {{.Why}}.\n  {{.Fix}}"
+  },
+  "recipe.ProblemNoFix": {
+    "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, {{.Why}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-c694bfd3c606",
+    "other": "{{.What}} - {{.Why}}."
   },
   "recipe.PropertyIsAListOrA": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Where}}, {{.K}}, written the way the program writes them - keep each spelled exactly that way.",

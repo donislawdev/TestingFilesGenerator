@@ -32,10 +32,14 @@ import (
 // section 11). What is asked is everything that does not need it: that the
 // picture is there and is the one the manifest describes.
 func TestEveryScannedPdfPageSurvivesItsReferenceTool(t *testing.T) {
-	for _, tool := range []string{"pdfimages", "pdftotext"} {
-		if _, err := exec.LookPath(tool); err != nil {
-			t.Skipf("%s is not installed, so no scanned page was read back - install poppler to run this", tool)
-		}
+	if _, err := exec.LookPath("pdfimages"); err != nil {
+		t.Skip("pdfimages is not installed, so no scanned page was read back - install poppler to run this")
+	}
+	// Poppler's own, asked once: Xpdf's pdftotext answers to the same name
+	// and popplerTool gives nothing for it.
+	pdftotext := popplerTool("pdftotext")
+	if pdftotext == "" {
+		t.Skip("poppler's pdftotext is not installed, so no scanned page was read back - install poppler to run this")
 	}
 	d, err := format.Get("pdf")
 	if err != nil {
@@ -47,18 +51,28 @@ func TestEveryScannedPdfPageSurvivesItsReferenceTool(t *testing.T) {
 		// selectable is whether the page has words a reader can select: the
 		// words of links and a form, drawn over the scan.
 		selectable bool
+		// damage is what the label says is broken, so a label longer than a
+		// line of the page can be asked for.
+		damage string
 	}{
-		{"a scan of two pages of A4", map[string]string{"content": "scan", "pages": "2"}, false},
-		{"a compressed scan on pages of every size", map[string]string{"content": "scan", "compression": "default", "page_size": "mixed", "orientation": "mixed", "pages": "6"}, false},
+		{"a scan of two pages of A4", map[string]string{"content": "scan", "pages": "2"}, false, ""},
+		{"a compressed scan on pages of every size", map[string]string{"content": "scan", "compression": "default", "page_size": "mixed", "orientation": "mixed", "pages": "6"}, false, ""},
 		{"a scan under links, a form and a picture on the shortest page", map[string]string{
 			"content": "scan", "compression": "best", "page_size": "a5", "orientation": "landscape",
 			"links": "both", "form_fields": "all", "images": "png", "pages": "2",
-		}, true},
+		}, true, ""},
+		// 82 characters on a line that holds 54: the picture shows the start,
+		// ocr_text says so, and the file claims no label (review of #288).
+		{"a label longer than a line of the narrowest page", map[string]string{"content": "scan", "page_size": "a5", "pages": "1"}, false,
+			"pdf-xref-offsets then pdf-startxref"},
 	}
 	compressed := 0
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			path, plan := writeScan(t, d, c.set)
+			path, plan := writeScan(t, d, c.set, c.damage)
+			if c.damage != "" && plan.Properties[format.PropertyLabelEmbedded] != false {
+				t.Errorf("a scan whose label does not fit a line says label_embedded %v", plan.Properties[format.PropertyLabelEmbedded])
+			}
 			pages, _ := strconv.Atoi(c.set["pages"])
 			text, _ := plan.Properties["ocr_text"].([]string)
 			if len(text) != pages {
@@ -71,7 +85,7 @@ func TestEveryScannedPdfPageSurvivesItsReferenceTool(t *testing.T) {
 			for _, p := range scanListProblems(readPdfImages(t, path), pages) {
 				t.Error(p)
 			}
-			out, err := exec.Command(popplerTool("pdftotext"), "-enc", "UTF-8", path, "-").Output()
+			out, err := exec.Command(pdftotext, "-enc", "UTF-8", path, "-").Output()
 			if err != nil {
 				t.Fatalf("pdftotext refused the file: %v", err)
 			}
@@ -92,7 +106,7 @@ func TestEveryScannedPdfPageSurvivesItsReferenceTool(t *testing.T) {
 						twinSet[k] = v
 					}
 				}
-				twinPath, _ := writeScan(t, d, twinSet)
+				twinPath, _ := writeScan(t, d, twinSet, c.damage)
 				for i, twin := range scanPictures(t, twinPath, pages) {
 					if !samePixels(pictures[i], twin) {
 						t.Errorf("page %d shows another picture compressed than with compression none", i+1)
@@ -128,9 +142,9 @@ func TestEveryScannedPdfPageSurvivesItsReferenceTool(t *testing.T) {
 
 // writeScan writes a PDF with props large enough for its scans, and returns
 // its path and plan.
-func writeScan(t *testing.T, d format.Descriptor, props map[string]string) (string, format.Plan) {
+func writeScan(t *testing.T, d format.Descriptor, props map[string]string, damage string) (string, format.Plan) {
 	t.Helper()
-	plan, err := d.Generator.Plan(format.Request{Bytes: 8 << 20, Seed: pdfWitnessSeed, Label: true, Properties: props})
+	plan, err := d.Generator.Plan(format.Request{Bytes: 8 << 20, Seed: pdfWitnessSeed, Label: true, Damage: damage, Properties: props})
 	if err != nil {
 		t.Fatalf("planning: %v", err)
 	}

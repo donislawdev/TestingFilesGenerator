@@ -467,6 +467,9 @@ func TestADamageAimedAtAPlaceIsRefusedForAFormatWithoutIt(t *testing.T) {
 	}{
 		{[]string{damage.ZeroHead, damage.PdfEOFMarker}, "can write over"},
 		{[]string{damage.PdfXrefOffsets, damage.Truncate}, "can cut away"},
+		// The second can undo the first: nine of pdf-stream-length give the
+		// length back (review of #288).
+		{[]string{damage.PdfStreamLength, damage.PdfStreamLength}, "in the list twice"},
 	} {
 		chain := damage.Chain{{ID: c.ids[0]}, {ID: c.ids[1]}}
 		var over *damage.OverwrittenError

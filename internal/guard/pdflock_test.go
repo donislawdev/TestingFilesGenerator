@@ -7,9 +7,11 @@ package guard
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 
@@ -30,7 +32,7 @@ type lockCase struct {
 
 // Named for the reference tool so the CI job that installs poppler runs it.
 func TestEveryLockedPdfSurvivesItsReferenceTool(t *testing.T) {
-	for _, tool := range []string{"pdfinfo", "pdftotext"} {
+	for _, tool := range []string{"pdfinfo", "pdftotext", "pdftoppm"} {
 		if _, err := exec.LookPath(tool); err != nil {
 			t.Skipf("%s is not installed, so no locked document was read back - install poppler to run this", tool)
 		}
@@ -88,6 +90,22 @@ func TestEveryLockedPdfSurvivesItsReferenceTool(t *testing.T) {
 	}
 	if len(lockProblems(t, writePdf(t, d, nil), writePdf(t, d, nil), c)) == 0 {
 		t.Error("a document without a lock passed as locked, so these checks see nothing")
+	}
+	// And a locked scan beside a document of the same pages showing text
+	// instead: only the picture differs, and that has to be seen.
+	scan := cases[len(cases)-1]
+	if scan.set["content"] != "scan" {
+		t.Fatalf("the last locked case is %q, and the canary below needs the scan", scan.name)
+	}
+	text := map[string]string{}
+	for k, v := range scan.set {
+		if k != "encryption" && k != "password" && k != "owner_password" && k != "permissions" {
+			text[k] = v
+		}
+	}
+	text["content"] = "text"
+	if pixelProblem(t, writePdf(t, d, scan.set), scan.password, writePdf(t, d, text)) == "" {
+		t.Error("canary: a locked scan looked like the same pages showing text, so the pixels are not compared")
 	}
 }
 
@@ -188,7 +206,65 @@ func lockProblems(t *testing.T, path, open string, c lockCase) []string {
 	if !bytes.Equal(text, want) {
 		problems = append(problems, "its text is not the text of the same document without the lock")
 	}
+	// A scanned page has no text, so the text above is the same for a scan
+	// and for no scan at all. What a page shows is asked of its pixels.
+	if p := pixelProblem(t, path, c.password, open); p != "" {
+		problems = append(problems, p)
+	}
 	return problems
+}
+
+// pixelProblem is how the pages of the PDF at path, opened with password,
+// look unlike those of the document at open, or nothing when they look the
+// same.
+func pixelProblem(t *testing.T, path, password, open string) string {
+	t.Helper()
+	got, err := renderedPages(t, path, password)
+	if err != nil {
+		return "pdftoppm did not draw it: " + err.Error()
+	}
+	want, err := renderedPages(t, open, "")
+	if err != nil {
+		return "pdftoppm did not draw the document without the lock: " + err.Error()
+	}
+	if len(got) != len(want) {
+		return fmt.Sprintf("pdftoppm draws %d pages of it and %d of the document without the lock", len(got), len(want))
+	}
+	for i := range got {
+		if !bytes.Equal(got[i], want[i]) {
+			return fmt.Sprintf("page %d does not look like page %d of the same document without the lock", i+1, i+1)
+		}
+	}
+	return ""
+}
+
+// renderedPages is every page of the PDF at path as poppler draws it, in grey
+// at a resolution that keeps a scan's letters apart and costs little.
+func renderedPages(t *testing.T, path, password string) ([][]byte, error) {
+	t.Helper()
+	dir := t.TempDir()
+	args := []string{"-r", "36", "-gray"}
+	if password != "" {
+		args = append(args, "-upw", password)
+	}
+	args = append(args, path, filepath.Join(dir, "p"))
+	if out, err := exec.Command(popplerTool("pdftoppm"), args...).CombinedOutput(); err != nil {
+		return nil, fmt.Errorf("%w: %s", err, strings.TrimSpace(string(out)))
+	}
+	files, err := filepath.Glob(filepath.Join(dir, "p-*.pgm"))
+	if err != nil || len(files) == 0 {
+		return nil, fmt.Errorf("no page was drawn into %s", dir)
+	}
+	sort.Strings(files)
+	pages := make([][]byte, 0, len(files))
+	for _, name := range files {
+		data, err := os.ReadFile(name)
+		if err != nil {
+			return nil, err
+		}
+		pages = append(pages, data)
+	}
+	return pages, nil
 }
 
 // pdfinfoValue is the value of key in the output of pdfinfo, empty when it

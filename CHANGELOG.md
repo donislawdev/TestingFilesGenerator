@@ -79,12 +79,12 @@ because it turns other people's test suites red.
 
 - **Five ways to break the structure of a PDF on purpose.**
   `pdf-xref-offsets`, `pdf-startxref`, `pdf-eof-marker`, `pdf-stream-length`
-  and `pdf-missing-pages` each change one part of the file - the cross
-  reference table, the startxref line, the closing `%%EOF`, the length of the
-  first stream or the link to the pages - and keep the size you asked for.
-  `tfg damage` says what each does and where readers repair it. They work on
-  PDF files only: another format is refused before anything is written, and
-  the damage list in the window shows only what the chosen format takes.
+  and `pdf-missing-pages` each break the part of the file they name and keep
+  the size you asked for. `tfg damage` says what each does and where readers
+  repair it. They work on PDF files only: another format is refused before
+  anything is written, and the damage list in the window shows only what the
+  chosen format takes. One listed twice is refused, because the second can undo
+  the first.
 
 - **`tfg formats --json` describes when a setting does something and what one
   setting requires of another.** Each setting with a condition carries
@@ -161,7 +161,11 @@ because it turns other people's test suites red.
 
 - **A refused recipe ends its advice with one full stop.** The advice under a
   refused list of damages, such as `truncate` placed after `append-junk`,
-  ended with two.
+  ended with two, and a refusal with no advice ended with a line holding
+  only a full stop.
+- **A refused recipe no longer prints the passwords it holds.** A recipe
+  setting a password for a PDF or a zip without encryption was refused with
+  the password in the message. It now names the setting only.
 - **A file inside that is too small for its format is refused as that file.**
   A PNG of 1 B inside a message, a PDF, a page, an RTF document, a zip or a
   tar.gz of a stated size ended with "did not settle in 64 raises" and exit

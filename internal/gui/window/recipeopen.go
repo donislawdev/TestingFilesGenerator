@@ -331,6 +331,7 @@ func fillBatch(r *Recipe, b *batch, index int, t recipe.TargetDraft) []string {
 	switch len(t.Damage) {
 	case 0:
 	case 1:
+		keepDamage(b.damage.pick, t.Format, t.Damage[0].Type)
 		pick(b.damage.pick, damageAddress(at, recipe.KeyDamageType), t.Damage[0].Type)
 		unshown = append(unshown, setDeclared(b.damage.props, t.Damage[0].Values,
 			func(name string) string { return damageAddress(at, name) })...)

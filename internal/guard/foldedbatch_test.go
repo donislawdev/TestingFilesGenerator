@@ -7,6 +7,7 @@ import (
 
 	"fyne.io/fyne/v2"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
@@ -326,6 +327,22 @@ func TestACopiedBatchCarriesEverythingButItsName(t *testing.T) {
 	if got := sizeWaySwitchIn(t, batches, 2).Selected; got != text.SizeWayRange() {
 		t.Errorf("the copy states its size as %q where the batch it came from says %q",
 			got, text.SizeWayRange())
+	}
+
+	// A damage the batch's new format cannot take stays chosen, so the run is
+	// refused with the reason (offerDamagesFor). The copy holds it too, where
+	// it used to arrive undamaged with no word said (review of #288).
+	kept := window.NewRecipe(newFakeHost(t))
+	keptBody, keptFields := kept.Object(), kept.Fields()
+	chooserIn(t, keptFields, recipe.TargetAddress(1, recipe.KeyFormat)).SetSelected("pdf")
+	chooserIn(t, keptFields, recipe.TargetAddress(1, recipe.KeyDamage)).SetSelected(damage.PdfEOFMarker)
+	chooserIn(t, keptFields, recipe.TargetAddress(1, recipe.KeyFormat)).SetSelected("png")
+	if got := chooserIn(t, keptFields, recipe.TargetAddress(1, recipe.KeyDamage)).Selected; got != damage.PdfEOFMarker {
+		t.Fatalf("the batch dropped %s for %q when its format changed, so there is nothing for the copy to keep", damage.PdfEOFMarker, got)
+	}
+	pressNamed(t, keptBody, text.ButtonDuplicateBatch())
+	if got := chooserIn(t, keptFields, recipe.TargetAddress(2, recipe.KeyDamage)).Selected; got != damage.PdfEOFMarker {
+		t.Errorf("the copy is damaged %q where the batch it came from holds %s", got, damage.PdfEOFMarker)
 	}
 
 	// With the range box empty too. A recipe says nothing about a way whose

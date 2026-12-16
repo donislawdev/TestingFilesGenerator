@@ -113,11 +113,16 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 		return format.Plan{}, err
 	}
 
+	// A scanned page draws its label in the picture, and a line holds so many
+	// characters, so a long label - two damages on A5 standing - is cut. The
+	// file then says it carries no readable label, as a picture does
+	// (imagelabel.Claim), and ocr_text holds what is drawn.
+	labelled, labelNote := scannedLabel(m, r.Label)
 	p := format.Plan{
 		Bytes:       r.Bytes,
 		Exact:       true,
 		Determinism: format.DeterminismByte,
-		Properties:  described(m, r.Label),
+		Properties:  described(m, labelled),
 		// The attached files are written one after another, so what writing
 		// holds at once is the most any one of them holds.
 		Holds: format.OneAtATime(m.files, func(f *attached) format.Plan { return f.plan }),
@@ -125,6 +130,7 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 	}
 	describeAttachments(p.Properties, m.files, groups)
 	p.Notes = append(p.Notes, lockNotes(opts.lock)...)
+	p.Notes = append(p.Notes, labelNote...)
 
 	switch {
 	case r.Bytes == bare && floor == bare:

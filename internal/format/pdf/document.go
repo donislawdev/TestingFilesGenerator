@@ -30,9 +30,9 @@ type places struct {
 // whatever front is.
 func document(m memo, front int64) (parts []part, suffix []byte, at places, err error) {
 	var body body
-	// The version is the one asked for and nothing else follows from it: the
-	// file uses nothing newer than 1.4, so every version offered here is true
-	// of it. 2.0 is not offered, because it requires things this file does not
+	// The version is the one asked for and nothing else follows from it: but
+	// for AES encryption, which aesNeedsVersion keeps at 1.7, the file uses
+	// nothing newer than 1.4, so every version offered here is true of it. 2.0 is not offered, because it requires things this file does not
 	// have yet - a file identifier and the widths of the font's characters.
 	body.WriteString("%PDF-" + m.opts.version + "\n")
 	// A comment of high bytes tells any tool handling the file that it is
@@ -129,12 +129,17 @@ func pageObjects(m memo, n numbers, f form) []object {
 		// A compressed page draws from two streams, its frame and then what it
 		// shows (ISO 32000-1 section 7.8.2), and an uncompressed one from one,
 		// as it always has. A scanned page draws its picture, compressed or not.
-		contents, drawn := ref(contentNumber(i)), pageContent(m, s, i)
+		// What a compressed page shows is already in m.bodies, and a scanned
+		// page shows a picture, so the text of a page is made only for a page
+		// that draws it - 5000 tables are not drawn to be thrown away.
+		contents, drawn := ref(contentNumber(i)), ""
 		switch {
 		case n.scans > 0:
 			drawn = scanFrame(m, s, i)
 		case n.bodies > 0:
 			contents, drawn = fmt.Sprintf("[%s %s]", ref(contentNumber(i)), ref(n.bodies+i)), pageFrame(m, s, i)
+		default:
+			drawn = pageContent(m, s, i)
 		}
 		objects = append(objects,
 			plain(fmt.Sprintf("<</Type/Page/Parent %s/MediaBox[0 0 %d %d]%s/Contents %s/Resources<</Font<</F1 %s>>%s>>%s>>",

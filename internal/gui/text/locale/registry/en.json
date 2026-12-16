@@ -2126,8 +2126,8 @@
   },
   "Detail.format/pdf.pdf_version": {
     "description": "The sentence under the pdf_version setting of the pdf format, after what it takes.",
-    "hash": "sha256-be65b8f13fa3",
-    "other": "The version written at the start of the file. Nothing else changes, because the document uses nothing newer than 1.4."
+    "hash": "sha256-3327bd11db00",
+    "other": "The version written at the start of the file. AES encryption needs 1.7. Otherwise nothing else changes, because the rest of the document uses nothing newer than 1.4."
   },
   "Detail.format/pdf.permissions": {
     "description": "The sentence under the permissions setting of the pdf format, after what it takes.",

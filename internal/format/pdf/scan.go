@@ -60,6 +60,51 @@ func (p scanPaper) charsAcross() int {
 	return (p.width - 2*scanMargin) / glyphAdvance
 }
 
+// within is text cut to the characters a line holds. The text of a scan is
+// ASCII - words, digits, the names of a format and its damages - so a byte
+// is a character. A label longer than a line is cut, and the plan says the
+// file carries no readable label (labelWhole).
+func (p scanPaper) within(text string) string {
+	if n := p.charsAcross(); len(text) > n {
+		return text[:n]
+	}
+	return text
+}
+
+// labelWhole says whether every scanned page holds label on its line, and
+// how many characters the narrowest holds - true for a document not scanned.
+func labelWhole(scans []*scanPage, label string) (bool, int) {
+	whole, narrowest := true, 0
+	for _, p := range scans {
+		n := p.paper.charsAcross()
+		if narrowest == 0 || n < narrowest {
+			narrowest = n
+		}
+		if len(label) > n {
+			whole = false
+		}
+	}
+	return whole, narrowest
+}
+
+// scannedLabel is whether the document m describes carries its label for
+// the manifest, and the note when a scanned page cuts it. asked is whether a
+// label was asked for at all.
+func scannedLabel(m memo, asked bool) (bool, []format.Note) {
+	if !asked || m.scans == nil {
+		return asked, nil
+	}
+	whole, holds := labelWhole(m.scans, m.label)
+	if whole {
+		return true, nil
+	}
+	return false, []format.Note{{
+		Code: "label_omitted",
+		Detail: core.Says("pdf.ScanLabelCut", "A line of a scanned page holds %d characters and the label has %d, so the picture shows only its start and this file carries no readable label. Its name and the manifest still identify it.",
+			core.A("Holds", holds), core.A("Has", len(m.label))),
+	}}
+}
+
 // rowOf is the row of pixels a baseline y points up from the bottom of a page
 // height points tall falls on.
 func rowOf(height, y int) int {
@@ -256,7 +301,7 @@ func (p *scanPage) entries() string {
 func (p *scanPage) ocrText(label string) string {
 	lines := append([]string{p.heading}, scanLines(p.variant, p.paper.charsAcross(), p.lines)...)
 	if p.labelAt >= 0 {
-		lines = append(lines, label)
+		lines = append(lines, p.paper.within(label))
 	}
 	return strings.Join(lines, "\n")
 }

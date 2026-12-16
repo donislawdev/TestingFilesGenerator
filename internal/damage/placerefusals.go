@@ -95,10 +95,25 @@ func listed[L core.Conjoined | core.Disjoined](names []string, into L) L {
 // or nil. Either can take away or write over the place the first one broke,
 // and the manifest would then list a damage the file no longer holds - the
 // rule Eaten keeps for a tail.
+//
+// A damage aimed at a place listed twice is refused for the same reason: the
+// second works on the bytes the first broke, and some of them come back -
+// pdf-stream-length raises a digit, so nine of it give the length the file
+// had, and pdf-xref-offsets moves 998 to 999 and back.
 func (c Chain) Overwritten() *OverwrittenError {
 	steps, err := c.steps()
 	if err != nil {
 		return nil
+	}
+	seen := map[string]bool{}
+	for _, s := range steps {
+		if s.d.Place == "" {
+			continue
+		}
+		if seen[s.d.ID] {
+			return &OverwrittenError{Aimed: s.d.ID, Twice: true}
+		}
+		seen[s.d.ID] = true
 	}
 	aimed, other := "", step{}
 	for _, s := range steps {
@@ -116,10 +131,11 @@ func (c Chain) Overwritten() *OverwrittenError {
 }
 
 // OverwrittenError is a damage aimed at a place, in one list with a damage
-// that can take the place away (Cuts) or write over it.
+// that can take the place away (Cuts) or write over it, or with itself
+// (Twice, and then Other is empty).
 type OverwrittenError struct {
 	Aimed, Other string
-	Cuts         bool
+	Cuts, Twice  bool
 }
 
 // AboutSetting puts this on the damage, because the list is the thing to
@@ -129,6 +145,10 @@ func (e *OverwrittenError) AboutSetting() string { return core.KeyDamage }
 func (e *OverwrittenError) What() string { return e.what().String() }
 
 func (e *OverwrittenError) what() core.Said {
+	if e.Twice {
+		return core.Says("damage.TwiceWhat", "%s is in the list twice, and the second can put back the bytes the first broke",
+			core.A("Aimed", e.Aimed))
+	}
 	if e.Cuts {
 		return core.Says("damage.OverwrittenCutWhat", "%s and %s are in one list, and %s can cut away the part %s breaks",
 			core.A("Aimed", e.Aimed), core.A("Other", e.Other), core.A("Other2", e.Other), core.A("Aimed2", e.Aimed))
@@ -146,6 +166,9 @@ func (e *OverwrittenError) why() core.Said {
 func (e *OverwrittenError) Instead() string { return e.instead().String() }
 
 func (e *OverwrittenError) instead() core.Said {
+	if e.Twice {
+		return core.Says("damage.TwiceInstead", "List %s once.", core.A("Aimed", e.Aimed))
+	}
 	return core.Says("damage.OverwrittenInstead", "Damage the file with one of them, or make two targets, one with each.")
 }
 

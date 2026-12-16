@@ -73,11 +73,22 @@ func checkPdfCompression(t *testing.T, d format.Descriptor, pdftotext, path stri
 	twinPath := writePdf(t, d, plain)
 	twin := readPdfWords(t, pdftotext, twinPath)
 
-	for _, p := range rowProblems(words, twin) {
-		t.Error(p)
+	// Every page, because a page of each size of paper is a page after the
+	// first, and words holds the first only.
+	for page := 1; page <= pages; page++ {
+		got, plain := words, twin
+		if page > 1 {
+			got, plain = readPdfPageWords(t, pdftotext, path, page), readPdfPageWords(t, pdftotext, twinPath, page)
+		}
+		for _, p := range rowProblems(got, plain) {
+			t.Errorf("page %d: %s", page, p)
+		}
 	}
 	if len(rowProblems(wordRows(twin)[0], twin)) == 0 {
 		t.Error("canary: a page showing only its heading was not told apart from its twin")
+	}
+	if last := readPdfPageWords(t, pdftotext, twinPath, pages); len(rowProblems(wordRows(last)[0], last)) == 0 {
+		t.Error("canary: the last page showing only its heading was not told apart from its twin")
 	}
 
 	got, plainCount := flateStreams(t, path), flateStreams(t, twinPath)

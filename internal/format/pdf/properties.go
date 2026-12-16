@@ -148,8 +148,8 @@ var properties = []format.Property{
 		Choices:  []string{"1.4", defaultVersion},
 		Default:  defaultVersion,
 		Requires: []format.Requirement{aesNeedsVersion},
-		Detail: "The version written at the start of the file. Nothing else changes, " +
-			"because the document uses nothing newer than 1.4.",
+		Detail: "The version written at the start of the file. AES encryption needs 1.7. " +
+			"Otherwise nothing else changes, because the rest of the document uses nothing newer than 1.4.",
 	},
 	{
 		// The same words as the archives, so a person choosing how hard to

@@ -1,6 +1,7 @@
 package window
 
 import (
+	"slices"
 	"strings"
 
 	"fyne.io/fyne/v2"
@@ -67,6 +68,25 @@ func damageOptions(formatID string) []string {
 func offerDamagesFor(pick *parts.Chooser, formatID string) {
 	pick.Options = damageOptions(formatID)
 	pick.Refresh()
+}
+
+// keepDamage puts the damage id on the menu of a batch making formatID files
+// when that menu does not offer it: chosen through a menu that offers every
+// damage, then narrowed again by offerDamagesFor, which keeps it chosen. That
+// is the state of a batch whose format changed under its damage, so a copy of
+// such a batch holds what the batch held and is refused for the same reason,
+// rather than arriving undamaged with no word said (review of #288). A damage
+// the menu offers, or one the registry does not know, is left to the caller.
+func keepDamage(pick *parts.Chooser, formatID, id string) {
+	if slices.Contains(pick.Options, id) {
+		return
+	}
+	if _, err := damage.Get(id); err != nil {
+		return
+	}
+	pick.Options = damageOptions("")
+	pick.SetSelected(id)
+	offerDamagesFor(pick, formatID)
 }
 
 // damageChosen is the damage a menu stands on, or nothing.
