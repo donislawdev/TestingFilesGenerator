@@ -17,14 +17,15 @@ first, so the difference is worth stating rather than leaving to be assumed.
 
 | binary | what it is | third party code in it |
 |---|---|---|
-| `tfg` | the command line | the Go runtime, and **four** modules: `github.com/goccy/go-yaml`, `github.com/gen2brain/gav1d`, `github.com/gen2brain/jxl` and `golang.org/x/text` - plus `golang.org/x/sys` on Linux and macOS, whose notice is in the window's table below |
+| `tfg` | the command line | the Go runtime, and **four** modules: `github.com/goccy/go-yaml`, `github.com/gen2brain/gav1d`, `github.com/gen2brain/jxl` and `golang.org/x/text` - plus `golang.org/x/image` for one bitmap font, and `golang.org/x/sys` on Linux and macOS, whose notices are in the window's table below |
 | `tfg-gui` | the desktop window | the same, plus **27** more for the graphics toolkit, one of them on Linux only |
 
 The window is a separate binary because its toolkit needs a C compiler and
 OpenGL, neither of which the command line uses. A server or a build agent
-running `tfg` therefore carries none of the 27 but one - `golang.org/x/sys`, on
-Linux and macOS only, for the one system call that gives a finished file its
-name without replacing anything already there. What the command line binary
+running `tfg` therefore carries none of the 27 but two - `golang.org/x/image`,
+for the bitmap font a scanned PDF page draws its words in, and
+`golang.org/x/sys`, on Linux and macOS only, for the one system call that gives
+a finished file its name without replacing anything already there. What the command line binary
 links is checked rather than asserted: a guard in the source compares it with
 the reviewed list of modules, and another refuses a network package in it.
 
@@ -209,7 +210,8 @@ Source: <https://github.com/gen2brain/jxl>
 ## The window binary only
 
 These 26 modules are the graphics toolkit and what it brings with it. They are
-in `tfg-gui` and in no other binary this project produces.
+in `tfg-gui` and, but for the two named above, in no other binary this project
+produces.
 
 Their licences were read from the source of each module before the toolkit was
 added, on 2026-08-05. All are permissive and one way compatible with GPL-3.0:
