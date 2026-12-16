@@ -87,6 +87,11 @@ var appendPolicy = []PolicyCase{
 	{Format: "ico", Why: "An icon is read through the offsets in its directory, so bytes nothing points at are allowed."},
 	{Format: "tiff", Why: "A TIFF is read through the offsets in its directories, so bytes nothing points at are allowed."},
 	{Format: "eml", Why: "Whether bytes after the end of a message break it depends on how its body is encoded, and mail readers skip a part they cannot place."},
+	// RFC 2046 section 5.1.1: implementations must ignore anything after the
+	// last boundary delimiter line - the epilogue. The body writes a line
+	// break after its closing boundary, so the junk lands there (measured
+	// 2026-12-16: Python's email read the one part whole).
+	{Format: "multipart", Why: "A multipart body ends at its closing boundary, and the standard tells a server to ignore what follows it, though a strict parser may refuse the request."},
 	{Format: "txt", When: map[string][]string{"encoding": {"utf-16be", "utf-16le"}},
 		Why: "In UTF-16 most random bytes are valid characters, so the file can still be valid text."},
 	{Format: "md", When: map[string][]string{"encoding": {"utf-16be", "utf-16le"}},
