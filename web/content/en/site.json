@@ -312,8 +312,8 @@
         "stack": "The server your API runs on. The set starts from the limits that server has when nobody changed them, and the three settings below replace any of them.",
         "body-limit": "The largest request your server takes, the form and its files together. Leave it empty for the default of the stack.",
         "file-limit": "The largest single file your server takes. Leave it empty for the default of the stack, or for no such limit where the stack has none.",
-        "max-files": "How many files your server takes in one request. Leave it empty for the default of the stack. Nought means no such limit, and leaves those files out of the set.",
-        "format": "What kind of file the forms carry. The requests themselves are always forms and JSON bodies."
+        "max-files": "How many files your server takes in one request. Leave it empty for the default of the stack. 0 means no such limit, and leaves those files out of the set.",
+        "format": "The kind of file inside the requests. The requests are forms, and for nginx and ASP.NET also JSON bodies."
       }
     },
     "size-boundaries": {

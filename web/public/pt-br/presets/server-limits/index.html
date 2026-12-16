@@ -154,7 +154,7 @@
 
 <p class="eyebrow"><a href="/pt-br/presets/">Presets</a></p>
 <h1>Limites do servidor</h1>
-<p class="lead">Meu servidor recusa uma requisição exatamente onde diz o seu limite, e conta o formulário em volta do arquivo?</p>
+<p class="lead">Meu servidor recusa uma requisição assim que ela passa do seu limite, e conta o formulário em volta do arquivo?</p>
 <p>
   O preset <code>server-limits</code> monta com um único comando um conjunto inteiro de arquivos de teste
   reais para esta pergunta, e um <code>manifest.json</code> ao lado dizendo como seu sistema deve
@@ -238,7 +238,7 @@
           <td><code>--format</code></td>
           <td>um id de formato da página de formatos</td>
           <td><code>jpg</code></td>
-          <td>Que tipo de arquivo os formulários levam. As requisições em si são sempre formulários e corpos JSON.</td>
+          <td>O tipo de arquivo dentro das requisições. As requisições são formulários e, para nginx e ASP.NET, também corpos JSON.</td>
         </tr>
       </tbody>
     </table>

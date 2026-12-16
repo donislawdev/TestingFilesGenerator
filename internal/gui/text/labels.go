@@ -50,7 +50,9 @@ func EnglishLabel(key string) string {
 // word (Pdf, Ip, Bbox, Ids), a verb over a box that holds a list or a number
 // (Allow, Deny, Rotate, Missing), and a word that means something else on the
 // screen - a batch is a batch of files everywhere else in this window, and a
-// sample of the text-encoding preset is the size of each file.
+// sample of the text-encoding preset is the size of each file. The limits of
+// the server-limits preset spelled out of their keys read "Body-limit" and
+// "Max-files", a flag with a capital rather than words.
 //
 // Keyed by the recipe key rather than declared on a format's setting, because
 // a label belongs to the key: every format, preset and tool declaring one key
@@ -61,6 +63,7 @@ var respelled = map[string]string{
 	"auth":          "Token",
 	"batch":         "Records per line",
 	"bbox":          "Bounding box",
+	"body-limit":    "Request size limit",
 	"bom":           "BOM",
 	"bulk":          "Mass upload",
 	"deny":          "Denied extensions",
@@ -68,12 +71,14 @@ var respelled = map[string]string{
 	"expected":      "Expected checksum",
 	"far-over":      "Far over the limit",
 	"field":         "Form field",
+	"file-limit":    "File size limit",
 	"id_encoding":   "ID encoding",
 	"ids":           "Feature IDs",
 	"inline":        "Pictures",
 	"inline_format": "Picture format",
 	"inline_size":   "Picture size",
 	"ip_version":    "IP version",
+	"max-files":     "Files per request",
 	"missing":       "Part cut off",
 	"non_finite":    "NaN and Infinity",
 	"output":        "Folder for the requests",

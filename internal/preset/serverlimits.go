@@ -131,13 +131,13 @@ func init() {
 				Name: maxFilesParam, Kind: format.PropertyInt,
 				Min: 0, Max: mostFiles, Unit: "files",
 				Detail: "How many files your server takes in one request. Leave it empty for the default of the stack. " +
-					"Nought means no such limit, and leaves those files out of the set.",
+					"0 means no such limit, and leaves those files out of the set.",
 			},
 		},
 		Reads:        []string{formatRead},
 		ReadDefaults: map[string]string{formatRead: defaultServerFormat},
 		ReadDetails: map[string]string{
-			formatRead: "What kind of file the forms carry. The requests themselves are always forms and JSON bodies.",
+			formatRead: "The kind of file inside the requests. The requests are forms, and for nginx and ASP.NET also JSON bodies.",
 		},
 
 		SaidWhenDefaulted: map[string]string{
@@ -176,9 +176,10 @@ type serverSet struct {
 	// fromStack names the limits nobody gave, in the order of the parameters,
 	// so the run can say which numbers are the stack's and not the server's.
 	fromStack []string
-	// noCount says max-files was given as nought, rather than left to a stack
-	// that has no such limit. The two are said differently.
-	noCount bool
+	// noCount says max-files was given as 0, rather than left to a stack that
+	// has no such limit, and noFile the same of file-limit. The two are said
+	// differently.
+	noCount, noFile bool
 }
 
 // settleServer reads the parameters. The declarations have already judged
@@ -223,6 +224,7 @@ func settleServer(args Args) (serverSet, error) {
 	if args[fileLimitParam] == "" && stack.file > 0 {
 		s.fromStack = append(s.fromStack, fileLimitParam)
 	}
+	s.noFile = args[fileLimitParam] != "" && s.file == 0
 	if raw := strings.TrimSpace(args[maxFilesParam]); raw != "" {
 		n, err := strconv.Atoi(raw)
 		if err != nil {
@@ -291,12 +293,13 @@ func (s serverSet) layout() ([]serverFile, error) {
 			return nil, err
 		}
 	}
-	n, each := int64(1), int64(0)
+	n, each, even := int64(1), int64(0), floor
 	if s.file > 0 {
 		if err := s.fileFits(cost); err != nil {
 			return nil, err
 		}
-		if n, each, err = s.spread(many, floor); err != nil {
+		even = everySizeFrom(s.desc, floor)
+		if n, each, err = s.spread(many, even); err != nil {
 			return nil, err
 		}
 	}
@@ -313,7 +316,7 @@ func (s serverSet) layout() ([]serverFile, error) {
 		files = append(files, s.fileFiles()...)
 	}
 	if s.files > 0 {
-		count, err := s.countFiles(many, floor)
+		count, err := s.countFiles(many, floor, even)
 		if err != nil {
 			return nil, err
 		}
@@ -346,20 +349,25 @@ func saidAboutTheServerSet(args Args) []core.Said {
 			"%s are what %s takes when nobody changed them. If your server sets its own, give them, or the set tests the defaults and not your server.",
 			core.A("Limits", limits), core.A("Stack", s.stack.name), core.A("Count", len(limits))))
 	}
-	if s.file > 0 {
+	switch {
+	case s.file > 0:
 		out = append(out, core.Says("preset.NoEnvelope",
-			"this set holds no single file of the whole body-limit, because the file-limit would turn it away before the body-limit counted the form around it."))
-	} else {
+			"this set holds no single file of the whole body-limit, because the file-limit would turn it away before the body-limit counted the form around it. A file-limit of 0 holds one in place of the files at the file-limit."))
+	case s.noFile:
+		out = append(out, core.Says("preset.FileLimitNought",
+			"file-limit is 0, so this set holds no file at a limit on one file. Give the file-limit your server sets to add them."))
+	default:
 		out = append(out, core.Says("preset.NoFileLimit",
 			"%s has no limit on one file, so this set holds no file at one. Give file-limit if your API sets one.", core.A("Stack", s.stack.name)))
 	}
 	if !s.stack.json {
 		out = append(out, core.Says("preset.NoJSONBody",
-			"the request limit of %s is not known to count a JSON body, so this set holds none.", core.A("Stack", s.stack.name)))
+			"%s is not known to count a JSON body against its body-limit, so this set holds none.", core.A("Stack", s.stack.name)))
 	}
 	switch {
 	case s.noCount:
-		out = append(out, core.Says("preset.MaxFilesNought", "max-files is nought, so this set holds no form at a limit on the number of files."))
+		out = append(out, core.Says("preset.MaxFilesNought",
+			"max-files is 0, so this set holds no form at a limit on the number of files. Give the max-files your server sets to add them."))
 	case s.files == 0:
 		out = append(out, core.Says("preset.NoCountLimit",
 			"%s has no limit on how many files one request carries, so this set holds no form at one. Give max-files if your API sets one.", core.A("Stack", s.stack.name)))

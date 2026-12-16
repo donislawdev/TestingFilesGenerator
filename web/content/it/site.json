@@ -284,7 +284,7 @@
       }
     },
     "server-limits": {
-      "question": "Il mio server rifiuta una richiesta proprio dove dice il suo limite, e conta anche il modulo attorno al file?",
+      "question": "Il mio server rifiuta una richiesta appena supera il suo limite, e conta anche il modulo attorno al file?",
       "title": "Limiti del server",
       "pageTitle": "Richieste di test per i limiti di upload - dimensione della richiesta, del file e numero di file",
       "description": "Corpi di richiesta esattamente ai limiti di upload del tuo server e appena oltre - per la richiesta intera, un file e il numero di file - inviati come modulo o come JSON con il file in base64. Parte dai valori predefiniti di nginx, PHP, Spring o ASP.NET.",
@@ -301,7 +301,7 @@
         "body-limit": "La richiesta più grande che il tuo server accetta, modulo e file insieme. Lascialo vuoto per il valore predefinito del server scelto.",
         "file-limit": "Il singolo file più grande che il tuo server accetta. Lascialo vuoto per il valore predefinito del server scelto, o per nessun limite del genere dove il server non ne ha.",
         "max-files": "Quanti file il tuo server accetta in una richiesta. Lascialo vuoto per il valore predefinito del server scelto. Zero significa nessun limite del genere, e lascia quei file fuori dal set.",
-        "format": "Che tipo di file portano i moduli. Le richieste stesse sono sempre moduli e corpi JSON."
+        "format": "Il tipo di file dentro le richieste. Le richieste sono moduli, e per nginx e ASP.NET anche corpi JSON."
       }
     }
   },

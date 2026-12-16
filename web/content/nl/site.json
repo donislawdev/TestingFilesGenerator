@@ -284,7 +284,7 @@
       }
     },
     "server-limits": {
-      "question": "Weigert mijn server een verzoek precies waar zijn limiet ligt, en telt hij het formulier rond het bestand mee?",
+      "question": "Weigert mijn server een verzoek zodra het zijn limiet overschrijdt, en telt hij het formulier rond het bestand mee?",
       "title": "Serverlimieten",
       "pageTitle": "Testverzoeken voor uploadlimieten - verzoekgrootte, bestandsgrootte en aantal bestanden",
       "description": "Verzoeken precies op de uploadlimieten van je server en er net boven - voor het hele verzoek, één bestand en het aantal bestanden - verstuurd als formulier of als JSON met het bestand in base64. De set begint bij de standaardwaarden van nginx, PHP, Spring of ASP.NET.",
@@ -301,7 +301,7 @@
         "body-limit": "Het grootste verzoek dat je server aanneemt, formulier en bestanden samen. Laat leeg voor de standaardwaarde van de gekozen server.",
         "file-limit": "Het grootste losse bestand dat je server aanneemt. Laat leeg voor de standaardwaarde van de gekozen server, of voor geen limiet als de server er geen heeft.",
         "max-files": "Hoeveel bestanden je server in één verzoek aanneemt. Laat leeg voor de standaardwaarde van de gekozen server. Nul betekent geen limiet, en laat die bestanden uit de set.",
-        "format": "Wat voor bestanden de formulieren dragen. De verzoeken zelf zijn altijd formulieren en JSON-bodies."
+        "format": "Wat voor bestand er in de verzoeken zit. De verzoeken zijn formulieren, en voor nginx en ASP.NET ook JSON-bodies."
       }
     }
   },

@@ -4246,8 +4246,8 @@ MUTATIONS = [
         # names changed, which is why the guard had to be written.
         "the limit disappears from the names of a boundary set",
         "internal/preset/limitset.go",
-        "\t\t\tName:     s.limitText + \"_\" + one.id + s.desc.Extension,\n",
-        "\t\t\tName:     one.id + s.desc.Extension,\n",
+        "\t\t\tName:    s.limitText + \"_\" + one.id + s.desc.Extension,\n",
+        "\t\t\tName:    one.id + s.desc.Extension,\n",
         "TestEveryBoundaryFileNamesTheLimitItWasBuiltAround",
     ),
     (

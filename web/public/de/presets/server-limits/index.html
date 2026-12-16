@@ -154,7 +154,7 @@
 
 <p class="eyebrow"><a href="/de/presets/">Presets</a></p>
 <h1>Server-Limits</h1>
-<p class="lead">Lehnt mein Server eine Anfrage genau an seinem Limit ab, und zählt er das Formular um die Datei mit?</p>
+<p class="lead">Lehnt mein Server eine Anfrage ab, sobald sie sein Limit überschreitet, und zählt er das Formular um die Datei mit?</p>
 <p>
   Das Preset <code>server-limits</code> baut mit einem Befehl ein ganzes Set echter Testdateien für diese
   Frage und ein <code>manifest.json</code> daneben, das beschreibt, wie dein System auf jede Datei
@@ -238,7 +238,7 @@
           <td><code>--format</code></td>
           <td>eine Format-ID von der Formate-Seite</td>
           <td><code>jpg</code></td>
-          <td>Welche Art von Datei die Formulare tragen. Die Anfragen selbst sind immer Formulare und JSON-Bodys.</td>
+          <td>Welche Art von Datei in den Anfragen steckt. Die Anfragen sind Formulare, bei nginx und ASP.NET auch JSON-Bodys.</td>
         </tr>
       </tbody>
     </table>

@@ -284,7 +284,7 @@
       }
     },
     "server-limits": {
-      "question": "Odmítne můj server požadavek přesně tam, kde je jeho limit, a počítá i formulář kolem souboru?",
+      "question": "Odmítne můj server požadavek, jakmile překročí jeho limit, a počítá i formulář kolem souboru?",
       "title": "Limity serveru",
       "pageTitle": "Testovací požadavky na limity nahrávání - velikost požadavku, velikost souboru a počet souborů",
       "description": "Těla požadavků přesně na limitech nahrávání vašeho serveru a těsně za nimi - pro celý požadavek, jeden soubor a počet souborů - odeslaná jako formulář nebo jako JSON se souborem v base64. Sada vychází z výchozích hodnot nginx, PHP, Spring nebo ASP.NET.",
@@ -301,7 +301,7 @@
         "body-limit": "Největší požadavek, který váš server přijme, formulář i se soubory. Nechte prázdné pro výchozí hodnotu zvoleného serveru.",
         "file-limit": "Největší jednotlivý soubor, který váš server přijme. Nechte prázdné pro výchozí hodnotu zvoleného serveru, nebo pro žádný takový limit, pokud ho server nemá.",
         "max-files": "Kolik souborů váš server přijme v jednom požadavku. Nechte prázdné pro výchozí hodnotu zvoleného serveru. Nula znamená žádný takový limit a tyto soubory ze sady vynechá.",
-        "format": "Jaký druh souborů formuláře nesou. Samotné požadavky jsou vždy formuláře a těla JSON."
+        "format": "Jaký druh souboru je uvnitř požadavků. Požadavky jsou formuláře, u nginx a ASP.NET také těla JSON."
       }
     }
   },

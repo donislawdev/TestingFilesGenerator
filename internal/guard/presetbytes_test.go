@@ -83,7 +83,7 @@ func TestEjectingAPresetGivesTheBytesItAlwaysGave(t *testing.T) {
 		{id: "server-limits", args: preset.Args{"stack": "php"}, bytes: 4924, sum: "b3a0f6624cfca048933d2789261bafa7d503dc63b2ec360fb229ed89443f78e5"},
 		{id: "server-limits", args: preset.Args{"stack": "spring"}, bytes: 3923, sum: "5cebfa78614fe824d48bf0692c3b267ee02a17478814343ab90f8983f0af5969"},
 		{id: "server-limits", args: preset.Args{"stack": "aspnet"}, bytes: 2950, sum: "2afc2bf987393b10c37eba8db7deb8a3e86f64870e88bc74f1c73ebb891bd670"},
-		{id: "server-limits", args: preset.Args{"stack": "php", "max-files": "1"}, refused: "the preset server-limits cannot build this set - a form of 8388608 B cannot be shared among files that each stay below the file-limit of 2097152 B. That takes 5 files or more, and max-files allows 1 in one form. Raise the max-files to 5 or more."},
+		{id: "server-limits", args: preset.Args{"stack": "php", "max-files": "1"}, refused: "the preset server-limits cannot build this set - a form of 8388608 B cannot be shared among files that each stay below the file-limit of 2097152 B. That takes 4 files or more, and max-files allows 1 in one form. Raise the max-files to 4 or more."},
 		{id: "tabular-import", args: preset.Args{}, bytes: 6045, sum: "e3d5ef9cc2633d05654b4bee16d62b61a30a776ff7a38cbdf35b3b073e18972e"},
 		{id: "tabular-import", args: preset.Args{"rows": "100"}, bytes: 6042, sum: "7187e6a619e46a6f376361af433a45f9f4035c06f185c3cce7836179a3d4c2c0"},
 		{id: "tabular-import", args: preset.Args{"columns": "5"}, bytes: 6042, sum: "81b712fe1186372ffdbf0d7c92ca753e5fac0f9083bb101695c4f0d37d8d4644"},

@@ -2716,13 +2716,13 @@
   },
   "Detail.preset/server-limits.format": {
     "description": "The sentence under the format setting of the server-limits preset, after what it takes.",
-    "hash": "sha256-78195ada3b34",
-    "other": "What kind of file the forms carry. The requests themselves are always forms and JSON bodies."
+    "hash": "sha256-c557072dca37",
+    "other": "The kind of file inside the requests. The requests are forms, and for nginx and ASP.NET also JSON bodies."
   },
   "Detail.preset/server-limits.max-files": {
     "description": "The sentence under the max-files setting of the server-limits preset, after what it takes.",
-    "hash": "sha256-21ceb4c2bb81",
-    "other": "How many files your server takes in one request. Leave it empty for the default of the stack. Nought means no such limit, and leaves those files out of the set."
+    "hash": "sha256-5adebc0a7d57",
+    "other": "How many files your server takes in one request. Leave it empty for the default of the stack. 0 means no such limit, and leaves those files out of the set."
   },
   "Detail.preset/server-limits.stack": {
     "description": "The sentence under the stack setting of the server-limits preset, after what it takes.",
@@ -3281,8 +3281,8 @@
   },
   "Label.body-limit": {
     "description": "The name beside the box of a setting a recipe writes as body-limit.",
-    "hash": "sha256-a8bff376d17d",
-    "other": "Body-limit"
+    "hash": "sha256-bf36c70d62a5",
+    "other": "Request size limit"
   },
   "Label.bom": {
     "description": "The name beside the box of a setting a recipe writes as bom.",
@@ -3466,8 +3466,8 @@
   },
   "Label.file-limit": {
     "description": "The name beside the box of a setting a recipe writes as file-limit.",
-    "hash": "sha256-209aabbcfd48",
-    "other": "File-limit"
+    "hash": "sha256-948b0ec4666b",
+    "other": "File size limit"
   },
   "Label.file_encoding": {
     "description": "The name beside the box of a setting a recipe writes as file_encoding.",
@@ -3666,8 +3666,8 @@
   },
   "Label.max-files": {
     "description": "The name beside the box of a setting a recipe writes as max-files.",
-    "hash": "sha256-95ceac7b3240",
-    "other": "Max-files"
+    "hash": "sha256-d879c331fd7a",
+    "other": "Files per request"
   },
   "Label.message_depth": {
     "description": "The name beside the box of a setting a recipe writes as message_depth.",

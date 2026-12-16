@@ -154,7 +154,7 @@
 
 <p class="eyebrow"><a href="/cs/predvolby/">Předvolby</a></p>
 <h1>Limity serveru</h1>
-<p class="lead">Odmítne můj server požadavek přesně tam, kde je jeho limit, a počítá i formulář kolem souboru?</p>
+<p class="lead">Odmítne můj server požadavek, jakmile překročí jeho limit, a počítá i formulář kolem souboru?</p>
 <p>
   Předvolba <code>server-limits</code> sestaví jediným příkazem celou sadu skutečných testovacích souborů
   pro tuto otázku a vedle nich <code>manifest.json</code>, který říká, jak má váš systém na každý
@@ -238,7 +238,7 @@
           <td><code>--format</code></td>
           <td>id formátu ze stránky formátů</td>
           <td><code>jpg</code></td>
-          <td>Jaký druh souborů formuláře nesou. Samotné požadavky jsou vždy formuláře a těla JSON.</td>
+          <td>Jaký druh souboru je uvnitř požadavků. Požadavky jsou formuláře, u nginx a ASP.NET také těla JSON.</td>
         </tr>
       </tbody>
     </table>

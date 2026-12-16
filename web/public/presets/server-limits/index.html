@@ -232,13 +232,13 @@
           <td><code>--max-files</code></td>
           <td>0 - 9998 files</td>
           <td><code></code></td>
-          <td>How many files your server takes in one request. Leave it empty for the default of the stack. Nought means no such limit, and leaves those files out of the set.</td>
+          <td>How many files your server takes in one request. Leave it empty for the default of the stack. 0 means no such limit, and leaves those files out of the set.</td>
         </tr>
         <tr>
           <td><code>--format</code></td>
           <td>a format id from the formats page</td>
           <td><code>jpg</code></td>
-          <td>What kind of file the forms carry. The requests themselves are always forms and JSON bodies.</td>
+          <td>The kind of file inside the requests. The requests are forms, and for nginx and ASP.NET also JSON bodies.</td>
         </tr>
       </tbody>
     </table>

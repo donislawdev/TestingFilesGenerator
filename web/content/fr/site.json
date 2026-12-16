@@ -284,7 +284,7 @@
       }
     },
     "server-limits": {
-      "question": "Mon serveur refuse-t-il une requête exactement là où le dit sa limite, et compte-t-il le formulaire autour du fichier ?",
+      "question": "Mon serveur refuse-t-il une requête dès qu'elle dépasse sa limite, et compte-t-il le formulaire autour du fichier ?",
       "title": "Limites du serveur",
       "pageTitle": "Requêtes de test pour les limites d'envoi - taille de requête, taille de fichier et nombre de fichiers",
       "description": "Des corps de requête exactement aux limites d'envoi de votre serveur et juste au-delà - pour la requête entière, un fichier et le nombre de fichiers - envoyés comme formulaire ou comme JSON avec le fichier en base64. Le jeu part des valeurs par défaut de nginx, PHP, Spring ou ASP.NET.",
@@ -301,7 +301,7 @@
         "body-limit": "La plus grande requête que votre serveur accepte, le formulaire et ses fichiers ensemble. Laissez vide pour la valeur par défaut du serveur choisi.",
         "file-limit": "Le plus grand fichier seul que votre serveur accepte. Laissez vide pour la valeur par défaut du serveur choisi, ou pour aucune limite de ce genre là où le serveur n'en a pas.",
         "max-files": "Combien de fichiers votre serveur accepte dans une requête. Laissez vide pour la valeur par défaut du serveur choisi. Zéro signifie aucune limite de ce genre, et laisse ces fichiers hors du jeu.",
-        "format": "Le type de fichier que portent les formulaires. Les requêtes elles-mêmes sont toujours des formulaires et des corps JSON."
+        "format": "Le type de fichier dans les requêtes. Les requêtes sont des formulaires, et pour nginx et ASP.NET aussi des corps JSON."
       }
     }
   },

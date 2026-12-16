@@ -118,8 +118,9 @@ func (s serverSet) fileFiles() []serverFile {
 
 // countFiles is a form of max-files files and one of a file more, refused
 // when the larger is over the body limit. The body limit would answer first,
-// for the reason fileFits gives.
-func (s serverSet) countFiles(cost formCost, floor int64) ([]serverFile, error) {
+// for the reason fileFits gives. even is where the format makes every size,
+// which a refusal checks the bodies against.
+func (s serverSet) countFiles(cost formCost, floor, even int64) ([]serverFile, error) {
 	// Both forms in the field of several files, so the two differ by the
 	// one file and nothing else. cost is worked out in that field.
 	field := s.stack.manyField
@@ -142,21 +143,51 @@ func (s serverSet) countFiles(cost formCost, floor int64) ([]serverFile, error) 
 	if over.worked <= s.body {
 		return []serverFile{at, over}, nil
 	}
-	// The most files whose form a file over still fits the body limit:
-	// cost.one + m*per + (m+1)*each <= body.
-	fits := (s.body - cost.one - each) / (cost.per + each)
-	hint := core.Says("preset.LowerTheMaxFilesOrRaise", "Lower the {setting} to %d or less, or raise the body-limit to %d B or more.",
-		core.A("Fits", fits), core.A("Least", over.worked))
-	if fits < 1 {
-		hint = core.Says("preset.RaiseTheBodyLimitTo", "Raise the body-limit to %d B or more.", core.A("Least", over.worked))
-	}
 	return nil, &ImpossibleError{
 		Preset: serverLimitsID, Setting: maxFilesParam,
 		Detail: core.Says("preset.CountOverTheBody",
-			"files_over_1 would be a form of %d B with %d files and over the body-limit of %d B, so your server would turn it away for its size before it counted the files",
+			"the form of a file more than max-files would be %d B with %d files and over the body-limit of %d B, so your server would turn it away for its size before it counted the files",
 			core.A("Form", over.worked), core.A("Files", s.files+1), core.A("Body", s.body)),
-		Hint: hint,
+		Hint: s.roomForCount(cost, even, each, over.worked),
 	}
+}
+
+// roomForCount is how to make room for the form of a file more than
+// max-files: fewer files, or a body-limit that holds the form. A value is
+// offered only when the bodies still spread under the file limit with it -
+// fewer files leave fewer to share a body among, and a larger body needs more
+// of them - and where neither does on its own, with the file-limit that
+// makes it work.
+func (s serverSet) roomForCount(cost formCost, even, each, form int64) core.Said {
+	// The most files whose form a file over still fits the body limit:
+	// cost.one + m*per + (m+1)*each <= body.
+	fits := (s.body - cost.one - each) / (cost.per + each)
+	lower := fits >= 1 && spreadsUnder(cost, even, s.body, s.file, fits)
+	raise := spreadsUnder(cost, even, form, s.file, int64(s.files))
+	switch {
+	case lower && raise:
+		return core.Says("preset.LowerTheMaxFilesOrRaise", "Lower the {setting} to %d, or raise the body-limit to %d B.",
+			core.A("Fits", fits), core.A("Least", form))
+	case lower:
+		return core.Says("preset.LowerTheSettingTo", "Lower the {setting} to %d.", core.A("Fits", fits))
+	case raise:
+		return core.Says("preset.RaiseTheBodyLimitTo", "Raise the body-limit to %d B.", core.A("Least", form))
+	}
+	if least, ok := leastFileLimit(cost, even, s.file, s.body, fits); ok && fits >= 1 {
+		return core.Says("preset.LowerTheMaxFilesWithAFileLimit", "Lower the {setting} to %d, with a file-limit from %d B to %d B.",
+			core.A("Fits", fits), core.A("File", least), core.A("Most", s.body-cost.one-1))
+	}
+	if least, ok := leastFileLimit(cost, even, s.file, form, int64(s.files)); ok {
+		return core.Says("preset.RaiseTheBodyLimitWithAFileLimit", "Raise the body-limit to %d B, with a file-limit from %d B to %d B.",
+			core.A("Least", form), core.A("File", least), core.A("Most", form-cost.one-1))
+	}
+	return core.Says("preset.RaiseTheBodyLimitTo", "Raise the body-limit to %d B.", core.A("Least", form))
+}
+
+// spreadsUnder is whether the bodies at body still spread under file with at
+// most most files, and always when no file limit is set.
+func spreadsUnder(cost formCost, even, body, file, most int64) bool {
+	return file == 0 || spreads(cost, even, body, file, most)
 }
 
 // purposeOf says what one file is for, in the instructions beside the

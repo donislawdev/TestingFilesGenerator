@@ -103,6 +103,13 @@ func TestEveryFileOfAServerBodyStaysBelowTheFileLimit(t *testing.T) {
 		// Spread over more than a thousand files, which the set works out
 		// rather than plans.
 		{"stack": "nginx", "body-limit": "12mb", "file-limit": "8kb", "max-files": "0", "format": "txt"},
+		// Three files are one more than max-files allows and two carry it
+		// (review of #291).
+		{"stack": "php", "body-limit": "8192", "file-limit": "4096", "max-files": "2", "format": "txt"},
+		// Three files of the floor do not fit inside the form, and two do. The
+		// share of three once rounded a negative budget towards nought and
+		// built a body the format refused (review of #291).
+		{"stack": "php", "body-limit": "464", "file-limit": "232", "max-files": "0", "format": "txt"},
 	}
 	checked := 0
 	for _, args := range cases {
@@ -357,13 +364,7 @@ func formatOf(args preset.Args) string {
 }
 
 func withFileLimit(args preset.Args, f int64) preset.Args {
-	out := preset.Args{"file-limit": strconv.FormatInt(f, 10)}
-	for k, v := range args {
-		if k != "file-limit" {
-			out[k] = v
-		}
-	}
-	return out
+	return withArgs(args, "file-limit", f)
 }
 
 // argNamed is a number a sentence carries under this name, or nought.

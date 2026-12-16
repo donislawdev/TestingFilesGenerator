@@ -131,11 +131,19 @@ var probedPart2 = map[string]string{
 	"TestAFormOfManyFilesIsTheSizeTheServerSetWorksOut": "both directions asserted, the body-limit of the form planned whole builds and a byte under is " +
 		"refused - and broken on 2026-12-16 by counting a byte more for each file of a form: red, the set refused the body-limit of the form it holds.",
 	"TestEveryFileOfAServerBodyStaysBelowTheFileLimit": "its own canary - a body of four files at the file limit must be found - and broken on 2026-12-16 " +
-		"by sharing a body evenly without holding the last file below the file limit: red, a file of 9035 B under a file-limit of 8192 B.",
+		"by sharing a body evenly without holding the last file below the file limit: red, a file of 9035 B under a file-limit of 8192 B - " +
+		"and by trying no fewer files than the first count, and by letting a negative budget round towards nought: red, each on its own row.",
 	"TestEveryFileLimitTheServerSetOffersWorks": "its own canary - the file limit a byte under the range must be refused - and broken on 2026-12-16 " +
 		"by dropping the margin above the floor that keeps every larger file limit workable: red, 1025 B built the set under a range offered from 1026 B.",
 	"TestTheServerSetNamesEachFileAfterTheLimitItIsBuiltAround": "its own canary - a file named 1mb built around a byte more must be found.",
 	"TestAServerSetOfManyFilesIsWorkedOutRatherThanPlanned": "it asserts first that the set holds a form of thousands of pictures - " +
 		"and broken on 2026-12-16 by planning both count forms whole after working them out: red, 33 837 416 040 bytes over five " +
 		"expansions against a ceiling of 64 MiB, in 881 s.",
+	// The server set after the review of #291, 2026-12-16, broken the same way.
+	"TestEveryFormatMakesEverySizeAboveItsGap": "it asserts first that formats refuse the size a byte above their floor - " +
+		"four did on 2026-12-16 - so the walk past the end of each gap is about a gap.",
+	"TestAServerBodyNearAGapInItsFormatBuildsOrIsRefused": "it asserts that each sweep both builds and is refused, so the gap was reached - " +
+		"and broken on 2026-12-16 by sharing a body from the floor rather than the end of the gap: red, a GIF body of 801 B did not plan.",
+	"TestTheCountRefusalOffersOnlyWhatBuilds": "its own canary - fewer files under the file-limit as it was must be refused - " +
+		"and broken on 2026-12-16 by offering fewer files without asking the share: red, max-files 2 was offered and refused.",
 }

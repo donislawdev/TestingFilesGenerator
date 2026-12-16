@@ -154,7 +154,7 @@
 
 <p class="eyebrow"><a href="/zh-hant/presets/">預設集</a></p>
 <h1>伺服器限制</h1>
-<p class="lead">我的伺服器會正好在限制處拒絕請求，並把檔案外面的表單也算進去嗎？</p>
+<p class="lead">我的伺服器會在請求超過限制時拒絕它，並把檔案外面的表單也算進去嗎？</p>
 <p>
   <code>server-limits</code> 預設集用一個指令為這個問題建立出整組真實測試檔案，並在旁邊放一個
   <code>manifest.json</code>，說明你的系統應如何回應每個檔案。以下所有內容都依此版本的預設值從程式中讀取。
@@ -237,7 +237,7 @@
           <td><code>--format</code></td>
           <td>格式頁面中的格式 id</td>
           <td><code>jpg</code></td>
-          <td>表單攜帶的檔案類型。請求本身一律是表單和 JSON 請求本文。</td>
+          <td>請求中所含檔案的類型。請求為表單，對 nginx 和 ASP.NET 還有 JSON 請求本文。</td>
         </tr>
       </tbody>
     </table>

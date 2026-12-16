@@ -154,7 +154,7 @@
 
 <p class="eyebrow"><a href="/zh-hans/presets/">预设</a></p>
 <h1>服务器限制</h1>
-<p class="lead">我的服务器会正好在限制处拒绝请求，并把文件外面的表单也算进去吗？</p>
+<p class="lead">我的服务器会在请求超过限制时拒绝它，并把文件外面的表单也算进去吗？</p>
 <p>
   <code>server-limits</code> 预设用一条命令为这个问题构建出整套真实测试文件，并在旁边放一个
   <code>manifest.json</code>，说明你的系统应如何响应每个文件。以下所有内容都按此版本的默认值从程序中读取。
@@ -237,7 +237,7 @@
           <td><code>--format</code></td>
           <td>格式页面中的格式 id</td>
           <td><code>jpg</code></td>
-          <td>表单携带的文件类型。请求本身始终是表单和 JSON 请求体。</td>
+          <td>请求中所含文件的类型。请求为表单，对 nginx 和 ASP.NET 还有 JSON 请求体。</td>
         </tr>
       </tbody>
     </table>

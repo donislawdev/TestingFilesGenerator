@@ -301,7 +301,7 @@
         "body-limit": "Największe żądanie, jakie przyjmuje Twój serwer, formularz razem z plikami. Zostaw puste dla wartości domyślnej wybranego serwera.",
         "file-limit": "Największy pojedynczy plik, jaki przyjmuje Twój serwer. Zostaw puste dla wartości domyślnej wybranego serwera albo dla braku takiego limitu, gdy serwer go nie ma.",
         "max-files": "Ile plików Twój serwer przyjmuje w jednym żądaniu. Zostaw puste dla wartości domyślnej wybranego serwera. Zero znaczy brak takiego limitu i usuwa te pliki z zestawu.",
-        "format": "Jakiego rodzaju pliki niosą formularze. Same żądania to zawsze formularze i treści JSON."
+        "format": "Rodzaj pliku w żądaniach. Żądania to formularze, a dla nginx i ASP.NET także treści JSON."
       }
     }
   },

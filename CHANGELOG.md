@@ -23,7 +23,7 @@ because it turns other people's test suites red.
   aspnet, and `--body-limit`, `--file-limit` and `--max-files` set your
   server's own limits. A form at the request limit carries files that each
   stay below the file limit, so only the size of the whole request is in
-  play. `tfg tool api-requests` sends them as they are.
+  play. `tfg tool api-requests` writes requests that send them as they are.
 
 - **Request bodies ready to send: `multipart` and `json-base64`.** `format:
   multipart` writes the body of a form upload with files inside it, and

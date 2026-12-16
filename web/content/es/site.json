@@ -284,7 +284,7 @@
       }
     },
     "server-limits": {
-      "question": "¿Rechaza mi servidor una petición justo donde dice su límite, y cuenta el formulario que rodea al archivo?",
+      "question": "¿Rechaza mi servidor una petición en cuanto supera su límite, y cuenta el formulario que rodea al archivo?",
       "title": "Límites del servidor",
       "pageTitle": "Peticiones de prueba para límites de subida - tamaño de la petición, del archivo y número de archivos",
       "description": "Cuerpos de petición justo en los límites de subida de tu servidor y apenas por encima - para la petición entera, un archivo y el número de archivos - enviados como formulario o como JSON con el archivo en base64. Parte de los valores por defecto de nginx, PHP, Spring o ASP.NET.",
@@ -301,7 +301,7 @@
         "body-limit": "La petición más grande que acepta tu servidor, el formulario y sus archivos juntos. Déjalo vacío para usar el valor por defecto del servidor elegido.",
         "file-limit": "El archivo individual más grande que acepta tu servidor. Déjalo vacío para usar el valor por defecto del servidor elegido, o para no tener ese límite si el servidor no lo tiene.",
         "max-files": "Cuántos archivos acepta tu servidor en una sola petición. Déjalo vacío para usar el valor por defecto del servidor elegido. Cero significa sin ese límite, y deja esos archivos fuera del conjunto.",
-        "format": "Qué tipo de archivo llevan los formularios. Las peticiones en sí son siempre formularios y cuerpos JSON."
+        "format": "El tipo de archivo dentro de las peticiones. Las peticiones son formularios, y para nginx y ASP.NET también cuerpos JSON."
       }
     }
   },

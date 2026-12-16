@@ -284,7 +284,7 @@
       }
     },
     "server-limits": {
-      "question": "Apakah server saya menolak permintaan tepat di batas yang dinyatakannya, dan apakah ia ikut menghitung formulir di sekitar file?",
+      "question": "Apakah server saya menolak permintaan begitu melewati batasnya, dan apakah ia ikut menghitung formulir di sekitar file?",
       "title": "Batas server",
       "pageTitle": "Permintaan uji untuk batas unggahan - ukuran permintaan, ukuran file, dan jumlah file",
       "description": "Body permintaan tepat di batas unggahan server Anda dan sedikit melewatinya - untuk seluruh permintaan, satu file, dan jumlah file - dikirim sebagai formulir atau sebagai JSON dengan file dalam base64. Dimulai dari nilai bawaan nginx, PHP, Spring, atau ASP.NET.",
@@ -301,7 +301,7 @@
         "body-limit": "Permintaan terbesar yang diterima server Anda, formulir beserta file-filenya. Biarkan kosong untuk nilai bawaan server yang dipilih.",
         "file-limit": "File tunggal terbesar yang diterima server Anda. Biarkan kosong untuk nilai bawaan server yang dipilih, atau tanpa batas seperti itu jika servernya tidak punya.",
         "max-files": "Berapa banyak file yang diterima server Anda dalam satu permintaan. Biarkan kosong untuk nilai bawaan server yang dipilih. Nol berarti tanpa batas seperti itu, dan file-file tersebut dikeluarkan dari set.",
-        "format": "Jenis file yang dibawa formulir. Permintaannya sendiri selalu berupa formulir dan body JSON."
+        "format": "Jenis file di dalam permintaan. Permintaannya berupa formulir, dan untuk nginx dan ASP.NET juga body JSON."
       }
     }
   },

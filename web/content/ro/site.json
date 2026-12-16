@@ -284,7 +284,7 @@
       }
     },
     "server-limits": {
-      "question": "Îmi refuză serverul o cerere exact acolo unde spune limita lui, și numără și formularul din jurul fișierului?",
+      "question": "Îmi refuză serverul o cerere imediat ce depășește limita lui, și numără și formularul din jurul fișierului?",
       "title": "Limitele serverului",
       "pageTitle": "Cereri de test pentru limitele de încărcare - dimensiunea cererii, a fișierului și numărul de fișiere",
       "description": "Corpuri de cerere exact la limitele de încărcare ale serverului tău și imediat peste ele - pentru cererea întreagă, un fișier și numărul de fișiere - trimise ca formular sau ca JSON cu fișierul în base64. Pornește de la valorile implicite din nginx, PHP, Spring sau ASP.NET.",
@@ -301,7 +301,7 @@
         "body-limit": "Cea mai mare cerere pe care o acceptă serverul tău, formularul împreună cu fișierele. Lasă gol pentru valoarea implicită a serverului ales.",
         "file-limit": "Cel mai mare fișier individual pe care îl acceptă serverul tău. Lasă gol pentru valoarea implicită a serverului ales, sau pentru nicio astfel de limită acolo unde serverul nu are una.",
         "max-files": "Câte fișiere acceptă serverul tău într-o cerere. Lasă gol pentru valoarea implicită a serverului ales. Zero înseamnă nicio astfel de limită și lasă acele fișiere în afara setului.",
-        "format": "Ce fel de fișiere poartă formularele. Cererile în sine sunt mereu formulare și corpuri JSON."
+        "format": "Tipul de fișier din cereri. Cererile sunt formulare, iar pentru nginx și ASP.NET și corpuri JSON."
       }
     }
   },

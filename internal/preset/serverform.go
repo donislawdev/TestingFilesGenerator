@@ -50,6 +50,24 @@ func (s serverSet) costs(floor int64) (single, many formCost, err error) {
 	return single, many, err
 }
 
+// everySizeFrom is the size from which this format makes a file of every
+// size. A format pads a file to its size with a structure of its own, and
+// where the smallest one costs more than a byte the sizes just above the
+// floor are out of reach: PNG, GIF, WAV and PDF leave such a gap (measured
+// 2026-12-16). The refusal of the size a byte above the floor names where
+// every size is reachable again, and a format without a gap makes that size.
+// The files of a body are worked out rather than planned, so a file in the
+// gap would only be refused by the run.
+// TestEveryFormatMakesEverySizeAboveItsGap holds the formats to it.
+func everySizeFrom(desc format.Descriptor, floor int64) int64 {
+	_, err := desc.Plan(format.Request{Bytes: floor + 1, Label: true})
+	var below *format.BelowMinimumError
+	if errors.As(err, &below) && below.Minimum > floor+1 {
+		return below.Minimum
+	}
+	return floor
+}
+
 // inForm is a form carrying count files of one size, sized by its contents,
 // in field - or in the field the form format names when field is empty. The
 // name is in every part, so formCost has to be worked out in the same one.
@@ -103,7 +121,7 @@ func (s serverSet) fileFits(cost formCost) error {
 	return &ImpossibleError{
 		Preset: serverLimitsID, Setting: fileLimitParam,
 		Detail: core.Says("preset.FileOverTheBody",
-			"file_over_1b would be a form of %d B and over the body-limit of %d B, so your server would turn it away for the request before it looked at the file",
+			"the form of a file a byte over the file-limit would be %d B and over the body-limit of %d B, so your server would turn it away for the request before it looked at the file",
 			core.A("Form", form), core.A("Body", s.body)),
 		Hint: core.Says("preset.UseAFileLimitOfAtMost", "Use a {setting} of %d B or less, or raise the body-limit.",
 			core.A("Most", s.body-cost.one-1)),
@@ -122,31 +140,32 @@ func (s serverSet) most() int64 {
 // spread is how many files a body at the limit carries, and how big each but
 // the last is, when the file limit is below the body limit. Every file has to
 // stay below the file limit in all three bodies, or a body would be turned
-// away for a file and not for its size. ceil(body / file) files could each be
-// the file limit exactly, so the spread starts one above that.
+// away for a file and not for its size. floor is the size from which the
+// format makes every size (everySizeFrom), because these files are worked out
+// and not planned.
 func (s serverSet) spread(cost formCost, floor int64) (int64, int64, error) {
-	n := ceilDiv(s.body, s.file) + 1
-	if each, ok := spreadAt(cost, floor, s.body, n, s.file, s.most()); ok {
+	if n, each, ok := spreadFor(cost, floor, s.body, s.file, s.most()); ok {
 		return n, each, nil
 	}
-	detail := s.noSpread(cost, floor, n)
-	if least, ok := s.leastFileLimit(cost, floor); ok {
+	need := fewestFiles(cost, floor, s.body, s.file, mostFiles+1)
+	detail := s.noSpread(cost, floor, need)
+	if least, ok := leastFileLimit(cost, floor, s.file, s.body, s.most()); ok {
 		return 0, 0, &ImpossibleError{
 			Preset: serverLimitsID, Setting: fileLimitParam, Detail: detail,
 			Hint: core.Says("preset.UseAFileLimitFromTo", "Use a {setting} from %d B to %d B.",
 				core.A("Least", least), core.A("Most", s.body-cost.one-1)),
 		}
 	}
-	if _, ok := spreadAt(cost, floor, s.body, n, s.file, mostFiles+1); ok && n > s.most() {
+	if need > 0 {
 		// The file limit is fine and only the count is short of it.
 		return 0, 0, &ImpossibleError{
 			Preset: serverLimitsID, Setting: maxFilesParam, Detail: detail,
-			Hint: core.Says("preset.RaiseTheSettingToFiles", "Raise the {setting} to %d or more.", core.A("Need", n)),
+			Hint: core.Says("preset.RaiseTheSettingToFiles", "Raise the {setting} to %d or more.", core.A("Need", need)),
 		}
 	}
 	if s.most() < 3 {
-		// A body over the file limit takes three files at the least, so no
-		// body limit or file limit helps until the count does.
+		// The body limit below is worked out for three files, so it does not
+		// help until the count allows them.
 		return 0, 0, &ImpossibleError{
 			Preset: serverLimitsID, Setting: maxFilesParam, Detail: detail,
 			Hint: core.Says("preset.RaiseTheSettingToFiles", "Raise the {setting} to %d or more.", core.A("Need", 3)),
@@ -162,22 +181,68 @@ func (s serverSet) spread(cost formCost, floor int64) (int64, int64, error) {
 // noSpread says why a body at the limit cannot be shared among files below
 // the file limit, with the one reason that holds: too few files allowed in a
 // form, or files that cannot be small enough once the form around them is
-// counted.
-func (s serverSet) noSpread(cost formCost, floor, n int64) core.Said {
+// counted. need is the fewest files that would do when max-files allowed them,
+// and nought when no number would.
+func (s serverSet) noSpread(cost formCost, floor, need int64) core.Said {
+	least := need
+	if least == 0 {
+		least = fewestAllowed(cost, s.body, s.file)
+	}
 	switch {
-	case n > s.most() && s.files > 0:
+	case least > s.most() && s.files > 0:
 		return core.Says("preset.NoSpreadWithinMaxFiles",
 			"a form of %d B cannot be shared among files that each stay below the file-limit of %d B. That takes %d files or more, and max-files allows %d in one form",
-			core.A("Body", s.body), core.A("File", s.file), core.A("Need", n), core.A("Most", s.files))
-	case n > s.most():
+			core.A("Body", s.body), core.A("File", s.file), core.A("Need", least), core.A("Most", s.files))
+	case least > s.most():
 		return core.Says("preset.NoSpreadWithinTheSet",
 			"a form of %d B cannot be shared among files that each stay below the file-limit of %d B. That takes %d files or more, and this set puts at most %d in one form",
-			core.A("Body", s.body), core.A("File", s.file), core.A("Need", n), core.A("Most", s.most()))
+			core.A("Body", s.body), core.A("File", s.file), core.A("Need", least), core.A("Most", s.most()))
 	}
 	return core.Says("preset.NoSpreadBelowTheFileLimit",
-		"a form of %d B cannot be shared among files that each stay below the file-limit of %d B. That takes %d files or more, each at least %d B, the smallest %s this build makes, and the form around them adds %d B",
-		core.A("Body", s.body), core.A("File", s.file), core.A("Need", n), core.A("Floor", floor),
-		core.A("Format", strings.ToUpper(s.desc.ID)), core.A("Form", cost.around(n)))
+		"a form of %d B cannot be shared among files that each stay below the file-limit of %d B. That takes %d files or more, each at least %d B, the size from which this build makes a %s of any size, and the form around them adds %d B",
+		core.A("Body", s.body), core.A("File", s.file), core.A("Need", least), core.A("Floor", floor),
+		core.A("Format", strings.ToUpper(s.desc.ID)), core.A("Form", cost.around(least)))
+}
+
+// spreadFor is the most files, up to most, that carry the bodies at body with
+// every file below file, and the size of each but the last. It starts at
+// ceil(body / file) + 1 - that many files could each be the file limit
+// exactly, so one more keeps every one below it - and goes down, because the
+// form around the files leaves them less than the body, and fewer files can
+// be enough when most allows no more.
+func spreadFor(cost formCost, floor, body, file, most int64) (int64, int64, bool) {
+	for n := min(ceilDiv(body, file)+1, most); n >= fewestAllowed(cost, body, file); n-- {
+		if each, ok := spreadAt(cost, floor, body, n, file, most); ok {
+			return n, each, true
+		}
+	}
+	return 0, 0, false
+}
+
+// fewestFiles is the fewest files, up to most, that carry the bodies at body
+// with every file below file, and nought when no number up to most does.
+func fewestFiles(cost formCost, floor, body, file, most int64) int64 {
+	for n := fewestAllowed(cost, body, file); n <= min(ceilDiv(body, file)+1, most); n++ {
+		if _, ok := spreadAt(cost, floor, body, n, file, most); ok {
+			return n
+		}
+	}
+	return 0
+}
+
+// fewestAllowed is the fewest files that can carry the body a byte over the
+// limit with each below file, whatever the floor: n files of file - 1 bytes
+// hold the body less the form around them, and the form grows by per with
+// every file.
+func fewestAllowed(cost formCost, body, file int64) int64 {
+	return max(2, ceilDiv(body-cost.one+cost.per+1, file-1+cost.per))
+}
+
+// spreads is whether the bodies at body spread under file with at most most
+// files.
+func spreads(cost formCost, floor, body, file, most int64) bool {
+	_, _, ok := spreadFor(cost, floor, body, file, most)
+	return ok
 }
 
 // spreadAt is the size of every file but the last when n files carry the
@@ -199,6 +264,11 @@ func spreadAt(cost formCost, floor, body, n, file, most int64) (int64, bool) {
 		return 0, false
 	}
 	inside := body - cost.around(n)
+	if inside-1 < n*floor {
+		// The body a byte under cannot hold n files at the floor. Go rounds a
+		// negative quotient towards nought, so hi below would not say so.
+		return 0, false
+	}
 	lo := max(floor, ceilDiv(inside+2-file, n-1))
 	hi := min(file-1, (inside-1-floor)/(n-1))
 	if lo > hi {
@@ -207,24 +277,26 @@ func spreadAt(cost formCost, floor, body, n, file, most int64) (int64, bool) {
 	return min(max((inside-1)/n, lo), hi), true
 }
 
-// leastFileLimit is the smallest file limit above the one given that the
-// body spreads under. A file limit makes n files when ceil(body / file) is
-// n - 1, so each n owns a range of file limits. Within a range only the
-// distance from the floor depends on the limit, and it only grows, so the
-// least of a range is its start or floor + n + 1. Fewer files own larger
-// limits, so the first n from the top that works has the smallest - and every
-// limit above it works too, up to the one fileFits allows.
-func (s serverSet) leastFileLimit(cost formCost, floor int64) (int64, bool) {
-	for n := min(ceilDiv(s.body, s.file)+1, s.most()); n >= 3; n-- {
-		least := max(ceilDiv(s.body, n-1), floor+n+1, s.file+1)
-		if least > (s.body-1)/(n-2) || least > s.body-cost.one-1 {
-			continue
-		}
-		if _, ok := spreadAt(cost, floor, s.body, n, least, s.most()); ok {
-			return least, true
+// leastFileLimit is the smallest file limit above file that the bodies at
+// body spread under with at most most files. A larger file limit
+// lets each file grow and needs no more files, so every limit above one that
+// works works too, up to the largest fileFits allows, and halving the range
+// finds the least. TestEveryFileLimitTheServerSetOffersWorks walks the range.
+func leastFileLimit(cost formCost, floor, file, body, most int64) (int64, bool) {
+	top := body - cost.one - 1
+	if file >= top || !spreads(cost, floor, body, top, most) {
+		return 0, false
+	}
+	lo, hi := file+1, top
+	for lo < hi {
+		mid := lo + (hi-lo)/2
+		if spreads(cost, floor, body, mid, most) {
+			hi = mid
+		} else {
+			lo = mid + 1
 		}
 	}
-	return 0, false
+	return hi, true
 }
 
 // leastBodyToSpread is the smallest body limit three files spread under,
