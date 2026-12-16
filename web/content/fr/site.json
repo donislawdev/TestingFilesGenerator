@@ -266,6 +266,22 @@
         "groups": "Les tailles que contient le jeu : `screens` pour les tailles d'écran, `avatars` pour les photos de profil et `social` pour les couvertures, bannières, publications et miniatures. Laissez `all` pour les avoir toutes.",
         "content": "Ce que montre l'image. Une mire de test sert à vérifier comment un fichier est lu. Un espace réservé est une couleur unie avec du texte au milieu, pour mettre en page avant que les vraies images existent."
       }
+    },
+    "pdf-intake": {
+      "question": "Mon système gère-t-il les PDF que les gens envoient vraiment ?",
+      "title": "Réception de PDF",
+      "pageTitle": "PDF de test - scans, formulaires, verrouillés et corrompus",
+      "description": "Des PDF comme ceux que les gens envoient, d'une page à 500, avec un scan, un formulaire, une page tournée, une pièce jointe, deux verrouillés et sept abîmés, chacun avec la réaction attendue.",
+      "catches": [
+        "un scan sans texte sélectionnable, enregistré comme document vide ou refusé comme illisible",
+        "une page que le document demande de tourner affichée droite, ou une page paysage coupée à la largeur d'une page portrait",
+        "un document verrouillé qui fait planter l'extraction du texte au lieu d'être refusé avec une raison",
+        "un envoi coupé par une connexion perdue, enregistré comme s'il était complet",
+        "un long document qui fait expirer l'aperçu, ou dont seules les premières pages sont gardées"
+      ],
+      "details": {
+        "pages": "Le nombre de pages du long document. Le nom du fichier porte ce nombre, et le budget ci-dessus change avec lui."
+      }
     }
   },
   "commands": {
@@ -310,6 +326,7 @@
     "rows": "lignes",
     "columns": "colonnes",
     "slides": "diapositives",
+    "pages": "pages",
     "hertz": "hertz",
     "megapixels": "mégapixels",
     "decimal places": "décimales",

@@ -34,6 +34,31 @@
     "hash": "sha256-c7a8efdaa07d",
     "other": "a length limit counted in characters where the storage counts bytes"
   },
+  "Catch.pdf-intake.1": {
+    "description": "One line of what the pdf-intake preset typically finds, on the preset screen.",
+    "hash": "sha256-a121a1d25f01",
+    "other": "a scan with no text to select, stored as an empty document or refused as unreadable"
+  },
+  "Catch.pdf-intake.2": {
+    "description": "One line of what the pdf-intake preset typically finds, on the preset screen.",
+    "hash": "sha256-5cc90720dc96",
+    "other": "a page the document asks to turn shown upright, or a landscape page cut to the width of an upright one"
+  },
+  "Catch.pdf-intake.3": {
+    "description": "One line of what the pdf-intake preset typically finds, on the preset screen.",
+    "hash": "sha256-af8f833c6b44",
+    "other": "a locked document that breaks the text extraction rather than being refused with a reason"
+  },
+  "Catch.pdf-intake.4": {
+    "description": "One line of what the pdf-intake preset typically finds, on the preset screen.",
+    "hash": "sha256-79664a72d0e4",
+    "other": "an upload cut short by a dropped connection, stored as if it were whole"
+  },
+  "Catch.pdf-intake.5": {
+    "description": "One line of what the pdf-intake preset typically finds, on the preset screen.",
+    "hash": "sha256-d27c64e14783",
+    "other": "a long document that times out the preview, or is kept with its first pages and the rest dropped"
+  },
   "Catch.picture-sizes.1": {
     "description": "One line of what the picture-sizes preset typically finds, on the preset screen.",
     "hash": "sha256-0bb5043c2fa4",
@@ -2444,6 +2469,11 @@
     "hash": "sha256-30738a4e7806",
     "other": "What kind of file the whole set is made of."
   },
+  "Detail.preset/pdf-intake.pages": {
+    "description": "The sentence under the pages setting of the pdf-intake preset, after what it takes.",
+    "hash": "sha256-1ef35d7a7a69",
+    "other": "How many pages the long document has. Its file name carries the number, and the budget above moves with it."
+  },
   "Detail.preset/picture-sizes.content": {
     "description": "The sentence under the content setting of the picture-sizes preset, after what it takes.",
     "hash": "sha256-3fdc1bf34bb6",
@@ -3534,6 +3564,11 @@
     "hash": "sha256-e558318318a2",
     "other": "Will my system store, show and give back a file name it did not expect?"
   },
+  "Question.pdf-intake": {
+    "description": "The question the pdf-intake preset answers, at the top of the preset screen.",
+    "hash": "sha256-545ba187afef",
+    "other": "Does my system handle the PDFs people actually send?"
+  },
   "Question.picture-sizes": {
     "description": "The question the picture-sizes preset answers, at the top of the preset screen.",
     "hash": "sha256-9a6f545b5c86",
@@ -3648,6 +3683,11 @@
     "description": "What the filename-handling preset is called, beside its id in the list of presets.",
     "hash": "sha256-314f9b08db3f",
     "other": "File name handling"
+  },
+  "Title.pdf-intake": {
+    "description": "What the pdf-intake preset is called, beside its id in the list of presets.",
+    "hash": "sha256-c93fdcc59465",
+    "other": "PDF intake"
   },
   "Title.picture-sizes": {
     "description": "What the picture-sizes preset is called, beside its id in the list of presets.",
@@ -3943,6 +3983,11 @@
     "description": "What a number counts, after it, as in: from 1 to 20000 million cells. Written the way the language puts a noun after a number.",
     "hash": "sha256-95a765354101",
     "other": "million cells"
+  },
+  "Unit.pages": {
+    "description": "What a number counts, after it, as in: from 1 to 20000 pages. Written the way the language puts a noun after a number.",
+    "hash": "sha256-bfa062de040f",
+    "other": "pages"
   },
   "Unit.paragraphs": {
     "description": "What a number counts, after it, as in: from 1 to 20000 paragraphs. Written the way the language puts a noun after a number.",

@@ -266,6 +266,22 @@
         "groups": "Ce dimensiuni conține setul: `screens` pentru dimensiunile ecranelor, `avatars` pentru fotografiile de profil și `social` pentru coperte, bannere, postări și miniaturi. Lasă `all` pentru toate.",
         "content": "Ce arată imaginea. Un model de test servește la verificarea felului în care este citit un fișier. Un substituent este o culoare uniformă cu text în mijloc, pentru a așeza o pagină înainte să existe imaginile reale."
       }
+    },
+    "pdf-intake": {
+      "question": "Se descurcă sistemul meu cu PDF-urile pe care oamenii le trimit cu adevărat?",
+      "title": "Primire PDF",
+      "pageTitle": "Fișiere PDF de test - scanări, formulare, blocate și corupte",
+      "description": "PDF-uri așa cum le trimit oamenii: de la o pagină la 500, cu o scanare, un formular, o pagină rotită, un atașament, două blocate și șapte deteriorate, fiecare cu ce ar trebui să se întâmple.",
+      "catches": [
+        "o scanare fără text de selectat, salvată ca document gol sau respinsă ca ilizibilă",
+        "o pagină pe care documentul cere să fie rotită afișată dreaptă, sau o pagină orizontală tăiată la lățimea uneia verticale",
+        "un document blocat care strică extragerea textului în loc să fie respins cu un motiv",
+        "o încărcare întreruptă de o conexiune căzută, salvată ca și cum ar fi întreagă",
+        "un document lung care depășește timpul previzualizării, sau din care se păstrează doar primele pagini"
+      ],
+      "details": {
+        "pages": "Câte pagini are documentul lung. Numele fișierului poartă numărul, iar bugetul de mai sus se schimbă odată cu el."
+      }
     }
   },
   "commands": {
@@ -310,6 +326,7 @@
     "rows": "rânduri",
     "columns": "coloane",
     "slides": "diapozitive",
+    "pages": "pagini",
     "hertz": "herți",
     "megapixels": "megapixeli",
     "decimal places": "zecimale",

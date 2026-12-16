@@ -266,6 +266,22 @@
         "groups": "Jaké velikosti sada obsahuje: `screens` pro velikosti obrazovek, `avatars` pro profilové fotky a `social` pro titulní obrázky, bannery, příspěvky a náhledy. Ponechte `all` pro všechny.",
         "content": "Co obrázek ukazuje. Testovací obrazec slouží ke kontrole, jak se soubor čte. Zástupný obrázek je jednolitá barva s textem uprostřed, pro rozvržení stránky dřív, než existují skutečné obrázky."
       }
+    },
+    "pdf-intake": {
+      "question": "Zvládne můj systém PDF, která lidé skutečně posílají?",
+      "title": "Příjem PDF",
+      "pageTitle": "Testovací PDF soubory - skeny, formuláře, zamčené a poškozené",
+      "description": "PDF, jaká lidé posílají: od jedné stránky po 500, se skenem, formulářem, otočenou stránkou, přílohou, dvěma zamčenými a sedmi poškozenými, každé s tím, co se má stát.",
+      "catches": [
+        "sken bez textu k označení, uložený jako prázdný dokument nebo odmítnutý jako nečitelný",
+        "stránka, kterou dokument žádá otočit, zobrazená rovně, nebo stránka na šířku oříznutá na šířku stránky na výšku",
+        "zamčený dokument, který shodí extrakci textu, místo aby byl odmítnut s důvodem",
+        "nahrávání přerušené výpadkem spojení, uložené, jako by bylo celé",
+        "dlouhý dokument, u kterého náhledu vyprší čas, nebo se uloží jen jeho první stránky"
+      ],
+      "details": {
+        "pages": "Kolik stránek má dlouhý dokument. Číslo je v názvu souboru a rozpočet nahoře se s ním mění."
+      }
     }
   },
   "commands": {
@@ -310,6 +326,7 @@
     "rows": "řádků",
     "columns": "sloupců",
     "slides": "snímků",
+    "pages": "stránek",
     "hertz": "hertzů",
     "megapixels": "megapixelů",
     "decimal places": "desetinných míst",

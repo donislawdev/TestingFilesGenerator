@@ -263,6 +263,22 @@
       ],
       "details": {}
     },
+    "pdf-intake": {
+      "question": "Does my system handle the PDFs people actually send?",
+      "title": "PDF intake",
+      "pageTitle": "Sample PDF Test Files - Scans, Forms, Locked and Corrupt",
+      "description": "PDF files people send, from one page to 500, with a scan, a form, a rotated page, an attachment, two locked and seven broken ones, each marked with what should happen.",
+      "catches": [
+        "a scan with no text to select, stored as an empty document or refused as unreadable",
+        "a page the document asks to turn shown upright, or a landscape page cut to the width of an upright one",
+        "a locked document that breaks the text extraction rather than being refused with a reason",
+        "an upload cut short by a dropped connection, stored as if it were whole",
+        "a long document that times out the preview, or is kept with its first pages and the rest dropped"
+      ],
+      "details": {
+        "pages": "How many pages the long document has. Its file name carries the number, and the budget above moves with it."
+      }
+    },
     "picture-sizes": {
       "question": "Does my system take pictures at the sizes screens and platforms use?",
       "title": "Picture sizes",
@@ -381,6 +397,7 @@
     "rows": "rows",
     "columns": "columns",
     "slides": "slides",
+    "pages": "pages",
     "hertz": "hertz",
     "megapixels": "megapixels",
     "decimal places": "decimal places",

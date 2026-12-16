@@ -266,6 +266,22 @@
         "groups": "Quais tamanhos o conjunto contém: `screens` para tamanhos de tela, `avatars` para fotos de perfil e `social` para capas, banners, publicações e miniaturas. Deixe em `all` para ter todos.",
         "content": "O que a imagem mostra. Um padrão de teste serve para verificar como um arquivo é lido. Um espaço reservado é uma cor lisa com texto no meio, para montar uma página antes de existirem as imagens reais."
       }
+    },
+    "pdf-intake": {
+      "question": "Meu sistema lida com os PDFs que as pessoas realmente enviam?",
+      "title": "Recebimento de PDF",
+      "pageTitle": "PDFs de teste - escaneados, formulários, bloqueados, corrompidos",
+      "description": "PDFs como os que as pessoas enviam: de uma página a 500, com um escaneado, um formulário, uma página girada, um anexo, dois bloqueados e sete danificados, cada um com o que deve acontecer.",
+      "catches": [
+        "um documento escaneado sem texto selecionável, salvo como vazio ou recusado como ilegível",
+        "uma página que o documento pede para girar mostrada em pé, ou uma página paisagem cortada na largura de uma retrato",
+        "um documento bloqueado que derruba a extração de texto em vez de ser recusado com um motivo",
+        "um envio cortado por uma conexão perdida, salvo como se estivesse completo",
+        "um documento longo que estoura o tempo da pré-visualização, ou do qual só as primeiras páginas são mantidas"
+      ],
+      "details": {
+        "pages": "Quantas páginas o documento longo tem. O nome do arquivo leva o número, e o orçamento acima muda com ele."
+      }
     }
   },
   "commands": {
@@ -310,6 +326,7 @@
     "rows": "linhas",
     "columns": "colunas",
     "slides": "slides",
+    "pages": "páginas",
     "hertz": "hertz",
     "megapixels": "megapixels",
     "decimal places": "casas decimais",

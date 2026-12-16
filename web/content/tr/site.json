@@ -266,6 +266,22 @@
         "groups": "Setin hangi boyutları içerdiği: ekran boyutları için `screens`, profil fotoğrafları için `avatars` ve kapaklar, afişler, gönderiler ve küçük resimler için `social`. Hepsi için `all` bırakın.",
         "content": "Resmin ne gösterdiği. Test deseni bir dosyanın nasıl okunduğunu denetlemek içindir. Yer tutucu, ortasında yazı olan düz bir renktir ve gerçek resimler hazır olmadan sayfayı düzenlemeye yarar."
       }
+    },
+    "pdf-intake": {
+      "question": "Sistemim insanların gerçekten gönderdiği PDF'leri işleyebiliyor mu?",
+      "title": "PDF kabulü",
+      "pageTitle": "Test için örnek PDF dosyaları - tarama, form, kilitli ve bozuk",
+      "description": "İnsanların gönderdiği gibi PDF'ler: bir sayfadan 500'e, tarama, form, döndürülmüş sayfa, ek, iki kilitli ve yedi bozuk dosya, her biri ne olması gerektiğiyle.",
+      "catches": [
+        "seçilebilir metni olmayan bir taramanın boş belge olarak kaydedilmesi ya da okunamaz diye reddedilmesi",
+        "belgenin döndürülmesini istediği bir sayfanın dik gösterilmesi ya da yatay bir sayfanın dikey sayfa genişliğine kırpılması",
+        "gerekçeyle reddedilmek yerine metin çıkarmayı çökerten kilitli bir belge",
+        "kopan bağlantı yüzünden yarım kalmış bir yüklemenin tamammış gibi kaydedilmesi",
+        "önizlemenin zaman aşımına uğradığı ya da yalnızca ilk sayfaları saklanan uzun bir belge"
+      ],
+      "details": {
+        "pages": "Uzun belgenin kaç sayfası olduğu. Sayı dosya adında yer alır ve yukarıdaki bütçe onunla birlikte değişir."
+      }
     }
   },
   "commands": {
@@ -310,6 +326,7 @@
     "rows": "satır",
     "columns": "sütun",
     "slides": "slayt",
+    "pages": "sayfa",
     "hertz": "hertz",
     "megapixels": "megapiksel",
     "decimal places": "ondalık basamak",

@@ -266,6 +266,22 @@
         "groups": "Quali dimensioni contiene il set: `screens` per le dimensioni degli schermi, `avatars` per le foto profilo e `social` per copertine, banner, post e miniature. Lascia `all` per averle tutte.",
         "content": "Cosa mostra l'immagine. Un'immagine di prova serve a controllare come viene letto un file. Un segnaposto è un colore uniforme con un testo al centro, per impaginare prima che esistano le immagini vere."
       }
+    },
+    "pdf-intake": {
+      "question": "Il mio sistema gestisce i PDF che le persone inviano davvero?",
+      "title": "Ricezione PDF",
+      "pageTitle": "PDF di test - scansioni, moduli, protetti e corrotti",
+      "description": "PDF come quelli che le persone inviano: da una pagina a 500, con una scansione, un modulo, una pagina ruotata, un allegato, due protetti e sette danneggiati, ognuno con l'esito atteso.",
+      "catches": [
+        "una scansione senza testo selezionabile, salvata come documento vuoto o rifiutata come illeggibile",
+        "una pagina che il documento chiede di ruotare mostrata dritta, o una pagina orizzontale tagliata alla larghezza di una verticale",
+        "un documento protetto che manda in errore l'estrazione del testo invece di essere rifiutato con un motivo",
+        "un caricamento interrotto da una connessione caduta, salvato come se fosse completo",
+        "un documento lungo che fa scadere l'anteprima, o di cui si tengono solo le prime pagine"
+      ],
+      "details": {
+        "pages": "Quante pagine ha il documento lungo. Il nome del file porta il numero, e il budget qui sopra cambia con esso."
+      }
     }
   },
   "commands": {
@@ -310,6 +326,7 @@
     "rows": "righe",
     "columns": "colonne",
     "slides": "diapositive",
+    "pages": "pagine",
     "hertz": "hertz",
     "megapixels": "megapixel",
     "decimal places": "cifre decimali",

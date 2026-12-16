@@ -266,6 +266,22 @@
         "groups": "Jakie rozmiary zawiera zestaw: `screens` to rozmiary ekranów, `avatars` to zdjęcia profilowe, a `social` to okładki, banery, posty i miniatury. Zostaw `all`, żeby dostać wszystkie.",
         "content": "Co pokazuje obrazek. Obraz testowy to wzór do sprawdzania, jak plik jest odczytywany. Obraz zastępczy to jednolity kolor z napisem na środku, do układania strony, zanim powstaną prawdziwe obrazki."
       }
+    },
+    "pdf-intake": {
+      "question": "Czy mój system radzi sobie z PDF-ami, które ludzie naprawdę wysyłają?",
+      "title": "Przyjmowanie PDF-ów",
+      "pageTitle": "Pliki PDF do testów - skany, formularze, hasła i uszkodzone",
+      "description": "Pliki PDF, jakie ludzie wysyłają: od jednej strony do 500, skan, formularz, obrócona strona, załącznik, dwa zablokowane i siedem uszkodzonych, każdy z opisem, co powinno się stać.",
+      "catches": [
+        "skan bez tekstu do zaznaczenia, zapisany jako pusty dokument albo odrzucony jako nieczytelny",
+        "strona, którą dokument każe obrócić, pokazana prosto, albo strona pozioma przycięta do szerokości pionowej",
+        "zablokowany dokument, który wywraca wyciąganie tekstu, zamiast zostać odrzucony z podaniem powodu",
+        "plik ucięty przez zerwane połączenie, zapisany tak, jakby był cały",
+        "długi dokument, przy którym podgląd przekracza limit czasu, albo zapisany tylko z pierwszymi stronami"
+      ],
+      "details": {
+        "pages": "Ile stron ma długi dokument. Liczba jest w nazwie pliku, a budżet powyżej zmienia się razem z nią."
+      }
     }
   },
   "commands": {
@@ -300,6 +316,7 @@
     "rows": "wierszy",
     "columns": "kolumn",
     "slides": "slajdów",
+    "pages": "stron",
     "hertz": "herców",
     "megapixels": "megapikseli",
     "decimal places": "miejsc po przecinku",

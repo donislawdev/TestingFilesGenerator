@@ -180,6 +180,12 @@ type setFile struct {
 	// the set, for the instructions written beside the manifest. English, and
 	// under D17 like everything else a person reads.
 	purpose string
+	// damage is the one damage this file is broken with, at its defaults, and
+	// empty for a file left whole. One rather than a list, because no set
+	// breaks a file two ways and a batch on a screen takes one. A broken file
+	// usually leaves expected empty, so the engine judges it from what the
+	// damage declares rather than from a second copy of that here.
+	damage string
 }
 
 // bytes is the size this file is asked for.
@@ -228,6 +234,10 @@ func (f setFile) draft() recipe.TargetDraft {
 	if f.count > 1 {
 		count = strconv.Itoa(f.count)
 	}
+	var damage []recipe.DamageDraft
+	if f.damage != "" {
+		damage = []recipe.DamageDraft{{Type: f.damage}}
+	}
 	return recipe.TargetDraft{
 		ID: f.id, Format: f.desc.ID, Count: count,
 		Size: strconv.FormatInt(f.bytes(), 10), Name: f.name, Group: f.group,
@@ -235,6 +245,7 @@ func (f setFile) draft() recipe.TargetDraft {
 		SendAs:   f.sendAs,
 		Expected: f.expected, ExpectedReason: f.reason,
 		Properties: f.props,
+		Damage:     damage,
 	}
 }
 

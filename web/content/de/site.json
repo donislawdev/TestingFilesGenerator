@@ -266,6 +266,22 @@
         "groups": "Welche Größen das Set enthält: `screens` für Bildschirmgrößen, `avatars` für Profilbilder und `social` für Titelbilder, Banner, Beiträge und Vorschaubilder. Mit `all` bekommst du alle.",
         "content": "Was das Bild zeigt. Ein Testmuster dient dazu, zu prüfen, wie eine Datei gelesen wird. Ein Platzhalter ist eine einfarbige Fläche mit Text in der Mitte, um eine Seite zu gestalten, bevor es die echten Bilder gibt."
       }
+    },
+    "pdf-intake": {
+      "question": "Verarbeitet mein System die PDFs, die Menschen tatsächlich senden?",
+      "title": "PDF-Annahme",
+      "pageTitle": "PDF-Testdateien - Scans, Formulare, gesperrt und beschädigt",
+      "description": "PDFs, wie Menschen sie senden: von einer Seite bis 500, mit Scan, Formular, gedrehter Seite, Anhang, zwei gesperrten und sieben beschädigten, jede mit dem erwarteten Ergebnis.",
+      "catches": [
+        "ein Scan ohne auswählbaren Text, als leeres Dokument gespeichert oder als unlesbar abgelehnt",
+        "eine Seite, die das Dokument drehen lassen will, aufrecht angezeigt, oder eine Querformatseite auf die Breite einer Hochformatseite beschnitten",
+        "ein gesperrtes Dokument, das die Textextraktion abstürzen lässt, statt mit Begründung abgelehnt zu werden",
+        "ein durch eine abgebrochene Verbindung unvollständiger Upload, gespeichert, als wäre er vollständig",
+        "ein langes Dokument, bei dem die Vorschau in ein Timeout läuft oder nur die ersten Seiten behalten werden"
+      ],
+      "details": {
+        "pages": "Wie viele Seiten das lange Dokument hat. Die Zahl steht im Dateinamen, und das Budget oben ändert sich mit ihr."
+      }
     }
   },
   "commands": {
@@ -310,6 +326,7 @@
     "rows": "Zeilen",
     "columns": "Spalten",
     "slides": "Folien",
+    "pages": "Seiten",
     "hertz": "Hertz",
     "megapixels": "Megapixel",
     "decimal places": "Nachkommastellen",

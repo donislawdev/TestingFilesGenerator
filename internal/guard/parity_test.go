@@ -82,6 +82,8 @@ var reachableFromTheWindow = []string{
 	"preset:tabular-import",
 	"preset:tabular-import.rows",
 	"preset:tabular-import.columns",
+	"preset:pdf-intake",
+	"preset:pdf-intake.pages",
 	"preset:upload-validation",
 	"preset:upload-validation.limit",
 	"preset:upload-validation.allow",

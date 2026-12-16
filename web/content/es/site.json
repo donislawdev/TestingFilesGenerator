@@ -266,6 +266,22 @@
         "groups": "Qué tamaños contiene el conjunto: `screens` para tamaños de pantalla, `avatars` para fotos de perfil y `social` para portadas, banners, publicaciones y miniaturas. Déjalo en `all` para tenerlos todos.",
         "content": "Lo que muestra la imagen. Un patrón de prueba sirve para comprobar cómo se lee un archivo. Un marcador de posición es un color liso con texto en el centro, para maquetar una página antes de tener las imágenes reales."
       }
+    },
+    "pdf-intake": {
+      "question": "¿Mi sistema gestiona los PDF que la gente envía de verdad?",
+      "title": "Recepción de PDF",
+      "pageTitle": "PDF de prueba - escaneos, formularios, bloqueados y corruptos",
+      "description": "PDF como los que envía la gente: de una página a 500, con un escaneo, un formulario, una página girada, un adjunto, dos bloqueados y siete dañados, cada uno con lo que debería pasar.",
+      "catches": [
+        "un escaneo sin texto seleccionable, guardado como documento vacío o rechazado como ilegible",
+        "una página que el documento pide girar mostrada derecha, o una página horizontal recortada al ancho de una vertical",
+        "un documento bloqueado que hace fallar la extracción de texto en vez de rechazarse con un motivo",
+        "una subida cortada por una conexión caída, guardada como si estuviera completa",
+        "un documento largo que agota el tiempo de la vista previa, o del que solo se guardan las primeras páginas"
+      ],
+      "details": {
+        "pages": "Cuántas páginas tiene el documento largo. El nombre del archivo lleva el número, y el presupuesto de arriba cambia con él."
+      }
     }
   },
   "commands": {
@@ -310,6 +326,7 @@
     "rows": "filas",
     "columns": "columnas",
     "slides": "diapositivas",
+    "pages": "páginas",
     "hertz": "hercios",
     "megapixels": "megapíxeles",
     "decimal places": "decimales",

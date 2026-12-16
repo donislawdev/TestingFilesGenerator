@@ -16,6 +16,14 @@ because it turns other people's test suites red.
 
 ### Added
 
+- **A preset for the PDF files people send: `pdf-intake`.** `tfg generate
+  --preset pdf-intake` writes 20 PDF files: a page of text, a table, a
+  picture, mixed paper sizes, a turned page, bookmarks and links, a form, a
+  scan, a title in Polish and Japanese, a long document of 500 pages
+  (`--pages`), one with an attached file, two locked ones and seven broken
+  ones. The manifest says which your system should take, which depend on your
+  own rules and which it should refuse. The Presets screen offers it too.
+
 - **PDF documents can carry bookmarks and links.** `bookmarks: pages` gives one
   bookmark a page, and the reader opens with the list of them showing.
   `links: internal` puts a Next page link on every page, the last one leading

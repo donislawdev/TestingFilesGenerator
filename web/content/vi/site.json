@@ -266,6 +266,22 @@
         "groups": "Bộ chứa những kích thước nào: `screens` cho kích thước màn hình, `avatars` cho ảnh đại diện và `social` cho ảnh bìa, biểu ngữ, bài đăng và hình thu nhỏ. Để `all` để có tất cả.",
         "content": "Hình ảnh hiển thị gì. Mẫu thử dùng để kiểm tra cách một tệp được đọc. Ảnh giữ chỗ là một màu trơn có chữ ở giữa, để dàn trang trước khi có ảnh thật."
       }
+    },
+    "pdf-intake": {
+      "question": "Hệ thống của tôi có xử lý được những tệp PDF mà mọi người thực sự gửi không?",
+      "title": "Tiếp nhận PDF",
+      "pageTitle": "Tệp PDF mẫu để kiểm thử - bản quét, biểu mẫu, bị khóa và hỏng",
+      "description": "Các tệp PDF như mọi người vẫn gửi: từ một trang đến 500, có bản quét, biểu mẫu, trang xoay, tệp đính kèm, hai tệp bị khóa và bảy tệp hỏng, mỗi tệp kèm điều nên xảy ra.",
+      "catches": [
+        "một bản quét không có chữ để chọn, bị lưu thành tài liệu trống hoặc bị từ chối vì không đọc được",
+        "một trang mà tài liệu yêu cầu xoay lại hiển thị thẳng, hoặc một trang ngang bị cắt theo bề rộng của trang dọc",
+        "một tài liệu bị khóa làm hỏng việc trích xuất văn bản thay vì bị từ chối kèm lý do",
+        "một lần tải lên bị cắt ngang do mất kết nối, được lưu như thể còn nguyên vẹn",
+        "một tài liệu dài khiến bản xem trước hết thời gian chờ, hoặc chỉ được giữ lại vài trang đầu"
+      ],
+      "details": {
+        "pages": "Tài liệu dài có bao nhiêu trang. Tên tệp chứa con số này, và ngân sách ở trên thay đổi theo nó."
+      }
     }
   },
   "commands": {
@@ -310,6 +326,7 @@
     "rows": "dòng",
     "columns": "cột",
     "slides": "trang chiếu",
+    "pages": "trang",
     "hertz": "hertz",
     "megapixels": "megapixel",
     "decimal places": "chữ số thập phân",
