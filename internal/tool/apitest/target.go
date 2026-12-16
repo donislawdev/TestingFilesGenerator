@@ -2,7 +2,9 @@ package apitest
 
 import (
 	"bufio"
+	"runtime"
 	"strings"
+	"unicode/utf8"
 )
 
 // kit is what every request of one kit shares, checked and read from the
@@ -52,6 +54,13 @@ type target struct {
 	carries func(path string) bool
 	// alters says whether the tool changes a name on its way to the server.
 	alters func(name string) bool
+	// byCodePage is a tool one common build of which opens a file through
+	// the code page of the system, and so cannot open a path holding a
+	// character outside it. The curl.exe Git Bash finds on Windows is one:
+	// with code page 1252 it stops with error 26 at the first such path, as
+	// a GitHub runner does, and the curl.exe of Windows does not (Git for
+	// Windows 2.56.1, curl 8.23.0, measured 2026-12-16).
+	byCodePage bool
 	// judged is a kit whose run prints the lines tfg tool api-judge reads.
 	judged bool
 	open   func(w *bufio.Writer, k kit) writer
@@ -71,8 +80,9 @@ var targets = map[string]*target{
 		id: targetCurl, suffix: ".curl", anyName: true, judged: true,
 		// curl writes a quote, a carriage return and a line feed in a name
 		// as %22, %0D and %0A, the way a browser does (7.88.1 to 8.24.0).
-		alters: holdsAny(`"` + "\r\n"),
-		open:   func(w *bufio.Writer, k kit) writer { return &curlWriter{w: w, k: k} },
+		alters:     holdsAny(`"` + "\r\n"),
+		byCodePage: runtime.GOOS == "windows",
+		open:       func(w *bufio.Writer, k kit) writer { return &curlWriter{w: w, k: k} },
 	},
 	targetPostman: {
 		id: targetPostman, suffix: ".postman_collection.json",
@@ -110,6 +120,13 @@ func targetNames() []string {
 // holdsAny is a test for a name holding any of these characters.
 func holdsAny(chars string) func(string) bool {
 	return func(name string) bool { return strings.ContainsAny(name, chars) }
+}
+
+// outsideASCII says whether a path holds a character past ASCII. Every code
+// page of Windows holds ASCII, so only such a character can be missing from
+// the one a tool opens files through.
+func outsideASCII(path string) bool {
+	return strings.IndexFunc(path, func(r rune) bool { return r >= utf8.RuneSelf }) >= 0
 }
 
 // commentSafe is a text that goes into a comment of a kit, with everything a

@@ -1,6 +1,7 @@
 package apitest
 
 import (
+	"errors"
 	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
@@ -233,6 +234,11 @@ func (e *KitExistsError) Class() tool.Class { return tool.Reading }
 type NothingToSendError struct {
 	Manifest string
 	LeftOut  int
+	// Reason is the note most of them would have been named under, Count
+	// how many that is, and First the first of those.
+	Reason string
+	Count  int
+	First  string
 }
 
 // AboutSetting is the input this is about.
@@ -247,14 +253,35 @@ func (e *NothingToSendError) what() core.Said {
 }
 
 func (e *NothingToSendError) why() core.Said {
+	switch e.Reason {
+	case noteMissing:
+		return core.SaysN("apitest.NoLongerOnTheDisk", "%d of them is no longer on the disk: %s",
+			"%d of them are no longer on the disk, the first %s", core.A("Count", e.Count), core.A("First", e.First))
+	case noteNotWritten:
+		return core.SaysN("apitest.NotWrittenToTheDisk", "%d of them was not written to the disk by its run: %s",
+			"%d of them were not written to the disk by their run, the first %s", core.A("Count", e.Count), core.A("First", e.First))
+	case noteCannotName:
+		return core.SaysN("apitest.ToGoUnderAnotherName", "%d of them is to be sent under a name other than its name on the disk, which this tool cannot do: %s",
+			"%d of them are to be sent under a name other than their name on the disk, which this tool cannot do, the first %s", core.A("Count", e.Count), core.A("First", e.First))
+	case noteCannotCarry:
+		return core.SaysN("apitest.PathTheFileCannotHold", "%d of them has a path or an id the file of this tool cannot hold as it is: %s",
+			"%d of them have a path or an id the file of this tool cannot hold as it is, the first %s", core.A("Count", e.Count), core.A("First", e.First))
+	}
 	return core.Says("apitest.RequestsWithoutAFileTestNothing", "requests that send no file would test nothing, and would look as if they had")
 }
 
 func (e *NothingToSendError) instead() core.Said {
-	if e.LeftOut == 0 {
-		return core.Says("apitest.GenerateFilesFirst", "generate the files first, and give the manifest written beside them")
+	switch e.Reason {
+	case noteMissing:
+		return core.Says("apitest.CheckTheFilesAreStillThere", "check that the files are still where the manifest says")
+	case noteNotWritten:
+		return core.Says("apitest.GiveARunThatWroteItsFiles", "give the manifest of a run that wrote its files to the disk")
+	case noteCannotName:
+		return core.Says("apitest.ChooseCurlOrK6ForAnyName", "choose curl or k6, which send a file under any name")
+	case noteCannotCarry:
+		return core.Says("apitest.ChooseCurlOrK6ForAnyPath", "choose curl or k6, which hold any path, and check that the ids in the manifest are the ones its run wrote")
 	}
-	return core.Says("apitest.CheckTheFilesAreThere", "check that the files are still where the manifest says, or choose curl or k6, which send a file under any name")
+	return core.Says("apitest.GenerateFilesFirst", "generate the files first, and give the manifest written beside them")
 }
 
 func (e *NothingToSendError) Error() string { return e.Said().String() }
@@ -375,7 +402,7 @@ func (e *NoResultsError) why() core.Said {
 }
 
 func (e *NoResultsError) instead() core.Said {
-	return core.Says("apitest.KeepWhatTheyPrint", "keep what the requests print: curl -K requests > results.txt, or k6 run --log-format raw --log-output file=results.txt")
+	return core.Says("apitest.RunThemAsWritingThemShows", "run the requests the way writing them shows, which keeps what they print in results.txt, and give that file")
 }
 
 func (e *NoResultsError) Error() string { return e.Said().String() }
@@ -416,3 +443,111 @@ func (e *OtherManifestError) Said() core.Said { return tool.Said(e.what(), e.why
 
 // Class says the request was fine and the files do not belong together.
 func (e *OtherManifestError) Class() tool.Class { return tool.Reading }
+
+// LeftBehindError is JMeter's list of files written, its plan not, and the
+// list still there because removing it failed too - so the person is told of
+// the half kit rather than meeting it as a name already taken next time.
+type LeftBehindError struct {
+	Kept  string
+	Cause error
+}
+
+// AboutSetting is the setting this is about.
+func (e *LeftBehindError) AboutSetting() string { return SettingOutput }
+
+func (e *LeftBehindError) what() core.Said {
+	cause := core.Says("apitest.Cause", "%s", core.A("Cause", e.Cause.Error()))
+	if s, ok := e.Cause.(interface{ Said() core.Said }); ok {
+		cause = s.Said()
+	}
+	return core.Says("apitest.ThePlanWasNotWritten", "the plan that reads %s was not written (%s), and removing the list again failed as well",
+		core.A("Kept", e.Kept), core.A("Cause", cause))
+}
+
+func (e *LeftBehindError) why() core.Said {
+	return core.Says("apitest.AListIsHalfAKit", "a list without its plan is half of a kit, and it would be in the way of the next one")
+}
+
+func (e *LeftBehindError) instead() core.Said {
+	return core.Says("apitest.RemoveItThenWriteAgain", "remove %s, then write the requests again", core.A("Kept", e.Kept))
+}
+
+func (e *LeftBehindError) Error() string { return e.Said().String() }
+
+// Said is the whole refusal, for a window that says it in its own language.
+func (e *LeftBehindError) Said() core.Said { return tool.Said(e.what(), e.why(), e.instead()) }
+
+// Unwrap is the error the plan met.
+func (e *LeftBehindError) Unwrap() error { return e.Cause }
+
+// Class is the class of the error the plan met, or a disk that did not
+// cooperate.
+func (e *LeftBehindError) Class() tool.Class {
+	var c tool.Classified
+	if errors.As(e.Cause, &c) {
+		return c.Class()
+	}
+	return tool.Reading
+}
+
+// SameIDError is a manifest that lists two files under one id, which a line
+// of results could not tell apart.
+type SameIDError struct {
+	Manifest, ID  string
+	First, Second string
+}
+
+// AboutSetting is the input this is about.
+func (e *SameIDError) AboutSetting() string { return InputManifest }
+
+func (e *SameIDError) what() core.Said {
+	return core.Says("apitest.ListsTwoFilesUnderOneID", "%s lists two files under the id %s: %s and %s",
+		core.A("Manifest", e.Manifest), core.A("ID", e.ID), core.A("First", e.First), core.A("Second", e.Second))
+}
+
+func (e *SameIDError) why() core.Said {
+	return core.Says("apitest.AResultNamesAFileByItsID", "a line of results names a file by its id, so an answer could belong to either of them")
+}
+
+func (e *SameIDError) instead() core.Said {
+	return core.Says("apitest.GiveEachFileAnIDOfItsOwn", "give each file an id of its own in the manifest, as a run writes them, and write the requests again")
+}
+
+func (e *SameIDError) Error() string { return e.Said().String() }
+
+// Said is the whole refusal, for a window that says it in its own language.
+func (e *SameIDError) Said() core.Said { return tool.Said(e.what(), e.why(), e.instead()) }
+
+// Class says the request was fine and the manifest is not what it needs.
+func (e *SameIDError) Class() tool.Class { return tool.Reading }
+
+// StrayLinesError is a file of results with more lines that are not an answer
+// about a file of the manifest than the judge keeps to name.
+type StrayLinesError struct {
+	Path string
+	Most int
+}
+
+// AboutSetting is the input this is about.
+func (e *StrayLinesError) AboutSetting() string { return InputResults }
+
+func (e *StrayLinesError) what() core.Said {
+	return core.Says("apitest.HoldsMoreStrayLines", "%s holds more than %s that start like a result and are not an answer about a file of the manifest",
+		core.A("Path", e.Path), core.A("Lines", core.SaysN("apitest.Lines", "%d line", "%d lines", core.A("Count", e.Most))))
+}
+
+func (e *StrayLinesError) why() core.Said {
+	return core.Says("apitest.RequestsPrintNoStrayLines", "the requests written from the manifest print none, and each is kept to be named")
+}
+
+func (e *StrayLinesError) instead() core.Said {
+	return core.Says("apitest.GiveTheResultsOfTheseRequests", "give what the requests written from this manifest printed, or the manifest they were written from")
+}
+
+func (e *StrayLinesError) Error() string { return e.Said().String() }
+
+// Said is the whole refusal, for a window that says it in its own language.
+func (e *StrayLinesError) Said() core.Said { return tool.Said(e.what(), e.why(), e.instead()) }
+
+// Class says the request was fine and the file is not what it needs.
+func (e *StrayLinesError) Class() tool.Class { return tool.Reading }

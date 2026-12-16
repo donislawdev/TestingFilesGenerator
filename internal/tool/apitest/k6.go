@@ -3,6 +3,7 @@ package apitest
 import (
 	"bufio"
 	"fmt"
+	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 )
@@ -34,10 +35,16 @@ type k6Writer struct {
 }
 
 func (s *k6Writer) begin() error {
-	fmt.Fprintf(s.w, "// Requests that send every file %s lists, written by tfg tool api-requests.\n", commentSafe(s.k.manifest))
+	fmt.Fprintf(s.w, "// Requests that send the files %s lists, written by tfg tool api-requests.\n", commentSafe(s.k.manifest))
 	fmt.Fprintf(s.w, "// Run them in the folder this file is in, and keep the lines they print:\n")
-	fmt.Fprintf(s.w, "//   k6 run --log-format raw --log-output file=results.txt %s\n", commentSafe(s.k.self))
-	fmt.Fprintf(s.w, "// Then judge the answers: tfg tool api-judge %s results.txt\n", commentSafe(s.k.manifest))
+	fmt.Fprintf(s.w, "//   k6 run --log-format raw --log-output file=results.txt %s\n", commentSafe(quotedArg(s.k.self)))
+	// Measured on k6 2.4.0 (2026-12-16): a second run adds its lines to
+	// the file, and the judge then finds every file twice.
+	fmt.Fprintf(s.w, "// k6 adds to results.txt rather than starting it again, so remove it before running them again.\n")
+	fmt.Fprintf(s.w, "// Then judge the answers: tfg tool api-judge %s results.txt\n", commentSafe(quotedArg(s.k.manifest)))
+	if own := s.k.ownStatuses(); own != nil {
+		fmt.Fprintf(s.w, "// Give the judge these statuses as well: %s.\n", commentSafe(strings.Join(own, ", ")))
+	}
 	if s.k.bearer {
 		fmt.Fprintf(s.w, "// The token is read from the environment variable %s.\n", tokenVariable)
 	}
@@ -88,6 +95,9 @@ func (s *k6Writer) end() error {
 	put(s.w, "export const options = {\n")
 	put(s.w, "  scenarios: { files: { executor: 'shared-iterations', vus: 1, iterations: cases.length, maxDuration: '24h' } },\n")
 	put(s.w, "  thresholds: { checks: ['rate==1'] },\n")
+	// k6 follows up to ten redirects by default, and the page one leads to
+	// would then answer for the upload. Its own status is the answer.
+	put(s.w, "  maxRedirects: 0,\n")
 	put(s.w, "};\n\n")
 	put(s.w, "export default function () {\n")
 	put(s.w, "  const [id, at, name, media, want] = cases[exec.scenario.iterationInTest];\n")

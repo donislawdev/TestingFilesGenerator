@@ -3410,7 +3410,7 @@
     "other": "Links"
   },
   "Label.manifest": {
-    "description": "The name beside the box of what the api-judge tool works on.",
+    "description": "The name beside the box of what the api-requests tool works on.",
     "hash": "sha256-3c99f1f33643",
     "other": "Manifest"
   },
@@ -3896,8 +3896,8 @@
   },
   "Tool.api-judge.Conclusion.expected": {
     "description": "The answer a run of the api-judge tool comes to, shown under the lines of its result.",
-    "hash": "sha256-658fef79e705",
-    "other": "Every file got the answer the manifest expects."
+    "hash": "sha256-7151c5d553a2",
+    "other": "Every file judged got the answer the manifest expects."
   },
   "Tool.api-judge.Conclusion.nothing_judged": {
     "description": "The answer a run of the api-judge tool comes to, shown under the lines of its result.",
@@ -3971,8 +3971,8 @@
   },
   "Tool.api-judge.Note.twice": {
     "description": "A line of the result of the api-judge tool, ending in a colon - what follows it is a list of names or one number.",
-    "hash": "sha256-fec09edb32c1",
-    "other": "In the results more than once, so the last answer is the one judged:"
+    "hash": "sha256-8f187ff6f164",
+    "other": "In the results more than once, so none of their answers is judged. Two runs kept in one file do this, and so does an answer of the server that names a file:"
   },
   "Tool.api-judge.Note.unknown": {
     "description": "A line of the result of the api-judge tool, ending in a colon - what follows it is a list of names or one number.",
@@ -4001,8 +4001,8 @@
   },
   "Tool.api-requests.Detail": {
     "description": "One sentence under the question of the api-requests tool, saying what it does.",
-    "hash": "sha256-471243424852",
-    "other": "Writes the requests that send every file a manifest lists to an address, for curl, Postman, k6 or JMeter, each checking the answer against what the manifest expects. Nothing is sent until you run them."
+    "hash": "sha256-07ac603996db",
+    "other": "Writes the requests that send the files a manifest lists to an address, for curl, Postman, k6 or JMeter. Nothing is sent until you run them. Postman, k6 and JMeter check each answer against what the manifest expects, and for curl tfg tool api-judge does it afterwards."
   },
   "Tool.api-requests.Note.beside": {
     "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
@@ -4019,6 +4019,11 @@
     "hash": "sha256-f29aa626c2c4",
     "other": "Left out, because this tool sends a file only under its name on the disk, and these are to be sent under another:"
   },
+  "Tool.api-requests.Note.code_page": {
+    "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-a488e28b640c",
+    "other": "Run that line in PowerShell, not in Git Bash. The curl.exe Git Bash finds stops with error 26 at a path holding a character outside the code page of the system. Paths holding a character outside ASCII:"
+  },
   "Tool.api-requests.Note.judge": {
     "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
     "hash": "sha256-3742825fda32",
@@ -4031,8 +4036,8 @@
   },
   "Tool.api-requests.Note.not_judged": {
     "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
-    "hash": "sha256-381649a6e792",
-    "other": "Sent without a check, because the manifest leaves the answer to the policy of your application:"
+    "hash": "sha256-5e98d5e5dbc4",
+    "other": "Sent without a check when they run, because the manifest leaves the answer to the policy of your application:"
   },
   "Tool.api-requests.Note.not_written": {
     "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
@@ -4041,8 +4046,8 @@
   },
   "Tool.api-requests.Note.renamed": {
     "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
-    "hash": "sha256-2ebefbfc94b5",
-    "other": "Sent, but this tool changes these names on the way, so the server sees them spelled differently:"
+    "hash": "sha256-6ca783cbe3da",
+    "other": "Sent when they run, but this tool changes these names on the way, so the server sees them spelled differently:"
   },
   "Tool.api-requests.Note.requests": {
     "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
@@ -4056,8 +4061,13 @@
   },
   "Tool.api-requests.Note.sanitized": {
     "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
-    "hash": "sha256-62784e923029",
-    "other": "Checked as accepted, though the manifest expects the name cleaned up, which a status cannot show:"
+    "hash": "sha256-fa5dd7de9e3b",
+    "other": "Checked as accepted when they run, though the manifest expects the name cleaned up, which a status cannot show:"
+  },
+  "Tool.api-requests.Note.statuses": {
+    "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-42de8d3cb11f",
+    "other": "Give the judge these statuses as well, because it does not read them from what the requests print:"
   },
   "Tool.api-requests.Note.token": {
     "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",

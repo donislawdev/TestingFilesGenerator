@@ -110,8 +110,8 @@ func TestTheJudgeReadsResultsAsWindowsPowerShellWritesThem(t *testing.T) {
 	}
 	for name, body := range cases {
 		code, j := judgedJSON(t, manifestPath, resultsFile(t, body))
-		if code != cli.ExitOK || j.Passed != 3 {
-			t.Errorf("%s: exit %d, %d passed, want 3 - the last answer of f_0003 is the one judged", name, code, j.Passed)
+		if code != cli.ExitVerify || j.Passed != 2 {
+			t.Errorf("%s: exit %d, %d passed, want 2 and a failure - f_0003, named twice, is not judged", name, code, j.Passed)
 		}
 		if !slices.Equal(j.Twice, []string{"f_0003"}) || !slices.Equal(j.Unknown, []string{"not_ours"}) || !slices.Equal(j.Unreadable, []int{7, 9}) {
 			t.Errorf("%s: twice %v, unknown %v, unreadable lines %v", name, j.Twice, j.Unknown, j.Unreadable)

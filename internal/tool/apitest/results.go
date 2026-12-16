@@ -25,6 +25,13 @@ import (
 // starts like one is named as unreadable, and any other long line is passed.
 const mostLine = 4096
 
+// mostStray is how many lines that are not an answer about a file of the
+// manifest the judge names before refusing the results: lines that start like
+// one and cannot be read, and ids the manifest does not hold. A kit's own
+// results have none, and an id is at most 256 bytes, so this keeps them under
+// three megabytes however long the file.
+const mostStray = 10000
+
 // result is one line of results: the id of a file and the status its request
 // got, 0 for none.
 type result struct {
@@ -35,9 +42,11 @@ type result struct {
 // eachResult reads a file of results and hands each line that starts like a
 // result to each, with its number and whether it reads as one.
 //
-// A server's answer comes before the line curl prints after it, so a server
-// that answers with lines of its own cannot have the last word about a file.
-func eachResult(r io.Reader, each func(line int, got result, ok bool)) error {
+// A server's answer comes before the line curl prints after it, so it cannot
+// have the last word about its own file - and a file named twice is not
+// judged at all (judgeOne), so it cannot speak for another either. each
+// returns false to stop the reading.
+func eachResult(r io.Reader, each func(line int, got result, ok bool) bool) error {
 	in, err := decoded(r)
 	if err != nil {
 		return err
@@ -47,14 +56,20 @@ func eachResult(r io.Reader, each func(line int, got result, ok bool)) error {
 		if err != nil && !errors.Is(err, io.EOF) {
 			return err
 		}
-		if bytes.HasPrefix(text, []byte(resultPrefix)) {
-			got, ok := parseResult(text, long)
-			each(line, got, ok)
-		}
-		if err != nil {
+		if !offer(line, text, long, each) || err != nil {
 			return nil
 		}
 	}
+}
+
+// offer gives each the line if it starts like a result, and says whether to
+// read on.
+func offer(line int, text []byte, long bool, each func(line int, got result, ok bool) bool) bool {
+	if !bytes.HasPrefix(text, []byte(resultPrefix)) {
+		return true
+	}
+	got, ok := parseResult(text, long)
+	return each(line, got, ok)
 }
 
 // nextLine is the next line without its ending, or as much of it as

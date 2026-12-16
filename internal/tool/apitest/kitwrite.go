@@ -8,6 +8,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
+	"slices"
 	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
@@ -93,8 +95,11 @@ func (run *kitRun) write(ctx context.Context, r io.Reader) ([]string, error) {
 	}
 	planPath := filepath.Join(run.out, run.names[1])
 	if _, err := core.WriteNew(planPath, run.t.plan(run.k, run.names[0]), 0o644); err != nil {
-		_ = core.RemoveOwn(kitPath, own)
-		return nil, taken(err, planPath)
+		err = taken(err, planPath)
+		if core.RemoveOwn(kitPath, own) != nil {
+			return nil, &LeftBehindError{Kept: kitPath, Cause: err}
+		}
+		return nil, err
 	}
 	return []string{kitPath, planPath}, nil
 }
@@ -132,7 +137,7 @@ func (run *kitRun) stream(ctx context.Context, r io.Reader, w io.Writer) error {
 		err = failed
 	}
 	if err == nil && run.p.requests == 0 {
-		err = &NothingToSendError{Manifest: run.manifest, LeftOut: run.p.leftOut()}
+		err = run.p.nothingToSend(run.manifest)
 	}
 	if err == nil {
 		err = kw.end()
@@ -156,6 +161,22 @@ func put(w *bufio.Writer, pieces ...string) {
 // leftOut is how many entries the planner left out, for every reason.
 func (p *planner) leftOut() int {
 	return len(p.notWritten) + len(p.missing) + len(p.cannotName) + len(p.cannotCarry)
+}
+
+// nothingToSend is the refusal of a manifest none of whose files could go
+// into the kit. No kit is written, so its notes are never said, and the
+// refusal names the reason most of the files had and the first of them.
+func (p *planner) nothingToSend(manifestPath string) *NothingToSendError {
+	e := &NothingToSendError{Manifest: manifestPath, LeftOut: p.leftOut()}
+	for _, g := range []struct {
+		reason string
+		paths  []string
+	}{{noteMissing, p.missing}, {noteNotWritten, p.notWritten}, {noteCannotName, p.cannotName}, {noteCannotCarry, p.cannotCarry}} {
+		if len(g.paths) > e.Count {
+			e.Reason, e.Count, e.First = g.reason, len(g.paths), g.paths[0]
+		}
+	}
+	return e
 }
 
 // kitOf reads the settings into the target and what the kit shares.
@@ -183,6 +204,19 @@ func kitOf(values map[string]string) (*target, kit, error) {
 		return nil, kit{}, err
 	}
 	return t, k, nil
+}
+
+// ownStatuses is the statuses of a kit as settings to give the judge, or
+// nothing when they are the ones the judge takes by itself. The judge cannot
+// read them from what the requests print - a line there could come from the
+// server as well - so the person carries them over.
+func (k kit) ownStatuses() []string {
+	accept, _ := parseCodes(SettingAccept, defaultAccept)
+	reject, _ := parseCodes(SettingReject, defaultReject)
+	if slices.Equal(k.accept.ranges, accept.ranges) && slices.Equal(k.reject.ranges, reject.ranges) {
+		return nil
+	}
+	return []string{SettingAccept + " " + k.accept.written, SettingReject + " " + k.reject.written}
 }
 
 // codesOf reads the two settings of statuses, which may not share one.
@@ -238,11 +272,11 @@ func outputOf(named, manifestPath string) (string, error) {
 // wayBetween is the way from the kit's folder to the manifest's, slash
 // separated, which is how every path in the kit starts.
 func wayBetween(out, dir string) (string, error) {
-	absOut, err := filepath.Abs(out)
+	absOut, err := physical(out)
 	if err != nil {
 		return "", err
 	}
-	absDir, err := filepath.Abs(dir)
+	absDir, err := physical(dir)
 	if err != nil {
 		return "", err
 	}
@@ -256,6 +290,25 @@ func wayBetween(out, dir string) (string, error) {
 		return "", nil
 	}
 	return filepath.ToSlash(rel), nil
+}
+
+// physical is a folder from the root as the system walks a relative path
+// from it.
+//
+// On Linux and macOS ".." leads to the parent of the folder a link points
+// at, not of the link, so a way worked out between the names of two folders
+// one of which is a link leads somewhere else - the links are followed first.
+// Windows takes ".." off the path as written before following anything, so
+// there the names are what the way is worked out from.
+func physical(dir string) (string, error) {
+	abs, err := filepath.Abs(dir)
+	if err != nil || runtime.GOOS == "windows" {
+		return abs, err
+	}
+	if real, err := filepath.EvalSymlinks(abs); err == nil {
+		return real, nil
+	}
+	return abs, nil
 }
 
 // kitNames is the name of each file of the kit: the stem of the manifest's

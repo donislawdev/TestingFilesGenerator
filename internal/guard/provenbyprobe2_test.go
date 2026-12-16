@@ -110,6 +110,16 @@ var probedPart2 = map[string]string{
 	// The request kits of api-requests, 2026-12-16.
 	"TestEveryKitHoldsEveryNameAsDataAndNoToken": "its own canaries - a kit holding the token, a k6 case with a line break " +
 		"in a string, a JMeter path with an unquoted tab and a collection that is not JSON must each be refused.",
-	"TestTheJudgeReadsResultsAsWindowsPowerShellWritesThem": "its own canary - the same UTF-16 without its mark must hold no line the judge reads.",
-	"TestAKitIsWrittenWholeOrNotAtAll":                      "its own canary - a file left behind in the folder must be seen.",
+	"TestTheJudgeReadsResultsAsWindowsPowerShellWritesThem":   "its own canary - the same UTF-16 without its mark must hold no line the judge reads.",
+	"TestAKitIsWrittenWholeOrNotAtAll":                        "its own canary - a file left behind in the folder must be seen.",
+	"TestEveryToolThatReadsAnotherIsListedAfterIt":            "its own canaries - a follower listed before its tool, and one following no tool, must each be reported.",
+	"TestTheCurlKitSaysWhereToRunItWhenAPathIsPastASCII":      "its own canaries - the count must be read from a line holding it, and none from a line without it.",
+	"TestTheJudgeRefusesAManifestWithTwoFilesUnderOneID":      "its own canary - the same two files under ids of their own must be judged.",
+	"TestAFileNamedTwiceInTheResultsIsAFailureAndNotJudged":   "its own canary - without the second line the file must fail on its own answer.",
+	"TestTheJudgeRefusesResultsWithMoreStrayLinesThanItKeeps": "its own canary - as many stray lines as the ceiling must be judged.",
+	"TestAKitWithStatusesOfItsOwnSaysThemForTheJudge":         "its own canary - the note of the judge's line must be there.",
+	"TestEveryKitTakesARedirectAsTheAnswer":                   "its own canary - a collection without the setting must not read as following none.",
+	"TestAKitLooksAtThePathItHoldsAndARefusalNamesWhy":        "its own canary - curl, which holds any path, must take the same file.",
+	"TestARunLineQuotesWhatAShellWouldRead":                   "its own canary - a plain name must stay as it is.",
+	"TestAKitWrittenThroughALinkedFolderFindsItsFiles":        "its own canary - the way between the names must lead nowhere from the folder the link points at.",
 }

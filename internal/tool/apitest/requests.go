@@ -10,7 +10,9 @@ const (
 	noteWritten     = "written"
 	noteRequests    = "requests"
 	noteRun         = "run"
+	noteCodePage    = "code_page"
 	noteJudge       = "judge"
+	noteStatuses    = "statuses"
 	noteToken       = "token"
 	noteBeside      = "beside"
 	noteNotWritten  = "not_written"
@@ -34,8 +36,9 @@ func init() {
 	tool.Register(tool.Descriptor{
 		ID:       RequestsID,
 		Question: "How do I send all of these files to my API?",
-		Detail: "Writes the requests that send every file a manifest lists to an address, for curl, Postman, k6 or JMeter, " +
-			"each checking the answer against what the manifest expects. Nothing is sent until you run them.",
+		Detail: "Writes the requests that send the files a manifest lists to an address, for curl, Postman, k6 or JMeter. " +
+			"Nothing is sent until you run them. Postman, k6 and JMeter check each answer against what the manifest expects, " +
+			"and for curl tfg tool api-judge does it afterwards.",
 		Inputs: []tool.Input{{
 			Name: InputManifest, Kind: tool.File,
 			Detail: "The manifest of the files to send. It is only read.",
@@ -111,16 +114,19 @@ func requestNotes() []tool.Note {
 		{ID: noteWritten, Says: "Written:"},
 		{ID: noteRequests, Says: "Requests in it:"},
 		{ID: noteRun, Says: "Run them in the folder they are in:"},
+		{ID: noteCodePage, Says: "Run that line in PowerShell, not in Git Bash. The curl.exe Git Bash finds " +
+			"stops with error 26 at a path holding a character outside the code page of the system. Paths holding a character outside ASCII:"},
 		{ID: noteJudge, Says: "Then judge the answers:"},
+		{ID: noteStatuses, Says: "Give the judge these statuses as well, because it does not read them from what the requests print:"},
 		{ID: noteToken, Says: "They read the token from this environment variable when they run:"},
 		{ID: noteBeside, Says: "Written beside the manifest, so a check of that folder against it names them as files the run did not write:"},
 		{ID: noteNotWritten, Says: "Left out, because the run did not write them to the disk:"},
 		{ID: noteMissing, Says: "Left out, because they are no longer on the disk:"},
 		{ID: noteCannotName, Says: "Left out, because this tool sends a file only under its name on the disk, and these are to be sent under another:"},
 		{ID: noteCannotCarry, Says: "Left out, because the file this tool reads cannot hold their path or their id as it is:"},
-		{ID: noteRenamed, Says: "Sent, but this tool changes these names on the way, so the server sees them spelled differently:"},
-		{ID: noteNotJudged, Says: "Sent without a check, because the manifest leaves the answer to the policy of your application:"},
-		{ID: noteSanitized, Says: "Checked as accepted, though the manifest expects the name cleaned up, which a status cannot show:"},
+		{ID: noteRenamed, Says: "Sent when they run, but this tool changes these names on the way, so the server sees them spelled differently:"},
+		{ID: noteNotJudged, Says: "Sent without a check when they run, because the manifest leaves the answer to the policy of your application:"},
+		{ID: noteSanitized, Says: "Checked as accepted when they run, though the manifest expects the name cleaned up, which a status cannot show:"},
 	}
 }
 

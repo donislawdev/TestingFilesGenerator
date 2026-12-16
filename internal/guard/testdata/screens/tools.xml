@@ -62,10 +62,10 @@
 										</widget>
 									</container>
 								</container>
-								<container pos="0,73" size="820x195">
-									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x195" strokeColor="button" strokeWidth="1"/>
-									<container size="820x195">
-										<container pos="16,16" size="788x163">
+								<container pos="0,73" size="820x212">
+									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x212" strokeColor="button" strokeWidth="1"/>
+									<container size="820x212">
+										<container pos="16,16" size="788x180">
 											<container size="788x36">
 												<container pos="-8,0" size="796x36">
 													<container size="792x36">
@@ -88,7 +88,7 @@
 													</container>
 												</container>
 											</container>
-											<container pos="0,52" size="788x110">
+											<container pos="0,52" size="788x127">
 												<container size="587x60">
 													<container size="587x60">
 														<container size="587x24">
@@ -105,7 +105,7 @@
 																	<rectangle fillColor="inputBackground" radius="6" size="587x28"/>
 																	<rectangle size="0x0"/>
 																	<widget pos="3,3" size="558x22" type="*widget.RichText">
-																		<text pos="3,3" size="473x16">api-judge - Did my API answer every file the way the manifest expects?</text>
+																		<text pos="3,3" size="376x16">api-requests - How do I send all of these files to my API?</text>
 																	</widget>
 																	<widget pos="561,4" size="20x20" type="*widget.Icon">
 																		<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="primary"/>
@@ -116,12 +116,13 @@
 														</container>
 													</container>
 												</container>
-												<container pos="0,76" size="788x33">
-													<container size="788x33">
-														<widget pos="-6,-6" size="800x45" type="*widget.Label">
-															<widget size="800x45" type="*widget.RichText">
-																<text pos="6,6" size="784x16">Reads what the requests from tfg tool api-requests printed, with curl or k6, and says which files did not get the answer</text>
-																<text pos="6,22" size="206x16">the manifest expects, and why.</text>
+												<container pos="0,76" size="788x50">
+													<container size="788x50">
+														<widget pos="-6,-6" size="800x62" type="*widget.Label">
+															<widget size="800x62" type="*widget.RichText">
+																<text pos="6,6" size="769x16">Writes the requests that send the files a manifest lists to an address, for curl, Postman, k6 or JMeter. Nothing is sent</text>
+																<text pos="6,22" size="787x16">until you run them. Postman, k6 and JMeter check each answer against what the manifest expects, and for curl tfg tool</text>
+																<text pos="6,39" size="191x16">api-judge does it afterwards.</text>
 															</widget>
 														</widget>
 													</container>
@@ -130,10 +131,10 @@
 										</container>
 									</container>
 								</container>
-								<container pos="0,292" size="820x299">
-									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x299" strokeColor="button" strokeWidth="1"/>
-									<container size="820x299">
-										<container pos="16,16" size="788x267">
+								<container pos="0,309" size="820x453">
+									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x453" strokeColor="button" strokeWidth="1"/>
+									<container size="820x453">
+										<container pos="16,16" size="788x421">
 											<container size="788x36">
 												<container pos="-8,0" size="796x36">
 													<container size="792x36">
@@ -156,8 +157,8 @@
 													</container>
 												</container>
 											</container>
-											<container pos="0,52" size="788x214">
-												<container size="788x214">
+											<container pos="0,52" size="788x368">
+												<container size="788x368">
 													<container size="788x60">
 														<container size="788x60">
 															<container size="788x60">
@@ -200,41 +201,119 @@
 														<container size="788x60">
 															<container size="788x60">
 																<container size="788x24">
-																	<text color="rgba(211,211,215,255)" pos="0,3" size="48x16">Results</text>
-																	<widget pos="56,0" size="24x24" type="*parts.DetailButton">
+																	<text color="rgba(211,211,215,255)" pos="0,3" size="55x16">Address</text>
+																	<widget pos="63,0" size="24x24" type="*parts.DetailButton">
 																		<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
 																		<rectangle radius="6" size="24x24"/>
 																		<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
 																	</widget>
 																</container>
 																<container pos="0,32" size="788x28">
-																	<container size="788x28">
-																		<widget size="705x28" type="*parts.Entry">
-																			<rectangle fillColor="inputBackground" pos="1,1" radius="6" size="703x26"/>
-																			<rectangle radius="6" size="704x27" strokeColor="inputBorder" strokeWidth="1"/>
-																			<widget pos="0,1" size="705x26" type="*widget.Scroll">
-																				<widget size="705x26" type="*widget.entryContent">
-																					<widget size="705x26" type="*widget.RichText">
-																						<text color="placeholder" pos="6,5" size="209x16">Drop a file here, or type its path</text>
-																					</widget>
-																					<widget size="705x26" type="*widget.RichText">
-																						<text pos="6,5" size="0x16"></text>
-																					</widget>
+																	<widget size="788x28" type="*parts.Entry">
+																		<rectangle fillColor="inputBackground" pos="1,1" radius="6" size="786x26"/>
+																		<rectangle radius="6" size="786x27" strokeColor="inputBorder" strokeWidth="1"/>
+																		<widget pos="0,1" size="788x26" type="*widget.Scroll">
+																			<widget size="788x26" type="*widget.entryContent">
+																				<widget size="788x26" type="*widget.RichText">
+																					<text color="placeholder" pos="6,5" size="45x16">not set</text>
+																				</widget>
+																				<widget size="788x26" type="*widget.RichText">
+																					<text pos="6,5" size="0x16"></text>
 																				</widget>
 																			</widget>
 																		</widget>
-																		<widget pos="709,0" size="78x28" type="*parts.Button">
-																			<rectangle pos="-2,-2" radius="6" size="82x32" strokeColor="hyperlink"/>
-																			<rectangle fillColor="button" radius="6" size="76x27" strokeColor="inputBorder" strokeWidth="1"/>
-																			<text alignment="center" bold pos="6,6" size="66x16">Choose...</text>
-																		</widget>
-																	</container>
+																	</widget>
 																	<rectangle radius="6" size="788x28"/>
 																</container>
 															</container>
 														</container>
 													</container>
 													<container pos="0,153" size="185x60">
+														<container size="185x60">
+															<container size="185x24">
+																<text color="rgba(211,211,215,255)" pos="0,3" size="65x16">Send with</text>
+																<widget pos="73,0" size="24x24" type="*parts.DetailButton">
+																	<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
+																	<rectangle radius="6" size="24x24"/>
+																	<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
+																</widget>
+															</container>
+															<container pos="0,32" size="185x28">
+																<container size="185x28">
+																	<widget size="185x28" type="*parts.Chooser">
+																		<rectangle fillColor="inputBackground" radius="6" size="185x28"/>
+																		<rectangle size="0x0"/>
+																		<widget pos="3,3" size="156x22" type="*widget.RichText">
+																			<text pos="3,3" size="24x16">curl</text>
+																		</widget>
+																		<widget pos="159,4" size="20x20" type="*widget.Icon">
+																			<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="primary"/>
+																		</widget>
+																	</widget>
+																	<rectangle radius="6" size="185x28" strokeColor="inputBorder" strokeWidth="1"/>
+																</container>
+															</container>
+														</container>
+													</container>
+													<container pos="201,153" size="185x60">
+														<container size="185x60">
+															<container size="185x24">
+																<text color="rgba(211,211,215,255)" pos="0,3" size="50x16">Method</text>
+																<widget pos="58,0" size="24x24" type="*parts.DetailButton">
+																	<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
+																	<rectangle radius="6" size="24x24"/>
+																	<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
+																</widget>
+															</container>
+															<container pos="0,32" size="185x28">
+																<container size="185x28">
+																	<widget size="185x28" type="*parts.Chooser">
+																		<rectangle fillColor="inputBackground" radius="6" size="185x28"/>
+																		<rectangle size="0x0"/>
+																		<widget pos="3,3" size="156x22" type="*widget.RichText">
+																			<text pos="3,3" size="37x16">POST</text>
+																		</widget>
+																		<widget pos="159,4" size="20x20" type="*widget.Icon">
+																			<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="primary"/>
+																		</widget>
+																	</widget>
+																	<rectangle radius="6" size="185x28" strokeColor="inputBorder" strokeWidth="1"/>
+																</container>
+															</container>
+														</container>
+													</container>
+													<container pos="402,153" size="185x60">
+														<container size="185x60">
+															<container size="185x24">
+																<text color="rgba(211,211,215,255)" pos="0,3" size="66x16">Form field</text>
+																<widget pos="74,0" size="24x24" type="*parts.DetailButton">
+																	<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
+																	<rectangle radius="6" size="24x24"/>
+																	<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
+																</widget>
+															</container>
+															<container pos="0,32" size="185x28">
+																<container size="185x28">
+																	<widget size="185x28" type="*parts.Entry">
+																		<rectangle fillColor="inputBackground" pos="1,1" radius="6" size="183x26"/>
+																		<rectangle radius="6" size="183x27" strokeColor="inputBorder" strokeWidth="1"/>
+																		<widget pos="0,1" size="185x26" type="*widget.Scroll">
+																			<widget size="185x26" type="*widget.entryContent">
+																				<widget size="185x26" type="*widget.RichText">
+																					<text color="placeholder" pos="6,5" size="74x16">default: file</text>
+																				</widget>
+																				<widget size="185x26" type="*widget.RichText">
+																					<text pos="6,5" size="0x16"></text>
+																				</widget>
+																			</widget>
+																		</widget>
+																	</widget>
+																	<rectangle radius="6" size="185x28"/>
+																</container>
+															</container>
+														</container>
+													</container>
+													<container pos="603,153" size="185x60">
 														<container size="185x60">
 															<container size="185x24">
 																<text color="rgba(211,211,215,255)" pos="0,3" size="135x16">Statuses that accept</text>
@@ -265,7 +344,7 @@
 															</container>
 														</container>
 													</container>
-													<container pos="201,153" size="185x60">
+													<container pos="0,230" size="185x60">
 														<container size="185x60">
 															<container size="185x24">
 																<text color="rgba(211,211,215,255)" pos="0,3" size="132x16">Statuses that refuse</text>
@@ -296,12 +375,70 @@
 															</container>
 														</container>
 													</container>
+													<container pos="201,230" size="185x60">
+														<container size="185x60">
+															<container size="185x24">
+																<text color="rgba(211,211,215,255)" pos="0,3" size="41x16">Token</text>
+																<widget pos="49,0" size="24x24" type="*parts.DetailButton">
+																	<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
+																	<rectangle radius="6" size="24x24"/>
+																	<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
+																</widget>
+															</container>
+															<container pos="0,32" size="185x28">
+																<container size="185x28">
+																	<widget size="185x28" type="*parts.Chooser">
+																		<rectangle fillColor="inputBackground" radius="6" size="185x28"/>
+																		<rectangle size="0x0"/>
+																		<widget pos="3,3" size="156x22" type="*widget.RichText">
+																			<text pos="3,3" size="57x16">no token</text>
+																		</widget>
+																		<widget pos="159,4" size="20x20" type="*widget.Icon">
+																			<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="primary"/>
+																		</widget>
+																	</widget>
+																	<rectangle radius="6" size="185x28" strokeColor="inputBorder" strokeWidth="1"/>
+																</container>
+															</container>
+														</container>
+													</container>
+													<container pos="0,307" size="788x60">
+														<container size="788x60">
+															<container size="788x60">
+																<container size="788x24">
+																	<text color="rgba(211,211,215,255)" pos="0,3" size="150x16">Folder for the requests</text>
+																	<widget pos="158,0" size="24x24" type="*parts.DetailButton">
+																		<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
+																		<rectangle radius="6" size="24x24"/>
+																		<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
+																	</widget>
+																</container>
+																<container pos="0,32" size="788x28">
+																	<widget size="788x28" type="*parts.Entry">
+																		<rectangle fillColor="inputBackground" pos="1,1" radius="6" size="786x26"/>
+																		<rectangle radius="6" size="786x27" strokeColor="inputBorder" strokeWidth="1"/>
+																		<widget pos="0,1" size="788x26" type="*widget.Scroll">
+																			<widget size="788x26" type="*widget.entryContent">
+																				<widget size="788x26" type="*widget.RichText">
+																					<text color="placeholder" pos="6,5" size="45x16">not set</text>
+																				</widget>
+																				<widget size="788x26" type="*widget.RichText">
+																					<text pos="6,5" size="0x16"></text>
+																				</widget>
+																			</widget>
+																		</widget>
+																	</widget>
+																	<rectangle radius="6" size="788x28"/>
+																</container>
+															</container>
+														</container>
+													</container>
 												</container>
 											</container>
 										</container>
 									</container>
 								</container>
-								<container pos="0,615" size="820x101">
+								<container pos="0,786" size="820x101">
 									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x101" strokeColor="button" strokeWidth="1"/>
 									<container size="820x101">
 										<container pos="16,16" size="788x69">

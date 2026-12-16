@@ -76,8 +76,8 @@ func xmlText(s string) string {
 // in its one variable.
 func jmeterTop(b *bytes.Buffer, k kit) {
 	b.WriteString(`<?xml version="1.0" encoding="UTF-8"?>` + "\n")
-	fmt.Fprintf(b, "<!-- Requests that send every file %s lists, written by tfg tool api-requests.\n", xmlText(commentSafe(k.manifest)))
-	fmt.Fprintf(b, "     Run them with JMeter 5.6 or newer: jmeter -n -t %s -l results.jtl\n", xmlText(commentSafe(k.self)))
+	fmt.Fprintf(b, "<!-- Requests that send the files %s lists, written by tfg tool api-requests.\n", xmlText(commentSafe(k.manifest)))
+	fmt.Fprintf(b, "     Run them with JMeter 5.6 or newer: jmeter -n -t %s -l results.jtl\n", xmlText(commentSafe(quotedArg(k.self))))
 	b.WriteString("     JMeter 5.5 and older send a name outside ASCII as question marks.\n")
 	b.WriteString("     A request the manifest does not judge is labelled not judged, and JMeter counts it as passed. -->\n")
 	fmt.Fprintf(b, `<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">

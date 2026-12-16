@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"runtime"
 	"strconv"
-	"strings"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/shellquote"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
 )
 
@@ -25,12 +25,21 @@ func (run *kitRun) result(written []string) tool.Result {
 		{ID: noteRequests, Items: []string{strconv.Itoa(p.requests)}},
 		{ID: noteRun, Items: []string{runCommand(run.t, run.k)}},
 	}
+	if run.t.byCodePage {
+		// The kit's own name is a path the tool opens too.
+		n := run.p.outsideASCII
+		if outsideASCII(run.k.self) {
+			n++
+		}
+		notes = appendCount(notes, noteCodePage, n)
+	}
 	if run.t.judged {
 		// Whole paths, because the line is run after a change into the
 		// kit's folder, where a path relative to here leads nowhere.
 		notes = append(notes, tool.Noted{ID: noteJudge, Items: []string{
 			"tfg tool " + JudgeID + " " + quotedArg(absolute(run.manifest)) + " " + quotedArg(absolute(filepath.Join(run.out, "results.txt"))),
 		}})
+		notes = appendNote(notes, noteStatuses, run.k.ownStatuses())
 	}
 	if run.k.bearer {
 		notes = append(notes, tool.Noted{ID: noteToken, Items: []string{tokenVariable}})
@@ -72,13 +81,11 @@ func runCommand(t *target, k kit) string {
 	return curl + " -K " + quotedArg(k.self) + " > results.txt"
 }
 
-// quotedArg is a path as one argument of a command a person copies: in double
-// quotes when it holds a space or a quote of either kind.
+// quotedArg is a path as one argument of a command a person copies into the
+// terminal of this system, by the rule the window's Copy command uses: a name
+// may hold $, a semicolon or a backtick, which a shell would read as code.
 func quotedArg(s string) string {
-	if !strings.ContainsAny(s, " '\"") {
-		return s
-	}
-	return `"` + strings.ReplaceAll(s, `"`, `\"`) + `"`
+	return shellquote.Quote(s, shellquote.For(runtime.GOOS))
 }
 
 // absolute is a path from the root, or the path as given when there is no

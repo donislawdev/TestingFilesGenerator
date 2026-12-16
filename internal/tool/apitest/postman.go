@@ -82,8 +82,8 @@ const urlVariable = "tfg_url"
 func (p *postmanWriter) begin() error {
 	info := map[string]string{
 		"name": "tfg " + p.k.manifest,
-		"description": "Requests that send every file " + p.k.manifest + " lists, written by tfg tool api-requests. " +
-			"Run them in the folder this file is in, where Newman looks for the files: newman run " + p.k.self + "." +
+		"description": "Requests that send the files " + p.k.manifest + " lists, written by tfg tool api-requests. " +
+			"Run them in the folder this file is in, where Newman looks for the files: newman run " + quotedArg(p.k.self) + "." +
 			tokenHint(p.k, " Give the token with --env-var "+tokenVariable+"=<token>."),
 		"schema": postmanSchema,
 	}
@@ -105,6 +105,10 @@ func (p *postmanWriter) begin() error {
 	put(p.w, string(vars))
 	put(p.w, ",\n\"event\":")
 	put(p.w, string(test))
+	// Newman follows a redirect by default, and the page it leads to would
+	// then answer for the upload. Every request of the collection takes this
+	// from it.
+	put(p.w, ",\n\"protocolProfileBehavior\":{\"followRedirects\":false}")
 	put(p.w, ",\n\"item\":[\n")
 	return nil
 }

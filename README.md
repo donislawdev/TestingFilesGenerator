@@ -82,8 +82,8 @@ needs it finds out it exists.
 - **Fit into CI** - an exit code for every ending, machine readable output, and
   nothing on standard output when a run fails.
 - **Send the files to your API** - requests for curl, Postman, k6 or JMeter
-  that upload every file and check each answer against the manifest. See
-  [`tfg tool`](#tfg-tool).
+  that upload the files of a manifest, and a check of each answer against what
+  the manifest expects. See [`tfg tool`](#tfg-tool).
 - **Clean up after itself** - `verify` tells you nothing moved, `cleanup`
   removes exactly what it wrote and nothing else.
 
@@ -540,18 +540,23 @@ than that, counting the archives inside. Safe ends with code 0, anything found
 with 7. A report lists 100 findings of each kind and counts the rest, and what
 the tool holds in memory has a ceiling whatever the archive holds.
 
-`api-requests` writes the requests that send every file a manifest lists to
+`api-requests` writes the requests that send the files a manifest lists to
 your API, for curl, Postman, k6 or JMeter. It sends nothing itself, and the
-address only goes into the file it writes. With `--method POST`, the default,
-each file goes in a form under the name the manifest gives it. With `--method
-PUT` the file alone is the body. A status of 2xx counts as the file taken, and
-400, 413, 415 or 422 as the file refused. Change them with `--accept` and
-`--reject`. 401, 403, 404, 429 and 5xx are failures with their cause named,
-because they say nothing about the file. With `--auth bearer` the requests read
-a token from the environment variable `TFG_API_TOKEN` when they run, and the
-token is never written into the file. Postman and JMeter check every answer in
-their own report. With curl and k6, keep what they print and give it to
-`api-judge`, which ends with code 7 when a file did not get the answer the
+address only goes into the file it writes. A file no longer on the disk, or one
+the chosen tool cannot send, is left out and named. With `--method POST`, the
+default, each file goes in the form field `file` under the name the manifest
+gives it, and `--field` names another field. With `--method PUT` the file alone
+is the body. A status of 2xx counts as the file taken, and 400, 413, 415 or 422
+as the file refused. Change them with `--accept` and `--reject`. 401, 403, 404,
+429 and 5xx are failures with their cause named, because they say nothing about
+the file. A file whose answer the manifest leaves to the policy of your
+application is sent without a check and listed as not judged. With `--auth
+bearer` the requests read a token from the environment variable
+`TFG_API_TOKEN` when they run, and the token is never written into the file.
+Newman takes it on its own command line, as `--env-var TFG_API_TOKEN=<token>`.
+Postman, k6 and JMeter check every answer in their own report. With curl and
+k6, keep what they print and give it to `api-judge`, with the same `--accept`
+and `--reject`. It ends with code 7 when a file did not get the answer the
 manifest expects.
 
 ### `tfg damage`

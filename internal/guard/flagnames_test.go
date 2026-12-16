@@ -126,11 +126,10 @@ func opensAnInternationalLabel(value string, i int) bool {
 // file holds any more fails too. Keyed by the file, so a flag of tfg written
 // in another file is never forgiven by the words of an entry here.
 var othersFlags = map[string]string{
-	"internal/tool/apitest/kitsaid.go| --env-var ":                                                                                                             "Newman takes a variable of a collection only on its command line",
-	"internal/tool/apitest/postman.go| Give the token with --env-var ":                                                                                         "the same, in the description of the collection",
-	"internal/tool/apitest/kitsaid.go|k6 run --log-format raw --log-output file=results.txt ":                                                                  "k6 writes the lines the judge reads only with these flags",
-	"internal/tool/apitest/k6.go|//   k6 run --log-format raw --log-output file=results.txt %s\n":                                                              "the same, at the head of the script",
-	"internal/tool/apitest/refusals.go|keep what the requests print: curl -K requests > results.txt, or k6 run --log-format raw --log-output file=results.txt": "the same, in the refusal of results that hold no line",
+	"internal/tool/apitest/kitsaid.go| --env-var ":                                                "Newman takes a variable of a collection only on its command line",
+	"internal/tool/apitest/postman.go| Give the token with --env-var ":                            "the same, in the description of the collection",
+	"internal/tool/apitest/kitsaid.go|k6 run --log-format raw --log-output file=results.txt ":     "k6 writes the lines the judge reads only with these flags",
+	"internal/tool/apitest/k6.go|//   k6 run --log-format raw --log-output file=results.txt %s\n": "the same, at the head of the script",
 }
 
 // forgivenAsOthers says whether the literal at rel (a path from the root of

@@ -31,6 +31,12 @@ var layer = map[string]int{
 	// with itself depending on who asked.
 	"internal/legal": 0,
 
+	// How a value is quoted on a line pasted into a terminal. It imports
+	// nothing of ours, and both the window's Copy command (through
+	// internal/commandline) and the run lines of the request kits (in
+	// internal/tool/apitest, below the surfaces) need the same rule.
+	"internal/shellquote": 0,
+
 	// The generator of the bill of materials. A main package, so nothing can
 	// import it and it cannot reach a binary by accident. It sits with the
 	// other commands because it imports the registry and the version, and

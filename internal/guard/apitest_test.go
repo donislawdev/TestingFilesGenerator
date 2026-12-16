@@ -197,6 +197,13 @@ func namesMissing(want map[string]string, got []uploaded) []string {
 func curlHere(t *testing.T) string {
 	t.Helper()
 	path, err := exec.LookPath("curl")
+	if runtime.GOOS == "windows" {
+		// The kit tells Windows to run curl.exe in Command Prompt or
+		// PowerShell, where it is the one in System32. The one Git Bash finds
+		// first cannot open the corpus's name outside ASCII on a runner, and
+		// the kit says so (apicodepage_test.go).
+		path, err = exec.LookPath(filepath.Join(os.Getenv("SystemRoot"), "System32", "curl.exe"))
+	}
 	if err != nil {
 		if os.Getenv("CI") != "" {
 			t.Fatal("curl is not on the PATH of a CI runner, so the kit was never run against a server")

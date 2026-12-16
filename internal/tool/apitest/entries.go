@@ -133,6 +133,9 @@ type planner struct {
 
 	notWritten, missing, cannotName, cannotCarry, renamed []string
 	notJudged, sanitized                                  int
+	// outsideASCII counts the paths a tool opening files through the code
+	// page might not find (target.byCodePage).
+	outsideASCII int
 }
 
 // entry is the request an entry becomes, or false when it is left out - and
@@ -156,21 +159,33 @@ func (p *planner) entry(f manifest.File) (request, bool) {
 		p.cannotName = append(p.cannotName, f.Path)
 		return request{}, false
 	}
-	if !plainID(f.ID) || (p.target.carries != nil && !p.target.carries(f.Path)) {
+	// The path as the kit holds it, from the kit's folder: a folder on the
+	// way may hold what the file's own name does not.
+	inKit := path.Join(p.from, f.Path)
+	if !plainID(f.ID) || (p.target.carries != nil && !p.target.carries(inKit)) {
 		p.cannotCarry = append(p.cannotCarry, f.Path)
 		return request{}, false
 	}
 	r := request{
 		id:      f.ID,
-		path:    path.Join(p.from, f.Path),
+		path:    inKit,
 		name:    name,
 		sendAs:  sendAs,
 		media:   p.media.of(name),
 		outcome: outcomeOf(f),
 		bytes:   info.Size(),
 	}
-	if p.post && p.target.alters != nil && p.target.alters(name) {
-		p.renamed = append(p.renamed, name)
+	p.count(r)
+	return r, true
+}
+
+// count is what the notes of a kit say about a request it holds.
+func (p *planner) count(r request) {
+	if p.post && p.target.alters != nil && p.target.alters(r.name) {
+		p.renamed = append(p.renamed, r.name)
+	}
+	if p.target.byCodePage && outsideASCII(r.path) {
+		p.outsideASCII++
 	}
 	switch r.outcome {
 	case manifest.OutcomeUnspecified:
@@ -179,5 +194,4 @@ func (p *planner) entry(f manifest.File) (request, bool) {
 		p.sanitized++
 	}
 	p.requests++
-	return r, true
 }

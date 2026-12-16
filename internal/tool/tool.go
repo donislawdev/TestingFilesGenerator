@@ -197,6 +197,10 @@ type Progress func(done, total int64)
 type Descriptor struct {
 	// ID is the name after "tfg tool". A public name under untouchable rule 10.
 	ID string
+	// Follows is the tool whose output this one reads, or nothing. Every list
+	// of tools puts it after that one (listed, in order.go), so the window
+	// and tfg tool list never offer the second step first.
+	Follows string
 	// Question is the title of the tool, asked the way a person asks it.
 	Question string
 	// Detail is one sentence on what the tool does.
@@ -367,13 +371,14 @@ func Get(id string) (Descriptor, error) {
 	return d, nil
 }
 
-// All is every tool, by id.
+// All is every tool, by id, except that a tool following another comes after
+// it (listed). The window offers them in this order and opens on the first.
 func All() []Descriptor {
 	mu.RLock()
 	defer mu.RUnlock()
 
 	out := make([]Descriptor, 0, len(registry))
-	for _, id := range names() {
+	for _, id := range listed(registry) {
 		out = append(out, registry[id])
 	}
 	return out

@@ -52,6 +52,7 @@ var causeNotes = map[string]string{
 func init() {
 	tool.Register(tool.Descriptor{
 		ID:       JudgeID,
+		Follows:  RequestsID,
 		Question: "Did my API answer every file the way the manifest expects?",
 		Detail: "Reads what the requests from tfg tool api-requests printed, with curl or k6, and says which files " +
 			"did not get the answer the manifest expects, and why.",
@@ -75,11 +76,12 @@ func init() {
 			{ID: noteJudgeNotJudged, Says: "Not judged, because the manifest leaves the answer to the policy of your application:"},
 			{ID: noteJudgeSanitized, Says: "Accepted, though whether the name was cleaned up is not something a status shows:"},
 			{ID: noteUnknown, Says: "In the results, but not files of this manifest:"},
-			{ID: noteTwice, Says: "In the results more than once, so the last answer is the one judged:"},
+			{ID: noteTwice, Says: "In the results more than once, so none of their answers is judged. Two runs kept in one file do this, " +
+				"and so does an answer of the server that names a file:"},
 			{ID: noteUnreadable, Says: "Lines that start like a result and cannot be read:"},
 		},
 		Conclusions: []tool.Conclusion{
-			{ID: concludedExpected, Says: "Every file got the answer the manifest expects."},
+			{ID: concludedExpected, Says: "Every file judged got the answer the manifest expects."},
 			{ID: concludedUnexpected, Says: "Some files did not get the answer the manifest expects.", Fails: true},
 			{ID: concludedNothing, Says: "Nothing was judged, because the manifest leaves every answer to the policy of your application."},
 		},
@@ -115,10 +117,10 @@ type Judged struct {
 // expectation is one file of the manifest the judge waits for an answer
 // about.
 type expectation struct {
-	name    string
-	outcome string
-	code    int
-	answers int
+	name, path string
+	outcome    string
+	code       int
+	answers    int
 }
 
 // runJudge reads a manifest and what its requests printed, and judges each
@@ -170,16 +172,25 @@ type expected struct {
 // readExpected keeps of each file of a manifest what its judgement needs.
 func readExpected(ctx context.Context, r io.Reader, manifestPath string) (*expected, error) {
 	want := &expected{files: map[string]*expectation{}}
+	var twice error
 	_, err := manifest.EachIn(ctx, r, manifestPath, func(f manifest.File) {
-		if !written(f) || !plainID(f.ID) {
+		if twice != nil || !written(f) || !plainID(f.ID) {
 			return
 		}
-		if _, seen := want.files[f.ID]; !seen {
-			want.order = append(want.order, f.ID)
+		// A line of results names a file by its id, so of two files under
+		// one id either could be the one answered. tfg gives every file an
+		// id of its own, and this is a manifest put together by hand.
+		if first, seen := want.files[f.ID]; seen {
+			twice = &SameIDError{Manifest: manifestPath, ID: f.ID, First: first.path, Second: f.Path}
+			return
 		}
+		want.order = append(want.order, f.ID)
 		name, _ := nameOf(f)
-		want.files[f.ID] = &expectation{name: name, outcome: outcomeOf(f)}
+		want.files[f.ID] = &expectation{name: name, path: f.Path, outcome: outcomeOf(f)}
 	})
+	if err == nil {
+		err = twice
+	}
 	return want, err
 }
 
@@ -187,15 +198,19 @@ func readExpected(ctx context.Context, r io.Reader, manifestPath string) (*expec
 // with no line at all, or none naming a file of this manifest.
 func (want *expected) answer(ctx context.Context, j *Judged, r io.Reader) error {
 	lines, first := 0, 0
-	err := eachResult(r, func(line int, got result, ok bool) {
-		if !ok {
+	err := eachResult(r, func(line int, got result, ok bool) bool {
+		switch {
+		case !ok:
 			j.Unreadable = append(j.Unreadable, line)
-			return
-		}
-		lines++
-		if want.take(j, got) {
+		case want.take(j, got):
+			lines++
 			first++
+		default:
+			lines++
 		}
+		// Each of these is kept to be named, and only the manifest bounds
+		// the lines that name its files.
+		return len(j.Unreadable)+len(j.Unknown) <= mostStray
 	})
 	if err == nil {
 		err = ctx.Err()
@@ -203,6 +218,8 @@ func (want *expected) answer(ctx context.Context, j *Judged, r io.Reader) error 
 	switch {
 	case err != nil:
 		return err
+	case len(j.Unreadable)+len(j.Unknown) > mostStray:
+		return &StrayLinesError{Path: j.Results, Most: mostStray}
 	case lines == 0:
 		return &NoResultsError{Path: j.Results, Unreadable: len(j.Unreadable)}
 	case first == 0:
@@ -234,6 +251,10 @@ func judgeOne(j *Judged, id string, e *expectation, accept, reject codeSet) {
 	case e.answers == 0:
 		a.Status = 0
 		j.NoResult = append(j.NoResult, a)
+	case e.answers > 1:
+		// Named in Twice and a failure there. Which of its answers is the
+		// file's own cannot be told: a later answer of the server may hold
+		// a line naming it, and so may a second run written into the file.
 	case e.outcome == manifest.OutcomeUnspecified:
 		j.NotJudged = append(j.NotJudged, a)
 	case accept.has(e.code) && e.outcome == manifest.OutcomeReject:
@@ -255,7 +276,7 @@ func judgeOne(j *Judged, id string, e *expectation, accept, reject codeSet) {
 
 // failures is how many files did not get the answer the manifest expects.
 func (j *Judged) failures() int {
-	n := len(j.AcceptedWrongly) + len(j.RefusedWrongly) + len(j.NoResult)
+	n := len(j.AcceptedWrongly) + len(j.RefusedWrongly) + len(j.NoResult) + len(j.Twice)
 	for _, list := range j.Unrelated {
 		n += len(list)
 	}
