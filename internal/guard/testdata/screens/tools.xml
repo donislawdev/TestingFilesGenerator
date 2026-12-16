@@ -105,7 +105,7 @@
 																	<rectangle fillColor="inputBackground" radius="6" size="587x28"/>
 																	<rectangle size="0x0"/>
 																	<widget pos="3,3" size="558x22" type="*widget.RichText">
-																		<text pos="3,3" size="301x16">archive-scan - Is this archive safe to unpack?</text>
+																		<text pos="3,3" size="473x16">api-judge - Did my API answer every file the way the manifest expects?</text>
 																	</widget>
 																	<widget pos="561,4" size="20x20" type="*widget.Icon">
 																		<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="primary"/>
@@ -120,8 +120,8 @@
 													<container size="788x33">
 														<widget pos="-6,-6" size="800x45" type="*widget.Label">
 															<widget size="800x45" type="*widget.RichText">
-																<text pos="6,6" size="774x16">Reads a ZIP, TAR, TAR.GZ or gzip file and everything in it without unpacking anything, and says whether unpacking it</text>
-																<text pos="6,22" size="391x16">could write outside its folder, overwrite a file or fill the disk.</text>
+																<text pos="6,6" size="784x16">Reads what the requests from tfg tool api-requests printed, with curl or k6, and says which files did not get the answer</text>
+																<text pos="6,22" size="206x16">the manifest expects, and why.</text>
 															</widget>
 														</widget>
 													</container>
@@ -130,10 +130,10 @@
 										</container>
 									</container>
 								</container>
-								<container pos="0,292" size="820x244">
-									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x244" strokeColor="button" strokeWidth="1"/>
-									<container size="820x244">
-										<container pos="16,16" size="788x212">
+								<container pos="0,292" size="820x299">
+									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x299" strokeColor="button" strokeWidth="1"/>
+									<container size="820x299">
+										<container pos="16,16" size="788x267">
 											<container size="788x36">
 												<container pos="-8,0" size="796x36">
 													<container size="792x36">
@@ -156,14 +156,14 @@
 													</container>
 												</container>
 											</container>
-											<container pos="0,52" size="788x160">
-												<container size="788x160">
+											<container pos="0,52" size="788x214">
+												<container size="788x214">
 													<container size="788x60">
 														<container size="788x60">
 															<container size="788x60">
 																<container size="788x24">
-																	<text color="rgba(211,211,215,255)" pos="0,3" size="50x16">Archive</text>
-																	<widget pos="58,0" size="24x24" type="*parts.DetailButton">
+																	<text color="rgba(211,211,215,255)" pos="0,3" size="57x16">Manifest</text>
+																	<widget pos="65,0" size="24x24" type="*parts.DetailButton">
 																		<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
 																		<rectangle radius="6" size="24x24"/>
 																		<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
@@ -196,11 +196,49 @@
 															</container>
 														</container>
 													</container>
-													<container pos="0,76" size="185x83">
-														<container size="185x83">
+													<container pos="0,76" size="788x60">
+														<container size="788x60">
+															<container size="788x60">
+																<container size="788x24">
+																	<text color="rgba(211,211,215,255)" pos="0,3" size="48x16">Results</text>
+																	<widget pos="56,0" size="24x24" type="*parts.DetailButton">
+																		<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
+																		<rectangle radius="6" size="24x24"/>
+																		<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
+																	</widget>
+																</container>
+																<container pos="0,32" size="788x28">
+																	<container size="788x28">
+																		<widget size="705x28" type="*parts.Entry">
+																			<rectangle fillColor="inputBackground" pos="1,1" radius="6" size="703x26"/>
+																			<rectangle radius="6" size="704x27" strokeColor="inputBorder" strokeWidth="1"/>
+																			<widget pos="0,1" size="705x26" type="*widget.Scroll">
+																				<widget size="705x26" type="*widget.entryContent">
+																					<widget size="705x26" type="*widget.RichText">
+																						<text color="placeholder" pos="6,5" size="209x16">Drop a file here, or type its path</text>
+																					</widget>
+																					<widget size="705x26" type="*widget.RichText">
+																						<text pos="6,5" size="0x16"></text>
+																					</widget>
+																				</widget>
+																			</widget>
+																		</widget>
+																		<widget pos="709,0" size="78x28" type="*parts.Button">
+																			<rectangle pos="-2,-2" radius="6" size="82x32" strokeColor="hyperlink"/>
+																			<rectangle fillColor="button" radius="6" size="76x27" strokeColor="inputBorder" strokeWidth="1"/>
+																			<text alignment="center" bold pos="6,6" size="66x16">Choose...</text>
+																		</widget>
+																	</container>
+																	<rectangle radius="6" size="788x28"/>
+																</container>
+															</container>
+														</container>
+													</container>
+													<container pos="0,153" size="185x60">
+														<container size="185x60">
 															<container size="185x24">
-																<text color="rgba(211,211,215,255)" pos="0,3" size="98x16">Unpacked limit</text>
-																<widget pos="106,0" size="24x24" type="*parts.DetailButton">
+																<text color="rgba(211,211,215,255)" pos="0,3" size="135x16">Statuses that accept</text>
+																<widget pos="143,0" size="24x24" type="*parts.DetailButton">
 																	<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
 																	<rectangle radius="6" size="24x24"/>
 																	<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
@@ -214,7 +252,7 @@
 																		<widget pos="0,1" size="185x26" type="*widget.Scroll">
 																			<widget size="185x26" type="*widget.entryContent">
 																				<widget size="185x26" type="*widget.RichText">
-																					<text color="placeholder" pos="6,5" size="45x16">not set</text>
+																					<text color="placeholder" pos="6,5" size="77x16">default: 2xx</text>
 																				</widget>
 																				<widget size="185x26" type="*widget.RichText">
 																					<text pos="6,5" size="0x16"></text>
@@ -225,13 +263,37 @@
 																	<rectangle radius="6" size="185x28"/>
 																</container>
 															</container>
-															<widget pos="0,68" size="185x14" type="*parts.ByteCount">
-																<container size="185x14">
-																	<widget pos="-6,-6" size="197x26" type="*widget.RichText">
-																		<text color="placeholder" pos="6,6" size="0x14" textSize="12"></text>
+														</container>
+													</container>
+													<container pos="201,153" size="185x60">
+														<container size="185x60">
+															<container size="185x24">
+																<text color="rgba(211,211,215,255)" pos="0,3" size="132x16">Statuses that refuse</text>
+																<widget pos="140,0" size="24x24" type="*parts.DetailButton">
+																	<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
+																	<rectangle radius="6" size="24x24"/>
+																	<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>
+																</widget>
+															</container>
+															<container pos="0,32" size="185x28">
+																<container size="185x28">
+																	<widget size="185x28" type="*parts.Entry">
+																		<rectangle fillColor="inputBackground" pos="1,1" radius="6" size="183x26"/>
+																		<rectangle radius="6" size="183x27" strokeColor="inputBorder" strokeWidth="1"/>
+																		<widget pos="0,1" size="185x26" type="*widget.Scroll">
+																			<widget size="185x26" type="*widget.entryContent">
+																				<widget size="185x26" type="*widget.RichText">
+																					<text color="placeholder" pos="6,5" size="163x16">default: 400,413,415,422</text>
+																				</widget>
+																				<widget size="185x26" type="*widget.RichText">
+																					<text pos="6,5" size="0x16"></text>
+																				</widget>
+																			</widget>
+																		</widget>
 																	</widget>
+																	<rectangle radius="6" size="185x28"/>
 																</container>
-															</widget>
+															</container>
 														</container>
 													</container>
 												</container>
@@ -239,7 +301,7 @@
 										</container>
 									</container>
 								</container>
-								<container pos="0,561" size="820x101">
+								<container pos="0,615" size="820x101">
 									<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x101" strokeColor="button" strokeWidth="1"/>
 									<container size="820x101">
 										<container pos="16,16" size="788x69">

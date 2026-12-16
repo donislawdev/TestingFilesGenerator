@@ -487,6 +487,8 @@
     "zero-head": "Overwrites the first bytes of the file with zeros, leaving its length alone. Most readers look there first, so this is the damage almost anything notices."
   },
   "tools": {
+    "api-judge": "Did my API answer every file the way the manifest expects?",
+    "api-requests": "How do I send all of these files to my API?",
     "archive-scan": "Is this archive safe to unpack?",
     "checksum": "Is this file the one it claims to be?",
     "checksum-check": "Is every file still what its checksum file says?",

@@ -473,14 +473,7 @@ func ReadClaims(ctx context.Context, path string, most int64) (Claims, error) {
 // a caller that keeps a few of the claims out of many, which is what the
 // records of the other runs in a directory are to verify.
 func EachClaim(ctx context.Context, path string, keep func(ClaimedFile)) (string, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return "", err
-	}
-	defer func() { _ = f.Close() }()
-
-	var m Manifest
-	err = decode(ctx, bufio.NewReaderSize(f, readBuffer), path, &m, func(e File) {
+	m, err := Each(ctx, path, func(e File) {
 		if e.claimed() {
 			keep(claimOf(e))
 		}
@@ -489,6 +482,40 @@ func EachClaim(ctx context.Context, path string, keep func(ClaimedFile)) (string
 		return "", err
 	}
 	return m.Run.Instructions, nil
+}
+
+// Each reads the manifest at path a piece at a time and hands every entry to
+// each whole, keeping none of them, and gives back the rest of the document -
+// the tool, the run and the summary, with no files.
+//
+// For a caller that makes something of every entry and keeps little of it, as
+// the request kits do: a list of a million requests is written while the
+// manifest is read, and neither is held in memory. The same reader as Load and
+// EachClaim, so all three refuse the same documents in the same words.
+//
+// each runs before the document has been found sound - see decode - so a
+// caller acts on nothing it was handed unless Each returns no error. Writing
+// it to a file nobody can see yet, and giving that file its name only then,
+// is acting on nothing.
+func Each(ctx context.Context, path string, each func(File)) (Manifest, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return Manifest{}, err
+	}
+	defer func() { _ = f.Close() }()
+	return EachIn(ctx, f, path, each)
+}
+
+// EachIn is Each for a manifest the caller has opened itself - through
+// core.OpenRegular, say, which refuses a pipe before anything waits on it.
+// path is only what the refusals call it.
+func EachIn(ctx context.Context, r io.Reader, path string, each func(File)) (Manifest, error) {
+	var m Manifest
+	if err := decode(ctx, bufio.NewReaderSize(r, readBuffer), path, &m, each); err != nil {
+		return Manifest{}, err
+	}
+	m.Files = nil
+	return m, nil
 }
 
 // checkingCost is about how much memory checking one claimed file takes in

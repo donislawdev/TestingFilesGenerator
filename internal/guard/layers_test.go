@@ -109,6 +109,7 @@ var layer = map[string]int{
 	"internal/tool":             4,
 	"internal/tool/checksum":    4,
 	"internal/tool/archivescan": 4,
+	"internal/tool/apitest":     4,
 	"internal/tool/all":         4,
 
 	"internal/cli":           5,
@@ -227,7 +228,8 @@ var sameLayerAllowed = map[string][]string{
 	// pulls every tool in reaches each of them - the arrangement of the formats.
 	"internal/tool/checksum":    {"internal/tool"},
 	"internal/tool/archivescan": {"internal/tool"},
-	"internal/tool/all":         {"internal/tool/checksum", "internal/tool/archivescan"},
+	"internal/tool/apitest":     {"internal/tool"},
+	"internal/tool/all":         {"internal/tool/checksum", "internal/tool/archivescan", "internal/tool/apitest"},
 
 	// A recipe checks the damages it names against the registry that holds
 	// them, the same way it checks a format against the format registry. It

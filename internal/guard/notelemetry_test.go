@@ -196,6 +196,21 @@ var allowedURLs = map[string]string{
 	"internal/format/rtf/links.go|ftp://example.com/file.txt":                      "a link written into a document, on a domain kept for examples",
 	"internal/format/rtf/links.go|https://example.org/new":                         "a link written into a document, on a domain kept for examples",
 	"internal/format/rtf/links.go|https://example.net/tip":                         "a link written into a document, on a domain kept for examples",
+	// What tfg tool api-requests writes into a request kit and says about it:
+	// the address the person types, checked for its scheme and written into a
+	// file the person runs with curl, Postman, k6 or JMeter, an example of one
+	// in the sentences, and the schema identifier a Postman collection names.
+	// This program opens none of them (docs/API-TESTING-2026-12-16.md).
+	"internal/tool/apitest/address.go|http://":                       "the scheme an address the person types is checked for",
+	"internal/tool/apitest/address.go|https://":                      "the scheme an address the person types is checked for",
+	"internal/tool/apitest/refusals.go|http://":                      "the scheme a refusal of an address names",
+	"internal/tool/apitest/refusals.go|https://":                     "the scheme a refusal of an address names",
+	"internal/tool/apitest/refusals.go|http://127.0.0.1:8080/upload": "the example of an address a refusal gives, on this machine",
+	"internal/tool/apitest/requests.go|http://":                      "the scheme the sentence under the address setting names",
+	"internal/tool/apitest/requests.go|https://":                     "the scheme the sentence under the address setting names",
+	"internal/tool/apitest/requests.go|http://127.0.0.1:8080/upload": "the example of an address the sentence under the setting gives, on this machine",
+	"internal/tool/apitest/postman.go|https://schema.getpostman.com/json/collection/v2.1.0/collection.json": "the schema identifier " +
+		"of a Postman collection, written into the collection as Postman asks and never opened",
 	"internal/legal/companions.go|https://github.com/pal1000/mesa-dist-win/releases/download/26.3.1/mesa3d-26.3.1-release-msvc.7z": "where the software " +
 		"renderer's bytes were downloaded FROM, by the release workflow and never by the program: written into the bill of " +
 		"materials as the package's download location, and compared with the workflow's pin by a guard",

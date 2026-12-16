@@ -30,6 +30,12 @@ func EnglishChoice(of, value string) string {
 // Keyed by the recipe key of the setting the list belongs to, as ChoiceKey is:
 // every format declaring one key shares one name for each of its values.
 var named = map[string]map[string]string{
+	// The request kits: a token said as what it is, and two tools spelled
+	// the way their makers spell them.
+	"auth": {
+		"bearer": "bearer token",
+		"none":   "no token",
+	},
 	"body": {
 		"alternative": "plain text and HTML",
 		"any-value":   "every kind of value",
@@ -93,6 +99,10 @@ var named = map[string]map[string]string{
 	"status_mix": {
 		"client-errors": "client errors",
 		"server-errors": "server errors",
+	},
+	"target": {
+		"jmeter":  "JMeter",
+		"postman": "Postman",
 	},
 	"text_encoding": {
 		"both":     "unicode and code page",

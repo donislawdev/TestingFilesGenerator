@@ -409,7 +409,9 @@
     "archive-scan": "Cette archive se décompresse-t-elle sans danger ?",
     "checksum": "Ce fichier est-il bien celui qu'il prétend être ?",
     "checksum-check": "Chaque fichier est-il toujours ce que dit son fichier de sommes de contrôle ?",
-    "checksum-write": "Comment saurai-je plus tard qu'aucun de ces fichiers n'a changé ?"
+    "checksum-write": "Comment saurai-je plus tard qu'aucun de ces fichiers n'a changé ?",
+    "api-judge": "Mon API a-t-elle répondu à chaque fichier comme le manifeste l'attend ?",
+    "api-requests": "Comment envoyer tous ces fichiers à mon API ?"
   },
   "docs": {
     "guides": {

@@ -409,7 +409,9 @@
     "archive-scan": "Apakah arsip ini aman diekstrak?",
     "checksum": "Apakah file ini benar file yang diakuinya?",
     "checksum-check": "Apakah setiap file masih sesuai dengan yang dinyatakan file checksum-nya?",
-    "checksum-write": "Bagaimana nanti saya tahu bahwa tidak satu pun dari file ini berubah?"
+    "checksum-write": "Bagaimana nanti saya tahu bahwa tidak satu pun dari file ini berubah?",
+    "api-judge": "Apakah API saya menjawab setiap file seperti yang diharapkan manifes?",
+    "api-requests": "Bagaimana cara mengirim semua file ini ke API saya?"
   },
   "docs": {
     "guides": {

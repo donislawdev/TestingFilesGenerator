@@ -409,7 +409,9 @@
     "archive-scan": "Is dit archief veilig om uit te pakken?",
     "checksum": "Is dit bestand het bestand dat het beweert te zijn?",
     "checksum-check": "Is elk bestand nog wat zijn checksumbestand zegt?",
-    "checksum-write": "Hoe weet ik later dat geen van deze bestanden is veranderd?"
+    "checksum-write": "Hoe weet ik later dat geen van deze bestanden is veranderd?",
+    "api-judge": "Heeft mijn API op elk bestand geantwoord zoals het manifest verwacht?",
+    "api-requests": "Hoe stuur ik al deze bestanden naar mijn API?"
   },
   "docs": {
     "guides": {

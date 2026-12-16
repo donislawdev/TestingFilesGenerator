@@ -17741,4 +17741,18 @@ MUTATIONS = [
         "Hidden: false,",
         "TestTheTwoHalvesOfALockHaveToAgree",
     ),
+    (
+        "api-judge takes every answer that is not an acceptance for a refusal, so 401, 404, 429 and 5xx pass a file expected refused",
+        "internal/tool/apitest/judge.go",
+        "\tcase reject.has(e.code) && e.outcome == manifest.OutcomeReject:",
+        "\tcase !accept.has(e.code) && e.outcome == manifest.OutcomeReject:",
+        "TestTheJudgeNeverTakesAnAnswerAboutSomethingElseForOneAboutTheFile",
+    ),
+    (
+        "the curl kit leaves a backslash in a name unescaped, so a name ending in one or holding one before a quote is sent as another",
+        "internal/tool/apitest/curl.go",
+        "strings.NewReplacer(`\\`, `\\\\`, `\"`, `\\\"`)",
+        "strings.NewReplacer(`\"`, `\\\"`)",
+        "TestTheCurlKitSendsEveryFileUnderItsNameAndTheJudgeReadsWhatItPrinted",
+    ),
 ]

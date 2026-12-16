@@ -2,6 +2,7 @@ package core
 
 import (
 	"errors"
+	"io"
 	"os"
 )
 
@@ -21,12 +22,28 @@ import (
 // The mode goes to the create, so the process umask applies to it the way it
 // applies to every other file this tool writes.
 func WriteNew(path string, content []byte, mode os.FileMode) (os.FileInfo, error) {
+	return WriteNewFrom(path, mode, func(w io.Writer) error {
+		_, err := w.Write(content)
+		return err
+	})
+}
+
+// WriteNewFrom is WriteNew for a file written a piece at a time - a file too
+// large to hold whole first, such as a list of a million requests made while a
+// manifest is read. write is handed the temporary file and fills it, and an
+// error it returns leaves nothing behind: not the temporary file, and nothing
+// under path.
+//
+// One rule for both. WriteNew is this with one piece, so the two cannot come
+// to disagree about where the temporary name is, when the file is flushed or
+// what is removed when it fails.
+func WriteNewFrom(path string, mode os.FileMode, write func(io.Writer) error) (os.FileInfo, error) {
 	tmp := SiblingPath(path, WritingMarker)
 	f, err := CreateNew(tmp, mode)
 	if err != nil {
 		return nil, err
 	}
-	own, err := writeAndKeep(f, content)
+	own, err := writeAndKeep(f, write)
 	if err != nil {
 		_ = RemoveOwn(tmp, own)
 		return nil, err
@@ -43,8 +60,8 @@ func WriteNew(path string, content []byte, mode os.FileMode) (os.FileInfo, error
 // name, because the name is exactly what somebody else could have swapped - and
 // it is asked after the write, because RemoveOwn compares the size and the time
 // too, and those are what the write changes.
-func writeAndKeep(f *os.File, content []byte) (os.FileInfo, error) {
-	if _, err := f.Write(content); err != nil {
+func writeAndKeep(f *os.File, write func(io.Writer) error) (os.FileInfo, error) {
+	if err := write(f); err != nil {
 		return Finish(f, err)
 	}
 	if err := f.Sync(); err != nil {
