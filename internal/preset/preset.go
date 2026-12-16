@@ -12,8 +12,10 @@
 package preset
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -71,6 +73,13 @@ type Preset struct {
 	// TestEveryFlagAPresetReadsDefaultsToOneValueOnBothSurfaces holds the two
 	// together.
 	ReadDefaults map[string]string
+
+	// ReadDetails is the sentence under a flag in Reads where this preset
+	// reads it more narrowly than Global says, keyed by the flag's name.
+	// server-limits reads --format for the files inside its forms, and
+	// Global's "what the whole set is made of" would tell a reader the forms
+	// themselves change format. A name missing here keeps Global's sentence.
+	ReadDetails map[string]string
 
 	// Landing marks the preset a surface opens on before anybody has chosen
 	// one. Exactly one preset sets it, and Register refuses a second.
@@ -229,6 +238,7 @@ func (p Preset) Globals() []format.Property {
 	for _, name := range p.Reads {
 		if declared, ok := Global(name); ok {
 			declared.Default = p.ReadDefaults[name]
+			declared.Detail = cmp.Or(p.ReadDetails[name], declared.Detail)
 			out = append(out, declared)
 		}
 	}
@@ -446,6 +456,11 @@ func Register(p Preset) {
 	for _, name := range p.Reads {
 		if p.ReadDefaults[name] == "" {
 			panic(fmt.Sprintf("preset: %s reads --%s and gives it no default", p.ID, name))
+		}
+	}
+	for name := range p.ReadDetails {
+		if !slices.Contains(p.Reads, name) {
+			panic(fmt.Sprintf("preset: %s describes --%s, which it does not read", p.ID, name))
 		}
 	}
 	// A parameter IS a format.Property, so a closed set of values is put in the

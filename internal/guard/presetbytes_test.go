@@ -76,6 +76,14 @@ func TestEjectingAPresetGivesTheBytesItAlwaysGave(t *testing.T) {
 		{id: "upload-validation", args: preset.Args{"allow": "xlsx,ico,wav"}, bytes: 10497, sum: "6f310fa1b8e34c0a2df340288bc57eab1b4c765ceae6e4a8fd4c382cb9281de1"},
 		{id: "upload-validation", args: preset.Args{"bulk": "3", "far-over": "off"}, bytes: 10101, sum: "f10b91008524cb38f4418eeb8995fdbf079061fc35c0d0df010dbd79db1fef33"},
 		{id: "upload-validation", args: preset.Args{"deny": "exe,js"}, bytes: 9865, sum: "117deec7114242a7716ac965b8ea82f966769204d4731f06715474992db9f2e9"},
+		// The server set, 2026-12-16: the default stack, each other stack
+		// with the limits it brings, and the refusal that names the count
+		// a form has to reach before it can be spread below a file limit.
+		{id: "server-limits", args: preset.Args{}, bytes: 2884, sum: "2f0fe6a2507b9a65c6b6eb13c531df876d19ad6d9fa473e5193d6990eba13935"},
+		{id: "server-limits", args: preset.Args{"stack": "php"}, bytes: 4924, sum: "b3a0f6624cfca048933d2789261bafa7d503dc63b2ec360fb229ed89443f78e5"},
+		{id: "server-limits", args: preset.Args{"stack": "spring"}, bytes: 3923, sum: "5cebfa78614fe824d48bf0692c3b267ee02a17478814343ab90f8983f0af5969"},
+		{id: "server-limits", args: preset.Args{"stack": "aspnet"}, bytes: 2950, sum: "2afc2bf987393b10c37eba8db7deb8a3e86f64870e88bc74f1c73ebb891bd670"},
+		{id: "server-limits", args: preset.Args{"stack": "php", "max-files": "1"}, refused: "the preset server-limits cannot build this set - a form of 8388608 B cannot be shared among files that each stay below the file-limit of 2097152 B. That takes 5 files or more, and max-files allows 1 in one form. Raise the max-files to 5 or more."},
 		{id: "tabular-import", args: preset.Args{}, bytes: 6045, sum: "e3d5ef9cc2633d05654b4bee16d62b61a30a776ff7a38cbdf35b3b073e18972e"},
 		{id: "tabular-import", args: preset.Args{"rows": "100"}, bytes: 6042, sum: "7187e6a619e46a6f376361af433a45f9f4035c06f185c3cce7836179a3d4c2c0"},
 		{id: "tabular-import", args: preset.Args{"columns": "5"}, bytes: 6042, sum: "81b712fe1186372ffdbf0d7c92ca753e5fac0f9083bb101695c4f0d37d8d4644"},

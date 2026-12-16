@@ -282,6 +282,27 @@
       "details": {
         "pages": "Tài liệu dài có bao nhiêu trang. Tên tệp chứa con số này, và ngân sách ở trên thay đổi theo nó."
       }
+    },
+    "server-limits": {
+      "question": "Máy chủ của tôi có từ chối yêu cầu đúng ở chỗ giới hạn của nó nói không, và có tính cả biểu mẫu bao quanh tệp không?",
+      "title": "Giới hạn máy chủ",
+      "pageTitle": "Yêu cầu kiểm thử giới hạn tải lên - kích thước yêu cầu, kích thước tệp và số tệp",
+      "description": "Thân yêu cầu đúng ở các giới hạn tải lên của máy chủ bạn và vượt quá một chút - cho cả yêu cầu, một tệp và số tệp - gửi dưới dạng biểu mẫu hoặc JSON chứa tệp ở dạng base64. Bắt đầu từ giá trị mặc định của nginx, PHP, Spring hoặc ASP.NET.",
+      "catches": [
+        "lỗi lệch một ở mỗi giới hạn",
+        "giới hạn chỉ tính tệp chứ không tính cả yêu cầu, nên biểu mẫu vượt giới hạn một chút vẫn lọt qua",
+        "yêu cầu vượt giới hạn được chuyển tiếp với biểu mẫu trống và được lưu như một lần tải lên không có tệp",
+        "tệp vượt giới hạn tệp được chuyển tiếp kèm một lỗi bên cạnh mà mã không bao giờ kiểm tra",
+        "giới hạn được kiểm tra trên tệp đã giải mã, nên thân JSON chứa tệp ở dạng base64 vượt giới hạn vẫn lọt qua",
+        "các tệp vượt giới hạn số lượng bị bỏ đi mà không báo gì, nên số tệp được giữ ít hơn số đã gửi"
+      ],
+      "details": {
+        "stack": "Máy chủ chạy API của bạn. Bộ này bắt đầu từ các giới hạn máy chủ đó có khi chưa ai thay đổi, và ba thiết lập bên dưới thay thế bất kỳ giới hạn nào trong số đó.",
+        "body-limit": "Yêu cầu lớn nhất mà máy chủ của bạn nhận, gồm cả biểu mẫu và các tệp. Để trống để dùng giá trị mặc định của máy chủ đã chọn.",
+        "file-limit": "Tệp đơn lớn nhất mà máy chủ của bạn nhận. Để trống để dùng giá trị mặc định của máy chủ đã chọn, hoặc không có giới hạn này nếu máy chủ không có.",
+        "max-files": "Số tệp máy chủ của bạn nhận trong một yêu cầu. Để trống để dùng giá trị mặc định của máy chủ đã chọn. Số không nghĩa là không có giới hạn này, và các tệp đó bị loại khỏi bộ.",
+        "format": "Loại tệp mà các biểu mẫu mang theo. Bản thân các yêu cầu luôn là biểu mẫu và thân JSON."
+      }
     }
   },
   "commands": {

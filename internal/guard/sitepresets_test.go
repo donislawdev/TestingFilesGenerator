@@ -220,6 +220,14 @@ func describesItsPreset(t *testing.T, lang site.Language, p preset.Preset, text 
 			}
 		}
 	}
+	// A flag the preset reads with a sentence of its own is described like a
+	// parameter, and one without stays with the shared sentence of the site.
+	for name := range p.ReadDetails {
+		declared[name] = true
+		if _, ok := text.Details[name]; !ok {
+			t.Errorf("--%s of %q has a sentence of its own in the program and none in %s", name, p.ID, lang.Code)
+		}
+	}
 	for name := range text.Details {
 		if !declared[name] {
 			t.Errorf("%s describes a setting --%s that %q does not declare", lang.Code, name, p.ID)
@@ -239,6 +247,11 @@ func describesItsPreset(t *testing.T, lang site.Language, p preset.Preset, text 
 	for _, param := range p.Parameters {
 		if said := text.Details[param.Name]; said != param.Detail {
 			t.Errorf("the registry describes --%s of %q as %q and the English page says %q", param.Name, p.ID, param.Detail, said)
+		}
+	}
+	for name, detail := range p.ReadDetails {
+		if said := text.Details[name]; said != detail {
+			t.Errorf("the registry describes --%s of %q as %q and the English page says %q", name, p.ID, detail, said)
 		}
 	}
 }

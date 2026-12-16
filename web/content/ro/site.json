@@ -282,6 +282,27 @@
       "details": {
         "pages": "Câte pagini are documentul lung. Numele fișierului poartă numărul, iar bugetul de mai sus se schimbă odată cu el."
       }
+    },
+    "server-limits": {
+      "question": "Îmi refuză serverul o cerere exact acolo unde spune limita lui, și numără și formularul din jurul fișierului?",
+      "title": "Limitele serverului",
+      "pageTitle": "Cereri de test pentru limitele de încărcare - dimensiunea cererii, a fișierului și numărul de fișiere",
+      "description": "Corpuri de cerere exact la limitele de încărcare ale serverului tău și imediat peste ele - pentru cererea întreagă, un fișier și numărul de fișiere - trimise ca formular sau ca JSON cu fișierul în base64. Pornește de la valorile implicite din nginx, PHP, Spring sau ASP.NET.",
+      "catches": [
+        "erori de unu în plus sau în minus la fiecare limită",
+        "o limită care numără fișierul și nu cererea întreagă, așa că un formular puțin peste limită trece",
+        "o cerere peste limită transmisă mai departe cu formularul golit și păstrată ca o încărcare fără fișier",
+        "un fișier peste limita de fișier transmis mai departe cu o eroare alături pe care codul n-o verifică niciodată",
+        "o limită verificată pe fișierul decodat, așa că un corp JSON cu fișierul în base64 trece peste limită",
+        "fișiere peste limita de număr aruncate fără niciun avertisment, așa că rămân mai puține fișiere decât s-au trimis"
+      ],
+      "details": {
+        "stack": "Serverul pe care rulează API-ul tău. Setul pornește de la limitele pe care serverul le are când nimeni nu le-a schimbat, iar cele trei setări de mai jos înlocuiesc oricare dintre ele.",
+        "body-limit": "Cea mai mare cerere pe care o acceptă serverul tău, formularul împreună cu fișierele. Lasă gol pentru valoarea implicită a serverului ales.",
+        "file-limit": "Cel mai mare fișier individual pe care îl acceptă serverul tău. Lasă gol pentru valoarea implicită a serverului ales, sau pentru nicio astfel de limită acolo unde serverul nu are una.",
+        "max-files": "Câte fișiere acceptă serverul tău într-o cerere. Lasă gol pentru valoarea implicită a serverului ales. Zero înseamnă nicio astfel de limită și lasă acele fișiere în afara setului.",
+        "format": "Ce fel de fișiere poartă formularele. Cererile în sine sunt mereu formulare și corpuri JSON."
+      }
     }
   },
   "commands": {

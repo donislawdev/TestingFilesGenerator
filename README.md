@@ -63,9 +63,10 @@ needs it finds out it exists.
 
 **Answer a testing question in one command**
 
-- **Start from a preset** - ready-made sets for size limits, unexpected file
-  names, text encodings, table imports, picture sizes, the smallest valid files
-  and upload forms. Every file says what it is for. See [Presets](#-presets).
+- **Start from a preset** - ready-made sets for size limits, the upload limits
+  of a server, unexpected file names, text encodings, table imports, picture
+  sizes, the smallest valid files and upload forms. Every file says what it is
+  for. See [Presets](#-presets).
 - **Build a boundary set** - one byte under a limit, the limit itself, one byte
   over. That is where off by one errors live.
 - **Say what should happen to each file** - the manifest carries an expected
@@ -302,6 +303,7 @@ for, and the manifest says how your system should react to it:
 | `filename-handling` | Will my system store, show and give back a file name it did not expect? |
 | `pdf-intake` | Does my system handle the PDFs people actually send? |
 | `picture-sizes` | Does my system take pictures at the sizes screens and platforms use? |
+| `server-limits` | Does my server refuse a request where its limit says, and does it count the form around the file? |
 | `size-boundaries` | Is a size limit enforced exactly where it is declared? |
 | `tabular-import` | Does my table import survive what real tools export? |
 | `text-encoding` | Does my reader know which encoding a file is in, or is it guessing? |

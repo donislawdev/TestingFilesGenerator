@@ -282,6 +282,27 @@
       "details": {
         "pages": "Kolik stránek má dlouhý dokument. Číslo je v názvu souboru a rozpočet nahoře se s ním mění."
       }
+    },
+    "server-limits": {
+      "question": "Odmítne můj server požadavek přesně tam, kde je jeho limit, a počítá i formulář kolem souboru?",
+      "title": "Limity serveru",
+      "pageTitle": "Testovací požadavky na limity nahrávání - velikost požadavku, velikost souboru a počet souborů",
+      "description": "Těla požadavků přesně na limitech nahrávání vašeho serveru a těsně za nimi - pro celý požadavek, jeden soubor a počet souborů - odeslaná jako formulář nebo jako JSON se souborem v base64. Sada vychází z výchozích hodnot nginx, PHP, Spring nebo ASP.NET.",
+      "catches": [
+        "chyby o jedna na každém limitu",
+        "limit, který počítá soubor, a ne celý požadavek, takže formulář těsně nad limitem projde",
+        "požadavek nad limitem předaný dál s prázdným formulářem a uložený jako nahrání bez souboru",
+        "soubor nad limitem souboru předaný dál s chybou vedle sebe, kterou kód nikdy nekontroluje",
+        "limit kontrolovaný na dekódovaném souboru, takže tělo JSON se souborem v base64 projde nad limitem",
+        "soubory nad limitem počtu zahozené bez jediného slova, takže se uloží méně souborů, než bylo odesláno"
+      ],
+      "details": {
+        "stack": "Server, na kterém běží vaše API. Sada vychází z limitů, které tento server má, když je nikdo nezměnil, a tři nastavení níže kterýkoli z nich nahradí.",
+        "body-limit": "Největší požadavek, který váš server přijme, formulář i se soubory. Nechte prázdné pro výchozí hodnotu zvoleného serveru.",
+        "file-limit": "Největší jednotlivý soubor, který váš server přijme. Nechte prázdné pro výchozí hodnotu zvoleného serveru, nebo pro žádný takový limit, pokud ho server nemá.",
+        "max-files": "Kolik souborů váš server přijme v jednom požadavku. Nechte prázdné pro výchozí hodnotu zvoleného serveru. Nula znamená žádný takový limit a tyto soubory ze sady vynechá.",
+        "format": "Jaký druh souborů formuláře nesou. Samotné požadavky jsou vždy formuláře a těla JSON."
+      }
     }
   },
   "commands": {

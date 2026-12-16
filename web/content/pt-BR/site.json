@@ -282,6 +282,27 @@
       "details": {
         "pages": "Quantas páginas o documento longo tem. O nome do arquivo leva o número, e o orçamento acima muda com ele."
       }
+    },
+    "server-limits": {
+      "question": "Meu servidor recusa uma requisição exatamente onde diz o seu limite, e conta o formulário em volta do arquivo?",
+      "title": "Limites do servidor",
+      "pageTitle": "Requisições de teste para limites de upload - tamanho da requisição, do arquivo e número de arquivos",
+      "description": "Corpos de requisição exatamente nos limites de upload do seu servidor e logo acima deles - para a requisição inteira, um arquivo e o número de arquivos - enviados como formulário ou como JSON com o arquivo em base64. Começa pelos padrões de nginx, PHP, Spring ou ASP.NET.",
+      "catches": [
+        "erros de um a mais ou a menos em cada limite",
+        "um limite que conta o arquivo e não a requisição inteira, então um formulário logo acima do limite passa",
+        "uma requisição acima do limite repassada com o formulário vazio e guardada como um upload sem arquivo",
+        "um arquivo acima do limite de arquivo repassado com um erro ao lado que o código nunca verifica",
+        "um limite verificado no arquivo decodificado, então um corpo JSON com o arquivo em base64 passa acima do limite",
+        "arquivos além do limite de quantidade descartados sem aviso, então ficam menos arquivos do que foram enviados"
+      ],
+      "details": {
+        "stack": "O servidor em que sua API roda. O conjunto parte dos limites que esse servidor tem quando ninguém os mudou, e as três configurações abaixo substituem qualquer um deles.",
+        "body-limit": "A maior requisição que seu servidor aceita, o formulário e seus arquivos juntos. Deixe vazio para usar o padrão do servidor escolhido.",
+        "file-limit": "O maior arquivo individual que seu servidor aceita. Deixe vazio para usar o padrão do servidor escolhido, ou para nenhum limite desse tipo quando o servidor não tem.",
+        "max-files": "Quantos arquivos seu servidor aceita em uma requisição. Deixe vazio para usar o padrão do servidor escolhido. Zero significa nenhum limite desse tipo, e deixa esses arquivos fora do conjunto.",
+        "format": "Que tipo de arquivo os formulários levam. As requisições em si são sempre formulários e corpos JSON."
+      }
     }
   },
   "commands": {

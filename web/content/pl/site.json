@@ -282,6 +282,27 @@
       "details": {
         "pages": "Ile stron ma długi dokument. Liczba jest w nazwie pliku, a budżet powyżej zmienia się razem z nią."
       }
+    },
+    "server-limits": {
+      "question": "Czy mój serwer odrzuca żądanie tam, gdzie mówi jego limit, i czy liczy formularz wokół pliku?",
+      "title": "Limity serwera",
+      "pageTitle": "Żądania do testu limitów uploadu - rozmiar żądania, rozmiar pliku i liczba plików",
+      "description": "Treści żądań dokładnie na limitach uploadu Twojego serwera i tuż za nimi - dla całego żądania, jednego pliku i liczby plików - wysyłane jako formularz albo jako JSON z plikiem w base64. Zestaw zaczyna od wartości domyślnych nginx, PHP, Spring albo ASP.NET.",
+      "catches": [
+        "błędy o jeden przy każdym limicie",
+        "limit, który liczy plik, a nie całe żądanie, więc formularz tuż ponad limitem przechodzi",
+        "żądanie ponad limitem przekazane dalej z pustym formularzem i zapisane jako upload bez pliku",
+        "plik ponad limitem pliku przekazany dalej z błędem obok, którego kod nigdy nie sprawdza",
+        "limit sprawdzany na zdekodowanym pliku, więc treść JSON z plikiem w base64 przechodzi ponad limitem",
+        "pliki ponad limit liczby odrzucone bez słowa, więc zostaje mniej plików, niż wysłano"
+      ],
+      "details": {
+        "stack": "Serwer, na którym działa Twoje API. Zestaw zaczyna od limitów, jakie ten serwer ma, gdy nikt ich nie zmienił, a trzy ustawienia niżej zastępują każdy z nich.",
+        "body-limit": "Największe żądanie, jakie przyjmuje Twój serwer, formularz razem z plikami. Zostaw puste dla wartości domyślnej wybranego serwera.",
+        "file-limit": "Największy pojedynczy plik, jaki przyjmuje Twój serwer. Zostaw puste dla wartości domyślnej wybranego serwera albo dla braku takiego limitu, gdy serwer go nie ma.",
+        "max-files": "Ile plików Twój serwer przyjmuje w jednym żądaniu. Zostaw puste dla wartości domyślnej wybranego serwera. Zero znaczy brak takiego limitu i usuwa te pliki z zestawu.",
+        "format": "Jakiego rodzaju pliki niosą formularze. Same żądania to zawsze formularze i treści JSON."
+      }
     }
   },
   "commands": {

@@ -282,6 +282,27 @@
       "details": {
         "pages": "Cuántas páginas tiene el documento largo. El nombre del archivo lleva el número, y el presupuesto de arriba cambia con él."
       }
+    },
+    "server-limits": {
+      "question": "¿Rechaza mi servidor una petición justo donde dice su límite, y cuenta el formulario que rodea al archivo?",
+      "title": "Límites del servidor",
+      "pageTitle": "Peticiones de prueba para límites de subida - tamaño de la petición, del archivo y número de archivos",
+      "description": "Cuerpos de petición justo en los límites de subida de tu servidor y apenas por encima - para la petición entera, un archivo y el número de archivos - enviados como formulario o como JSON con el archivo en base64. Parte de los valores por defecto de nginx, PHP, Spring o ASP.NET.",
+      "catches": [
+        "errores de uno en cada límite",
+        "un límite que cuenta el archivo y no la petición entera, así que un formulario apenas por encima del límite pasa",
+        "una petición por encima del límite que se pasa con el formulario vacío y se guarda como una subida sin archivo",
+        "un archivo por encima del límite de archivo que se pasa con un error al lado que el código nunca comprueba",
+        "un límite comprobado sobre el archivo decodificado, así que un cuerpo JSON con el archivo en base64 pasa por encima del límite",
+        "archivos por encima del límite de cantidad descartados sin aviso, así que se guardan menos archivos de los que se enviaron"
+      ],
+      "details": {
+        "stack": "El servidor en el que corre tu API. El conjunto parte de los límites que tiene ese servidor cuando nadie los cambió, y los tres ajustes de abajo sustituyen cualquiera de ellos.",
+        "body-limit": "La petición más grande que acepta tu servidor, el formulario y sus archivos juntos. Déjalo vacío para usar el valor por defecto del servidor elegido.",
+        "file-limit": "El archivo individual más grande que acepta tu servidor. Déjalo vacío para usar el valor por defecto del servidor elegido, o para no tener ese límite si el servidor no lo tiene.",
+        "max-files": "Cuántos archivos acepta tu servidor en una sola petición. Déjalo vacío para usar el valor por defecto del servidor elegido. Cero significa sin ese límite, y deja esos archivos fuera del conjunto.",
+        "format": "Qué tipo de archivo llevan los formularios. Las peticiones en sí son siempre formularios y cuerpos JSON."
+      }
     }
   },
   "commands": {

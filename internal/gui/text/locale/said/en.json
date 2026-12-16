@@ -3691,6 +3691,11 @@
     "one": "{{.Count}} combination",
     "other": "{{.Count}} combinations"
   },
+  "preset.CountOverTheBody": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Form}}, {{.Files}}, {{.Body}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-11761a801e1a",
+    "other": "files_over_1 would be a form of {{.Form}} B with {{.Files}} files and over the body-limit of {{.Body}} B, so your server would turn it away for its size before it counted the files"
+  },
   "preset.Defaulted": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Text}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-e75b463d20f0",
@@ -3720,6 +3725,11 @@
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Step}}, {{.Times}}, {{.Limit}}, {{.Largest}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-d1327ffb9921",
     "other": "{{.Step}} would be {{.Times}} times the limit of {{.Limit}} B, more than the largest size there is, {{.Largest}} B"
+  },
+  "preset.FileOverTheBody": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Form}}, {{.Body}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-035f526b9693",
+    "other": "file_over_1b would be a form of {{.Form}} B and over the body-limit of {{.Body}} B, so your server would turn it away for the request before it looked at the file"
   },
   "preset.Files": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -3807,6 +3817,26 @@
     "hash": "sha256-014a6777373c",
     "other": "Lower the limit to {{.Most}} B or less, or turn {{.Setting}} off."
   },
+  "preset.LowerTheMaxFilesOrRaise": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Fits}}, {{.Least}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-5f4da061ccbc",
+    "other": "Lower the {{.Setting}} to {{.Fits}} or less, or raise the body-limit to {{.Least}} B or more."
+  },
+  "preset.MaxFilesNought": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-3fd92cc2cba8",
+    "other": "max-files is nought, so this set holds no form at a limit on the number of files."
+  },
+  "preset.MaxFilesOf": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Files}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-6a4232b97e59",
+    "other": "max-files of {{.Files}}"
+  },
+  "preset.NoCountLimit": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Stack}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-bd2b6cd67eb1",
+    "other": "{{.Stack}} has no limit on how many files one request carries, so this set holds no form at one. Give max-files if your API sets one."
+  },
   "preset.NoDistancesWereGivenSoThere": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-5493a98292c6",
@@ -3817,10 +3847,20 @@
     "hash": "sha256-75baf9544d6e",
     "other": "no format in this set has a legal empty form, so the set holds no empty files - only the smallest valid one of each. The formats that go down to nought bytes in this build: {{.Formats}}."
   },
+  "preset.NoEnvelope": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-715e48c4cb6a",
+    "other": "this set holds no single file of the whole body-limit, because the file-limit would turn it away before the body-limit counted the form around it."
+  },
   "preset.NoExtensionsWereDeniedSoThere": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-732512c09653",
     "other": "no extensions were denied, so there is nothing for the form to turn away"
+  },
+  "preset.NoFileLimit": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Stack}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-f46c339d96ab",
+    "other": "{{.Stack}} has no limit on one file, so this set holds no file at one. Give file-limit if your API sets one."
   },
   "preset.NoFormatInThisBuildCarries": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -3837,6 +3877,16 @@
     "hash": "sha256-053d25906787",
     "other": "no groups were given, so there is no size to make a picture of"
   },
+  "preset.NoJSONBody": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Stack}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-608d7fea77e3",
+    "other": "the request limit of {{.Stack}} is not known to count a JSON body, so this set holds none."
+  },
+  "preset.NoRoomAboveTheLimit": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Limit}}, {{.Format}}, {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-4d22633b9e01",
+    "other": "a body-limit of {{.Limit}} B leaves no room for a body a byte over it. The largest {{.Format}} this build makes is {{.Most}} B"
+  },
   "preset.NoSizeFitsTheFormat": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, {{.Cause}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-b46b820f8658",
@@ -3846,6 +3896,21 @@
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-8c6a83ae0fe6",
     "other": "Choose other groups, or another picture format"
+  },
+  "preset.NoSpreadBelowTheFileLimit": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Body}}, {{.File}}, {{.Need}}, {{.Floor}}, {{.Format}}, {{.Form}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-53358db250c7",
+    "other": "a form of {{.Body}} B cannot be shared among files that each stay below the file-limit of {{.File}} B. That takes {{.Need}} files or more, each at least {{.Floor}} B, the smallest {{.Format}} this build makes, and the form around them adds {{.Form}} B"
+  },
+  "preset.NoSpreadWithinMaxFiles": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Body}}, {{.File}}, {{.Need}}, {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-6cf640f7d0f1",
+    "other": "a form of {{.Body}} B cannot be shared among files that each stay below the file-limit of {{.File}} B. That takes {{.Need}} files or more, and max-files allows {{.Most}} in one form"
+  },
+  "preset.NoSpreadWithinTheSet": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Body}}, {{.File}}, {{.Need}}, {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-a8d22603abcd",
+    "other": "a form of {{.Body}} B cannot be shared among files that each stay below the file-limit of {{.File}} B. That takes {{.Need}} files or more, and this set puts at most {{.Most}} in one form"
   },
   "preset.NoSuchParameter": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Preset}}, {{.Name}}, {{.Known}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -3877,15 +3942,35 @@
     "hash": "sha256-db5c6acdbb8d",
     "other": "{{.Param}}: {{.Cause}}"
   },
+  "preset.RaiseTheBodyLimitTo": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Least}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-bbb10cd63a2a",
+    "other": "Raise the body-limit to {{.Least}} B or more."
+  },
+  "preset.RaiseTheBodyLimitWithHalf": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Least}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-2572f6a2229f",
+    "other": "Raise the {{.Setting}} to {{.Least}} B or more, with a file-limit of at least half of it."
+  },
   "preset.RaiseTheSettingAboveBNarrow": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Floor}}, {{.Limit}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-1e2c92f16629",
     "other": "Raise the {{.Setting}} above {{.Floor}} B, narrow the spread, or choose a format with a smaller minimum. The {{.Setting}} asked for was {{.Limit}} B."
   },
+  "preset.RaiseTheSettingToAtLeast": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Least}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-70c018671035",
+    "other": "Raise the {{.Setting}} to {{.Least}} B or more."
+  },
   "preset.RaiseTheSettingToBOr": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Need}}, {{.ID}}, {{.Limit}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-588c9bcb6cc3",
     "other": "Raise the {{.Setting}} to {{.Need}} B or more, or take {{.ID}} out of the allowed types. The {{.Setting}} asked for was {{.Limit}} B."
+  },
+  "preset.RaiseTheSettingToFiles": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Need}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-af29d43ec61c",
+    "other": "Raise the {{.Setting}} to {{.Need}} or more."
   },
   "preset.Refused": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Text}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -3932,11 +4017,22 @@
     "hash": "sha256-30215e0cbaf9",
     "other": "{{.Format}} cannot draw {{.Count}} of the sizes. Its refusal of the first: {{.Cause}}. The set leaves them out: {{.Sizes}}"
   },
+  "preset.StackDefaults": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Limits}}, {{.Stack}}, {{.Count}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-f88e04314262",
+    "one": "{{.Limits}} is what {{.Stack}} takes when nobody changed it. If your server sets its own, give it, or the set tests the default and not your server.",
+    "other": "{{.Limits}} are what {{.Stack}} takes when nobody changed them. If your server sets its own, give them, or the set tests the defaults and not your server."
+  },
   "preset.StandIns": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Formats}}, {{.Names}}, {{.Count}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-a86a61e3c5aa",
     "one": "this build has no format called {{.Formats}}, so {{.Names}} holds plain text under that name. That tests a form reading the end of a name, not one reading what is inside.",
     "other": "this build has no format called {{.Formats}}, so {{.Names}} hold plain text under those names. That tests a form reading the end of a name, not one reading what is inside."
+  },
+  "preset.StepAboveCeiling": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Step}}, {{.Size}}, {{.Format}}, {{.Ceiling}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-300fb14f14a9",
+    "other": "{{.Step}} would be {{.Size}} B and the largest {{.Format}} this build makes is {{.Ceiling}} B"
   },
   "preset.StepBelowFloor": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Step}}, {{.Size}}, {{.Format}}, {{.Floor}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -3962,6 +4058,16 @@
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Preset}}, {{.Name}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-10127e9faa16",
     "other": "the preset {{.Preset}} takes no parameters, so {{.Name}} is not one of them"
+  },
+  "preset.TheBodyLimitOf": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Bytes}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-7b38901a03ff",
+    "other": "the body-limit of {{.Bytes}}"
+  },
+  "preset.TheFileLimitOf": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Bytes}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-9d19438d04f4",
+    "other": "the file-limit of {{.Bytes}}"
   },
   "preset.ThePresetGivesEveryFileIt": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -4007,6 +4113,16 @@
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Preset}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-1ad71c52426d",
     "other": "unknown preset {{.Preset}}, and this build registers none"
+  },
+  "preset.UseAFileLimitFromTo": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Least}}, {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-247a4cb30a03",
+    "other": "Use a {{.Setting}} from {{.Least}} B to {{.Most}} B."
+  },
+  "preset.UseAFileLimitOfAtMost": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-1c814a71c5b5",
+    "other": "Use a {{.Setting}} of {{.Most}} B or less, or raise the body-limit."
   },
   "preset.UseASettingOfAtMost": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",

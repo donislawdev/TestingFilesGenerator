@@ -90,6 +90,15 @@ var reachableFromTheWindow = []string{
 	"preset:upload-validation.deny",
 	"preset:upload-validation.far-over",
 	"preset:upload-validation.bulk",
+	// The server set, 2026-12-16, drawn by the same code: a stack is a menu,
+	// the limits are boxes, and the format it reads is the global flag the
+	// Presets screen offers for every set that reads one.
+	"preset:server-limits",
+	"preset:server-limits.stack",
+	"preset:server-limits.body-limit",
+	"preset:server-limits.file-limit",
+	"preset:server-limits.max-files",
+	"preset:server-limits.format",
 
 	// The preset of unusual file names, 2026-09-24, and the global flag it
 	// gives txt to. Run from the screen by

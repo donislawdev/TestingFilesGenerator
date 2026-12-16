@@ -126,4 +126,16 @@ var probedPart2 = map[string]string{
 	"TestAJSONBodyRefusesKeysItCannotKeepApart":               "its own controls - three distinct keys, two keys left out, a key of 256 bytes and send-as with a key for it must be taken, beside each refusal.",
 	"TestAFormBodyRefusesASendAsItCannotWrite":                "its own canary - advice of a size or more must read as misleading - and its controls, send-as with a file to carry it and filename_style none without send-as.",
 	"TestTheBodyChecksRefuseWhatTheSettingsForbid":            "its own controls - the generated body with no file in three styles and one byte in three encodings must pass, so no refusal is the check refusing everything.",
+	// The server set, 2026-12-16. Each was broken once through go test
+	// -overlay, the tree untouched.
+	"TestAFormOfManyFilesIsTheSizeTheServerSetWorksOut": "both directions asserted, the body-limit of the form planned whole builds and a byte under is " +
+		"refused - and broken on 2026-12-16 by counting a byte more for each file of a form: red, the set refused the body-limit of the form it holds.",
+	"TestEveryFileOfAServerBodyStaysBelowTheFileLimit": "its own canary - a body of four files at the file limit must be found - and broken on 2026-12-16 " +
+		"by sharing a body evenly without holding the last file below the file limit: red, a file of 9035 B under a file-limit of 8192 B.",
+	"TestEveryFileLimitTheServerSetOffersWorks": "its own canary - the file limit a byte under the range must be refused - and broken on 2026-12-16 " +
+		"by dropping the margin above the floor that keeps every larger file limit workable: red, 1025 B built the set under a range offered from 1026 B.",
+	"TestTheServerSetNamesEachFileAfterTheLimitItIsBuiltAround": "its own canary - a file named 1mb built around a byte more must be found.",
+	"TestAServerSetOfManyFilesIsWorkedOutRatherThanPlanned": "it asserts first that the set holds a form of thousands of pictures - " +
+		"and broken on 2026-12-16 by planning both count forms whole after working them out: red, 33 837 416 040 bytes over five " +
+		"expansions against a ceiling of 64 MiB, in 881 s.",
 }

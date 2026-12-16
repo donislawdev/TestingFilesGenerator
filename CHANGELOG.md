@@ -16,6 +16,15 @@ because it turns other people's test suites red.
 
 ### Added
 
+- **A preset for the upload limits of your server: `server-limits`.** `tfg
+  generate --preset server-limits --stack php` writes request bodies at the
+  default limits of PHP, and a byte or a file past each: the whole request,
+  one file and the number of files. `--stack` takes nginx, php, spring or
+  aspnet, and `--body-limit`, `--file-limit` and `--max-files` set your
+  server's own limits. A form at the request limit carries files that each
+  stay below the file limit, so only the size of the whole request is in
+  play. `tfg tool api-requests` sends them as they are.
+
 - **Request bodies ready to send: `multipart` and `json-base64`.** `format:
   multipart` writes the body of a form upload with files inside it, and
   `json-base64` a JSON body that carries one file in base64. The manifest

@@ -282,6 +282,27 @@
       "details": {
         "pages": "Hoeveel pagina's het lange document heeft. De bestandsnaam bevat het getal, en het budget hierboven verandert mee."
       }
+    },
+    "server-limits": {
+      "question": "Weigert mijn server een verzoek precies waar zijn limiet ligt, en telt hij het formulier rond het bestand mee?",
+      "title": "Serverlimieten",
+      "pageTitle": "Testverzoeken voor uploadlimieten - verzoekgrootte, bestandsgrootte en aantal bestanden",
+      "description": "Verzoeken precies op de uploadlimieten van je server en er net boven - voor het hele verzoek, één bestand en het aantal bestanden - verstuurd als formulier of als JSON met het bestand in base64. De set begint bij de standaardwaarden van nginx, PHP, Spring of ASP.NET.",
+      "catches": [
+        "off-by-one-fouten bij elke limiet",
+        "een limiet die het bestand telt en niet het hele verzoek, zodat een formulier net boven de limiet erdoor komt",
+        "een verzoek boven de limiet dat met een leeg formulier wordt doorgegeven en als upload zonder bestand wordt bewaard",
+        "een bestand boven de bestandslimiet dat wordt doorgegeven met een fout ernaast die de code nooit controleert",
+        "een limiet die op het gedecodeerde bestand wordt gecontroleerd, zodat een JSON-body met het bestand in base64 boven de limiet erdoor komt",
+        "bestanden boven de aantallimiet die zonder melding worden weggegooid, zodat er minder bestanden blijven dan er zijn verstuurd"
+      ],
+      "details": {
+        "stack": "De server waarop je API draait. De set begint bij de limieten die die server heeft als niemand ze heeft veranderd, en de drie instellingen hieronder vervangen elk daarvan.",
+        "body-limit": "Het grootste verzoek dat je server aanneemt, formulier en bestanden samen. Laat leeg voor de standaardwaarde van de gekozen server.",
+        "file-limit": "Het grootste losse bestand dat je server aanneemt. Laat leeg voor de standaardwaarde van de gekozen server, of voor geen limiet als de server er geen heeft.",
+        "max-files": "Hoeveel bestanden je server in één verzoek aanneemt. Laat leeg voor de standaardwaarde van de gekozen server. Nul betekent geen limiet, en laat die bestanden uit de set.",
+        "format": "Wat voor bestanden de formulieren dragen. De verzoeken zelf zijn altijd formulieren en JSON-bodies."
+      }
     }
   },
   "commands": {

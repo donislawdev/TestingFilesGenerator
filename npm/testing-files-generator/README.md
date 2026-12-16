@@ -248,6 +248,7 @@ Three things to know:
 | preset | the question it answers |
 |---|---|
 | `upload-validation` | Does my upload form take what it should and turn the rest away? |
+| `server-limits` | Does my server refuse a request where its limit says, and does it count the form around the file? |
 | `size-boundaries` | Is a size limit enforced exactly where it is declared? |
 | `filename-handling` | Will my system store, show and give back a file name it did not expect? |
 | `pdf-intake` | Does my system handle the PDFs people actually send? |

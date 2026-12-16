@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="content-language" content="fr">
+<title>Requêtes de test pour les limites d&#39;envoi - taille de requête, taille de fichier et nombre de fichiers</title>
+<meta name="description" content="Des corps de requête exactement aux limites d&#39;envoi de votre serveur et juste au-delà - pour la requête entière, un fichier et le nombre de fichiers - envoyés comme formulaire ou comme JSON avec le fichier en base64. Le jeu part des valeurs par défaut de nginx, PHP, Spring ou ASP.NET.">
+<link rel="canonical" href="https://testingfilesgenerator.donislawdev.com/fr/prereglages/server-limits/">
+<link rel="alternate" hreflang="en" href="https://testingfilesgenerator.donislawdev.com/presets/server-limits/">
+<link rel="alternate" hreflang="ar" href="https://testingfilesgenerator.donislawdev.com/ar/presets/server-limits/">
+<link rel="alternate" hreflang="cs" href="https://testingfilesgenerator.donislawdev.com/cs/predvolby/server-limits/">
+<link rel="alternate" hreflang="de" href="https://testingfilesgenerator.donislawdev.com/de/presets/server-limits/">
+<link rel="alternate" hreflang="es" href="https://testingfilesgenerator.donislawdev.com/es/presets/server-limits/">
+<link rel="alternate" hreflang="fr" href="https://testingfilesgenerator.donislawdev.com/fr/prereglages/server-limits/">
+<link rel="alternate" hreflang="hi" href="https://testingfilesgenerator.donislawdev.com/hi/presets/server-limits/">
+<link rel="alternate" hreflang="id" href="https://testingfilesgenerator.donislawdev.com/id/preset/server-limits/">
+<link rel="alternate" hreflang="it" href="https://testingfilesgenerator.donislawdev.com/it/preset/server-limits/">
+<link rel="alternate" hreflang="ja" href="https://testingfilesgenerator.donislawdev.com/ja/presets/server-limits/">
+<link rel="alternate" hreflang="ko" href="https://testingfilesgenerator.donislawdev.com/ko/presets/server-limits/">
+<link rel="alternate" hreflang="nl" href="https://testingfilesgenerator.donislawdev.com/nl/presets/server-limits/">
+<link rel="alternate" hreflang="pl" href="https://testingfilesgenerator.donislawdev.com/pl/presety/server-limits/">
+<link rel="alternate" hreflang="pt-BR" href="https://testingfilesgenerator.donislawdev.com/pt-br/presets/server-limits/">
+<link rel="alternate" hreflang="ro" href="https://testingfilesgenerator.donislawdev.com/ro/presetari/server-limits/">
+<link rel="alternate" hreflang="ru" href="https://testingfilesgenerator.donislawdev.com/ru/presets/server-limits/">
+<link rel="alternate" hreflang="th" href="https://testingfilesgenerator.donislawdev.com/th/presets/server-limits/">
+<link rel="alternate" hreflang="tr" href="https://testingfilesgenerator.donislawdev.com/tr/hazir-ayarlar/server-limits/">
+<link rel="alternate" hreflang="uk" href="https://testingfilesgenerator.donislawdev.com/uk/presets/server-limits/">
+<link rel="alternate" hreflang="vi" href="https://testingfilesgenerator.donislawdev.com/vi/preset/server-limits/">
+<link rel="alternate" hreflang="zh-Hans" href="https://testingfilesgenerator.donislawdev.com/zh-hans/presets/server-limits/">
+<link rel="alternate" hreflang="zh-Hant" href="https://testingfilesgenerator.donislawdev.com/zh-hant/presets/server-limits/">
+<link rel="alternate" hreflang="x-default" href="https://testingfilesgenerator.donislawdev.com/presets/server-limits/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Testing Files Generator">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Requêtes de test pour les limites d&#39;envoi - taille de requête, taille de fichier et nombre de fichiers">
+<meta property="og:description" content="Des corps de requête exactement aux limites d&#39;envoi de votre serveur et juste au-delà - pour la requête entière, un fichier et le nombre de fichiers - envoyés comme formulaire ou comme JSON avec le fichier en base64. Le jeu part des valeurs par défaut de nginx, PHP, Spring ou ASP.NET.">
+<meta property="og:url" content="https://testingfilesgenerator.donislawdev.com/fr/prereglages/server-limits/">
+<meta property="og:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Testing Files Generator - de vrais fichiers de test à la taille exacte, avec un manifeste qui dit comment votre système doit réagir à chacun">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ar_AR">
+<meta property="og:locale:alternate" content="cs_CZ">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="hi_IN">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="nl_NL">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ro_RO">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="th_TH">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:locale:alternate" content="uk_UA">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Requêtes de test pour les limites d&#39;envoi - taille de requête, taille de fichier et nombre de fichiers">
+<meta name="twitter:description" content="Des corps de requête exactement aux limites d&#39;envoi de votre serveur et juste au-delà - pour la requête entière, un fichier et le nombre de fichiers - envoyés comme formulaire ou comme JSON avec le fichier en base64. Le jeu part des valeurs par défaut de nginx, PHP, Spring ou ASP.NET.">
+<meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Testing Files Generator - de vrais fichiers de test à la taille exacte, avec un manifeste qui dit comment votre système doit réagir à chacun">
+<meta name="theme-color" content="#131417">
+<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com/fr/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Préréglages",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com\/fr\/prereglages\/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Limites du serveur",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com\/fr\/prereglages\/server-limits\/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/fr/">
+      <img src="/assets/icon.png" width="28" height="28" alt="" loading="lazy">
+      <span>Testing Files Generator</span>
+    </a>
+    <nav class="mainnav" aria-label="Navigation principale">
+      <a href="/fr/">Accueil</a>
+      <a href="/fr/formats/">Formats</a>
+      <a href="/fr/prereglages/" aria-current="true">Préréglages</a>
+      <a href="/fr/documentation/">Documentation</a>
+      <a href="/fr/cas-d-usage/">Cas d&#39;usage</a>
+      <a href="/fr/creer-fichier-taille-exacte/">Taille exacte</a>
+      <a href="/fr/faq/">FAQ</a>
+      <a href="/fr/fichiers-de-test-corrompus/">Fichiers corrompus</a>
+      <a href="/fr/fichiers-d-exemple/">Fichiers d&#39;exemple</a>
+      <a href="/fr/fichiers-de-test-en-ci/">Fichiers de test en CI</a>
+    </nav>
+    <details class="langmenu">
+      <summary aria-label="Langue: Français">
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 4 6 4 9.5s-1.4 6.7-4 9.5c-2.6-2.8-4-6-4-9.5s1.4-6.7 4-9.5z"/></svg>
+        <span>Français</span>
+      </summary>
+      <ul class="langlist">
+        <li><a href="/presets/server-limits/" hreflang="en" lang="en" rel="alternate">English</a></li>
+        <li><a href="/ar/presets/server-limits/" hreflang="ar" lang="ar" rel="alternate">العربية</a></li>
+        <li><a href="/cs/predvolby/server-limits/" hreflang="cs" lang="cs" rel="alternate">Čeština</a></li>
+        <li><a href="/de/presets/server-limits/" hreflang="de" lang="de" rel="alternate">Deutsch</a></li>
+        <li><a href="/es/presets/server-limits/" hreflang="es" lang="es" rel="alternate">Español</a></li>
+        <li><a href="/hi/presets/server-limits/" hreflang="hi" lang="hi" rel="alternate">हिन्दी</a></li>
+        <li><a href="/id/preset/server-limits/" hreflang="id" lang="id" rel="alternate">Bahasa Indonesia</a></li>
+        <li><a href="/it/preset/server-limits/" hreflang="it" lang="it" rel="alternate">Italiano</a></li>
+        <li><a href="/ja/presets/server-limits/" hreflang="ja" lang="ja" rel="alternate">日本語</a></li>
+        <li><a href="/ko/presets/server-limits/" hreflang="ko" lang="ko" rel="alternate">한국어</a></li>
+        <li><a href="/nl/presets/server-limits/" hreflang="nl" lang="nl" rel="alternate">Nederlands</a></li>
+        <li><a href="/pl/presety/server-limits/" hreflang="pl" lang="pl" rel="alternate">Polski</a></li>
+        <li><a href="/pt-br/presets/server-limits/" hreflang="pt-BR" lang="pt-BR" rel="alternate">Português (Brasil)</a></li>
+        <li><a href="/ro/presetari/server-limits/" hreflang="ro" lang="ro" rel="alternate">Română</a></li>
+        <li><a href="/ru/presets/server-limits/" hreflang="ru" lang="ru" rel="alternate">Русский</a></li>
+        <li><a href="/th/presets/server-limits/" hreflang="th" lang="th" rel="alternate">ไทย</a></li>
+        <li><a href="/tr/hazir-ayarlar/server-limits/" hreflang="tr" lang="tr" rel="alternate">Türkçe</a></li>
+        <li><a href="/uk/presets/server-limits/" hreflang="uk" lang="uk" rel="alternate">Українська</a></li>
+        <li><a href="/vi/preset/server-limits/" hreflang="vi" lang="vi" rel="alternate">Tiếng Việt</a></li>
+        <li><a href="/zh-hans/presets/server-limits/" hreflang="zh-Hans" lang="zh-Hans" rel="alternate">简体中文</a></li>
+        <li><a href="/zh-hant/presets/server-limits/" hreflang="zh-Hant" lang="zh-Hant" rel="alternate">繁體中文</a></li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+<p class="eyebrow"><a href="/fr/prereglages/">Préréglages</a></p>
+<h1>Limites du serveur</h1>
+<p class="lead">Mon serveur refuse-t-il une requête exactement là où le dit sa limite, et compte-t-il le formulaire autour du fichier ?</p>
+<p>
+  Le préréglage <code>server-limits</code> construit en une commande tout un jeu de vrais fichiers de test
+  pour cette question, avec un <code>manifest.json</code> à côté qui dit comment votre système doit
+  réagir à chaque fichier. Tout ce qui suit est lu depuis le programme, aux valeurs par défaut de
+  cette version.
+</p>
+
+
+<section class="section" id="catches">
+  <h2>Que trouve-t-il d'habitude&nbsp;?</h2>
+  <ul class="ticks">
+    <li>des erreurs d&#39;un à chaque limite</li>
+    <li>une limite qui compte le fichier et non la requête entière, si bien qu&#39;un formulaire juste au-dessus de la limite passe</li>
+    <li>une requête au-dessus de la limite transmise avec son formulaire vidé, puis gardée comme un envoi sans fichier</li>
+    <li>un fichier au-dessus de la limite de fichier transmis avec, à côté, une erreur que le code ne vérifie jamais</li>
+    <li>une limite vérifiée sur le fichier décodé, si bien qu&#39;un corps JSON avec le fichier en base64 passe au-dessus de la limite</li>
+    <li>des fichiers au-delà de la limite de nombre écartés sans un mot, si bien qu&#39;il reste moins de fichiers qu&#39;il n&#39;en a été envoyé</li>
+  </ul>
+</section>
+
+
+<section class="section" id="set">
+  <h2>Que contient le jeu&nbsp;?</h2>
+  <p>Aux valeurs par défaut, comme le rapporte <code>tfg preset show server-limits</code>&nbsp;:</p>
+  <div class="tablewrap">
+    <table class="data">
+      <tbody>
+        <tr><th scope="row">Fichiers</th><td>6</td></tr>
+        <tr><th scope="row">Cibles dans sa recette</th><td>6</td></tr>
+        <tr><th scope="row">Taille totale</th><td>6 291 637 B</td></tr>
+        <tr><th scope="row">Formats</th><td>json-base64, multipart</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Et ce que le manifeste de ce jeu attend de votre système&nbsp;:</p>
+  <div class="tablewrap">
+    <table class="data">
+      <thead>
+        <tr><th>Attendu</th><th>Signification</th><th class="num">Fichiers</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>accept</code></td><td>Votre système doit accepter le fichier.</td><td class="num">3</td></tr>
+        <tr><td><code>reject</code></td><td>Votre système doit refuser le fichier.</td><td class="num">3</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="settings">
+  <h2>Que pouvez-vous modifier&nbsp;?</h2>
+  <div class="tablewrap">
+    <table class="data">
+      <thead>
+        <tr><th>Réglage</th><th>Accepte</th><th>Par défaut</th><th>Ce qu'il fait</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>--stack</code></td>
+          <td><code>aspnet</code>, <code>nginx</code>, <code>php</code>, <code>spring</code></td>
+          <td><code>nginx</code></td>
+          <td>Le serveur sur lequel tourne votre API. Le jeu part des limites qu&#39;a ce serveur quand personne ne les a changées, et les trois réglages ci-dessous remplacent n&#39;importe laquelle d&#39;entre elles. <strong>Cette valeur par défaut est notre substitut, pas la valeur de votre système. Passez la vôtre.</strong></td>
+        </tr>
+        <tr>
+          <td><code>--body-limit</code></td>
+          <td>une taille comme <code>2mb</code></td>
+          <td><code></code></td>
+          <td>La plus grande requête que votre serveur accepte, le formulaire et ses fichiers ensemble. Laissez vide pour la valeur par défaut du serveur choisi.</td>
+        </tr>
+        <tr>
+          <td><code>--file-limit</code></td>
+          <td>une taille comme <code>2mb</code></td>
+          <td><code></code></td>
+          <td>Le plus grand fichier seul que votre serveur accepte. Laissez vide pour la valeur par défaut du serveur choisi, ou pour aucune limite de ce genre là où le serveur n&#39;en a pas.</td>
+        </tr>
+        <tr>
+          <td><code>--max-files</code></td>
+          <td>0 - 9998 fichiers</td>
+          <td><code></code></td>
+          <td>Combien de fichiers votre serveur accepte dans une requête. Laissez vide pour la valeur par défaut du serveur choisi. Zéro signifie aucune limite de ce genre, et laisse ces fichiers hors du jeu.</td>
+        </tr>
+        <tr>
+          <td><code>--format</code></td>
+          <td>un identifiant de format de la page des formats</td>
+          <td><code>jpg</code></td>
+          <td>Le type de fichier que portent les formulaires. Les requêtes elles-mêmes sont toujours des formulaires et des corps JSON.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="run">
+  <h2>Comment le lancer&nbsp;?</h2>
+  <p>Voyez ce que coûterait le jeu, construisez-le ou prenez sa recette pour la modifier&nbsp;:</p>
+  <pre><code>tfg preset show server-limits
+tfg generate --preset server-limits --stack nginx --out ./server-limits
+tfg preset eject server-limits &gt; server-limits.yaml</code></pre>
+  <p>Ou bâtissez dessus dans une recette à vous, à côté de vos tests&nbsp;:</p>
+  <pre><code>version: 1
+extends: preset:server-limits
+with:
+  stack: nginx</code></pre>
+</section>
+
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-col">
+      <p class="footer-brand">Testing Files Generator 0.6.0</p>
+      <p class="muted">Des fichiers de test pour la QA, à la taille exacte, avec un manifeste qui dit comment votre système doit réagir à chacun.</p>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Projet</p>
+      <ul class="plain">
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator">Code source sur GitHub</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/releases">Téléchargements</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/issues">Signaler un problème</a></li>
+        <li><a href="https://donislawdev.com/support/">Soutenir le projet</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Pages</p>
+      <ul class="plain">
+        <li><a href="/fr/">Accueil</a></li>
+        <li><a href="/fr/formats/">Formats</a></li>
+        <li><a href="/fr/prereglages/">Préréglages</a></li>
+        <li><a href="/fr/documentation/">Documentation</a></li>
+        <li><a href="/fr/cas-d-usage/">Cas d&#39;usage</a></li>
+        <li><a href="/fr/creer-fichier-taille-exacte/">Taille exacte</a></li>
+        <li><a href="/fr/faq/">FAQ</a></li>
+        <li><a href="/fr/fichiers-de-test-corrompus/">Fichiers corrompus</a></li>
+        <li><a href="/fr/fichiers-d-exemple/">Fichiers d&#39;exemple</a></li>
+        <li><a href="/fr/fichiers-de-test-en-ci/">Fichiers de test en CI</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-legal">
+    <p class="muted">Copyright (C) 2026 DonislawDev. Publié sous la licence publique générale GNU, version 3. Les fichiers que vous générez vous appartiennent - la licence couvre l&#39;outil, pas sa sortie.</p>
+    <p class="muted">Ce site ne charge ni polices, ni scripts, ni traceurs, d&#39;où que ce soit. Il ne dépose aucun cookie.</p>
+  </div>
+</footer>
+</body>
+</html>

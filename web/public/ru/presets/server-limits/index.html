@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="content-language" content="ru">
+<title>Тестовые запросы для лимитов загрузки - размер запроса, размер файла и число файлов</title>
+<meta name="description" content="Тела запросов ровно на лимитах загрузки вашего сервера и чуть выше - для всего запроса, одного файла и числа файлов - отправляются как форма или как JSON с файлом в base64. Набор начинается со значений по умолчанию nginx, PHP, Spring или ASP.NET.">
+<link rel="canonical" href="https://testingfilesgenerator.donislawdev.com/ru/presets/server-limits/">
+<link rel="alternate" hreflang="en" href="https://testingfilesgenerator.donislawdev.com/presets/server-limits/">
+<link rel="alternate" hreflang="ar" href="https://testingfilesgenerator.donislawdev.com/ar/presets/server-limits/">
+<link rel="alternate" hreflang="cs" href="https://testingfilesgenerator.donislawdev.com/cs/predvolby/server-limits/">
+<link rel="alternate" hreflang="de" href="https://testingfilesgenerator.donislawdev.com/de/presets/server-limits/">
+<link rel="alternate" hreflang="es" href="https://testingfilesgenerator.donislawdev.com/es/presets/server-limits/">
+<link rel="alternate" hreflang="fr" href="https://testingfilesgenerator.donislawdev.com/fr/prereglages/server-limits/">
+<link rel="alternate" hreflang="hi" href="https://testingfilesgenerator.donislawdev.com/hi/presets/server-limits/">
+<link rel="alternate" hreflang="id" href="https://testingfilesgenerator.donislawdev.com/id/preset/server-limits/">
+<link rel="alternate" hreflang="it" href="https://testingfilesgenerator.donislawdev.com/it/preset/server-limits/">
+<link rel="alternate" hreflang="ja" href="https://testingfilesgenerator.donislawdev.com/ja/presets/server-limits/">
+<link rel="alternate" hreflang="ko" href="https://testingfilesgenerator.donislawdev.com/ko/presets/server-limits/">
+<link rel="alternate" hreflang="nl" href="https://testingfilesgenerator.donislawdev.com/nl/presets/server-limits/">
+<link rel="alternate" hreflang="pl" href="https://testingfilesgenerator.donislawdev.com/pl/presety/server-limits/">
+<link rel="alternate" hreflang="pt-BR" href="https://testingfilesgenerator.donislawdev.com/pt-br/presets/server-limits/">
+<link rel="alternate" hreflang="ro" href="https://testingfilesgenerator.donislawdev.com/ro/presetari/server-limits/">
+<link rel="alternate" hreflang="ru" href="https://testingfilesgenerator.donislawdev.com/ru/presets/server-limits/">
+<link rel="alternate" hreflang="th" href="https://testingfilesgenerator.donislawdev.com/th/presets/server-limits/">
+<link rel="alternate" hreflang="tr" href="https://testingfilesgenerator.donislawdev.com/tr/hazir-ayarlar/server-limits/">
+<link rel="alternate" hreflang="uk" href="https://testingfilesgenerator.donislawdev.com/uk/presets/server-limits/">
+<link rel="alternate" hreflang="vi" href="https://testingfilesgenerator.donislawdev.com/vi/preset/server-limits/">
+<link rel="alternate" hreflang="zh-Hans" href="https://testingfilesgenerator.donislawdev.com/zh-hans/presets/server-limits/">
+<link rel="alternate" hreflang="zh-Hant" href="https://testingfilesgenerator.donislawdev.com/zh-hant/presets/server-limits/">
+<link rel="alternate" hreflang="x-default" href="https://testingfilesgenerator.donislawdev.com/presets/server-limits/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Testing Files Generator">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Тестовые запросы для лимитов загрузки - размер запроса, размер файла и число файлов">
+<meta property="og:description" content="Тела запросов ровно на лимитах загрузки вашего сервера и чуть выше - для всего запроса, одного файла и числа файлов - отправляются как форма или как JSON с файлом в base64. Набор начинается со значений по умолчанию nginx, PHP, Spring или ASP.NET.">
+<meta property="og:url" content="https://testingfilesgenerator.donislawdev.com/ru/presets/server-limits/">
+<meta property="og:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Testing Files Generator - настоящие тестовые файлы точного размера и манифест с ожидаемой реакцией вашей системы на каждый из них">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ar_AR">
+<meta property="og:locale:alternate" content="cs_CZ">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="hi_IN">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="nl_NL">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ro_RO">
+<meta property="og:locale:alternate" content="th_TH">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:locale:alternate" content="uk_UA">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Тестовые запросы для лимитов загрузки - размер запроса, размер файла и число файлов">
+<meta name="twitter:description" content="Тела запросов ровно на лимитах загрузки вашего сервера и чуть выше - для всего запроса, одного файла и числа файлов - отправляются как форма или как JSON с файлом в base64. Набор начинается со значений по умолчанию nginx, PHP, Spring или ASP.NET.">
+<meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Testing Files Generator - настоящие тестовые файлы точного размера и манифест с ожидаемой реакцией вашей системы на каждый из них">
+<meta name="theme-color" content="#131417">
+<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Главная",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com/ru/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Пресеты",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com\/ru\/presets\/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Лимиты сервера",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com\/ru\/presets\/server-limits\/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/ru/">
+      <img src="/assets/icon.png" width="28" height="28" alt="" loading="lazy">
+      <span>Testing Files Generator</span>
+    </a>
+    <nav class="mainnav" aria-label="Основное">
+      <a href="/ru/">Главная</a>
+      <a href="/ru/formats/">Форматы</a>
+      <a href="/ru/presets/" aria-current="true">Пресеты</a>
+      <a href="/ru/docs/">Документация</a>
+      <a href="/ru/use-cases/">Сценарии</a>
+      <a href="/ru/create-file-exact-size/">Точный размер</a>
+      <a href="/ru/faq/">FAQ</a>
+      <a href="/ru/corrupt-test-files/">Повреждённые файлы</a>
+      <a href="/ru/sample-files/">Примеры файлов</a>
+      <a href="/ru/test-files-in-ci/">Тестовые файлы в CI</a>
+    </nav>
+    <details class="langmenu">
+      <summary aria-label="Язык: Русский">
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 4 6 4 9.5s-1.4 6.7-4 9.5c-2.6-2.8-4-6-4-9.5s1.4-6.7 4-9.5z"/></svg>
+        <span>Русский</span>
+      </summary>
+      <ul class="langlist">
+        <li><a href="/presets/server-limits/" hreflang="en" lang="en" rel="alternate">English</a></li>
+        <li><a href="/ar/presets/server-limits/" hreflang="ar" lang="ar" rel="alternate">العربية</a></li>
+        <li><a href="/cs/predvolby/server-limits/" hreflang="cs" lang="cs" rel="alternate">Čeština</a></li>
+        <li><a href="/de/presets/server-limits/" hreflang="de" lang="de" rel="alternate">Deutsch</a></li>
+        <li><a href="/es/presets/server-limits/" hreflang="es" lang="es" rel="alternate">Español</a></li>
+        <li><a href="/fr/prereglages/server-limits/" hreflang="fr" lang="fr" rel="alternate">Français</a></li>
+        <li><a href="/hi/presets/server-limits/" hreflang="hi" lang="hi" rel="alternate">हिन्दी</a></li>
+        <li><a href="/id/preset/server-limits/" hreflang="id" lang="id" rel="alternate">Bahasa Indonesia</a></li>
+        <li><a href="/it/preset/server-limits/" hreflang="it" lang="it" rel="alternate">Italiano</a></li>
+        <li><a href="/ja/presets/server-limits/" hreflang="ja" lang="ja" rel="alternate">日本語</a></li>
+        <li><a href="/ko/presets/server-limits/" hreflang="ko" lang="ko" rel="alternate">한국어</a></li>
+        <li><a href="/nl/presets/server-limits/" hreflang="nl" lang="nl" rel="alternate">Nederlands</a></li>
+        <li><a href="/pl/presety/server-limits/" hreflang="pl" lang="pl" rel="alternate">Polski</a></li>
+        <li><a href="/pt-br/presets/server-limits/" hreflang="pt-BR" lang="pt-BR" rel="alternate">Português (Brasil)</a></li>
+        <li><a href="/ro/presetari/server-limits/" hreflang="ro" lang="ro" rel="alternate">Română</a></li>
+        <li><a href="/th/presets/server-limits/" hreflang="th" lang="th" rel="alternate">ไทย</a></li>
+        <li><a href="/tr/hazir-ayarlar/server-limits/" hreflang="tr" lang="tr" rel="alternate">Türkçe</a></li>
+        <li><a href="/uk/presets/server-limits/" hreflang="uk" lang="uk" rel="alternate">Українська</a></li>
+        <li><a href="/vi/preset/server-limits/" hreflang="vi" lang="vi" rel="alternate">Tiếng Việt</a></li>
+        <li><a href="/zh-hans/presets/server-limits/" hreflang="zh-Hans" lang="zh-Hans" rel="alternate">简体中文</a></li>
+        <li><a href="/zh-hant/presets/server-limits/" hreflang="zh-Hant" lang="zh-Hant" rel="alternate">繁體中文</a></li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+<p class="eyebrow"><a href="/ru/presets/">Пресеты</a></p>
+<h1>Лимиты сервера</h1>
+<p class="lead">Отклоняет ли мой сервер запрос ровно там, где проходит его лимит, и учитывает ли он форму вокруг файла?</p>
+<p>
+  Пресет <code>server-limits</code> одной командой собирает целый набор настоящих тестовых файлов для
+  этого вопроса и рядом <code>manifest.json</code> с ожидаемой реакцией вашей системы на каждый
+  файл. Всё ниже прочитано из программы со значениями по умолчанию этой версии.
+</p>
+
+
+<section class="section" id="catches">
+  <h2>Что он обычно находит?</h2>
+  <ul class="ticks">
+    <li>ошибки на единицу на каждом лимите</li>
+    <li>лимит, который считает файл, а не весь запрос, поэтому форма чуть выше лимита проходит</li>
+    <li>запрос выше лимита передаётся дальше с пустой формой и сохраняется как загрузка без файла</li>
+    <li>файл выше лимита файла передаётся дальше с ошибкой рядом, которую код никогда не проверяет</li>
+    <li>лимит проверяется по декодированному файлу, поэтому тело JSON с файлом в base64 проходит выше лимита</li>
+    <li>файлы сверх лимита количества отбрасываются молча, поэтому сохраняется меньше файлов, чем было отправлено</li>
+  </ul>
+</section>
+
+
+<section class="section" id="set">
+  <h2>Что входит в набор?</h2>
+  <p>Со значениями по умолчанию, как сообщает <code>tfg preset show server-limits</code>:</p>
+  <div class="tablewrap">
+    <table class="data">
+      <tbody>
+        <tr><th scope="row">Файлов</th><td>6</td></tr>
+        <tr><th scope="row">Целей в его рецепте</th><td>6</td></tr>
+        <tr><th scope="row">Общий размер</th><td>6 291 637 B</td></tr>
+        <tr><th scope="row">Форматы</th><td>json-base64, multipart</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>И чего манифест этого набора ожидает от вашей системы:</p>
+  <div class="tablewrap">
+    <table class="data">
+      <thead>
+        <tr><th>Ожидается</th><th>Значение</th><th class="num">Файлов</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>accept</code></td><td>Ваша система должна принять файл.</td><td class="num">3</td></tr>
+        <tr><td><code>reject</code></td><td>Ваша система должна отклонить файл.</td><td class="num">3</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="settings">
+  <h2>Что можно изменить?</h2>
+  <div class="tablewrap">
+    <table class="data">
+      <thead>
+        <tr><th>Настройка</th><th>Принимает</th><th>По умолчанию</th><th>Что делает</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>--stack</code></td>
+          <td><code>aspnet</code>, <code>nginx</code>, <code>php</code>, <code>spring</code></td>
+          <td><code>nginx</code></td>
+          <td>Сервер, на котором работает ваш API. Набор начинается с лимитов, которые у этого сервера есть, пока их никто не менял, а три настройки ниже заменяют любой из них. <strong>Это значение по умолчанию - наша временная подстановка, а не значение вашей системы. Передайте своё.</strong></td>
+        </tr>
+        <tr>
+          <td><code>--body-limit</code></td>
+          <td>размер, например <code>2mb</code></td>
+          <td><code></code></td>
+          <td>Самый большой запрос, который принимает ваш сервер, форма вместе с файлами. Оставьте пустым, чтобы взять значение по умолчанию выбранного сервера.</td>
+        </tr>
+        <tr>
+          <td><code>--file-limit</code></td>
+          <td>размер, например <code>2mb</code></td>
+          <td><code></code></td>
+          <td>Самый большой отдельный файл, который принимает ваш сервер. Оставьте пустым, чтобы взять значение по умолчанию выбранного сервера или обойтись без такого лимита, если у сервера его нет.</td>
+        </tr>
+        <tr>
+          <td><code>--max-files</code></td>
+          <td>0 - 9998 файлов</td>
+          <td><code></code></td>
+          <td>Сколько файлов ваш сервер принимает в одном запросе. Оставьте пустым, чтобы взять значение по умолчанию выбранного сервера. Ноль означает отсутствие такого лимита и убирает эти файлы из набора.</td>
+        </tr>
+        <tr>
+          <td><code>--format</code></td>
+          <td>id формата со страницы форматов</td>
+          <td><code>jpg</code></td>
+          <td>Какие файлы несут формы. Сами запросы всегда формы и тела JSON.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="run">
+  <h2>Как его запустить?</h2>
+  <p>Посмотрите, чего стоил бы набор, соберите его или возьмите его рецепт для правки:</p>
+  <pre><code>tfg preset show server-limits
+tfg generate --preset server-limits --stack nginx --out ./server-limits
+tfg preset eject server-limits &gt; server-limits.yaml</code></pre>
+  <p>Или стройте на нём в собственном рецепте рядом с тестами:</p>
+  <pre><code>version: 1
+extends: preset:server-limits
+with:
+  stack: nginx</code></pre>
+</section>
+
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-col">
+      <p class="footer-brand">Testing Files Generator 0.6.0</p>
+      <p class="muted">Тестовые файлы для QA точного размера и манифест с ожидаемой реакцией вашей системы на каждый из них.</p>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Проект</p>
+      <ul class="plain">
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator">Исходный код на GitHub</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/releases">Загрузки</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/issues">Сообщить о проблеме</a></li>
+        <li><a href="https://donislawdev.com/support/">Поддержать проект</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Страницы</p>
+      <ul class="plain">
+        <li><a href="/ru/">Главная</a></li>
+        <li><a href="/ru/formats/">Форматы</a></li>
+        <li><a href="/ru/presets/">Пресеты</a></li>
+        <li><a href="/ru/docs/">Документация</a></li>
+        <li><a href="/ru/use-cases/">Сценарии</a></li>
+        <li><a href="/ru/create-file-exact-size/">Точный размер</a></li>
+        <li><a href="/ru/faq/">FAQ</a></li>
+        <li><a href="/ru/corrupt-test-files/">Повреждённые файлы</a></li>
+        <li><a href="/ru/sample-files/">Примеры файлов</a></li>
+        <li><a href="/ru/test-files-in-ci/">Тестовые файлы в CI</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-legal">
+    <p class="muted">Copyright (C) 2026 DonislawDev. Распространяется по лицензии GNU General Public License версии 3. Файлы, которые вы создаёте, принадлежат вам - лицензия охватывает инструмент, а не его результат.</p>
+    <p class="muted">Этот сайт не загружает шрифты, скрипты и трекеры ниоткуда. Он не устанавливает куки.</p>
+  </div>
+</footer>
+</body>
+</html>

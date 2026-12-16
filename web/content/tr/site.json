@@ -282,6 +282,27 @@
       "details": {
         "pages": "Uzun belgenin kaç sayfası olduğu. Sayı dosya adında yer alır ve yukarıdaki bütçe onunla birlikte değişir."
       }
+    },
+    "server-limits": {
+      "question": "Sunucum isteği tam sınırının dediği yerde reddediyor mu, dosyanın etrafındaki formu da sayıyor mu?",
+      "title": "Sunucu sınırları",
+      "pageTitle": "Yükleme sınırları için test istekleri - istek boyutu, dosya boyutu ve dosya sayısı",
+      "description": "Sunucunuzun yükleme sınırlarında ve hemen üstünde istek gövdeleri - tüm istek, tek dosya ve dosya sayısı için - form olarak ya da dosya base64 ile içinde olan JSON olarak gönderilir. nginx, PHP, Spring veya ASP.NET varsayılanlarından başlar.",
+      "catches": [
+        "her sınırda bir eksik veya fazla hataları",
+        "tüm isteği değil yalnızca dosyayı sayan bir sınır, bu yüzden sınırı biraz aşan bir form geçer",
+        "sınırı aşan bir istek boşaltılmış formla iletilir ve dosyasız bir yükleme olarak saklanır",
+        "dosya sınırını aşan bir dosya, kodun hiç kontrol etmediği bir hatayla birlikte iletilir",
+        "çözülmüş dosyaya göre denetlenen bir sınır, bu yüzden dosya base64 ile içinde olan bir JSON gövdesi sınırın üstünde geçer",
+        "sayı sınırını aşan dosyalar hiç uyarı vermeden atılır, bu yüzden gönderilenden daha az dosya saklanır"
+      ],
+      "details": {
+        "stack": "API'nizin çalıştığı sunucu. Set, kimse değiştirmediğinde bu sunucunun sahip olduğu sınırlardan başlar ve aşağıdaki üç ayar bunlardan herhangi birinin yerini alır.",
+        "body-limit": "Sunucunuzun kabul ettiği en büyük istek, form ve dosyaları birlikte. Seçilen sunucunun varsayılanı için boş bırakın.",
+        "file-limit": "Sunucunuzun kabul ettiği en büyük tek dosya. Seçilen sunucunun varsayılanı için ya da sunucuda böyle bir sınır yoksa sınırsız kalması için boş bırakın.",
+        "max-files": "Sunucunuzun tek bir istekte kabul ettiği dosya sayısı. Seçilen sunucunun varsayılanı için boş bırakın. Sıfır böyle bir sınır olmadığı anlamına gelir ve bu dosyaları setin dışında bırakır.",
+        "format": "Formların taşıdığı dosya türü. İsteklerin kendisi her zaman form ve JSON gövdeleridir."
+      }
     }
   },
   "commands": {
