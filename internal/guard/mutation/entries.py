@@ -16791,15 +16791,15 @@ MUTATIONS = [
     (
         "another run's record is let go once it is past the old ceiling",
         "internal/manifest/read.go",
-        "err = decode(ctx, bufio.NewReaderSize(f, readBuffer), path, &m, func(e File) {",
-        "err = decode(ctx, bufio.NewReaderSize(io.LimitReader(f, MaxBytes), readBuffer), path, &m, func(e File) {",
+        "if err := decode(ctx, bufio.NewReaderSize(r, readBuffer), path, &m, each); err != nil {",
+        "if err := decode(ctx, bufio.NewReaderSize(io.LimitReader(r, MaxBytes), readBuffer), path, &m, each); err != nil {",
         "TestAnotherRunsRecordIsAnotherRunsRecordHoweverLongItIs",
     ),
     (
         "the manifest of a run past the old ceiling is cut short where the old reader stopped",
         "internal/manifest/read.go",
-        "err = decode(ctx, bufio.NewReaderSize(f, readBuffer), path, &m, func(e File) {",
-        "err = decode(ctx, bufio.NewReaderSize(io.LimitReader(f, MaxBytes+1), readBuffer), path, &m, func(e File) {",
+        "if err := decode(ctx, bufio.NewReaderSize(r, readBuffer), path, &m, each); err != nil {",
+        "if err := decode(ctx, bufio.NewReaderSize(io.LimitReader(r, MaxBytes+1), readBuffer), path, &m, each); err != nil {",
         "TestTheManifestOfARunPastTheOldCeilingIsVerifiedAndCleanedUp",
     ),
     (
