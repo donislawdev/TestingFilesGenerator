@@ -30,11 +30,22 @@ func pageFrame(m memo, s sheet, index int) string {
 // pageHead is the heading of the page, the words a person clicks or fills
 // in, and the picture.
 func pageHead(m memo, s sheet, index int) string {
-	var b strings.Builder
+	return "BT\n/F1 18 Tf\n" +
+		fmt.Sprintf("%d %d Td\n(%s) Tj\n", margin, s.heading, escapeString(fmt.Sprintf("Page %d of %d", index+1, m.opts.pages))) +
+		"ET\n" + pageExtras(m, s)
+}
 
-	b.WriteString("BT\n/F1 18 Tf\n")
-	fmt.Fprintf(&b, "%d %d Td\n(%s) Tj\n", margin, s.heading, escapeString(fmt.Sprintf("Page %d of %d", index+1, m.opts.pages)))
-	b.WriteString("ET\n")
+// scanFrame is all a scanned page draws: its picture, and over it the words a
+// person clicks or fills in and the picture a setting adds. The heading and
+// the label are in the scan.
+func scanFrame(m memo, s sheet, index int) string {
+	return drawScan(m.opts.geometry(index)) + pageExtras(m, s)
+}
+
+// pageExtras is what the settings add to the top of a page: the words a
+// person clicks or fills in, and the picture.
+func pageExtras(m memo, s sheet) string {
+	var b strings.Builder
 
 	// The words a person clicks, in blue as a reader expects a link to be.
 	if s.next > 0 || s.address > 0 {
@@ -80,8 +91,11 @@ func pageFoot(m memo) string {
 	if m.label == "" {
 		return ""
 	}
-	return "BT\n/F1 8 Tf\n" + fmt.Sprintf("72 48 Td\n(%s) Tj\n", escapeString(m.label)) + "ET\n"
+	return "BT\n/F1 8 Tf\n" + fmt.Sprintf("%d %d Td\n(%s) Tj\n", margin, labelBaseline, escapeString(m.label)) + "ET\n"
 }
+
+// labelBaseline is how high above the bottom of a page the label stands.
+const labelBaseline = 48
 
 // bodyText is the lines of text of page index, from the first line its
 // sheet s gives down to bottom.
@@ -155,15 +169,25 @@ func bodyLine(rng interface{ IntN(int) int }) string {
 // word, and the word the next line starts at. Whole words while the next one
 // still fits, then spaces to lineWidth.
 func wordsFrom(at, stride int) (string, int) {
+	line, next := wordsWithin(at, stride, lineWidth)
+	// Justified to the fixed width. Every vocabulary here is ASCII, so a byte
+	// and a character are the same thing and the count is the width.
+	return line + strings.Repeat(" ", lineWidth-len(line)), next
+}
+
+// wordsWithin is the whole words from word at onwards, every stride-th, that
+// fit in width characters with a space between them, and the word the next
+// line starts at.
+func wordsWithin(at, stride, width int) (string, int) {
 	var b strings.Builder
-	b.Grow(lineWidth)
+	b.Grow(width)
 	for {
 		w := words[at%len(words)]
 		need := len(w)
 		if b.Len() > 0 {
 			need++ // the space in front of it
 		}
-		if b.Len()+need > lineWidth {
+		if b.Len()+need > width {
 			break
 		}
 		if b.Len() > 0 {
@@ -172,9 +196,7 @@ func wordsFrom(at, stride int) (string, int) {
 		b.WriteString(w)
 		at += stride
 	}
-	// Justified to the fixed width. Every vocabulary here is ASCII, so a byte
-	// and a character are the same thing and the count is the width.
-	return b.String() + strings.Repeat(" ", lineWidth-b.Len()), at % len(words)
+	return b.String(), at % len(words)
 }
 
 var words = []string{

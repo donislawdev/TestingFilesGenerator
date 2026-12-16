@@ -184,7 +184,7 @@ func flowingText(s sheet, v int) string {
 // ten thousand slice headers here and no bytes of its own.
 func pageBodies(m memo) (bodies, longest [][]byte, err error) {
 	o := m.opts
-	if !o.compressed() {
+	if !o.splitsPages() {
 		return nil, nil, nil
 	}
 	bodies = make([][]byte, o.pages)

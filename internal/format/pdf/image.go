@@ -151,14 +151,21 @@ func pictureObject(p encodedPicture) object {
 	return object{value: "/Type/XObject/Subtype/Image" + p.entries, stream: p.data, isStream: true, binary: true}
 }
 
-// pictureResource is what a page adds to its resources for the picture: its
-// name, and nothing for a document without one - whose pages keep the bytes
-// they always had.
-func pictureResource(n numbers) string {
-	if n.picture == 0 {
+// drawnPictures is what page i adds to its resources for the pictures it draws:
+// the scan of it and the picture, by name, and nothing for a page without -
+// which keeps the bytes it always had.
+func drawnPictures(n numbers, i int) string {
+	var names string
+	if n.scans > 0 {
+		names += fmt.Sprintf("/%s %s", scanName, ref(n.scans+i))
+	}
+	if n.picture > 0 {
+		names += fmt.Sprintf("/%s %s", imageName, ref(n.picture))
+	}
+	if names == "" {
 		return ""
 	}
-	return fmt.Sprintf("/XObject<</%s %s>>", imageName, ref(n.picture))
+	return "/XObject<<" + names + ">>"
 }
 
 // drawPicture is the content that draws the picture with its top left corner

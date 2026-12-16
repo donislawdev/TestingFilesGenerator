@@ -54,6 +54,11 @@ type memo struct {
 	files []*attached
 	// picture is the picture every page shows, nil for a document without.
 	picture *encodedPicture
+	// scans is the picture of every page of a scanned document, nil for
+	// another, and scanLongest set while the document is laid out with every
+	// page at the longest picture any seed gives it (longestLength).
+	scans       []*scanPage
+	scanLongest bool
 	// parts is everything up to and including the trailer: the document's
 	// own bytes, a few kilobytes a page, and the attached files between them,
 	// which their generators write when the document is written.
@@ -210,6 +215,9 @@ func memoOf(ctx context.Context, r format.Request) (memo, []format.Content, erro
 	if m.picture, err = pictureOf(opts); err != nil {
 		return memo{}, nil, err
 	}
+	if m.scans, err = scanPages(m, r.Label); err != nil {
+		return memo{}, nil, err
+	}
 	return m, groups, nil
 }
 
@@ -260,13 +268,20 @@ func described(m memo, labelled bool) map[string]any {
 			props[key] = d.asked
 		}
 	}
+	if m.scans != nil {
+		text := make([]string, 0, len(m.scans))
+		for _, p := range m.scans {
+			text = append(text, p.ocrText(m.label))
+		}
+		props["ocr_text"] = text
+	}
 	return props
 }
 
 // contentStreams is how many streams the pages draw from: one a page, and a
 // second for what a compressed page shows.
 func contentStreams(o options) int {
-	if o.compressed() {
+	if o.splitsPages() {
 		return 2 * o.pages
 	}
 	return o.pages
@@ -286,13 +301,16 @@ func longestAtMost(m memo, bare int64) int64 {
 	for i, body := range m.bodies {
 		grow += int64(len(m.longest[i])-len(body)) + int64(len(strconv.Itoa(len(m.longest[i]))))
 	}
+	for _, p := range m.scans {
+		grow += p.longest - p.length + int64(len(strconv.FormatInt(p.longest, 10)))
+	}
 	return bare + grow
 }
 
 // longestLength is how long the document m describes comes to when every page
 // shows its longest variant.
 func longestLength(m memo) int64 {
-	m.bodies = m.longest
+	m.bodies, m.scanLongest = m.longest, true
 	parts, suffix, _ := document(m, 0)
 	return sizeOf(parts) + int64(len(suffix))
 }
@@ -348,11 +366,11 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 	return err
 }
 
-// writePart writes one part after the first: bytes as they are, or an attached
-// file through its own generator.
+// writePart writes one part after the first: bytes as they are, or a source
+// as it writes itself.
 func writePart(ctx context.Context, w io.Writer, p part) error {
-	if p.file != nil {
-		return writeAttached(ctx, w, p.file)
+	if p.src != nil {
+		return p.src.writeTo(ctx, w)
 	}
 	_, err := w.Write(p.bytes)
 	return err

@@ -70,30 +70,7 @@ func objectsOf(m memo) []object {
 		plain(infoObject(m)),
 	)
 
-	// A page that asks to be turned says so after its paper, and a page that
-	// does not says nothing - an explicit /Rotate 0 would be bytes the file
-	// never had before it could be turned.
-	rotate := ""
-	if m.opts.rotate != 0 {
-		rotate = fmt.Sprintf("/Rotate %d", m.opts.rotate)
-	}
-	for i := 0; i < pages; i++ {
-		paper := m.opts.geometry(i)
-		s := sheetOf(m, i)
-		// A compressed page draws from two streams, its frame and then what it
-		// shows (ISO 32000-1 section 7.8.2), and an uncompressed one from one,
-		// as it always has.
-		contents, drawn := ref(contentNumber(i)), pageContent(m, s, i)
-		if n.bodies > 0 {
-			contents, drawn = fmt.Sprintf("[%s %s]", ref(contentNumber(i)), ref(n.bodies+i)), pageFrame(m, s, i)
-		}
-		objects = append(objects,
-			plain(fmt.Sprintf("<</Type/Page/Parent %s/MediaBox[0 0 %d %d]%s/Contents %s/Resources<</Font<</F1 %s>>%s>>%s>>",
-				ref(pagesNumber), paper.width, paper.height, rotate, contents, ref(fontNumber),
-				pictureResource(n), annotations(m.opts, n, i, f.widgets))),
-			streamed("", []byte(drawn)),
-		)
-	}
+	objects = append(objects, pageObjects(m, n, f)...)
 	// What every compressed page shows, already compressed. The data ends
 	// wherever deflate ends it, so the line break before endstream is the
 	// document's own, as it is for a picture.
@@ -110,8 +87,46 @@ func objectsOf(m memo) []object {
 	if n.picture > 0 {
 		objects = append(objects, pictureObject(*m.picture))
 	}
+	// The scans are written when the document is, as the attached files are.
+	for _, p := range m.scans {
+		objects = append(objects, sourceStream(p.entries(), scanSource{page: p, label: m.label, longest: m.scanLongest}))
+	}
 	if n.files > 0 {
 		objects = append(objects, fileObjects(m.files, n.files)...)
+	}
+	return objects
+}
+
+// pageObjects is every page of the document m describes and what it draws,
+// a page and then its content.
+func pageObjects(m memo, n numbers, f form) []object {
+	// A page that asks to be turned says so after its paper, and a page that
+	// does not says nothing - an explicit /Rotate 0 would be bytes the file
+	// never had before it could be turned.
+	rotate := ""
+	if m.opts.rotate != 0 {
+		rotate = fmt.Sprintf("/Rotate %d", m.opts.rotate)
+	}
+	objects := make([]object, 0, 2*m.opts.pages)
+	for i := 0; i < m.opts.pages; i++ {
+		paper := m.opts.geometry(i)
+		s := sheetOf(m, i)
+		// A compressed page draws from two streams, its frame and then what it
+		// shows (ISO 32000-1 section 7.8.2), and an uncompressed one from one,
+		// as it always has. A scanned page draws its picture, compressed or not.
+		contents, drawn := ref(contentNumber(i)), pageContent(m, s, i)
+		switch {
+		case n.scans > 0:
+			drawn = scanFrame(m, s, i)
+		case n.bodies > 0:
+			contents, drawn = fmt.Sprintf("[%s %s]", ref(contentNumber(i)), ref(n.bodies+i)), pageFrame(m, s, i)
+		}
+		objects = append(objects,
+			plain(fmt.Sprintf("<</Type/Page/Parent %s/MediaBox[0 0 %d %d]%s/Contents %s/Resources<</Font<</F1 %s>>%s>>%s>>",
+				ref(pagesNumber), paper.width, paper.height, rotate, contents, ref(fontNumber),
+				drawnPictures(n, i), annotations(m.opts, n, i, f.widgets))),
+			streamed("", []byte(drawn)),
+		)
 	}
 	return objects
 }
@@ -123,13 +138,15 @@ func objectsOf(m memo) []object {
 //
 // The attached files come last of all, their specifications and then their
 // streams, so that only a file's own object can stand behind a file of any
-// size and nothing of the document's own is pushed towards largestOffset.
+// size and nothing of the document's own is pushed towards largestOffset. The
+// scans, a picture a page, come right before them for the same reason.
 type numbers struct {
 	bodies  int
 	outline int
 	links   int
 	form    int
 	picture int
+	scans   int
 	files   int
 	end     int
 }
@@ -137,7 +154,7 @@ type numbers struct {
 func numbersOf(o options, files int) numbers {
 	next := pageNumber(o.pages)
 	var n numbers
-	if o.compressed() {
+	if o.splitsPages() {
 		n.bodies, next = next, next+o.pages
 	}
 	if o.bookmarks == bookmarksPages {
@@ -151,6 +168,9 @@ func numbersOf(o options, files int) numbers {
 	}
 	if o.images != imagesNone {
 		n.picture, next = next, next+1
+	}
+	if o.content == contentScan {
+		n.scans, next = next, next+o.pages
 	}
 	if files > 0 {
 		n.files, next = next, next+2*files

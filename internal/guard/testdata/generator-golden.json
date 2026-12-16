@@ -849,6 +849,16 @@
       "bytes": 16384,
       "sha256": "984e16f411aaac82b19d5fa68d64343a49d5b1a1ef7e5a2246cd11106869d756",
       "measured_on": "2026-12-15"
+    },
+    "pdf_scan": {
+      "bytes": 524288,
+      "sha256": "0bb5268daa2df9c5464022e87d6f893f7c6d80598d3152d5b4c5303a3daa1e73",
+      "measured_on": "2026-12-16"
+    },
+    "pdf_scan_compressed": {
+      "bytes": 65536,
+      "sha256": "0c605aadbf36232caecf1b41e1c85aa117837ae8c46666bb59ed0d12e0b5a8eb",
+      "measured_on": "2026-12-16"
     }
   },
   "remeasured": [

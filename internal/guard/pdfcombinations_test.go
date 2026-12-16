@@ -25,7 +25,7 @@ func TestTheMinimumOfAPdfStandsWhateverTheSeedIsWithEveryPartAtOnce(t *testing.T
 		t.Fatalf("pdf is not registered: %v", err)
 	}
 	seeds := sweptSeeds()
-	checked, squeezed := 0, 0
+	checked, squeezed, scanned := 0, 0, 0
 	for _, props := range everyPartAtOnce() {
 		name := fmt.Sprintf("%s %s %s %s %s", props["page_size"], props["orientation"], props["content"], props["images"], props["compression"])
 		r := format.Request{Label: true, Properties: props}
@@ -46,9 +46,12 @@ func TestTheMinimumOfAPdfStandsWhateverTheSeedIsWithEveryPartAtOnce(t *testing.T
 		if props["compression"] != "" {
 			squeezed++
 		}
+		if props["content"] == "scan" {
+			scanned++
+		}
 	}
-	if checked < 30 || squeezed < 18 {
-		t.Fatalf("checked %d combinations, %d of them compressed, so the papers or the parts were not all reached", checked, squeezed)
+	if checked < 30 || squeezed < 18 || scanned < 18 {
+		t.Fatalf("checked %d combinations, %d of them compressed and %d scanned, so the papers or the parts were not all reached", checked, squeezed, scanned)
 	}
 
 	// The check sees a floor that moves: the same plan asked one byte less
@@ -73,7 +76,8 @@ func TestTheMinimumOfAPdfStandsWhateverTheSeedIsWithEveryPartAtOnce(t *testing.T
 //
 // And the same with the pages compressed, where the length of a page comes
 // from the longest of its variants and those differ with the height its
-// content starts at. Only on A5, where the parts leave the least room, and on
+// content starts at - and for a scan with the width of its paper and the
+// number of lines the page has room for. Only on A5, where the parts leave the least room, and on
 // mixed paper, where the pages of one document start at different heights:
 // the sweep without compression takes 22 s (2026-12-15), and all of it again
 // compressed would about double that. The three levels take turns.
@@ -82,7 +86,7 @@ func everyPartAtOnce() []map[string]string {
 	levels := []string{"fast", "default", "best"}
 	for _, paper := range []string{"a4", "a5", "a3", "letter", "legal", "mixed"} {
 		for _, turn := range []string{"portrait", "landscape", "mixed"} {
-			for _, look := range [][2]string{{"text", "jpg"}, {"table", "png"}, {"print-test", "jpg"}} {
+			for _, look := range [][2]string{{"text", "jpg"}, {"table", "png"}, {"print-test", "jpg"}, {"scan", "png"}} {
 				part := map[string]string{
 					"pages": "3", "page_size": paper, "orientation": turn,
 					"content": look[0], "images": look[1],

@@ -2751,6 +2751,11 @@
     "hash": "sha256-9b856c5556fd",
     "other": "the print test"
   },
+  "pdf.DropScan": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-65caa906513a",
+    "other": "the scan"
+  },
   "pdf.DropTable": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-fa8e3fd97bea",
@@ -2870,6 +2875,11 @@
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-a566d1539507",
     "other": "the document properties that were set"
+  },
+  "pdf.TheScan": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-cd1430061a2f",
+    "other": "a scanned picture of every page"
   },
   "pdf.TheTable": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",

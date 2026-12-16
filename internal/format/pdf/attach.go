@@ -129,7 +129,7 @@ func fileObjects(files []*attached, first int) []object {
 			escapeString(f.name), ref(first+len(files)+i))))
 	}
 	for _, f := range files {
-		objects = append(objects, attachedStream("/Type/EmbeddedFile/Subtype/"+pdfName(f.desc.MediaType), f))
+		objects = append(objects, sourceStream("/Type/EmbeddedFile/Subtype/"+pdfName(f.desc.MediaType), f))
 	}
 	return objects
 }
@@ -169,6 +169,10 @@ func pdfName(s string) string {
 	}
 	return b.String()
 }
+
+func (f *attached) length() int64 { return f.plan.Bytes }
+
+func (f *attached) writeTo(ctx context.Context, w io.Writer) error { return writeAttached(ctx, w, f) }
 
 // writeAttached writes one attached file through its own generator. Its marks
 // go nowhere, because a file inside a file maps its own regions and not the

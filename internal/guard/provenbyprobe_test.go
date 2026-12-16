@@ -623,4 +623,8 @@ var provenByProbe = map[string]string{
 		"pictures inside an RTF: red, 0 inside_label_omitted notes. Its canaries are no notes and the file's own code.",
 	"TestTheNotesOfTheFilesInsideStayOneACodeAtAnyDepth": "broken on 2026-12-15 by prefixing a note passed up " +
 		"from a container inside a container again: red, inside_inside_label_omitted.",
+	"TestEveryScannedPdfPageSurvivesItsReferenceTool": "its own canaries - a line of print more than the manifest " +
+		"gives, a line one character longer than its print, a stream that is not deflate - and broken on 2026-12-16 " +
+		"by flipping a bit of the Adler-32 of every compressed scan: red, zlib: invalid checksum on three pages, " +
+		"where poppler drew the pages as before.",
 }

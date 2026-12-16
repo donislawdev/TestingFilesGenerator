@@ -54,6 +54,14 @@ because it turns other people's test suites red.
   pictures stay as they are. The smallest size allows for the longest page any
   seed can draw, 20 to 40 bytes a page above what one file needs.
 
+- **PDF pages can be scanned pictures.** `content: scan` makes every page a
+  black and white picture of a printed page at 200 dpi, with no text a reader
+  can select. The heading, the lines of words and the label are in the
+  picture, and the manifest lists them as `ocr_text`, so a test can compare
+  what OCR reads with what the page shows. A page of A4 is 484 KB with
+  `compression: none` and about 20 KB compressed. Links, form fields and
+  pictures are drawn over the scan as usual.
+
 - **`tfg formats --json` describes when a setting does something and what one
   setting requires of another.** Each setting with a condition carries
   `applies_when`, a list of alternatives, and a format carries `requirements`.

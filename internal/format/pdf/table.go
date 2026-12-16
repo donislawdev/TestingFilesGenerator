@@ -12,6 +12,7 @@ const (
 	contentText      = "text"
 	contentTable     = "table"
 	contentPrintTest = "print-test"
+	contentScan      = "scan"
 
 	// tableRow is the height of one row of the table, and tableItems the most
 	// rows of items a page has, however tall its paper.

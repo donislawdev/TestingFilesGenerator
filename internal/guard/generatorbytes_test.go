@@ -469,6 +469,8 @@ func pdfGoldenCases() map[string]engine.Target {
 		"pdf_attached_csv":         pdf(16384, map[string]string{"attachments": "1", "attachment_format": "csv", "attachment_size": "2kb"}),
 		"pdf_compressed_text":      pdf(16384, map[string]string{"compression": "default", "pages": "3"}),
 		"pdf_compressed_table":     pdf(16384, map[string]string{"compression": "best", "content": "table", "pages": "2"}),
+		"pdf_scan":                 pdf(512*1024, map[string]string{"content": "scan"}),
+		"pdf_scan_compressed":      pdf(65536, map[string]string{"content": "scan", "compression": "default", "pages": "2"}),
 	}
 }
 

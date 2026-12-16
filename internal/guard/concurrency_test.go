@@ -46,6 +46,7 @@ var mayBeConcurrent = map[string]string{
 	// way asks, and two documents planned beside each other can ask at once
 	// (docs/PDF-PR2-2026-12-15.md section 10.3).
 	"internal/format/pdf/compress.go": "the variants of a compressed PDF page are made once a layout, when the first page asks, and documents are planned beside each other",
+	"internal/format/pdf/scanband.go": "the lines of a scanned PDF page are made once a width and level, white bands once a height, and the writers that compress them are shared, while documents are planned and written beside each other",
 	// A tool reads a file of any size, and a window that waits for it is a
 	// window the desktop calls not responding - the reason the run of the
 	// engine happens beside the window, one file over. Closing the window

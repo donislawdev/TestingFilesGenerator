@@ -118,20 +118,25 @@ var properties = []format.Property{
 		Name: archive.Compression, Kind: format.PropertyChoice,
 		Choices: []string{archive.CompressBest, archive.CompressDefault, archive.CompressFast, archive.CompressNone},
 		Default: archive.CompressNone,
-		Detail: "Compresses the text, tables and print tests on the pages, the way most PDF writers do, " +
-			"so a page takes about a third of its size with none. Attached files and pictures stay as they are. " +
+		Detail: "Compresses what the pages show, the way most PDF writers do. " +
+			"A page of text takes about a third of its size with none, and a scanned page of A4 about 20 KB instead of 484 KB. " +
+			"Attached files and pictures stay as they are. " +
 			"Fast leaves pages a few percent larger than default, and best is almost the same as default. " +
 			"The smallest size you can ask for allows for the longest page any seed can draw, " +
 			"so it is 20 to 40 bytes a page above what one particular file needs.",
 	},
 	{
 		Name: "content", Kind: format.PropertyChoice, Group: pageContentGroup,
-		Choices: []string{contentText, contentTable, contentPrintTest},
+		Choices: []string{contentText, contentTable, contentPrintTest, contentScan},
 		Default: contentText,
 		Detail: "What every page shows under its heading. Text is lines of words. " +
 			"Table is items with a quantity, a unit price and an amount, and the total of the page under them. " +
 			"Print test is patches of the four printer inks and of red, green and blue, a ramp of greys, " +
 			"lines from 2 pt down to 0.1 pt and text from 6 pt to 12 pt, with a mark at each corner of the page. " +
+			"Scan is a black and white picture of a printed page at 200 dpi, with its heading, lines of words and label, " +
+			"and no text a reader can select. The manifest lists the words as ocr_text, so a test can check what OCR reads. " +
+			"Links, form fields and pictures are drawn over the scan, so their words can still be selected. " +
+			"A scanned page of A4 is 484 KB with compression none and about 20 KB compressed. " +
 			"A page with little room shows fewer rows or parts, down to none.",
 	},
 	{

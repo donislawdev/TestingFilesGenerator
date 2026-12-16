@@ -70,6 +70,11 @@ type options struct {
 // compressed reports whether what the pages show is compressed.
 func (o options) compressed() bool { return o.compression != archive.CompressNone }
 
+// splitsPages reports whether every page draws from two streams: what it
+// shows compressed, and the rest of it as it is (compress.go). A scanned page
+// draws from one, because what it shows is its picture.
+func (o options) splitsPages() bool { return o.compressed() && o.content != contentScan }
+
 // geometry is the paper page i is drawn on, the right way up.
 //
 // Landscape swaps the two sides of the page itself, so every reader shows it
