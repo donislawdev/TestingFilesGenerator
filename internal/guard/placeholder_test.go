@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/cli"
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
@@ -236,7 +237,7 @@ func smallestSide() map[string]string { return map[string]string{"width": "8", "
 func smallestOf(t *testing.T, id string, props map[string]string) (int64, error) {
 	t.Helper()
 	target := engine.Target{ID: "s", Format: id, Sizes: engine.Uniform(1, 0), Smallest: true, Properties: props}
-	planned, err := engine.Plan([]engine.Target{target}, engine.Options{OutDir: t.TempDir(), Seed: 1})
+	planned, err := engine.Plan([]engine.Target{target}, engine.Options{OutDir: t.TempDir(), Seed: 1, Memory: core.MemoryOff()})
 	if err != nil {
 		return 0, err
 	}
@@ -246,9 +247,18 @@ func smallestOf(t *testing.T, id string, props map[string]string) (int64, error)
 // planAt plans one 8x8 picture of id at n bytes into dir and says why not,
 // if not. One folder for every call: planning writes nothing, and a new
 // folder a plan more than doubled the time this takes.
+//
+// Under memory off, here and in smallestOf, because a plan held to a memory
+// setting first takes its reference point with a collection of the whole
+// process (engine/planmemory.go), and TestSmallestIsTheSmallestFile plans
+// about three thousand times. That cost grows with the heap the guards before
+// it leave behind: 2.5 s alone and 63 s beside 400 MB of live objects on
+// 2026-12-17, and 522 s and 547 s in a part of CI on ubuntu and windows (O384).
+// Off, the same test took 0.8 s either way. The setting decides whether a plan
+// is refused for the memory it takes, never the size of a file in it.
 func planAt(dir, id string, n int64) error {
 	target := engine.Target{ID: "s", Format: id, Sizes: engine.Uniform(1, n), Properties: smallestSide()}
-	_, err := engine.Plan([]engine.Target{target}, engine.Options{OutDir: dir, Seed: 1})
+	_, err := engine.Plan([]engine.Target{target}, engine.Options{OutDir: dir, Seed: 1, Memory: core.MemoryOff()})
 	return err
 }
 

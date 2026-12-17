@@ -37,9 +37,8 @@ jobs:
     # step alone takes 399 s on ubuntu, 476 s on windows and 491 s on macOS.
     # The race detector took 148 s when it was measured and has its own job
     # and its own numbers now, and fuzzing is given 5 minutes a target by its
-    # own loop. 35 rather than 20 since 2026-12-16, for the test step's own
-    # limit below and the steps around it.
-    timeout-minutes: 35
+    # own loop.
+    timeout-minutes: 20
     # Two parts on each system, the owner's decision of 2026-11-18 (O361). In
     # one process the guards took 995 s on Windows on main that day, against
     # the 1080 s of the test step's timeout, and 1080 s - the timeout - on
@@ -313,7 +312,7 @@ jobs:
       - name: the guards of this part
         # The timeout is stated for the reason the race job and the coverage
         # gate both state theirs: Go allows ten minutes PER PACKAGE by default,
-        # this job allows thirty-five for all of it, and internal/guard is one
+        # this job allows twenty for all of it, and internal/guard is one
         # package holding almost every test there is. A run that went past the
         # first without approaching the second would die as a stack trace out
         # of whichever test happened to be running, which is what the coverage
@@ -323,13 +322,6 @@ jobs:
         # on windows, 491 s on macOS. macOS therefore had 109 s of room under a
         # limit nobody had chosen, and the same fleet was measured swinging by
         # more than 25 percent between two runs of one branch.
-        #
-        # 30 minutes rather than 18 since 2026-12-16. Part 0 took 1080 s on
-        # ubuntu and on macOS on the commit of release 0.7.0 and stopped there,
-        # almost all of the growth one guard, TestSmallestIsTheSmallestFile:
-        # 554 to 636 s in a part, 2.6 s alone (docs O384). The limit comes back
-        # down once that cause is gone, because a limit raised and met again is
-        # the wrong shape - the split into parts above is the right one.
         #
         # The part's tests reach the binary through a file (TFG_GUARD_PART,
         # read by TestMain in internal/guard/guardpart_test.go), not through
@@ -342,7 +334,7 @@ jobs:
         run: |
           set -euo pipefail
           bash .github/scripts/guard_part.sh pick "$PART" "$PARTS" "$PART"
-          TFG_GUARD_PART=mine.txt go test -tags "$(cat .github/build-tags)" ./internal/guard/ -count=1 -timeout 30m -v 2>&1 | tee part.log
+          TFG_GUARD_PART=mine.txt go test -tags "$(cat .github/build-tags)" ./internal/guard/ -count=1 -timeout 18m -v 2>&1 | tee part.log
           bash .github/scripts/guard_part.sh ran part.log
         shell: bash
 
