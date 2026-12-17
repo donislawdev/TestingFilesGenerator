@@ -248,6 +248,9 @@ func Register(d Descriptor) {
 	if format.AnyConditional(d.Settings) {
 		panic(fmt.Sprintf("tool: %q declares a setting with a condition, which only a format keeps", d.ID))
 	}
+	if format.AnyDefaultBy(d.Settings) {
+		panic(fmt.Sprintf("tool: %q declares a default by another setting, which only a preset keeps", d.ID))
+	}
 	for i := range d.Settings {
 		format.SortChoices(d.Settings[i].Choices)
 	}

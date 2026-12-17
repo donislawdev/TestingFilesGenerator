@@ -171,6 +171,11 @@ type Property struct {
 	// the way a person would write it. Empty means the format works it out -
 	// a picture size chosen to fit the requested bytes, for instance.
 	Default string
+	// DefaultBy is the default of a setting whose default a choice declared
+	// before it decides - a server's limit, by the server. Zero for every
+	// setting with one default or none. Only a preset declares one, see
+	// DefaultBy.
+	DefaultBy DefaultBy
 	// Detail is one sentence for a person, and it is what tfg formats prints
 	// and what a window shows beside the field.
 	Detail string
@@ -194,31 +199,12 @@ type Property struct {
 	// change anything. The zero value means always. See Condition.
 	OnlyWhen Condition
 
-	// Secret marks a value that is a credential rather than a description of
-	// the file, and there is exactly one of them today: the password an
-	// archive is locked with.
-	//
-	// It does NOT mean the value is hidden. A locked fixture whose password is
-	// not written down is worth nothing, so the manifest records it on purpose
-	// and says so in that property's own Detail. What this flag decides is
-	// everything AROUND that one deliberate place: the recorded command line
-	// does not repeat it, and the manifest that carries it is written for its
-	// owner rather than for everyone on the machine.
-	//
-	// Declared here rather than known by the places that care, because a
-	// second secret property added later would otherwise have to find them.
-	Secret bool
-
-	// Long marks free text whose value is long by nature - a checksum of 64 or
-	// 128 digits - so a window gives its box the whole row, as it gives a path.
-	//
-	// It says something about the value rather than about pixels, and a
-	// terminal has nothing to do with it. Every other box of text is as wide
-	// as a short name (the owner's report of 2026-09-21), which is right for a
-	// name and showed about twenty of the sixty four digits a pasted sha256
-	// has (docs/NARZEDZIA-SUMY-2026-09-29.md §14, the owner's decision of
-	// 2026-09-30). Ignored by every kind but text.
-	Long bool
+	// Text is what a value of kind text is, where that changes how it is
+	// handled: a credential (TextSecret) or a value long by nature
+	// (TextLong). TextPlain for every other setting. One field rather than
+	// two switches, since a value is one or the other - a password is not
+	// long, and a checksum is no credential. Ignored by every kind but text.
+	Text TextKind
 
 	// Extensions are the values of a choice that change what the name of a
 	// file ends in, each with the ending it gets - a layout that makes one
@@ -325,6 +311,40 @@ type Descriptor struct {
 	// the type shape guard watches.
 	Container *Members
 }
+
+// TextKind is what a text value is - see Property.Text.
+type TextKind int
+
+const (
+	// TextPlain is every text that is neither of the two below: a name, a
+	// colour, a template.
+	TextPlain TextKind = iota
+
+	// TextSecret marks a value that is a credential rather than a description
+	// of the file: the password an archive or a PDF is locked with.
+	//
+	// It does NOT mean the value is hidden. A locked fixture whose password is
+	// not written down is worth nothing, so the manifest records it on purpose
+	// and says so in that property's own Detail. What this decides is
+	// everything AROUND that one deliberate place: the recorded command line
+	// does not repeat it, and the manifest that carries it is written for its
+	// owner rather than for everyone on the machine.
+	//
+	// Declared here rather than known by the places that care, because a
+	// second secret property added later would otherwise have to find them.
+	TextSecret
+
+	// TextLong marks free text whose value is long by nature - a checksum of
+	// 64 or 128 digits - so a window gives its box the whole row, as it gives a path.
+	//
+	// It says something about the value rather than about pixels, and a
+	// terminal has nothing to do with it. Every other box of text is as wide
+	// as a short name (the owner's report of 2026-09-21), which is right for a
+	// name and showed about twenty of the sixty four digits a pasted sha256
+	// has (docs/NARZEDZIA-SUMY-2026-09-29.md §14, the owner's decision of
+	// 2026-09-30).
+	TextLong
+)
 
 // Allows reports whether raw is a value this property accepts, and says what
 // is wrong when it is not.

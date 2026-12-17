@@ -146,4 +146,9 @@ var probedPart2 = map[string]string{
 		"and broken on 2026-12-16 by sharing a body from the floor rather than the end of the gap: red, a GIF body of 801 B did not plan.",
 	"TestTheCountRefusalOffersOnlyWhatBuilds": "its own canary - fewer files under the file-limit as it was must be refused - " +
 		"and broken on 2026-12-16 by offering fewer files without asking the share: red, max-files 2 was offered and refused.",
+	"TestALimitBoxSaysTheDefaultOfTheServerChosenAboveIt": "it asserts that each box said at least two things across the stacks, " +
+		"so a box that never moved cannot pass, and its own canary reads the last box against another stack's default - " +
+		"and broken on 2026-12-17 by taking sayDefaults out of applying.show: red, sixteen lines, every box empty.",
+	"TestADefaultByAChoiceIsRefusedWhereNothingCouldKeepIt": "its own canary - a declaration that keeps every rule must be taken - " +
+		"and eight broken declarations, each of which has to be refused, so a check that refused everything or nothing is red.",
 }

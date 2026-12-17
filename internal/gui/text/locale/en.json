@@ -14,6 +14,16 @@
     "hash": "sha256-22ad56774302",
     "other": "default {{.Default}}"
   },
+  "AllowedDefaultBy": {
+    "description": "The start of the sentence under a setting a format, a preset or a damage declares, saying what it takes. The values in it - true, 2mb, the numbers, the default, the names a recipe writes - stay as they are. Carries these values, each of which has to stay spelled exactly that way: {{.Setting}}, {{.Each}}.",
+    "hash": "sha256-92af78fe5cc9",
+    "other": "default by {{.Setting}}: {{.Each}}"
+  },
+  "AllowedDefaultFor": {
+    "description": "The start of the sentence under a setting a format, a preset or a damage declares, saying what it takes. The values in it - true, 2mb, the numbers, the default, the names a recipe writes - stay as they are. Carries these values, each of which has to stay spelled exactly that way: {{.Default}}, {{.Choice}}.",
+    "hash": "sha256-1187c96fab02",
+    "other": "{{.Default}} for {{.Choice}}"
+  },
   "AllowedDuration": {
     "description": "The start of the sentence under a setting a format, a preset or a damage declares, saying what it takes. The values in it - true, 2mb, the numbers, the default, the names a recipe writes - stay as they are.",
     "hash": "sha256-3d499c646dc1",
@@ -28,6 +38,11 @@
     "description": "A note under two settings of a format whose product has a ceiling. Of and By are the names a recipe writes and stay as they are. Carries these values, each of which has to stay spelled exactly that way: {{.Of}}, {{.By}}, {{.Max}}, {{.Unit}}, {{.Why}}.",
     "hash": "sha256-890007fb5262",
     "other": "{{.Of}} times {{.By}} cannot pass {{.Max}} {{.Unit}}, because {{.Why}}"
+  },
+  "AllowedNoLimitFor": {
+    "description": "The start of the sentence under a setting a format, a preset or a damage declares, saying what it takes. The values in it - true, 2mb, the numbers, the default, the names a recipe writes - stay as they are. Carries one value, {{.Choice}}, which has to stay spelled exactly that way.",
+    "hash": "sha256-cf090b0478da",
+    "other": "no limit for {{.Choice}}"
   },
   "AllowedOneOf": {
     "description": "The start of the sentence under a setting a format, a preset or a damage declares, saying what it takes. The values in it - true, 2mb, the numbers, the default, the names a recipe writes - stay as they are. Carries one value, {{.Values}}, which has to stay spelled exactly that way.",
@@ -68,6 +83,11 @@
     "description": "The start of the sentence under a setting a format, a preset or a damage declares, saying what it takes. The values in it - true, 2mb, the numbers, the default, the names a recipe writes - stay as they are. Carries these values, each of which has to stay spelled exactly that way: {{.What}}, {{.Default}}.",
     "hash": "sha256-a8076abaa30c",
     "other": "{{.What}}, default {{.Default}}"
+  },
+  "AllowedWithDefaultBy": {
+    "description": "The start of the sentence under a setting a format, a preset or a damage declares, saying what it takes. The values in it - true, 2mb, the numbers, the default, the names a recipe writes - stay as they are. Carries these values, each of which has to stay spelled exactly that way: {{.What}}, {{.Setting}}, {{.Each}}.",
+    "hash": "sha256-8bdb09577154",
+    "other": "{{.What}}, default by {{.Setting}}: {{.Each}}"
   },
   "BatchHeading": {
     "description": "Shown in the window. Carries one value, {{.Number}}, which has to stay spelled exactly that way.",
@@ -901,6 +921,11 @@
     "description": "Stands in an empty box, in a quieter colour than a value. Carries one value, {{.Value}}, which has to stay spelled exactly that way.",
     "hash": "sha256-aaa21a9c2770",
     "other": "default: {{.Value}}"
+  },
+  "PlaceholderNoLimit": {
+    "description": "Stands in an empty box, in a quieter colour than a value.",
+    "hash": "sha256-b53557b24e11",
+    "other": "no limit"
   },
   "PlaceholderNotSet": {
     "description": "Stands in an empty box, in a quieter colour than a value.",

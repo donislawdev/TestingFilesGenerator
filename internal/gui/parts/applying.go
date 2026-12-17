@@ -65,7 +65,8 @@ type applyingRow struct {
 
 // wire shows the rows that apply now, and has every setting another one
 // depends on show them again whenever it changes. Nothing at all for a
-// declaration with no condition, which is every one but a picture's today.
+// declaration with no condition and no default by a choice, which is every one
+// but a picture's and the limits of server-limits today.
 //
 // The setting depended on is a menu, a switch, or a box holding a number or a
 // text (format.Is) - and the control is told once where to report
@@ -96,6 +97,9 @@ func (a *applying) dependedOn() map[string]bool {
 	}
 	for _, f := range a.fields {
 		read(f.Declared.OnlyWhen.Settings()...)
+		if by := f.Declared.DefaultBy; !by.IsZero() {
+			read(by.Setting)
+		}
 	}
 	for _, r := range a.required {
 		read(append(r.When.Settings(), r.Must.Setting)...)
@@ -119,9 +123,22 @@ func (a *applying) listenTo(control fyne.CanvasObject) {
 // rows it is pointed at are shown afresh.
 func showAgain(_ string, to *applying) { to.show() }
 
+// sayDefaults has every box whose default a choice decides (format.DefaultBy)
+// say the default of the value the choice holds now - "default: 1mb" for
+// nginx, "default: 8mb" once PHP is chosen.
+func (a *applying) sayDefaults() {
+	for _, f := range a.fields {
+		if by := f.Declared.DefaultBy; !by.IsZero() && f.placeHolder != nil {
+			f.placeHolder(leftAloneBy(f.Declared, valueIn(a.fields, by.Setting)))
+		}
+	}
+}
+
 // show puts on the screen the rows whose settings apply with the values the
-// fields hold now, and takes the others off it.
+// fields hold now, and takes the others off it, and has each box say the
+// default the choices above it give it.
 func (a *applying) show() {
+	a.sayDefaults()
 	headings := map[fyne.CanvasObject]bool{}
 	for i, r := range a.rows {
 		on := appliesAt(a.fields, i)

@@ -285,7 +285,7 @@ var properties = []format.Property{
 	},
 	{
 		Name: archive.Password, Kind: format.PropertyText, Group: lockGroup,
-		Secret:   true,
+		Text:     format.TextSecret,
 		OnlyWhen: whileLocked,
 		Shape:    passwordShape,
 		Detail: "The password a reader asks for before it opens the document. Left empty, the document opens " +
@@ -293,7 +293,7 @@ var properties = []format.Property{
 	},
 	{
 		Name: ownerPasswordKey, Kind: format.PropertyText, Group: lockGroup,
-		Secret:   true,
+		Text:     format.TextSecret,
 		OnlyWhen: whileLocked,
 		Requires: []format.Requirement{permissionsNeedAnOwner},
 		Shape:    passwordShape,

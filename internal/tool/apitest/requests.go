@@ -54,7 +54,7 @@ func init() {
 func requestSettings() []format.Property {
 	return []format.Property{
 		{
-			Name: SettingURL, Kind: format.PropertyText, Long: true,
+			Name: SettingURL, Kind: format.PropertyText, Text: format.TextLong,
 			Shape: "an address starting with http:// or https://",
 			Detail: "The address every file is sent to, such as http://127.0.0.1:8080/upload on a server of your own. " +
 				"It only goes into the file written here, and nothing connects to it until you run that file.",
@@ -85,7 +85,7 @@ func requestSettings() []format.Property {
 				" in the Authorization header when they run. The token is never written into the file.",
 		},
 		{
-			Name: SettingOutput, Kind: format.PropertyText, Long: true,
+			Name: SettingOutput, Kind: format.PropertyText, Text: format.TextLong,
 			Shape: "a folder",
 			Detail: "The folder the requests are written into. Left empty, they go beside the manifest, " +
 				"and tfg verify then lists them as a file the run did not write.",

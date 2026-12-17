@@ -14,6 +14,16 @@ because it turns other people's test suites red.
 
 ## [Unreleased]
 
+### Changed
+
+- **The limit boxes of `server-limits` say the default of the stack you
+  chose.** In the window an empty request, file or file count limit now reads
+  `default: 1mb` for nginx and `default: 8mb` once you choose PHP, or
+  `default: no limit` where the stack has none. Before, they said "worked out
+  from the size", which was not true of a server's limit. `tfg preset show
+  server-limits` lists the default of each stack beside each limit, and
+  `--json` adds `default_by` with the same values.
+
 ## [0.7.0] - 2026-12-16
 
 ### Added

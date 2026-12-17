@@ -123,6 +123,7 @@ func presetEntryFor(p preset.Preset) presetEntry {
 			Name: param.Name, Kind: string(param.Kind),
 			Min: param.Min, Max: param.Max, Unit: param.Unit,
 			Choices: param.Choices, Default: param.Default, Detail: param.Detail,
+			DefaultBy: defaultByOf(param),
 		})
 	}
 	return presetEntry{

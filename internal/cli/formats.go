@@ -93,6 +93,26 @@ type propertyEntry struct {
 	// condition, the simple ones too, so a script needs to read one key.
 	// Added on 2026-12-01 (docs/USTAWIENIA-WARUNKOWE-2026-12-01.md).
 	AppliesWhen [][]conditionEntry `json:"applies_when,omitempty"`
+	// DefaultBy is the default of a setting whose default a choice decides:
+	// the choice, and the default for each of its values, with an empty
+	// string for a value that gives no limit at all. Absent for every setting
+	// with one default or none, and only a preset's parameters have it.
+	// Added on 2026-12-17 (O383).
+	DefaultBy *defaultByEntry `json:"default_by,omitempty"`
+}
+
+// defaultByEntry is a format.DefaultBy as --json writes it.
+type defaultByEntry struct {
+	Setting  string            `json:"setting"`
+	Defaults map[string]string `json:"defaults"`
+}
+
+// defaultByOf is p's DefaultBy for --json, or nothing when it has none.
+func defaultByOf(p format.Property) *defaultByEntry {
+	if p.DefaultBy.IsZero() {
+		return nil
+	}
+	return &defaultByEntry{Setting: p.DefaultBy.Setting, Defaults: p.DefaultBy.Defaults}
 }
 
 // conditionEntry is one test of a format.Condition as --json writes it: the

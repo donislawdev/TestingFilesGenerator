@@ -190,8 +190,8 @@ MUTATIONS = [
     (
         "the archive password stops being declared a credential",
         "internal/format/archive/archive.go",
-        "Secret:   true,",
-        "Secret:   false,",
+        "Text:     format.TextSecret,",
+        "Text:     format.TextPlain,",
         "TestTheRecordAndTheRegistryAgreeOnWhatIsACredential",
     ),
     # --- the build tags reach every build, including the ones people type (2026-09-06) ---
@@ -2238,7 +2238,7 @@ MUTATIONS = [
         # entry beside this one already proves the too-narrow direction.
         "a box for a number goes back to running the width of the form",
         "internal/gui/parts/property.go",
-        "	return Sized(fyne.Max(NumericWidth, roomFor(leftAlone(p, ofATool))), control)",
+        "	return Sized(fyne.Max(NumericWidth, roomForEvery(leftAloneEvery(p, ofATool))), control)",
         "	return Sized(ColumnWidth, control)",
         "TestABoxForANumberIsNotAsWideAsTheForm",
     ),
@@ -2248,7 +2248,7 @@ MUTATIONS = [
         # mid-word.
         "a box for a number is too narrow to show its own placeholder",
         "internal/gui/parts/property.go",
-        "	return Sized(fyne.Max(NumericWidth, roomFor(leftAlone(p, ofATool))), control)",
+        "	return Sized(fyne.Max(NumericWidth, roomForEvery(leftAloneEvery(p, ofATool))), control)",
         "	return Numeric(control)",
         "TestABoxIsWideEnoughForItsOwnPlaceholder",
     ),
@@ -10094,7 +10094,7 @@ MUTATIONS = [
         "internal/gui/parts/property.go",
         # Repointed 2026-09-23: unsized, a box takes one column of the grid,
         # so the defect is a width as wide as the form.
-        "\tcase p.Kind == format.PropertyText:\n\t\treturn Sized(fyne.Max(TextWidth, roomFor(leftAlone(p, ofATool))), control)\n",
+        "\tcase p.Kind == format.PropertyText:\n\t\treturn Sized(fyne.Max(TextWidth, roomForEvery(leftAloneEvery(p, ofATool))), control)\n",
         "\tcase p.Kind == format.PropertyText:\n\t\treturn Sized(ColumnWidth, control)\n",
         "TestOnlyAPathTakesTheWholeRow",
     ),
@@ -17737,7 +17737,7 @@ MUTATIONS = [
         # a screen somebody may be sharing.
         "a password refused for changing nothing is printed in the refusal",
         "internal/format/requirement.go",
-        "Hidden: p.Secret,",
+        "Hidden: p.Text == TextSecret,",
         "Hidden: false,",
         "TestTheTwoHalvesOfALockHaveToAgree",
     ),

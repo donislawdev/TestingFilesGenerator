@@ -163,7 +163,7 @@ var axes = map[string]format.Property{
 	},
 	Password: {
 		Name: Password, Kind: format.PropertyText,
-		Secret:   true,
+		Text:     format.TextSecret,
 		OnlyWhen: whileLocked,
 		Requires: []format.Requirement{LockNeedsAPassword},
 		Shape:    "the password, in plain text",

@@ -94,6 +94,26 @@ var serverStacks = map[string]serverStack{
 	"aspnet": {name: "ASP.NET Core", body: 30000000, bodyText: "30000000", json: true},
 }
 
+// stackDefaults is the default of one limit for every stack, read off the
+// table above, so the default a box shows and the one a run uses are one
+// number. Nothing where the stack has no such limit.
+func stackDefaults(of func(serverStack) string) format.DefaultBy {
+	d := format.DefaultBy{Setting: stackParam, Defaults: make(map[string]string, len(serverStacks))}
+	for id, s := range serverStacks {
+		d.Defaults[id] = of(s)
+	}
+	return d
+}
+
+// filesText is the file count limit of s as --max-files writes it, or nothing
+// where s has no such limit.
+func filesText(s serverStack) string {
+	if s.files == 0 {
+		return ""
+	}
+	return strconv.Itoa(s.files)
+}
+
 func stackIDs() []string {
 	out := make([]string, 0, len(serverStacks))
 	for id := range serverStacks {
@@ -119,17 +139,20 @@ func init() {
 			},
 			{
 				Name: bodyLimitParam, Kind: format.PropertySize,
+				DefaultBy: stackDefaults(func(s serverStack) string { return s.bodyText }),
 				Detail: "The largest request your server takes, the form and its files together. " +
 					"Leave it empty for the default of the stack.",
 			},
 			{
 				Name: fileLimitParam, Kind: format.PropertySize,
+				DefaultBy: stackDefaults(func(s serverStack) string { return s.fileText }),
 				Detail: "The largest single file your server takes. Leave it empty for the default of the stack, " +
 					"or for no such limit where the stack has none.",
 			},
 			{
 				Name: maxFilesParam, Kind: format.PropertyInt,
 				Min: 0, Max: mostFiles, Unit: "files",
+				DefaultBy: stackDefaults(filesText),
 				Detail: "How many files your server takes in one request. Leave it empty for the default of the stack. " +
 					"0 means no such limit, and leaves those files out of the set.",
 			},

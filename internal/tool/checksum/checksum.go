@@ -90,7 +90,7 @@ func init() {
 					"crc32 is the one ZIP and PNG use, not the one cksum prints.",
 			},
 			{
-				Name: SettingExpect, Kind: format.PropertyText, Long: true,
+				Name: SettingExpect, Kind: format.PropertyText, Text: format.TextLong,
 				Shape: "a checksum in hexadecimal",
 				Detail: "The checksum the file should have. The algorithm is told from its length, " +
 					"and worked out even when it is not chosen above.",
