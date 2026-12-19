@@ -177,7 +177,7 @@ ruamel-yaml==0.19.1
     # via semgrep
 semantic-version==2.10.0
     # via semgrep
-semgrep==1.188.0
+semgrep==1.189.0
     # via -r requirements-semgrep.in
 sse-starlette==3.5.0
     # via mcp
