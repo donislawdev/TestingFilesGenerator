@@ -91,7 +91,7 @@ go 1.27.5
 require (
 	fyne.io/fyne/v2 v2.8.4
 	github.com/gen2brain/gav1d v0.4.1
-	github.com/gen2brain/jxl v0.2.2
+	github.com/gen2brain/jxl v0.2.3
 	github.com/goccy/go-yaml v1.19.2
 	github.com/godbus/dbus/v5 v5.2.2
 	github.com/nicksnyder/go-i18n/v2 v2.7.0
