@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -113,11 +114,24 @@ func TestAPageOfPicturesTooLargeToCountIsRefused(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = d.Generator.Plan(format.Request{Bytes: 65536, Seed: 7741,
-		Properties: map[string]string{"inline": "10000", "inline_format": "svg", "inline_size": "100000gb"}})
-	var above *format.AboveMaximumError
-	if !errors.As(err, &above) || above.Maximum != int64(1)<<60 {
-		t.Errorf("ten thousand pictures of 100000 GB each were answered with %v, not a refusal at the ceiling", err)
+	const ceiling = int64(1) << 60
+	for _, tc := range []struct {
+		what, count, size string
+		bytes             int64
+	}{
+		{"ten thousand pictures of 100000 GB each", "10000", "100000gb", 65536},
+		// In base64 a thousand of these end 40 kB under the ceiling, and the
+		// thousand lines they stand on take 60 kB, so the pictures fit and the
+		// page does not.
+		{"pictures that fit under the ceiling on lines that do not", "1000",
+			strconv.FormatInt((ceiling/1000-40)/4*3, 10), ceiling},
+	} {
+		_, err = d.Generator.Plan(format.Request{Bytes: tc.bytes, Seed: 7741,
+			Properties: map[string]string{"inline": tc.count, "inline_format": "svg", "inline_size": tc.size}})
+		var above *format.AboveMaximumError
+		if !errors.As(err, &above) || above.Maximum != ceiling {
+			t.Errorf("%s: answered with %v, not a refusal at the ceiling", tc.what, err)
+		}
 	}
 }
 

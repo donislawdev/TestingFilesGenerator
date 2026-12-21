@@ -1,21 +1,16 @@
 # Mutation testing: every guard broken on purpose, to see that it notices.
 #
 # A green suite says the code does what the guards check. It does not say the
-# guards check anything - that sentence needs each one broken on purpose, and
-# internal/guard/mutation/entries.py holds one entry per break. Until
-# 2026-10-15 the entries lived outside the repository and ran on one machine,
-# where a full pass took over an hour and was rarely run. Of 1779 entries that
-# day, 236 had been proven against the code as it stood.
+# guards check anything - that sentence needs a guard broken on purpose, and
+# internal/guard/mutation/entries.py holds one entry per break: of a promise to
+# the user, and at most one for a guard.
 #
-# Two kinds of run, one path through the same jobs:
-#
-#   - weekly, and by hand from the Actions tab: every entry, cut into sixteen
-#     parts that run side by side. Red when a mutation is not caught. This is
-#     what catches a guard that stopped reaching its code through a change in
-#     a third file, which no selection by file can see.
-#   - on a pull request: only the entries the change reaches - the file an
-#     entry mutates, the file its guard is in, or the entry itself. Reported
-#     and never red for now, while the runner earns trust on these machines.
+# Every entry runs once a week, cut into parts that run side by side, and red
+# when a mutation is not caught. This is what notices a guard that stopped
+# reaching its code through a change in a third file. By hand it runs from the
+# Actions tab, on any branch, whole or only what the branch changed. Not on a
+# pull request: nothing there waited for the answer, and the parts took most of
+# the machines a free plan runs at once from the checks something does wait for.
 #
 # The plan job decides how many entries and parts there are, each part judges
 # its own share in disposable copies of the tree, and the report job puts the
@@ -24,21 +19,23 @@
 name: mutation
 
 on:
-  pull_request:
   schedule:
     # Sunday night. Monday morning already holds the fuzzing job of ci.yml at
-    # 04:17, the OSV scan at 05:17 and the tool versions at 06:00, and this
-    # run takes sixteen of the twenty jobs a free plan runs at once.
+    # 04:17, the OSV scan at 05:17 and the tool versions at 06:00.
     - cron: "37 1 * * 0"
   workflow_dispatch:
+    inputs:
+      since:
+        description: "Only the entries changed since here, for example origin/main (empty: every entry)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
 
-# A newer push to the same pull request makes the older run worthless, so it
-# is cancelled rather than left to hold sixteen machines.
+# A newer run of the same branch makes the older one worthless.
 concurrency:
-  group: mutation-${{ github.event.pull_request.number || github.ref }}
+  group: mutation-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -61,8 +58,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-          # The whole history, because a pull request is compared with its
-          # base and the base has to be here to be compared with.
+          # The whole history, because a branch is compared with where it
+          # started, and that has to be here to be compared with.
           fetch-depth: 0
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
@@ -76,7 +73,7 @@ jobs:
       - name: the plan
         id: plan
         env:
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+          BASE: ${{ inputs.since }}
         run: |
           python internal/guard/mutation/mutate.py --plan ${BASE:+--changed "$BASE"} >> "$GITHUB_OUTPUT"
           if grep -qx 'entries=0' "$GITHUB_OUTPUT"; then
@@ -122,7 +119,7 @@ jobs:
         # found there as a part that did not report.
         continue-on-error: true
         env:
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+          BASE: ${{ inputs.since }}
           SHARD: ${{ matrix.shard }}
           PARTS: ${{ needs.plan.outputs.parts }}
         run: >
@@ -165,9 +162,6 @@ jobs:
         env:
           ENTRIES: ${{ needs.plan.outputs.entries }}
           PARTS: ${{ needs.plan.outputs.parts }}
-          # Red on the weekly run and on a run by hand. On a pull request the
-          # same findings are warnings until the runner has earned trust here.
-          GATE: ${{ github.event_name != 'pull_request' && '--gate' || '' }}
         run: >
           python internal/guard/mutation/report.py --dir results
-          --entries "$ENTRIES" --shards "$PARTS" $GATE
+          --entries "$ENTRIES" --shards "$PARTS"

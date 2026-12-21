@@ -932,8 +932,8 @@ MUTATIONS = [
         # still be valid Markdown, so size and determinism see nothing.
         "markdown stops emitting structure and becomes plain prose",
         "internal/format/md/md.go",
-        "buf = appendBlock(buf, rng)",
-        "buf = buf[:mark]",
+        "switch rng.IntN(6) {",
+        "switch 6 + rng.IntN(6) {",
         "TestAMarkdownDocumentCarriesRealStructure",
     ),
     (
@@ -8869,7 +8869,7 @@ MUTATIONS = [
         "the smallest file a damage announces stops following its declaration",
         "internal/cli/damagecmd.go",
         "\treturn engine.DamageFloor(d)",
-        "\treturn 1",
+        "\treturn min(engine.DamageFloor(d), 1)",
         "TestTheSmallestFileTheDamageCommandAnnouncesIsOneARunAccepts",
     ),
     (

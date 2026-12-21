@@ -10,11 +10,9 @@ before the first entry, and every one of those leaves no file at all. Counting
 only the files that arrived would turn a run that checked half the entries
 into one that reads exactly like a whole one.
 
-    python internal/guard/mutation/report.py --dir results --entries 1779 --shards 16 [--gate]
+    python internal/guard/mutation/report.py --dir results --entries 717 --shards 7
 
---gate makes uncaught mutations fail the run. Without it they are reported as
-warnings and the run stays green, which is how pull requests are reported
-while the runner earns trust on CI.
+A mutation nobody caught, or a part that did not answer, ends it with 1.
 """
 import argparse
 import collections
@@ -46,7 +44,6 @@ def main() -> int:
     ask.add_argument("--dir", type=Path, required=True, help="where the parts' JSON files are")
     ask.add_argument("--entries", type=int, required=True, help="how many entries the plan chose")
     ask.add_argument("--shards", type=int, required=True, help="how many parts the plan made")
-    ask.add_argument("--gate", action="store_true", help="fail the run on any uncaught mutation")
     ask.add_argument("--summary", type=Path, default=os.environ.get("GITHUB_STEP_SUMMARY"),
                      help="where to write the summary (default: the step summary)")
     args = ask.parse_args()
@@ -81,12 +78,11 @@ def main() -> int:
     unjudged = sorted((v for v in verdicts if v["verdict"] in ("UNJUDGED", "CAPPED")),
                       key=lambda v: v["index"])
 
-    level = "error" if args.gate else "warning"
     for v in failing:
-        print(f"::{level} title=mutation {v['verdict']}::"
+        print(f"::error title=mutation {v['verdict']}::"
               + command_text(f"{v['label']} - {v['guard']} in {v['file']}"))
     for problem in problems:
-        print(f"::{level} title=mutation run::" + command_text(problem))
+        print("::error title=mutation run::" + command_text(problem))
 
     lines = ["## Mutation run", ""]
     lines.append(f"{args.entries} entries planned in {args.shards} part(s), "
@@ -132,8 +128,7 @@ def main() -> int:
     else:
         print(text)
 
-    red = bool(failing or problems)
-    return 1 if red and args.gate else 0
+    return 1 if failing or problems else 0
 
 
 if __name__ == "__main__":

@@ -5,7 +5,6 @@ import (
 	"errors"
 	"sync"
 	"testing"
-	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
@@ -121,26 +120,23 @@ func TestAContainerStopsBetweenTheFilesItPlans(t *testing.T) {
 }
 
 // TestTheEngineHandsTheStopToAContainerItIsPlanning is the other half: the
-// containers listen, and the engine has to be the one talking to them. A page
-// of ten thousand small pictures takes over a minute to plan, so a run stopped
-// a moment in has to end long before that, with the stop.
+// containers listen, and the engine has to be the one talking to them. The same
+// countdown, long enough for every question the engine asks itself, so it runs
+// out only among the forty pictures of the page - and only if the page was
+// given it. No clock: an engine that keeps the stop to itself still notices it,
+// once the last picture is planned, so how long that took says nothing.
 func TestTheEngineHandsTheStopToAContainerItIsPlanning(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	go func() {
-		time.Sleep(200 * time.Millisecond)
-		cancel()
-	}()
-	start := time.Now()
-	_, err := engine.PlanContext(ctx, []engine.Target{{
-		ID: "g", Format: "html", Sizes: engine.Uniform(1, 1<<30), Label: true,
-		Properties: map[string]string{"inline": "10000", "inline_size": "8kb"},
-	}}, engine.Options{OutDir: t.TempDir(), Seed: 7741})
-	took := time.Since(start)
-	if !errors.Is(err, context.Canceled) {
-		t.Errorf("planning a page of ten thousand pictures, stopped after 200 ms, ended with %v after %v, not the stop", err, took)
+	plan := func(pictures string) error {
+		_, err := engine.PlanContext(newCountdown(20), []engine.Target{{
+			ID: "g", Format: "html", Sizes: engine.Uniform(1, 1<<20), Label: true,
+			Properties: map[string]string{"inline": pictures, "inline_size": "1kb"},
+		}}, engine.Options{OutDir: t.TempDir(), Seed: 7741})
+		return err
 	}
-	if took > 20*time.Second {
-		t.Errorf("planning stopped after 200 ms took %v to notice", took)
+	if err := plan("0"); err != nil {
+		t.Fatalf("a page with no pictures in it already ends with %v, so the stop below would not be the page's", err)
+	}
+	if err := plan("40"); !errors.Is(err, context.Canceled) {
+		t.Errorf("a page of forty pictures, stopped after twenty questions, ended with %v, not the stop", err)
 	}
 }

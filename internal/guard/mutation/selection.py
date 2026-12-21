@@ -1,7 +1,7 @@
 """Which entries a run takes: all of them, or the ones a change reaches.
 
-A pull request runs the entries its change reaches, and the weekly run takes
-every one. An entry is reached when the change touches
+The weekly run takes every one, and a run by hand can take the ones a branch
+reaches. An entry is reached when the change touches
 
   - the file the entry mutates,
   - the file its guard lives in, or
@@ -38,9 +38,9 @@ RUNNER_FILES = frozenset({
 })
 
 # How a run is cut into jobs. A job takes about this many entries, and there
-# are never more than this many jobs. Sixteen of the twenty jobs a free plan
-# runs at once leaves room for the other workflows, and the weekly run of every
-# entry fills sixteen. The first measured run is what these numbers wait for.
+# are never more than this many jobs, which leaves four of the twenty a free
+# plan runs at once to the other workflows. Measured on 2026-12-20: 134 entries
+# at three at a time took a job 11 to 19 minutes, most of it the entries.
 ENTRIES_PER_SHARD = 110
 MOST_SHARDS = 16
 
@@ -120,9 +120,9 @@ def shard_count(selected: int) -> int:
 def canary(entries: list[tuple], guards: dict[str, str]) -> list[str]:
     """What is wrong with the selection, asked of a case whose answer is known.
 
-    Run before every plan. A selection that quietly picks nothing turns every
-    pull request into a green run of zero entries, and nothing else would ever
-    say so - the guard would not be reached, and it would be green honestly.
+    Run before every plan. A selection that quietly picks nothing turns a run
+    into a green one of zero entries, and nothing else would ever say so - the
+    guard would not be reached, and it would be green honestly.
     """
     faults = []
     if not entries:
