@@ -328,8 +328,8 @@ func physical(dir string) (string, error) {
 	if err != nil || runtime.GOOS == "windows" {
 		return abs, err
 	}
-	if real, err := filepath.EvalSymlinks(abs); err == nil {
-		return real, nil
+	if followed, err := filepath.EvalSymlinks(abs); err == nil {
+		return followed, nil
 	}
 	return abs, nil
 }

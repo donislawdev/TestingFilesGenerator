@@ -384,7 +384,7 @@ class Source {
 // list is not offered as what this call takes.
 function refusedPlan(shown, preset, err) {
   const unknown = /^flag provided but not defined: -+(\S+)/m.exec(err.stderr);
-  const known = [...err.stderr.matchAll(/^\s+-([a-z][a-z0-9-]*)\b/gm)]
+  const known = [...err.stderr.matchAll(/^[ \t]+-([a-z][a-z0-9-]*)\b/gm)]
     .map((m) => m[1])
     .filter((name) => !Object.hasOwn(reserved, name));
   if (unknown && known.length > 0) {

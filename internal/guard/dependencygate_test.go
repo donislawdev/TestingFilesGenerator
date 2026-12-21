@@ -156,6 +156,13 @@ func TestTheDependencyGateRefusesALicenceThisProjectCannotDistribute(t *testing.
 			0,
 		},
 		{
+			// The packages the reference tools read files with, on a runner.
+			"a package the reference tools need, under a licence the list does not name",
+			[]dep{{"change_type": "added", "ecosystem": "pip", "manifest": ".github/requirements-oracle.txt",
+				"name": "pillow", "version": "13.0.0", "license": "MIT-CMU"}},
+			0,
+		},
+		{
 			// What the Python package itself depends on is still asked: its
 			// pyproject.toml is a manifest of something people install.
 			"the same licence in the manifest of the Python package",

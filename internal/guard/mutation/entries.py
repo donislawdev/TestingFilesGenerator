@@ -212,8 +212,8 @@ MUTATIONS = [
     (
         "the install instructions drop the tag again",
         "README.md",
-        "go install -tags noasm github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest",
-        "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest",
+        'cd TestingFilesGenerator\ngo build -tags "$(cat .github/build-tags)" ./cmd/tfg\n',
+        "cd TestingFilesGenerator\ngo build ./cmd/tfg\n",
         "TestTheInstallInstructionsCarryTheBuildTags",
     ),
     # --- a stopped run says so in our own words (2026-09-06) ---
@@ -318,8 +318,8 @@ MUTATIONS = [
     (
         "the claim stops being exclusive, so it writes through whatever holds the name",
         "internal/core/createnew.go",
-        "os.O_WRONLY|os.O_CREATE|os.O_EXCL, perm",
-        "os.O_WRONLY|os.O_CREATE, perm",
+        "os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, perm",
+        "os.OpenFile(path, os.O_WRONLY|os.O_CREATE, perm",
         "TestCreateNewCreatesOnlyWhenTheNameIsFree",
     ),
     (
@@ -5821,7 +5821,7 @@ MUTATIONS = [
         "one container declares a shared setting its own way instead of the shared way",
         "internal/format/zip/zip.go",
         "\t\tProperties: archive.Axes(archive.Entries, archive.EntryFormat, archive.EntrySize,\n\t\t\tarchive.Compression, archive.Depth, archive.DirectoryEntries,\n\t\t\t// The method first, because the password says something only\n\t\t\t// once there is one, and a condition names what is above it.\n\t\t\tarchive.Encryption, archive.Password),",
-        '\t\tProperties: append(archive.Axes(archive.Entries, archive.EntryFormat,\n\t\t\tarchive.Compression, archive.Depth, archive.DirectoryEntries,\n\t\t\tarchive.Encryption, archive.Password), ''format.Property{Name: archive.EntrySize, Kind: format.PropertySize, Default: "4kb"}),',
+        '\t\tProperties: append(archive.Axes(archive.Entries, archive.EntryFormat,\n\t\t\tarchive.Compression, archive.Depth, archive.DirectoryEntries,\n\t\t\tarchive.Encryption, archive.Password), format.Property{Name: archive.EntrySize, Kind: format.PropertySize, Default: "4kb"}),',
         "TestEveryContainerDeclaresTheSharedAxesAsTheyAreDeclaredOnce",
     ),
     (
@@ -17025,8 +17025,8 @@ MUTATIONS = [
     (
         "the tools the PyPI jobs install are asked for a licence like a shipped dependency",
         ".github/scripts/dependency_gate.py",
-        'SKIPPED_MANIFESTS = frozenset({".github/requirements-semgrep.txt", ".github/requirements-pypi.txt"})',
-        'SKIPPED_MANIFESTS = frozenset({".github/requirements-semgrep.txt"})',
+        '    ".github/requirements-pypi.txt",\n    ".github/requirements-semgrep.txt",\n',
+        '    ".github/requirements-semgrep.txt",\n',
         "TestTheDependencyGateRefusesALicenceThisProjectCannotDistribute",
     ),
     (
@@ -17773,5 +17773,31 @@ MUTATIONS = [
         "strings.NewReplacer(`\\`, `\\\\`, `\"`, `\\\"`)",
         "strings.NewReplacer(`\"`, `\\\"`)",
         "TestTheCurlKitSendsEveryFileUnderItsNameAndTheJudgeReadsWhatItPrinted",
+    ),
+    (
+        # A folder somebody puts under the temporary name while the kit is
+        # written would get the rest of the files. Caught on Linux and macOS:
+        # Windows refuses to move the folder away.
+        "a file of a folder kit goes to whatever stands under the folder's name",
+        "internal/core/writefolder.go",
+        "\tfile, err := CreateNewIn(f.in, name, 0o644)\n",
+        "\tfile, err := CreateNew(path, 0o644)\n",
+        "TestAFolderSwappedWhileItIsFilledIsNeitherWrittenIntoNorPublished",
+    ),
+    (
+        # The tag names a folder that is removed on the Mac, and ssh reads an
+        # address starting with a hyphen as an option.
+        "the signing script stops checking the tag and the address it puts into commands",
+        ".github/scripts/sign_release.py",
+        "    check_shapes(args.tag, args.macos_host)\n",
+        "",
+        "TestTheSigningScriptRefusesATagOrAnAddressACommandWouldMisread",
+    ),
+    (
+        "CI installs semgrep by version alone, so it takes whatever the index serves under it",
+        ".github/workflows/ci.yml",
+        "          pip install --require-hashes --only-binary :all: -r .github/requirements-semgrep.txt\n",
+        "          pip install -r .github/requirements-semgrep.txt\n",
+        "TestWhatAWorkflowInstallsIsHeldToWhatWasLookedAt",
     ),
 ]

@@ -17,7 +17,10 @@ import (
 // collection is a folder holding a file a request (docs/API-TESTING-2026-12-16.md
 // section 12). Publish takes a folder the way it takes a file on all three
 // systems - MoveFileW, renameat2 and renamex_np move a folder only to a name
-// that is free - and TestAFolderIsWrittenWholeOrNotAtAll asks it of each.
+// that is free - and TestAFolderIsWrittenWholeOrNotAtAll asks it of each. On a
+// filesystem that knows none of them the last resort of Publish is a plain
+// rename, and the most that one replaces with a folder is an empty folder: a
+// file, or a folder holding anything, is refused by the system.
 //
 // The files are not flushed one by one, and that is the choice the engine
 // makes for the files a run generates rather than the one WriteNewFrom makes
@@ -27,7 +30,11 @@ import (
 //
 // The temporary name is claimed by the create of the folder, which refuses a
 // name that is taken - a folder a hard kill left behind is refused with its
-// name rather than written into.
+// name rather than written into. From there on the folder is held open rather
+// than found by its name again, because the name is what somebody else could
+// put another folder under, or a link leading elsewhere: every file goes into
+// the folder that was opened, and the folder is published, and removed after a
+// failure, only while its name still leads to it.
 func WriteNewFolder(path string, fill func(*Folder) error) error {
 	tmp := SiblingPath(path, WritingMarker)
 	if err := os.Mkdir(tmp, 0o755); err != nil {
@@ -36,8 +43,19 @@ func WriteNewFolder(path string, fill func(*Folder) error) error {
 		}
 		return err
 	}
-	f := &Folder{dir: tmp}
-	err := fill(f)
+	f, err := openFolder(tmp)
+	if err != nil {
+		return err
+	}
+	err = fill(f)
+	if err == nil {
+		err = f.stillThere()
+	}
+	// Closed before it is renamed: Windows refuses to rename a folder held
+	// open, measured on 2026-12-21, and whoever holds this one is this tool.
+	if closeErr := f.in.Close(); err == nil {
+		err = closeErr
+	}
 	if err == nil {
 		err = Publish(tmp, path)
 	}
@@ -51,6 +69,9 @@ func WriteNewFolder(path string, fill func(*Folder) error) error {
 // Folder is a folder WriteNewFolder is filling, under its temporary name.
 type Folder struct {
 	dir string
+	// in is the folder held open, and own is what it is.
+	in  *os.Root
+	own os.FileInfo
 	// made is every file written into it, by what it is, so a failure
 	// removes those and nothing else (RemoveOwn).
 	made []madeFile
@@ -62,10 +83,39 @@ type madeFile struct {
 	own  os.FileInfo
 }
 
+// openFolder opens the folder made under dir a moment ago. A name that leads
+// to something else already is refused and left alone.
+func openFolder(dir string) (*Folder, error) {
+	in, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil, err
+	}
+	own, err := in.Stat(".")
+	f := &Folder{dir: dir, in: in, own: own}
+	if err == nil {
+		err = f.stillThere()
+	}
+	if err != nil {
+		_ = in.Close()
+		return nil, err
+	}
+	return f, nil
+}
+
+// stillThere is nothing while the name of the folder leads to the folder that
+// was opened, and the refusal of a name that is not ours otherwise.
+func (f *Folder) stillThere() error {
+	now, err := os.Lstat(f.dir)
+	if err == nil && !os.SameFile(f.own, now) {
+		return &NotOursError{Path: f.dir}
+	}
+	return err
+}
+
 // Write puts one file into the folder under a name nobody holds there.
 func (f *Folder) Write(name string, content []byte) error {
 	path := filepath.Join(f.dir, name)
-	file, err := CreateNew(path, 0o644)
+	file, err := CreateNewIn(f.in, name, 0o644)
 	if err != nil {
 		return err
 	}
@@ -80,11 +130,19 @@ func (f *Folder) Write(name string, content []byte) error {
 }
 
 // removeOwn removes what the folder wrote, and then the folder while it is
-// empty. A file somebody else put into it stays, and the folder with it:
-// untouchable rule 7 is that this tool removes only what it wrote.
+// empty. A file somebody else put into it stays, and the folder with it, and so
+// does whatever took the folder's name: untouchable rule 7 is that this tool
+// removes only what it wrote.
+//
+// What stays is not said here. The caller has the failure to report, and the
+// next run into the same place is refused with the name of the folder in its
+// way (NameTakenError), the same as after a file WriteNewFrom could not remove.
 func (f *Folder) removeOwn() {
 	for _, m := range f.made {
 		_ = RemoveOwn(m.path, m.own)
+	}
+	if f.stillThere() != nil {
+		return
 	}
 	_ = os.Remove(f.dir)
 }

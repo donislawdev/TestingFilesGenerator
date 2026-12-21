@@ -2,6 +2,7 @@ package core
 
 import (
 	"os"
+	"path/filepath"
 )
 
 // CreateNew creates a file under a name nobody is holding, and refuses when
@@ -57,6 +58,20 @@ func CreateNew(path string, perm os.FileMode) (*os.File, error) {
 	}
 	if _, lookErr := os.Lstat(path); lookErr == nil {
 		return nil, &NameTakenError{Path: path, Err: err}
+	}
+	return nil, err
+}
+
+// CreateNewIn is CreateNew for a file inside a folder held open, so the file
+// lands in that folder whatever stands under the folder's name by then - a
+// folder of somebody else's, or a link that leads out of it.
+func CreateNewIn(folder *os.Root, name string, perm os.FileMode) (*os.File, error) {
+	f, err := folder.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, perm)
+	if err == nil {
+		return f, nil
+	}
+	if _, lookErr := folder.Lstat(name); lookErr == nil {
+		return nil, &NameTakenError{Path: filepath.Join(folder.Name(), name), Err: err}
 	}
 	return nil, err
 }

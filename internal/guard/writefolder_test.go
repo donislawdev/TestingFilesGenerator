@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"testing"
 
@@ -77,6 +78,69 @@ func TestAFolderIsWrittenWholeOrNotAtAll(t *testing.T) {
 	var nameTaken *core.NameTakenError
 	if !errors.As(err, &nameTaken) || nameTaken.Path != leftover+core.WritingMarker || called || len(folderLeft(leftover)) != 1 {
 		t.Errorf("a temporary name already taken was filled (%v) or refused with %v", called, err)
+	}
+}
+
+// A folder is filled and published by what it is, not by its name.
+//
+// Between two files of a collection somebody else can move the folder being
+// filled away and put their own under its name, or a link leading elsewhere.
+// Written by name, the rest of the files would land there, and publishing by
+// name would hand over a folder this tool never filled (review of #300).
+// Windows refuses to move a folder that is held open, so there the name cannot
+// be taken at all, and that is what is asked of it.
+func TestAFolderSwappedWhileItIsFilledIsNeitherWrittenIntoNorPublished(t *testing.T) {
+	for _, c := range []struct {
+		what string
+		put  func(name, elsewhere string) error
+	}{
+		{"a folder of theirs", func(name, _ string) error { return os.Mkdir(name, 0o755) }},
+		{"a link to a folder of theirs", func(name, elsewhere string) error { return os.Symlink(elsewhere, name) }},
+	} {
+		t.Run(c.what, func(t *testing.T) {
+			dir := t.TempDir()
+			final, moved, elsewhere := filepath.Join(dir, "kit"), filepath.Join(dir, "moved"), filepath.Join(dir, "elsewhere")
+			if err := os.Mkdir(elsewhere, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			tmp := final + core.WritingMarker
+			var kept error
+			err := core.WriteNewFolder(final, func(f *core.Folder) error {
+				if err := f.Write("a.yml", []byte("a")); err != nil {
+					return err
+				}
+				if kept = os.Rename(tmp, moved); kept != nil {
+					return kept
+				}
+				// The canary is byname: written by name, it lands in what
+				// took the name, which is what b.yml must not do.
+				return errors.Join(c.put(tmp, elsewhere),
+					os.WriteFile(filepath.Join(tmp, "byname"), nil, 0o644),
+					f.Write("b.yml", []byte("b")))
+			})
+			if (kept != nil) != (runtime.GOOS == "windows") {
+				t.Fatalf("moving away a folder being filled answered %v on %s", kept, runtime.GOOS)
+			}
+			if kept != nil {
+				if left := folderLeft(final); len(left) > 0 {
+					t.Errorf("a folder nobody could move away left %v (%v)", left, err)
+				}
+				return
+			}
+			var notOurs *core.NotOursError
+			if !errors.As(err, &notOurs) || notOurs.Path != tmp {
+				t.Errorf("a folder swapped for %s was published, or refused with %v", c.what, err)
+			}
+			if got := newIn(t, moved, nil); !slices.Equal(got, []string{"a.yml", "b.yml"}) {
+				t.Errorf("the folder being filled holds %v once it was moved, and both files belong in it", got)
+			}
+			if got := newIn(t, tmp, nil); !slices.Equal(got, []string{"byname"}) {
+				t.Errorf("%s holds %v, and it is left as it was put there", c.what, got)
+			}
+			if _, err := os.Lstat(final); err == nil {
+				t.Errorf("%s was given the kit's name", c.what)
+			}
+		})
 	}
 }
 

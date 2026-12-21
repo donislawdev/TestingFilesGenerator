@@ -223,7 +223,7 @@ var properties = []format.Property{
 		Default:  none,
 		OnlyWhen: whileAPageShows,
 		Detail: "Links a person can click. Internal puts a Next page link under the heading of every page that is not blank, " +
-			"the last one leading back to the first, and needs at least two pages. " +
+			"and needs at least two pages. On the last page it leads back to the first, unless that page is blank. " +
 			"External puts a link to https://example.com/ on the first page, which a reader may ask about before " +
 			"it opens a browser. Both does the two.",
 	},

@@ -444,6 +444,7 @@ func (d Descriptor) Start(ctx context.Context, in Request, progress Progress) (R
 		}
 	}
 	if progress == nil {
+		// Nobody is shown the progress, and a tool reports it all the same.
 		progress = func(int64, int64) {}
 	}
 	result, err := d.Run(ctx, Request{Inputs: in.Inputs, Values: values}, progress)

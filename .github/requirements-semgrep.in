@@ -42,7 +42,7 @@
 # To compile it by hand, from the root of the repository, with the Python the
 # job uses and the pip-tools Dependabot runs:
 #
-#   docker run --rm -v "$PWD/.github:/w" -w /w python:3.14-slim sh -c "pip install -q pip==26.1.1 pip-tools==7.5.3 && pip-compile --strip-extras --no-emit-index-url --output-file=requirements-semgrep.txt requirements-semgrep.in"
+#   docker run --rm -v "$PWD/.github:/w" -w /w python:3.14-slim sh -c "pip install -q pip==26.1.1 pip-tools==7.5.3 && pip-compile --generate-hashes --strip-extras --no-emit-index-url --output-file=requirements-semgrep.txt requirements-semgrep.in"
 #
 # To raise every package rather than only what a new line needs, add --upgrade,
 # and hold back what is younger than a week the way the cooldown in

@@ -32,13 +32,8 @@ type brunoRequest struct {
 		Method string `yaml:"method"`
 		URL    string `yaml:"url"`
 		Body   struct {
-			Type string `yaml:"type"`
-			Data []struct {
-				Name        string   `yaml:"name"`
-				Value       []string `yaml:"value"`
-				FilePath    string   `yaml:"filePath"`
-				ContentType string   `yaml:"contentType"`
-			} `yaml:"data"`
+			Type string      `yaml:"type"`
+			Data []brunoItem `yaml:"data"`
 		} `yaml:"body"`
 	} `yaml:"http"`
 	Runtime struct {
@@ -51,6 +46,25 @@ type brunoRequest struct {
 		FollowRedirects *bool `yaml:"followRedirects"`
 		MaxRedirects    *int  `yaml:"maxRedirects"`
 	} `yaml:"settings"`
+}
+
+// brunoItem is one part of a body: a field of a form, or the file sent as the
+// whole body.
+type brunoItem struct {
+	Name        string   `yaml:"name"`
+	Type        string   `yaml:"type"`
+	Value       []string `yaml:"value"`
+	FilePath    string   `yaml:"filePath"`
+	ContentType string   `yaml:"contentType"`
+}
+
+// formFile is the path of the file a form field sends, and whether it sends
+// one. A field that does not say it is a file sends the path as text.
+func (d brunoItem) formFile() (string, bool) {
+	if d.Type != "file" || len(d.Value) != 1 {
+		return "", false
+	}
+	return d.Value[0], true
 }
 
 // brunoKit reads a collection the way the Bruno CLI finds one: its
@@ -135,9 +149,10 @@ func brunoSources(dir string) ([]string, error) {
 			return nil, fmt.Errorf("%s sends %d files", r.Info.Name, len(r.HTTP.Body.Data))
 		}
 		d := r.HTTP.Body.Data[0]
+		file, sent := d.formFile()
 		switch {
-		case r.HTTP.Body.Type == "multipart-form" && len(d.Value) == 1:
-			src = append(src, d.Value[0])
+		case r.HTTP.Body.Type == "multipart-form" && sent:
+			src = append(src, file)
 		case r.HTTP.Body.Type == "file":
 			src = append(src, d.FilePath)
 		default:
@@ -200,9 +215,11 @@ func TestABrunoKitHoldsEveryTextAsItWasGiven(t *testing.T) {
 		t.Fatalf("the Bruno kit does not read as YAML: %v", err)
 	}
 	var got, want []string
-	for i, r := range requests {
+	for _, r := range requests {
 		got = append(got, r.Info.Name)
-		want = append(want, apiID(i)+" "+brunoNames[i])
+	}
+	for i, name := range brunoNames {
+		want = append(want, apiID(i)+" "+name)
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("the requests are called\n  %q\nwhere the manifest names them\n  %q", got, want)
@@ -213,6 +230,11 @@ func TestABrunoKitHoldsEveryTextAsItWasGiven(t *testing.T) {
 // two bodies as a file under their header with POST, the text file as the one
 // file of a form, under the field file.
 func brunoSendsBodies(dir string) error {
+	// The canary: a field that names the path and not that it is a file is
+	// a field of text, and the server would get the path rather than the file.
+	if _, sent := (brunoItem{Name: "file", Value: []string{"a.txt"}}).formFile(); sent {
+		return errors.New("a form field that does not say it is a file is read as one")
+	}
 	requests, err := brunoKit(dir)
 	if err != nil {
 		return err
@@ -227,7 +249,8 @@ func brunoSendsBodies(dir string) error {
 		}
 		d := r.Body.Data[0]
 		raw := r.Body.Type == "file" && strings.HasSuffix(d.FilePath, "/"+e.disk) && d.ContentType == e.header
-		form := r.Body.Type == "multipart-form" && d.Name == "file" && len(d.Value) == 1 && strings.HasSuffix(d.Value[0], "/"+e.disk)
+		file, sent := d.formFile()
+		form := r.Body.Type == "multipart-form" && d.Name == "file" && sent && strings.HasSuffix(file, "/"+e.disk)
 		if r.Method != "POST" || raw != (e.header != "") || form != (e.header == "") {
 			return fmt.Errorf("sends %s with %s as %s under %q", e.disk, r.Method, r.Body.Type, d.ContentType)
 		}

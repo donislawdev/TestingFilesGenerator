@@ -126,14 +126,14 @@ func sameWrite(own, now os.FileInfo) bool {
 		own.Size() == now.Size() && own.ModTime().Equal(now.ModTime())
 }
 
-// NotOursError is a clean-up that found somebody else's file under a name it
-// meant to remove, and left it.
+// NotOursError is a name that held something of this tool's and holds something
+// else by now: a clean-up that left it, or a folder that was not published.
 type NotOursError struct {
 	Path string
 }
 
 func (e *NotOursError) Error() string {
-	return "the name " + e.Path + " no longer holds the file this tool wrote there, so it was left as it is. " +
-		"Something else put a file under that name while this tool was working. " +
+	return "the name " + e.Path + " no longer holds what this tool wrote there, so it was left as it is. " +
+		"Something else took that name while this tool was working. " +
 		"Look at it before removing it yourself"
 }

@@ -2336,8 +2336,8 @@
   },
   "Detail.format/pdf.links": {
     "description": "The sentence under the links setting of the pdf format, after what it takes.",
-    "hash": "sha256-871d258ccdfa",
-    "other": "Links a person can click. Internal puts a Next page link under the heading of every page that is not blank, the last one leading back to the first, and needs at least two pages. External puts a link to https://example.com/ on the first page, which a reader may ask about before it opens a browser. Both does the two."
+    "hash": "sha256-24d7eaaba2d3",
+    "other": "Links a person can click. Internal puts a Next page link under the heading of every page that is not blank, and needs at least two pages. On the last page it leads back to the first, unless that page is blank. External puts a link to https://example.com/ on the first page, which a reader may ask about before it opens a browser. Both does the two."
   },
   "Detail.format/pdf.modified": {
     "description": "The sentence under the modified setting of the pdf format, after what it takes.",

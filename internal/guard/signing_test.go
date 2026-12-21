@@ -1,7 +1,9 @@
 package guard
 
 import (
+	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -291,5 +293,70 @@ func TestThePinnedCertificateIsADigestWithADate(t *testing.T) {
 	if !strings.Contains(signingScript(t), "CodeSigningSHA256") {
 		t.Error("the signing script does not read the pin from internal/legal, " +
 			"so there are two written copies of one digest")
+	}
+}
+
+// The tag and the address of the Mac go into commands, one of which removes a
+// folder named after the tag, here and on the Mac, and ssh reads an address
+// that starts with a hyphen as an option. So neither gets past main unless it
+// looks like what it is.
+//
+// Asked of main itself, with the step after the check replaced, so nothing is
+// fetched or signed and a check that main stopped making is red.
+func TestTheSigningScriptRefusesATagOrAnAddressACommandWouldMisread(t *testing.T) {
+	python := pythonForGate(t)
+	const reached = "past the check"
+	cases := []struct {
+		tag, host, want string
+	}{
+		{"v0.7.0", "user@mac", reached},
+		{"v0.7.0", "user@192.0.2.10", reached},
+		{"v0.2.0-rc1", "signing.example.com", reached},
+		{"v0.7.0", "-oProxyCommand=true", "is not an address"},
+		{"v0.7.0", "user@-oProxyCommand=true", "is not an address"},
+		{"v0.7.0", "user@mac true", "is not an address"},
+		{"v0.7.0", "user@mac\n", "is not an address"},
+		{"v0.7.0/../..", "user@mac", "is not a release tag"},
+		{"v0.7.0-../..", "user@mac", "is not a release tag"},
+		{"v0.7.0 x", "user@mac", "is not a release tag"},
+		{"v0.7.0\n", "user@mac", "is not a release tag"},
+		{"", "user@mac", "is not a release tag"},
+	}
+	var asked [][]string
+	for _, c := range cases {
+		asked = append(asked, []string{c.tag, "--macos-host=" + c.host, "--dry-run"})
+	}
+	given, err := json.Marshal(asked)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const script = `import json, sys
+sys.path.insert(0, sys.argv[1])
+import sign_release
+def after(*_):
+    raise SystemExit(sys.argv[3])
+sign_release.pinned_digest = after
+said = []
+for argv in json.loads(sys.argv[2]):
+    try:
+        sign_release.main(argv)
+        said.append("main returned")
+    except SystemExit as e:
+        said.append(str(e))
+print(json.dumps(said))`
+	cmd := exec.Command(python, "-B", "-c", script, filepath.Join(repoRoot(t), ".github", "scripts"), string(given), reached)
+	cmd.Dir = repoRoot(t)
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("asking the signing script: %v\n%s", err, out)
+	}
+	var said []string
+	if err := json.Unmarshal(out, &said); err != nil || len(said) != len(cases) {
+		t.Fatalf("the signing script answered %d of %d: %v\n%s", len(said), len(cases), err, out)
+	}
+	for i, c := range cases {
+		if !strings.Contains(said[i], c.want) {
+			t.Errorf("tag %q and address %q: %q, and it should say %q", c.tag, c.host, said[i], c.want)
+		}
 	}
 }

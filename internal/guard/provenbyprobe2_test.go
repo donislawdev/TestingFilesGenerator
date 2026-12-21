@@ -160,4 +160,9 @@ var probedPart2 = map[string]string{
 	"TestAPdfSaysWhichOfItsPagesAreBlank": "its own canary - the rule written in the test tells all, even and last apart - " +
 		"and broken on 2026-12-21 by taking the odd pages for even, by leaving blank_page_numbers out, by claiming the " +
 		"label of a document with every page blank and by drawing the picture on a blank page: red four times.",
+	// The review of #300 and the findings of SonarQube Cloud, 2026-12-21.
+	"TestEveryRegistryRefusesADefaultByItCannotKeep": "each registry is asked for its own words, so a refusal for something else is red - " +
+		"and broken on 2026-12-21 by switching the check off in all four registries: red four times.",
+	"TestTheListingsOfPresetsNameADefaultByAChoice": "it asserts that it read settings of both kinds and a value with no limit - " +
+		"and broken on 2026-12-21 by leaving default_by out: red for both listings.",
 }

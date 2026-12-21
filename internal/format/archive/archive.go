@@ -430,7 +430,7 @@ func sizeProperty(id string, props map[string]string, key string, fallback int64
 	return n, nil
 }
 
-func intProperty(id string, props map[string]string, key string, fallback, min, max int) (int, error) {
+func intProperty(id string, props map[string]string, key string, fallback, lowest, highest int) (int, error) {
 	raw, ok := props[key]
 	if !ok || raw == "" {
 		return fallback, nil
@@ -439,8 +439,8 @@ func intProperty(id string, props map[string]string, key string, fallback, min, 
 	if err != nil {
 		return 0, core.Defect(fmt.Errorf("%s: %s must be a whole number, got %q", id, key, raw))
 	}
-	if n < min || n > max {
-		return 0, core.Defect(fmt.Errorf("%s: %s must be between %d and %d, got %d", id, key, min, max, n))
+	if n < lowest || n > highest {
+		return 0, core.Defect(fmt.Errorf("%s: %s must be between %d and %d, got %d", id, key, lowest, highest, n))
 	}
 	return n, nil
 }

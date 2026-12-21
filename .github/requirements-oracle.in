@@ -1,0 +1,26 @@
+# The Python packages the reference tools need in CI, pinned, in a file a bot can
+# edit.
+#
+# internal/oracle reads GeoJSON shapes with shapely, which is GEOS underneath
+# (docs/GEOJSON-2026-10-07.md), and pictures with Pillow. The Pillow of the
+# runner's distribution cannot open an AVIF, so this one is installed for the
+# same interpreter. Neither is linked into either binary, and go.mod never sees
+# them.
+#
+# Both were installed with no version until 2026-12-21, so a release of either
+# could turn a build red on a commit that changed nothing, and nobody would have
+# looked at what was new before CI ran it.
+#
+# Licences read from the metadata of the pinned versions on PyPI on 2026-12-21:
+# shapely BSD-3-Clause, Pillow MIT-CMU, and numpy, which shapely brings,
+# BSD-3-Clause with 0BSD, MIT, Zlib and CC0-1.0 parts.
+#
+# requirements-oracle.txt next to this file is compiled from it by pip-compile,
+# the same way requirements-semgrep.txt is, so Dependabot proposes a set pip can
+# install. It is compiled on the Python of the ubuntu-latest runner, because
+# that is the interpreter the oracle starts. To compile it by hand, from the
+# root of the repository:
+#
+#   docker run --rm -v "$PWD/.github:/w" -w /w python:3.14-slim sh -c "pip install -q pip==26.1.1 pip-tools==7.5.3 && pip-compile --generate-hashes --strip-extras --no-emit-index-url --output-file=requirements-oracle.txt requirements-oracle.in"
+pillow==13.0.0
+shapely==2.2.0

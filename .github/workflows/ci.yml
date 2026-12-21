@@ -992,7 +992,8 @@ jobs:
         # pull request when it moves.
         #
         # The licence note and the reason for pinning moved there with it.
-        run: pip install -r .github/requirements-semgrep.txt
+        run: |
+          pip install --require-hashes --only-binary :all: -r .github/requirements-semgrep.txt
 
       - name: scan
         # No account and no token. p/default is fetched anonymously from the
@@ -1627,10 +1628,11 @@ jobs:
 
           # GeoJSON is read by GDAL and its shapes judged by shapely, which is
           # GEOS underneath (docs/GEOJSON-2026-10-07.md). shapely goes in for
-          # the same interpreter the oracle reaches for, as Pillow does below.
+          # the same interpreter the oracle reaches for, and Pillow with it -
+          # the check further down says why it is not the distribution's.
           # Both are asked for their version, so a tool that did not install
           # stops this step rather than turning the GeoJSON guards into skips.
-          python -m pip install --break-system-packages shapely
+          python -m pip install --break-system-packages --require-hashes --only-binary :all: -r .github/requirements-oracle.txt
           ogrinfo --version
           python -c "import shapely; print('shapely', shapely.__version__, 'GEOS', shapely.geos_version_string)"
 
@@ -1647,7 +1649,7 @@ jobs:
           # licence gate then blocks two packages of it (review of #173,
           # docs/REVIEW-173-2026-10-07.md). Whether CI-only tools belong under
           # that gate is the owner's decision, not a fix.
-          npm install --prefix "$RUNNER_TEMP/mailparser" mailparser@3.15.1
+          npm install --ignore-scripts --prefix "$RUNNER_TEMP/mailparser" mailparser@3.15.1
           echo "TFG_MAILPARSER=$RUNNER_TEMP/mailparser/node_modules/mailparser" >> "$GITHUB_ENV"
           node -e "console.log('mailparser', require(process.argv[1] + '/package.json').version)" "$RUNNER_TEMP/mailparser/node_modules/mailparser"
 
@@ -1670,11 +1672,9 @@ jobs:
 
           # The distribution's Pillow cannot open an AVIF - measured on this
           # runner, PIL.UnidentifiedImageError on a file the structural checker
-          # had just called sound. Installed for the SAME interpreter the oracle
-          # reaches for, then asked whether it can actually read one. No version
-          # is named: the question is what this Pillow can do, not when the
-          # support landed.
-          python -m pip install --break-system-packages --upgrade pillow
+          # had just called sound. So the one the oracle opens is installed above,
+          # from .github/requirements-oracle.txt, and asked here whether it can
+          # actually read one: what it can do is the question, not its version.
           python - <<'PY'
           from PIL import Image, features
           print("pillow", Image.__version__, "avif:", features.check("avif"))
@@ -1744,9 +1744,9 @@ jobs:
         working-directory: examples/playwright
         run: |
           set -euo pipefail
-          npm ci --no-audit --no-fund
-          npx playwright install --with-deps chromium
-          npx tsc --noEmit
+          npm ci --no-audit --no-fund --ignore-scripts
+          npx --no-install playwright install --with-deps chromium
+          npx --no-install tsc --noEmit
           node check.mjs
         shell: bash
 
@@ -1799,7 +1799,7 @@ jobs:
       - name: the package's own tests
         working-directory: python/testing-files-generator
         run: |
-          python -m pip install --disable-pip-version-check -r ../../.github/requirements-pypi.txt
+          python -m pip install --disable-pip-version-check --require-hashes --only-binary :all: -r ../../.github/requirements-pypi.txt
           python -m pytest -p no:cacheprovider
         shell: bash
 
