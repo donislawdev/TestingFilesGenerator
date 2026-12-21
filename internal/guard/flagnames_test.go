@@ -128,6 +128,7 @@ func opensAnInternationalLabel(value string, i int) bool {
 var othersFlags = map[string]string{
 	"internal/tool/apitest/kitsaid.go| --env-var ":                                                "Newman takes a variable of a collection only on its command line",
 	"internal/tool/apitest/postman.go| Give the token with --env-var ":                            "the same, in the description of the collection",
+	"internal/tool/apitest/bruno.go|bru run --env-var ":                                           "the Bruno CLI takes a variable of a collection only on its command line too",
 	"internal/tool/apitest/kitsaid.go|k6 run --log-format raw --log-output file=results.txt ":     "k6 writes the lines the judge reads only with these flags",
 	"internal/tool/apitest/k6.go|//   k6 run --log-format raw --log-output file=results.txt %s\n": "the same, at the head of the script",
 	// Not a flag at all, and not a message: the boundary of a form body, which

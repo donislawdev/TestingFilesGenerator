@@ -13,6 +13,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -332,25 +333,20 @@ func TestEveryKitHoldsEveryNameAsDataAndNoToken(t *testing.T) {
 	manifestPath := apiSet(t, files)
 	t.Setenv("TFG_API_TOKEN", apiToken)
 	out := t.TempDir()
-	for _, target := range []string{"curl", "postman", "k6", "jmeter"} {
+	for _, target := range []string{"curl", "postman", "bruno", "k6", "jmeter"} {
 		k := kitJSON(t, manifestPath, "--url", "http://127.0.0.1:9/upload", "--target", target, "--auth", "bearer", "--output", out)
-		var whole []byte
-		for _, f := range k.Files {
-			body, err := os.ReadFile(f)
-			if err != nil {
-				t.Fatal(err)
-			}
-			whole = append(whole, body...)
-		}
-		if err := holdsNoToken(whole); err != nil {
+		if err := holdsNoToken(kitBytes(t, k.Files)); err != nil {
 			t.Errorf("the %s kit: %v", target, err)
 		}
-		body, err := os.ReadFile(k.Files[0])
-		if err != nil {
-			t.Fatal(err)
+		var body []byte
+		if target != "bruno" {
+			body = mustRead(t, k.Files[0])
 		}
 		var sent []string
+		var err error
 		switch target {
+		case "bruno":
+			sent, err = brunoSources(k.Files[0])
 		case "postman":
 			sent, err = postmanSources(body)
 		case "k6":
@@ -376,9 +372,10 @@ func TestEveryKitHoldsEveryNameAsDataAndNoToken(t *testing.T) {
 }
 
 // apiSent is what each kit should name of the corpus: the name sent for k6,
-// which sends any name, the path read for the two that send the name on the
-// disk - neither of them takes a name to be sent under another, and Postman
-// takes no path holding {{.
+// which sends any name, the path read for the ones that send the name on the
+// disk - none of them takes a name to be sent under another, and Postman and
+// Bruno take no path holding {{. Bruno reads its paths from inside its own
+// folder, one down from out.
 func apiSent(files []apiFile, target, manifestPath, out string) []string {
 	from, _ := filepath.Rel(out, filepath.Dir(manifestPath))
 	var sent []string
@@ -388,12 +385,32 @@ func apiSent(files []apiFile, target, manifestPath, out string) []string {
 			sent = append(sent, f.sendAs)
 		case target == "k6":
 			sent = append(sent, f.disk)
-		case f.sendAs != "", target == "postman" && strings.Contains(f.disk, "{{"):
+		case f.sendAs != "", (target == "postman" || target == "bruno") && strings.Contains(f.disk, "{{"):
+		case target == "bruno":
+			sent = append(sent, path.Join("..", filepath.ToSlash(filepath.Join(from, f.disk))))
 		default:
 			sent = append(sent, filepath.ToSlash(filepath.Join(from, f.disk)))
 		}
 	}
 	return sent
+}
+
+// kitBytes is every byte a kit holds: its files, and every file in a kit
+// that is a folder.
+func kitBytes(t *testing.T, files []string) []byte {
+	t.Helper()
+	var whole []byte
+	for _, f := range files {
+		entries, err := os.ReadDir(f)
+		if err != nil {
+			whole = append(whole, mustRead(t, f)...)
+			continue
+		}
+		for _, e := range entries {
+			whole = append(whole, mustRead(t, filepath.Join(f, e.Name()))...)
+		}
+	}
+	return whole
 }
 
 // holdsNoToken refuses a kit holding the token, or not naming the variable

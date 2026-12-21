@@ -55,6 +55,11 @@
     "one": "{{.Count}} of them is the whole body of a request and its entry names no Content-Type to send it under: {{.First}}",
     "other": "{{.Count}} of them are the whole body of a request and their entries name no Content-Type to send them under, the first {{.First}}"
   },
+  "apitest.BrunoKeepsEveryRequest": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-d8cfff016db4",
+    "other": "the Bruno CLI keeps every request of a run in memory, about 40 KB each"
+  },
   "apitest.Cause": {
     "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Cause}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-f68bc08e9a1e",
@@ -256,6 +261,11 @@
     "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-5ab42e8242d3",
     "other": "the manifest has more files to send than {{.Most}}, the most a Postman collection is written with"
+  },
+  "apitest.MoreRequestsThanBruno": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-7d6c4009b03c",
+    "other": "the manifest has more files to send than {{.Most}}, the most a Bruno collection is written with"
   },
   "apitest.MoveItAway": {
     "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",

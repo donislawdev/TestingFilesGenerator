@@ -14,6 +14,17 @@ because it turns other people's test suites red.
 
 ## [Unreleased]
 
+### Added
+
+- **Requests for Bruno.** `tfg tool api-requests manifest.json --target
+  bruno --url http://127.0.0.1:8080/upload` writes a Bruno collection: a
+  folder named `manifest-api-bruno` with one file a request. Run `bru run` in
+  that folder. Each request checks the answer against what the manifest
+  expects, and the run ends with exit code 1 when one does not match. Bruno
+  sends a file only under its name on the disk, so a file the manifest sends
+  under another name is left out and named, as with Postman. A collection
+  holds at most 10 000 requests. Checked with Bruno CLI 4.4.0.
+
 ### Changed
 
 - **The limit boxes of `server-limits` say the default of the stack you

@@ -1519,6 +1519,11 @@
     "hash": "sha256-140bedbf9c3f",
     "other": "none"
   },
+  "Choice.target.bruno": {
+    "description": "One entry of the target list, as the list shows it. A recipe and the command line write bruno, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-2f2781e5ab48",
+    "other": "Bruno"
+  },
   "Choice.target.curl": {
     "description": "One entry of the target list, as the list shows it. A recipe and the command line write curl, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-427e4b79b1f0",
@@ -2816,8 +2821,8 @@
   },
   "Detail.tool/api-requests.output": {
     "description": "The sentence under the output setting of the api-requests tool, after what it takes.",
-    "hash": "sha256-a8cc788cec02",
-    "other": "The folder the requests are written into. Left empty, they go beside the manifest, and tfg verify then lists them as a file the run did not write."
+    "hash": "sha256-7d574288065a",
+    "other": "The folder the requests are written into. Left empty, they go beside the manifest, and tfg verify then lists them as files the run did not write."
   },
   "Detail.tool/api-requests.reject": {
     "description": "The sentence under the reject setting of the api-requests tool, after what it takes.",
@@ -2826,8 +2831,8 @@
   },
   "Detail.tool/api-requests.target": {
     "description": "The sentence under the target setting of the api-requests tool, after what it takes.",
-    "hash": "sha256-18a268f1b6e8",
-    "other": "The tool that sends the requests. With curl and k6, tfg tool api-judge reads what they print. Postman and JMeter check the answers themselves."
+    "hash": "sha256-d9c64f96bdee",
+    "other": "The tool that sends the requests. With curl and k6, tfg tool api-judge reads what they print. Postman, Bruno and JMeter check the answers themselves. For Bruno a folder is written, with one file a request."
   },
   "Detail.tool/api-requests.url": {
     "description": "The sentence under the url setting of the api-requests tool, after what it takes.",
@@ -4291,8 +4296,8 @@
   },
   "Tool.api-requests.Detail": {
     "description": "One sentence under the question of the api-requests tool, saying what it does.",
-    "hash": "sha256-07ac603996db",
-    "other": "Writes the requests that send the files a manifest lists to an address, for curl, Postman, k6 or JMeter. Nothing is sent until you run them. Postman, k6 and JMeter check each answer against what the manifest expects, and for curl tfg tool api-judge does it afterwards."
+    "hash": "sha256-37ac0b0dcab3",
+    "other": "Writes the requests that send the files a manifest lists to an address, for curl, Postman, Bruno, k6 or JMeter. Nothing is sent until you run them. Postman, Bruno, k6 and JMeter check each answer against what the manifest expects, and for curl tfg tool api-judge does it afterwards."
   },
   "Tool.api-requests.Note.beside": {
     "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",

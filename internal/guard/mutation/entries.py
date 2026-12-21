@@ -5593,6 +5593,25 @@ MUTATIONS = [
         "TestWhatIsRenamedIntoPlaceIsOnTheDiskFirst",
     ),
     (
+        # A folder kit gives up by removing what it wrote and then the folder
+        # only while it is empty - somebody's file put into it stays (rule 7).
+        "a folder that gives up removes everything in it, somebody else's files included",
+        "internal/core/writefolder.go",
+        "\t_ = os.Remove(f.dir)\n}",
+        "\t_ = os.RemoveAll(f.dir)\n}",
+        "TestAFolderIsWrittenWholeOrNotAtAll",
+    ),
+    (
+        # A plain rename replaces an empty folder on Linux and macOS, so a
+        # folder somebody made under the kit's name while it was filled would
+        # be lost without a word.
+        "a folder is given its name by a rename that replaces what holds it",
+        "internal/core/writefolder.go",
+        "\t\terr = Publish(tmp, path)",
+        "\t\terr = os.Rename(tmp, path)",
+        "TestAFolderIsWrittenWholeOrNotAtAll",
+    ),
+    (
         "a report that could not be written goes back to being a success",
         "internal/cli/cli.go",
         "if err := enc.Encode(v); err != nil {",

@@ -37,8 +37,8 @@ func init() {
 	tool.Register(tool.Descriptor{
 		ID:       RequestsID,
 		Question: "How do I send all of these files to my API?",
-		Detail: "Writes the requests that send the files a manifest lists to an address, for curl, Postman, k6 or JMeter. " +
-			"Nothing is sent until you run them. Postman, k6 and JMeter check each answer against what the manifest expects, " +
+		Detail: "Writes the requests that send the files a manifest lists to an address, for curl, Postman, Bruno, k6 or JMeter. " +
+			"Nothing is sent until you run them. Postman, Bruno, k6 and JMeter check each answer against what the manifest expects, " +
 			"and for curl tfg tool api-judge does it afterwards.",
 		Inputs: []tool.Input{{
 			Name: InputManifest, Kind: tool.File,
@@ -62,7 +62,7 @@ func requestSettings() []format.Property {
 		{
 			Name: SettingTarget, Kind: format.PropertyChoice, Choices: targetNames(), Default: targetCurl,
 			Detail: "The tool that sends the requests. With curl and k6, tfg tool api-judge reads what they print. " +
-				"Postman and JMeter check the answers themselves.",
+				"Postman, Bruno and JMeter check the answers themselves. For Bruno a folder is written, with one file a request.",
 		},
 		{
 			Name: SettingMethod, Kind: format.PropertyChoice, Choices: []string{methodPost, methodPut}, Default: methodPost,
@@ -88,7 +88,7 @@ func requestSettings() []format.Property {
 			Name: SettingOutput, Kind: format.PropertyText, Text: format.TextLong,
 			Shape: "a folder",
 			Detail: "The folder the requests are written into. Left empty, they go beside the manifest, " +
-				"and tfg verify then lists them as a file the run did not write.",
+				"and tfg verify then lists them as files the run did not write.",
 		},
 	}
 }

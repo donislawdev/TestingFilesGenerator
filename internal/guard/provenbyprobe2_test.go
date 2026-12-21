@@ -118,7 +118,7 @@ var probedPart2 = map[string]string{
 	"TestAFileNamedTwiceInTheResultsIsAFailureAndNotJudged":   "its own canary - without the second line the file must fail on its own answer.",
 	"TestTheJudgeRefusesResultsWithMoreStrayLinesThanItKeeps": "its own canary - as many stray lines as the ceiling must be judged.",
 	"TestAKitWithStatusesOfItsOwnSaysThemForTheJudge":         "its own canary - the note of the judge's line must be there.",
-	"TestEveryKitTakesARedirectAsTheAnswer":                   "its own canary - a collection without the setting must not read as following none.",
+	"TestEveryKitTakesARedirectAsTheAnswer":                   "its own canaries - a collection without the setting, and a Bruno request without settings, must not read as following none.",
 	"TestAKitLooksAtThePathItHoldsAndARefusalNamesWhy":        "its own canary - curl, which holds any path, must take the same file.",
 	"TestARunLineQuotesWhatAShellWouldRead":                   "its own canary - a plain name must stay as it is.",
 	"TestAKitWrittenThroughALinkedFolderFindsItsFiles":        "its own canary - the way between the names must lead nowhere from the folder the link points at.",
@@ -151,4 +151,7 @@ var probedPart2 = map[string]string{
 		"and broken on 2026-12-17 by taking sayDefaults out of applying.show: red, sixteen lines, every box empty.",
 	"TestADefaultByAChoiceIsRefusedWhereNothingCouldKeepIt": "its own canary - a declaration that keeps every rule must be taken - " +
 		"and eight broken declarations, each of which has to be refused, so a check that refused everything or nothing is red.",
+	// The Bruno kit, 2026-12-21, each broken once through go test.
+	"TestABrunoKitHoldsEveryTextAsItWasGiven": "its own canaries - an unescaped quote, U+0085 as it is and an escape written twice must each be refused or read as other text - " +
+		"and broken on 2026-12-21 by dropping the escape of C1 and of the quote: red both times.",
 }

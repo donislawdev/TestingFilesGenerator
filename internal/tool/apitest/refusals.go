@@ -297,8 +297,8 @@ func (e *NothingToSendError) Said() core.Said { return tool.Said(e.what(), e.why
 // Class says the request was fine and the files are not what it needs.
 func (e *NothingToSendError) Class() tool.Class { return tool.Reading }
 
-// TooManyError is a kit past what its tool can run: requests for Postman,
-// bytes of files for k6.
+// TooManyError is a kit past what its tool can run: requests for Postman and
+// Bruno, bytes of files for k6.
 type TooManyError struct {
 	Target    string
 	Most      int
@@ -309,15 +309,21 @@ type TooManyError struct {
 func (e *TooManyError) AboutSetting() string { return SettingTarget }
 
 func (e *TooManyError) what() core.Said {
-	if e.MostBytes > 0 {
+	switch {
+	case e.MostBytes > 0:
 		return core.Says("apitest.TheFilesComeToMoreThan", "the files come to more than %s, the most a k6 script is written for", core.A("Most", core.Bytes(e.MostBytes)))
+	case e.Target == targetBruno:
+		return core.Says("apitest.MoreRequestsThanBruno", "the manifest has more files to send than %d, the most a Bruno collection is written with", core.A("Most", e.Most))
 	}
 	return core.Says("apitest.MoreRequestsThan", "the manifest has more files to send than %d, the most a Postman collection is written with", core.A("Most", e.Most))
 }
 
 func (e *TooManyError) why() core.Said {
-	if e.MostBytes > 0 {
+	switch {
+	case e.MostBytes > 0:
 		return core.Says("apitest.K6ReadsEveryFileFirst", "k6 reads every file before the first request and needs about five times their size in memory")
+	case e.Target == targetBruno:
+		return core.Says("apitest.BrunoKeepsEveryRequest", "the Bruno CLI keeps every request of a run in memory, about 40 KB each")
 	}
 	return core.Says("apitest.NewmanKeepsEveryRequest", "Newman keeps every request of a run in memory, about 45 KB each")
 }
