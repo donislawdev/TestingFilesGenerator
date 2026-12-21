@@ -51,6 +51,20 @@ because it turns other people's test suites red.
   server-limits` lists the default of each stack beside each limit, and
   `--json` adds `default_by` with the same values.
 
+- **The window is built with Fyne 2.8.5.** This toolkit release fixes a hole
+  in notifications on Windows, where the text of a notification could run a
+  PowerShell command (GHSA-558x-h934-5rwc). The window sends no
+  notifications, so it was not open to this. The command line tool does not
+  contain the toolkit, and no generated file changes.
+
+### Fixed
+
+- **The README no longer tells you to run `go install`.** Go has refused that
+  command for this program since 0.4.0, because the source carries its own
+  copy of one library. To build it with Go, clone the repository and run `go
+  build` as the README shows. The README also lists winget, Chocolatey and
+  the Windows installer, which it left out.
+
 ## [0.7.0] - 2026-12-16
 
 ### Added

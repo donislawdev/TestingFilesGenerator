@@ -39,10 +39,13 @@ needs it finds out it exists.
 - **Hit an exact size, to the byte** - ask for 10485761 bytes and get exactly
   that, never a silently rounded file.
 - **Write 34 real formats** - documents, pictures, text, archives, mail,
-  telemetry, sound, video and the bodies of upload requests. A generated PNG opens in an image viewer, a DOCX
-  opens in Word, a ZIP extracts. Not padded zeros with an extension.
-- **Take settings per format** - image dimensions, JPEG quality, PDF pages,
-  spreadsheet rows and columns, what goes inside an archive.
+  telemetry, sound, video and the bodies of upload requests. A generated PNG
+  opens in an image viewer, a DOCX opens in Word, a ZIP extracts. Not padded
+  zeros with an extension.
+- **Take settings per format** - image dimensions, JPEG quality, spreadsheet
+  rows and columns, what goes inside an archive.
+- **Make the PDFs people send** - scanned pages, forms, links, attached files,
+  a password, mixed paper sizes and blank pages.
 - **Fill an archive for real** - a ZIP that holds 200 documents, not a stub with
   the right extension.
 - **Draw placeholder pictures** - a flat colour with its size written in the
@@ -57,6 +60,9 @@ needs it finds out it exists.
   upload does, overwrite its first bytes with zeros, or add junk after its end.
   Any format, still at the exact size you asked for. See
   [`tfg damage`](#tfg-damage).
+- **Break one part of a PDF** - its cross reference table, its end of file
+  marker, the length of a stream or its page tree, with every other byte left
+  as it was.
 - **Send a file under a name no disk stores** - such as `../climbed_out.jpg`,
   to see what your upload does with a path in a file name. The file keeps its
   own name and the manifest says which one to upload it under.
@@ -64,9 +70,9 @@ needs it finds out it exists.
 **Answer a testing question in one command**
 
 - **Start from a preset** - ready-made sets for size limits, the upload limits
-  of a server, unexpected file names, text encodings, table imports, picture
-  sizes, the smallest valid files and upload forms. Every file says what it is
-  for. See [Presets](#-presets).
+  of a server, unexpected file names, the PDFs people send, text encodings,
+  table imports, picture sizes, the smallest valid files and upload forms.
+  Every file says what it is for. See [Presets](#-presets).
 - **Build a boundary set** - one byte under a limit, the limit itself, one byte
   over. That is where off by one errors live.
 - **Say what should happen to each file** - the manifest carries an expected
@@ -82,9 +88,9 @@ needs it finds out it exists.
   Actions. See [Install](#-install).
 - **Fit into CI** - an exit code for every ending, machine readable output, and
   nothing on standard output when a run fails.
-- **Send the files to your API** - requests for curl, Postman, k6 or JMeter
-  that upload the files of a manifest, and a check of each answer against what
-  the manifest expects. See [`tfg tool`](#tfg-tool).
+- **Send the files to your API** - requests for curl, Postman, Bruno, k6 or
+  JMeter that upload the files of a manifest, and a check of each answer
+  against what the manifest expects. See [`tfg tool`](#tfg-tool).
 - **Clean up after itself** - `verify` tells you nothing moved, `cleanup`
   removes exactly what it wrote and nothing else.
 
@@ -100,7 +106,8 @@ needs it finds out it exists.
 **Your way**
 
 - **Use a window or the command line** - the same engine in both. The window
-  has the presets, several batches at once and the tools, in English or Polish.
+  has the presets, several batches at once and the tools, opens a recipe file,
+  and speaks English or Polish.
 - **Work completely offline** - no account, no cloud, no telemetry, no update
   check. The command line binary has no network stack compiled into it at all.
 - **Cost nothing and stay out of your way** - GPL-3.0, and the files you
@@ -142,6 +149,21 @@ unpack it and run it. `tfg` is the command line, `tfg-gui` is the desktop
 window. The Windows and macOS downloads are signed, so they start without a
 warning about an unknown developer. The Linux ones are not, because desktop
 Linux has no equivalent to sign them with.
+
+**With the Windows installer.** The `.msi` on the same page installs the
+window and the command line for every account on the machine, puts `tfg` on
+the `PATH` and the window in the Start menu. It asks for administrator rights.
+
+**With winget or Chocolatey, on Windows.** The window and the command line are
+two packages, so install the one you need or both:
+
+| | the window, `tfg-gui` | the command line, `tfg` |
+|---|---|---|
+| winget | `winget install DonislawDev.TestingFilesGenerator` | `winget install DonislawDev.TestingFilesGenerator.CLI` |
+| Chocolatey | `choco install testing-files-generator` | `choco install testing-files-generator-cli` |
+
+Both catalogues review each version, so a new release can take some days to
+arrive there.
 
 **With Docker.** The command line also comes as an image for Linux, on x64 and
 Arm. It holds the program from the release archive and nothing else, and it
@@ -188,12 +210,6 @@ If `tfg` is not found, the folder pip puts programs in is not on your
 It comes for Windows and Linux on x64 and Arm, Alpine among them, and for
 macOS on Apple silicon. uv installs it as well.
 
-**With Go installed:**
-
-```
-go install -tags noasm github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest
-```
-
 **From source.** Needs Go 1.27.5 or newer, and nothing else:
 
 ```
@@ -206,6 +222,9 @@ go build -tags "$(cat .github/build-tags)" ./cmd/tfg
 past the end of a buffer and takes the process down on some picture sizes, and
 the tag turns it off. Building without it does not compile, and says so. The
 files it produces are the same either way.
+
+Go cannot install the program straight from the address of this repository,
+because the source carries its own copy of one library. Clone it as above.
 
 The desktop window is a second binary,
 `go build -tags "$(cat .github/build-tags)" ./cmd/tfg-gui`. It draws
@@ -538,29 +557,39 @@ ZIP in a ZIP, a JAR in a WAR, a DOCX in a TAR - are read the same way, in
 memory, up to 16 deep, and a trap in one of them is a trap in the whole: a
 program that unpacks everything inside unpacks those too. An archive inside
 larger than 256 MB, or than what is left of it while the archives around it
-are held, or one this tool does not read, is reported as not checked. `--unpacked_limit 500mb` also reports an archive that unpacks to more
-than that, counting the archives inside. Safe ends with code 0, anything found
-with 7. A report lists 100 findings of each kind and counts the rest, and what
-the tool holds in memory has a ceiling whatever the archive holds.
+are held, or one this tool does not read, is reported as not checked.
+`--unpacked_limit 500mb` also reports an archive that unpacks to more than
+that, counting the archives inside. Safe ends with code 0, anything found with
+7. A report lists 100 findings of each kind and counts the rest, and what the
+tool holds in memory has a ceiling whatever the archive holds.
 
 `api-requests` writes the requests that send the files a manifest lists to
-your API, for curl, Postman, k6 or JMeter. It sends nothing itself, and the
-address only goes into the file it writes. A file no longer on the disk, or one
-the chosen tool cannot send, is left out and named. With `--method POST`, the
-default, each file goes in the form field `file` under the name the manifest
-gives it, and `--field` names another field. With `--method PUT` the file alone
-is the body. A status of 2xx counts as the file taken, and 400, 413, 415 or 422
-as the file refused. Change them with `--accept` and `--reject`. 401, 403, 404,
-429 and 5xx are failures with their cause named, because they say nothing about
-the file. A file whose answer the manifest leaves to the policy of your
-application is sent without a check and listed as not judged. With `--auth
-bearer` the requests read a token from the environment variable
-`TFG_API_TOKEN` when they run, and the token is never written into the file.
-Newman takes it on its own command line, as `--env-var TFG_API_TOKEN=<token>`.
-Postman, k6 and JMeter check every answer in their own report. With curl and
-k6, keep what they print and give it to `api-judge`, with the same `--accept`
-and `--reject`. It ends with code 7 when a file did not get the answer the
-manifest expects.
+your API, for curl, Postman, Bruno, k6 or JMeter. It sends nothing itself, and
+the address only goes into what it writes: one file, or for Bruno a folder with
+one file a request. It prints the command that runs them. A file no longer on
+the disk, or one the chosen tool cannot send, is left out and named.
+
+With `--method POST`, the default, each file goes in the form field `file`
+under the name the manifest gives it, and `--field` names another field. With
+`--method PUT` the file alone is the body. Files of the formats `multipart` and
+`json-base64` are whole request bodies already, so they go as they are with
+either method.
+
+A status of 2xx counts as the file taken, and 400, 413, 415 or 422 as the file
+refused. Change them with `--accept` and `--reject`. 401, 403, 404, 429 and 5xx
+are failures with their cause named, because they say nothing about the file. A
+file whose answer the manifest leaves to the policy of your application is sent
+without a check and listed as not judged.
+
+With `--auth bearer` the requests read a token from the environment variable
+`TFG_API_TOKEN` when they run, and the token is never written into what this
+tool writes. Newman and Bruno take it on their own command line, as `--env-var
+TFG_API_TOKEN=<token>`.
+
+Postman, Bruno, k6 and JMeter check every answer in their own report. With curl
+and k6, keep what they print and give it to `api-judge`, with the same
+`--accept` and `--reject`. It ends with code 7 when a file did not get the
+answer the manifest expects.
 
 ### `tfg damage`
 
@@ -614,6 +643,19 @@ given, or with the `damage` key of a target in a recipe:
 ```
 tfg generate --format png --size 20kb --count 10 --damage zero-head:bytes=16 --out ./zero-head-16
 tfg generate --format zip --size 5mb --damage truncate:missing=30 --out ./cut
+```
+
+In a recipe a damage is its name, or its name under `type` with its settings
+beside it:
+
+```yaml
+targets:
+  - id: cut
+    format: zip
+    size: 5mb
+    damage:
+      - type: truncate
+        missing: 30
 ```
 
 A damaged file names its damage in its label, beside the size it has on disk:
@@ -735,7 +777,9 @@ next to the recipe. Give an absolute path, or `--out`, when you want it fixed.
 | `name` | name template, such as `invoice_{index:04}.pdf` |
 | `send-as` | the name to give these files to your system, when it is one no disk stores, such as `../climbed_out.jpg` |
 | `label` | override `defaults.label` for this target |
+| `damage` | break the files on purpose, a list applied in order. See [`tfg damage`](#tfg-damage) |
 | `group` | a label carried into the manifest, for grouping in reports |
+| `purpose` | what the files are for, in your own words. It goes into the manifest and into the instructions written beside it |
 | `properties` | the format's own settings. See the table below |
 | `expected` | what your system should do with these files |
 
@@ -962,20 +1006,22 @@ PowerShell on Windows and for bash or zsh on macOS and Linux. It starts with
 `tfg` when a terminal finds it by that name, with the full path of a `tfg` next
 to the window when that is where it is, and the window says so when it finds
 neither. A value with a double quote in it needs PowerShell 7.3 or later rather
-than Windows PowerShell 5.1, and the window says that too. Settings the window would
-refuse are refused here as well, under their boxes, and nothing is copied.
+than Windows PowerShell 5.1, and the window says that too. Settings the window
+would refuse are refused here as well, under their boxes, and nothing is
+copied.
+
+Open recipe, on the Several batches screen, reads a recipe file into the form,
+so you can look a set over, change it and run it. A file the screen cannot
+open is refused with the reasons, and the form stays as it was.
 
 <p>
-  <img src=".github/window-presets.png" width="49%" alt="The Presets screen of the window, with the list of presets open">
-  <img src=".github/window-settings.png" width="49%" alt="One batch of log files in the window, with the settings the log format takes">
+  <img src="web/public/assets/window/single-batch.png" width="49%" alt="The Single batch screen of the window: a format, a size, how many files, a damage and where they go">
+  <img src="web/public/assets/window/presets.png" width="49%" alt="The Presets screen of the window, with the question the chosen preset answers and what it typically finds">
 </p>
 <p>
-  <img src=".github/window-several-batches.png" width="49%" alt="The Several batches screen of the window, where each batch has its own format and size">
-  <img src=".github/window-formats.png" width="49%" alt="The list of formats in the window, grouped by kind and filtered as you type">
+  <img src="web/public/assets/window/several-batches.png" width="49%" alt="The Several batches screen of the window, where each batch has its own format, size and damage, with the Open recipe button at the top">
+  <img src="web/public/assets/window/tools.png" width="49%" alt="The Tools screen of the window, where the checksum of a file matches the one it was compared with">
 </p>
-
-It does not open a recipe file yet. Recipes are a command line thing for now,
-and the window builds its batches in the form.
 
 ## ⚙️ Using it in CI
 
@@ -991,7 +1037,7 @@ to standard output, and a failed run prints nothing there:
 | `4` | the format cannot do what was asked |
 | `5` | a read or write failed |
 | `6` | not enough disk space |
-| `7` | `verify` found a mismatch |
+| `7` | `verify` found a mismatch, or a tool found what it looks for: a checksum that differs, an archive that is not safe to unpack, an answer the manifest does not expect |
 | `8` | the run finished but not everything was produced |
 | `130` / `143` | interrupted by Ctrl+C, or stopped by a signal |
 
@@ -1106,9 +1152,9 @@ every change, and breaking it requires a major version bump.
 Never. No telemetry, no update check, no cloud client, and the command line
 binary does not even have a network stack compiled into it.
 
-The one link in the whole program is the Donate button in the window, and
-pressing it hands the address to your browser. Your browser makes that
-connection, if you ask for it. The program never opens one.
+The window has two links, Donate and GitHub, and pressing one hands its address
+to your browser. Your browser makes that connection, if you ask for it. The
+program never opens one.
 
 ### Why is a run over thousands of files slower on Windows?
 
@@ -1121,13 +1167,9 @@ your output directory sits changes the Windows figure - the same 3000 files
 verify in about half that from a short path like `C:\fixtures`, because every
 folder above them is part of what gets looked at.
 
-An earlier version of this answer said the cost was the antivirus scanning
-each file as it was opened, and that `verify` took about 22 seconds. Measuring
-it properly showed the reading was wrong: opening and reading all 3000 files
-was a small part of that time and working out paths was most of it. That has
-been fixed, and the numbers above are what it costs now. If a scanner does
-watch the folder you generate into, an exclusion still helps - the files this
-tool writes are made up from a seed and contain nothing to find.
+If an antivirus watches the folder you generate into, excluding that folder
+helps as well. The files this tool writes are made up from a seed and contain
+nothing to find.
 
 ### What if I ask for something impossible?
 
@@ -1140,7 +1182,8 @@ Yes. Add `--damage zero-head` and the file comes out at exactly the size you
 asked for with its first bytes overwritten by zeros, so a reader turns it away,
 and the manifest says your system should reject it. `--damage truncate` cuts the
 end off and `--damage append-junk` writes bytes after it, still at the size you
-asked for, and the manifest says where a cut fell. [`tfg damage`](#tfg-damage) lists what this build can do, what each
+asked for, and the manifest says where a cut fell. Five more break one part of
+a PDF. [`tfg damage`](#tfg-damage) lists what this build can do, what each
 damage takes, and where the outcome depends on your system.
 
 ```
@@ -1155,13 +1198,13 @@ tfg generate --format png --size 2mb --damage zero-head --out ./zero-head
 
 Honest scope, because a tool that oversells itself wastes your afternoon.
 
-**Working end to end:** every format above, recipes, presets, the desktop window,
-`generate`, `validate`, `verify`, `cleanup`, boundary sets, archive contents,
-size ranges, per format settings, manifests and every exit code above.
+**Working end to end:** every format, preset, damage and tool above, recipes,
+the desktop window, `generate`, `validate`, `verify`, `cleanup`, boundary sets,
+archive contents, size ranges, per format settings, manifests and every exit
+code above.
 
-**Not there yet:** three more formats. The preset catalogue has one entry so far.
-The recipe keys listed under [Not built yet](#not-built-yet). The Linux
-downloads are unsigned.
+**Not there yet:** the formats `7z` and `mp3`, and the recipe keys listed under
+[Not built yet](#not-built-yet). The Linux downloads are unsigned.
 
 Found a problem or want a format? The
 [issue tracker](https://github.com/donislawdev/TestingFilesGenerator/issues) is

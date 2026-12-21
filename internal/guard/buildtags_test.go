@@ -211,6 +211,48 @@ func TestTheInstallInstructionsCarryTheBuildTags(t *testing.T) {
 	}
 }
 
+// Go refuses "go install <address>@<version>" for a module whose go.mod
+// replaces another, and ours has done so since the go-gl copy of 2026-09-17.
+// README went on giving that command until 2026-12-21, tag and all, and it
+// failed for everybody who pasted it. Asked of go.mod rather than assumed, so
+// the day the replacement goes the command may come back.
+func TestNoInstallInstructionNamesAnAddressGoRefuses(t *testing.T) {
+	mod, err := os.ReadFile(filepath.Join("..", "..", "go.mod"))
+	if err != nil {
+		t.Fatalf("reading go.mod: %v", err)
+	}
+	if !strings.Contains(string(mod), "\nreplace ") {
+		t.Skip("go.mod replaces no module, so Go installs from an address again")
+	}
+	for _, name := range filesThatTellSomebodyHowToBuild {
+		raw, err := os.ReadFile(filepath.Join("..", "..", name))
+		if err != nil {
+			t.Fatalf("reading %s: %v", name, err)
+		}
+		for _, line := range installsFromAnAddress(string(raw)) {
+			t.Errorf("%s gives a command Go refuses, because go.mod replaces a module:\n  %s\n"+
+				"What to do: say to clone the repository and build it.", name, line)
+		}
+	}
+	// The canary: the line README had, read as such a command.
+	was := "go install -tags noasm github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
+	if len(installsFromAnAddress(was)) != 1 {
+		t.Error("canary: the command README gave until 2026-12-21 was not seen")
+	}
+}
+
+// installsFromAnAddress is the lines of body that install this program from
+// the address of its repository.
+func installsFromAnAddress(body string) []string {
+	var out []string
+	for _, line := range strings.Split(body, "\n") {
+		if strings.Contains(line, "go install") && strings.Contains(line, "donislawdev/TestingFilesGenerator") {
+			out = append(out, strings.TrimSpace(line))
+		}
+	}
+	return out
+}
+
 // tagsOnEveryBuildLine checks one document and says how many commands it read.
 func tagsOnEveryBuildLine(t *testing.T, name, body, tags string) int {
 	t.Helper()

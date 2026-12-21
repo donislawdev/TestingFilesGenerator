@@ -155,6 +155,8 @@ var probedPart2 = map[string]string{
 	// The Bruno kit, 2026-12-21, each broken once through go test.
 	"TestABrunoKitHoldsEveryTextAsItWasGiven": "its own canaries - an unescaped quote, U+0085 as it is and an escape written twice must each be refused or read as other text - " +
 		"and broken on 2026-12-21 by dropping the escape of C1 and of the quote: red both times.",
+	"TestNoInstallInstructionNamesAnAddressGoRefuses": "its own canary - the command README gave until 2026-12-21, " +
+		"which go refused that day because go.mod holds a replace directive.",
 	"TestAPdfSaysWhichOfItsPagesAreBlank": "its own canary - the rule written in the test tells all, even and last apart - " +
 		"and broken on 2026-12-21 by taking the odd pages for even, by leaving blank_page_numbers out, by claiming the " +
 		"label of a document with every page blank and by drawing the picture on a blank page: red four times.",
