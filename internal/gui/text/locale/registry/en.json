@@ -254,6 +254,26 @@
     "hash": "sha256-2c624232cdd2",
     "other": "8"
   },
+  "Choice.blank_pages.all": {
+    "description": "One entry of the blank_pages list, as the list shows it. A recipe and the command line write all, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-5ef5ef0364b6",
+    "other": "all"
+  },
+  "Choice.blank_pages.even": {
+    "description": "One entry of the blank_pages list, as the list shows it. A recipe and the command line write even, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-ec38063c881f",
+    "other": "even"
+  },
+  "Choice.blank_pages.last": {
+    "description": "One entry of the blank_pages list, as the list shows it. A recipe and the command line write last, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-3547cb112ac4",
+    "other": "last"
+  },
+  "Choice.blank_pages.none": {
+    "description": "One entry of the blank_pages list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-140bedbf9c3f",
+    "other": "none"
+  },
   "Choice.body.alternative": {
     "description": "One entry of the body list, as the list shows it. A recipe and the command line write alternative, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-fab1573b3dd1",
@@ -2264,6 +2284,11 @@
     "hash": "sha256-33b1ee363d86",
     "other": "The author in the document properties. Left empty, the document names none."
   },
+  "Detail.format/pdf.blank_pages": {
+    "description": "The sentence under the blank_pages setting of the pdf format, after what it takes.",
+    "hash": "sha256-1289639f518f",
+    "other": "Pages that show nothing - no heading, no text and no label. All leaves every page blank. Even leaves every second page blank, starting with page 2, the way one-sided sheets come out of a two-sided scan. Last leaves the final page blank. A blank page keeps its paper size and orientation, and with content scan it is the picture of an empty sheet. The manifest lists the blank pages as blank_page_numbers. Even and last need at least two pages."
+  },
   "Detail.format/pdf.bookmarks": {
     "description": "The sentence under the bookmarks setting of the pdf format, after what it takes.",
     "hash": "sha256-6dc10157a37b",
@@ -2301,8 +2326,8 @@
   },
   "Detail.format/pdf.images": {
     "description": "The sentence under the images setting of the pdf format, after what it takes.",
-    "hash": "sha256-9def1af06f40",
-    "other": "A picture on every page, between the heading and what the page shows. Jpg stores it as a JPEG and png as the compressed rows of a PNG. It is the same picture of 360 by 240 pixels in every file, drawn up to 120 pt tall and smaller on a page with little room."
+    "hash": "sha256-34fe94b44317",
+    "other": "A picture on every page that is not blank, between the heading and what the page shows. Jpg stores it as a JPEG and png as the compressed rows of a PNG. It is the same picture of 360 by 240 pixels in every file, drawn up to 120 pt tall and smaller on a page with little room."
   },
   "Detail.format/pdf.keywords": {
     "description": "The sentence under the keywords setting of the pdf format, after what it takes.",
@@ -2311,8 +2336,8 @@
   },
   "Detail.format/pdf.links": {
     "description": "The sentence under the links setting of the pdf format, after what it takes.",
-    "hash": "sha256-1c8d24a7a1c8",
-    "other": "Links a person can click. Internal puts a Next page link under the heading of every page, the last one leading back to the first, and needs at least two pages. External puts a link to https://example.com/ on the first page, which a reader may ask about before it opens a browser. Both does the two."
+    "hash": "sha256-871d258ccdfa",
+    "other": "Links a person can click. Internal puts a Next page link under the heading of every page that is not blank, the last one leading back to the first, and needs at least two pages. External puts a link to https://example.com/ on the first page, which a reader may ask about before it opens a browser. Both does the two."
   },
   "Detail.format/pdf.modified": {
     "description": "The sentence under the modified setting of the pdf format, after what it takes.",
@@ -3278,6 +3303,11 @@
     "description": "The name beside the box of a setting a recipe writes as bit_depth.",
     "hash": "sha256-cc62f2e89a82",
     "other": "Bit depth"
+  },
+  "Label.blank_pages": {
+    "description": "The name beside the box of a setting a recipe writes as blank_pages.",
+    "hash": "sha256-5fb2d539c51b",
+    "other": "Blank pages"
   },
   "Label.body": {
     "description": "The name beside the box of a setting a recipe writes as body.",

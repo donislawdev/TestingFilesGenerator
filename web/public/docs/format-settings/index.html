@@ -1108,10 +1108,16 @@
         <td>What every page shows under its heading. Text is lines of words. Table is items with a quantity, a unit price and an amount, and the total of the page under them. Print test is patches of the four printer inks and of red, green and blue, a ramp of greys, lines from 2 pt down to 0.1 pt and text from 6 pt to 12 pt, with a mark at each corner of the page. Scan is a black and white picture of a printed page at 200 dpi, with its heading, lines of words and label, and no text a reader can select. The manifest lists the words as ocr_text, so a test can check what OCR reads. Links, form fields and pictures are drawn over the scan, so their words can still be selected. A scanned page of A4 is 484 KB with compression none and about 20 KB compressed. A page with little room shows fewer rows or parts, down to none.</td>
       </tr>
       <tr>
+        <td><code>blank_pages</code></td>
+        <td><code>all</code>, <code>even</code>, <code>last</code>, <code>none</code></td>
+        <td><code>none</code></td>
+        <td>Pages that show nothing - no heading, no text and no label. All leaves every page blank. Even leaves every second page blank, starting with page 2, the way one-sided sheets come out of a two-sided scan. Last leaves the final page blank. A blank page keeps its paper size and orientation, and with content scan it is the picture of an empty sheet. The manifest lists the blank pages as blank_page_numbers. Even and last need at least two pages.</td>
+      </tr>
+      <tr>
         <td><code>images</code></td>
         <td><code>jpg</code>, <code>none</code>, <code>png</code></td>
         <td><code>none</code></td>
-        <td>A picture on every page, between the heading and what the page shows. Jpg stores it as a JPEG and png as the compressed rows of a PNG. It is the same picture of 360 by 240 pixels in every file, drawn up to 120 pt tall and smaller on a page with little room.</td>
+        <td>A picture on every page that is not blank, between the heading and what the page shows. Jpg stores it as a JPEG and png as the compressed rows of a PNG. It is the same picture of 360 by 240 pixels in every file, drawn up to 120 pt tall and smaller on a page with little room.</td>
       </tr>
       <tr>
         <td><code>form_fields</code></td>
@@ -1129,7 +1135,7 @@
         <td><code>links</code></td>
         <td><code>both</code>, <code>external</code>, <code>internal</code>, <code>none</code></td>
         <td><code>none</code></td>
-        <td>Links a person can click. Internal puts a Next page link under the heading of every page, the last one leading back to the first, and needs at least two pages. External puts a link to https://example.com/ on the first page, which a reader may ask about before it opens a browser. Both does the two.</td>
+        <td>Links a person can click. Internal puts a Next page link under the heading of every page that is not blank, the last one leading back to the first, and needs at least two pages. External puts a link to https://example.com/ on the first page, which a reader may ask about before it opens a browser. Both does the two.</td>
       </tr>
       <tr>
         <td><code>attachments</code></td>

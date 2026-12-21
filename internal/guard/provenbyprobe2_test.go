@@ -96,7 +96,8 @@ var probedPart2 = map[string]string{
 	"TestEveryScannedPdfPageSurvivesItsReferenceTool": "its own canaries - a line of print more than the manifest " +
 		"gives, a line one character longer than its print, a stream that is not deflate - and broken on 2026-12-16 " +
 		"by flipping a bit of the Adler-32 of every compressed scan: red, zlib: invalid checksum on three pages, " +
-		"where poppler drew the pages as before.",
+		"where poppler drew the pages as before. Broken again on 2026-12-21 by drawing the print of a blank scan " +
+		"page as a page with content: red.",
 	"TestEveryLockedPdfSurvivesItsReferenceTool": "its own canaries - a locked document with one hex digit of its U " +
 		"changed, and a document with no lock, must both be seen - and broken on 2026-12-16 by leaving the strings " +
 		"of every object unencrypted: red in all six cases, the title read back as noise.",
@@ -154,4 +155,7 @@ var probedPart2 = map[string]string{
 	// The Bruno kit, 2026-12-21, each broken once through go test.
 	"TestABrunoKitHoldsEveryTextAsItWasGiven": "its own canaries - an unescaped quote, U+0085 as it is and an escape written twice must each be refused or read as other text - " +
 		"and broken on 2026-12-21 by dropping the escape of C1 and of the quote: red both times.",
+	"TestAPdfSaysWhichOfItsPagesAreBlank": "its own canary - the rule written in the test tells all, even and last apart - " +
+		"and broken on 2026-12-21 by taking the odd pages for even, by leaving blank_page_numbers out, by claiming the " +
+		"label of a document with every page blank and by drawing the picture on a blank page: red four times.",
 }

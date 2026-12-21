@@ -58,12 +58,12 @@ func outline(root, pages int) []object {
 	return objects
 }
 
-// linkCount is how many links the document has: one on every page to the
-// next, and one on the first page out of the document.
+// linkCount is how many links the document has: one on every page that is
+// not blank to the next, and one on the first page out of the document.
 func linkCount(o options) int {
 	k := 0
 	if o.linksWithin() {
-		k += o.pages
+		k += o.shownBefore(o.pages)
 	}
 	if o.linksOut() {
 		k++
@@ -82,16 +82,27 @@ func linkCount(o options) int {
 func linkObjects(m memo) []object {
 	objects := make([]object, 0, linkCount(m.opts))
 	if m.opts.linksWithin() {
-		for i := 0; i < m.opts.pages; i++ {
-			// The last page leads back to the first, so every page has a next.
-			to := pageNumber((i + 1) % m.opts.pages)
-			objects = append(objects, plain(fmt.Sprintf("<</Type/Annot/Subtype/Link/Rect[%s]/Border[0 0 0]/Dest[%s/Fit]>>",
-				linkArea(sheetOf(m, i).next), ref(to))))
-		}
+		objects = nextLinks(m, objects)
 	}
 	if m.opts.linksOut() {
 		objects = append(objects, plain(fmt.Sprintf("<</Type/Annot/Subtype/Link/Rect[%s]/Border[0 0 0]/A<</S/URI/URI(%s)>>>>",
 			linkArea(sheetOf(m, 0).address), escapeString(exampleAddress))))
+	}
+	return objects
+}
+
+// nextLinks is objects with the link to the next page of every page that is
+// not blank.
+func nextLinks(m memo, objects []object) []object {
+	for i := 0; i < m.opts.pages; i++ {
+		if m.opts.blankPage(i) {
+			continue
+		}
+		// The last page leads back to the first, so every page has a next.
+		// A next page that is blank is led to all the same.
+		to := pageNumber((i + 1) % m.opts.pages)
+		objects = append(objects, plain(fmt.Sprintf("<</Type/Annot/Subtype/Link/Rect[%s]/Border[0 0 0]/Dest[%s/Fit]>>",
+			linkArea(sheetOf(m, i).next), ref(to))))
 	}
 	return objects
 }
@@ -101,9 +112,12 @@ func linkObjects(m memo) []object {
 // click: its link to the next page, on the first page the link out of the
 // document, and the widgets of the form.
 func annotations(o options, n numbers, i int, widgets []int) string {
+	if o.blankPage(i) {
+		return ""
+	}
 	var refs []string
 	if o.linksWithin() {
-		refs = append(refs, ref(n.links+i))
+		refs = append(refs, ref(n.links+o.shownBefore(i)))
 	}
 	if i == 0 && o.linksOut() {
 		refs = append(refs, ref(n.links+linkCount(o)-1))

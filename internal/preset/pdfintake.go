@@ -45,6 +45,7 @@ const (
 	pdfPages            = "pages"
 	pdfCompression      = "compression"
 	pdfContent          = "content"
+	pdfBlankPages       = "blank_pages"
 	pdfImages           = "images"
 	pdfPageSize         = "page_size"
 	pdfOrientation      = "orientation"
@@ -143,6 +144,8 @@ func everydayFiles(pdf format.Descriptor) []setFile {
 			"One page with an empty form: a text field, a checkbox, a radio choice, a list and a signature field. The signature field holds no signature. Check that the fields are still there when your system hands the file back."),
 		file("scan", "scan.pdf", pdfWith(pdfContent, "scan"),
 			"One page that is a black and white picture of a printed page, with no text a reader can select. The manifest lists the words as ocr_text, so a test can compare them with what your OCR reads."),
+		file("duplex_scan_backs", "duplex_scan_backs.pdf", pdfWith(pdfPages, "4", pdfContent, "scan", pdfBlankPages, "even"),
+			"Four scanned pages where every second one is the blank back of a sheet, the way a two-sided scan of one-sided paper comes out. The manifest lists the blank pages as blank_page_numbers, so a test can check which pages your system drops or keeps."),
 		file("unicode_title", "unicode_title.pdf", pdfWith(pdfTitle, "Zażółć gęślą jaźń - 報告書"),
 			"One page whose title is in Polish and Japanese. A system that shows the title from the document properties should show those letters, not question marks or boxes."),
 	}

@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"slices"
 	"strconv"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
@@ -36,7 +37,7 @@ func init() {
 		// The metadata of the document starts folded: eight boxes of title,
 		// author and dates most runs leave as they are (UX-GUI-002). So do
 		// the forms and links and the attached files, off in most runs.
-		Properties: format.Folding(format.Folding(format.Folding(format.Folding(format.Folding(format.Requiring(properties, pageRules...),
+		Properties: format.Folding(format.Folding(format.Folding(format.Folding(format.Folding(format.Requiring(properties, append(slices.Clone(pageRules), allBlankShowsNoContent, allBlankCompressesNothing)...),
 			documentProperties), formsAndLinks), attachedFiles), pageContentGroup), lockGroup),
 		Container:        &members,
 		GeneratorVersion: generatorVersion,
@@ -113,11 +114,7 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 		return format.Plan{}, err
 	}
 
-	// A scanned page draws its label in the picture, and a line holds so many
-	// characters, so a long label - two damages on A5 standing - is cut. The
-	// file then says it carries no readable label, as a picture does
-	// (imagelabel.Claim), and ocr_text holds what is drawn.
-	labelled, labelNote := scannedLabel(m, r.Label)
+	labelled, labelNote := labelShown(m, r.Label)
 	p := format.Plan{
 		Bytes:       r.Bytes,
 		Exact:       true,
@@ -285,7 +282,11 @@ func described(m memo, labelled bool) map[string]any {
 		"images":                     o.images,
 		"bookmarks":                  o.bookmarks,
 		"links":                      o.links,
+		blankPagesKey:                o.blankPages,
 		"encryption":                 o.lock.method,
+	}
+	if numbers := o.blankNumbers(); numbers != nil {
+		props["blank_page_numbers"] = numbers
 	}
 	if o.sizeName == mixed {
 		cycle := make([]string, 0, len(o.sizes))

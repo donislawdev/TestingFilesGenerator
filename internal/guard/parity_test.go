@@ -320,6 +320,7 @@ var reachableFromTheWindow = []string{
 	"property:pdf.links",
 	"property:pdf.form_fields",
 	"property:pdf.content",
+	"property:pdf.blank_pages",
 	"property:pdf.images",
 	"property:pdf.attachments",
 	"property:pdf.attachment_format",

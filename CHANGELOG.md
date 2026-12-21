@@ -25,6 +25,22 @@ because it turns other people's test suites red.
   under another name is left out and named, as with Postman. A collection
   holds at most 10 000 requests. Checked with Bruno CLI 4.4.0.
 
+- **Blank pages in a PDF: `blank_pages`.** `tfg generate --format pdf --set
+  pages=6 --set blank_pages=even` leaves pages 2, 4 and 6 blank, the way
+  one-sided sheets come out of a two-sided scan. `all` leaves every page
+  blank and `last` the final page. A blank page keeps its paper size and
+  shows nothing, and with `content: scan` it is the picture of an empty
+  sheet. The manifest lists the blank pages as `blank_page_numbers`, so a
+  test can check which pages your system drops. A setting that no page would
+  show, such as a picture when every page is blank, is refused.
+
+- **`pdf-intake` has `duplex_scan_backs.pdf`:** four scanned pages where
+  every second one is the blank back of a sheet. The recipe `tfg preset
+  eject pdf-intake` prints is one target longer, so a manifest from a run of
+  that preset records a different `recipe_hash`. Every file the preset wrote
+  before is written as it was, and the files that come after the new one in
+  the run take the next `id`.
+
 ### Changed
 
 - **The limit boxes of `server-limits` say the default of the stack you

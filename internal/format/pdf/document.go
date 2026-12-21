@@ -125,30 +125,44 @@ func pageObjects(m memo, n numbers, f form) []object {
 	objects := make([]object, 0, 2*m.opts.pages)
 	for i := 0; i < m.opts.pages; i++ {
 		paper := m.opts.geometry(i)
-		s := sheetOf(m, i)
-		// A compressed page draws from two streams, its frame and then what it
-		// shows (ISO 32000-1 section 7.8.2), and an uncompressed one from one,
-		// as it always has. A scanned page draws its picture, compressed or not.
-		// What a compressed page shows is already in m.bodies, and a scanned
-		// page shows a picture, so the text of a page is made only for a page
-		// that draws it - 5000 tables are not drawn to be thrown away.
-		contents, drawn := ref(contentNumber(i)), ""
-		switch {
-		case n.scans > 0:
-			drawn = scanFrame(m, s, i)
-		case n.bodies > 0:
-			contents, drawn = fmt.Sprintf("[%s %s]", ref(contentNumber(i)), ref(n.bodies+i)), pageFrame(m, s, i)
-		default:
-			drawn = pageContent(m, s, i)
+		contents := ref(contentNumber(i))
+		if n.scans == 0 && n.bodies > 0 {
+			contents = fmt.Sprintf("[%s %s]", contents, ref(n.bodies+i))
 		}
 		objects = append(objects,
 			plain(fmt.Sprintf("<</Type/Page/Parent %s/MediaBox[0 0 %d %d]%s/Contents %s/Resources<</Font<</F1 %s>>%s>>%s>>",
 				ref(pagesNumber), paper.width, paper.height, rotate, contents, ref(fontNumber),
-				drawnPictures(n, i), annotations(m.opts, n, i, f.widgets))),
-			streamed("", []byte(drawn)),
+				drawnPictures(n, i, m.opts.blankPage(i)), annotations(m.opts, n, i, f.widgets))),
+			streamed("", []byte(drawnOn(m, n, i))),
 		)
 	}
 	return objects
+}
+
+// drawnOn is what the first stream of page i draws.
+//
+// A compressed page draws from two streams, its frame and then what it shows
+// (ISO 32000-1 section 7.8.2), and an uncompressed one from one, as it always
+// has. A scanned page draws its picture, compressed or not. What a compressed
+// page shows is already in m.bodies, and a scanned page shows a picture, so
+// the text of a page is made only for a page that draws it - 5000 tables are
+// not drawn to be thrown away.
+//
+// A blank page draws nothing, or only the picture of an empty sheet when the
+// pages are scans, and keeps its objects and their numbers.
+func drawnOn(m memo, n numbers, i int) string {
+	blank := m.opts.blankPage(i)
+	switch {
+	case blank && n.scans > 0:
+		return drawScan(m.opts.geometry(i))
+	case blank:
+		return ""
+	case n.scans > 0:
+		return scanFrame(m, sheetOf(m, i), i)
+	case n.bodies > 0:
+		return pageFrame(m, sheetOf(m, i), i)
+	}
+	return pageContent(m, sheetOf(m, i), i)
 }
 
 // numbers is where the objects a setting adds start, each 0 for a document
