@@ -18,9 +18,11 @@ import (
 // locality guard was proven by mutation and no entry named one. Found by this
 // test on 2026-08-01, not by reading.
 //
-// So the rule is: every guard here is either named by a mutation or written
-// down below as not proven. Both are fine. What is not fine is not knowing
-// which, because a guard assumed proven gets trusted like one.
+// So the rule is: every guard here is named by a mutation, proven by a probe
+// (provenbyprobe_test.go), proven by a mutation that has been retired since
+// (retired.txt), or written down below as not proven. All are fine. What is not
+// fine is not knowing which, because a guard assumed proven gets trusted like
+// one.
 //
 // The list is a statement of fact and carries no per test excuses. Inventing a
 // reason for each would be prose nothing checks, and it would read as
@@ -85,6 +87,11 @@ var notProvenByMutation = map[string]bool{
 	// so no pair of breaks here reaches them either.
 	"TestOneSettingIsOneMenuWidthOnEveryScreen":   true,
 	"TestEveryRowOfATableStandsUnderTheSameNames": true,
+	// Two more about the width of a menu. Their mutations scored HOLE on the
+	// weekly run of 2026-12-20 and went with the entries of the window two days
+	// later, with nothing else ever seen to redden either.
+	"TestAMenuIsWideEnoughForTheWordsTheToolkitPutsInIt": true,
+	"TestNoMenuIsNarrowerThanTheBoxesItStandsBeside":     true,
 	// The property is a package NAME, and no substitution in the tree can
 	// move a package without breaking the build. Every mutation that reaches
 	// the constant it reads also reddens the size guards, which the runner
@@ -140,40 +147,68 @@ var (
 )
 
 // mutationTargets is every guard name the mutation list holds as a whole
-// string, in either quote.
-func mutationTargets(body string) map[string]bool {
-	named := map[string]bool{}
+// string, in either quote, and how many times.
+func mutationTargets(body string) map[string]int {
+	named := map[string]int{}
 	for _, m := range mutationTarget.FindAllStringSubmatch(body, -1) {
-		named[m[1]+m[2]] = true
+		named[m[1]+m[2]]++
 	}
 	return named
 }
 
-// mutationEntries is the list of mutations, relative to the root.
-const mutationEntries = "internal/guard/mutation/entries.py"
+// The list of mutations, and the guards whose mutation has been retired,
+// relative to the root.
+const (
+	mutationEntries  = "internal/guard/mutation/entries.py"
+	retiredMutations = "internal/guard/mutation/retired.txt"
+)
+
+// mostRetired is how many guards the retired list held on the day it was made.
+// It may only come down: a name added to that list would say a guard was proven
+// that nobody ever broke, and nothing else here could tell.
+const mostRetired = 561
+
+// linesOfNames is a list kept one name to a line, with # opening a comment.
+func linesOfNames(body string) map[string]bool {
+	names := map[string]bool{}
+	for line := range strings.Lines(body) {
+		if name := strings.TrimSpace(line); name != "" && !strings.HasPrefix(name, "#") {
+			names[name] = true
+		}
+	}
+	return names
+}
+
+// readRegister reads one of the two lists. Both are tracked, the first since
+// 2026-10-15: before that it lived in a directory outside the repository, the
+// guard below returned early on every CI run, and eight guards gathered there
+// with nothing breaking them. A list that is missing now is a fault, not a
+// reason to look away.
+func readRegister(t *testing.T, name string) string {
+	t.Helper()
+	body, err := os.ReadFile(filepath.Join(repoRoot(t), filepath.FromSlash(name)))
+	if err != nil {
+		t.Fatalf("%s could not be read, so no guard was compared with it: %v", name, err)
+	}
+	return string(body)
+}
 
 func TestEveryGuardIsEitherProvenByMutationOrListedAsNotProven(t *testing.T) {
 	// The canary, before the list is looked for, so a fresh checkout runs it
-	// too: both quotes read, a quote of one kind closed by the other not.
-	sample := `("a", "f.go", "x", "y", "TestDouble"), ('b', 'f.go', 'x', 'y', 'TestSingle'), "'TestMixed"`
-	if got := mutationTargets(sample); len(got) != 2 || !got["TestDouble"] || !got["TestSingle"] {
-		t.Fatalf("the mutation list is read wrongly: %v from %s, and TestDouble and TestSingle alone were in it", got, sample)
+	// too: both quotes read, a quote of one kind closed by the other not, and
+	// a guard named twice counted twice.
+	sample := `("a", "f.go", "x", "y", "TestDouble"), ('b', 'f.go', 'x', 'y', 'TestSingle'), "'TestMixed", 'TestDouble'`
+	if got := mutationTargets(sample); len(got) != 2 || got["TestDouble"] != 2 || got["TestSingle"] != 1 {
+		t.Fatalf("the mutation list is read wrongly: %v from %s, and TestDouble twice and TestSingle once were in it", got, sample)
+	}
+	if got := linesOfNames("# TestSaid\nTestKept\n\n"); len(got) != 1 || !got["TestKept"] {
+		t.Fatalf("the list of retired mutations is read wrongly: %v, and TestKept alone was in it", got)
 	}
 
-	root := repoRoot(t)
-
-	// The list is tracked since 2026-10-15. Before that it lived in a
-	// directory outside the repository, this guard returned early on every CI
-	// run, and eight guards gathered there with nothing breaking them. A list
-	// that is missing now is a fault, not a reason to look away.
-	body, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(mutationEntries)))
-	if err != nil {
-		t.Fatalf("the mutation list could not be read, so no guard was compared with it: %v", err)
-	}
-
-	named := mutationTargets(string(body))
-	if len(named) == 0 {
-		t.Fatal("the mutation list names no test at all - this guard would pass without checking anything")
+	named := mutationTargets(readRegister(t, mutationEntries))
+	retired := linesOfNames(readRegister(t, retiredMutations))
+	if len(named) == 0 || len(retired) == 0 {
+		t.Fatal("the mutation list or the retired one names no test at all - this guard would pass without checking anything")
 	}
 
 	guards := guardTests(t)
@@ -181,24 +216,26 @@ func TestEveryGuardIsEitherProvenByMutationOrListedAsNotProven(t *testing.T) {
 		t.Fatal("no guard was found - this guard would pass without checking anything")
 	}
 
-	var proven, probed, unproven int
+	var proven, probed, once, unproven int
 	for _, name := range guards {
 		_, byProbe := provenByProbe[name]
-		switch {
-		case named[name] && notProvenByMutation[name]:
-			t.Errorf("%s has a mutation naming it and is still on the not proven list - take it off, that is what shrinking the list looks like", name)
-		case byProbe && (named[name] || notProvenByMutation[name]):
-			t.Errorf("%s is on two lists at once - it is proven by mutation, by probe, or by neither", name)
-		case named[name]:
+		switch on := []bool{named[name] > 0, byProbe, retired[name], notProvenByMutation[name]}; {
+		case countTrue(on) > 1:
+			t.Errorf("%s is on more than one list at once - a mutation names it, a probe proved it, its mutation is in "+retiredMutations+
+				", or it is written down as not proven. Keep the one that is true today", name)
+		case named[name] > 0:
 			proven++
 		case byProbe:
 			probed++
+		case retired[name]:
+			once++
 		case notProvenByMutation[name]:
 			unproven++
 		default:
 			t.Errorf("%s is a guard nothing breaks on purpose.\n"+
-				"  Write a mutation for it in "+mutationEntries+", or put it on provenByProbe with what you broke, or on notProvenByMutation to say out loud that it is unproven.\n"+
-				"  Pick a break that leaves the size and the exit code right, or the mutation only re-proves what other guards already catch.", name)
+				"  Put a canary in it - a planted fault it has to see - and a line on provenByProbe saying which.\n"+
+				"  A guard of a promise to the user - the files and data written, the network, secrets, signing - gets a mutation in "+mutationEntries+" instead, one and no more.\n"+
+				"  Or put it on notProvenByMutation, to say out loud that it is unproven.", name)
 		}
 	}
 
@@ -229,14 +266,37 @@ func TestEveryGuardIsEitherProvenByMutationOrListedAsNotProven(t *testing.T) {
 			t.Errorf("%s is on provenByProbe with no word about what was broken, which is the same as not being proven", name)
 		}
 	}
-	for name := range named {
-		if !exists[name] && strings.HasPrefix(name, "Test") {
+	for name, times := range named {
+		if !exists[name] {
 			t.Errorf("%s aims at %s and no such guard exists - that mutation proves nothing", mutationEntries, name)
+		}
+		if times > 1 {
+			t.Errorf("%s holds %d mutations for %s, and one guard has one: each is an anchor in the code to move at "+
+				"every refactor and a build on every run. Keep the break that matters most to a user", mutationEntries, times, name)
+		}
+	}
+	if len(retired) > mostRetired {
+		t.Errorf("%s holds %d guards and held %d when it was made. Nothing is added to it - a new guard is proven by a canary "+
+			"and a line on provenByProbe", retiredMutations, len(retired), mostRetired)
+	}
+	for name := range retired {
+		if !exists[name] {
+			t.Errorf("%s names %s and no such guard exists - it was renamed or removed", retiredMutations, name)
 		}
 	}
 
-	t.Logf("guards: %d proven by mutation, %d proven by probe, %d written down as not proven, %d in total",
-		proven, probed, unproven, len(guards))
+	t.Logf("guards: %d proven by mutation, %d proven by probe, %d by a mutation since retired, %d written down as not proven, %d in total",
+		proven, probed, once, unproven, len(guards))
+}
+
+// countTrue is how many of these hold.
+func countTrue(all []bool) (n int) {
+	for _, one := range all {
+		if one {
+			n++
+		}
+	}
+	return n
 }
 
 // guardTests lists every test declared in this package, sorted so a failure
