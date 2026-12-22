@@ -163,8 +163,8 @@ var layer = map[string]int{
 	// Writes the command a screen of the window stands for, in the spelling
 	// of the command line - flags - which no package below the surfaces may
 	// write (TestNoMessageBelowTheSurfacesIsWrittenInFlagSpelling). On the
-	// surface layer because it is the edge between the two, and reached
-	// only from the window, by the edge named below.
+	// surface layer because it is the edge between the two, and reached only
+	// from the window and the server for assistants, by the edges named below.
 	"internal/commandline": 5,
 
 	"cmd/tfg":     6,
@@ -285,6 +285,10 @@ var sameLayerAllowed = map[string][]string{
 
 	// tfg mcp is the server, and nothing else of the command line reaches it.
 	"internal/cli": {"internal/mcp"},
+
+	// A saved recipe is answered with the command that makes its files, for the
+	// person to paste, written the way the window writes one.
+	"internal/mcp": {"internal/commandline"},
 
 	// A recipe checks the damages it names against the registry that holds
 	// them, the same way it checks a format against the format registry. It

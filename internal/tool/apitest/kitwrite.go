@@ -85,7 +85,7 @@ func placeKit(t *target, k kit, manifestPath, output string) (*kitRun, error) {
 	}
 	k.self = names[len(names)-1]
 	k.manifest = filepath.ToSlash(filepath.Join(from, filepath.Base(manifestPath)))
-	p := &planner{dir: dir, from: from, folder: core.NewBoundary(dir), target: t, post: k.post, media: format.KnownNameTypes()}
+	p := &planner{folder: core.NewBoundary(dir), from: from, target: t, post: k.post, media: format.KnownNameTypes()}
 	return &kitRun{t: t, k: k, p: p, manifest: manifestPath, out: out, names: names}, nil
 }
 

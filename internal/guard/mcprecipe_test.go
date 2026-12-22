@@ -63,13 +63,18 @@ func TestTheRecipeAnAssistantHandsOverMakesTheSameFiles(t *testing.T) {
 		// One from a file is shown as well, because the assistant has not seen it.
 		if again := c.must("plan_files", map[string]any{"recipe_path": "my " + what + ".yaml", "folder": what + "-2"}); again["recipe"] != text {
 			t.Errorf("%s: the recipe read from a file is not in the answer: %v", what, again["recipe"])
-		} else if next := c.must("save_recipe", map[string]any{"plan": again["plan"], "path": what + "-2.yaml"})["next"].(string); !strings.Contains(next, "--out "+filepath.Join(c.folder, what+"-2")) {
+		} else if next := c.must("save_recipe", map[string]any{"plan": again["plan"], "path": what + "-2.yaml"})["next"].(string); !strings.Contains(unquoted.Replace(next), "--out "+filepath.Join(c.folder, what+"-2")) {
 			// The recipe still names its own folder, so the command has to say
 			// where the files of this plan go.
 			t.Errorf("%s: the command does not name the folder of the plan: %s", what, next)
 		}
 	}
 }
+
+// unquoted is a command without its quotes, for a path that is in them on one
+// computer and not on another: the temporary folder of a Windows account with a
+// long name has a tilde in it.
+var unquoted = strings.NewReplacer("'", "", `"`, "")
 
 // TestARecipeIsHandedOverWhileNothingMayBeWritten asks for one with reading
 // alone allowed and no folder open, which is all a person needs to allow for it.
