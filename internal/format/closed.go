@@ -29,7 +29,8 @@ type Closed struct {
 	// Encode writes the file with no padding in it.
 	Encode func(w io.Writer) error
 	// Closes is what is wrong with the last Closing bytes, nil when they are
-	// the piece that closes this format.
+	// the piece that closes this format. Both this and Opens answer with a
+	// core.Defect, because only a fault in the program can produce either.
 	Closes func(tail []byte) error
 	// Opens is what is wrong with the head the encoder wrote, asked before
 	// padding goes in right behind it. Left out by a format whose head has
@@ -134,7 +135,7 @@ func (c Closed) encoded(w io.Writer, body int64) (*TailHolder, error) {
 		return nil, core.Defect(fmt.Errorf("%s: the picture encoded to %d B where planning said %d B", c.ID, holder.Written, body))
 	}
 	if err := c.Closes(holder.Tail); err != nil {
-		return nil, core.Defect(err)
+		return nil, err
 	}
 	return holder, nil
 }
@@ -158,7 +159,7 @@ func (c Closed) inFront(ctx context.Context, n int64) func(io.Writer, []byte) er
 	return func(w io.Writer, head []byte) error {
 		if c.Opens != nil {
 			if err := c.Opens(head); err != nil {
-				return core.Defect(err)
+				return err
 			}
 		}
 		if n == 0 {

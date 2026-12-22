@@ -1978,7 +1978,7 @@
     "other": "a drawing holds a declaration, a root element and whole shapes, and one of each needs that much"
   },
   "format.AFileCannotHoldFewerThan": {
-    "description": "Said by internal/format/txt - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "description": "Said by internal/format/prose - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-bb90f7e86bf0",
     "other": "a file cannot hold fewer than zero bytes"
   },
@@ -2093,12 +2093,12 @@
     "other": "an icon states where its picture starts in a four byte field, so the format cannot describe a file this large"
   },
   "format.AnOfficeFileIsAZIP": {
-    "description": "Said by internal/format/xlsx - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "description": "Said by internal/format/opc - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-7b6cc559cff5",
     "other": "an Office file is a ZIP archive, and this build works out its size before it writes it in a way that cannot account for the zip64 records a larger one needs"
   },
   "format.AskFor0BOrMore": {
-    "description": "Said by internal/format/txt - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "description": "Said by internal/format/prose - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-d83d8503ba9c",
     "other": "Ask for 0 B or more."
   },
@@ -2138,7 +2138,7 @@
     "other": "Ask for {{.Requested}} B or {{.Next}} B."
   },
   "format.AskForBOrLessOr": {
-    "description": "Said by internal/format/xlsx - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Below}}, {{.Above}}, written the way the program writes them - keep each spelled exactly that way.",
+    "description": "Said by internal/format/opc - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Below}}, {{.Above}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-d86fed5097fb",
     "other": "Ask for {{.Below}} B or less, or {{.Above}} B or more."
   },
@@ -2153,7 +2153,7 @@
     "other": "Ask for {{.Floor}} B or more{{.CleanHint}}."
   },
   "format.AskForBOrMoreOr": {
-    "description": "Said by internal/format/jxl - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Floor}}, written the way the program writes them - keep each spelled exactly that way.",
+    "description": "Said by internal/format/jpg - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Floor}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-208b2345e8bb",
     "other": "Ask for {{.Floor}} B or more, or set a smaller width and height, or a lower quality"
   },
@@ -2228,7 +2228,7 @@
     "other": "Ask for exactly {{.Bare}} B or for {{.Bare2}} B or more."
   },
   "format.AskForLessThan4GiB": {
-    "description": "Said by internal/format/xlsx - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "description": "Said by internal/format/opc - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-1f62e6b78697",
     "other": "Ask for less than 4 GiB, or split the content across several files."
   },
@@ -2328,13 +2328,13 @@
     "other": "{{.Subject}} cannot be given - {{.Why}}"
   },
   "format.GroupOf": {
-    "description": "Said by internal/format/zip - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, {{.Kind}}, {{.Bytes}}, written the way the program writes them - keep each spelled exactly that way.",
+    "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, {{.Kind}}, {{.Bytes}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-72d3bb0ede42",
     "one": "{{.Count}} {{.Kind}} file of {{.Bytes}} B",
     "other": "{{.Count}} {{.Kind}} files of {{.Bytes}} B"
   },
   "format.Groups": {
-    "description": "Said by internal/format/zip - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Groups}}, written the way the program writes them - keep each spelled exactly that way.",
+    "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Groups}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-211cf5f97e38",
     "other": "{{.Groups}}"
   },
@@ -2619,7 +2619,7 @@
     "other": "that is what the contents come to once they are compressed, so nothing can be taken away"
   },
   "format.TheArchiveCommentCarriesAtMost": {
-    "description": "Said by internal/format/xlsx - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.CommentLimit}}, {{.FillerOverhead}}, written the way the program writes them - keep each spelled exactly that way.",
+    "description": "Said by internal/format/opc - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.CommentLimit}}, {{.FillerOverhead}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-2b5084f09b68",
     "other": "the archive comment carries at most {{.CommentLimit}} B and the smallest extra part costs {{.FillerOverhead}} B, so nothing between those two is reachable"
   },
@@ -2634,7 +2634,7 @@
     "other": "The icon is {{.W}} px wide and the label needs more room, so this file carries no visible label. Its name and the manifest still identify it."
   },
   "format.TheLabelCommentNeedsBAnd": {
-    "description": "Said by internal/format/yamlfile - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Length}}, written the way the program writes them - keep each spelled exactly that way.",
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Length}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-e2a47de40153",
     "other": "The label comment needs {{.Length}} B and this file has no room for it beside a whole record. Its name and the manifest still identify it."
   },
@@ -2644,7 +2644,7 @@
     "other": "The label line needs {{.Length}} B and this file has no room for it beside a whole entry. Its name and the manifest still identify it."
   },
   "format.TheLabelNeedsBAndThe": {
-    "description": "Said by internal/format/txt - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Length}}, {{.Bytes}}, written the way the program writes them - keep each spelled exactly that way.",
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Length}}, {{.Bytes}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-12f3f0aa811c",
     "other": "The label needs {{.Length}} B and the file is {{.Bytes}} B, so this file carries no label. Its name and the manifest still identify it."
   },
@@ -2674,7 +2674,7 @@
     "other": "the padding that would make up the difference cannot be one byte long, so this size sits in a gap just above the smallest archive"
   },
   "format.ThePictureIsPxWideAnd": {
-    "description": "Said by internal/format/webp - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Width}}, written the way the program writes them - keep each spelled exactly that way.",
+    "description": "Said by internal/format/imagelabel - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Width}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-5eaf84a1feb2",
     "other": "The picture is {{.Width}} px wide and the label needs more room, so this file carries no visible label. Its name and the manifest still identify it."
   },

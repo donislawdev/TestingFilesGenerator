@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 )
 
@@ -36,26 +37,26 @@ func headBytes(m drawing) int64 {
 // another length puts the comment inside the colour table or a frame.
 func checkHead(got []byte, m drawing) error {
 	if len(got) < screenHeader {
-		return fmt.Errorf("gif: %d B went out before the comment, less than the screen descriptor", len(got))
+		return core.Defect(fmt.Errorf("gif: %d B went out before the comment, less than the screen descriptor", len(got)))
 	}
 	table, packed := 0, got[10]
 	if packed&0x80 != 0 {
 		table = 3 << (packed&0x07 + 1)
 	}
 	if want := 3 * paletteSize(m.width, m.height); table != want {
-		return fmt.Errorf("gif: the encoder's colour table is %d B where planning counted %d B", table, want)
+		return core.Defect(fmt.Errorf("gif: the encoder's colour table is %d B where planning counted %d B", table, want))
 	}
 	head := screenHeader + table
 	if m.frames > 1 {
 		head += loopExtensionSize
 	}
 	if len(got) != head {
-		return fmt.Errorf("gif: %d B went out before the comment where the encoder's head is %d B", len(got), head)
+		return core.Defect(fmt.Errorf("gif: %d B went out before the comment where the encoder's head is %d B", len(got), head))
 	}
 	if m.frames > 1 {
 		loop := got[screenHeader+table:]
 		if !bytes.HasPrefix(loop, loopExtensionStart) || loop[len(loop)-1] != 0 {
-			return fmt.Errorf("gif: the encoder did not write the loop extension right after the colour table")
+			return core.Defect(fmt.Errorf("gif: the encoder did not write the loop extension right after the colour table"))
 		}
 	}
 	return nil

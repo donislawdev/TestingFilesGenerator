@@ -88,7 +88,7 @@ def eml_inside(messages, eol, s):
     """Every message inside a message, judged as the smallest message the
     generator makes - defaults, the line endings of the one around it, and at
     most one message inside it in turn - and how many messages deep they go."""
-    inner = {k: v for k, v in EML_DEFAULTS}
+    inner = dict(EML_DEFAULTS)
     inner["line_endings"], inner["message_depth"] = s["line_endings"], "any"
     deepest = 1
     queue = [(m, 2) for m in messages]

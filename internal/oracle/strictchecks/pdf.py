@@ -32,7 +32,7 @@ def check_pdf(data):
     if len(lines) < 2:
         fail("the xref table has no entries")
     try:
-        first, count = lines[1].split()
+        _, count = lines[1].split()
         count = int(count)
     except Exception:
         fail(f"the xref header is {lines[1]!r}")
@@ -89,26 +89,27 @@ def pdf_stream_lengths(data, objects, xref_at):
     return found
 
 
+def pdf_reference(pattern, data, missing):
+    """The number of the object a reference points at."""
+    found = re.search(pattern, data)
+    if found:
+        return int(found.group(1))
+    return fail(missing)
+
+
 def pdf_page_tree(data, objects, xref_at):
     """The trailer's /Root is the catalog, and the catalog's /Pages is an
     object of the file that is the root of the page tree - both required
     (ISO 32000-1 sections 7.5.5 and 7.7.2). A reference to an object the file
     does not have reads as null, so a catalog pointing at one has no pages."""
     spans = {number: (at, end) for number, at, end in pdf_object_spans(objects, xref_at)}
-    trailer = data[xref_at:]
-    root = re.search(rb"/Root (\d+) (\d+) R", trailer)
-    if root is None:
-        fail("the trailer names no /Root catalog")
-    catalog = int(root.group(1))
+    catalog = pdf_reference(rb"/Root (\d+) \d+ R", data[xref_at:], "the trailer names no /Root catalog")
     if catalog not in spans:
         fail(f"the trailer's /Root is object {catalog}, which the file does not have")
     at, end = spans[catalog]
     if b"/Type/Catalog" not in data[at:end] and b"/Type /Catalog" not in data[at:end]:
         fail(f"the trailer's /Root is object {catalog}, which is not a catalog")
-    pages = re.search(rb"/Pages (\d+) (\d+) R", data[at:end])
-    if pages is None:
-        fail("the catalog has no /Pages page tree")
-    tree = int(pages.group(1))
+    tree = pdf_reference(rb"/Pages (\d+) \d+ R", data[at:end], "the catalog has no /Pages page tree")
     if tree not in spans:
         fail(f"the catalog's /Pages is object {tree}, which the file does not have")
     at, end = spans[tree]

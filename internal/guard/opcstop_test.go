@@ -76,7 +76,7 @@ func TestAnOfficePackageStopsWhileItChecksumsItsPadding(t *testing.T) {
 }
 
 // paddingChunk is how much padding is generated between two questions of the
-// context - writeChunk in internal/format/opc/opc.go. If that changes, the
+// context - randomChunk in internal/core/fill.go. If that changes, the
 // arithmetic above says so in its own words rather than passing.
 const paddingChunk = 32 << 10
 

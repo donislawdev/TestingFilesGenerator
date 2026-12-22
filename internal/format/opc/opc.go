@@ -65,10 +65,6 @@ const (
 
 	// NoFiller means the package carries no padding part at all.
 	NoFiller = -1
-
-	// Written before each write of the padding part, so a large package costs
-	// a buffer rather than its own size.
-	writeChunk = 32 * 1024
 )
 
 // fixedTime is the timestamp on every part. The same value the ZIP generator

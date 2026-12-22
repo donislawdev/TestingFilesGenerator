@@ -49,8 +49,6 @@ const (
 	// Named plainly, because somebody opening the archive should see what it
 	// is rather than wonder.
 	fillerName = "tfg-padding.bin"
-
-	writeChunk = 32 * 1024
 )
 
 // A fixed timestamp on every entry. Taking one from the clock would make two

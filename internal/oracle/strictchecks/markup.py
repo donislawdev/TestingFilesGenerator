@@ -72,8 +72,8 @@ def scan_xml(text):
             if opened != name:
                 fail(f"</{name}> closes while <{opened}> is open")
         else:
-            selfClosing = tag.endswith("/")
-            body = tag[:-1] if selfClosing else tag
+            self_closing = tag.endswith("/")
+            body = tag[:-1] if self_closing else tag
             name = body.split()[0] if body.split() else ""
             if not name:
                 fail(f"an empty tag at offset {nxt}")
@@ -83,7 +83,7 @@ def scan_xml(text):
                     fail(f"attribute {attr.group(1)} of <{name}> is not quoted")
             elements += 1
             seen[name] = seen.get(name, 0) + 1
-            if not selfClosing:
+            if not self_closing:
                 stack.append(name)
         i = end + 1
 

@@ -19,8 +19,16 @@ BOUNDARY_SHAPE = re.compile(rb"[0-9A-Za-z'()+_,\-./:=?]{1,70}")
 MEDIA_SHAPE = re.compile(rb"[a-z0-9][a-z0-9.+-]*/[a-z0-9][a-z0-9.+-]*")
 
 
-# RFC 5987 section 3.2.1: what a filename* value carries as it is.
-ATTR_CHARS = re.compile(rb"(?:[A-Za-z0-9!#$&+\-.^_`|~]|%[0-9A-F]{2})*")
+# RFC 5987 section 3.2.1: what a filename* value carries as it is, and the
+# percent sign that opens a byte written as two digits. Asked in two steps, so
+# neither pattern has two ways to read the same characters.
+ATTR_CHARS = re.compile(rb"[A-Za-z0-9!#$&+\-.^_`|~%]*")
+BARE_PERCENT = re.compile(rb"%(?![0-9A-F]{2})")
+
+
+def is_ext_value(value):
+    """Whether value is what may stand after UTF-8'' in a filename*."""
+    return ATTR_CHARS.fullmatch(value) is not None and BARE_PERCENT.search(value) is None
 
 
 def check_multipart(data, settings=None):
@@ -80,7 +88,7 @@ def multipart_disposition(number, line, field, style, empty):
         return
     if style == "rfc5987":
         star = rest[len(b"; filename*=UTF-8''"):]
-        if not rest.startswith(b"; filename*=UTF-8''") or not ATTR_CHARS.fullmatch(star):
+        if not rest.startswith(b"; filename*=UTF-8''") or not is_ext_value(star):
             fail(f"part {number} does not write its name as filename* alone: {rest[:80]!r}")
         if empty and star:
             fail(f"part {number} is the part of a form with no file chosen and names a file")
@@ -89,7 +97,7 @@ def multipart_disposition(number, line, field, style, empty):
         fail(f"part {number} does not write filename: {rest[:80]!r}")
     if style == "both":
         name, sep, star = rest[len(b'; filename="'):].partition(b"\"; filename*=UTF-8''")
-        if not sep or not ATTR_CHARS.fullmatch(star) or any(c >= 0x80 for c in name):
+        if not sep or not is_ext_value(star) or any(c >= 0x80 for c in name):
             fail(f"part {number} does not write filename in ASCII and filename* beside it: {rest[:80]!r}")
         if empty and (name or star):
             fail(f"part {number} is the part of a form with no file chosen and names a file")
@@ -145,7 +153,7 @@ def check_json_base64(data, settings=None):
     if not data.startswith(b'{"'):
         fail("the body does not open with an object and a key")
     quote = data.rfind(b'"')
-    if quote < 0 or not re.fullmatch(rb" *[}]", data[quote + 1:]):
+    if quote < 0 or not re.fullmatch(rb" *}", data[quote + 1:]):
         fail("the body does not end with the file's closing quote, spaces and a brace, or has bytes after the brace")
     try:
         doc = json.loads(data.decode("utf-8"))

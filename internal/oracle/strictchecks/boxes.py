@@ -5,7 +5,7 @@ import struct
 from strictchecks.verdict import fail, ok
 
 
-def iso_boxes(data, start, end, depth=0):
+def iso_boxes(data, start, end):
     """Walks one level of the box tree and yields (name, payload start, payload end).
 
     Shared by AVIF and JPEG XL, which both sit in ISO base media boxes.

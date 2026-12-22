@@ -31,7 +31,7 @@ def decode_declared(kind, data, settings):
     if wants_mark and not has_mark:
         fail(f"a {name} byte order mark was ordered and the file does not open with one")
     if not wants_mark and has_mark:
-        fail(f"no byte order mark was ordered and the file opens with one")
+        fail("no byte order mark was ordered and the file opens with one")
     body = data[len(mark):] if wants_mark else data
 
     if name != "utf-8" and len(body) % 2:

@@ -69,8 +69,9 @@ const (
 	// Lowered from 48 on 2026-12-02: the answer of a path box's picker moved
 	// out of the closure in NewPathBox into answered.
 	// Lowered from 47 on 2026-12-22, when the copies of one loop in several
-	// formats became one function each.
-	crowdedDepthFunctions = 43
+	// formats became one function each, and the one loop over stated values
+	// took the place of three.
+	crowdedDepthFunctions = 41
 
 	// An axis this set does not watch. crowding() asks n >= band, so nothing
 	// reaches it.

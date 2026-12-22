@@ -254,7 +254,7 @@ func closed(m placeholder.Shown) format.Closed {
 		Encode:  func(w io.Writer) error { return encode(w, m) },
 		Closes: func(tail []byte) error {
 			if string(tail[4:8]) != "IEND" {
-				return fmt.Errorf("png: the encoded stream does not end with IEND")
+				return core.Defect(fmt.Errorf("png: the encoded stream does not end with IEND"))
 			}
 			return nil
 		},

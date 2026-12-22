@@ -220,7 +220,7 @@ def opc_readback(data, key):
         slides, shapes = 0, 0
         for slide in deck.slides:
             slides += 1
-            for shape in slide.shapes:
+            for _ in slide.shapes:
                 shapes += 1
         if slides < 1:
             fail("python-pptx otworzyl prezentacje i nie znalazl w niej ani jednego slajdu")

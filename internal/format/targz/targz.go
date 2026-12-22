@@ -85,8 +85,6 @@ const (
 	// build ever framed at a different block size, the model would stop
 	// predicting a third block and the format refuses rather than guessing.
 	storeBlock = 65535
-
-	writeChunk = 32 * 1024
 )
 
 // A fixed timestamp on every entry. Taking one from the clock would make two

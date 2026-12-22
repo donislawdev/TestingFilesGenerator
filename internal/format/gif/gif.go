@@ -303,7 +303,7 @@ func (m drawing) closed() format.Closed {
 		Opens:   func(head []byte) error { return checkHead(head, m) },
 		Closes: func(tail []byte) error {
 			if tail[0] != 0x3B {
-				return fmt.Errorf("gif: the encoded stream does not end with the trailer")
+				return core.Defect(fmt.Errorf("gif: the encoded stream does not end with the trailer"))
 			}
 			return nil
 		},
