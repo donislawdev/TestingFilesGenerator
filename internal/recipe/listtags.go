@@ -120,19 +120,17 @@ func (l *listTags) listKey(n ast.Node) (string, bool) {
 // The question is the one the decoder asks, down to its type: a tag followed by
 // an anchor followed by a list is refused here because it crashes there.
 func bareTag(n ast.Node) (string, bool) {
-	for {
-		switch value := n.(type) {
-		case *ast.AnchorNode:
-			n = value.Value
-		case *ast.TagNode:
-			if _, list := value.Value.(ast.ArrayNode); !list {
-				return value.Start.Value, true
-			}
-			n = value.Value
-		default:
-			return "", false
-		}
+	if anchor, ok := n.(*ast.AnchorNode); ok {
+		return bareTag(anchor.Value)
 	}
+	tag, ok := n.(*ast.TagNode)
+	if !ok {
+		return "", false
+	}
+	if _, list := tag.Value.(ast.ArrayNode); !list {
+		return tag.Start.Value, true
+	}
+	return bareTag(tag.Value)
 }
 
 // listNames are the names of every setting of a recipe that holds a list, from
