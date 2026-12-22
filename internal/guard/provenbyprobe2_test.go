@@ -165,4 +165,6 @@ var probedPart2 = map[string]string{
 		"and broken on 2026-12-21 by switching the check off in all four registries: red four times.",
 	"TestTheListingsOfPresetsNameADefaultByAChoice": "it asserts that it read settings of both kinds and a value with no limit - " +
 		"and broken on 2026-12-21 by leaving default_by out: red for both listings.",
+	"TestEveryWholeTreeTestRunStatesItsOwnTimeout": "it asserts that it found the runs it judges - " +
+		"and broken on 2026-12-21 by taking -timeout off the guards of a part in ci.yml: red with the name of that step.",
 }

@@ -539,7 +539,11 @@ var probedPart1 = map[string]string{
 		"an entry naming a guard that was renamed away, and a guard left on the list after it gained a mutation. All three went red. " +
 		"And 2026-10-14 (review of #185): the name read between two quote classes again, with an empty group kept for the second " +
 		"capture. Red with the canary's own message. Not a mutation entry, because on the machine with tools/ this guard was " +
-		"red that day before anything was broken, ten old findings, so a runner would have called any entry caught.",
+		"red that day before anything was broken, ten old findings, so a runner would have called any entry caught. " +
+		"And 2026-12-22 four ways: a second mutation for one guard, a guard both named by a mutation and retired, a retired " +
+		"guard that does not exist, and a retired guard taken off the list. All four went red, each in its own words. " +
+		"The same day, once the names of that list were held by a digest: another name put in the place of one, and one " +
+		"struck with no proof of its own. Red both times.",
 
 	"TestEveryLinkBetweenDocumentsLeadsSomewhere": "checked 2026-08-01 by adding a link to a document that does not exist. It went red.",
 

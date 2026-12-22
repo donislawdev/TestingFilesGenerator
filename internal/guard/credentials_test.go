@@ -176,4 +176,15 @@ func TestTheRecordAndTheRegistryAgreeOnWhatIsACredential(t *testing.T) {
 				"given that name. Delete it, or declare Secret on the property it means.", name)
 		}
 	}
+
+	// A name is secret once any format says so, which means the two lists still
+	// agree when one format of several stops saying it - and a refusal from that
+	// format then repeats the password it was given.
+	for _, d := range format.All() {
+		for _, p := range d.Properties {
+			if slices.Contains(known, p.Name) && p.Text != format.TextSecret {
+				t.Errorf("%s takes %q and does not declare it a credential, so its refusals repeat the value", d.ID, p.Name)
+			}
+		}
+	}
 }

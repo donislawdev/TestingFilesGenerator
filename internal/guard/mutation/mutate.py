@@ -12,8 +12,8 @@ notice. This runs them, each in a disposable copy of the repository.
     python internal/guard/mutation/mutate.py --plan           how many entries and parts, nothing run
     python internal/guard/mutation/mutate.py --json PATH      every verdict written to PATH as well
 
-CI runs it from .github/workflows/mutation.yml, every entry once a week and
-the entries a pull request reaches on that pull request.
+CI runs it from .github/workflows/mutation.yml once a week, every entry, and by
+hand, every entry or the ones a branch reaches.
 """
 import argparse
 import collections
@@ -447,9 +447,8 @@ def chosen_entries(args: argparse.Namespace, say) -> list[int] | None:
         for fault in faults:
             say(f"  {fault}")
         return None
-    # Asked here as well as before the first entry, because here is where a
-    # pull request sees it: the plan stops red, where a canary failing inside
-    # a part is only a warning on a pull request.
+    # Asked here as well as before the first entry: the plan stops at once,
+    # rather than after every part has built the tree to learn the same.
     stale = canary_fault(ROOT)
     if stale:
         say(f"the canary cannot be planted, so no BROKEN verdict could be trusted and nothing was run:\n"
