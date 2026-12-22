@@ -153,14 +153,14 @@ MUTATIONS = [
     ),
     (
         "a cancelled run goes back to printing Go's own vocabulary",
-        "internal/cli/errors.go",
+        "internal/describe/errors.go",
         'return "stopped before it finished."',
         "return err.Error()",
         "TestAStoppedRunSaysSoInOurOwnWords",
     ),
     (
         "a run that ran out of time reads the same as one somebody cancelled",
-        "internal/cli/errors.go",
+        "internal/describe/errors.go",
         'return "stopped before it finished, because the time allowed for it ran out."',
         "return err.Error()",
         "TestARunThatRanOutOfTimeSaysThatRatherThanThatItWasCancelled",
@@ -309,7 +309,7 @@ MUTATIONS = [
     ),
     (
         "the machine readable list goes back to carrying names alone",
-        "internal/cli/formats.go",
+        "internal/describe/format.go",
         "Unit: p.Unit, Choices: p.Choices, Default: p.Default, Detail: p.Detail,",
         "Unit: \"\", Choices: nil, Default: \"\", Detail: \"\",",
         "TestTheMachineReadableListCarriesTheWholeDeclaration",
@@ -632,7 +632,7 @@ MUTATIONS = [
         # when the English resource is missing. Ours replaces it and carries the
         # number, which is the part that means the same thing everywhere.
         "the system's own sentence reaches the terminal instead of ours",
-        "internal/cli/errors.go",
+        "internal/describe/errors.go",
         'osText != "" && strings.Contains(full, osText)',
         'osText != "" && strings.Contains(full, osText) && false',
         "TestASystemErrorReachesTheUserInOurWords",
@@ -986,9 +986,9 @@ MUTATIONS = [
         # the run refused the pair. A window builds its fields from the machine
         # readable list, which had nothing in it to build from.
         "the joint limit stops reaching anything that is not prose",
-        "internal/cli/formats.go",
-        "Properties: propertyEntriesFor(d.Properties), JointLimits: jointsOf(d),",
-        "Properties: propertyEntriesFor(d.Properties),",
+        "internal/describe/format.go",
+        "Properties: PropertiesOf(d.Properties), JointLimits: jointsOf(d),",
+        "Properties: PropertiesOf(d.Properties),",
         "TestTheJointLimitReachesMachineOutput",
     ),
     (
@@ -998,7 +998,7 @@ MUTATIONS = [
         # is on unless it is turned off.
         "the minimum on screen goes back to a number the tool refuses",
         "internal/cli/formats.go",
-        "\t\td.ID, d.Fidelity, d.Determinism, core.ExactBytes(smallestAccepted(d)))",
+        "\t\td.ID, d.Fidelity, d.Determinism, core.ExactBytes(describe.SmallestAccepted(d)))",
         "\t\td.ID, d.Fidelity, d.Determinism, core.ExactBytes(d.MinBytes))",
         "TestTheMinimumThisToolPrintsIsASizeItAccepts",
     ),
@@ -1860,7 +1860,7 @@ MUTATIONS = [
         # one is counted from the plan - and an off by one in the counting puts
         # it right back to being a number nothing checks.
         "the budget counts all but one of the files it would write",
-        "internal/cli/preset.go",
+        "internal/describe/preset.go",
         "Bytes: engine.TotalBytes(planned), Formats: formats,",
         "Bytes: engine.TotalBytes(planned[:len(planned)-1]), Formats: formats,",
         "TestTheBudgetShownIsTheBudgetWritten",
@@ -3660,15 +3660,15 @@ MUTATIONS = [
     (
         "the smallest file a damage announces stops following its declaration",
         "internal/cli/damagecmd.go",
-        "\treturn engine.DamageFloor(d)",
-        "\treturn min(engine.DamageFloor(d), 1)",
+        "d.ID, core.ExactBytes(engine.DamageFloor(d)))",
+        "d.ID, core.ExactBytes(min(engine.DamageFloor(d), 1)))",
         "TestTheSmallestFileTheDamageCommandAnnouncesIsOneARunAccepts",
     ),
     (
         "the machine readable damage list keeps the names and drops the settings",
-        "internal/cli/damagecmd.go",
-        "Parameters: propertyEntriesFor(d.Parameters),",
-        "Parameters: propertyEntriesFor(d.Parameters[:0]),",
+        "internal/describe/damage.go",
+        "Parameters: PropertiesOf(d.Parameters),",
+        "Parameters: PropertiesOf(d.Parameters[:0]),",
         "TestTheMachineReadableDamageListCarriesTheWholeDeclaration",
     ),
     (
@@ -5912,7 +5912,7 @@ MUTATIONS = [
     ),
     (
         "tfg formats --json stops carrying the endings a setting gives",
-        "internal/cli/formats.go",
+        "internal/describe/format.go",
         "Max: p.Max, Extensions: p.Extensions,",
         "Max: p.Max,",
         "TestTheFormatsCommandSaysWhichSettingGivesWhichEnding",
@@ -5998,5 +5998,30 @@ MUTATIONS = [
         "          pip install --require-hashes --only-binary :all: -r .github/requirements-semgrep.txt\n",
         "          pip install -r .github/requirements-semgrep.txt\n",
         "TestWhatAWorkflowInstallsIsHeldToWhatWasLookedAt",
+    ),
+    (
+        # A path of an assistant comes from a page or a file somebody else
+        # wrote, and a link in an open folder is the way out nobody sees.
+        "an assistant reads and writes through a link that leads out of the open folder",
+        "internal/mcp/places.go",
+        "\tif core.NewBoundary(folder).Escapes(full) {\n",
+        "\tif core.NewBoundary(folder).Escapes(folder) {\n",
+        "TestAnAssistantStaysInsideTheFoldersThePersonOpened",
+    ),
+    (
+        "an assistant makes files although the person allowed only reading",
+        "internal/mcp/session.go",
+        "\tcase !c.tool.level.has(set):\n",
+        "\tcase !reads.has(set):\n",
+        "TestNothingWorksUntilThePersonAllowsIt",
+    ),
+    (
+        # A manifest is a list of files to delete to whoever cleans up with it,
+        # so one rewritten after the run would choose what goes.
+        "an assistant cleans up with a manifest somebody rewrote after the run",
+        "internal/mcp/tidy.go",
+        "\t\tif sum != run.sum {\n",
+        "\t\tif sum == run.sum && run.folder == \"\" {\n",
+        "TestAnAssistantRemovesOnlyWhatItMade",
     ),
 ]

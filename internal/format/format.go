@@ -199,10 +199,11 @@ type Property struct {
 	OnlyWhen Condition
 
 	// Text is what a value of kind text is, where that changes how it is
-	// handled: a credential (TextSecret) or a value long by nature
-	// (TextLong). TextPlain for every other setting. One field rather than
-	// two switches, since a value is one or the other - a password is not
-	// long, and a checksum is no credential. Ignored by every kind but text.
+	// handled: a credential (TextSecret), a value long by nature (TextLong)
+	// or a folder on this computer (TextFolder). TextPlain for every other
+	// setting. One field rather than three switches, since a value is one of
+	// them - a password is not long, and a checksum is no credential. Ignored
+	// by every kind but text.
 	Text TextKind
 
 	// Extensions are the values of a choice that change what the name of a
@@ -315,7 +316,7 @@ type Descriptor struct {
 type TextKind int
 
 const (
-	// TextPlain is every text that is neither of the two below: a name, a
+	// TextPlain is every text that is none of the kinds below: a name, a
 	// colour, a template.
 	TextPlain TextKind = iota
 
@@ -343,7 +344,17 @@ const (
 	// has (docs/NARZEDZIA-SUMY-2026-09-29.md §14, the owner's decision of
 	// 2026-09-30).
 	TextLong
+
+	// TextFolder marks the path of a folder on this computer. Its box is as
+	// long as a path's, and the server for AI assistants (internal/mcp) lets
+	// it name only a folder the person opened to them - which it can do for a
+	// setting that says it is a folder, and for no other.
+	TextFolder
 )
+
+// TakesTheRow says a value is long enough for a window to give its box the
+// whole row: a path, a checksum, an address.
+func (k TextKind) TakesTheRow() bool { return k == TextLong || k == TextFolder }
 
 // Allows reports whether raw is a value this property accepts, and says what
 // is wrong when it is not.

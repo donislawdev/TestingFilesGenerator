@@ -315,6 +315,7 @@
     "formats": "bu sürümün desteklediği biçimleri listele",
     "damage": "bu sürümün bir dosyayı kasıtlı bozma yollarını listele",
     "tool": "elinizdeki dosyalar için küçük araçlar",
+    "mcp": "bir yapay zekâ asistanının dosya planlayıp oluşturmasına izin ver",
     "version": "araç sürümünü yazdır",
     "license": "lisansı ve üretilen dosyalar için anlamını yazdır"
   },

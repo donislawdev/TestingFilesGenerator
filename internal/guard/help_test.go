@@ -46,6 +46,11 @@ var commandsTakingHelp = [][]string{
 	{"tool"},
 	{"tool", "list"},
 	{"tool", "show"},
+	{"mcp"},
+	{"mcp", "allow"},
+	{"mcp", "deny"},
+	{"mcp", "status"},
+	{"mcp", "config"},
 }
 
 // takingHelp is commandsTakingHelp and every tool of the registry after

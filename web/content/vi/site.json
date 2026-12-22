@@ -315,6 +315,7 @@
     "formats": "liệt kê các định dạng bản dựng này hỗ trợ",
     "damage": "liệt kê các cách bản dựng này có thể cố ý làm hỏng một tệp",
     "tool": "các tiện ích nhỏ cho tệp bạn đã có",
+    "mcp": "cho trợ lý AI lên kế hoạch và tạo tệp",
     "version": "in phiên bản công cụ",
     "license": "in giấy phép và ý nghĩa của nó với tệp được tạo"
   },

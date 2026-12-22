@@ -18,6 +18,7 @@ import (
 	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+	"github.com/donislawdev/TestingFilesGenerator/internal/describe"
 	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
 )
 
@@ -139,9 +140,9 @@ Flags:
 
 	all := preset.All()
 	if *asJSON {
-		list := make([]presetEntry, 0, len(all))
+		list := make([]describe.Preset, 0, len(all))
 		for _, p := range all {
-			list = append(list, presetEntryFor(p))
+			list = append(list, describe.PresetOf(p))
 		}
 		return renderJSON(list, out, errOut)
 	}
@@ -186,13 +187,13 @@ Flags, beside the preset's own parameters:
 		return code
 	}
 
-	b, err := budgetOf(ctx, expanded, memory.Memory)
+	b, err := describe.BudgetOf(ctx, expanded, memory.Memory)
 	if err != nil {
 		return refused(errOut, err)
 	}
 
 	if asJSON {
-		entry := presetEntryFor(expanded.Preset)
+		entry := describe.PresetOf(expanded.Preset)
 		entry.Budget = &b
 		entry.Defaulted = expanded.Defaulted
 		entry.Notes = expanded.Notes()
@@ -202,7 +203,7 @@ Flags, beside the preset's own parameters:
 	return ExitOK
 }
 
-func describePreset(e *preset.Expansion, b budget, out io.Writer) {
+func describePreset(e *preset.Expansion, b describe.Budget, out io.Writer) {
 	p := e.Preset
 	fmt.Fprintf(out, "%s - %s\n%s\n", p.ID, p.Title, p.Question)
 

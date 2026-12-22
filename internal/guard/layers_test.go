@@ -37,6 +37,15 @@ var layer = map[string]int{
 	// internal/tool/apitest, below the surfaces) need the same rule.
 	"internal/shellquote": 0,
 
+	// The messages of the Model Context Protocol. It imports nothing of ours, so
+	// what it carries is handed to it and it can say nothing about a file.
+	"internal/mcp/protocol": 0,
+
+	// What the person allows AI assistants, and the text that adds this program
+	// to one. The command line and the window write it and the server for
+	// assistants reads it, so it stands below all three.
+	"internal/assistants": 1,
+
 	// The generator of the bill of materials. A main package, so nothing can
 	// import it and it cannot reach a binary by accident. It sits with the
 	// other commands because it imports the registry and the version, and
@@ -128,13 +137,21 @@ var layer = map[string]int{
 	// four, and nothing below a surface may ask it anything.
 	"internal/fromrecipe": 4,
 
+	// What a format, a preset, a damage and a tool are, as every --json of the
+	// command line and the server for assistants answer. It reads all four
+	// registries, so it stands above them and below the surfaces.
+	"internal/describe": 4,
+
 	"internal/tool":             4,
 	"internal/tool/checksum":    4,
 	"internal/tool/archivescan": 4,
 	"internal/tool/apitest":     4,
 	"internal/tool/all":         4,
 
-	"internal/cli":           5,
+	"internal/cli": 5,
+	// The server for AI assistants, a surface like the two around it. The
+	// command line starts it, by the edge named below.
+	"internal/mcp":           5,
 	"internal/gui":           5,
 	"internal/gui/parts":     5,
 	"internal/gui/icon":      5,
@@ -263,6 +280,11 @@ var sameLayerAllowed = map[string][]string{
 	"internal/tool/archivescan": {"internal/tool"},
 	"internal/tool/apitest":     {"internal/tool"},
 	"internal/tool/all":         {"internal/tool/checksum", "internal/tool/archivescan", "internal/tool/apitest"},
+
+	"internal/describe": {"internal/fromrecipe", "internal/tool"},
+
+	// tfg mcp is the server, and nothing else of the command line reaches it.
+	"internal/cli": {"internal/mcp"},
 
 	// A recipe checks the damages it names against the registry that holds
 	// them, the same way it checks a format against the format registry. It

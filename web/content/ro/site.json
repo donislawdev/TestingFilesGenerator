@@ -315,6 +315,7 @@
     "formats": "listează formatele acceptate de această versiune",
     "damage": "listează modurile în care această versiune poate strica un fișier intenționat",
     "tool": "mici unelte pentru fișiere pe care le ai deja",
+    "mcp": "lasă un asistent AI să planifice și să creeze fișiere",
     "version": "afișează versiunea instrumentului",
     "license": "afișează licența și ce înseamnă ea pentru fișierele generate"
   },

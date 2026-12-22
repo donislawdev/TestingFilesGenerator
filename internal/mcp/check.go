@@ -1,0 +1,241 @@
+package mcp
+
+import (
+	"context"
+	"fmt"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/audit"
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
+	"github.com/donislawdev/TestingFilesGenerator/internal/mcp/protocol"
+	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
+)
+
+type manifestInput struct {
+	Manifest string `json:"manifest" need:"" says:"The path of the manifest a run wrote, such as upload-tests/manifest.json."`
+	Target   string `json:"target" says:"Only the files of this target."`
+	Outcome  string `json:"outcome" one:"accept,reject,sanitize,unspecified" says:"Only the files with this expected outcome."`
+	From     int    `json:"from" most:"1000000" says:"Where to start in the list, next_from of the answer before. 0 when left out."`
+}
+
+// Recorded is what a manifest says.
+type Recorded struct {
+	Manifest   string           `json:"manifest"`
+	MadeBy     string           `json:"made_by"`
+	Seed       int64            `json:"seed"`
+	Preset     *manifest.Preset `json:"preset,omitempty"`
+	Complete   bool             `json:"complete"`
+	FileCount  int              `json:"file_count"`
+	Matching   int              `json:"matching"`
+	TotalBytes int64            `json:"total_bytes"`
+	ByExpected map[string]int   `json:"by_expected"`
+	Page
+}
+
+// readManifest reads a page of a manifest. It keeps nothing but the page, so a
+// manifest of a million files costs what one of ten does.
+func readManifest(c *call, in manifestInput) (any, error) {
+	path, err := c.place(in.Manifest)
+	if err != nil {
+		return nil, err
+	}
+	opened, _, err := core.OpenRegular(path)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = opened.Close() }()
+	out := Recorded{Manifest: path, Page: Page{from: in.From}}
+	full := false
+	m, err := manifest.EachIn(c.ctx, opened, path, func(f manifest.File) {
+		if in.Target != "" && f.TargetID != in.Target || in.Outcome != "" && f.Expected.Outcome != in.Outcome {
+			return
+		}
+		if out.Matching >= in.From && !full {
+			full = !out.add(fileOf(f))
+		}
+		out.Matching++
+	})
+	if err != nil {
+		return nil, err
+	}
+	out.end(out.Matching)
+	out.MadeBy, out.Seed, out.Complete = protocol.Clean(m.Tool.Name+" "+m.Tool.Version, 80), m.Run.Seed, m.Run.Complete
+	out.FileCount, out.TotalBytes, out.ByExpected = m.Summary.FileCount, m.Summary.TotalBytes, m.Summary.ByExpected
+	if p := m.Run.Preset; p != nil {
+		out.Preset = &manifest.Preset{ID: cut(p.ID), Question: cut(p.Question)}
+	}
+	return out, nil
+}
+
+type verifyInput struct {
+	Manifest string `json:"manifest" need:"" says:"The path of the manifest a run wrote."`
+	Folder   string `json:"folder" says:"The folder to compare with it. Left out, the folder the manifest is in."`
+}
+
+// Compared is a folder held against a manifest.
+type Compared struct {
+	Matches     bool           `json:"matches"`
+	Checked     int            `json:"files_checked"`
+	ByKind      map[string]int `json:"by_kind,omitempty"`
+	Differences []string       `json:"differences"`
+}
+
+func verifyFiles(c *call, in verifyInput) (any, error) {
+	path, err := c.place(in.Manifest)
+	if err != nil {
+		return nil, err
+	}
+	dir := filepath.Dir(path)
+	if in.Folder != "" {
+		if dir, err = c.place(in.Folder); err != nil {
+			return nil, err
+		}
+		if info, err := os.Stat(dir); err != nil || !info.IsDir() {
+			return nil, fmt.Errorf("there is no folder at %s, so nothing was compared. Give the folder the files are in, or leave folder out for the one the manifest is in", core.Shown(dir))
+		}
+	}
+	return c.heavy(c.tool.Name, func(ctx context.Context, _ protocol.Progress) (any, error) {
+		claims, err := claimsOf(ctx, path)
+		if err != nil {
+			return nil, err
+		}
+		diffs, err := audit.Verify(ctx, dir, claims, filepath.Base(path))
+		if err != nil {
+			return nil, err
+		}
+		out := Compared{Matches: true, Checked: len(claims.Files), ByKind: map[string]int{}}
+		said := make([]string, 0, len(diffs))
+		for _, d := range diffs {
+			out.ByKind[string(d.Kind)]++
+			// A file of another run is worth naming and is no disagreement with
+			// this manifest, the same as in tfg verify.
+			out.Matches = out.Matches && d.Kind == audit.AnotherRun
+			said = append(said, d.String())
+		}
+		out.Differences = short(said)
+		return out, nil
+	})
+}
+
+// claimsOf reads what a manifest claims under the memory setting of a run. Only
+// a file is read, here and wherever an assistant names one: a pipe in the folder
+// would keep the call waiting for good, and a model does not press Ctrl+C.
+func claimsOf(ctx context.Context, path string) (manifest.Claims, error) {
+	opened, _, err := core.OpenRegular(path)
+	if err != nil {
+		return manifest.Claims{}, err
+	}
+	defer func() { _ = opened.Close() }()
+	limits := core.Memory{}.On(core.MachineMemory)
+	engine.HandToRuntime(limits)
+	return manifest.ReadClaimsIn(ctx, opened, path, limits.Run)
+}
+
+type toolInput struct {
+	Tool     string            `json:"tool" need:"" says:"The id of a tool, from list_catalog."`
+	Inputs   map[string]string `json:"inputs" need:"" says:"What the tool works on, by name: the paths of files or folders inside an open folder. describe names them."`
+	Settings map[string]loose  `json:"settings" says:"The settings of the tool, by name. describe lists them. Those left out take their defaults."`
+}
+
+// Found is what a tool came to.
+type Found struct {
+	Tool string `json:"tool"`
+	// Passed is false for a check that found something.
+	Passed     bool       `json:"passed"`
+	Verdict    string     `json:"verdict,omitempty"`
+	Conclusion string     `json:"conclusion,omitempty"`
+	Columns    []string   `json:"columns,omitempty"`
+	Rows       [][]string `json:"rows,omitempty"`
+	Notes      []Said     `json:"notes,omitempty"`
+}
+
+// Said is one note of a tool: the sentence and what it is about.
+type Said struct {
+	Says  string   `json:"says"`
+	Items []string `json:"items"`
+}
+
+func inspectFiles(c *call, in toolInput) (any, error)   { return c.useTool(in, tool.Reads) }
+func runWritingTool(c *call, in toolInput) (any, error) { return c.useTool(in, tool.Writes) }
+
+// useTool runs a tool of the registry that has the effect this call may have.
+func (c *call) useTool(in toolInput, effect tool.Effect) (any, error) {
+	d, err := tool.Get(in.Tool)
+	if err != nil {
+		return nil, err
+	}
+	if d.Effect != effect {
+		if effect == tool.Reads {
+			return nil, fmt.Errorf("%s writes files, so it runs with run_writing_tool", d.ID)
+		}
+		return nil, fmt.Errorf("%s only reads, so it runs with inspect_files", d.ID)
+	}
+	req := tool.Request{Inputs: map[string]string{}, Values: texts(in.Settings)}
+	if err := c.placeInputs(d, in, req); err != nil {
+		return nil, err
+	}
+	return c.heavy(c.tool.Name, func(ctx context.Context, tell protocol.Progress) (any, error) {
+		result, err := d.Start(ctx, req, func(done, total int64) { tell(float64(done), float64(total), "reading") })
+		if err != nil {
+			return nil, err
+		}
+		return foundOf(d, result), nil
+	})
+}
+
+// placeInputs holds every path a tool is given to the open folders: all it works
+// on, and each setting that names a folder.
+func (c *call) placeInputs(d tool.Descriptor, in toolInput, req tool.Request) error {
+	names := make([]string, 0, len(d.Inputs))
+	for _, i := range d.Inputs {
+		names = append(names, i.Name)
+	}
+	for _, name := range slices.Sorted(maps.Keys(in.Inputs)) {
+		if !slices.Contains(names, name) {
+			return fmt.Errorf("%s has no input %q. It works on: %s", d.ID, protocol.Clean(name, 64), strings.Join(names, ", "))
+		}
+		full, err := c.place(in.Inputs[name])
+		if err != nil {
+			return err
+		}
+		req.Inputs[name] = full
+	}
+	for _, p := range d.Settings {
+		if p.Text != format.TextFolder || req.Values[p.Name] == "" {
+			continue
+		}
+		full, err := c.place(req.Values[p.Name])
+		if err != nil {
+			return err
+		}
+		req.Values[p.Name] = full
+	}
+	return nil
+}
+
+func foundOf(d tool.Descriptor, r tool.Result) Found {
+	out := Found{Tool: d.ID, Passed: !d.Failed(r), Verdict: cut(r.Verdict.Said())}
+	if len(r.Rows) > 0 {
+		out.Columns = d.Columns
+	}
+	for _, row := range r.Rows[:min(len(r.Rows), mostItems)] {
+		out.Rows = append(out.Rows, short(row))
+	}
+	if more := len(r.Rows) - len(out.Rows); more > 0 {
+		out.Notes = append(out.Notes, Said{Says: "Rows not shown:", Items: []string{fmt.Sprint(more)}})
+	}
+	for _, n := range r.Notes {
+		out.Notes = append(out.Notes, Said{Says: d.NoteSays(n.ID), Items: short(n.Items)})
+	}
+	if c, ok := d.Conclusion(r.Concluded); ok {
+		out.Conclusion = c.Says
+	}
+	return out
+}

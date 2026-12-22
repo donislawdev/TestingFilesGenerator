@@ -202,7 +202,7 @@ tfg generate fixtures.yaml</code></pre>
       <tr><td><code>extends</code></td><td>A preset to build on, written as <code>preset:size-boundaries</code>. Its files come first, and the targets of the recipe are added after them.</td></tr>
       <tr><td><code>locale</code></td><td>The language of the generated content. Only <code>en</code> is available, so any other value is refused, and the line can be left out.</td></tr>
       <tr><td><code>output</code></td><td>Where the run writes.</td></tr>
-      <tr><td><code>output.dir</code></td><td>The directory for the files and the manifest. A relative path is read from the directory you run in, not from the one the recipe is in. <code>--out</code> replaces it.</td></tr>
+      <tr><td><code>output.dir</code></td><td>The directory for the files and the manifest. A relative path is read from the directory you run in, not from the one the recipe is in. A folder given when the recipe is run replaces it.</td></tr>
       <tr><td><code>output.manifest</code></td><td>The file name of the manifest. <code>manifest.json</code> unless you say otherwise.</td></tr>
       <tr><td><code>output.split_threshold</code></td><td>Splitting a large manifest into several files. Not built yet: a recipe with this key is refused, and the manifest is always one file.</td></tr>
       <tr><td><code>policy</code></td><td>Rules for settling the expectations that depend on your system. Not built yet: a recipe with this key is refused. Write <code>expected</code> on each target instead.</td></tr>

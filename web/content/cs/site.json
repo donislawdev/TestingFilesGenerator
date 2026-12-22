@@ -315,6 +315,7 @@
     "formats": "vypsat formáty, které tato verze podporuje",
     "damage": "vypsat způsoby, jak tato verze umí soubor schválně poškodit",
     "tool": "drobné pomůcky pro soubory, které už máte",
+    "mcp": "nechat AI asistenta plánovat a vytvářet soubory",
     "version": "vypsat verzi nástroje",
     "license": "vypsat licenci a co znamená pro generované soubory"
   },

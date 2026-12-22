@@ -16,6 +16,24 @@ because it turns other people's test suites red.
 
 ### Added
 
+- **AI assistants can ask for test files: `tfg mcp`.** A local MCP server for
+  Claude, Copilot, Codex, Gemini CLI and other assistant apps. You say which
+  files your test needs, and the assistant plans them, makes them with their
+  manifest, or gives you a recipe to run yourself. It can also check files
+  against a manifest and use the tools of `tfg tool`. It is off until you
+  allow it: `tfg mcp allow act --folder ./test-files`, then `tfg mcp config
+  claude-code` prints the text that adds it to the app.
+
+- **What an assistant may do has limits you set.** It works only in the folders
+  you open, never writes over a file, and can remove only files it made itself
+  in the same session. `allow read` lets it plan and read without making
+  anything, and `tfg mcp deny` takes everything back. The server opens no port
+  and makes no connection. What it answers goes to the company that runs the
+  assistant, so open a folder made for test files.
+
+- **`tfg tool list --json` says whether a tool writes.** Each tool has an
+  `effect`, `reads` or `writes`.
+
 - **Requests for Bruno.** `tfg tool api-requests manifest.json --target
   bruno --url http://127.0.0.1:8080/upload` writes a Bruno collection: a
   folder named `manifest-api-bruno` with one file a request. Run `bru run` in

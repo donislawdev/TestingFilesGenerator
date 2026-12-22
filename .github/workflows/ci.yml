@@ -1816,8 +1816,8 @@ jobs:
     # searching.
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    # Seven targets at five minutes each, plus the build and the baseline pass.
-    timeout-minutes: 55
+    # Eight targets at five minutes each, plus the build and the baseline pass.
+    timeout-minutes: 60
     env:
       CGO_ENABLED: "0"
     steps:
@@ -1841,7 +1841,7 @@ jobs:
         # next search starts from nothing.
         run: |
           set -euo pipefail
-          for target in FuzzParseSize FuzzParseRecipe FuzzNameTemplate FuzzCanonicalRecipe FuzzPresetExpansion FuzzChecksumFile FuzzArchiveScan; do
+          for target in FuzzParseSize FuzzParseRecipe FuzzNameTemplate FuzzCanonicalRecipe FuzzPresetExpansion FuzzChecksumFile FuzzArchiveScan FuzzAssistantMessage; do
             echo "=== $target ==="
             go test -tags "$(cat .github/build-tags)" ./internal/guard/ -run "^$" -fuzz "^${target}$" -fuzztime 5m
           done

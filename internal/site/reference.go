@@ -28,16 +28,22 @@ const RecipesDir = "recipes"
 // each as its own --help describes it. Taking the list from the help is the
 // point: it is the text a visitor compares the page against, so agreeing
 // with anything else would prove the wrong thing. RecipeKeys is every key
-// recipe.Keys gives, Outcomes and Reasons the closed lists an expectation is
+// recipe.Keys gives with the program's own sentence about it, Outcomes and Reasons the closed lists an expectation is
 // written in, ManifestFields every field a manifest can carry by its dotted
 // path, and Recipes every recipe of the gallery, the presets among them.
 type DocsFacts struct {
 	Commands       []CommandDoc
-	RecipeKeys     []string
+	RecipeKeys     []KeyText
 	Outcomes       []string
 	Reasons        []string
 	ManifestFields []string
 	Recipes        []Recipe
+}
+
+// KeyText is one key of a recipe and what it does, with the words a reader
+// would type between backticks.
+type KeyText struct {
+	Key, Text string
 }
 
 // CommandNames is the names of the commands, in the order tfg --help prints
@@ -55,12 +61,10 @@ func (d DocsFacts) CommandNames() []string {
 // A translated language has Guides alone: a line about each page written in
 // the root language only, keyed by the page, for the hub and its menu. The
 // root language has the rest, the sentences beside the lists of the English
-// pages: RecipeKeys keyed by the dotted key as recipe.Keys gives it,
-// ManifestFields by the dotted path of the field and Recipes by the id of a
+// pages: ManifestFields keyed by the dotted path of the field and Recipes by the id of a
 // recipe of the gallery.
 type DocsText struct {
 	Guides         map[string]GuideText  `json:"guides,omitempty"`
-	RecipeKeys     map[string]string     `json:"recipeKeys,omitempty"`
 	ManifestFields map[string]string     `json:"manifestFields,omitempty"`
 	Recipes        map[string]RecipeText `json:"recipes,omitempty"`
 }
@@ -158,17 +162,12 @@ func docsText(v view) (*DocsText, error) {
 // RecipeKeyRows is every key a recipe accepts, in the order recipe.Keys gives
 // them, with what each does.
 func (v view) RecipeKeyRows() ([]KeyRow, error) {
-	ref, err := docsText(v)
-	if err != nil {
-		return nil, err
-	}
 	out := make([]KeyRow, 0, len(v.Facts.Docs.RecipeKeys))
 	for _, k := range v.Facts.Docs.RecipeKeys {
-		text, ok := ref.RecipeKeys[k]
-		if !ok || text == "" {
-			return nil, fmt.Errorf("the recipe key %q has no sentence in the %s reference", k, v.Lang.Code)
+		if k.Text == "" {
+			return nil, fmt.Errorf("the recipe key %q has no sentence in the program", k.Key)
 		}
-		out = append(out, KeyRow{Key: k, Text: withCode(text), Target: strings.HasPrefix(k, "targets.")})
+		out = append(out, KeyRow{Key: k.Key, Text: withCode(k.Text), Target: strings.HasPrefix(k.Key, "targets.")})
 	}
 	return out, nil
 }

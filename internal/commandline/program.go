@@ -29,6 +29,11 @@ type Program struct {
 	path  string
 }
 
+// Path is the file itself, whole, or nothing when there is none. A line for a
+// shell uses the name where the shell finds it, and an app that starts tfg by
+// itself has no PATH to look it up in.
+func (p Program) Path() string { return p.path }
+
 // System is what Locate reads of the computer, handed in so that a guard can
 // ask about a Windows machine from any machine.
 type System struct {
@@ -53,8 +58,8 @@ type System struct {
 // are read from wherever the person's terminal is, which is not where the window
 // is - Go's own exec.LookPath refuses them for the same reason since 1.19.
 func Locate(sys System) Program {
-	if onPath(sys) {
-		return Program{Where: OnPath}
+	if p := onPath(sys); p != "" {
+		return Program{Where: OnPath, path: p}
 	}
 	for _, dir := range besideDirs(sys) {
 		p := join(sys.GOOS, dir, programFile(sys.GOOS))
@@ -80,8 +85,8 @@ func (p Program) word(s Shell) string {
 	return quoted
 }
 
-// onPath reports whether the shell finds tfg by its name.
-func onPath(sys System) bool {
+// onPath is the file the shell finds tfg in by its name, or nothing.
+func onPath(sys System) string {
 	separator := ":"
 	if sys.GOOS == "windows" {
 		separator = ";"
@@ -90,21 +95,24 @@ func onPath(sys System) bool {
 		// Windows allows an entry in quotes, for a folder with a separator in
 		// its name, and the shell reads it without them.
 		dir = strings.Trim(dir, `"`)
-		if absolute(sys.GOOS, dir) && holdsTfg(sys, dir) {
-			return true
+		if !absolute(sys.GOOS, dir) {
+			continue
+		}
+		if p := tfgIn(sys, dir); p != "" {
+			return p
 		}
 	}
-	return false
+	return ""
 }
 
-// holdsTfg reports whether a folder holds a file the shell would take for tfg.
-func holdsTfg(sys System, dir string) bool {
+// tfgIn is the file in a folder the shell would take for tfg, or nothing.
+func tfgIn(sys System, dir string) string {
 	for _, name := range namesOnPath(sys) {
-		if runnable(sys, join(sys.GOOS, dir, name)) {
-			return true
+		if p := join(sys.GOOS, dir, name); runnable(sys, p) {
+			return p
 		}
 	}
-	return false
+	return ""
 }
 
 // namesOnPath is every file name the shell would take for tfg.

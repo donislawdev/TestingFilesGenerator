@@ -315,6 +315,7 @@
     "formats": "listar los formatos que admite esta versión",
     "damage": "listar las formas en que esta versión puede romper un archivo a propósito",
     "tool": "pequeñas utilidades para archivos que ya tienes",
+    "mcp": "dejar que un asistente de IA planifique y cree archivos",
     "version": "imprimir la versión de la herramienta",
     "license": "imprimir la licencia y qué significa para los archivos generados"
   },

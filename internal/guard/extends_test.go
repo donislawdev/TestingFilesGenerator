@@ -354,9 +354,10 @@ func TestEveryRefusalAboutThePresetSideOfARecipeNamesItsLine(t *testing.T) {
 // a surface reading a file through it would turn away every recipe built on
 // a preset with a sentence about a reader. The three places that read
 // expansions rather than files - the budget of a preset, a --preset run, and
-// the preset screen - are named by file, and everything else in cli and gui
-// has to go through preset.ReadRecipe. Read from the source, the way the
-// layer guard reads imports.
+// the preset screen - are named by file, and everything else in cli, gui and
+// mcp, and in what they describe a preset with, has to go through
+// preset.ReadRecipe. Read from the source, the way the layer guard reads
+// imports.
 func TestEveryRecipeFileIsReadThroughTheDoorThatKnowsPresets(t *testing.T) {
 	root := repoRoot(t)
 	// The files that parse an EXPANSION, which has no extends by the rule
@@ -364,9 +365,10 @@ func TestEveryRecipeFileIsReadThroughTheDoorThatKnowsPresets(t *testing.T) {
 	allowed := map[string]bool{
 		filepath.Join("internal", "cli", "preset.go"):           true,
 		filepath.Join("internal", "gui", "window", "preset.go"): true,
+		filepath.Join("internal", "describe", "preset.go"):      true,
 	}
 	seen := 0
-	for _, dir := range []string{"internal/cli", "internal/gui"} {
+	for _, dir := range []string{"internal/cli", "internal/gui", "internal/mcp", "internal/describe"} {
 		err := filepath.Walk(filepath.Join(root, dir), func(path string, info os.FileInfo, err error) error {
 			if err != nil || info.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
 				return err
@@ -396,7 +398,7 @@ func TestEveryRecipeFileIsReadThroughTheDoorThatKnowsPresets(t *testing.T) {
 	// The three allowed call sites are read today. A walk that found none
 	// would have stopped seeing the call rather than proved the rule.
 	if seen < 3 {
-		t.Errorf("%d calls of recipe.Parse were found under cli and gui, and there are three that parse expansions - "+
+		t.Errorf("%d calls of recipe.Parse were found in the surfaces, and there are three that parse expansions - "+
 			"either they moved or the way this reads them stopped working", seen)
 	}
 }

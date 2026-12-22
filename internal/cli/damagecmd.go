@@ -9,69 +9,9 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
+	"github.com/donislawdev/TestingFilesGenerator/internal/describe"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 )
-
-// damageEntry is what "tfg damage --json" returns.
-//
-// The parameters ride in the same propertyEntry the format and the preset lists
-// use, under the same key the preset list gives them. That is not tidiness: a
-// damage parameter IS a format.Property, so a script that already knows how to
-// draw a field from "tfg preset show --json" draws this one with no new code.
-type damageEntry struct {
-	ID     string `json:"id"`
-	Detail string `json:"detail"`
-	// SmallestFileBytes is the smallest file this damage can be given, with
-	// its settings left at their defaults. For a damage made for some formats
-	// (Formats), the smallest file of those formats it can break.
-	//
-	// At the defaults on purpose, because that is the number somebody reading
-	// this column is about to ask a run for. The floor is a function of the
-	// settings - zero-head's floor IS its bytes value - so a person who raises
-	// the setting raises this, and the refusal names the new number rather
-	// than this one. tfg formats made the other choice once and printed a
-	// floor that runs refused: measured 2026-08-03, pdf announced 3265 and
-	// took 3286.
-	SmallestFileBytes int64           `json:"smallest_file_bytes"`
-	Parameters        []propertyEntry `json:"parameters,omitempty"`
-	// PolicyDependent is every format where the manifest says the outcome
-	// of this damage depends on the reader, with why.
-	//
-	// Always present, empty for a damage that breaks the rules of every
-	// format, so a script reads one key for every damage rather than asking
-	// whether it is there. Owner's call on 2026-11-10: every pair makes a
-	// file, and this is how a script learns before generating which files the
-	// manifest will be certain about.
-	PolicyDependent []policyEntry `json:"policy_dependent"`
-	// Formats is every format this damage can be given, for a damage aimed
-	// at one place of a format's structure - a PDF's cross reference table.
-	// Absent for a damage that breaks a file of any format, which is every
-	// damage written before these, so a script that never asked keeps
-	// reading the list the same way.
-	Formats []string `json:"formats,omitempty"`
-}
-
-// policyEntry is one format where a damage leaves the outcome to the reader.
-type policyEntry struct {
-	Format string `json:"format"`
-	// Settings narrows the entry to files whose setting holds one of these
-	// values. Absent when it covers every file of the format.
-	Settings map[string][]string `json:"settings,omitempty"`
-	Reason   string              `json:"reason"`
-}
-
-// damageEntryFor is one damage as a script sees it.
-func damageEntryFor(d damage.Descriptor) damageEntry {
-	policy := make([]policyEntry, 0, len(d.Policy))
-	for _, c := range d.Policy {
-		policy = append(policy, policyEntry{Format: c.Format, Settings: c.When, Reason: c.Why})
-	}
-	return damageEntry{
-		ID: d.ID, Detail: d.Detail,
-		SmallestFileBytes: defaultFloor(d), Parameters: propertyEntriesFor(d.Parameters), PolicyDependent: policy,
-		Formats: d.Formats(),
-	}
-}
 
 // policyFormats is the formats where a damage leaves the outcome to the
 // reader, as a person reads them in a list: a format narrowed to some of its
@@ -102,16 +42,6 @@ func settingsNarrowing(when map[string][]string) string {
 	return " (" + strings.Join(parts, ", ") + ")"
 }
 
-// defaultFloor is the smallest file this damage takes when nobody states a
-// setting.
-//
-// Asked of the engine rather than worked out here, so a damage whose floor is
-// arithmetic on two settings answers for itself, and one made for some formats
-// gives the smallest file of those (engine.DamageFloor).
-func defaultFloor(d damage.Descriptor) int64 {
-	return engine.DamageFloor(d)
-}
-
 // damageExample is the flag a person would type to use this damage, with its
 // first setting at the declared default.
 //
@@ -138,7 +68,7 @@ func damageExample(d damage.Descriptor) string {
 // does not, so the sentence is the answer rather than the footnote.
 func describeOneDamage(d damage.Descriptor, out io.Writer) {
 	fmt.Fprintf(out, "%s - smallest file %s with the settings below\n",
-		d.ID, core.ExactBytes(defaultFloor(d)))
+		d.ID, core.ExactBytes(engine.DamageFloor(d)))
 	fmt.Fprintf(out, "  %s\n", d.Detail)
 	if only := d.Formats(); len(only) > 0 {
 		fmt.Fprintf(out, "  Only for: %s\n", strings.Join(only, ", "))
@@ -195,7 +125,7 @@ func listDamages(out io.Writer) {
 	fmt.Fprintf(out, "%-*s %-14s %s\n", width, "DAMAGE", "SMALLEST FILE", "SETTINGS")
 	for _, d := range all {
 		fmt.Fprintf(out, "%-*s %-14s %s\n",
-			width, d.ID, core.ExactBytes(defaultFloor(d)), settingsColumn(d))
+			width, d.ID, core.ExactBytes(engine.DamageFloor(d)), settingsColumn(d))
 		// The sentence under the row rather than in a column of its own. A
 		// damage id is not self describing the way a format id is - nobody
 		// reads "zero-head" and knows what comes out - so a list of names
@@ -214,11 +144,11 @@ func listDamages(out io.Writer) {
 }
 
 // everyDamageEntry is the whole registry as a script sees it.
-func everyDamageEntry() []damageEntry {
+func everyDamageEntry() []describe.Damage {
 	all := damage.All()
-	list := make([]damageEntry, 0, len(all))
+	list := make([]describe.Damage, 0, len(all))
 	for _, d := range all {
-		list = append(list, damageEntryFor(d))
+		list = append(list, describe.DamageOf(d))
 	}
 	return list
 }
@@ -269,7 +199,7 @@ Flags:
 		return refused(errOut, err)
 	}
 	if *asJSON {
-		return renderJSON([]damageEntry{damageEntryFor(d)}, out, errOut)
+		return renderJSON([]describe.Damage{describe.DamageOf(d)}, out, errOut)
 	}
 	describeOneDamage(d, out)
 	return ExitOK
