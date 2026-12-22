@@ -109,14 +109,14 @@ func (p *Preferences) Settled() {
 // and Stop waits until it is. A window that closed before that would leave the
 // permission on for a person who has just switched it off. NotSaved is whether
 // the change could not be written, which leaves it on just the same.
-func (p *Preferences) Saving() bool   { return p.assistants.presses.saving() }
+func (p *Preferences) Saving() bool   { return p.assistants.changes.saving() }
 func (p *Preferences) Stop()          { p.assistants.changes.writing.Wait() }
-func (p *Preferences) NotSaved() bool { return p.assistants.presses.failed != nil }
+func (p *Preferences) NotSaved() bool { return p.assistants.failed.why != nil }
 
 // KeptOpen is told that the window stayed open because a change was not saved.
 // The section that says why is far down this screen, so the screen moves to it.
 func (p *Preferences) KeptOpen() {
-	p.assistants.presses.keptOpen = true
+	p.assistants.failed.keptOpen = true
 	p.assistants.lookAgain()
 	parts.Reveal(p.object, p.assistants.fields.Lookup(settingAssistantRead).Control)
 }

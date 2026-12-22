@@ -36,8 +36,8 @@ type assistantsPreference struct {
 
 	// setup adds the program to an app.
 	setup *assistantSetup
-	// presses is how the changes made here went.
-	presses permissionPresses
+	// failed is what the section says about the last change that did not take.
+	failed permissionFailure
 
 	// showing is true while the section puts what is allowed on its switches,
 	// when their callbacks must not write it back.
@@ -100,7 +100,7 @@ func (a *assistantsPreference) change(what permissionChange) {
 	if a.showing {
 		return
 	}
-	a.presses.oneMore()
+	a.failed = permissionFailure{}
 	a.fields.Clear(settingAssistantFolder)
 	a.state.SetText(text.AssistantsSaving())
 	a.changes.put(what)
@@ -109,7 +109,10 @@ func (a *assistantsPreference) change(what permissionChange) {
 // came is told what came of the presses written so far. When another was made
 // since, what the file said is old news and the end of that one is shown.
 func (a *assistantsPreference) came(o permissionOutcome) {
-	if a.presses.ended(o) {
+	if o.failed != nil {
+		a.failed.why, a.failed.ofFolder = o.failed, o.ofFolder
+	}
+	if a.changes.ended(o.upTo) {
 		a.show(o.set, o.unusable)
 	}
 }
@@ -123,7 +126,7 @@ func (a *assistantsPreference) came(o permissionOutcome) {
 // few hundred bytes in the home folder, which the toolkit reads the window's own
 // settings from in the same way.
 func (a *assistantsPreference) lookAgain() {
-	if !a.presses.saving() {
+	if !a.changes.saving() {
 		a.show(a.store.Load())
 	}
 }
@@ -149,13 +152,13 @@ func (a *assistantsPreference) show(set assistants.Settings, unusable error) {
 // refused under the list of folders, and everything else under the section.
 func (a *assistantsPreference) sayProblem(unusable error) {
 	wrong := unusable
-	if a.presses.ofFolder {
-		a.fields.Mark(settingAssistantFolder, a.presses.failed)
-	} else if a.presses.failed != nil {
-		wrong = a.presses.failed
+	if a.failed.ofFolder {
+		a.fields.Mark(settingAssistantFolder, a.failed.why)
+	} else if a.failed.why != nil {
+		wrong = a.failed.why
 	}
 	said := core.ShownText(text.Refusal(wrong, ""))
-	if a.presses.keptOpen {
+	if a.failed.keptOpen {
 		said = strings.TrimSpace(text.AssistantsKeptOpen() + "\n" + said)
 	}
 	a.problem.Say(said)

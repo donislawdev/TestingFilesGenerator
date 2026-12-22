@@ -24,9 +24,10 @@ type permissionWriter struct {
 	// worker ever waits for it, and only while a press is put on the list.
 	mu   sync.Mutex
 	left []permissionChange
-	// taken is how many changes the worker has taken off the list so far.
-	taken int
-	going bool
+	// given is how many changes were put on the list so far, taken how many the
+	// worker has taken off it, and shown how many the screen shows the end of.
+	given, taken, shown int
+	going               bool
 	// writing is the worker, for whoever has to wait until it is done.
 	writing sync.WaitGroup
 }
@@ -52,49 +53,45 @@ type permissionOutcome struct {
 	ofFolder         bool
 }
 
-// permissionPresses is how the changes made on the screen went, as far as the
-// screen has been told. Only the thread that draws touches it.
-type permissionPresses struct {
-	// made is how many there were, and shown how many of them the screen shows
-	// the end of. Between the two a change is being written.
-	made, shown int
-	// failed is why the last change that did not take did not, until the next
-	// one is made, and ofFolder whether that is because of the folder it was to
-	// open. keptOpen is whether the window stayed open for it.
-	failed             error
+// permissionFailure is why the last change that did not take did not, until the
+// next one is made. Only the thread that draws touches it.
+type permissionFailure struct {
+	why error
+	// ofFolder is whether that is because of the folder it was to open, and
+	// keptOpen whether the window stayed open for it.
 	ofFolder, keptOpen bool
 }
-
-// oneMore is told a change was made. What was said about the one before it goes.
-func (p *permissionPresses) oneMore() {
-	*p = permissionPresses{made: p.made + 1, shown: p.shown}
-}
-
-// ended is told what came of some changes, and says whether there are no others.
-func (p *permissionPresses) ended(o permissionOutcome) bool {
-	if o.failed != nil {
-		p.failed, p.ofFolder = o.failed, o.ofFolder
-	}
-	if o.upTo != p.made {
-		return false
-	}
-	p.shown = o.upTo
-	return true
-}
-
-// saving is whether a change is still being written.
-func (p *permissionPresses) saving() bool { return p.shown != p.made }
 
 // put adds a change behind the ones still to be written.
 func (w *permissionWriter) put(change permissionChange) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	w.left = append(w.left, change)
+	w.given++
 	if w.going {
 		return
 	}
 	w.going = true
 	w.writing.Go(w.work)
+}
+
+// ended is told that the first changes, as many as upTo, were written and read
+// back, and says whether there are no others.
+func (w *permissionWriter) ended(upTo int) bool {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if upTo != w.given {
+		return false
+	}
+	w.shown = upTo
+	return true
+}
+
+// saving is whether the screen does not show the end of a change yet.
+func (w *permissionWriter) saving() bool {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.shown != w.given
 }
 
 func (w *permissionWriter) work() {
