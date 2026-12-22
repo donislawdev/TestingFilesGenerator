@@ -15,11 +15,11 @@ import (
 
 // A function shorter than this many words may be written again: four or five
 // lines. Below it are the methods an interface asks every type for - each of
-// the refusals of a tool says itself in 27 words - and loops where a name
+// the refusals of a tool says itself in 25 words - and loops where a name
 // shared between two packages would cost the reader more than the two copies.
 //
 // It only goes down, like the ceilings in codeshape_test.go.
-const shortEnoughToRepeat = 30
+const shortEnoughToRepeat = 26
 
 // TestNoFunctionIsWrittenTwice holds that what the program does is written in
 // one place.

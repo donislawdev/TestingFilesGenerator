@@ -177,7 +177,7 @@ func TestEveryDamageIsRefusedByTheStructuralCheckInEveryFormat(t *testing.T) {
 			t.Errorf("%s has no structural check, so nobody can say what a damage does there.\n"+
 				"Reason: every damage reaches every format, so a format nobody can judge would be\n"+
 				"handed damaged files the manifest says something about that nothing measured.\n"+
-				"Give it a check in internal/oracle/strict.py before it is registered.", f.ID)
+				"Give it a check in internal/oracle/strictchecks and name it in strict.py before it is registered.", f.ID)
 			continue
 		}
 		fitting := pointsFitting(t, points, f)

@@ -349,11 +349,7 @@ func Names() []string { return registry.IDs() }
 
 // SettingNames is what a tool takes, in the declared order.
 func (d Descriptor) SettingNames() []string {
-	out := make([]string, 0, len(d.Settings))
-	for _, p := range d.Settings {
-		out = append(out, p.Name)
-	}
-	return out
+	return format.NamesOf(d.Settings)
 }
 
 // CheckEach is every problem with a request, inputs first, in a stable order -
@@ -365,7 +361,7 @@ func (d Descriptor) CheckEach(in Request) []error {
 			bad = append(bad, &MissingInputError{Tool: d.ID, Input: want})
 		}
 	}
-	for _, err := range format.CheckStated(d.ID, d.Settings, in.Values) {
+	for _, err := range format.CheckStated(d.ID, d.Settings, in.Values, nil) {
 		bad = append(bad, &SettingError{Err: err})
 	}
 	return bad

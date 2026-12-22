@@ -316,9 +316,9 @@ MUTATIONS = [
     ),
     (
         "a property value is no longer checked against its declaration",
-        "internal/format/format.go",
-        "if why := p.Allows(raw); !why.IsZero() {",
-        "if why := p.Allows(raw); !why.IsZero() && false {",
+        "internal/format/stated.go",
+        "if why := p.Allows(value); !why.IsZero() {",
+        "if why := p.Allows(value); !why.IsZero() && false {",
         "TestABadPropertyValueIsTheCallersMistakeNotOurs",
     ),
     (
@@ -2551,8 +2551,8 @@ MUTATIONS = [
     (
         "a damage setting stops being checked against its declaration",
         "internal/damage/apply.go",
-        "why := p.Allows(raw)\n\tif why.IsZero() {",
-        "why := p.Allows(raw)\n\tif why.IsZero() || true {",
+        "\treturn format.CheckStated(d.ID, d.Parameters, v, nil)",
+        "\treturn format.CheckStated(d.ID, d.Parameters, nil, nil)",
         "TestADamageSettingOutsideItsDeclarationIsRefused",
     ),
     (

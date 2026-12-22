@@ -15,7 +15,6 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
-	"maps"
 	"slices"
 	"strings"
 
@@ -149,40 +148,17 @@ func (p Preset) Defaults() Args {
 // declaration does not allow. Same shape and same wording as the format
 // registry, because it is the same question asked of a different thing.
 func (p Preset) Check(args Args) error {
-	known := make(map[string]format.Property, len(p.Parameters))
-	for _, param := range p.Parameters {
-		known[param.Name] = param
-	}
-	names := slices.Sorted(maps.Keys(args))
-
-	reads := map[string]bool{}
-	for _, name := range p.Reads {
-		reads[name] = true
-	}
-
-	for _, name := range names {
-		param, ok := known[name]
-		if !ok {
-			// A global flag this preset reads is a legitimate name here. Its
-			// value is checked by whoever owns the flag - the format registry
-			// answers for --format - so it is not checked twice with two
-			// wordings.
-			if reads[name] {
-				continue
-			}
-			return &UnknownParameterError{Preset: p.ID, Name: name, Known: p.ParameterNames()}
+	bad := format.CheckStated(p.ID, p.Parameters, args, func(name string) error {
+		// A global flag this preset reads is a legitimate name here. Its value
+		// is checked by whoever owns the flag - the format registry answers for
+		// --format - so it is not checked twice with two wordings.
+		if slices.Contains(p.Reads, name) {
+			return nil
 		}
-		if raw := args[name]; raw != "" {
-			if bad := param.Allows(raw); !bad.IsZero() {
-				// The remedy comes from the declaration, as it does for a
-				// format's property. Error leaves it out, so the command
-				// line reads as it always did, and a form gets the fourth
-				// part of the refusal under the box.
-				return &format.PropertyValueError{
-					Format: p.ID, Key: name, Value: raw, Reason: bad, Remedy: param.Instead(),
-				}
-			}
-		}
+		return &UnknownParameterError{Preset: p.ID, Name: name, Known: p.ParameterNames()}
+	})
+	if len(bad) > 0 {
+		return bad[0]
 	}
 	return nil
 }

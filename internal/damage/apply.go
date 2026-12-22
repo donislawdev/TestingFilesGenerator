@@ -35,50 +35,7 @@ func (d Descriptor) ParameterNames() []string {
 // apart by name - so it is used as it is and the narrowness is written down
 // rather than fixed by a rename that would touch every format.
 func (d Descriptor) CheckEach(v Values) []error {
-	declared := make(map[string]format.Property, len(d.Parameters))
-	for _, p := range d.Parameters {
-		declared[p.Name] = p
-	}
-
-	stated := slices.Sorted(maps.Keys(v))
-
-	var bad []error
-	for _, name := range stated {
-		p, known := declared[name]
-		if !known {
-			bad = append(bad, &format.UnknownPropertyError{
-				Format: d.ID, Key: name, Known: d.ParameterNames(),
-			})
-			continue
-		}
-		if wrong := d.checkOne(p, v[name]); wrong != nil {
-			bad = append(bad, wrong)
-		}
-	}
-	return bad
-}
-
-// checkOne is one stated value against one declaration.
-//
-// Lifted out of the loop above rather than nested inside it, because the shape
-// gates count how deep a reader has to follow and three was the line. It is
-// also the whole of what "is this value allowed" means here, which is a better
-// reason to have it than the count.
-//
-// An empty value means "not stated", the same as leaving it out - that is what
-// an unset flag and an empty recipe entry both look like by the time they
-// arrive here.
-func (d Descriptor) checkOne(p format.Property, raw string) error {
-	if raw == "" {
-		return nil
-	}
-	why := p.Allows(raw)
-	if why.IsZero() {
-		return nil
-	}
-	return &format.PropertyValueError{
-		Format: d.ID, Key: p.Name, Value: raw, Reason: why, Remedy: p.Instead(),
-	}
+	return format.CheckStated(d.ID, d.Parameters, v, nil)
 }
 
 // Check is the first problem with what this chain states: a damage this build
