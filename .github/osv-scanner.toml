@@ -89,6 +89,15 @@ id = "GHSA-53pm-wgxf-c6qf"
 ignoreUntil = 2027-01-11
 reason = "semgrep asks for wcmatch~=8.3 and the fix is in 11.2. The advisory is a slow match of crafted file names, and semgrep scan only matches the paths of the tree it scans, under a 15 minute job timeout"
 
+# The same slow match for patterns with several `**`, published and read on
+# 2026-12-22. The fix is in wcmatch 13.0.0, and semgrep 1.190.0, the newest that
+# day, still asks for wcmatch~=8.3. What a crafted name can do is what stands
+# above: slow the scan of the change that adds it, for 15 minutes at most.
+[[IgnoredVulns]]
+id = "GHSA-5fhc-4v76-7q52"
+ignoreUntil = 2027-01-11
+reason = "semgrep asks for wcmatch~=8.3 and the fix is in 13.0.0. The advisory is a slow match of crafted file names, and semgrep scan only matches the paths of the tree it scans, under a 15 minute job timeout"
+
 # Pillow 13.0.0, in requirements-oracle.txt for reading back the pictures tfg
 # made. Published and read 2026-12-22: every version up to 13.0.0 is affected
 # and that is the newest on PyPI, so there is nothing to raise it to. The fix is
