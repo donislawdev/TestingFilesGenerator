@@ -3,7 +3,8 @@ package damage
 import (
 	"fmt"
 	"io"
-	"sort"
+	"maps"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -13,22 +14,12 @@ import (
 
 // Defaults are the declared defaults, for the values a caller left out.
 func (d Descriptor) Defaults() Values {
-	out := Values{}
-	for _, p := range d.Parameters {
-		if p.Default != "" {
-			out[p.Name] = p.Default
-		}
-	}
-	return out
+	return format.DefaultsOf(d.Parameters)
 }
 
 // ParameterNames is what this damage takes, in the declared order.
 func (d Descriptor) ParameterNames() []string {
-	out := make([]string, 0, len(d.Parameters))
-	for _, p := range d.Parameters {
-		out = append(out, p.Name)
-	}
-	return out
+	return format.NamesOf(d.Parameters)
 }
 
 // CheckEach is every problem with the values stated, in a stable order.
@@ -49,11 +40,7 @@ func (d Descriptor) CheckEach(v Values) []error {
 		declared[p.Name] = p
 	}
 
-	stated := make([]string, 0, len(v))
-	for name := range v {
-		stated = append(stated, name)
-	}
-	sort.Strings(stated)
+	stated := slices.Sorted(maps.Keys(v))
 
 	var bad []error
 	for _, name := range stated {
@@ -511,11 +498,7 @@ func (s Spec) String() string {
 	if len(s.Values) == 0 {
 		return s.ID
 	}
-	names := make([]string, 0, len(s.Values))
-	for name := range s.Values {
-		names = append(names, name)
-	}
-	sort.Strings(names)
+	names := slices.Sorted(maps.Keys(s.Values))
 
 	out := s.ID
 	for i, name := range names {

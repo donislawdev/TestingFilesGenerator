@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/base64"
 	"fmt"
-	"io"
 	"strconv"
 	"strings"
 
@@ -276,19 +275,9 @@ func rfc2231Params(s settings, name string) []string {
 // percentEncoded is RFC 2231 section 7's encoding: the characters a parameter
 // may carry as they are, every other byte as %XX.
 func percentEncoded(text string) string {
-	const hex = "0123456789ABCDEF"
-	var b strings.Builder
-	for i := 0; i < len(text); i++ {
-		c := text[i]
-		if c > ' ' && c < 0x7f && !strings.ContainsRune(`*'%()<>@,;:\"/[]?=`, rune(c)) {
-			b.WriteByte(c)
-			continue
-		}
-		b.WriteByte('%')
-		b.WriteByte(hex[c>>4])
-		b.WriteByte(hex[c&15])
-	}
-	return b.String()
+	return core.PercentEncoded(text, func(c byte) bool {
+		return c > ' ' && c < 0x7f && !strings.ContainsRune(`*'%()<>@,;:\"/[]?=`, rune(c))
+	})
 }
 
 // attach writes one attached file or picture: its header lines, a blank line
@@ -313,7 +302,7 @@ func (m *message) attach(o *out, c *child) {
 		m.attachRaw(o, c)
 		return
 	}
-	o.lines = lines{w: o.w, eol: eol}
+	o.lines = core.BrokenLines{W: o.w, Break: eol, Width: base64Line}
 	enc := base64.NewEncoder(base64.StdEncoding, &o.lines)
 	if err := c.desc.Generator.Write(o.ctx, enc, c.plan); err != nil {
 		o.err = err
@@ -323,8 +312,8 @@ func (m *message) attach(o *out, c *child) {
 		o.err = err
 		return
 	}
-	o.n += o.lines.n
-	o.expect(c, o.lines.n)
+	o.n += o.lines.Written
+	o.expect(c, o.lines.Written)
 }
 
 // attachRaw writes a message inside the message as it is.
@@ -345,45 +334,4 @@ func (o *out) expect(c *child, got int64) {
 		o.err = core.Defect(fmt.Errorf("eml: the attached %s file came out as %d B where its plan gives %d B",
 			c.desc.ID, got, c.encoded))
 	}
-}
-
-// lines cuts base64 into lines of 76 characters. The break goes in front of
-// the next character rather than after the 76th, so the last line never ends
-// in one - the boundary that follows brings its own.
-type lines struct {
-	w   io.Writer
-	eol string
-	col int
-	n   int64
-}
-
-func (l *lines) Write(p []byte) (int, error) {
-	written := 0
-	for len(p) > 0 {
-		if err := l.breakFull(); err != nil {
-			return written, err
-		}
-		k := min(base64Line-l.col, len(p))
-		if err := core.WriteAll(l.w, p[:k]); err != nil {
-			return written, err
-		}
-		l.col += k
-		l.n += int64(k)
-		written += k
-		p = p[k:]
-	}
-	return written, nil
-}
-
-// breakFull ends a line that holds 76 characters, before the next one starts.
-func (l *lines) breakFull() error {
-	if l.col != base64Line {
-		return nil
-	}
-	if _, err := io.WriteString(l.w, l.eol); err != nil {
-		return err
-	}
-	l.n += int64(len(l.eol))
-	l.col = 0
-	return nil
 }

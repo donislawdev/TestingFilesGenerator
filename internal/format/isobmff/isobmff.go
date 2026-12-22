@@ -8,7 +8,6 @@ import (
 	"context"
 	"encoding/binary"
 	"io"
-	"math/rand/v2"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
@@ -49,15 +48,13 @@ func WritePadding(ctx context.Context, w io.Writer, seed uint64, total int64) er
 // JPEG XL container with a free box near its start for a movie, and one with
 // a skip box for a picture (docs/TRUNCATE-2026-11-11.md section 13).
 func WriteFreeSpace(ctx context.Context, w io.Writer, kind string, seed uint64, total int64) error {
-	rng := core.NewRand(seed)
-	buf := make([]byte, 32*1024)
-
+	filler := core.RandomPaddingLE(seed)
 	for total > 0 {
 		payload := nextPayload(total)
 		if err := WriteBoxHeader(w, kind, payload); err != nil {
 			return err
 		}
-		if err := writeFiller(ctx, w, buf, rng, payload); err != nil {
+		if err := filler.Put(ctx, w, payload); err != nil {
 			return err
 		}
 		total -= BoxHeader + payload
@@ -80,24 +77,4 @@ func nextPayload(total int64) int64 {
 		payload -= BoxHeader
 	}
 	return payload
-}
-
-func writeFiller(ctx context.Context, w io.Writer, buf []byte, rng *rand.Rand, size int64) error {
-	for left := size; left > 0; {
-		n := int64(len(buf))
-		if left < n {
-			n = left
-		}
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		default:
-		}
-		core.FillRandomLE(buf[:n], rng)
-		if _, err := w.Write(buf[:n]); err != nil {
-			return err
-		}
-		left -= n
-	}
-	return nil
 }

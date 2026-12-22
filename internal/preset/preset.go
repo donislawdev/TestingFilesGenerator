@@ -15,8 +15,8 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
-	"sort"
 	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
@@ -142,13 +142,7 @@ type Preset struct {
 
 // Defaults are the declared defaults, for the values a caller left out.
 func (p Preset) Defaults() Args {
-	out := Args{}
-	for _, param := range p.Parameters {
-		if param.Default != "" {
-			out[param.Name] = param.Default
-		}
-	}
-	return out
+	return format.DefaultsOf(p.Parameters)
 }
 
 // Check refuses a name this preset does not declare, and a value its
@@ -159,11 +153,7 @@ func (p Preset) Check(args Args) error {
 	for _, param := range p.Parameters {
 		known[param.Name] = param
 	}
-	names := make([]string, 0, len(args))
-	for name := range args {
-		names = append(names, name)
-	}
-	sort.Strings(names)
+	names := slices.Sorted(maps.Keys(args))
 
 	reads := map[string]bool{}
 	for _, name := range p.Reads {
@@ -247,11 +237,7 @@ func (p Preset) Globals() []format.Property {
 
 // ParameterNames is the declared names, in the order the preset listed them.
 func (p Preset) ParameterNames() []string {
-	out := make([]string, 0, len(p.Parameters))
-	for _, param := range p.Parameters {
-		out = append(out, param.Name)
-	}
-	return out
+	return format.NamesOf(p.Parameters)
 }
 
 // Settle merges what the caller gave over the declared defaults, after
@@ -534,10 +520,5 @@ func declares(p Preset, name string) bool {
 }
 
 func ids() []string {
-	out := make([]string, 0, len(registry))
-	for id := range registry {
-		out = append(out, id)
-	}
-	sort.Strings(out)
-	return out
+	return slices.Sorted(maps.Keys(registry))
 }

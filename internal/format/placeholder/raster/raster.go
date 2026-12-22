@@ -16,7 +16,11 @@
 // so a line of text across a 20000 pixel picture costs a row, not a picture.
 package raster
 
-import "slices"
+import (
+	"slices"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+)
 
 const (
 	// Frac is how many bits of a coordinate are a fraction of a pixel.
@@ -338,18 +342,7 @@ func floorDiv(a, b int64) int64 {
 func divRound(a, b int64) int64 { return floorDiv(2*a+b, 2*b) }
 
 // isqrt is the whole part of the square root of v, v not negative.
-func isqrt(v int64) int64 {
-	if v < 2 {
-		return max(v, 0)
-	}
-	x := v
-	y := (x + 1) / 2
-	for y < x {
-		x = y
-		y = (x + v/x) / 2
-	}
-	return x
-}
+func isqrt(v int64) int64 { return int64(core.Isqrt(uint64(v))) }
 
 // Isqrt is the whole part of the square root of v, for the shapes drawn
 // beside the letters, which need a length.

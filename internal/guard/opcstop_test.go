@@ -81,7 +81,9 @@ func TestAnOfficePackageStopsWhileItChecksumsItsPadding(t *testing.T) {
 const paddingChunk = 32 << 10
 
 // stopAfter is a context that is live for its first after questions and
-// stopped for every one after, and counts them.
+// stopped for every one after, and counts them. A loop may ask Done or Err, so
+// both count, but Err once the answer is a stop does not: that is how a loop
+// that asked Done learns the reason.
 type stopAfter struct {
 	context.Context
 	after int64
@@ -96,7 +98,7 @@ func (c *stopAfter) Done() <-chan struct{} {
 }
 
 func (c *stopAfter) Err() error {
-	if c.asked.Load() > c.after {
+	if c.asked.Load() > c.after || c.asked.Add(1) > c.after {
 		return context.Canceled
 	}
 	return nil

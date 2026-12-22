@@ -75,8 +75,8 @@ func (r *records) widestEntries() []entry {
 // closing one. at is where the padding begins, nought without one.
 func (r *records) writeEntry(en entry, padded bool) (at int) {
 	e := &r.e
-	e.next()
-	e.open('{')
+	e.Next()
+	e.Open('{')
 	e.key("timeUnixNano")
 	e.quoted(en.at)
 	// The moment a collector saw the record. A record an SDK wrote is seen
@@ -86,30 +86,30 @@ func (r *records) writeEntry(en entry, padded bool) (at int) {
 	e.key("severityNumber")
 	e.enum(en.level.number, en.level.enum)
 	e.key("severityText")
-	e.text(en.level.text)
+	e.Text(en.level.text)
 	e.key("body")
-	e.open('{')
+	e.Open('{')
 	r.writeBody(en)
-	e.close('}')
+	e.Close('}')
 	e.key("attributes")
-	e.open('[')
+	e.Open('[')
 	e.textAttribute("code.function.name", en.function)
 	e.wholeAttribute("code.line.number", en.line)
 	if padded {
 		at = e.padding()
 	}
-	e.close(']')
+	e.Close(']')
 	if r.s.traceContext {
 		// After the attributes, which is where logs.proto declares them and
 		// where the Collector writes them.
 		e.key("flags")
-		e.whole(sampled)
+		e.Whole(sampled)
 		e.key("traceId")
 		e.id(en.trace[:])
 		e.key("spanId")
 		e.id(en.span[:])
 	}
-	e.close('}')
+	e.Close('}')
 	return at
 }
 
@@ -130,7 +130,7 @@ func (r *records) writeBody(en entry) {
 	switch en.body {
 	case 0:
 		e.key("stringValue")
-		e.text(en.message)
+		e.Text(en.message)
 	case 1:
 		e.key("boolValue")
 		e.truth()
@@ -142,34 +142,34 @@ func (r *records) writeBody(en entry) {
 		e.decimal(en.line * 1000)
 	case 4:
 		e.key("arrayValue")
-		e.open('{')
+		e.Open('{')
 		e.key("values")
-		e.open('[')
-		e.next()
-		e.open('{')
+		e.Open('[')
+		e.Next()
+		e.Open('{')
 		e.key("stringValue")
-		e.text(en.message)
-		e.close('}')
-		e.next()
-		e.open('{')
+		e.Text(en.message)
+		e.Close('}')
+		e.Next()
+		e.Open('{')
 		e.key("intValue")
 		e.quoted(en.line)
-		e.close('}')
-		e.close(']')
-		e.close('}')
+		e.Close('}')
+		e.Close(']')
+		e.Close('}')
 	case 5:
 		e.key("kvlistValue")
-		e.open('{')
+		e.Open('{')
 		e.key("values")
-		e.open('[')
+		e.Open('[')
 		e.textAttribute("message", en.message)
 		e.wholeAttribute("code.line.number", en.line)
-		e.close(']')
-		e.close('}')
+		e.Close(']')
+		e.Close('}')
 	default:
 		e.key("bytesValue")
-		e.b = append(e.b, '"')
-		e.b = base64.StdEncoding.AppendEncode(e.b, []byte(en.message))
-		e.b = append(e.b, '"')
+		e.B = append(e.B, '"')
+		e.B = base64.StdEncoding.AppendEncode(e.B, []byte(en.message))
+		e.B = append(e.B, '"')
 	}
 }

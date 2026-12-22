@@ -18,7 +18,6 @@ import (
 	"encoding/binary"
 	"fmt"
 	"image"
-	"image/color"
 	stdpng "image/png"
 	"io"
 
@@ -26,6 +25,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/imagedim"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/imagelabel"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/pixels"
 )
 
 const (
@@ -226,15 +226,7 @@ func chooseSize(r format.Request, label, embed string) (int, int, error) {
 	_, hSet := r.Properties["height"]
 
 	if wSet || hSet {
-		w, err := imagedim.Value("ico", imagedim.SettingWidth, r.Properties, maxDimension, maxDimension)
-		if err != nil {
-			return 0, 0, err
-		}
-		h, err := imagedim.Value("ico", imagedim.SettingHeight, r.Properties, maxDimension, maxDimension)
-		if err != nil {
-			return 0, 0, err
-		}
-		return w, h, nil
+		return imagedim.Sides("ico", r.Properties, maxDimension, maxDimension, maxDimension)
 	}
 
 	smallest := standardSizes[len(standardSizes)-1]
@@ -277,13 +269,13 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 	if err := writeDirectory(w, m, front); err != nil {
 		return err
 	}
-	if err := writeGap(ctx, w, m.seed, front); err != nil {
+	if err := core.WriteRandomBE(ctx, w, m.seed, front); err != nil {
 		return err
 	}
 	if _, err := w.Write(m.image); err != nil {
 		return err
 	}
-	return writeGap(ctx, w, m.seed, m.gap-front)
+	return core.WriteRandomBE(ctx, w, m.seed, m.gap-front)
 }
 
 // frontGap is how much of the gap stands between the directory and the
@@ -337,41 +329,9 @@ func sideByte(n int) byte {
 	return byte(n)
 }
 
-const gapChunkSize = 32 * 1024
-
-func writeGap(ctx context.Context, w io.Writer, seed uint64, n int64) error {
-	if n <= 0 {
-		return nil
-	}
-	rng := core.NewRand(seed)
-	size := int64(gapChunkSize)
-	if n < size {
-		size = n
-	}
-	buf := make([]byte, size)
-	for remaining := n; remaining > 0; {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		default:
-		}
-		take := int64(len(buf))
-		if remaining < take {
-			take = remaining
-		}
-		chunk := buf[:take]
-		core.FillRandomBE(chunk, rng)
-		if _, err := w.Write(chunk); err != nil {
-			return err
-		}
-		remaining -= take
-	}
-	return nil
-}
-
 // build produces the picture that sits inside the icon.
 func build(m drawing) ([]byte, error) {
-	img := picture(m)
+	img := pixels.Picture(m.width, m.height, m.seed, m.label)
 	if m.embed == embedPNG {
 		var buf bytes.Buffer
 		enc := stdpng.Encoder{CompressionLevel: stdpng.DefaultCompression}
@@ -381,25 +341,6 @@ func build(m drawing) ([]byte, error) {
 		return buf.Bytes(), nil
 	}
 	return deviceIndependentBitmap(img), nil
-}
-
-func picture(m drawing) *image.RGBA {
-	img := image.NewRGBA(image.Rect(0, 0, m.width, m.height))
-	off := int(m.seed % 256)
-	for y := 0; y < m.height; y++ {
-		for x := 0; x < m.width; x++ {
-			img.SetRGBA(x, y, color.RGBA{
-				R: uint8((x + off) % 256),
-				G: uint8((y + off) % 256),
-				B: uint8((x + y + off) % 256),
-				A: 255,
-			})
-		}
-	}
-	if m.label != "" && imagelabel.Fits(m.width, len(m.label)) {
-		imagelabel.Draw(img, m.label)
-	}
-	return img
 }
 
 // deviceIndependentBitmap lays the picture out the way an icon wants it.

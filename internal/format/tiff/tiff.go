@@ -36,6 +36,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/imagedim"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/imagelabel"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/pixels"
 )
 
 const (
@@ -64,7 +65,6 @@ const (
 	// overhead is everything in the file that is not a pixel and not padding.
 	overhead = header + directory + heap
 
-	minDimension = 1
 	maxDimension = 20000
 
 	// StripOffsets and StripByteCounts are LONG, which is a four byte
@@ -72,11 +72,6 @@ const (
 	// can pass 4 GiB. Reasoned from the format, not measured - a file that
 	// size will not fit on the machine this was written on.
 	maxFileBytes = 1<<32 - 1
-
-	// The tallest label band the rasteriser produces, so the strip carrying
-	// the label is built once at a known height and the rest of the picture
-	// streams past without ever being held.
-	maxBandHeight = 24
 )
 
 // TIFF data types, from the specification.
@@ -161,10 +156,11 @@ type memo struct {
 	directoryFirst bool
 }
 
-// pixelBytes is the length of the image data. A TIFF row is not rounded up to
-// anything, which is the one place this format is simpler than BMP.
-func pixelBytes(width, height int) int64 {
-	return int64(width) * int64(height) * samplesPerPixel
+// stored is the arithmetic of a TIFF. Its rows are not rounded up to anything,
+// which is the one place this format is simpler than BMP.
+var stored = pixels.Stored{
+	ID: "tiff", Around: overhead, Longest: maxDimension,
+	Row: func(width int) int64 { return int64(width) * samplesPerPixel },
 }
 
 func (generator) Plan(r format.Request) (format.Plan, error) {
@@ -173,18 +169,18 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 		label = r.PictureLabel("tiff")
 	}
 
-	w, h, err := chooseSize(r)
+	w, h, err := stored.Choose(r)
 	if err != nil {
 		return format.Plan{}, err
 	}
 
-	bare := overhead + pixelBytes(w, h)
+	bare := overhead + stored.Bytes(w, h)
 	if r.Bytes < bare {
 		return format.Plan{}, &format.BelowMinimumError{
 			Format:    "TIFF",
 			Requested: r.Bytes,
 			Minimum:   bare,
-			Reason:    core.Says("format.AXPictureIsBOf2", "a %dx%d picture is %d B of pixels at three bytes each, and the header, the directory and its values take another %d B", core.A("W", w), core.A("H", h), core.A("PixelBytes", pixelBytes(w, h)), core.A("Overhead", overhead)),
+			Reason:    core.Says("format.AXPictureIsBOf2", "a %dx%d picture is %d B of pixels at three bytes each, and the header, the directory and its values take another %d B", core.A("W", w), core.A("H", h), core.A("PixelBytes", stored.Bytes(w, h)), core.A("Overhead", overhead)),
 			Hint:      core.Says("format.AskForBOrMoreOr2", "Ask for %d B or more, or set a smaller width and height", core.A("Bare", bare)),
 		}
 	}
@@ -215,115 +211,9 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 		},
 	}
 
-	labelled := r.Label && imagelabel.Fits(w, len(label))
-	if r.Label && !labelled {
-		p.Notes = append(p.Notes, format.Note{
-			Code:   "label_omitted",
-			Detail: core.Says("format.ThePictureIsPxWideAnd", "The picture is %d px wide and the label needs more room, so this file carries no visible label. Its name and the manifest still identify it.", core.A("Width", w)),
-		})
-	}
-	labelled, p.Notes = imagelabel.Claim(labelled, w, h, len(label), p.Notes)
-	p.Properties[format.PropertyLabelEmbedded] = labelled
+	imagelabel.Tell(&p, label, w, h)
 	p.Memo = m
 	return p, nil
-}
-
-// chooseSize settles the picture size.
-//
-// Named dimensions are used as given. Left out, the picture is grown to fill
-// the request, because the pixels are stored uncompressed and the size is
-// therefore arithmetic rather than whatever an encoder decides. What is left
-// over goes into the gap.
-func chooseSize(r format.Request) (int, int, error) {
-	_, wSet := r.Properties["width"]
-	_, hSet := r.Properties["height"]
-
-	if wSet || hSet {
-		w, err := imagedim.Value("tiff", imagedim.SettingWidth, r.Properties, maxDimension, 0)
-		if err != nil {
-			return 0, 0, err
-		}
-		h, err := imagedim.Value("tiff", imagedim.SettingHeight, r.Properties, maxDimension, 0)
-		if err != nil {
-			return 0, 0, err
-		}
-		switch {
-		case wSet && hSet:
-			return w, h, nil
-		case wSet:
-			// One side named, the other worked out from what is left.
-			return w, fill(r.Bytes, w), nil
-		default:
-			return fillWidth(r.Bytes, h), h, nil
-		}
-	}
-
-	avail := r.Bytes - overhead
-	if avail < samplesPerPixel {
-		return minDimension, minDimension, nil
-	}
-	// A square puts the most pixels into the request and is what a person
-	// expects to see when they did not say otherwise.
-	w := int(isqrt(uint64(avail / samplesPerPixel)))
-	if w < minDimension {
-		w = minDimension
-	}
-	if w > maxDimension {
-		w = maxDimension
-	}
-	for w > minDimension && pixelBytes(w, 1) > avail {
-		w--
-	}
-	return w, fill(r.Bytes, w), nil
-}
-
-// fill is the tallest picture of this width that still fits, at least one row.
-func fill(bytes int64, width int) int {
-	avail := bytes - overhead
-	rowBytes := pixelBytes(width, 1)
-	if rowBytes <= 0 || avail < rowBytes {
-		return minDimension
-	}
-	h := avail / rowBytes
-	if h > maxDimension {
-		h = maxDimension
-	}
-	return int(h)
-}
-
-// fillWidth is the widest picture of this height that still fits.
-func fillWidth(bytes int64, height int) int {
-	avail := bytes - overhead
-	if height < 1 || avail < samplesPerPixel {
-		return minDimension
-	}
-	w := avail / (int64(height) * samplesPerPixel)
-	if w > maxDimension {
-		w = maxDimension
-	}
-	if w < minDimension {
-		w = minDimension
-	}
-	for w > minDimension && pixelBytes(int(w), height) > avail {
-		w--
-	}
-	return int(w)
-}
-
-// isqrt is an integer square root, so that the picture a size produces is the
-// same on every machine. Floating point would almost certainly agree, and
-// "almost certainly" is not what byte stability across platforms means.
-func isqrt(n uint64) uint64 {
-	if n == 0 {
-		return 0
-	}
-	x := n
-	y := (x + 1) / 2
-	for y < x {
-		x = y
-		y = (x + n/x) / 2
-	}
-	return x
 }
 
 func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
@@ -346,16 +236,16 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 	// are - the end, as a ZIP's central directory is.
 	format.Mark(w, format.RoleStructure, 0, header)
 	format.Mark(w, format.RolePadding, header, m.gap)
-	format.Mark(w, format.RoleContent, pixelsAt(m), pixelBytes(m.width, m.height))
+	format.Mark(w, format.RoleContent, pixelsAt(m), stored.Bytes(m.width, m.height))
 	format.Mark(w, format.RoleEnd, directoryAt(m), p.Bytes-directoryAt(m))
 
 	if err := writeHeader(w, m); err != nil {
 		return err
 	}
-	if err := writeGap(ctx, w, m.seed, m.gap); err != nil {
+	if err := core.WriteRandomBE(ctx, w, m.seed, m.gap); err != nil {
 		return err
 	}
-	if err := writePixels(ctx, w, m); err != nil {
+	if err := writePicture(ctx, w, m); err != nil {
 		return err
 	}
 	return writeDirectory(w, m)
@@ -374,7 +264,7 @@ func directoryAt(m memo) int64 {
 	if m.directoryFirst {
 		return header
 	}
-	return pixelsAt(m) + pixelBytes(m.width, m.height)
+	return pixelsAt(m) + stored.Bytes(m.width, m.height)
 }
 
 func writeHeader(w io.Writer, m memo) error {
@@ -423,7 +313,7 @@ func writeDirectory(w io.Writer, m memo) error {
 	entry(tagStripOffsets, typeLong, 1, uint32(pixelsAt(m)))
 	short(tagSamplesPerPixel, samplesPerPixel)
 	short(tagRowsPerStrip, uint16(m.height))
-	entry(tagStripByteCounts, typeLong, 1, uint32(pixelBytes(m.width, m.height)))
+	entry(tagStripByteCounts, typeLong, 1, uint32(stored.Bytes(m.width, m.height)))
 	entry(tagXResolution, typeRational, 1, xResAt)
 	entry(tagYResolution, typeRational, 1, yResAt)
 	short(tagResolutionUnit, 2) // inches
@@ -448,39 +338,8 @@ func writeDirectory(w io.Writer, m memo) error {
 	return err
 }
 
-// gapChunkSize is how much filler is built before each write. It also sets how
-// often cancellation is noticed.
-const gapChunkSize = 32 * 1024
-
-// writeGap emits the padding without ever holding it in memory. The gap can be
-// most of the file when the dimensions were named, so a fixed buffer is the
-// difference between a large file and a failed run.
-func writeGap(ctx context.Context, w io.Writer, seed uint64, n int64) error {
-	if n <= 0 {
-		return nil
-	}
-	rng := core.NewRand(seed)
-	size := int64(gapChunkSize)
-	if n < size {
-		size = n
-	}
-	buf := make([]byte, size)
-	for remaining := n; remaining > 0; {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		default:
-		}
-		take := int64(len(buf))
-		if remaining < take {
-			take = remaining
-		}
-		chunk := buf[:take]
-		core.FillRandomBE(chunk, rng)
-		if _, err := w.Write(chunk); err != nil {
-			return err
-		}
-		remaining -= take
-	}
-	return nil
+// writePicture streams the picture, the top row first.
+func writePicture(ctx context.Context, w io.Writer, m memo) error {
+	return pixels.RowsOf(m.width, m.height, m.seed, m.label).
+		Write(ctx, w, pixels.Order{Stride: m.width * samplesPerPixel})
 }

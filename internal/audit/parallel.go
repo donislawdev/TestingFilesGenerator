@@ -2,9 +2,10 @@ package audit
 
 import (
 	"context"
-	"runtime"
 	"sync"
 	"sync/atomic"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
 
 // This file is the only place in internal/audit that runs anything beside
@@ -35,24 +36,6 @@ import (
 // 1 kB corpus and said the number would not need measuring again - it did,
 // because a performance number is a property of the SHAPE OF THE WORK as well
 // as of the machine.
-
-// widthFor is how many goroutines a pass of n files gets.
-//
-// GOMAXPROCS rather than a number, because the plateau measured above sat
-// exactly at this machine's thread count and a constant would describe this
-// machine rather than the one the tool is run on. Never more than there are
-// files, so a manifest of three entries does not start sixteen goroutines to
-// have thirteen of them find nothing to do.
-func widthFor(n int) int {
-	w := runtime.GOMAXPROCS(0)
-	if w > n {
-		w = n
-	}
-	if w < 1 {
-		w = 1
-	}
-	return w
-}
 
 // InOrder answers one question for each of n items, over several goroutines,
 // and hands the answers back in the order the items were given.
@@ -94,7 +77,7 @@ func InOrder[T any](ctx context.Context, n int, one func(i int, scratch []byte) 
 		defer wg.Done()
 		drain(ctx, &next, out, done, one)
 	}
-	for w := widthFor(n); w > 0; w-- {
+	for w := core.Workers(n); w > 0; w-- {
 		wg.Add(1)
 		go work()
 	}

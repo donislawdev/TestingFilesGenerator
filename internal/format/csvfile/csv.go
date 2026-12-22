@@ -304,12 +304,7 @@ func (r *rows) appendValue(dst []byte, rng *rand.Rand, at int, name string, whol
 		dst = append(dst, name...)
 		return append(dst, emailDomain...)
 	case 3:
-		dst = strconv.AppendInt(dst, int64(whole), 10)
-		dst = append(dst, '.')
-		if cents < 10 {
-			dst = append(dst, '0')
-		}
-		return strconv.AppendInt(dst, int64(cents), 10)
+		return core.AppendAmount(dst, whole, cents)
 	case 4:
 		return append(dst, createdDate...)
 	default:
@@ -446,15 +441,7 @@ func minimumBytes(d dialect) int64 {
 // longestWord is the widest draw, because the minimum has to hold for every
 // draw rather than for the lucky one. The name appears twice in a row, once on
 // its own and once inside the address.
-var longestWord = func() int {
-	longest := 0
-	for _, w := range words {
-		if len(w) > longest {
-			longest = len(w)
-		}
-	}
-	return longest
-}()
+var longestWord = core.Longest(words)
 
 // words is the vocabulary for names and descriptions. English by default, like
 // the rest of the text group.

@@ -165,26 +165,15 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 	}
 
 	m := memo{seed: r.Seed, codec: codec, source: codec.Source(r.Bytes)}
+	// A comment carries the label without touching the content, and it can sit
+	// anywhere after the declaration. The label uses spaced hyphens and never a
+	// double one, which a comment may not contain. It has to leave room for a
+	// whole document beside it.
+	line := ""
 	if r.Label {
-		// A comment carries the label without touching the content, and it can
-		// sit anywhere after the declaration. The label text uses spaced
-		// hyphens and never a double one, which a comment may not contain.
-		line := "<!-- " + r.LabelText("xml") + " -->\n"
-		// It has to leave room for a whole document beside it, or the file would
-		// be a comment and an empty root. The number is what the comment COSTS
-		// in this encoding, not how long it is to read - in UTF-16 those differ
-		// by a factor of two, and a note off by half is worse than no note.
-		if codec.Cost(int64(len(line)))+min <= r.Bytes {
-			m.comment = line
-		} else {
-			p.Notes = append(p.Notes, format.Note{
-				Code:   "label_omitted",
-				Detail: core.Says("format.TheLabelCommentNeedsBAnd", "The label comment needs %d B and this file has no room for it beside a whole record. Its name and the manifest still identify it.", core.A("Length", codec.Cost(int64(len(line))))),
-			})
-		}
+		line = "<!-- " + r.LabelText("xml") + " -->\n"
 	}
-
-	p.Properties[format.PropertyLabelEmbedded] = m.comment != ""
+	m.comment = format.LabelComment(&p, line, codec.Cost(int64(len(line))), r.Bytes-min)
 	p.Memo = m
 	return p, nil
 }
@@ -264,12 +253,7 @@ func (r *records) append(dst []byte, rng *rand.Rand, want int64) []byte {
 	dst = append(dst, name...)
 	dst = append(dst, emailDomain...)
 	dst = append(dst, openAmount...)
-	dst = strconv.AppendInt(dst, int64(whole), 10)
-	dst = append(dst, '.')
-	if cents < 10 {
-		dst = append(dst, '0')
-	}
-	dst = strconv.AppendInt(dst, int64(cents), 10)
+	dst = core.AppendAmount(dst, whole, cents)
 	dst = append(dst, openCreate...)
 	dst = append(dst, createdDate...)
 	dst = append(dst, openVendor...)
@@ -277,7 +261,7 @@ func (r *records) append(dst []byte, rng *rand.Rand, want int64) []byte {
 	dst = append(dst, openNote...)
 
 	if want < 0 {
-		dst = appendPhrase(dst, rng, 3+rng.IntN(5))
+		dst = core.AppendPhrase(dst, words, rng, 3+rng.IntN(5))
 		return append(dst, tailMore...)
 	}
 
@@ -303,17 +287,6 @@ func appendEscaped(dst []byte, s string) []byte {
 		default:
 			dst = append(dst, s[i])
 		}
-	}
-	return dst
-}
-
-// appendPhrase writes a readable note out of words and single spaces.
-func appendPhrase(dst []byte, rng *rand.Rand, n int) []byte {
-	for i := 0; i < n; i++ {
-		if i > 0 {
-			dst = append(dst, ' ')
-		}
-		dst = append(dst, words[rng.IntN(len(words))]...)
 	}
 	return dst
 }
@@ -376,15 +349,7 @@ func minimumFor(c textenc.Codec) int64 {
 // to hold for every draw rather than for the lucky one. The vendor is measured
 // after escaping, which is what actually reaches the file.
 var (
-	longestWord = func() int {
-		longest := 0
-		for _, w := range words {
-			if len(w) > longest {
-				longest = len(w)
-			}
-		}
-		return longest
-	}()
+	longestWord = core.Longest(words)
 
 	longestVendor = func() int {
 		longest := 0

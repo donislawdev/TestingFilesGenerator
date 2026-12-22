@@ -6,6 +6,8 @@ import (
 	// reproducible generator is the product rather than a weakness. Nothing
 	// here ever makes a secret.
 	// nosemgrep: go.lang.security.audit.crypto.math_random.math-random-used
+	"context"
+	"io"
 	"math/rand/v2"
 )
 
@@ -56,4 +58,56 @@ func FillRandomLE(b []byte, rng *rand.Rand) {
 		binary.LittleEndian.PutUint64(eight[:], rng.Uint64())
 		copy(b[i:], eight[:])
 	}
+}
+
+// randomChunk is how much random padding is built before each write, and so how
+// often a cancelled run is noticed. It divides by eight, because a draw is spent
+// on every eight bytes and a chunk that did not would change what comes after it.
+const randomChunk = 32 * 1024
+
+// RandomPadding is random bytes drawn from one seed, for a format whose padding
+// goes out in pieces with something of its own between them.
+//
+// They are never held at once: padding can be most of a file, so one buffer is
+// the difference between a large file and a failed run. The buffer is kept from
+// one piece to the next, because a format may have a thousand of them.
+type RandomPadding struct {
+	rng  *rand.Rand
+	fill func([]byte, *rand.Rand)
+	buf  []byte
+}
+
+// RandomPaddingBE is padding in the order FillRandomBE has.
+func RandomPaddingBE(seed uint64) *RandomPadding {
+	return &RandomPadding{rng: NewRand(seed), fill: FillRandomBE}
+}
+
+// RandomPaddingLE is padding in the order FillRandomLE has.
+func RandomPaddingLE(seed uint64) *RandomPadding {
+	return &RandomPadding{rng: NewRand(seed), fill: FillRandomLE}
+}
+
+// Put writes the next n bytes to w, and nothing at all for n of zero or less.
+func (p *RandomPadding) Put(ctx context.Context, w io.Writer, n int64) error {
+	if piece := min(n, randomChunk); int64(len(p.buf)) < piece {
+		p.buf = make([]byte, piece)
+	}
+	for left := n; left > 0; {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		chunk := p.buf[:min(left, int64(len(p.buf)))]
+		p.fill(chunk, p.rng)
+		if err := WriteAll(w, chunk); err != nil {
+			return err
+		}
+		left -= int64(len(chunk))
+	}
+	return nil
+}
+
+// WriteRandomBE writes n bytes of RandomPaddingBE, for a format whose padding is
+// one piece.
+func WriteRandomBE(ctx context.Context, w io.Writer, seed uint64, n int64) error {
+	return RandomPaddingBE(seed).Put(ctx, w, n)
 }

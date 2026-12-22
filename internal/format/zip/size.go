@@ -57,7 +57,7 @@ func archiveSize(m memo) (mapped, error) {
 	}
 	var files int64
 	for _, ch := range m.children {
-		files += ch.plan.Bytes + m.lock.EntryOverhead()
+		files += ch.Plan.Bytes + m.lock.EntryOverhead()
 	}
 	total := c.n + files
 	content.Length += files
@@ -110,8 +110,8 @@ func minimumBytes() int64 {
 	if err != nil {
 		panic(fmt.Sprintf("zip: the default entry format %q cannot produce an empty file, so the minimum size of an archive cannot be worked out: %v", archive.DefaultFormat, err))
 	}
-	n, err := archiveSize(memo{children: []child{{
-		name: "txt_0001.txt", desc: desc, plan: cp,
+	n, err := archiveSize(memo{children: []archive.Member{{
+		Name: "txt_0001.txt", Desc: desc, Plan: cp,
 	}}})
 	if err != nil {
 		panic(fmt.Sprintf("zip: the smallest archive cannot be measured: %v", err))

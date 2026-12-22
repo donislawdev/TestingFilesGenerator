@@ -13,7 +13,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
-	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/fromrecipe"
 	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
@@ -221,7 +221,7 @@ func targetsFromRecipe(path string, g *generateOpts, given map[string]bool, opt 
 	// A file that builds on a preset is recorded and heard the way a --preset
 	// run is. Nil for a file that stands alone, and the field stays absent.
 	sayNotes(read.Notes(), errOut)
-	opt.Preset = record(read.Expansion)
+	opt.Preset = fromrecipe.Preset(read.Expansion)
 	return targetsFromParsedRecipe(read.Recipe, hash, g, given, opt), ExitOK
 }
 
@@ -249,15 +249,11 @@ func targetsFromParsedRecipe(rec *recipe.Recipe, hash string, g *generateOpts, g
 		opt.Seed = g.seed
 	}
 
-	var targets []engine.Target
-	for _, t := range rec.Targets {
-		label := t.Label
-		if given["clean"] {
-			label = !g.clean
-		}
-		targets = append(targets, engineTarget(t, label))
-	}
+	targets := fromrecipe.Targets(rec)
 	if given["clean"] {
+		for i := range targets {
+			targets[i].Label = !g.clean
+		}
 		opt.Overrides["label"] = manifest.Override{FromRecipe: "per target", FromFlag: !g.clean}
 	}
 	if len(opt.Overrides) == 0 {
@@ -534,51 +530,4 @@ func echoBoundaries(targets []engine.Target, planned []engine.PlannedFile, errOu
 		}
 
 	}
-}
-
-// engineTarget turns one recipe target into one engine target.
-//
-// One function rather than one per command, and that is a repair. There were
-// two, in generate and in validate, and they had drifted: validate left out
-// BoundaryLimit, which decides what the three files of a boundary set are
-// called. So validate planned names that generate never produces, and the
-// collision check ran against the wrong ones in both directions.
-//
-// Measured on 2026-08-04, on a recipe holding a boundary set beside a target
-// named cap_0001.txt: validate refused it with exit 3 and generate wrote four
-// files with no collision at all. That command exists to sit in a pre-commit
-// hook, so a false alarm there blocks a commit that was never wrong.
-//
-// The label is the one thing the caller decides, because generate honours
-// --clean over what the recipe says and validate has no flag to honour.
-func engineTarget(t recipe.Target, label bool) engine.Target {
-	return engine.Target{
-		ID:               t.ID,
-		Format:           t.Format,
-		Sizes:            t.Sizes,
-		Contains:         contentsOf(t),
-		SizeFromContents: t.SizeFromContents,
-		Smallest:         t.Smallest,
-		Range:            engine.SizeRange(t.Range),
-		BoundaryLimit:    t.BoundaryLimit,
-		NameTmpl:         t.Name,
-		Label:            label,
-		Notes:            engine.Notes(t.Notes),
-		Properties:       t.Properties,
-		Damage:           t.Damage,
-	}
-}
-
-// contentsOf maps the recipe's view of a container's contents onto the format
-// layer's. Two types rather than one so the recipe package stays a description
-// of a recipe, and this is the one line that costs.
-func contentsOf(t recipe.Target) []format.Content {
-	if t.Contains == nil {
-		return nil
-	}
-	out := make([]format.Content, 0, len(t.Contains))
-	for _, c := range t.Contains {
-		out = append(out, format.Content{Format: c.Format, Count: c.Count, Bytes: c.Bytes})
-	}
-	return out
 }

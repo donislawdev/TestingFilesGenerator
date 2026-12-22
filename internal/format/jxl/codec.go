@@ -50,12 +50,14 @@ const (
 	defaultQuality = 90
 )
 
-// encode runs the picture through the encoder and hands back the codestream.
+type encoder struct{}
+
+// Encode runs the picture through the encoder and hands back the codestream.
 //
 // What comes back is the bare codestream, starting FF 0A, not a container -
 // measured, rather than taken from the encoder's documentation. The container
 // this format writes is built in jxl.go, around these bytes.
-func encode(m image.Image, quality int) ([]byte, error) {
+func (encoder) Encode(m image.Image, quality int) ([]byte, error) {
 	var buf bytes.Buffer
 	err := jxl.Encode(&buf, m, jxl.EncodeOptions{
 		Quality: quality,

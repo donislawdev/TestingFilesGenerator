@@ -11,6 +11,7 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
+	"github.com/donislawdev/TestingFilesGenerator/internal/fromrecipe"
 	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
@@ -102,13 +103,9 @@ func validate(ctx context.Context, args []string, out, errOut io.Writer) int {
 	// registered, a property that does not exist, two files heading for one
 	// name. Refusing those here rather than at generate time is the point of
 	// this command.
-	var targets []engine.Target
-	for _, t := range rec.Targets {
-		targets = append(targets, engineTarget(t, t.Label))
-	}
 	opt := planningOptions(rec)
 	opt.Memory = v.memory.Memory
-	planned, err := engine.PlanContext(ctx, targets, opt)
+	planned, err := engine.PlanContext(ctx, fromrecipe.Targets(rec), opt)
 	if err != nil {
 		return planningRefusal(err, path, v.asJSON, errOut)
 	}
@@ -123,7 +120,7 @@ func validate(ctx context.Context, args []string, out, errOut io.Writer) int {
 			Recipe: path, Valid: true, RecipeHash: hash,
 			Targets: len(rec.Targets), Files: len(planned),
 			TotalBytes: engine.TotalBytes(planned),
-			Preset:     record(read.Expansion),
+			Preset:     fromrecipe.Preset(read.Expansion),
 			Problems:   []validateProblem{},
 		}, ExitOK)
 	}

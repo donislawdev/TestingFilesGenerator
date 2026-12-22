@@ -328,47 +328,11 @@ func (d *doc) encode(ctx context.Context, w io.Writer) error {
 	}
 	var to io.Writer = w
 	if d.s.encoding == MIME {
-		to = &lines{w: w}
+		to = &core.BrokenLines{W: w, Break: mimeBreak, Width: mimeLine}
 	}
 	e := base64.NewEncoder(enc, to)
 	if err := d.fileDesc.Generator.Write(ctx, e, d.file); err != nil {
 		return err
 	}
 	return e.Close()
-}
-
-// lines breaks base64 into lines of 76 characters with the escapes of a CR
-// and an LF between them. The break goes in front of the next character
-// rather than after the 76th, so the last line never ends in one.
-type lines struct {
-	w   io.Writer
-	col int
-}
-
-func (l *lines) Write(p []byte) (int, error) {
-	written := 0
-	for len(p) > 0 {
-		if err := l.breakWhenFull(); err != nil {
-			return written, err
-		}
-		k := min(mimeLine-l.col, len(p))
-		if err := core.WriteAll(l.w, p[:k]); err != nil {
-			return written, err
-		}
-		l.col += k
-		written += k
-		p = p[k:]
-	}
-	return written, nil
-}
-
-// breakWhenFull starts a new line once the one being written holds 76
-// characters.
-func (l *lines) breakWhenFull() error {
-	if l.col < mimeLine {
-		return nil
-	}
-	l.col = 0
-	_, err := io.WriteString(l.w, mimeBreak)
-	return err
 }

@@ -26,28 +26,28 @@ import (
 // adding or removing a target changes nothing for the others, and raising a
 // count leaves the earlier files byte for byte identical.
 
+// derive is the one hash all of them are: the seed above, the byte that keeps
+// one question apart from another about the same place, and what is asked about.
+func derive(above uint64, separator byte, of string) uint64 {
+	var buf [9]byte
+	binary.BigEndian.PutUint64(buf[:], above)
+	buf[8] = separator
+	h := sha256.New()
+	h.Write(buf[:])
+	h.Write([]byte(of))
+	return binary.BigEndian.Uint64(h.Sum(nil)[:8])
+}
+
 // TargetSeed derives the seed of one target from the run seed and the target
 // id. The id is the identity of the target, so changing it changes every file
 // of that target on purpose.
 func TargetSeed(runSeed int64, targetID string) uint64 {
-	h := sha256.New()
-	var buf [8]byte
-	binary.BigEndian.PutUint64(buf[:], uint64(runSeed))
-	h.Write(buf[:])
-	h.Write([]byte{0})
-	h.Write([]byte(targetID))
-	return binary.BigEndian.Uint64(h.Sum(nil)[:8])
+	return derive(uint64(runSeed), 0, targetID)
 }
 
 // FileSeed derives the seed of one file from its target seed and its index.
 func FileSeed(targetSeed uint64, index int) uint64 {
-	h := sha256.New()
-	var buf [8]byte
-	binary.BigEndian.PutUint64(buf[:], targetSeed)
-	h.Write(buf[:])
-	h.Write([]byte{0})
-	h.Write([]byte(strconv.Itoa(index)))
-	return binary.BigEndian.Uint64(h.Sum(nil)[:8])
+	return derive(targetSeed, 0, strconv.Itoa(index))
 }
 
 // SizeSeed derives the seed that settles how big one file of a size-range
@@ -65,13 +65,7 @@ func FileSeed(targetSeed uint64, index int) uint64 {
 // in order would shift all of them, which is the failure the top of this file
 // describes.
 func SizeSeed(targetSeed uint64, index int) uint64 {
-	h := sha256.New()
-	var buf [8]byte
-	binary.BigEndian.PutUint64(buf[:], targetSeed)
-	h.Write(buf[:])
-	h.Write([]byte{1})
-	h.Write([]byte(strconv.Itoa(index)))
-	return binary.BigEndian.Uint64(h.Sum(nil)[:8])
+	return derive(targetSeed, 1, strconv.Itoa(index))
 }
 
 // DamageSeed derives the seed one damage uses for one file, from the file's
@@ -83,13 +77,7 @@ func SizeSeed(targetSeed uint64, index int) uint64 {
 // to the content before it. The place in the chain is what gives two of the
 // same damage on one file two different results.
 func DamageSeed(fileSeed uint64, place int) uint64 {
-	h := sha256.New()
-	var buf [8]byte
-	binary.BigEndian.PutUint64(buf[:], fileSeed)
-	h.Write(buf[:])
-	h.Write([]byte{2})
-	h.Write([]byte(strconv.Itoa(place)))
-	return binary.BigEndian.Uint64(h.Sum(nil)[:8])
+	return derive(fileSeed, 2, strconv.Itoa(place))
 }
 
 // NewRand returns the random source for one file.

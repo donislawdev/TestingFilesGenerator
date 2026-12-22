@@ -9,10 +9,11 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/coded"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/isobmff"
 )
 
-// writeForACut writes a file a damage will cut after its first m.cutAt bytes,
+// writeForACut writes a file a damage will cut after its first m.CutAt bytes,
 // with the padding split around the picture so that the cut keeps the share of
 // the picture it keeps of the whole file (format.Request.CutAt): the coder's
 // boxes up to the media data, free boxes, the media data, and free boxes
@@ -32,13 +33,13 @@ import (
 //
 // A file whose share wants nothing in front, or too little for a free box, is
 // written as one nothing cuts.
-func writeForACut(ctx context.Context, w io.Writer, m memo, coded []byte) (bool, error) {
-	head, mdat, err := splitAtTheMediaData(coded)
+func writeForACut(ctx context.Context, w io.Writer, m coded.Picture) (bool, error) {
+	head, mdat, err := splitAtTheMediaData(m.Coded)
 	if err != nil {
 		return false, err
 	}
-	pad := m.total - int64(len(coded))
-	front := format.SplitFront(pad, int64(len(head)), int64(len(mdat)), m.cutAt, m.total, boxHeader)
+	pad := m.Total - int64(len(m.Coded))
+	front := format.SplitFront(pad, int64(len(head)), int64(len(mdat)), m.CutAt, m.Total, boxHeader)
 	if front == 0 {
 		return false, nil
 	}
@@ -49,7 +50,7 @@ func writeForACut(ctx context.Context, w io.Writer, m memo, coded []byte) (bool,
 	wide := locs.furthest+front > math.MaxUint32
 	if wide {
 		grown := locs.growth()
-		front = format.SplitFront(pad-grown, int64(len(head))+grown, int64(len(mdat)), m.cutAt, m.total, boxHeader)
+		front = format.SplitFront(pad-grown, int64(len(head))+grown, int64(len(mdat)), m.CutAt, m.Total, boxHeader)
 		if front == 0 {
 			return false, nil
 		}
@@ -58,7 +59,7 @@ func writeForACut(ctx context.Context, w io.Writer, m memo, coded []byte) (bool,
 	if err != nil {
 		return false, err
 	}
-	back := m.total - int64(len(moved)) - front - int64(len(mdat))
+	back := m.Total - int64(len(moved)) - front - int64(len(mdat))
 	if back < 0 || back > 0 && back < boxHeader {
 		return false, core.Defect(fmt.Errorf("avif: a split of %d B in front of the picture leaves %d B behind it", front, back))
 	}
@@ -76,27 +77,27 @@ func writeForACut(ctx context.Context, w io.Writer, m memo, coded []byte) (bool,
 	if _, err := w.Write(moved); err != nil {
 		return true, err
 	}
-	if err := isobmff.WritePadding(ctx, w, m.seed, front); err != nil {
+	if err := isobmff.WritePadding(ctx, w, m.Seed, front); err != nil {
 		return true, err
 	}
 	if _, err := w.Write(mdat); err != nil {
 		return true, err
 	}
-	return true, isobmff.WritePadding(ctx, w, m.seed, back)
+	return true, isobmff.WritePadding(ctx, w, m.Seed, back)
 }
 
 // splitAtTheMediaData parts the coder's file into the boxes in front of its
 // media data and the media data box, which has to be the last one: that is
 // where a box in front of the picture goes, and nothing behind it would move.
-func splitAtTheMediaData(coded []byte) (head, mdat []byte, err error) {
-	for pos := 0; pos+boxHeader <= len(coded); {
-		size := int(binary.BigEndian.Uint32(coded[pos:]))
-		if size < boxHeader || pos+size > len(coded) {
+func splitAtTheMediaData(file []byte) (head, mdat []byte, err error) {
+	for pos := 0; pos+boxHeader <= len(file); {
+		size := int(binary.BigEndian.Uint32(file[pos:]))
+		if size < boxHeader || pos+size > len(file) {
 			break
 		}
-		mdat := string(coded[pos+4:pos+boxHeader]) == "mdat"
-		if mdat && pos+size == len(coded) {
-			return coded[:pos], coded[pos:], nil
+		mdat := string(file[pos+4:pos+boxHeader]) == "mdat"
+		if mdat && pos+size == len(file) {
+			return file[:pos], file[pos:], nil
 		}
 		if mdat {
 			break

@@ -1,6 +1,10 @@
 package format
 
-import "sort"
+import (
+	"fmt"
+	"maps"
+	"slices"
+)
 
 // CheckStated is every problem with the values stated for a list of declared
 // settings that belongs to something other than a format - a tool, today.
@@ -21,11 +25,7 @@ func CheckStated(owner string, declared []Property, stated map[string]string) []
 		known[p.Name] = p
 		names = append(names, p.Name)
 	}
-	keys := make([]string, 0, len(stated))
-	for k := range stated {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
+	keys := slices.Sorted(maps.Keys(stated))
 
 	var bad []error
 	for _, k := range keys {
@@ -50,4 +50,43 @@ func statedProblem(owner string, known map[string]Property, names []string, key,
 		return &PropertyValueError{Format: owner, Key: key, Value: value, Reason: why, Remedy: p.Instead()}
 	}
 	return nil
+}
+
+// DefaultsOf is the declared defaults of these settings, for the values a
+// caller left out.
+func DefaultsOf(declared []Property) map[string]string {
+	out := map[string]string{}
+	for _, p := range declared {
+		if p.Default != "" {
+			out[p.Name] = p.Default
+		}
+	}
+	return out
+}
+
+// NamesOf is the names of these settings, in the order they are declared.
+func NamesOf(declared []Property) []string {
+	out := make([]string, 0, len(declared))
+	for _, p := range declared {
+		out = append(out, p.Name)
+	}
+	return out
+}
+
+// Pick is the settings named, in the order given, out of a family several
+// formats share.
+//
+// An unknown name panics rather than being skipped. This is called from init,
+// the caller is a programmer and not a user, and a silently dropped setting is
+// one that vanishes from both surfaces with nothing said.
+func Pick(family string, declared map[string]Property, names []string) []Property {
+	out := make([]Property, 0, len(names))
+	for _, n := range names {
+		p, ok := declared[n]
+		if !ok {
+			panic(fmt.Sprintf("%s: %q is not a setting this build declares", family, n))
+		}
+		out = append(out, p)
+	}
+	return out
 }

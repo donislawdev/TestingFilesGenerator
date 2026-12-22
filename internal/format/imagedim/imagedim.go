@@ -121,3 +121,17 @@ func Value(formatID, key string, props map[string]string, largest, fallback int)
 	}
 	return n, nil
 }
+
+// Sides reads both sides at once, each with what stands in for one nobody
+// stated, and asks the format's own declaration about the two together.
+func Sides(formatID string, props map[string]string, largest, width, height int) (int, int, error) {
+	w, err := Value(formatID, SettingWidth, props, largest, width)
+	if err != nil {
+		return 0, 0, err
+	}
+	h, err := Value(formatID, SettingHeight, props, largest, height)
+	if err != nil {
+		return 0, 0, err
+	}
+	return w, h, format.CheckJointLimits(formatID, w, h)
+}

@@ -5,6 +5,7 @@ import (
 	"io"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/archive"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
@@ -44,7 +45,7 @@ func padCompressed(m *memo, p *format.Plan, r format.Request, groups []format.Co
 			Requested: r.Bytes,
 			Minimum:   withFiller,
 			Reason: core.Says("format.AnArchiveHoldingNeedsThatMuch", "an archive holding %s needs that much before anything is squeezed, "+
-				"and how far it squeezes is not known until it has been", core.A("Groups", describeGroups(groups))),
+				"and how far it squeezes is not known until it has been", core.A("Groups", archive.Holding(groups))),
 			Hint: core.Says("format.AskForBOrMoreOr6", "Ask for %d B or more, or hold fewer or smaller files.", core.A("Bare", withFiller)),
 		}
 	}
@@ -105,7 +106,7 @@ func (m memo) freedBy(withContents bool, squeezed *int64) func() int64 {
 		}
 		var plain int64
 		for _, c := range m.children {
-			plain += c.plan.Bytes
+			plain += c.Plan.Bytes
 		}
 		return plain - *squeezed
 	}

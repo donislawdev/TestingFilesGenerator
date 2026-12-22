@@ -10,15 +10,12 @@ import (
 	"encoding/binary"
 	"fmt"
 	"hash/crc32"
-	"image"
-	"image/color"
 	stdpng "image/png"
 	"io"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/imagedim"
-	"github.com/donislawdev/TestingFilesGenerator/internal/format/imagelabel"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/placeholder"
 )
 
@@ -114,62 +111,16 @@ func init() {
 
 type generator struct{}
 
-// drawing is everything the picture is drawn and encoded from, and nothing
-// else. picture and encode read only this, so it is the whole of what a
-// length measured in one round of a walk to the smallest file is kept under
-// for the next (format.Measure).
-type drawing struct {
-	width, height int
-	seed          uint64
-	label         string
-	// look is what the picture shows, and text the words of a placeholder
-	// with this file's numbers in them. A test picture has neither.
-	look placeholder.Settings
-	text string
-}
-
 type memo struct {
-	drawing
+	placeholder.Shown
 	// body is the number of bytes the encoded picture takes before the closing
 	// chunk. Worked out during planning so that a size this format cannot
-	// reach is refused before any file exists.
-	//
-	// bodyKnown says whether it was worked out at all. For a request far above
-	// what the largest rung can encode to, the answer cannot change which
-	// picture is chosen, so planning skips the encoding and the writer - which
-	// has to encode anyway - fills both fields in. See ladderCeiling.
-	body      int64
-	bodyKnown bool
-	// padData is how many bytes of padding the chunk carries. A negative
-	// value means no chunk at all, which happens when the picture lands
-	// exactly on the requested size.
-	padData int64
-	withPad bool
+	// reach is refused before any file exists, or format.Unmeasured where that
+	// could change nothing (see ladderCeiling).
+	body int64
 	// cutAt is where a damage will cut the file, zero when nothing does
-	// (format.Request.CutAt). writeForACut splits the padding around the
-	// picture for it.
+	// (format.Request.CutAt).
 	cutAt int64
-}
-
-// checkJointLimits asks the registry's own declaration about a pair of
-// dimensions, rather than repeating the rule here.
-//
-// Reading our own descriptor back out looks indirect and is the point: the
-// refusal, the sentence "tfg formats png" prints and the field a window would
-// draw then all come from one line. The rule used to live only inside this
-// generator, and the printed description offered 20000 by 20000 while the run
-// rejected it.
-func checkJointLimits(w, h int) error {
-	d, err := format.Get("png")
-	if err != nil {
-		return err
-	}
-	for _, j := range d.JointLimits {
-		if refused := j.Refusal("png", int64(w), int64(h)); refused != nil {
-			return refused
-		}
-	}
-	return nil
 }
 
 func (generator) Plan(r format.Request) (format.Plan, error) {
@@ -187,8 +138,8 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 		return format.Plan{}, err
 	}
 	m.cutAt = r.CutAt
-	w, h := m.width, m.height
-	if err := m.settle(r); err != nil {
+	w, h := m.Width, m.Height
+	if err := m.reaches(r); err != nil {
 		return format.Plan{}, err
 	}
 
@@ -205,31 +156,28 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 		},
 	}
 
-	m.claim(&p, label)
+	m.Tell(&p)
 	p.Memo = m
 	p.Holds = holdsPerPixel * int64(w) * int64(h)
 	return p, nil
 }
 
-// settle decides whether the file carries a padding chunk and how much, or
-// refuses a size this picture cannot reach.
-func (m *memo) settle(r format.Request) error {
-	w, h := m.width, m.height
+// reaches refuses a size this picture cannot reach.
+func (m memo) reaches(r format.Request) error {
+	w, h := m.Width, m.Height
 	// What the picture takes on its own, closing chunk included.
 	bare := m.body + iendSize
 
 	switch {
-	case !m.bodyKnown:
+	case m.body == format.Unmeasured:
 		// The fast path in chooseSize already established that this request is
 		// far above the largest rung and that one chunk can carry the padding,
-		// so all three refusals below are unreachable and the only number still
-		// missing is how much padding there is. The writer settles that once it
-		// has encoded, which it has to do anyway.
-		m.withPad = true
+		// so all three refusals below are unreachable.
+		return nil
 
 	case r.Bytes == bare:
 		// The picture lands exactly on the requested size. No padding chunk.
-		m.withPad = false
+		return nil
 
 	case r.Bytes < bare:
 		return &format.BelowMinimumError{
@@ -252,48 +200,21 @@ func (m *memo) settle(r format.Request) error {
 			Hint:      core.Says("format.AskForExactlyBOrFor", "Ask for exactly %d B or for %d B or more.", core.A("Bare", bare), core.A("Bare2", bare+chunkOverhead)),
 		}
 
-	default:
-		m.withPad = true
-		m.padData = r.Bytes - bare - chunkOverhead
-		if m.padData > maxChunkData {
-			return &format.AboveMaximumError{
-				Format:    "PNG",
-				Requested: r.Bytes,
-				// The ceiling is what this generator can reach at these
-				// dimensions, not a property of PNG: a larger picture carries
-				// more of the size itself and lifts it. Stating it as the
-				// reachable total rather than as the chunk limit is what makes
-				// the hint below something a person can act on.
-				Maximum: bare + chunkOverhead + maxChunkData,
-				Reason:  core.Says("format.ThePaddingNeededIsLargerThan", "the padding needed is larger than one chunk can carry, and this generator writes only one"),
-				Hint:    core.Says("format.AskForASmallerSizeOr", "Ask for a smaller size, or set larger dimensions so the picture itself carries more of it."),
-			}
+	case !takes(r.Bytes - bare):
+		return &format.AboveMaximumError{
+			Format:    "PNG",
+			Requested: r.Bytes,
+			// The ceiling is what this generator can reach at these
+			// dimensions, not a property of PNG: a larger picture carries
+			// more of the size itself and lifts it. Stating it as the
+			// reachable total rather than as the chunk limit is what makes
+			// the hint below something a person can act on.
+			Maximum: bare + chunkOverhead + maxChunkData,
+			Reason:  core.Says("format.ThePaddingNeededIsLargerThan", "the padding needed is larger than one chunk can carry, and this generator writes only one"),
+			Hint:    core.Says("format.AskForASmallerSizeOr", "Ask for a smaller size, or set larger dimensions so the picture itself carries more of it."),
 		}
 	}
 	return nil
-}
-
-// claim says in the plan whether the picture carries its label, and for a
-// placeholder what it shows, each in the words of the package that draws it.
-// label is empty when the request asked for none.
-func (m memo) claim(p *format.Plan, label string) {
-	w, h := m.width, m.height
-	if m.look.Placeholder() {
-		drawn := placeholder.Measure(w, h, m.look.Look(m.text, label))
-		p.Properties[format.PropertyLabelEmbedded], p.Notes = placeholder.Claim(drawn, label, w, h, p.Notes)
-		m.look.Describe(p.Properties, m.text, drawn)
-		return
-	}
-	if label != "" && !imagelabel.Fits(w, len(label)) {
-		p.Notes = append(p.Notes, format.Note{
-			Code:   "label_omitted",
-			Detail: core.Says("format.ThePictureIsPxWideAnd", "The picture is %d px wide and the label needs more room, so this file carries no visible label. Its name and the manifest still identify it.", core.A("Width", w)),
-		})
-	}
-	labelled := label != "" && imagelabel.Fits(w, len(label))
-	labelled, p.Notes = imagelabel.Claim(labelled, w, h, len(label), p.Notes)
-	p.Properties[format.PropertyLabelEmbedded] = labelled
-	m.look.Describe(p.Properties, "", placeholder.Drawn{})
 }
 
 // holdsPerPixel is what writing one of these holds at once for each pixel of
@@ -313,78 +234,42 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 	if !ok {
 		return core.Defect(fmt.Errorf("png: the plan was not produced by this generator"))
 	}
-
-	select {
-	case <-ctx.Done():
-		return ctx.Err()
-	default:
-	}
-	if m.withPad && m.cutAt > 0 && m.cutAt < p.Bytes {
-		return writeForACut(ctx, w, m, p.Bytes)
-	}
-
-	// The map, before the bytes wherever planning measured the picture. The
-	// picture's chunks are the content, their headers and checksums with them.
-	format.Mark(w, format.RoleStructure, 0, headSize)
-	if m.bodyKnown {
-		markAfterThePicture(w, m, true)
-	} else {
-		format.Mark(w, format.RoleContent, headSize, -1)
-	}
-
-	// The closing chunk is always the final twelve bytes, so hold those back
-	// and let everything before them stream straight out. Nothing is buffered
-	// beyond that, which matters because a picture can be very large.
-	holder := &format.TailHolder{W: w, Keep: iendSize}
-	if err := encode(holder, m.drawing); err != nil {
-		return err
-	}
-
-	if !m.bodyKnown {
-		// Planning skipped the encoding because the request was far above the
-		// largest rung, so this is where the exact size arrives. The padding is
-		// whatever is left, which is the same arithmetic planning would have
-		// done with the same number.
-		m.body = holder.Written
-		m.padData = p.Bytes - m.body - iendSize - chunkOverhead
-		if m.padData < 0 || m.padData > maxChunkData {
-			// Unreachable unless ladderCeiling is wrong, and then it is better
-			// to say so than to write a file of the wrong length.
-			return core.Defect(fmt.Errorf(
-				"png: the picture encoded to %d B, which leaves %d B of padding for a %d B file - ladderCeiling is wrong",
-				m.body, m.padData, p.Bytes))
-		}
-		markAfterThePicture(w, m, false)
-	} else if holder.Written != m.body {
-		return core.Defect(fmt.Errorf("png: the picture encoded to %d B where planning said %d B", holder.Written, m.body))
-	}
-	if string(holder.Tail[4:8]) != "IEND" {
-		return core.Defect(fmt.Errorf("png: the encoded stream does not end with IEND"))
-	}
-
-	if m.withPad {
-		if err := writePaddingChunk(ctx, w, paddingChunk, m.seed, m.padData); err != nil {
-			return err
-		}
-	}
-
-	_, err := w.Write(holder.Tail)
-	return err
+	return closed(m.Shown).Write(ctx, w, p.Bytes, m.body, m.cutAt)
 }
 
-// markAfterThePicture marks the picture when its length is known, and what
-// follows it: the padding chunk, if there is one, and the closing chunk.
-func markAfterThePicture(w io.Writer, m memo, withPicture bool) {
-	if withPicture {
-		format.Mark(w, format.RoleContent, headSize, m.body-headSize)
+// closed is how this format is written: the picture's chunks are the content,
+// their headers and checksums with them, and one ancillary chunk in front of
+// IEND is the padding.
+//
+// For a cut one goes in front of the picture too. Before the picture and behind
+// it are both places PNG allows an ancillary chunk - only the gap between two
+// IDAT chunks is not. Pillow, FFmpeg and the Windows Imaging Component return
+// the same pixels either way, and Tk and GDI+ read the picture
+// (docs/TRUNCATE-2026-11-11.md section 7.3).
+func closed(m placeholder.Shown) format.Closed {
+	return format.Closed{
+		ID:      "png",
+		Head:    headSize,
+		Closing: iendSize,
+		Encode:  func(w io.Writer) error { return encode(w, m) },
+		Closes: func(tail []byte) error {
+			if string(tail[4:8]) != "IEND" {
+				return fmt.Errorf("png: the encoded stream does not end with IEND")
+			}
+			return nil
+		},
+		Takes: takes,
+		Pad: func(ctx context.Context, w io.Writer, n int64) error {
+			return writePaddingChunk(ctx, w, paddingChunk, m.Seed, n-chunkOverhead)
+		},
+		Front: func(pad, picture, cutAt, whole int64) int64 {
+			return format.SplitFront(pad, headSize, picture, cutAt, whole, chunkOverhead)
+		},
 	}
-	at := m.body
-	if m.withPad {
-		format.Mark(w, format.RolePadding, at, chunkOverhead+m.padData)
-		at += chunkOverhead + m.padData
-	}
-	format.Mark(w, format.RoleEnd, at, iendSize)
 }
+
+// takes is whether one padding chunk can be n bytes long, all of it counted.
+func takes(n int64) bool { return n >= chunkOverhead && n-chunkOverhead <= maxChunkData }
 
 // ladderCeiling is the most the largest rung has ever been seen to encode to,
 // with room to spare. It is only ever used to decide that a request is far
@@ -420,34 +305,22 @@ var sizeLadder = [][2]int{
 // big for it.
 func chooseSize(r format.Request, label string, look placeholder.Settings) (memo, error) {
 	at := func(w, h int) memo {
-		return memo{drawing: drawing{width: w, height: h, seed: r.Seed, label: label, look: look, text: look.Expand(r.Number, w, h)}}
+		return memo{Shown: look.Show(r, label, w, h)}
 	}
 	_, wSet := r.Properties["width"]
 	_, hSet := r.Properties["height"]
 
 	if wSet || hSet {
-		w, err := imagedim.Value("png", imagedim.SettingWidth, r.Properties, maxDimension, defaultWidth)
+		w, h, err := imagedim.Sides("png", r.Properties, maxDimension, defaultWidth, defaultHeight)
 		if err != nil {
-			return memo{}, err
-		}
-		h, err := imagedim.Value("png", imagedim.SettingHeight, r.Properties, maxDimension, defaultHeight)
-		if err != nil {
-			return memo{}, err
-		}
-		// Asked of the declaration rather than repeated here, so the refusal,
-		// what "tfg formats png" prints and what a window would draw all come
-		// from one place. The rule used to live only in this function and in a
-		// sentence of prose, and the printed description then offered a pair
-		// this line rejects.
-		if err := checkJointLimits(w, h); err != nil {
 			return memo{}, err
 		}
 		m := at(w, h)
-		body, err := format.Measure(r.Measured, m.drawing, encodedBodySize)
+		body, err := format.Measure(r.Measured, m.Shown, encodedBodySize)
 		if err != nil {
 			return memo{}, err
 		}
-		m.body, m.bodyKnown = body, true
+		m.body = body
 		return m, nil
 	}
 
@@ -476,17 +349,19 @@ func chooseSize(r format.Request, label string, look placeholder.Settings) (memo
 	if !look.Placeholder() && r.Bytes >= ladderCeiling+iendSize+chunkOverhead &&
 		r.Bytes-iendSize-chunkOverhead <= maxChunkData {
 		rung := sizeLadder[0]
-		return at(rung[0], rung[1]), nil
+		m := at(rung[0], rung[1])
+		m.body = format.Unmeasured
+		return m, nil
 	}
 
 	var smallest memo
 	for _, rung := range sizeLadder {
 		m := at(rung[0], rung[1])
-		body, err := format.Measure(r.Measured, m.drawing, encodedBodySize)
+		body, err := format.Measure(r.Measured, m.Shown, encodedBodySize)
 		if err != nil {
 			return memo{}, err
 		}
-		m.body, m.bodyKnown = body, true
+		m.body = body
 		smallest = m
 
 		bare := body + iendSize
@@ -499,43 +374,9 @@ func chooseSize(r format.Request, label string, look placeholder.Settings) (memo
 	return smallest, nil
 }
 
-// picture builds the image. Deterministic from the seed, and compressible, so
-// that the encoded result is small next to any realistic requested size and
-// the padding chunk carries the difference.
-func picture(m drawing) image.Image {
-	img := image.NewRGBA(image.Rect(0, 0, m.width, m.height))
-	if m.look.Placeholder() {
-		placeholder.Draw(img, m.look.Look(m.text, m.label))
-		return img
-	}
-	// The seed shifts the gradient, so two seeds give visibly different
-	// pictures rather than the same picture with different padding.
-	off := int(m.seed % 256)
-	// SetRGBA rather than Set, and the difference is not style. Set takes a
-	// color.Color interface, so every pixel boxes a colour onto the heap - it
-	// measured 786443 allocations for a 16 MiB image, 87% of everything this
-	// generator allocates. SetRGBA takes the concrete type and allocates
-	// nothing. The pixels are identical either way, because an RGBA image
-	// stores an RGBA colour without converting it.
-	for y := 0; y < m.height; y++ {
-		for x := 0; x < m.width; x++ {
-			img.SetRGBA(x, y, color.RGBA{
-				R: uint8((x + off) % 256),
-				G: uint8((y + off) % 256),
-				B: uint8((x + y + off) % 256),
-				A: 255,
-			})
-		}
-	}
-	if m.label != "" {
-		imagelabel.Draw(img, m.label)
-	}
-	return img
-}
-
-func encode(w io.Writer, m drawing) error {
+func encode(w io.Writer, m placeholder.Shown) error {
 	enc := stdpng.Encoder{CompressionLevel: stdpng.DefaultCompression}
-	return enc.Encode(w, picture(m))
+	return enc.Encode(w, m.Picture())
 }
 
 // encodedBodySize is how many bytes the picture takes before the closing
@@ -546,12 +387,8 @@ func encode(w io.Writer, m drawing) error {
 // doubles that for pictures of that size. At the default 640x480 it is a
 // couple of milliseconds. Nothing is held in memory - the bytes are counted
 // and dropped.
-func encodedBodySize(m drawing) (int64, error) {
-	holder := &format.TailHolder{W: io.Discard, Keep: iendSize}
-	if err := encode(holder, m); err != nil {
-		return 0, err
-	}
-	return holder.Written, nil
+func encodedBodySize(m placeholder.Shown) (int64, error) {
+	return closed(m).Body()
 }
 
 // minimumBytes is the smallest file this generator can produce: a one pixel
@@ -571,16 +408,12 @@ func encodedBodySize(m drawing) (int64, error) {
 // matches format.Register, which panics on the same class, and a build that
 // cannot state its own minimum fails at start rather than at every use.
 func minimumBytes() int64 {
-	body, err := encodedBodySize(drawing{width: 1, height: 1})
+	body, err := encodedBodySize(placeholder.Shown{Width: 1, Height: 1})
 	if err != nil {
 		panic(fmt.Sprintf("png: the smallest picture cannot be encoded, so the minimum size of a file cannot be worked out: %v", err))
 	}
 	return body + iendSize
 }
-
-// padChunkSize is how much padding is built before each write. It also sets
-// how often cancellation is noticed.
-const padChunkSize = 32 * 1024
 
 // writePaddingChunk emits the padding chunk without ever holding it in memory.
 //
@@ -599,27 +432,8 @@ func writePaddingChunk(ctx context.Context, w io.Writer, kind string, seed uint6
 	crc := crc32.NewIEEE()
 	crc.Write([]byte(kind))
 
-	rng := core.NewRand(seed)
-	buf := make([]byte, padChunkSize)
-	for remaining := n; remaining > 0; {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		default:
-		}
-
-		size := int64(len(buf))
-		if remaining < size {
-			size = remaining
-		}
-		chunk := buf[:size]
-		core.FillRandomBE(chunk, rng)
-
-		crc.Write(chunk)
-		if _, err := w.Write(chunk); err != nil {
-			return err
-		}
-		remaining -= size
+	if err := core.WriteRandomBE(ctx, io.MultiWriter(crc, w), seed, n); err != nil {
+		return err
 	}
 
 	var tail [4]byte

@@ -92,14 +92,20 @@ func headerValue(v string) bool {
 // results, and a backslash or a percent sign is an escape in curl's
 // write-out - so an entry somebody edited into one is left out and named.
 func plainID(id string) bool {
-	if id == "" || len(id) > 256 {
+	return plain(id, 256, "_-.:")
+}
+
+// plain says whether text is letters, digits and the marks given, at least one
+// and at most longest of them.
+func plain(text string, longest int, marks string) bool {
+	if text == "" || len(text) > longest {
 		return false
 	}
-	for i := 0; i < len(id); i++ {
-		c := id[i]
+	for i := 0; i < len(text); i++ {
+		c := text[i]
 		switch {
 		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9':
-		case c == '_', c == '-', c == '.', c == ':':
+		case strings.IndexByte(marks, c) >= 0:
 		default:
 			return false
 		}

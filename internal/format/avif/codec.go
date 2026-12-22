@@ -24,13 +24,15 @@ const (
 	defaultQuality = 60
 )
 
-// encode runs the picture through the encoder and hands back the whole file it
+type encoder struct{}
+
+// Encode runs the picture through the encoder and hands back the whole file it
 // produced, container included.
 //
 // The bytes are kept rather than counted and thrown away, because planning has
 // to encode anyway to learn the size, and encoding a second time while writing
 // would double the cost of every file for nothing.
-func encode(m image.Image, quality int) ([]byte, error) {
+func (encoder) Encode(m image.Image, quality int) ([]byte, error) {
 	var buf bytes.Buffer
 	err := avif.Encode(&buf, m, avif.EncodeOptions{
 		Quality:      quality,

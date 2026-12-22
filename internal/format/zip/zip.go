@@ -91,14 +91,8 @@ func init() {
 
 type generator struct{}
 
-type child struct {
-	name string
-	desc format.Descriptor
-	plan format.Plan
-}
-
 type memo struct {
-	children   []child
+	children   []archive.Member
 	comment    string
 	fillerSize int64
 	withFiller bool
@@ -163,7 +157,7 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 	}
 
 	m := memo{seed: r.Seed, lock: lock, layout: layout, squeeze: squeeze}
-	if m.children, err = planChildren(ctx, r, groups, layout); err != nil {
+	if m.children, err = archive.Members(ctx, r, groups, layout, cannotHold); err != nil {
 		return format.Plan{}, err
 	}
 
@@ -172,7 +166,16 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 		return format.Plan{}, err
 	}
 
-	p := describe(target, label, m, groups)
+	p := archive.Describe(target, label != "", len(m.children), groups, layout, squeeze)
+	p.Properties["method"] = "store"
+	// The lock goes into the manifest, password and all. A locked fixture
+	// whose password is not written down is a file no test can open, which
+	// makes it worth nothing. Left out entirely when the archive is open,
+	// because a key that is there says something happened.
+	if lock.On() {
+		p.Properties[archive.Encryption] = lock.Method
+		p.Properties[archive.Password] = lock.Password
+	}
 	if err := pad(&m, &p, r, target, bare, label, groups); err != nil {
 		return format.Plan{}, err
 	}
@@ -185,8 +188,8 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 	}
 
 	p.Memo = m
-	p.Holds = format.OneAtATime(m.children, func(c child) format.Plan { return c.plan })
-	p.Notes = append(p.Notes, format.NotesInside(m.children, func(_ int, c child) (string, format.Plan) { return c.name, c.plan })...)
+	p.Holds = format.OneAtATime(m.children, archive.PlanOf)
+	p.Notes = append(p.Notes, format.NotesInside(m.children, archive.NameAndPlan)...)
 	return p, nil
 }
 
@@ -250,101 +253,26 @@ func withinZip32(total int64) error {
 
 // settleSize returns the size the archive is aiming at, the size it comes to
 // with no padding, and the label it carries.
-//
-// The label carries the size, so a size that comes from the contents is not
-// known until the archive has been measured. Measure bare first with no
-// comment, then settle the label, then measure again.
 func settleSize(m *memo, r format.Request) (target, bare int64, label string, err error) {
-	if r.Label && !r.SizeFromContents {
+	measure := func(label string) (int64, error) {
+		m.comment = label
+		measured, err := archiveSize(*m)
+		return measured.size, err
+	}
+	if r.SizeFromContents {
+		bare, label, err = archive.SizeFromMembers("zip", r, measure)
+		return bare, bare, label, err
+	}
+	if r.Label {
 		label = r.LabelText("zip")
 	}
-	m.comment = label
-
-	// Measure the archive with no padding at all. Every entry is stored rather
-	// than compressed, so the size follows from the parts exactly and nothing
-	// has to be guessed.
-	measured, err := archiveSize(*m)
-	if err != nil {
-		return 0, 0, "", err
-	}
-	bare = measured.size
-
-	if !r.SizeFromContents {
-		return r.Bytes, bare, label, nil
-	}
-
-	// The contents decide the size, and the label states the size, so the two
-	// settle against each other: a longer number makes a longer file.
-	//
-	// It converges rather than oscillating, because the size only ever grows
-	// and a longer number never shortens the label. Bounded anyway, and an
-	// error rather than a guess if it somehow does not settle - a label stating
-	// the wrong size is worse than the work of finding out.
-	if r.Label {
-		size := bare
-		settled := false
-		for i := 0; i < 4 && !settled; i++ {
-			m.comment = r.LabelSized("zip", size)
-			measured, err := archiveSize(*m)
-			if err != nil {
-				return 0, 0, "", err
-			}
-			settled = measured.size == size
-			size = measured.size
-		}
-		if !settled {
-			return 0, 0, "", core.Defect(fmt.Errorf(
-				"zip: the size of this archive and the size written in its label do not settle. Give an explicit size"))
-		}
-		label = m.comment
-		bare = size
-	}
-	return bare, bare, label, nil
+	bare, err = measure(label)
+	return r.Bytes, bare, label, err
 }
 
-// describe builds the plan and the properties that reach the manifest.
-func describe(target int64, label string, m memo, groups []format.Content) format.Plan {
-	p := format.Plan{
-		Bytes:       target,
-		Exact:       true,
-		Determinism: format.DeterminismByte,
-		Properties: map[string]any{
-			"entries":  len(m.children),
-			"contains": archive.ContentSummary(groups),
-			"method":   "store",
-			// Where the files sit, and whether the directories are named.
-			// Written every time rather than only when nested, like method
-			// and entries beside them: a harness reading this should not have
-			// to know that a missing key means flat. Rule 6 - what the run
-			// produced has to be visible in the manifest, and "the archive is
-			// three levels deep" is exactly the kind of thing a test asserts
-			// against.
-			archive.Depth:            m.layout.Depth,
-			archive.DirectoryEntries: m.layout.DirEntries,
-			// What a reader will meet inside. Recorded every time, like the
-			// method beside it, so a harness never has to read a missing key
-			// as "stored".
-			archive.Compression:          m.squeeze.Name,
-			format.PropertyLabelEmbedded: label != "",
-		},
-	}
-	// The lock goes into the manifest, password and all. A locked fixture
-	// whose password is not written down is a file no test can open, which
-	// makes it worth nothing - so the manifest says it in plain text, on
-	// purpose. Left out entirely when the archive is open, rather than
-	// written as "none" beside an empty password, because a key that is
-	// there says something happened.
-	if m.lock.On() {
-		p.Properties[archive.Encryption] = m.lock.Method
-		p.Properties[archive.Password] = m.lock.Password
-	}
-	// The single format shape keeps the keys it always had, so a test asserting
-	// on entry_format does not break the day contains arrives.
-	if len(groups) == 1 {
-		p.Properties["entry_format"] = groups[0].Format
-		p.Properties["entry_size"] = groups[0].Bytes
-	}
-	return p
+// cannotHold is the refusal of an archive one of whose files cannot be made.
+func cannotHold(kind string, err error) core.Said {
+	return core.Says("format.ZipTheFileInsideCannotBe", "zip: the %s file inside cannot be made: %w", core.A("Format", kind), core.A("Err", err))
 }
 
 // pad decides where the difference between the bare archive and the size that
@@ -356,7 +284,7 @@ func pad(m *memo, p *format.Plan, r format.Request, target, bare int64, label st
 			Format:    "ZIP",
 			Requested: target,
 			Minimum:   bare,
-			Reason:    core.Says("format.AnArchiveHoldingAlreadyNeedsThat2", "an archive holding %s already needs that much", core.A("Groups", describeGroups(groups))),
+			Reason:    core.Says("format.AnArchiveHoldingAlreadyNeedsThat2", "an archive holding %s already needs that much", core.A("Groups", archive.Holding(groups))),
 			Hint:      core.Says("format.AskForBOrMoreOr6", "Ask for %d B or more, or hold fewer or smaller files.", core.A("Bare", bare)),
 		}
 	// Exactly the bare size, and nothing to add - but only when the entries
@@ -411,16 +339,6 @@ func pad(m *memo, p *format.Plan, r format.Request, target, bare int64, label st
 	}
 	p.Properties["padding_entry"] = fillerName
 	return nil
-}
-
-// describeGroups is the same thing for a person reading an error.
-func describeGroups(groups []format.Content) core.Said {
-	parts := make(core.Conjoined, 0, len(groups))
-	for _, g := range groups {
-		parts = append(parts, core.SaysN("format.GroupOf", "%d %s file of %d B", "%d %s files of %d B",
-			core.A("Count", g.Count), core.A("Kind", strings.ToUpper(g.Format)), core.A("Bytes", g.Bytes)))
-	}
-	return core.Says("format.Groups", "%s", core.A("Groups", parts))
 }
 
 func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
@@ -588,20 +506,20 @@ func build(ctx context.Context, w io.Writer, m memo, withContents bool) error {
 		}
 
 		crc, err := plaintextCRC(ctx, m, withContents, func(w io.Writer) error {
-			return c.desc.Generator.Write(ctx, w, c.plan)
+			return c.Desc.Generator.Write(ctx, w, c.Plan)
 		})
 		if err != nil {
-			return core.Defect(fmt.Errorf("zip: the %s file inside could not be checksummed: %w", c.desc.ID, err))
+			return core.Defect(fmt.Errorf("zip: the %s file inside could not be checksummed: %w", c.Desc.ID, err))
 		}
 		entry, shut, err := openFile(zw, zm, m, entryPlan{
-			name: c.name, plain: c.plan.Bytes, index: i, withContents: withContents, crc: crc,
+			name: c.Name, plain: c.Plan.Bytes, index: i, withContents: withContents, crc: crc,
 		})
 		if err != nil {
 			return err
 		}
 		if withContents {
-			if err := c.desc.Generator.Write(ctx, entry, c.plan); err != nil {
-				return core.Defect(fmt.Errorf("zip: the %s file inside could not be written: %w", c.desc.ID, err))
+			if err := c.Desc.Generator.Write(ctx, entry, c.Plan); err != nil {
+				return core.Defect(fmt.Errorf("zip: the %s file inside could not be written: %w", c.Desc.ID, err))
 			}
 			if err := shut(); err != nil {
 				return err

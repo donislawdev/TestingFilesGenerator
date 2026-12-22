@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 )
 
@@ -42,7 +43,7 @@ func layOut(m *memo, total, cutAt int64) {
 func splitForACut(m *memo, total, cutAt int64) {
 	pad := m.gap
 	m.directoryFirst = true
-	m.gap = format.SplitFront(pad, header+directory+heap, pixelBytes(m.width, m.height), cutAt, total, 1)
+	m.gap = format.SplitFront(pad, header+directory+heap, stored.Bytes(m.width, m.height), cutAt, total, 1)
 	m.back = pad - m.gap
 }
 
@@ -51,11 +52,11 @@ func splitForACut(m *memo, total, cutAt int64) {
 // values, the padding in front, the pixels and the padding behind.
 func writeDirectoryFirst(ctx context.Context, w io.Writer, m memo) error {
 	head := int64(header + directory + heap)
-	pixels := pixelBytes(m.width, m.height)
+	body := stored.Bytes(m.width, m.height)
 	format.Mark(w, format.RoleStructure, 0, head)
 	format.Mark(w, format.RolePadding, head, m.gap)
-	format.Mark(w, format.RoleContent, head+m.gap, pixels)
-	format.Mark(w, format.RolePadding, head+m.gap+pixels, m.back)
+	format.Mark(w, format.RoleContent, head+m.gap, body)
+	format.Mark(w, format.RolePadding, head+m.gap+body, m.back)
 
 	if err := writeHeader(w, m); err != nil {
 		return err
@@ -63,11 +64,11 @@ func writeDirectoryFirst(ctx context.Context, w io.Writer, m memo) error {
 	if err := writeDirectory(w, m); err != nil {
 		return err
 	}
-	if err := writeGap(ctx, w, m.seed, m.gap); err != nil {
+	if err := core.WriteRandomBE(ctx, w, m.seed, m.gap); err != nil {
 		return err
 	}
-	if err := writePixels(ctx, w, m); err != nil {
+	if err := writePicture(ctx, w, m); err != nil {
 		return err
 	}
-	return writeGap(ctx, w, m.seed+1, m.back)
+	return core.WriteRandomBE(ctx, w, m.seed+1, m.back)
 }

@@ -5,37 +5,37 @@ package geojson
 func (r *records) geometry(k kind) {
 	e := &r.e
 	if k == kindNone {
-		e.b = append(e.b, "null"...)
+		e.B = append(e.B, "null"...)
 		return
 	}
-	e.open('{')
-	e.key("type")
-	e.text(typeName[k])
+	e.Open('{')
+	e.Key("type")
+	e.Text(typeName[k])
 	if k == kindCollection {
-		e.key("geometries")
-		e.open('[')
+		e.Key("geometries")
+		e.Open('[')
 		for j, p := range pieces[k] {
-			e.next()
+			e.Next()
 			r.member(p, j)
 		}
-		e.close(']')
+		e.Close(']')
 	} else {
-		e.key("coordinates")
+		e.Key("coordinates")
 		r.coordinates(k)
 	}
-	e.close('}')
+	e.Close('}')
 }
 
 // member is one geometry of a collection, written as the single geometry its
 // piece makes.
 func (r *records) member(p piece, j int) {
 	e := &r.e
-	e.open('{')
-	e.key("type")
-	e.text(typeName[pieceKind[p]])
-	e.key("coordinates")
+	e.Open('{')
+	e.Key("type")
+	e.Text(typeName[pieceKind[p]])
+	e.Key("coordinates")
 	r.piece(p, j)
-	e.close('}')
+	e.Close('}')
 }
 
 // pieceKind is the single geometry each piece makes on its own.
@@ -50,12 +50,12 @@ func (r *records) coordinates(k kind) {
 		r.piece(pieces[k][0], 0)
 		return
 	}
-	r.e.open('[')
+	r.e.Open('[')
 	for j, p := range pieces[k] {
-		r.e.next()
+		r.e.Next()
 		r.piece(p, j)
 	}
-	r.e.close(']')
+	r.e.Close(']')
 }
 
 // piece writes piece j of the drawing: a position for a point, an array of
@@ -83,14 +83,14 @@ func (r *records) piece(p piece, j int) {
 func (r *records) rings(from, to int) {
 	e := &r.e
 	outline := to - r.s.holes*holePositions
-	e.open('[')
-	e.next()
+	e.Open('[')
+	e.Next()
 	r.run(from, outline, r.s.reversed)
 	for at := outline; at < to; at += holePositions {
-		e.next()
+		e.Next()
 		r.run(at, at+holePositions, !r.s.reversed)
 	}
-	e.close(']')
+	e.Close(']')
 }
 
 // box writes the bbox of an extent: every axis of the south-west corner, then
@@ -103,18 +103,18 @@ func (e *emitter) box(x extent, g grid, dims int) {
 	if x.hi[0]-x.lo[0] >= 2*g.lon {
 		west, east = -g.lon, g.lon
 	}
-	e.open('[')
+	e.Open('[')
 	e.corner(g, west, x.lo[1:dims])
 	e.corner(g, east, x.hi[1:dims])
-	e.close(']')
+	e.Close(']')
 }
 
 // corner is the axes of one corner of a box: its longitude, then the rest.
 func (e *emitter) corner(g grid, lon int64, rest []int64) {
-	e.next()
+	e.Next()
 	e.fixed(lon, g.places, g.scale)
 	for _, v := range rest {
-		e.next()
+		e.Next()
 		e.fixed(v, g.places, g.scale)
 	}
 }
@@ -123,16 +123,16 @@ func (e *emitter) corner(g grid, lon int64, rest []int64) {
 // outline asked for clockwise. The first and last positions of an outline are
 // the same, so it stays closed either way round.
 func (r *records) run(from, to int, backwards bool) {
-	r.e.open('[')
+	r.e.Open('[')
 	for i := range to - from {
 		at := from + i
 		if backwards {
 			at = to - 1 - i
 		}
-		r.e.next()
+		r.e.Next()
 		r.position(at)
 	}
-	r.e.close(']')
+	r.e.Close(']')
 }
 
 // position writes one position: longitude, latitude and, with altitude, the
@@ -142,13 +142,13 @@ func (r *records) position(i int) {
 	e := &r.e
 	p := r.d.pos[i*r.d.stride : (i+1)*r.d.stride]
 	x := r.g.wrap(p[0])
-	e.open('[')
+	e.Open('[')
 	for j, v := range p {
 		if j == 0 {
 			v = x
 		}
-		e.next()
+		e.Next()
 		e.fixed(v, r.g.places, r.g.scale)
 	}
-	e.close(']')
+	e.Close(']')
 }

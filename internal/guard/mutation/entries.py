@@ -239,16 +239,16 @@ MUTATIONS = [
     ),
     (
         "the smallest Office file is worked out for one label state instead of both",
-        "internal/format/xlsx/xlsx.go",
-        'for _, label := range []string{"", format.Request{}.LabelText("xlsx")} {',
-        'for _, label := range []string{""} {',
+        "internal/format/opc/document.go",
+        "for _, label := range []string{\"\", format.Request{}.LabelText(id)} {",
+        "for _, label := range []string{\"\"} {",
         "TestSizeBelowTheMinimumIsRefused",
     ),
     (
         "a BMP grows its picture one row past what the request pays for",
-        "internal/format/bmp/bmp.go",
-        'h := avail / int64(stride(width))',
-        'h := avail/int64(stride(width)) + 1',
+        "internal/format/pixels/stored.go",
+        "max(room/s.Row(width), smallest)",
+        "max(room/s.Row(width)+1, smallest)",
         "TestEveryFormatHitsTheOrderedSizeExactly",
     ),
     (
@@ -677,9 +677,9 @@ MUTATIONS = [
         # move when one layer is mutated, which is how NOT CAUGHT ends up being
         # a sentence about the guard rather than about the code.
         "a yaml record number is not handed back, so the ids skip",
-        "internal/format/yamlfile/yaml.go",
-        "func (r *records) Discard() { r.next-- }",
-        "func (r *records) Discard() {}",
+        "internal/format/customers/customers.go",
+        "func (r *Records) Discard() { r.next-- }",
+        "func (r *Records) Discard() {}",
         "TestRecordNumbersRunFromOneWithoutAGap",
     ),
     (
@@ -687,9 +687,9 @@ MUTATIONS = [
         # the document is still valid JSON of exactly the right size - only a
         # guard that knows which types were promised notices.
         "a json record loses its null, so one value type never reaches a parser",
-        "internal/format/jsonfile/json.go",
-        "dst = append(dst, r.s.nullPart...)",
-        "dst = append(dst, r.s.nullPart[:0]...)",
+        "internal/format/customers/customers.go",
+        "dst = append(dst, s.Null...)",
+        "dst = append(dst, s.Null[:0]...)",
         "TestAJSONDocumentIsAnArrayOfRecordsWithEveryType",
     ),
     (
@@ -1297,8 +1297,8 @@ MUTATIONS = [
         # full pass - and no single swap expresses that.
         "measuring an archive generates everything inside it again",
         "internal/format/zip/zip.go",
-        "\t\tif withContents {\n\t\t\tif err := c.desc.Generator.Write(ctx, entry, c.plan); err != nil {",
-        "\t\tif true {\n\t\t\tif err := c.desc.Generator.Write(ctx, entry, c.plan); err != nil {",
+        "\t\tif withContents {\n\t\t\tif err := c.Desc.Generator.Write(ctx, entry, c.Plan); err != nil {",
+        "\t\tif true {\n\t\t\tif err := c.Desc.Generator.Write(ctx, entry, c.Plan); err != nil {",
         "TestPlanningAContainerDoesNotGenerateWhatItHolds",
     ),
     (
@@ -1624,7 +1624,7 @@ MUTATIONS = [
         # for one 16 MiB image, while the byte budget beside it stayed green
         # because the boxes are small and short lived.
         "a colour is boxed onto the heap for every pixel",
-        "internal/format/png/png.go",
+        "internal/format/pixels/pixels.go",
         "img.SetRGBA(x, y, color.RGBA{",
         "img.Set(x, y, color.RGBA{",
         "TestNoGeneratorHoldsTheWholeFileInMemory",
@@ -1762,7 +1762,7 @@ MUTATIONS = [
         # any starting point, so it corrects the mutation. Worth knowing about
         # the design rather than about the guard.
         "an archive sized by its contents stops settling with its own label",
-        "internal/format/targz/targz.go",
+        "internal/format/archive/members.go",
         "if measured == size {",
         "if measured == size || true {",
         "TestATarGzDeclaringItsContentsNeedsNoSizeAndTheDryRunIsExact",
@@ -1773,9 +1773,9 @@ MUTATIONS = [
         # archive - tar takes two entries under one name without complaint, so
         # nothing but a name check notices.
         "two members of an archive are written under one name",
-        "internal/format/targz/targz.go",
-        'name: prefix + fmt.Sprintf("%s_%04d%s", g.Format, numbered[g.Format], desc.Extension),',
-        'name: prefix + fmt.Sprintf("%s_%04d%s", g.Format, 1, desc.Extension),',
+        "internal/format/archive/members.go",
+        "Name: prefix + fmt.Sprintf(\"%s_%04d%s\", g.Format, numbered[g.Format], desc.Extension),",
+        "Name: prefix + fmt.Sprintf(\"%s_%04d%s\", g.Format, 1, desc.Extension),",
         "TestTheMembersOfATarGzAreRealFilesOfEveryFormatAsked",
     ),
     (
@@ -1807,7 +1807,7 @@ MUTATIONS = [
         # numbered names for a boundary set instead of under_1b, at_limit
         # and over_1b - and refused recipes generate accepts.
         "validate goes back to imagining the wrong names for a boundary set",
-        "internal/cli/generate.go",
+        "internal/fromrecipe/fromrecipe.go",
         "BoundaryLimit:    t.BoundaryLimit,",
         "BoundaryLimit:    0,",
         "TestValidateAgreesWithGenerateAboutBoundaryNames",
@@ -1881,9 +1881,9 @@ MUTATIONS = [
         # produce files that look identical and mean opposite things, and the
         # manifest is the only place that outlives the sentence saying which.
         "the manifest stops saying which numbers were ours",
-        "internal/cli/preset.go",
-        "Defaulted:  e.Defaulted,",
-        "Defaulted:  nil,",
+        "internal/fromrecipe/fromrecipe.go",
+        "Defaulted:  slices.Clone(e.Defaulted),",
+        "Defaulted:  slices.Clone(e.Defaulted[:0]),",
         "TestTheManifestSaysWhichNumbersWereOursRatherThanTheCallers",
     ),
     (
@@ -2096,8 +2096,8 @@ MUTATIONS = [
         # random in Go. Both menus are built straight from this.
         "the list of formats comes back in whatever order the map likes",
         "internal/format/registry.go",
-        "\tsort.Strings(out)\n\treturn out",
-        "\treturn out",
+        "\treturn slices.Sorted(maps.Keys(registry))",
+        "\treturn slices.Collect(maps.Keys(registry))",
         "TestTheFormatAndPresetMenusAreInOrder",
     ),
     (
@@ -2110,7 +2110,7 @@ MUTATIONS = [
         # pass on a guard that only watched internal/cli, and that was the
         # narrower guard worth refusing.
         "a counted noun goes back to dodging the plural",
-        "internal/format/zip/zip.go",
+        "internal/format/archive/members.go",
         "core.SaysN(\"format.GroupOf\", \"%d %s file of %d B\", \"%d %s files of %d B\",",
         "core.SaysN(\"format.GroupOf\", \"%d %s file(s) of %d B\", \"%d %s file(s) of %d B\",",
         "TestNoMessageDodgesThePluralWithBrackets",
@@ -2628,8 +2628,8 @@ MUTATIONS = [
     (
         "the manifest stops recording the password, so nothing can open the file it describes",
         "internal/format/zip/zip.go",
-        "\tif m.lock.On() {\n\t\tp.Properties[archive.Encryption] = m.lock.Method\n",
-        "\tif false && m.lock.On() {\n\t\tp.Properties[archive.Encryption] = m.lock.Method\n",
+        "\tif lock.On() {\n\t\tp.Properties[archive.Encryption] = lock.Method\n",
+        "\tif false && lock.On() {\n\t\tp.Properties[archive.Encryption] = lock.Method\n",
         "TestTheManifestCarriesThePasswordSoATestCanOpenTheFile",
     ),
     (
@@ -3011,9 +3011,9 @@ MUTATIONS = [
     ),
     (
         "planning codes the picture again, so previewing a large run costs what the run costs",
-        "internal/format/avif/avif.go",
-        "\treturn memo{drawing: drawing{width: pick.width, height: pick.height, quality: q, seed: r.Seed, label: label}}, nil",
-        "\treturn coded(r.Measured, drawing{width: pick.width, height: pick.height, quality: q, seed: r.Seed, label: label})",
+        "internal/format/coded/coded.go",
+        "return Picture{Drawing: d.sized(pick.Width, pick.Height)}, nil",
+        "return codedNow(r.Measured, d.sized(pick.Width, pick.Height))",
         "TestAvifPlanningDoesNotCodeThePicture",
     ),
     (
@@ -3060,23 +3060,23 @@ MUTATIONS = [
     ),
     (
         "JPEG XL planning codes the picture again, so previewing a large run costs what the run costs",
-        "internal/format/jxl/jxl.go",
-        "	return memo{drawing: drawing{width: pick.width, height: pick.height, quality: q, seed: r.Seed, label: label}}, nil",
-        "	return coded(r.Measured, drawing{width: pick.width, height: pick.height, quality: q, seed: r.Seed, label: label})",
+        "internal/format/coded/coded.go",
+        "return Picture{Drawing: d.sized(pick.Width, pick.Height)}, nil",
+        "return codedNow(r.Measured, d.sized(pick.Width, pick.Height))",
         "TestJxlPlanningDoesNotCodeThePicture",
     ),
     (
         "a named JPEG XL quality trusts a ceiling table measured at a different one, so the picture does not fit the file",
-        "internal/format/jxl/jxl.go",
-        "	if _, named := r.Properties[\"quality\"]; named && q != defaultQuality {",
-        "	if _, named := r.Properties[\"quality\"]; named && q == defaultQuality {",
+        "internal/format/coded/coded.go",
+        "if d.Quality != k.Usual {",
+        "if d.Quality == k.Usual {",
         "TestJxlStillFitsWhenTheQualityIsNotTheOneTheCeilingsWereMeasuredAt",
     ),
     (
         "a named quality trusts a ceiling table measured at a different one, so the picture does not fit the file",
-        "internal/format/avif/avif.go",
-        "\tif _, named := r.Properties[\"quality\"]; named && q != defaultQuality {",
-        "\tif _, named := r.Properties[\"quality\"]; named && q == defaultQuality {",
+        "internal/format/coded/coded.go",
+        "if d.Quality != k.Usual {",
+        "if d.Quality == k.Usual {",
         "TestAvifStillFitsWhenTheQualityIsNotTheOneTheCeilingsWereMeasuredAt",
     ),
     (
@@ -3234,8 +3234,8 @@ MUTATIONS = [
     (
         "the manifest reports the owner the archive would have had anyway, so asking for root leaves no trace",
         "internal/format/targz/targz.go",
-        "archive.EntryOwner: m.own.Stated.Owner,",
-        "archive.EntryOwner: archive.OwnerUnset,",
+        "p.Properties[archive.EntryOwner] = own.Stated.Owner",
+        "p.Properties[archive.EntryOwner] = archive.OwnerUnset",
         "TestTheArchiveManifestSaysWhoOwnsTheEntries",
     ),
     (
@@ -3276,8 +3276,8 @@ MUTATIONS = [
     (
         "validate goes back to planning with a context nobody can finish",
         "internal/cli/recipecmd.go",
-        "engine.PlanContext(ctx, targets, opt)",
-        "engine.Plan(targets, opt)",
+        "engine.PlanContext(ctx, fromrecipe.Targets(rec), opt)",
+        "engine.Plan(fromrecipe.Targets(rec), opt)",
         "TestPlanningFromTheCommandLineCanBeStopped",
     ),
     (
@@ -3380,8 +3380,8 @@ MUTATIONS = [
     (
         "a format goes back to keeping its own copy of the bulk filler loop",
         "internal/format/png/png.go",
-        "\t\tchunk := buf[:size]\n\t\tcore.FillRandomBE(chunk, rng)\n",
-        "\t\tchunk := buf[:size]\n\t\tfor i := range chunk {\n\t\t\tchunk[i] = byte(rng.Uint64())\n\t\t}\n",
+        "\tif err := core.WriteRandomBE(ctx, io.MultiWriter(crc, w), seed, n); err != nil {\n\t\treturn err\n\t}\n",
+        "\trng := core.NewRand(seed)\n\tfor range n {\n\t\tif _, err := io.MultiWriter(crc, w).Write([]byte{byte(rng.Uint64())}); err != nil {\n\t\t\treturn err\n\t\t}\n\t}\n",
         "TestBulkRandomBytesComeFromOnePlace",
     ),
     (
@@ -3432,9 +3432,9 @@ MUTATIONS = [
         # The note has to say what the label COSTS in this encoding. Report the
         # length of the string instead and it is out by a factor of two.
         "the note about a missing label reports its cost in the wrong encoding",
-        "internal/format/txt/txt.go",
-        "core.A(\"Length\", codec.Cost(int64(len(line)))), core.A(\"Bytes\", r.Bytes)),",
-        "core.A(\"Length\", int64(len(line))), core.A(\"Bytes\", r.Bytes)),",
+        "internal/format/prose/prose.go",
+        "format.NoRoomForTheLabel(codec.Cost(int64(len(line))), r.Bytes)",
+        "format.NoRoomForTheLabel(int64(len(line)), r.Bytes)",
         "TestALabelThatWillNotFitSaysWhatItWouldCost",
     ),
     (
@@ -3473,8 +3473,8 @@ MUTATIONS = [
         # asked for, so an indented document is offered a size it cannot hold.
         "the json minimum is worked out for the wrong layout",
         "internal/format/jsonfile/json.go",
-        "\tr := records{s: s}",
-        "\tr := records{s: defaultStyle()}",
+        "customers.New(s.Spelling, words).Shortest()",
+        "customers.New(defaultStyle().Spelling, words).Shortest()",
         "TestEachJSONLayoutAnswersForItsOwnMinimum",
     ),
     (
@@ -4769,9 +4769,9 @@ MUTATIONS = [
         # The label is left out of a message too small for it, and the note
         # says something else: the size holds and label_embedded is right.
         "eml leaves out its label under a code nothing reads",
-        "internal/format/eml/eml.go",
-        "\t\tCode: \"label_omitted\",\n",
-        "\t\tCode: \"label_dropped\",\n",
+        "internal/format/label.go",
+        "\t\tCode:   \"label_omitted\",\n\t\tDetail: core.Says(\"format.TheLabelNeedsBAndThe\"",
+        "\t\tCode:   \"label_dropped\",\n\t\tDetail: core.Says(\"format.TheLabelNeedsBAndThe\"",
         "TestAnEMLTooSmallForItsLabelSaysItCarriesNone",
     ),
     (
@@ -4887,9 +4887,9 @@ MUTATIONS = [
     ),
     (
         "a zip plans every file inside it whatever the run says",
-        "internal/format/zip/children.go",
-        "cp, err := format.PlanWith(ctx, desc.Generator, format.Request{",
-        "cp, err := desc.Generator.Plan(format.Request{",
+        "internal/format/archive/members.go",
+        "plan, err := format.PlanWith(ctx, desc.Generator, format.Request{",
+        "plan, err := desc.Generator.Plan(format.Request{",
         "TestAContainerStopsBetweenTheFilesItPlans",
     ),
     (
@@ -4995,9 +4995,9 @@ MUTATIONS = [
         # The label is left out of a document too small for it, and the note says
         # something else: the size holds and label_embedded is right.
         "rtf leaves out its label under a code nothing reads",
-        "internal/format/rtf/rtf.go",
-        "\t\t\t\tCode:   \"label_omitted\",\n",
-        "\t\t\t\tCode:   \"label_dropped\",\n",
+        "internal/format/label.go",
+        "\t\tCode:   \"label_omitted\",\n\t\tDetail: core.Says(\"format.TheLabelNeedsBAndThe\"",
+        "\t\tCode:   \"label_dropped\",\n\t\tDetail: core.Says(\"format.TheLabelNeedsBAndThe\"",
         "TestAnRTFTooSmallForItsLabelSaysItCarriesNone",
     ),
     (
@@ -5433,9 +5433,9 @@ MUTATIONS = [
         # nothing, so the setting cannot see it.
         # Repointed 2026-11-18 (#252): the plan says PlanHolds when it codes and Holds when the writer does.
         "a jxl coded while writing declares nothing",
-        "internal/format/jxl/jxl.go",
-        "\tif m.coded == nil {\n\t\tp.Holds = holdsPerPixel",
-        "\tif false && m.coded == nil {\n\t\tp.Holds = holdsPerPixel",
+        "internal/format/coded/coded.go",
+        "\tif m.Coded == nil {\n\t\tp.Holds = k.HoldsPerPixel",
+        "\tif false && m.Coded == nil {\n\t\tp.Holds = k.HoldsPerPixel",
         "TestEveryPictureItChoosesSaysWhatWritingItHolds",
     ),
     (
@@ -5443,8 +5443,8 @@ MUTATIONS = [
         # while it writes.
         "a zip does not pass up what its pictures hold",
         "internal/format/zip/zip.go",
-        "\tp.Holds = format.OneAtATime(m.children, func(c child) format.Plan { return c.plan })\n",
-        "\tp.Holds = 0 * format.OneAtATime(m.children, func(c child) format.Plan { return c.plan })\n",
+        "\tp.Holds = format.OneAtATime(m.children, archive.PlanOf)\n",
+        "\tp.Holds = 0 * format.OneAtATime(m.children, archive.PlanOf)\n",
         "TestAContainerHoldsWhatItsLargestPictureHolds",
     ),
     (

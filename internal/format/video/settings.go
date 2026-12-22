@@ -190,16 +190,20 @@ func Read(formatID string, props map[string]string) (Settings, error) {
 // a hundred thousand is a key frame a second for more than a day.
 const MaxKeyFrames = 100_000
 
-func tooManyKeyFrames(formatID string, t Timeline, interval int64) error {
+// shortestStep is the shortest time between two of something this film can have
+// at most most of, on a frame of it.
+func (t Timeline) shortestStep(most int64) int64 {
 	step := stepMs(t.FPS)
-	shortest := (t.DurationMs + MaxKeyFrames - 1) / MaxKeyFrames
-	shortest = (shortest + step - 1) / step * step
+	return ((t.DurationMs+most-1)/most + step - 1) / step * step
+}
+
+func tooManyKeyFrames(formatID string, t Timeline, interval int64) error {
 	return &format.PropertyValueError{
 		Format: formatID, Key: SettingKeyframeInterval, Value: core.FormatDuration(interval),
 		Reason: core.Says("video.TooManyKeyFrames",
 			"a film of %s with a key frame every %s has %d of them, and a film can have at most %d. Ask for %s or longer, or a shorter film",
 			core.A("Duration", core.FormatDuration(t.DurationMs)), core.A("Interval", core.FormatDuration(interval)),
-			core.A("Keys", t.Keys()), core.A("Most", MaxKeyFrames), core.A("Shortest", core.FormatDuration(shortest))),
+			core.A("Keys", t.Keys()), core.A("Most", MaxKeyFrames), core.A("Shortest", core.FormatDuration(t.shortestStep(MaxKeyFrames)))),
 	}
 }
 
@@ -216,15 +220,12 @@ func tooManyKeyFrames(formatID string, t Timeline, interval int64) error {
 const MaxChanges = 100_000
 
 func tooManyChanges(formatID string, t Timeline, interval int64) error {
-	step := stepMs(t.FPS)
-	shortest := (t.DurationMs + MaxChanges - 1) / MaxChanges
-	shortest = (shortest + step - 1) / step * step
 	return &format.PropertyValueError{
 		Format: formatID, Key: SettingChangeInterval, Value: core.FormatDuration(interval),
 		Reason: core.Says("video.TooManyChanges",
 			"a film of %s with a new picture every %s shows %d pictures, and a film can show at most %d. Ask for %s or longer, or a shorter film",
 			core.A("Duration", core.FormatDuration(t.DurationMs)), core.A("Interval", core.FormatDuration(interval)),
-			core.A("Pictures", t.Changes()), core.A("Most", MaxChanges), core.A("Shortest", core.FormatDuration(shortest))),
+			core.A("Pictures", t.Changes()), core.A("Most", MaxChanges), core.A("Shortest", core.FormatDuration(t.shortestStep(MaxChanges)))),
 	}
 }
 

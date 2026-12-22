@@ -164,35 +164,12 @@ type drawing struct {
 
 type memo struct {
 	drawing
-	// body is the encoded picture up to but not including the trailer.
+	// body is the encoded picture up to but not including the trailer, or
+	// format.Unmeasured (see ladderCeiling).
 	body int64
-	// bodyKnown says whether planning worked that out. For a request far
-	// above what the largest rung encodes to, the answer cannot change which
-	// picture is chosen, so planning skips the encoding and the writer fills
-	// this in. See ladderCeiling.
-	bodyKnown bool
-	// payload is how many bytes of filler the comment carries, and blocks how
-	// many sub blocks carry them. Both zero means no comment at all.
-	payload int64
-	blocks  int64
-	comment bool
 	// cutAt is where a damage will cut the file, zero when nothing does
-	// (format.Request.CutAt). writeForACut splits the padding around the
-	// frames for it.
+	// (format.Request.CutAt).
 	cutAt int64
-}
-
-func checkJointLimits(w, h int) error {
-	d, err := format.Get("gif")
-	if err != nil {
-		return err
-	}
-	for _, j := range d.JointLimits {
-		if refused := j.Refusal("gif", int64(w), int64(h)); refused != nil {
-			return refused
-		}
-	}
-	return nil
 }
 
 func (generator) Plan(r format.Request) (format.Plan, error) {
@@ -207,7 +184,6 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 	}
 	m.cutAt = r.CutAt
 	w, h := m.width, m.height
-	bare := m.body + trailerSize
 
 	p := format.Plan{
 		Bytes:       r.Bytes,
@@ -222,25 +198,16 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 		},
 	}
 
-	// With the body unknown the padding cannot be settled yet, and it does not
-	// need to be: the fast path in chooseSize already established there is room
-	// for a comment carrying whatever is left. The writer settles it once it
-	// has encoded, which it has to do anyway.
-	if m.bodyKnown {
-		if err := settlePadding(&m, r.Bytes, bare); err != nil {
+	// With the body unknown there is nothing to refuse: the fast path in
+	// chooseSize already established there is room for a comment carrying
+	// whatever is left.
+	if m.body != format.Unmeasured {
+		if err := m.reaches(r.Bytes); err != nil {
 			return format.Plan{}, err
 		}
 	}
 
-	labelled := r.Label && imagelabel.Fits(w, len(label))
-	if r.Label && !labelled {
-		p.Notes = append(p.Notes, format.Note{
-			Code:   "label_omitted",
-			Detail: core.Says("format.ThePictureIsPxWideAnd", "The picture is %d px wide and the label needs more room, so this file carries no visible label. Its name and the manifest still identify it.", core.A("Width", w)),
-		})
-	}
-	labelled, p.Notes = imagelabel.Claim(labelled, w, h, len(label), p.Notes)
-	p.Properties[format.PropertyLabelEmbedded] = labelled
+	imagelabel.Tell(&p, label, w, h)
 	p.Memo = m
 	p.Holds = holdsPerPixel * int64(w) * int64(h) / 2
 	return p, nil
@@ -259,20 +226,12 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 // with room.
 const holdsPerPixel = 3
 
-// settlePadding decides what the comment has to carry, or refuses a size no
-// arrangement of comments can produce.
-func settlePadding(m *memo, want, bare int64) error {
+// reaches refuses a size no arrangement of comments can produce beside this
+// picture.
+func (m memo) reaches(want int64) error {
+	bare := m.body + trailerSize
 	delta := want - bare
 	switch {
-	case delta == 0:
-		m.comment = false
-		return nil
-
-	case delta == emptyComment:
-		// An empty comment is legal and costs exactly three bytes.
-		m.comment = true
-		return nil
-
 	case delta < 0:
 		return &format.BelowMinimumError{
 			Format:    "GIF",
@@ -282,7 +241,7 @@ func settlePadding(m *memo, want, bare int64) error {
 			Hint:      core.Says("format.AskForBOrMoreOr2", "Ask for %d B or more, or set a smaller width and height", core.A("Bare", bare)),
 		}
 
-	case delta < smallestCarryingComment:
+	case !isComment(delta):
 		// Three byte counts between the two are unreachable. An empty comment
 		// costs three bytes and the smallest one carrying anything costs
 		// five, so bare+1, bare+2 and bare+4 have nothing that can produce
@@ -294,14 +253,6 @@ func settlePadding(m *memo, want, bare int64) error {
 			Reason:    core.Says("format.AXPictureEncodesToExactly", "a %dx%d picture encodes to exactly %d B, an empty comment adds %d B and the smallest comment that carries any padding adds %d B, so nothing else in between is reachable", core.A("Width", m.width), core.A("Height", m.height), core.A("Bare", bare), core.A("EmptyComment", emptyComment), core.A("SmallestCarryingComment", smallestCarryingComment)),
 			Hint:      core.Says("format.AskForExactlyBExactlyB", "Ask for exactly %d B, exactly %d B, or %d B or more.", core.A("Bare", bare), core.A("Bare2", bare+emptyComment), core.A("Bare3", bare+smallestCarryingComment)),
 		}
-	}
-
-	m.comment = true
-	m.blocks, m.payload = commentShape(delta)
-	if m.payload < m.blocks {
-		return core.Defect(fmt.Errorf(
-			"gif: %d B of padding does not divide into %d sub blocks carrying %d B - this is a bug in the size arithmetic, not in the request",
-			delta, m.blocks, m.payload))
 	}
 	return nil
 }
@@ -328,78 +279,48 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 	if !ok {
 		return core.Defect(fmt.Errorf("gif: the plan was not produced by this generator"))
 	}
+	return m.closed().Write(ctx, w, p.Bytes, m.body, m.cutAt)
+}
 
-	select {
-	case <-ctx.Done():
-		return ctx.Err()
-	default:
+// closed is how this format is written: the head the encoder writes in front of
+// the first frame - the colour table and the loop extension with it - is
+// structure, the frames are the content, and a comment in front of the trailer
+// is the padding.
+//
+// For a cut a comment goes in front of the first frame too. GIF89a lets one
+// stand wherever a block can begin, the beginning of the data stream included
+// (section 24), but not in front of the colour table, which belongs to the
+// screen descriptor (appendix B). It goes after the whole head, where Pillow,
+// FFmpeg, ImageMagick, Go, the Windows Imaging Component, GDI+, exiftool, Tk and
+// Chrome return the same frames, the same loop count and the same pixels as for
+// the file uncut (docs/TRUNCATE-2026-11-11.md section 9.3).
+func (m drawing) closed() format.Closed {
+	return format.Closed{
+		ID:      "gif",
+		Head:    headBytes(m),
+		Closing: trailerSize,
+		Encode:  func(w io.Writer) error { return encode(w, m) },
+		Opens:   func(head []byte) error { return checkHead(head, m) },
+		Closes: func(tail []byte) error {
+			if tail[0] != 0x3B {
+				return fmt.Errorf("gif: the encoded stream does not end with the trailer")
+			}
+			return nil
+		},
+		Takes: isComment,
+		Pad: func(ctx context.Context, w io.Writer, n int64) error {
+			blocks, payload := commentShape(n)
+			return writeComment(ctx, w, m.seed, blocks, payload)
+		},
+		Front: func(pad, frames, cutAt, whole int64) int64 {
+			return frontPadding(pad, frames, headBytes(m), cutAt, whole)
+		},
 	}
-	if m.cutAt > 0 && m.cutAt < p.Bytes {
-		return writeForACut(ctx, w, m, p.Bytes)
-	}
-
-	// The map, before the bytes wherever planning measured the picture. The
-	// head the encoder writes in front of the first frame - the colour table
-	// and the loop extension with it - is structure, and the frames are the
-	// content (headBytes).
-	format.Mark(w, format.RoleStructure, 0, headBytes(m))
-	if m.bodyKnown {
-		markAfterThePicture(w, m, p.Bytes, true)
-	} else {
-		format.Mark(w, format.RoleContent, headBytes(m), -1)
-	}
-
-	// The trailer is always the final byte, so hold it back and let the rest
-	// stream out. Nothing else is buffered.
-	holder := &format.TailHolder{W: w, Keep: trailerSize}
-	if err := encode(holder, m.drawing); err != nil {
-		return err
-	}
-	if !m.bodyKnown {
-		// Planning skipped the encoding, so this is where the exact size
-		// arrives and the padding gets settled - the same arithmetic planning
-		// would have done with the same number.
-		m.body = holder.Written
-		if err := settlePadding(&m, p.Bytes, m.body+trailerSize); err != nil {
-			// Unreachable unless ladderCeiling is wrong, and then saying so
-			// beats writing a file of the wrong length.
-			return core.Defect(fmt.Errorf("gif: %w - ladderCeiling is wrong", err))
-		}
-		markAfterThePicture(w, m, p.Bytes, false)
-	} else if holder.Written != m.body {
-		return core.Defect(fmt.Errorf("gif: the picture encoded to %d B where planning said %d B", holder.Written, m.body))
-	}
-	if holder.Tail[0] != 0x3B {
-		return core.Defect(fmt.Errorf("gif: the encoded stream does not end with the trailer"))
-	}
-
-	if m.comment {
-		if err := writeComment(ctx, w, m.seed, m.blocks, m.payload); err != nil {
-			return err
-		}
-	}
-
-	_, err := w.Write(holder.Tail)
-	return err
 }
 
 // screenHeader is the signature and the logical screen descriptor, which open
 // every GIF and are always this long.
 const screenHeader = 6 + 7
-
-// markAfterThePicture marks the frames when their length is known, and what
-// follows them: the comment that makes up the size, if there is one, and the
-// trailer.
-func markAfterThePicture(w io.Writer, m memo, total int64, withPicture bool) {
-	if withPicture {
-		head := headBytes(m)
-		format.Mark(w, format.RoleContent, head, m.body-head)
-	}
-	if m.comment {
-		format.Mark(w, format.RolePadding, m.body, total-trailerSize-m.body)
-	}
-	format.Mark(w, format.RoleEnd, total-trailerSize, trailerSize)
-}
 
 // writeComment emits the comment extension without ever holding it in memory.
 func writeComment(ctx context.Context, w io.Writer, seed uint64, blocks, payload int64) error {
@@ -469,21 +390,14 @@ func chooseSize(r format.Request, label string) (memo, error) {
 	_, wSet := r.Properties["width"]
 	_, hSet := r.Properties["height"]
 
-	frames, err := frameCount(r.Properties)
+	frames, err := format.WholeNumber("gif", r.Properties, "frames", defaultFrames, minFrames, maxFrames)
 	if err != nil {
 		return memo{}, err
 	}
 
 	if wSet || hSet {
-		w, err := imagedim.Value("gif", imagedim.SettingWidth, r.Properties, maxDimension, 640)
+		w, h, err := imagedim.Sides("gif", r.Properties, maxDimension, 640, 480)
 		if err != nil {
-			return memo{}, err
-		}
-		h, err := imagedim.Value("gif", imagedim.SettingHeight, r.Properties, maxDimension, 480)
-		if err != nil {
-			return memo{}, err
-		}
-		if err := checkJointLimits(w, h); err != nil {
 			return memo{}, err
 		}
 		m := memo{drawing: drawing{width: w, height: h, frames: frames, seed: r.Seed, label: label}}
@@ -491,7 +405,7 @@ func chooseSize(r format.Request, label string) (memo, error) {
 		if err != nil {
 			return memo{}, err
 		}
-		m.body, m.bodyKnown = body, true
+		m.body = body
 		return m, nil
 	}
 
@@ -503,11 +417,11 @@ func chooseSize(r format.Request, label string) (memo, error) {
 	//
 	// A fast path, not a change of answer: it fires only where the rung is
 	// already settled, and the margin also guarantees the comment can carry
-	// whatever is left, so none of the refusals in settlePadding are reachable
+	// whatever is left, so none of the refusals in reaches are reachable
 	// from here.
 	if r.Bytes >= ladderCeiling+trailerSize+smallestCarryingComment {
 		rung := sizeLadder[0]
-		return memo{drawing: drawing{width: rung[0], height: rung[1], frames: frames, seed: r.Seed, label: label}}, nil
+		return memo{drawing: drawing{width: rung[0], height: rung[1], frames: frames, seed: r.Seed, label: label}, body: format.Unmeasured}, nil
 	}
 
 	var smallest memo
@@ -517,7 +431,7 @@ func chooseSize(r format.Request, label string) (memo, error) {
 		if err != nil {
 			return memo{}, err
 		}
-		m.body, m.bodyKnown = body, true
+		m.body = body
 		smallest = m
 
 		bare := body + trailerSize
@@ -528,13 +442,7 @@ func chooseSize(r format.Request, label string) (memo, error) {
 	return smallest, nil
 }
 
-func encodedBodySize(m drawing) (int64, error) {
-	holder := &format.TailHolder{W: io.Discard, Keep: trailerSize}
-	if err := encode(holder, m); err != nil {
-		return 0, err
-	}
-	return holder.Written, nil
-}
+func encodedBodySize(m drawing) (int64, error) { return m.closed().Body() }
 
 // minimumBytes is the smallest file this generator can produce: a one pixel
 // picture with no label and no comment.

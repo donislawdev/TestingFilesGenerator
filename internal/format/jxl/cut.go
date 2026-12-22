@@ -5,6 +5,7 @@ import (
 	"io"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/coded"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/isobmff"
 )
 
@@ -32,9 +33,9 @@ func splitForACut(pad, codestream, cutAt, whole int64) int64 {
 // file nothing cuts has nothing behind its codestream, and the side behind it
 // in a file a damage cuts lies past the cut, so no file on disk carries a box
 // behind its codestream.
-func writeAround(ctx context.Context, w io.Writer, m memo, coded []byte, front, back int64) error {
+func writeAround(ctx context.Context, w io.Writer, m coded.Picture, front, back int64) error {
 	head := int64(len(signature) + len(fileType))
-	box := boxHeader + int64(len(coded))
+	box := boxHeader + int64(len(m.Coded))
 	format.Mark(w, format.RoleStructure, 0, head)
 	if front > 0 {
 		format.Mark(w, format.RolePadding, head, front)
@@ -51,14 +52,14 @@ func writeAround(ctx context.Context, w io.Writer, m memo, coded []byte, front, 
 		return err
 	}
 	// Both sides draw their filler from the file's seed. Nobody reads padding.
-	if err := isobmff.WriteFreeSpace(ctx, w, "skip", m.seed, front); err != nil {
+	if err := isobmff.WriteFreeSpace(ctx, w, "skip", m.Seed, front); err != nil {
 		return err
 	}
-	if err := isobmff.WriteBoxHeader(w, "jxlc", int64(len(coded))); err != nil {
+	if err := isobmff.WriteBoxHeader(w, "jxlc", int64(len(m.Coded))); err != nil {
 		return err
 	}
-	if _, err := w.Write(coded); err != nil {
+	if _, err := w.Write(m.Coded); err != nil {
 		return err
 	}
-	return isobmff.WriteFreeSpace(ctx, w, "skip", m.seed, back)
+	return isobmff.WriteFreeSpace(ctx, w, "skip", m.Seed, back)
 }

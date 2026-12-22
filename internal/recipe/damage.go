@@ -2,7 +2,8 @@ package recipe
 
 import (
 	"errors"
-	"sort"
+	"maps"
+	"slices"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
@@ -78,7 +79,7 @@ func mappedDamage(p *problems, at spot, x map[string]any) (damage.Spec, bool) {
 	}
 
 	values := damage.Values{}
-	for _, key := range sortedKeysOf(x) {
+	for _, key := range slices.Sorted(maps.Keys(x)) {
 		if key == KeyDamageType {
 			continue
 		}
@@ -217,15 +218,4 @@ func refuseImpossibleDamage(p *problems, where spot, t Target) {
 		what, why, instead := sized.Parts()
 		p.add(where.of(sized.AboutSetting()), whereWhat(where, what), why, instead)
 	}
-}
-
-// sortedKeysOf puts the settings of one entry in a stable order, so the same
-// recipe always reports the same one first.
-func sortedKeysOf(x map[string]any) []string {
-	out := make([]string, 0, len(x))
-	for key := range x {
-		out = append(out, key)
-	}
-	sort.Strings(out)
-	return out
 }

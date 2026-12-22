@@ -16,6 +16,7 @@ package jsonfile
 
 import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/customers"
 )
 
 import "github.com/donislawdev/TestingFilesGenerator/internal/format"
@@ -41,35 +42,7 @@ type style struct {
 	name     string
 	prologue string
 
-	openID   string
-	openName string
-	openMail string
-	openAmt  string
-	openAct  string
-	nullPart string
-	openTags string
-	tagSep   string
-	openAddr string
-	openZip  string
-	openNote string
-
-	// tailMore closes a record that has another after it, tailLast closes the
-	// record that closes the document.
-	tailMore string
-	tailLast string
-}
-
-// fixed is every literal byte of a closing record: everything except the
-// record number, the five words and the note.
-//
-// Computed from the style's own literals rather than written down beside them,
-// so a layout added later cannot carry a number that disagrees with its own
-// text. The same reason minimumBytes is computed rather than declared.
-func (s style) fixed() int {
-	return len(s.openID) + len(s.openName) + len(s.openMail) + len(emailDomain) +
-		len(s.openAmt) + amountWidth + len(s.openAct) + widestBool + len(s.nullPart) +
-		len(s.openTags) + len(s.tagSep) + len(s.openAddr) + len(s.openZip) + zipWidth +
-		len(s.openNote) + len(s.tailLast)
+	customers.Spelling
 }
 
 // recordPerLine is the layout this format has always written. Leaving the
@@ -77,19 +50,21 @@ func (s style) fixed() int {
 var recordPerLine = style{
 	name:     RecordPerLine,
 	prologue: "[\n",
-	openID:   `{"id":`,
-	openName: `,"name":"`,
-	openMail: `","email":"`,
-	openAmt:  `","amount":`,
-	openAct:  `,"active":`,
-	nullPart: `,"retired":null`,
-	openTags: `,"tags":["`,
-	tagSep:   `","`,
-	openAddr: `"],"address":{"city":"`,
-	openZip:  `","zip":"`,
-	openNote: `"},"note":"`,
-	tailMore: "\"},\n",
-	tailLast: "\"}\n]\n",
+	Spelling: customers.Spelling{
+		ID:      `{"id":`,
+		Name:    `,"name":"`,
+		Mail:    `","email":"`,
+		Amount:  `","amount":`,
+		Active:  `,"active":`,
+		Null:    `,"retired":null`,
+		Tags:    `,"tags":["`,
+		NextTag: `","`,
+		City:    `"],"address":{"city":"`,
+		Zip:     `","zip":"`,
+		Note:    `"},"note":"`,
+		More:    "\"},\n",
+		Last:    "\"}\n]\n",
+	},
 }
 
 // minified is the same tokens with no whitespace anywhere, which puts the
@@ -102,19 +77,21 @@ var recordPerLine = style{
 var minified = style{
 	name:     Minified,
 	prologue: "[",
-	openID:   `{"id":`,
-	openName: `,"name":"`,
-	openMail: `","email":"`,
-	openAmt:  `","amount":`,
-	openAct:  `,"active":`,
-	nullPart: `,"retired":null`,
-	openTags: `,"tags":["`,
-	tagSep:   `","`,
-	openAddr: `"],"address":{"city":"`,
-	openZip:  `","zip":"`,
-	openNote: `"},"note":"`,
-	tailMore: `"},`,
-	tailLast: `"}]`,
+	Spelling: customers.Spelling{
+		ID:      `{"id":`,
+		Name:    `,"name":"`,
+		Mail:    `","email":"`,
+		Amount:  `","amount":`,
+		Active:  `,"active":`,
+		Null:    `,"retired":null`,
+		Tags:    `,"tags":["`,
+		NextTag: `","`,
+		City:    `"],"address":{"city":"`,
+		Zip:     `","zip":"`,
+		Note:    `"},"note":"`,
+		More:    `"},`,
+		Last:    `"}]`,
+	},
 }
 
 // indented is what json.dumps(indent=2), JSON.stringify(x, null, 2) and every
@@ -127,19 +104,21 @@ var minified = style{
 var indented = style{
 	name:     Indented,
 	prologue: "[\n",
-	openID:   "  {\n    \"id\": ",
-	openName: ",\n    \"name\": \"",
-	openMail: "\",\n    \"email\": \"",
-	openAmt:  "\",\n    \"amount\": ",
-	openAct:  ",\n    \"active\": ",
-	nullPart: ",\n    \"retired\": null",
-	openTags: ",\n    \"tags\": [\n      \"",
-	tagSep:   "\",\n      \"",
-	openAddr: "\"\n    ],\n    \"address\": {\n      \"city\": \"",
-	openZip:  "\",\n      \"zip\": \"",
-	openNote: "\"\n    },\n    \"note\": \"",
-	tailMore: "\"\n  },\n",
-	tailLast: "\"\n  }\n]\n",
+	Spelling: customers.Spelling{
+		ID:      "  {\n    \"id\": ",
+		Name:    ",\n    \"name\": \"",
+		Mail:    "\",\n    \"email\": \"",
+		Amount:  "\",\n    \"amount\": ",
+		Active:  ",\n    \"active\": ",
+		Null:    ",\n    \"retired\": null",
+		Tags:    ",\n    \"tags\": [\n      \"",
+		NextTag: "\",\n      \"",
+		City:    "\"\n    ],\n    \"address\": {\n      \"city\": \"",
+		Zip:     "\",\n      \"zip\": \"",
+		Note:    "\"\n    },\n    \"note\": \"",
+		More:    "\"\n  },\n",
+		Last:    "\"\n  }\n]\n",
+	},
 }
 
 var styles = map[string]style{

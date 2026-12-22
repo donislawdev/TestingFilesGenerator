@@ -28,7 +28,8 @@ package archive
 
 import (
 	"fmt"
-	"sort"
+	"maps"
+	"slices"
 	"strconv"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
@@ -240,12 +241,7 @@ var LockNeedsAPassword = format.Requirement{
 // the entries ceiling is read out of the registry rather than repeated in a
 // test.
 func Names() []string {
-	out := make([]string, 0, len(axes))
-	for n := range axes {
-		out = append(out, n)
-	}
-	sort.Strings(out)
-	return out
+	return slices.Sorted(maps.Keys(axes))
 }
 
 // Axes is the declarations for the settings named, in the order given.
@@ -255,20 +251,8 @@ func Names() []string {
 // tar carries an owner and a mode where zip carries neither. What a format does
 // not name here it does not declare, so a window never draws a field for it and
 // a recipe naming it is a typo the registry refuses.
-//
-// An unknown name panics rather than being skipped. This is called from init,
-// the caller is a programmer and not a user, and a silently dropped axis is a
-// setting that vanishes from both surfaces with nothing said.
 func Axes(names ...string) []format.Property {
-	out := make([]format.Property, 0, len(names))
-	for _, n := range names {
-		p, ok := axes[n]
-		if !ok {
-			panic(fmt.Sprintf("archive: %q is not a container setting this build declares", n))
-		}
-		out = append(out, p)
-	}
-	return out
+	return format.Pick("archive", axes, names)
 }
 
 // Groups works out what the archive holds.
@@ -350,7 +334,7 @@ func GroupsThrough(id string, r format.Request, door Door) ([]format.Content, er
 		return nil, core.Defect(fmt.Errorf("%s: the size was left to the contents and there are none", id))
 	}
 
-	entries, err := intProperty(id, r.Properties, keys.Count, door.DefaultCount, 0, maxEntries)
+	entries, err := format.WholeNumber(id, r.Properties, keys.Count, door.DefaultCount, 0, maxEntries)
 	if err != nil {
 		return nil, err
 	}
@@ -426,21 +410,6 @@ func sizeProperty(id string, props map[string]string, key string, fallback int64
 	n, err := core.ParseSize(raw)
 	if err != nil {
 		return 0, core.Defect(fmt.Errorf("%s: %s: %w", id, key, err))
-	}
-	return n, nil
-}
-
-func intProperty(id string, props map[string]string, key string, fallback, lowest, highest int) (int, error) {
-	raw, ok := props[key]
-	if !ok || raw == "" {
-		return fallback, nil
-	}
-	n, err := strconv.Atoi(raw)
-	if err != nil {
-		return 0, core.Defect(fmt.Errorf("%s: %s must be a whole number, got %q", id, key, raw))
-	}
-	if n < lowest || n > highest {
-		return 0, core.Defect(fmt.Errorf("%s: %s must be between %d and %d, got %d", id, key, lowest, highest, n))
 	}
 	return n, nil
 }

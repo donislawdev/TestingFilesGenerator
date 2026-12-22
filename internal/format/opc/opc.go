@@ -359,7 +359,7 @@ func writePaddingPart(ctx context.Context, zw *zip.Writer, zm *archive.StreamMap
 	if !part.withPadding {
 		return nil
 	}
-	return writeFiller(ctx, entry, part.seed, part.n)
+	return core.WriteRandomBE(ctx, entry, part.seed, part.n)
 }
 
 // writePart writes one part with its sizes and checksum in the header.
@@ -439,7 +439,7 @@ func (c *compressor) press(body []byte) ([]byte, error) {
 // finish - the old code handed back 0 for that case.
 func fillerChecksum(ctx context.Context, seed uint64, n int64) (uint32, error) {
 	sum := crc32.NewIEEE()
-	if err := writeFiller(ctx, sum, seed, n); err != nil {
+	if err := core.WriteRandomBE(ctx, sum, seed, n); err != nil {
 		// writeFiller only fails on a write error or a stopped context, and a
 		// hash never refuses a write, so this is the stop.
 		return 0, err
@@ -456,36 +456,6 @@ func comment(n int) string {
 		b.WriteString(words)
 	}
 	return b.String()[:n]
-}
-
-func writeFiller(ctx context.Context, w io.Writer, seed uint64, n int64) error {
-	if n <= 0 {
-		return nil
-	}
-	rng := core.NewRand(seed)
-	size := int64(writeChunk)
-	if n < size {
-		size = n
-	}
-	buf := make([]byte, size)
-	for remaining := n; remaining > 0; {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		default:
-		}
-		take := int64(len(buf))
-		if remaining < take {
-			take = remaining
-		}
-		chunk := buf[:take]
-		core.FillRandomBE(chunk, rng)
-		if _, err := w.Write(chunk); err != nil {
-			return err
-		}
-		remaining -= take
-	}
-	return nil
 }
 
 type counter struct{ n int64 }

@@ -9,6 +9,7 @@ import (
 	// here ever makes a secret.
 	// nosemgrep: go.lang.security.audit.crypto.math_random.math-random-used
 	"math/rand/v2"
+	"strconv"
 	"unicode/utf8"
 )
 
@@ -118,6 +119,19 @@ func FillRecords(ctx context.Context, w io.Writer, rng *rand.Rand, remaining int
 		return Defect(fmt.Errorf("core: the closing record came to %d B and %d B were owed", got, remaining))
 	}
 	return WriteAll(w, buf)
+}
+
+// AppendPhrase writes n words drawn from the vocabulary with single spaces
+// between them. Whatever a format would have to escape is kept out of its
+// vocabulary, because an escape costs a byte its size arithmetic does not count.
+func AppendPhrase(dst []byte, words []string, rng *rand.Rand, n int) []byte {
+	for i := range n {
+		if i > 0 {
+			dst = append(dst, ' ')
+		}
+		dst = append(dst, words[rng.IntN(len(words))]...)
+	}
+	return dst
 }
 
 // AppendFiller appends whole words until exactly n bytes have been added, and
@@ -230,4 +244,24 @@ func wordsHaveBytes(words []string) bool {
 		}
 	}
 	return false
+}
+
+// AppendAmount writes an amount as whole and cents, the cents always two digits.
+func AppendAmount(dst []byte, whole, cents int) []byte {
+	dst = strconv.AppendInt(dst, int64(whole), 10)
+	dst = append(dst, '.')
+	if cents < 10 {
+		dst = append(dst, '0')
+	}
+	return strconv.AppendInt(dst, int64(cents), 10)
+}
+
+// Longest is the length of the longest of these. A minimum has to hold for
+// every draw rather than for the lucky one, so it is worked out with this.
+func Longest(words []string) int {
+	longest := 0
+	for _, w := range words {
+		longest = max(longest, len(w))
+	}
+	return longest
 }

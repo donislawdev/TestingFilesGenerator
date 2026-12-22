@@ -98,10 +98,7 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 		if min+int64(len(line)) <= r.Bytes {
 			m.labelLine = line
 		} else {
-			p.Notes = append(p.Notes, format.Note{
-				Code:   "label_omitted",
-				Detail: core.Says("format.TheLabelNeedsBAndThe", "The label needs %d B and the file is %d B, so this file carries no label. Its name and the manifest still identify it.", core.A("Length", len(line)), core.A("Bytes", r.Bytes)),
-			})
+			p.Notes = append(p.Notes, format.NoRoomForTheLabel(int64(len(line)), r.Bytes))
 		}
 	}
 	p.Properties[format.PropertyLabelEmbedded] = m.labelLine != ""

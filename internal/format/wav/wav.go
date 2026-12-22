@@ -152,13 +152,13 @@ func readProperties(r format.Request) (memo, error) {
 	m := memo{seed: r.Seed}
 	var err error
 
-	if m.rate, err = intProperty(r.Properties, "sample_rate", defaultRate, 8000, 192000); err != nil {
+	if m.rate, err = format.WholeNumber("wav", r.Properties, "sample_rate", defaultRate, 8000, 192000); err != nil {
 		return memo{}, err
 	}
-	if m.channels, err = intProperty(r.Properties, "channels", defaultChannels, 1, 8); err != nil {
+	if m.channels, err = format.WholeNumber("wav", r.Properties, "channels", defaultChannels, 1, 8); err != nil {
 		return memo{}, err
 	}
-	if m.bits, err = intProperty(r.Properties, "bit_depth", defaultBits, 8, 32); err != nil {
+	if m.bits, err = format.WholeNumber("wav", r.Properties, "bit_depth", defaultBits, 8, 32); err != nil {
 		return memo{}, err
 	}
 	switch m.bits {
@@ -297,13 +297,13 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 	m.mark(w)
 
 	// The RIFF size field counts everything after itself.
-	if err := writeAll(w, []byte("RIFF")); err != nil {
+	if err := core.WriteAll(w, []byte("RIFF")); err != nil {
 		return err
 	}
 	if err := putU32(w, uint32(total-8)); err != nil {
 		return err
 	}
-	if err := writeAll(w, []byte("WAVE")); err != nil {
+	if err := core.WriteAll(w, []byte("WAVE")); err != nil {
 		return err
 	}
 
@@ -311,12 +311,12 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 		return err
 	}
 	if len(m.info) > 0 {
-		if err := writeAll(w, m.info); err != nil {
+		if err := core.WriteAll(w, m.info); err != nil {
 			return err
 		}
 	}
 
-	if err := writeAll(w, []byte("data")); err != nil {
+	if err := core.WriteAll(w, []byte("data")); err != nil {
 		return err
 	}
 	if err := putU32(w, uint32(m.dataLen)); err != nil {
@@ -327,7 +327,7 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 	}
 
 	if m.withPad {
-		if err := writeAll(w, []byte("JUNK")); err != nil {
+		if err := core.WriteAll(w, []byte("JUNK")); err != nil {
 			return err
 		}
 		if err := putU32(w, uint32(m.junkLen)); err != nil {
@@ -336,7 +336,7 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 		// The alignment byte an odd payload would normally get is left off,
 		// because this is the last chunk in the file and adding it would put
 		// every odd size out of reach. Measured against four parsers.
-		if err := fill(ctx, w, m.seed, m.junkLen); err != nil {
+		if err := core.WriteRandomBE(ctx, w, m.seed, m.junkLen); err != nil {
 			return err
 		}
 	}
@@ -344,7 +344,7 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 }
 
 func (m memo) writeFmt(w io.Writer) error {
-	if err := writeAll(w, []byte("fmt ")); err != nil {
+	if err := core.WriteAll(w, []byte("fmt ")); err != nil {
 		return err
 	}
 	if err := putU32(w, 16); err != nil {
@@ -358,7 +358,7 @@ func (m memo) writeFmt(w io.Writer) error {
 	binary.LittleEndian.PutUint32(b[8:], uint32(int64(m.rate)*fs))
 	binary.LittleEndian.PutUint16(b[12:], uint16(fs))
 	binary.LittleEndian.PutUint16(b[14:], uint16(m.bits))
-	return writeAll(w, b[:])
+	return core.WriteAll(w, b[:])
 }
 
 func (m memo) writeSamples(ctx context.Context, w io.Writer) error {
@@ -387,14 +387,14 @@ func (m memo) writeSamples(ctx context.Context, w io.Writer) error {
 		written += m.frameSize()
 
 		if len(buf) >= writeChunk {
-			if err := writeAll(w, buf); err != nil {
+			if err := core.WriteAll(w, buf); err != nil {
 				return err
 			}
 			buf = buf[:0]
 		}
 	}
 	if len(buf) > 0 {
-		if err := writeAll(w, buf); err != nil {
+		if err := core.WriteAll(w, buf); err != nil {
 			return err
 		}
 	}
@@ -428,62 +428,10 @@ func appendSample(buf []byte, v float64, width int) []byte {
 	}
 }
 
-func fill(ctx context.Context, w io.Writer, seed uint64, n int64) error {
-	if n <= 0 {
-		return nil
-	}
-	rng := core.NewRand(seed)
-	buf := make([]byte, writeChunk)
-	for remaining := n; remaining > 0; {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		default:
-		}
-		size := int64(len(buf))
-		if remaining < size {
-			size = remaining
-		}
-		chunk := buf[:size]
-		core.FillRandomBE(chunk, rng)
-		if err := writeAll(w, chunk); err != nil {
-			return err
-		}
-		remaining -= size
-	}
-	return nil
-}
-
 func putU32(w io.Writer, v uint32) error {
 	var b [4]byte
 	binary.LittleEndian.PutUint32(b[:], v)
-	return writeAll(w, b[:])
-}
-
-func writeAll(w io.Writer, b []byte) error {
-	for len(b) > 0 {
-		n, err := w.Write(b)
-		if err != nil {
-			return err
-		}
-		b = b[n:]
-	}
-	return nil
-}
-
-func intProperty(props map[string]string, key string, fallback, min, max int) (int, error) {
-	raw, ok := props[key]
-	if !ok || raw == "" {
-		return fallback, nil
-	}
-	n, err := strconv.Atoi(raw)
-	if err != nil {
-		return 0, core.Defect(fmt.Errorf("wav: %s must be a whole number, got %q", key, raw))
-	}
-	if n < min || n > max {
-		return 0, core.Defect(fmt.Errorf("wav: %s must be between %d and %d, got %d", key, min, max, n))
-	}
-	return n, nil
+	return core.WriteAll(w, b[:])
 }
 
 func labelHint(label bool) core.Said {

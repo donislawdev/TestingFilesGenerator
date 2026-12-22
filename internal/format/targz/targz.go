@@ -10,7 +10,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"strings"
 	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
@@ -158,14 +157,8 @@ func init() {
 
 type generator struct{}
 
-type child struct {
-	name string
-	desc format.Descriptor
-	plan format.Plan
-}
-
 type memo struct {
-	children   []child
+	children   []archive.Member
 	comment    string
 	fillerSize int64
 	withFiller bool
@@ -235,7 +228,7 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 	}
 
 	m := memo{seed: r.Seed, own: own, layout: layout, squeeze: squeeze, cutAt: r.CutAt}
-	if m.children, err = planChildren(ctx, r, groups, layout); err != nil {
+	if m.children, err = archive.Members(ctx, r, groups, layout, cannotHold); err != nil {
 		return format.Plan{}, err
 	}
 
@@ -244,7 +237,13 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 		return format.Plan{}, err
 	}
 
-	p := describe(target, label, m, groups)
+	p := archive.Describe(target, label != "", len(m.children), groups, layout, squeeze)
+	// What every entry says about itself, written every time like the keys
+	// every archive has. Left out of the manifest it made a swallowed owner
+	// invisible: a run asking for entry_owner=USER produced an archive owned
+	// by nobody and a manifest identical to the one that asked for user.
+	p.Properties[archive.EntryMode] = own.Stated.Mode
+	p.Properties[archive.EntryOwner] = own.Stated.Owner
 	if m.squeeze.On() {
 		// A compressed archive settles its padding at WRITE time, because its
 		// length cannot be worked out without compressing it. What is checked
@@ -263,138 +262,28 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 	}
 
 	p.Memo = m
-	p.Holds = format.OneAtATime(m.children, func(c child) format.Plan { return c.plan })
-	p.Notes = append(p.Notes, format.NotesInside(m.children, func(_ int, c child) (string, format.Plan) { return c.name, c.plan })...)
+	p.Holds = format.OneAtATime(m.children, archive.PlanOf)
+	p.Notes = append(p.Notes, format.NotesInside(m.children, archive.NameAndPlan)...)
 	return p, nil
 }
 
-// planChildren plans every file the archive will hold.
-//
-// Members are numbered across the whole archive rather than per group, so the
-// seed of a member does not move when a group above it changes count. That is
-// untouchable rule 2 applied one level down.
-func planChildren(ctx context.Context, r format.Request, groups []format.Content, layout archive.Layout) ([]child, error) {
-	// The directory chain depends only on the depth, so it is built once here
-	// rather than once per entry.
-	prefix := layout.Prefix()
-	var out []child
-	index := 0
-	// Numbering runs per format rather than per group, so two groups of the
-	// same format do not both start at 0001 and collide inside the archive.
-	numbered := map[string]int{}
-	for _, g := range groups {
-		desc, err := format.Get(g.Format)
-		if err != nil {
-			return nil, err
-		}
-		for i := 0; i < g.Count; i++ {
-			cp, err := format.PlanWith(ctx, desc.Generator, format.Request{
-				Bytes: g.Bytes,
-				Seed:  core.FileSeed(r.Seed, index),
-				Label: r.Label,
-			})
-			if err != nil {
-				return nil, format.MemberRefused(ctx, core.Says("format.TargzTheFileInsideCannotBe", "targz: the %s file inside cannot be made: %w", core.A("Format", g.Format), core.A("Err", err)), err)
-			}
-			numbered[g.Format]++
-			out = append(out, child{
-				name: prefix + fmt.Sprintf("%s_%04d%s", g.Format, numbered[g.Format], desc.Extension),
-				desc: desc,
-				plan: cp,
-			})
-			index++
-		}
-	}
-	return out, nil
-}
-
 // settleSize returns the size the archive aims at and the label it carries.
-//
-// The label states the size, so a size that comes from the contents is not
-// known until the archive has been measured, and measuring it changes the
-// label. The two settle against each other the same way they do in ZIP.
 func settleSize(m *memo, r format.Request) (target int64, label string, err error) {
-	if r.Label && !r.SizeFromContents {
-		label = r.LabelText("targz")
+	if r.SizeFromContents {
+		return archive.SizeFromMembers("targz", r, func(label string) (int64, error) {
+			m.comment = label
+			return archiveSize(*m), nil
+		})
 	}
-	m.comment = label
-
-	if !r.SizeFromContents {
-		return r.Bytes, label, nil
+	if r.Label {
+		m.comment = r.LabelText("targz")
 	}
-
-	bare := archiveSize(*m)
-	if !r.Label {
-		return bare, label, nil
-	}
-
-	// It converges rather than oscillating, because the size only ever grows
-	// and a longer number never shortens the label. Bounded anyway, and an
-	// error rather than a guess if it somehow does not settle - a label stating
-	// the wrong size is worse than the work of finding out.
-	size := bare
-	for i := 0; i < 4; i++ {
-		m.comment = r.LabelSized("targz", size)
-		measured := archiveSize(*m)
-		if measured == size {
-			return size, m.comment, nil
-		}
-		size = measured
-	}
-	return 0, "", core.Defect(fmt.Errorf(
-		"targz: the size of this archive and the size written in its label do not settle. Give an explicit size"))
+	return r.Bytes, m.comment, nil
 }
 
-// describe builds the plan and the properties that reach the manifest.
-func describe(target int64, label string, m memo, groups []format.Content) format.Plan {
-	p := format.Plan{
-		Bytes:       target,
-		Exact:       true,
-		Determinism: format.DeterminismByte,
-		Properties: map[string]any{
-			"entries":  len(m.children),
-			"contains": archive.ContentSummary(groups),
-			// Where the files sit, and whether the directories are named -
-			// written every time rather than only when nested, so a harness
-			// never has to read a missing key as flat.
-			archive.Depth:            m.layout.Depth,
-			archive.DirectoryEntries: m.layout.DirEntries,
-			// What every entry says about itself. Neither of these reached the
-			// manifest until 2026-09-02, and the gap is what made a swallowed
-			// owner invisible: a run asking for entry_owner=USER produced an
-			// archive owned by nobody and a manifest identical to the one that
-			// asked for user, so there was nothing to disagree with. Written
-			// every time rather than only when stated, like depth and
-			// compression beside them.
-			archive.EntryMode:  m.own.Stated.Mode,
-			archive.EntryOwner: m.own.Stated.Owner,
-			// How hard the stream was squeezed. This key used to be the
-			// constant "none", written when the format could only store - and
-			// the comment beside it said so, which is why it is worth saying
-			// that the constant is gone rather than deleting it quietly. It
-			// is still written every time, so a harness never has to read a
-			// missing key as stored.
-			archive.Compression:          m.squeeze.Name,
-			format.PropertyLabelEmbedded: label != "",
-		},
-	}
-	// The single format shape keeps the keys it always had, so a test asserting
-	// on entry_format does not break the day contains arrives.
-	if len(groups) == 1 {
-		p.Properties["entry_format"] = groups[0].Format
-		p.Properties["entry_size"] = groups[0].Bytes
-	}
-	return p
-}
-
-// describeGroups is the same thing for a person reading an error.
-func describeGroups(groups []format.Content) core.Said {
-	parts := make(core.Conjoined, 0, len(groups))
-	for _, g := range groups {
-		parts = append(parts, core.SaysN("format.GroupOf", "%d %s file of %d B", "%d %s files of %d B",
-			core.A("Count", g.Count), core.A("Kind", strings.ToUpper(g.Format)), core.A("Bytes", g.Bytes)))
-	}
-	return core.Says("format.Groups", "%s", core.A("Groups", parts))
+// cannotHold is the refusal of an archive one of whose files cannot be made.
+func cannotHold(kind string, err error) core.Said {
+	return core.Says("format.TargzTheFileInsideCannotBe", "targz: the %s file inside cannot be made: %w", core.A("Format", kind), core.A("Err", err))
 }
 
 func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {

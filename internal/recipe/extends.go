@@ -2,7 +2,8 @@ package recipe
 
 import (
 	"fmt"
-	"sort"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
@@ -102,11 +103,7 @@ func (raw rawRecipe) extension(p *problems) *Extension {
 	ext.With = make(map[string]string, len(raw.With))
 	// In name order, so two runs over one file word their refusals in one
 	// order - a map is walked in whatever order it likes.
-	names := make([]string, 0, len(raw.With))
-	for n := range raw.With {
-		names = append(names, n)
-	}
-	sort.Strings(names)
+	names := slices.Sorted(maps.Keys(raw.With))
 	for _, n := range names {
 		s := raw.With[n]
 		text, ok := oneValue(p, KeyWith+"."+n, KeyWith+"."+n,

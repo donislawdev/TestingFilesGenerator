@@ -201,10 +201,10 @@ func (s settings) prologue() []byte {
 	}
 	if s.emptyEnvelope {
 		e := &emitter{sp: s.spelling()}
-		e.open('{')
+		e.Open('{')
 		e.key(envelopes[s.signal].resources)
-		e.b = append(e.b, '[', ']', '}', '\n')
-		out = append(out, e.b...)
+		e.B = append(e.B, '[', ']', '}', '\n')
+		out = append(out, e.B...)
 	}
 	return out
 }
@@ -230,7 +230,7 @@ func (s settings) points() int {
 func parse(props map[string]string) (settings, error) {
 	values := map[string]string{}
 	for _, p := range properties() {
-		v, err := valueOf(props, p)
+		v, err := format.ValueOf("otlp", props, p)
 		if err != nil {
 			return settings{}, err
 		}
@@ -284,17 +284,6 @@ func parse(props map[string]string) (settings, error) {
 		s.batch = s.points()
 	}
 	return s, nil
-}
-
-func valueOf(props map[string]string, p format.Property) (string, error) {
-	v, ok := props[p.Name]
-	if !ok || v == "" {
-		return p.Default, nil
-	}
-	if bad := p.Allows(v); !bad.IsZero() {
-		return "", &format.PropertyValueError{Format: "otlp", Key: p.Name, Value: v, Reason: bad, Remedy: p.Instead()}
-	}
-	return v, nil
 }
 
 // readStart reads the moment the file starts at, as nanoseconds since 1970.

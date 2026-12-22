@@ -64,3 +64,32 @@ func (r Request) LabelSized(formatID string, size int64) string {
 	}
 	return fmt.Sprintf("tfg - %s - %d B - damage %s - seed %s", formatID, size, r.Damage, core.SeedLabel(r.Seed))
 }
+
+// NoRoomForTheLabel is the note of a text file of size bytes whose label would
+// have taken cost of them.
+func NoRoomForTheLabel(cost, size int64) Note {
+	return Note{
+		Code:   "label_omitted",
+		Detail: core.Says("format.TheLabelNeedsBAndThe", "The label needs %d B and the file is %d B, so this file carries no label. Its name and the manifest still identify it.", core.A("Length", cost), core.A("Bytes", size)),
+	}
+}
+
+// LabelComment is line, the label as a comment of its format, when it takes no
+// more than room, and otherwise nothing with a note in the plan. Either way the
+// plan says whether the file carries its label. cost is what the line takes in
+// the file, which in UTF-16 is twice what it reads. line is empty when no label
+// was asked for.
+func LabelComment(p *Plan, line string, cost, room int64) string {
+	fits := line != "" && cost <= room
+	p.Properties[PropertyLabelEmbedded] = fits
+	if fits {
+		return line
+	}
+	if line != "" {
+		p.Notes = append(p.Notes, Note{
+			Code:   "label_omitted",
+			Detail: core.Says("format.TheLabelCommentNeedsBAnd", "The label comment needs %d B and this file has no room for it beside a whole record. Its name and the manifest still identify it.", core.A("Length", cost)),
+		})
+	}
+	return ""
+}

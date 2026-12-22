@@ -3,6 +3,7 @@ package engine
 import (
 	"time"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 )
 
@@ -113,7 +114,7 @@ func (p *pace) holds(size int64) int64 {
 // caller takes at once: what its buffer of answers holds, and fewer when the
 // ceiling of the plan is read again sooner (planMemory.ahead).
 //
-// The buffer is the caller's to state because widthFor is read again here and
+// The buffer is the caller's to state because core.Workers is read again here and
 // GOMAXPROCS can rise between the two readings - Go moves it when the
 // processors a container may use change - and a stretch wider than the buffer
 // it was sized by would be an index out of range.
@@ -121,7 +122,7 @@ func (p *pace) stretch(remaining, perWriter int, largest int64, most int) (files
 	if !p.seen || remaining <= 1 || most <= 1 {
 		return 1, 1
 	}
-	width = widthFor(remaining)
+	width = core.Workers(remaining)
 	if width <= 1 {
 		return 1, 1
 	}

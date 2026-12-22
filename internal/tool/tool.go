@@ -23,7 +23,8 @@ package tool
 import (
 	"context"
 	"fmt"
-	"sort"
+	"maps"
+	"slices"
 	"sync"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
@@ -271,27 +272,28 @@ func unusable(d Descriptor) string {
 	case len(d.Columns) == 0 && len(d.Notes) == 0:
 		return "declares neither columns nor notes, so a result would have nothing to say"
 	}
-	if problem := unusableNote(d.Notes); problem != "" {
+	if problem := unusablePart("note", d.Notes, func(n Note) (string, string) { return n.ID, n.Says }); problem != "" {
 		return problem
 	}
-	if problem := unusableConclusion(d.Conclusions); problem != "" {
+	if problem := unusablePart("conclusion", d.Conclusions, func(c Conclusion) (string, string) { return c.ID, c.Says }); problem != "" {
 		return problem
 	}
 	return clashingName(d)
 }
 
-// unusableConclusion is what is wrong with the conclusions a tool declares, or
-// nothing.
-func unusableConclusion(conclusions []Conclusion) string {
+// unusablePart is what is wrong with the notes or the conclusions a tool declares,
+// or nothing. of is the key and the sentence of one.
+func unusablePart[T any](kind string, declared []T, of func(T) (id, says string)) string {
 	seen := map[string]bool{}
-	for _, c := range conclusions {
+	for _, one := range declared {
+		id, says := of(one)
 		switch {
-		case c.ID == "" || c.Says == "":
-			return "declares a conclusion without a key or without a sentence"
-		case seen[c.ID]:
-			return "declares the conclusion " + c.ID + " twice"
+		case id == "" || says == "":
+			return "declares a " + kind + " without a key or without a sentence"
+		case seen[id]:
+			return "declares the " + kind + " " + id + " twice"
 		}
-		seen[c.ID] = true
+		seen[id] = true
 	}
 	return ""
 }
@@ -316,21 +318,6 @@ func (d Descriptor) Failed(r Result) bool {
 	}
 	c, ok := d.Conclusion(r.Concluded)
 	return ok && c.Fails
-}
-
-// unusableNote is what is wrong with the notes a tool declares, or nothing.
-func unusableNote(notes []Note) string {
-	seen := map[string]bool{}
-	for _, n := range notes {
-		switch {
-		case n.ID == "" || n.Says == "":
-			return "declares a note without a key or without a sentence"
-		case seen[n.ID]:
-			return "declares the note " + n.ID + " twice"
-		}
-		seen[n.ID] = true
-	}
-	return ""
 }
 
 // NoteSays is the English of a note this tool declares, or nothing.
@@ -395,12 +382,7 @@ func Names() []string {
 }
 
 func names() []string {
-	out := make([]string, 0, len(registry))
-	for id := range registry {
-		out = append(out, id)
-	}
-	sort.Strings(out)
-	return out
+	return slices.Sorted(maps.Keys(registry))
 }
 
 // SettingNames is what a tool takes, in the declared order.

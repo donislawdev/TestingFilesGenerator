@@ -15,6 +15,6 @@ import "github.com/donislawdev/TestingFilesGenerator/internal/format"
 // was (D11).
 func splitForACut(m *memo, total, cutAt int64) {
 	pad := m.gap
-	m.gap = format.SplitFront(pad, headers, pixelBytes(m.width, m.height), cutAt, total, 1)
+	m.gap = format.SplitFront(pad, headers, stored.Bytes(m.width, m.height), cutAt, total, 1)
 	m.back = pad - m.gap
 }

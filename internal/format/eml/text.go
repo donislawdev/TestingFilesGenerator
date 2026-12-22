@@ -253,7 +253,7 @@ func (m *message) encodeText(o *out, write func(*out), blanks int) {
 
 // base64Text writes the text through base64 into the file.
 func base64Text(o *out, s settings, write func(*out), want int64) {
-	l := lines{w: o.w, eol: s.eol}
+	l := core.BrokenLines{W: o.w, Break: s.eol, Width: base64Line}
 	enc := base64.NewEncoder(base64.StdEncoding, &l)
 	inner := out{w: enc, ctx: o.ctx, eol: s.textEOL(), scratch: o.scratch}
 	write(&inner)
@@ -261,8 +261,8 @@ func base64Text(o *out, s settings, write func(*out), want int64) {
 	if o.err = inner.err; o.err == nil {
 		o.err = enc.Close()
 	}
-	o.n += l.n
-	if o.err == nil && l.n != want {
-		o.err = core.Defect(fmt.Errorf("eml: the text came out as %d B of base64 where its plan gives %d B", l.n, want))
+	o.n += l.Written
+	if o.err == nil && l.Written != want {
+		o.err = core.Defect(fmt.Errorf("eml: the text came out as %d B of base64 where its plan gives %d B", l.Written, want))
 	}
 }

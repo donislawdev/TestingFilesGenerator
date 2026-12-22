@@ -85,7 +85,7 @@ func dirsLength(m memo) int64 {
 func filesLength(m memo) int64 {
 	var total int64
 	for _, c := range m.children {
-		total += tarBlock + roundUpBlock(c.plan.Bytes)
+		total += tarBlock + roundUpBlock(c.Plan.Bytes)
 	}
 	return total
 }
@@ -197,7 +197,7 @@ func pad(m *memo, p *format.Plan, target int64, label string, groups []format.Co
 			Format:    "TAR.GZ",
 			Requested: target,
 			Minimum:   bare,
-			Reason:    core.Says("format.AnArchiveHoldingAlreadyNeedsThat", "an archive holding %s already needs that much, and nothing is compressed", core.A("Groups", describeGroups(groups))),
+			Reason:    core.Says("format.AnArchiveHoldingAlreadyNeedsThat", "an archive holding %s already needs that much, and nothing is compressed", core.A("Groups", archive.Holding(groups))),
 			Hint:      core.Says("format.AskForBOrMoreOr6", "Ask for %d B or more, or hold fewer or smaller files.", core.A("Bare", bare)),
 		}
 	}
@@ -367,11 +367,11 @@ func writeFileEntries(ctx context.Context, tw *tar.Writer, m memo) error {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		if err := writeEntry(ctx, tw, tarEntry{name: c.name, size: c.plan.Bytes, own: m.own},
+		if err := writeEntry(ctx, tw, tarEntry{name: c.Name, size: c.Plan.Bytes, own: m.own},
 			func(dst io.Writer) error {
-				return c.desc.Generator.Write(ctx, dst, c.plan)
+				return c.Desc.Generator.Write(ctx, dst, c.Plan)
 			}); err != nil {
-			return core.Defect(fmt.Errorf("targz: the %s file inside could not be written: %w", c.desc.ID, err))
+			return core.Defect(fmt.Errorf("targz: the %s file inside could not be written: %w", c.Desc.ID, err))
 		}
 	}
 	return nil
@@ -381,7 +381,7 @@ func writeFileEntries(ctx context.Context, tw *tar.Writer, m memo) error {
 // from seed.
 func writeFillerEntry(ctx context.Context, tw *tar.Writer, m memo, name string, size int64, seed uint64) error {
 	return writeEntry(ctx, tw, tarEntry{name: name, size: size, own: m.own}, func(dst io.Writer) error {
-		return writeFiller(ctx, dst, seed, size)
+		return core.WriteRandomBE(ctx, dst, seed, size)
 	})
 }
 
@@ -451,26 +451,4 @@ type tarEntry struct {
 	name string
 	size int64
 	own  archive.Ownership
-}
-
-// writeFiller emits the padding entry without holding it in memory.
-func writeFiller(ctx context.Context, w io.Writer, seed uint64, n int64) error {
-	rng := core.NewRand(seed)
-	buf := make([]byte, writeChunk)
-	for remaining := n; remaining > 0; {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		size := int64(len(buf))
-		if remaining < size {
-			size = remaining
-		}
-		chunk := buf[:size]
-		core.FillRandomBE(chunk, rng)
-		if _, err := w.Write(chunk); err != nil {
-			return err
-		}
-		remaining -= size
-	}
-	return nil
 }

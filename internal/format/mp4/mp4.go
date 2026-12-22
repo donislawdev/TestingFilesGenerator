@@ -55,7 +55,7 @@ func init() {
 		Fidelity:    format.FidelityFull,
 		Determinism: format.DeterminismByte,
 
-		MinBytes: minimumBytes(),
+		MinBytes: video.Smallest(id, need),
 
 		Padding: format.PaddingChannel{
 			Name:     "free boxes after the pictures at the end of the file",
@@ -71,18 +71,8 @@ func init() {
 	})
 }
 
-// minimumBytes is the smallest film at the default settings - the smallest
-// rung's bound, ten seconds at thirty frames, one key frame, a new picture
-// every second - with its free box. Worked out from the same layout planning
-// uses rather than written down, so the two cannot disagree.
-func minimumBytes() int64 {
-	t, err := video.NewTimeline(id, 10_000, 60_000, 1_000, 30)
-	if err != nil {
-		panic(err)
-	}
-	smallest := video.Ladder[len(video.Ladder)-1]
-	return newLayout(video.NewStream(t, smallest.Ceiling, smallest.Width, smallest.Height, "")).need()
-}
+// need is what a film takes with its free box, from the same layout it is written by.
+func need(st video.Stream) int64 { return newLayout(st).need() }
 
 type generator struct{}
 
@@ -106,7 +96,6 @@ type generator struct{}
 func (generator) AllocCeiling() int64 { return 1536 }
 
 func (generator) Plan(r format.Request) (format.Plan, error) {
-	need := func(st video.Stream) int64 { return newLayout(st).need() }
 	return video.Plan(id, r, need, belowMinimum)
 }
 

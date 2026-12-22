@@ -1,6 +1,8 @@
 package format
 
-import "io"
+import (
+	"io"
+)
 
 // The map of a file: which of its bytes are the content a reader hands back,
 // and which are the structure around it, the padding that makes up the size
@@ -185,4 +187,20 @@ func Places(d Descriptor) []string {
 		return p.Places()
 	}
 	return nil
+}
+
+// MarkAround marks the map of a file whose padding is split around its content:
+// the head, the padding in front, the content, the padding behind and what
+// closes the file. A side with no padding has no region.
+func MarkAround(w io.Writer, head, front, content, back, end int64) {
+	at := int64(0)
+	for _, part := range []struct {
+		role   Role
+		length int64
+	}{{RoleStructure, head}, {RolePadding, front}, {RoleContent, content}, {RolePadding, back}, {RoleEnd, end}} {
+		if part.role != RolePadding || part.length > 0 {
+			Mark(w, part.role, at, part.length)
+			at += part.length
+		}
+	}
 }

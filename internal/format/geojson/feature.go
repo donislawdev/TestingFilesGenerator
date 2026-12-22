@@ -11,6 +11,7 @@ import (
 	"strconv"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/jsontokens"
 )
 
 const (
@@ -58,7 +59,7 @@ type values struct {
 }
 
 func newRecords(s settings) *records {
-	r := &records{s: s, g: gridFor(s.precision), e: emitter{indent: s.layout.indent}}
+	r := &records{s: s, g: gridFor(s.precision), e: emitter{Emitter: jsontokens.Emitter{Indent: s.layout.indent}}}
 	r.shortest = r.measureShortest()
 	return r
 }
@@ -78,7 +79,7 @@ func (r *records) Discard() {
 func (r *records) Append(dst []byte, rng *rand.Rand) []byte {
 	r.before = r.seen
 	dst = r.draw(dst, rng)
-	dst = appendPhrase(dst, rng, 3+rng.IntN(5))
+	dst = core.AppendPhrase(dst, words, rng, 3+rng.IntN(5))
 	dst = r.shut(dst)
 	return append(dst, r.s.layout.between...)
 }
@@ -111,10 +112,10 @@ func (r *records) epilogue(dst []byte, x extent) []byte {
 	dst = append(dst, r.s.layout.after...)
 	if r.s.bbox && x.set {
 		e := &r.e
-		e.b, e.depth, e.fresh = dst, 1, false
-		e.key("bbox")
+		e.B, e.Depth, e.Fresh = dst, 1, false
+		e.Key("bbox")
 		e.box(x, r.g, r.s.dims())
-		dst = e.b
+		dst = e.B
 	}
 	return append(dst, r.s.layout.end...)
 }
@@ -216,23 +217,23 @@ func widestBox(s settings, g grid) extent {
 // already made and values already chosen.
 func (r *records) write(dst []byte, k kind, v values) []byte {
 	e := &r.e
-	e.b = append(dst, r.s.layout.start...)
-	e.depth = featureDepth
-	e.open('{')
-	e.key("type")
-	e.text("Feature")
+	e.B = append(dst, r.s.layout.start...)
+	e.Depth = featureDepth
+	e.Open('{')
+	e.Key("type")
+	e.Text("Feature")
 	e.id(v.id, v.idForm)
 	if v.bounds.set {
-		e.key("bbox")
+		e.Key("bbox")
 		e.box(v.bounds, r.g, r.s.dims())
 	}
-	e.key("geometry")
+	e.Key("geometry")
 	r.geometry(k)
-	e.key("properties")
+	e.Key("properties")
 	r.properties(v)
-	e.key("note")
-	e.b = append(e.b, '"')
-	return e.b
+	e.Key("note")
+	e.B = append(e.B, '"')
+	return e.B
 }
 
 // properties writes every value type JSON has - text, number, true or false,
@@ -241,32 +242,32 @@ func (r *records) write(dst []byte, k kind, v values) []byte {
 // last and is left open.
 func (r *records) properties(v values) {
 	e := &r.e
-	e.open('{')
-	e.key("name")
-	e.text(v.name)
-	e.key("amount")
-	e.whole(v.whole)
-	e.b = append(e.b, '.', byte('0'+v.cents/10), byte('0'+v.cents%10))
-	e.key("active")
-	e.b = strconv.AppendBool(e.b, v.active)
-	e.key("retired")
-	e.b = append(e.b, "null"...)
-	e.key("tags")
-	e.open('[')
-	e.next()
-	e.text(v.tagA)
-	e.next()
-	e.text(v.tagB)
-	e.close(']')
-	e.key("address")
-	e.open('{')
-	e.key("city")
-	e.text(v.city)
-	e.key("zip")
-	e.b = append(e.b, '"')
-	e.whole(v.zip)
-	e.b = append(e.b, '"')
-	e.close('}')
+	e.Open('{')
+	e.Key("name")
+	e.Text(v.name)
+	e.Key("amount")
+	e.Whole(v.whole)
+	e.B = append(e.B, '.', byte('0'+v.cents/10), byte('0'+v.cents%10))
+	e.Key("active")
+	e.B = strconv.AppendBool(e.B, v.active)
+	e.Key("retired")
+	e.B = append(e.B, "null"...)
+	e.Key("tags")
+	e.Open('[')
+	e.Next()
+	e.Text(v.tagA)
+	e.Next()
+	e.Text(v.tagB)
+	e.Close(']')
+	e.Key("address")
+	e.Open('{')
+	e.Key("city")
+	e.Text(v.city)
+	e.Key("zip")
+	e.B = append(e.B, '"')
+	e.Whole(v.zip)
+	e.B = append(e.B, '"')
+	e.Close('}')
 }
 
 // id writes the id member in the form asked for: a number, the same number as
@@ -275,41 +276,28 @@ func (r *records) properties(v values) {
 func (e *emitter) id(n int64, form string) {
 	switch form {
 	case Number:
-		e.key("id")
-		e.whole(n)
+		e.Key("id")
+		e.Whole(n)
 	case String:
-		e.key("id")
-		e.b = append(e.b, '"', 'f')
-		e.whole(n)
-		e.b = append(e.b, '"')
+		e.Key("id")
+		e.B = append(e.B, '"', 'f')
+		e.Whole(n)
+		e.B = append(e.B, '"')
 	}
 }
 
 // shut closes the note, the properties and the feature.
 func (r *records) shut(dst []byte) []byte {
-	r.e.b = append(dst, '"')
-	r.e.close('}')
-	r.e.close('}')
-	return r.e.b
-}
-
-// appendPhrase writes a readable note of n words. Words and single spaces
-// only - a JSON string would otherwise need escaping, and an escape costs a
-// byte the size arithmetic did not budget for.
-func appendPhrase(dst []byte, rng *rand.Rand, n int) []byte {
-	for i := 0; i < n; i++ {
-		if i > 0 {
-			dst = append(dst, ' ')
-		}
-		dst = append(dst, word(rng)...)
-	}
-	return dst
+	r.e.B = append(dst, '"')
+	r.e.Close('}')
+	r.e.Close('}')
+	return r.e.B
 }
 
 // appendSpaces writes n spaces, in pieces, because n can be tens of megabytes.
 func appendSpaces(dst []byte, n int64) []byte {
-	for ; n > 0; n -= int64(len(indentation)) {
-		dst = append(dst, indentation[:min(n, int64(len(indentation)))]...)
+	for ; n > 0; n -= int64(len(jsontokens.Indentation)) {
+		dst = append(dst, jsontokens.Indentation[:min(n, int64(len(jsontokens.Indentation)))]...)
 	}
 	return dst
 }

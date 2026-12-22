@@ -12,8 +12,6 @@ package xlsx
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"io"
 	"strconv"
 	"strings"
@@ -71,7 +69,7 @@ func init() {
 		Fidelity:    format.FidelityFull,
 		Determinism: format.DeterminismByte,
 
-		MinBytes: minimumBytes(),
+		MinBytes: opc.Smallest("xlsx", func(label string) []opc.Part { return parts(1, 1, 0, label) }),
 
 		Padding: format.PaddingChannel{
 			Name:     "an extra part inside the package, with the archive comment for the last few bytes",
@@ -106,111 +104,43 @@ func init() {
 
 type generator struct{}
 
-type memo struct {
-	rows, columns int
-	pkg           opc.Package
-}
-
 func (generator) Plan(r format.Request) (format.Plan, error) {
 	label := ""
 	if r.Label {
 		label = r.LabelText("xlsx")
 	}
 
-	rows, err := intProperty(r.Properties, "rows", 1, minRows, maxRows)
+	rows, err := format.WholeNumber("xlsx", r.Properties, "rows", 1, minRows, maxRows)
 	if err != nil {
 		return format.Plan{}, err
 	}
-	columns, err := intProperty(r.Properties, "columns", 1, minColumns, maxColumns)
+	columns, err := format.WholeNumber("xlsx", r.Properties, "columns", 1, minColumns, maxColumns)
 	if err != nil {
 		return format.Plan{}, err
 	}
-	if err := checkJointLimits(rows, columns); err != nil {
-		return format.Plan{}, err
-	}
-
-	built := parts(rows, columns, r.Seed, label)
-	shape, err := opc.Measure(built)
-	if err != nil {
+	if err := format.CheckJointLimits("xlsx", rows, columns); err != nil {
 		return format.Plan{}, err
 	}
 
-	pkg, err := opc.SettleForACut(built, shape, r.Bytes, r.CutAt)
-	if err != nil {
-		return format.Plan{}, refusal(err, r.Bytes, shape, rows, columns)
-	}
-	pkg.Seed = r.Seed
-
-	return format.Plan{
-		Bytes:       r.Bytes,
-		Exact:       true,
-		Determinism: format.DeterminismByte,
+	return opc.Document{
+		ID:       "xlsx",
+		Name:     "XLSX",
+		Parts:    parts(rows, columns, r.Seed, label),
+		Labelled: label != "",
 		Properties: map[string]any{
-			"rows":                       rows,
-			"columns":                    columns,
-			"sheets":                     1,
-			"parts":                      len(built),
-			format.PropertyLabelEmbedded: label != "",
-			"padding_part":               opc.FillerName,
+			"rows":    rows,
+			"columns": columns,
+			"sheets":  1,
 		},
-		Memo: memo{rows: rows, columns: columns, pkg: pkg},
-	}, nil
-}
-
-func checkJointLimits(rows, columns int) error {
-	d, err := format.Get("xlsx")
-	if err != nil {
-		return err
-	}
-	for _, j := range d.JointLimits {
-		if refused := j.Refusal("xlsx", int64(rows), int64(columns)); refused != nil {
-			return refused
-		}
-	}
-	return nil
-}
-
-func refusal(err error, want int64, shape opc.Shape, rows, columns int) error {
-	// The ceiling before the floor, because a package past it is refused by
-	// the packager for a reason that has nothing to do with being too small.
-	var big *opc.TooLarge
-	if errors.As(err, &big) {
-		return &format.AboveMaximumError{
-			Format:    "XLSX",
-			Requested: big.Want,
-			Maximum:   big.Ceiling,
-			Reason: core.Says("format.AnOfficeFileIsAZIP", "an Office file is a ZIP archive, and this build works out its size before it writes it "+
-				"in a way that cannot account for the zip64 records a larger one needs"),
-			Hint: core.Says("format.AskForLessThan4GiB", "Ask for less than 4 GiB, or split the content across several files."),
-		}
-	}
-	var gap *opc.Unreachable
-	var e *opc.Unreachable
-	if errors.As(err, &e) {
-		gap = e
-		return &format.BelowMinimumError{
-			Format:    "XLSX",
-			Requested: want,
-			Minimum:   gap.Above,
-			Reason:    core.Says("format.TheArchiveCommentCarriesAtMost", "the archive comment carries at most %d B and the smallest extra part costs %d B, so nothing between those two is reachable", core.A("CommentLimit", opc.CommentLimit), core.A("FillerOverhead", shape.FillerOverhead)),
-			Hint:      core.Says("format.AskForBOrLessOr", "Ask for %d B or less, or %d B or more.", core.A("Below", gap.Below), core.A("Above", gap.Above)),
-		}
-	}
-	return &format.BelowMinimumError{
-		Format:    "XLSX",
-		Requested: want,
-		Minimum:   shape.Bare,
-		Reason:    core.Says("format.ASheetOfByAlreadyPackages", "a sheet of %s by %s already packages to that much, and a workbook cannot leave out its content types or its relationships", core.A("Rows", core.SaysN("xlsx.Rows", "%d row", "%d rows", core.A("Count", rows))), core.A("Columns", core.SaysN("xlsx.Columns", "%d column", "%d columns", core.A("Count", columns)))),
-		Hint:      core.Says("format.AskForBOrMoreOr9", "Ask for %d B or more, or set fewer rows", core.A("Bare", shape.Bare)),
-	}
+		TooSmall: func(bare int64) (reason, hint core.Said) {
+			return core.Says("format.ASheetOfByAlreadyPackages", "a sheet of %s by %s already packages to that much, and a workbook cannot leave out its content types or its relationships", core.A("Rows", core.SaysN("xlsx.Rows", "%d row", "%d rows", core.A("Count", rows))), core.A("Columns", core.SaysN("xlsx.Columns", "%d column", "%d columns", core.A("Count", columns)))),
+				core.Says("format.AskForBOrMoreOr9", "Ask for %d B or more, or set fewer rows", core.A("Bare", bare))
+		},
+	}.Plan(r)
 }
 
 func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
-	m, ok := p.Memo.(memo)
-	if !ok {
-		return core.Defect(fmt.Errorf("xlsx: the plan was not produced by this generator"))
-	}
-	return opc.Write(ctx, w, m.pkg)
+	return opc.WritePlan(ctx, w, "xlsx", p)
 }
 
 func parts(rows, columns int, seed uint64, label string) []opc.Part {
@@ -269,39 +199,4 @@ func column(n int) string {
 		n /= 26
 	}
 	return string(out)
-}
-
-func intProperty(props map[string]string, key string, fallback, min, max int) (int, error) {
-	raw, ok := props[key]
-	if !ok || raw == "" {
-		return fallback, nil
-	}
-	n, err := strconv.Atoi(raw)
-	if err != nil {
-		return 0, core.Defect(fmt.Errorf("xlsx: %s must be a whole number, got %q", key, raw))
-	}
-	if n < min || n > max {
-		return 0, core.Defect(fmt.Errorf("xlsx: %s must be between %d and %d, got %d", key, min, max, n))
-	}
-	return n, nil
-}
-
-// minimumBytes is the smallest package this generator can produce.
-//
-// Both label states are measured and the smaller wins, which is not the same
-// thing for all three formats: here the label replaces the filler text of the first cell rather
-// than adding to it, so the labelled workbook is the SMALLER one. In a Word
-// document the label is an extra paragraph and it goes the other way.
-func minimumBytes() int64 {
-	smallest := int64(1) << 62
-	for _, label := range []string{"", format.Request{}.LabelText("xlsx")} {
-		shape, err := opc.Measure(parts(1, 1, 0, label))
-		if err != nil {
-			continue
-		}
-		if shape.Bare < smallest {
-			smallest = shape.Bare
-		}
-	}
-	return smallest
 }

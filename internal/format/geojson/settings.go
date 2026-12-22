@@ -121,7 +121,7 @@ type settings struct {
 func parse(props map[string]string) (settings, error) {
 	values := map[string]string{}
 	for _, p := range properties() {
-		v, err := valueOf(props, p)
+		v, err := format.ValueOf("geojson", props, p)
 		if err != nil {
 			return settings{}, err
 		}
@@ -192,19 +192,6 @@ func (s settings) winding() string {
 		return Reversed
 	}
 	return RFC7946
-}
-
-// valueOf is one setting's value, or its default, refused in the
-// declaration's own words when the declaration does not allow it.
-func valueOf(props map[string]string, p format.Property) (string, error) {
-	v, ok := props[p.Name]
-	if !ok || v == "" {
-		return p.Default, nil
-	}
-	if bad := p.Allows(v); !bad.IsZero() {
-		return "", &format.PropertyValueError{Format: "geojson", Key: p.Name, Value: v, Reason: bad, Remedy: p.Instead()}
-	}
-	return v, nil
 }
 
 // properties is the declaration, in the order parse reads it and a person

@@ -110,17 +110,43 @@ func parseOptions(props map[string]string) (options, error) {
 	return o, nil
 }
 
-func readShape(props map[string]string, o *options) error {
-	v, ok := value(props, "entry_format")
+// readFrom reads a setting whose values are a table: into is what the chosen one
+// stands for, and stated the word itself. Neither moves when it was not stated.
+func readFrom[T any](props map[string]string, key string, table map[string]T, refused core.Said, stated *string, into *T) error {
+	v, ok := value(props, key)
 	if !ok {
 		return nil
 	}
-	s, known := shapes[v]
+	chosen, known := table[v]
 	if !known {
-		return badValue("entry_format", v, core.Says("format.ItIsNotOneOfThe", "it is not one of the shapes this format writes"))
+		return badValue(key, v, refused)
 	}
-	o.shape = s
+	*stated, *into = v, chosen
 	return nil
+}
+
+func readShape(props map[string]string, o *options) error {
+	var word string
+	return readFrom(props, "entry_format", shapes, core.Says("format.ItIsNotOneOfThe", "it is not one of the shapes this format writes"), &word, &o.shape)
+}
+
+func readMethods(props map[string]string, o *options) error {
+	return readFrom(props, "methods", methodSets, core.Says("format.ItHasToBeGetRead", "it has to be get, read or mixed"), &o.methodMix, &o.methods)
+}
+
+func readStatusMix(props map[string]string, o *options) error {
+	return readFrom(props, "status_mix", statusSets, core.Says("format.ItHasToBeRealisticSuccess", "it has to be realistic, success, client-errors or server-errors"), &o.statusMix, &o.statuses)
+}
+
+// readLevelMix reads the severity mix, which only two shapes carry.
+//
+// Unlike status_mix, the set chosen here can move the MINIMUM: the shortest
+// entry a shape can write has to leave room for the longest level it might
+// draw, and quiet draws only INFO. That is why the set is settled here and
+// read back out of options by longestLevel, rather than either of them
+// reaching for the vocabulary directly.
+func readLevelMix(props map[string]string, o *options) error {
+	return readFrom(props, "level_mix", levelSets, core.Says("format.ItHasToBeRealisticQuiet", "it has to be realistic, quiet, errors or debug"), &o.levelMix, &o.levels)
 }
 
 func readLineEnding(props map[string]string, o *options) error {
@@ -166,52 +192,6 @@ func readRate(props map[string]string, o *options) error {
 		return core.Defect(fmt.Errorf("log: rate must be between %d and %d entries per second, got %d", minRate, maxRate, n))
 	}
 	o.rate = n
-	return nil
-}
-
-func readMethods(props map[string]string, o *options) error {
-	v, ok := value(props, "methods")
-	if !ok {
-		return nil
-	}
-	set, known := methodSets[v]
-	if !known {
-		return badValue("methods", v, core.Says("format.ItHasToBeGetRead", "it has to be get, read or mixed"))
-	}
-	o.methodMix, o.methods = v, set
-	return nil
-}
-
-func readStatusMix(props map[string]string, o *options) error {
-	v, ok := value(props, "status_mix")
-	if !ok {
-		return nil
-	}
-	set, known := statusSets[v]
-	if !known {
-		return badValue("status_mix", v, core.Says("format.ItHasToBeRealisticSuccess", "it has to be realistic, success, client-errors or server-errors"))
-	}
-	o.statusMix, o.statuses = v, set
-	return nil
-}
-
-// readLevelMix reads the severity mix, which only two shapes carry.
-//
-// Unlike status_mix, the set chosen here can move the MINIMUM: the shortest
-// entry a shape can write has to leave room for the longest level it might
-// draw, and quiet draws only INFO. That is why the set is settled here and
-// read back out of options by longestLevel, rather than either of them
-// reaching for the vocabulary directly.
-func readLevelMix(props map[string]string, o *options) error {
-	v, ok := value(props, "level_mix")
-	if !ok {
-		return nil
-	}
-	set, known := levelSets[v]
-	if !known {
-		return badValue("level_mix", v, core.Says("format.ItHasToBeRealisticQuiet", "it has to be realistic, quiet, errors or debug"))
-	}
-	o.levelMix, o.levels = v, set
 	return nil
 }
 

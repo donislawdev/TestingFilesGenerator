@@ -255,7 +255,7 @@ type out struct {
 	// scratch is the buffer the words are built in, and lines the writer that
 	// cuts base64, both kept for the whole message rather than made per part.
 	scratch []byte
-	lines   lines
+	lines   core.BrokenLines
 }
 
 func (o *out) put(parts ...string) {

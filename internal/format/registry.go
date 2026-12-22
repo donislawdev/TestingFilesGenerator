@@ -2,6 +2,8 @@ package format
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -272,12 +274,7 @@ func SecretProperties() []string {
 	for _, d := range registry {
 		collectSecrets(d.Properties, seen)
 	}
-	names := make([]string, 0, len(seen))
-	for name := range seen {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	return names
+	return slices.Sorted(maps.Keys(seen))
 }
 
 // collectSecrets adds the names of the secret properties in props to into.
@@ -303,10 +300,5 @@ func IDs() []string {
 }
 
 func idsLocked() []string {
-	out := make([]string, 0, len(registry))
-	for id := range registry {
-		out = append(out, id)
-	}
-	sort.Strings(out)
-	return out
+	return slices.Sorted(maps.Keys(registry))
 }

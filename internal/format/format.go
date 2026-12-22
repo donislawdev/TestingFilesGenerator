@@ -5,7 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"sort"
+	"maps"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -586,11 +587,7 @@ func (d Descriptor) CheckEachProperty(props map[string]string) []error {
 		known[p.Name] = p
 	}
 	// Sorted, so the same recipe always reports the same key first.
-	keys := make([]string, 0, len(props))
-	for k := range props {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
+	keys := slices.Sorted(maps.Keys(props))
 
 	var bad []error
 	for _, k := range keys {

@@ -172,4 +172,8 @@ var probedPart2 = map[string]string{
 	"TestARunOfBatchesFromTheWindowIsReallyDamaged": "red on 0.7.0 as it was released: the first byte of the file was whole and the manifest recorded no damage.",
 	"TestAPresetThatDamagesFilesIsTheSameOnBothSurfaces": "it asserts that the preset damages something - " +
 		"and red on 0.7.0 as it was released, for all seven damaged files of pdf-intake.",
+	"TestEveryFieldOfARecipeTargetReachesTheEngine": "its own canary - a converter that drops the damage, as the one of 0.7.0 did, is caught - " +
+		"and it asserts that the walk reached a field inside a damage, a group of contents, the notes and a range.",
+	"TestARunKeepsItsOwnCopyOfThePresetRecord": "it asserts that the record holds a value given and a value defaulted - " +
+		"and broken on 2026-12-22 by handing over the maps of the expansion themselves: red, writing to the record changed the preset.",
 }

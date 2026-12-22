@@ -1,6 +1,9 @@
 package recipe
 
 import (
+	"maps"
+	"slices"
+
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
 
@@ -103,7 +106,7 @@ func propertiesDraft(raw map[string]scalar) map[string]string {
 		return nil
 	}
 	out := make(map[string]string, len(raw))
-	for _, key := range sortedKeys(raw) {
+	for _, key := range slices.Sorted(maps.Keys(raw)) {
 		s := raw[key]
 		if v, ok := s.value(); ok {
 			out[key] = v
@@ -147,7 +150,7 @@ func damageDraft(entry any) DamageDraft {
 // key a setting of the damage.
 func damageMapDraft(x map[string]any) DamageDraft {
 	d := DamageDraft{}
-	for _, key := range sortedKeysOf(x) {
+	for _, key := range slices.Sorted(maps.Keys(x)) {
 		v, _ := scalarText(x[key])
 		if key == KeyDamageType {
 			d.Type = v

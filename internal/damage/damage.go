@@ -37,7 +37,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"sort"
+	"maps"
+	"slices"
 	"sync"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
@@ -303,10 +304,5 @@ func Names() []string {
 
 // names is the sorted ids. The caller holds the lock.
 func names() []string {
-	out := make([]string, 0, len(registry))
-	for id := range registry {
-		out = append(out, id)
-	}
-	sort.Strings(out)
-	return out
+	return slices.Sorted(maps.Keys(registry))
 }

@@ -605,7 +605,7 @@ func Run(ctx context.Context, files []PlannedFile, opt Options) (*Result, error)
 	// The files are written over several goroutines. Everything that runs
 	// beside anything else lives in parallel.go, including the measurements
 	// that put it there.
-	queue := queueFor(files, limits.Run, widthFor(len(files)))
+	queue := queueFor(files, limits.Run, core.Workers(len(files)))
 	written := writeAll(ctx, files, opt.OutDir, newProgressGate(files, opt.OnProgress), queue)
 	res.noteOverrun(queue.Overrun())
 

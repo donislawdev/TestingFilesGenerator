@@ -88,7 +88,7 @@ type settings struct {
 func parse(props map[string]string) (settings, error) {
 	values := map[string]string{}
 	for _, p := range ownProperties() {
-		v, err := valueOf(props, p)
+		v, err := format.ValueOf(ID, props, p)
 		if err != nil {
 			return settings{}, err
 		}
@@ -110,19 +110,6 @@ func parse(props map[string]string) (settings, error) {
 			Remedy: core.Says("multipart.FieldNameFix", "Use a shorter name, such as file or file[]")}
 	}
 	return s, nil
-}
-
-// valueOf is one setting's value, or its default, refused in the
-// declaration's own words when the declaration does not allow it.
-func valueOf(props map[string]string, p format.Property) (string, error) {
-	v, ok := props[p.Name]
-	if !ok || v == "" {
-		return p.Default, nil
-	}
-	if bad := p.Allows(v); !bad.IsZero() {
-		return "", &format.PropertyValueError{Format: ID, Key: p.Name, Value: v, Reason: bad, Remedy: p.Instead()}
-	}
-	return v, nil
 }
 
 // properties is the declaration, in the order a person meets it: how the

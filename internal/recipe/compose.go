@@ -1,6 +1,8 @@
 package recipe
 
 import (
+	"maps"
+	"slices"
 	"strconv"
 	"unicode/utf8"
 
@@ -177,7 +179,7 @@ func Compose(d Document) ([]byte, error) {
 // refusal Parse words, and dropping it here would turn that into silence.
 func withSection(d Document) yaml.MapSlice {
 	var with yaml.MapSlice
-	for _, name := range sortedKeys(d.With) {
+	for _, name := range slices.Sorted(maps.Keys(d.With)) {
 		with = append(with, yaml.MapItem{Key: name, Value: written(d.With[name])})
 	}
 	return with
@@ -229,7 +231,7 @@ func targetEntry(t TargetDraft) yaml.MapSlice {
 		// Sorted, because map order in Go is randomised and this text is
 		// hashed into the manifest. Two runs of one screen have to compose the
 		// same bytes or recipe_hash would move on its own.
-		for _, name := range sortedKeys(t.Properties) {
+		for _, name := range slices.Sorted(maps.Keys(t.Properties)) {
 			props = append(props, yaml.MapItem{Key: name, Value: written(t.Properties[name])})
 		}
 		entry = append(entry, yaml.MapItem{Key: "properties", Value: props})
@@ -271,7 +273,7 @@ func damageEntries(chain []DamageDraft) []any {
 			continue
 		}
 		one := yaml.MapSlice{{Key: KeyDamageType, Value: written(d.Type)}}
-		for _, name := range sortedKeys(d.Values) {
+		for _, name := range slices.Sorted(maps.Keys(d.Values)) {
 			one = append(one, yaml.MapItem{Key: name, Value: written(d.Values[name])})
 		}
 		out = append(out, one)
@@ -414,7 +416,7 @@ func refuseUnwritable(d Document) error {
 	check("output.dir", d.OutDir)
 	check("output.manifest", d.Manifest)
 	check(KeyExtends, d.Extends)
-	for _, name := range sortedKeys(d.With) {
+	for _, name := range slices.Sorted(maps.Keys(d.With)) {
 		check(KeyWith+"."+name, d.With[name])
 	}
 
@@ -438,7 +440,7 @@ func refuseUnwritable(d Document) error {
 
 		// Sorted, so a document with two bad properties reports them in the
 		// same order twice.
-		for _, name := range sortedKeys(t.Properties) {
+		for _, name := range slices.Sorted(maps.Keys(t.Properties)) {
 			checkIn(where, "properties."+name, t.Properties[name])
 		}
 		for j, c := range t.Contains {
@@ -459,7 +461,7 @@ func unwritableDamage(checkIn func(spot, string, string), where spot, chain []Da
 	for k, d := range chain {
 		broken := where.entry(KeyDamage, k)
 		checkIn(broken, KeyDamageType, d.Type)
-		for _, name := range sortedKeys(d.Values) {
+		for _, name := range slices.Sorted(maps.Keys(d.Values)) {
 			checkIn(broken, name, d.Values[name])
 		}
 	}

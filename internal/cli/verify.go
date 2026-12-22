@@ -7,9 +7,10 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/audit"
@@ -206,11 +207,7 @@ const otherRunExamples = 3
 func echoOtherRuns(diffs []audit.Difference, errOut io.Writer) {
 	byRecord := groupedByRecord(diffs)
 
-	names := make([]string, 0, len(byRecord))
-	for name := range byRecord {
-		names = append(names, name)
-	}
-	sort.Strings(names)
+	names := slices.Sorted(maps.Keys(byRecord))
 
 	for _, name := range names {
 		files := byRecord[name]
