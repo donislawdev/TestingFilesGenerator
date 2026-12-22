@@ -126,6 +126,9 @@ func Open(h Host) fyne.Size {
 			showing = item.ID
 		}
 		looking = item.ID
+		if item.ID == tabPrefs {
+			prefs.ComeBackTo()
+		}
 		// The keyboard follows the person to the screen they moved to. Without
 		// this it stays on a control of the screen they left, which is a Tab
 		// that starts somewhere nobody can see.
@@ -136,7 +139,7 @@ func Open(h Host) fyne.Size {
 	// see closing.go.
 	// One wait for quiet for the whole window, told by every screen, and
 	// stopped with them when the window closes - see tidy.go.
-	out = closeCleanly(h, &closing{screens: []interface{ Stop() }{gen, pre, rec, tools}, busy: busyScreens, working: working,
+	out = closeCleanly(h, &closing{screens: []interface{ Stop() }{gen, pre, rec, tools, prefs}, busy: busyScreens, saving: prefs.Saving, working: working,
 		showing: &showing, looking: &looking, quiet: tidyWhenLeftAlone(h, busyScreens, gen.runner, pre.runner, rec.runner)})
 	// Restart now stands down while any screen is making files, and stands up
 	// again when it stops - told rather than asked, so the button is right
@@ -148,7 +151,7 @@ func Open(h Host) fyne.Size {
 	// A folder or a file dropped onto the window goes to the screen being
 	// looked at, as a key does - wired here, among the work a guard waits for,
 	// because the disk is asked about it on a worker. See dropping.go.
-	offerSettling(h, []interface{ Settled() }{gen, pre, rec, tools, out, wireDropping(h, keyed, &looking)})
+	offerSettling(h, []interface{ Settled() }{gen, pre, rec, tools, prefs, out, wireDropping(h, keyed, &looking)})
 	offerHolding(h, []interface{ HoldBeforeFinishing(func()) }{gen, pre, rec, tools})
 
 	wireKeyboard(h, keyed, &looking)

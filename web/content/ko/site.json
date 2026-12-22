@@ -75,6 +75,13 @@
       "description": "바이너리를 커밋하는 대신 파이프라인에서 테스트 파일을 생성하세요. GitHub Actions 워크플로, GitLab 작업, 종료 코드, PowerShell의 함정."
     },
     {
+      "key": "mcp",
+      "slug": "mcp-server-for-testing",
+      "nav": "MCP 서버",
+      "title": "테스트용 MCP 서버 - Claude, Copilot, Codex로 테스트 파일 만들기",
+      "description": "Claude, Copilot, Codex가 내 컴퓨터에서 실제 테스트 파일을 만듭니다. 정확한 크기의 PDF, DOCX, PNG 또는 CI용 레시피. 로컬에서 실행되며 허용하기 전에는 꺼져 있습니다."
+    },
+    {
       "key": "upload-tests",
       "slug": "file-upload-test-cases",
       "nav": "업로드 테스트 케이스",
@@ -410,6 +417,11 @@
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
+      "q": "AI 어시스턴트가 테스트 파일을 만들 수 있나요?",
+      "a": "네, Claude, Copilot, Codex, Gemini CLI와 MCP 서버를 받는 다른 앱에서 됩니다. 허용하기 전에는 꺼져 있고, 연 폴더 안에서만 작동하며, 파일 대신 레시피를 쓸 수도 있습니다. 0.7.0보다 새로운 버전이 필요합니다.",
+      "code": "tfg mcp allow act --folder ./test-files"
+    },
+    {
       "q": "다음에는 어떤 형식이 추가되나요?",
       "a": "7z와 mp3입니다. 현재 {{ .Facts.FormatCount }}가지 형식이 처음부터 끝까지 동작합니다."
     },
@@ -472,6 +484,10 @@
       "guide-window": {
         "title": "데스크톱 앱",
         "text": "프로그램 창을 화면별로 설명합니다."
+      },
+      "guide-mcp": {
+        "title": "AI 어시스턴트(MCP)",
+        "text": "MCP 서버의 모든 도구, 허용하는 내용, 각 앱의 설정."
       }
     }
   }

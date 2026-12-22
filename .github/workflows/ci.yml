@@ -1154,7 +1154,7 @@ jobs:
         # in somebody else's file.
         run: |
           set -euo pipefail
-          watched='internal/core/registry.go internal/format/registry.go internal/format/nametype.go internal/format/pdf/image.go internal/format/pdf/compress.go internal/format/pdf/scanband.go cmd/tfg/main.go internal/gui/window/run.go internal/gui/run_cgo.go internal/gui/window/tidy.go internal/audit/parallel.go internal/engine/parallel.go internal/gui/window/tools.go internal/gui/window/work.go internal/gui/window/closing.go internal/gui/window/dropping.go internal/gui/window/copycommand.go internal/gui/window/recipeopen.go internal/gui/choosing.go internal/gui/chooser/dialog_windows.go internal/gui/chooser/inspect_windows.go internal/gui/chooser/portal_linux.go internal/format/video/ahead.go internal/mcp/protocol/server.go internal/mcp/protocol/calls.go internal/mcp/protocol/wire.go internal/mcp/protocol/log.go internal/mcp/session.go internal/mcp/jobs.go internal/mcp/plan.go internal/mcp/tidy.go go.mod .github/workflows/ci.yml .github/build-tags .github/race-weights .github/scripts/race_parts.py .github/scripts/guard_part.sh internal/guard/guardpart_test.go'
+          watched='internal/core/registry.go internal/format/registry.go internal/format/nametype.go internal/format/pdf/image.go internal/format/pdf/compress.go internal/format/pdf/scanband.go cmd/tfg/main.go internal/gui/window/run.go internal/gui/run_cgo.go internal/gui/window/tidy.go internal/audit/parallel.go internal/engine/parallel.go internal/gui/window/tools.go internal/gui/window/work.go internal/gui/window/closing.go internal/gui/window/dropping.go internal/gui/window/copycommand.go internal/gui/window/recipeopen.go internal/gui/window/prefassistants.go internal/gui/window/prefassistantswrite.go internal/gui/choosing.go internal/gui/chooser/dialog_windows.go internal/gui/chooser/inspect_windows.go internal/gui/chooser/portal_linux.go internal/format/video/ahead.go internal/mcp/protocol/server.go internal/mcp/protocol/calls.go internal/mcp/protocol/wire.go internal/mcp/protocol/log.go internal/mcp/session.go internal/mcp/jobs.go internal/mcp/plan.go internal/mcp/tidy.go go.mod .github/workflows/ci.yml .github/build-tags .github/race-weights .github/scripts/race_parts.py .github/scripts/guard_part.sh internal/guard/guardpart_test.go'
           # On a pull request there is no "before" - the field belongs to a push
           # - so this asked for something empty and every pull request answered
           # "touched". That quietly undid the decision of 2026-08-20, because
@@ -1804,7 +1804,7 @@ jobs:
         shell: bash
 
   fuzz:
-    name: fuzzing with a time budget
+    name: fuzzing with a time budget (part ${{ matrix.part }} of ${{ matrix.parts }})
     # Weekly and by hand, never on a push. Fuzzing searches without end, so a
     # budget picked to fit a commit gate would be a gate that says "fuzzing
     # passed" after twenty seconds of looking - which is worth less than not
@@ -1816,8 +1816,14 @@ jobs:
     # searching.
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    # Eight targets at five minutes each, plus the build and the baseline pass.
-    timeout-minutes: 60
+    # Ten minutes a target, four or five targets a part, plus the build and the
+    # baseline pass. One part that finds something does not stop the others.
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+        parts: [4]
     env:
       CGO_ENABLED: "0"
     steps:
@@ -1832,19 +1838,32 @@ jobs:
           cache: true
 
       - name: search
-        # One target at a time, because -fuzz takes exactly one. Five minutes
+        # One target at a time, because -fuzz takes exactly one. Ten minutes
         # each - long enough to be a search rather than a gesture, short enough
         # that a weekly run stays cheap.
+        #
+        # The targets are asked of the tests rather than written here. Until
+        # 2026-12-22 there was a list, and FuzzParseDuration was not on it, so
+        # this job had never searched with it. A target that finds something fails
+        # the part after the rest of its targets have had their turn.
         #
         # A finding here is not fixed by this job. It has to be pulled into
         # testdata/fuzz and committed, or it disappears with the runner and the
         # next search starts from nothing.
         run: |
           set -euo pipefail
-          for target in FuzzParseSize FuzzParseRecipe FuzzNameTemplate FuzzCanonicalRecipe FuzzPresetExpansion FuzzChecksumFile FuzzArchiveScan FuzzAssistantMessage; do
+          go test -tags "$(cat .github/build-tags)" ./internal/guard/ -list '^Fuzz' | { grep '^Fuzz' || true; } | sort > targets.txt
+          test "$(wc -l < targets.txt)" -ge "$PARTS" || { echo "the tests listed fewer targets than there are parts:"; cat targets.txt; exit 1; }
+          found=''
+          mapfile -t mine < <(awk -v part="$PART" -v parts="$PARTS" '(NR - 1) % parts == part' targets.txt)
+          for target in "${mine[@]}"; do
             echo "=== $target ==="
-            go test -tags "$(cat .github/build-tags)" ./internal/guard/ -run "^$" -fuzz "^${target}$" -fuzztime 5m
+            go test -tags "$(cat .github/build-tags)" ./internal/guard/ -run "^$" -fuzz "^${target}$" -fuzztime 10m || found="$found $target"
           done
+          test -z "$found" || { echo "these targets found something:$found"; exit 1; }
+        env:
+          PART: ${{ matrix.part }}
+          PARTS: ${{ matrix.parts }}
         shell: bash
 
       - name: keep what was found
@@ -1853,7 +1872,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
-          name: fuzz-findings
+          name: fuzz-findings-${{ matrix.part }}
           path: |
             internal/guard/testdata/fuzz/**
             ~/.cache/go-build/fuzz/**

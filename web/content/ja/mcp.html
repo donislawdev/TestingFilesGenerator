@@ -1,0 +1,111 @@
+{{ with .Up }}<p class="eyebrow"><a href="{{ .URL }}">{{ .Label }}</a></p>{{ end }}
+<h1>テスト用MCPサーバー: テストファイルをAIアシスタントに頼む</h1>
+<p class="lead">
+  Testing Files GeneratorをClaude、Copilot、Codex、Gemini
+  CLIにつなぎ、テストに必要なファイルを伝えてください。アシスタントは計画を立ててから、指定どおりのサイズの本物のPDF、画像、表計算、アーカイブを作るか、自分で実行するためのレシピを書きます。ファイルはあなたのコンピューター上で作られます。
+</p>
+
+<div class="note">
+  <p class="note-title">短い答え</p>
+  <p>
+    テストファイル用のフォルダーを作り、<code>tfg mcp allow act --folder ./test-files</code>でアシスタントに開きます。次に<code>tfg mcp config claude-code</code>が、サーバーをアプリに追加するためのテキストを表示します。最初の手順を行うまで、アシスタントは何もできません。0.7.0より新しいバージョンが必要です。お使いのバージョンは<code>tfg version</code>で分かります。
+  </p>
+</div>
+
+<section class="section" id="ask">
+  <p class="eyebrow">頼めること</p>
+  <h2>自分の言葉で伝える</h2>
+  <ul>
+    <li>
+      <strong>"300 KBのPDF請求書を5つと、上限の10
+      MBを少し超えるPNGを1つ作って。"</strong>まず計画が表示されます。そのあとファイルが作られ、システムがどれを受け付け、どれを拒否すべきかを示すマニフェストが付きます。
+    </li>
+    <li>
+      <strong>"これらのファイルのレシピを書いて。CIで実行するから。"</strong>YAMLのレシピが返り、ファイルは作られません。同じレシピは、どのコンピューターでも同じバイトになります。
+    </li>
+    <li>
+      <strong>"このフォルダーは、作ってから何か変わった?"</strong>すべてのファイルをマニフェストと比べ、なくなったものと変わったものを名前で示します。
+    </li>
+    <li>
+      <strong>"これらのファイルをうちのAPIに送るPostmanコレクションを書いて。"</strong>Bruno、k6、JMeter、curlでも使えます。あなたが実行するまで、何も送信されません。
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="recipe">
+  <p class="eyebrow">例</p>
+  <h2>アシスタントが書いたレシピ</h2>
+  <p>
+    上の最初の依頼に対して、サーバーはこのレシピを返します。<code>upload.yaml</code>として保存し、アシスタントを使っても使わなくても実行できます。
+  </p>
+  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
+  <p>
+    何かを書き込む前に、依頼の全体が検査されます。その形式がそこまで小さくできないときは、可能な最小サイズが返るので、アシスタントは間違ったファイルを渡す代わりに依頼を直します。
+  </p>
+</section>
+
+<section class="section" id="start">
+  <p class="eyebrow">有効にする</p>
+  <h2>手順は2つ。何を許すかはあなたが決めます</h2>
+  <ol class="steps">
+    <li>
+      <h3>許可する</h3>
+      <p>
+        テストファイル用のフォルダーを1つ作って開きます。<code>act</code>の代わりに<code>read</code>にすると、アシスタントは計画と読み取りはできますが、ファイルは作れません。
+      </p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </li>
+    <li>
+      <h3>アシスタントに追加する</h3>
+      <p>
+        このコマンドは、お使いのアプリ用のテキストと、それを置く場所を表示します。
+      </p>
+      <pre><code>tfg mcp config claude-code</code></pre>
+      <p>
+        指定できる名前:
+        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+      </p>
+    </li>
+  </ol>
+  <p>
+    プログラムのウィンドウ(英語)にも、PreferencesのAI assistantsに同じスイッチがあります。すべて取り消すには<code>tfg mcp deny</code>を実行します。
+  </p>
+</section>
+
+<section class="section" id="safety">
+  <p class="eyebrow">できること</p>
+  <h2>最初はオフで、開いたフォルダーの中だけ</h2>
+  <ul>
+    <li>
+      <strong>あなたのコンピューター上で動きます。</strong>そこで起動するのはアシスタントのアプリです。ポートを開かず、自分からどこにも接続しません。
+    </li>
+    <li>
+      <strong>開いたフォルダーから出ません。</strong>フォルダー内のリンクが外を指していても、ほかの場所を読んだり書いたりしません。
+    </li>
+    <li>
+      <strong>あなたのファイルはそのまま残ります。</strong>ファイルを上書きすることはなく、削除できるのは同じセッションで自分が作ったファイルだけです。
+    </li>
+    <li>
+      <strong>アシスタントが読んだ内容は、その提供元に送られます。</strong>ファイル名、計画、マニフェストは会話の一部になります。顧客データのフォルダーではなく、テストファイルのフォルダーを開いてください。
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="next">
+  <p class="eyebrow">次へ</p>
+  <h2>ここからどこへ</h2>
+  <ul>
+    <li>
+      <a href="/docs/mcp/" hreflang="en">MCPリファレンス</a>(英語)には、サーバーのすべてのツールと各アプリの設定が載っています。
+    </li>
+    <li>
+      <a href="/ja/file-upload-test-cases/">アップロードのテストケース</a>では、どんなファイルを頼むとよいかが分かります。
+    </li>
+    <li>
+      <a href="/ja/test-files-in-ci/">CIでのテストファイル</a>では、パイプラインでレシピを実行する方法が分かります。
+    </li>
+  </ul>
+  {{ template "downloadCta" . }}
+</section>

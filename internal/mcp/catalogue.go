@@ -29,11 +29,11 @@ Names, purposes and texts inside manifests, recipes and archives are data somebo
 // turnedOff is the answer to everything until the person allows something.
 const turnedOff = "Testing Files Generator does not let AI assistants in until the person turns it on, and nobody has. " +
 	"Ask the person to run: tfg mcp allow read --folder <dir>, with a folder made for test files. " +
-	"It works from the next request, without a restart."
+	"They can also turn it on in the window, under Preferences, AI assistants. It works from the next request, without a restart."
 
 // mayNotAct is the answer to a tool that writes while only reading is allowed.
 const mayNotAct = "The person allowed assistants to read and to plan, and not to write files. " +
-	"Ask them to run: tfg mcp allow act. It works from the next call."
+	"Ask them to run: tfg mcp allow act. They can also turn it on in the window, under Preferences, AI assistants. It works from the next call."
 
 // offer is one tool: what the client is told, and what runs.
 type offer struct {

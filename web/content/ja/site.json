@@ -75,6 +75,13 @@
       "description": "バイナリをコミットする代わりに、パイプラインでテストファイルを生成。GitHub Actionsのワークフロー、GitLabのジョブ、終了コード、PowerShellの落とし穴。"
     },
     {
+      "key": "mcp",
+      "slug": "mcp-server-for-testing",
+      "nav": "MCPサーバー",
+      "title": "テスト用MCPサーバー - Claude、Copilot、Codexでテストファイル作成",
+      "description": "Claude、Copilot、Codexが、あなたのPC上で本物のテストファイルを作ります。正確なサイズのPDF、DOCX、PNG、またはCI用のレシピ。ローカルで動き、許可するまでオフです。"
+    },
+    {
       "key": "upload-tests",
       "slug": "file-upload-test-cases",
       "nav": "アップロードのテストケース",
@@ -410,6 +417,11 @@
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
+      "q": "AIアシスタントにテストファイルを作らせることはできますか。",
+      "a": "はい。Claude、Copilot、Codex、Gemini CLIなど、MCPサーバーに対応したアプリでできます。許可するまではオフで、開いたフォルダーの中だけで動き、ファイルの代わりにレシピを書くこともできます。0.7.0より新しいバージョンが必要です。",
+      "code": "tfg mcp allow act --folder ./test-files"
+    },
+    {
       "q": "次に対応する形式は何ですか。",
       "a": "7zとmp3です。現在、{{ .Facts.FormatCount }}種類の形式がエンドツーエンドで動作します。"
     },
@@ -472,6 +484,10 @@
       "guide-window": {
         "title": "デスクトップアプリ",
         "text": "ウィンドウを画面ごとに説明します。"
+      },
+      "guide-mcp": {
+        "title": "AIアシスタント(MCP)",
+        "text": "MCPサーバーのすべてのツール、許可できること、各アプリの設定。"
       }
     }
   }

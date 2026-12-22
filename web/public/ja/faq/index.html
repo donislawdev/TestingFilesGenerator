@@ -111,6 +111,7 @@
       <a href="/ja/corrupt-test-files/">破損ファイル</a>
       <a href="/ja/sample-files/">サンプルファイル</a>
       <a href="/ja/test-files-in-ci/">CIでのテストファイル</a>
+      <a href="/ja/mcp-server-for-testing/">MCPサーバー</a>
     </nav>
     <details class="langmenu">
       <summary aria-label="言語: 日本語">
@@ -203,6 +204,13 @@
     </div>
   </details>
   <details class="qa">
+    <summary><h2>AIアシスタントにテストファイルを作らせることはできますか。</h2></summary>
+    <div class="qa-body">
+      <p>はい。Claude、Copilot、Codex、Gemini CLIなど、MCPサーバーに対応したアプリでできます。許可するまではオフで、開いたフォルダーの中だけで動き、ファイルの代わりにレシピを書くこともできます。0.7.0より新しいバージョンが必要です。</p>
+      <pre><code>tfg mcp allow act --folder ./test-files</code></pre>
+    </div>
+  </details>
+  <details class="qa">
     <summary><h2>次に対応する形式は何ですか。</h2></summary>
     <div class="qa-body">
       <p>7zとmp3です。現在、34種類の形式がエンドツーエンドで動作します。</p>
@@ -275,6 +283,11 @@
     },
     {
       "@type": "Question",
+      "name": "AIアシスタントにテストファイルを作らせることはできますか。",
+      "acceptedAnswer": { "@type": "Answer", "text": "はい。Claude、Copilot、Codex、Gemini CLIなど、MCPサーバーに対応したアプリでできます。許可するまではオフで、開いたフォルダーの中だけで動き、ファイルの代わりにレシピを書くこともできます。0.7.0より新しいバージョンが必要です。" }
+    },
+    {
+      "@type": "Question",
       "name": "次に対応する形式は何ですか。",
       "acceptedAnswer": { "@type": "Answer", "text": "7zとmp3です。現在、34種類の形式がエンドツーエンドで動作します。" }
     },
@@ -339,6 +352,7 @@
         <li><a href="/ja/corrupt-test-files/">破損ファイル</a></li>
         <li><a href="/ja/sample-files/">サンプルファイル</a></li>
         <li><a href="/ja/test-files-in-ci/">CIでのテストファイル</a></li>
+        <li><a href="/ja/mcp-server-for-testing/">MCPサーバー</a></li>
       </ul>
     </div>
   </div>

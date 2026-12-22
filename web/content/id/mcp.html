@@ -1,0 +1,132 @@
+{{ with .Up }}<p class="eyebrow"><a href="{{ .URL }}">{{ .Label }}</a></p>{{ end }}
+<h1>Server MCP untuk pengujian: minta file uji kepada asisten AI Anda</h1>
+<p class="lead">
+  Hubungkan Testing Files Generator ke Claude, Copilot, Codex, atau Gemini CLI dan katakan file apa yang
+  dibutuhkan tes Anda. Asisten merencanakannya, lalu membuat PDF, gambar, spreadsheet, dan arsip
+  sungguhan persis dengan ukuran yang Anda sebutkan, atau menulis resep yang Anda jalankan sendiri. File
+  dibuat di komputer Anda.
+</p>
+
+<div class="note">
+  <p class="note-title">Jawaban singkat</p>
+  <p>
+    Buat folder untuk file uji dan buka untuk asisten dengan
+    <code>tfg mcp allow act --folder ./test-files</code>. Lalu <code>tfg mcp config claude-code</code>
+    mencetak teks yang menambahkan server ke aplikasi Anda. Tanpa langkah pertama, asisten tidak bisa
+    melakukan apa pun. Anda memerlukan versi yang lebih baru dari 0.7.0, dan <code>tfg version</code>
+    menunjukkan versi Anda.
+  </p>
+</div>
+
+<section class="section" id="ask">
+  <p class="eyebrow">Apa yang bisa diminta</p>
+  <h2>Katakan dengan kata-kata Anda sendiri</h2>
+  <ul>
+    <li>
+      <strong>"Buat lima faktur PDF berukuran 300 KB dan satu PNG sedikit di atas batas 10 MB
+      kami."</strong> Anda melihat rencananya dulu. Setelah itu file dibuat, dengan manifes yang
+      menyatakan mana yang harus diterima sistem Anda dan mana yang harus ditolak.
+    </li>
+    <li>
+      <strong>"Tuliskan resep untuk file-file ini, akan saya jalankan di CI."</strong> Anda mendapat
+      resep dalam YAML dan tidak ada file yang dibuat. Resep yang sama menghasilkan byte yang sama di
+      setiap komputer.
+    </li>
+    <li>
+      <strong>"Apakah ada yang berubah di folder ini sejak kita membuatnya?"</strong> Setiap file
+      dibandingkan dengan manifesnya, dan yang hilang serta yang berubah disebutkan namanya.
+    </li>
+    <li>
+      <strong>"Tuliskan koleksi Postman yang mengirim file-file ini ke API kami."</strong> Bisa juga
+      untuk Bruno, k6, JMeter, dan curl. Tidak ada yang dikirim sampai Anda menjalankannya.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="recipe">
+  <p class="eyebrow">Contoh</p>
+  <h2>Resep dari asisten</h2>
+  <p>
+    Inilah resep yang dijawab server untuk permintaan pertama di atas. Simpan sebagai
+    <code>upload.yaml</code> dan jalankan, dengan atau tanpa asisten:
+  </p>
+  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
+  <p>
+    Seluruh permintaan diperiksa sebelum apa pun ditulis. Jika sebuah format tidak bisa sekecil itu,
+    jawabannya menyebutkan ukuran terkecilnya, sehingga asisten memperbaiki permintaan alih-alih memberi
+    Anda file yang salah.
+  </p>
+</section>
+
+<section class="section" id="start">
+  <p class="eyebrow">Nyalakan</p>
+  <h2>Dua langkah, dan Anda yang menentukan apa yang boleh dilakukannya</h2>
+  <ol class="steps">
+    <li>
+      <h3>Izinkan</h3>
+      <p>
+        Buat satu folder untuk file uji dan buka. Dengan <code>read</code> sebagai ganti
+        <code>act</code>, asisten bisa merencanakan dan membaca, tetapi tidak bisa membuat file:
+      </p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </li>
+    <li>
+      <h3>Tambahkan ke asisten Anda</h3>
+      <p>
+        Perintah ini mencetak teks untuk aplikasi Anda dan menyebutkan di mana teks itu diletakkan:
+      </p>
+      <pre><code>tfg mcp config claude-code</code></pre>
+      <p>
+        Nama yang dikenalnya:
+        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+      </p>
+    </li>
+  </ol>
+  <p>
+    Jendela program (dalam bahasa Inggris) punya sakelar yang sama di Preferences, AI assistants. Untuk
+    menarik semuanya kembali, jalankan <code>tfg mcp deny</code>.
+  </p>
+</section>
+
+<section class="section" id="safety">
+  <p class="eyebrow">Apa yang boleh dilakukannya</p>
+  <h2>Mati secara bawaan, dan hanya di folder yang Anda buka</h2>
+  <ul>
+    <li>
+      <strong>Ia berjalan di komputer Anda.</strong> Aplikasi asisten yang memulainya di sana. Ia tidak
+      membuka port dan tidak membuat koneksi sendiri.
+    </li>
+    <li>
+      <strong>Ia tetap di folder yang dibuka.</strong> Ia tidak membaca dan tidak menulis di tempat
+      lain, bahkan ketika tautan di dalam folder mengarah ke luar.
+    </li>
+    <li>
+      <strong>File Anda tetap seperti adanya.</strong> Ia tidak pernah menimpa file, dan hanya bisa
+      menghapus file yang dibuatnya sendiri dalam sesi yang sama.
+    </li>
+    <li>
+      <strong>Yang dibaca asisten sampai ke pembuatnya.</strong> Nama file, rencana, dan manifes menjadi
+      bagian dari percakapan. Bukalah folder berisi file uji, bukan folder berisi data pelanggan.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="next">
+  <p class="eyebrow">Berikutnya</p>
+  <h2>Ke mana dari sini</h2>
+  <ul>
+    <li>
+      <a href="/docs/mcp/" hreflang="en">Referensi MCP</a> (dalam bahasa Inggris) memuat setiap alat
+      server dan penyiapan setiap aplikasi.
+    </li>
+    <li>
+      <a href="/id/kasus-uji-unggah-file/">Kasus uji unggah</a> menunjukkan file apa yang layak diminta.
+    </li>
+    <li>
+      <a href="/id/file-uji-di-ci/">File uji di CI</a> menunjukkan cara menjalankan resep di pipeline.
+    </li>
+  </ul>
+  {{ template "downloadCta" . }}
+</section>

@@ -111,6 +111,7 @@
       <a href="/vi/tep-kiem-thu-bi-hong/">Tệp bị hỏng</a>
       <a href="/vi/tep-mau/">Tệp mẫu</a>
       <a href="/vi/tep-kiem-thu-trong-ci/">Tệp kiểm thử trong CI</a>
+      <a href="/vi/may-chu-mcp-cho-kiem-thu/">Máy chủ MCP</a>
     </nav>
     <details class="langmenu">
       <summary aria-label="Ngôn ngữ: Tiếng Việt">
@@ -205,6 +206,13 @@
     </div>
   </details>
   <details class="qa">
+    <summary><h2>Trợ lý AI của tôi có tạo được tệp kiểm thử không?</h2></summary>
+    <div class="qa-body">
+      <p>Có, trong Claude, Copilot, Codex, Gemini CLI và các ứng dụng khác nhận máy chủ MCP. Nó tắt cho đến khi bạn cho phép, chỉ làm việc trong các thư mục bạn mở, và có thể viết công thức thay cho các tệp. Cần phiên bản mới hơn 0.7.0.</p>
+      <pre><code>tfg mcp allow act --folder ./test-files</code></pre>
+    </div>
+  </details>
+  <details class="qa">
     <summary><h2>Những định dạng nào sắp có?</h2></summary>
     <div class="qa-body">
       <p>7z và mp3. Hôm nay có 34 định dạng hoạt động trọn vẹn từ đầu đến cuối.</p>
@@ -277,6 +285,11 @@
     },
     {
       "@type": "Question",
+      "name": "Trợ lý AI của tôi có tạo được tệp kiểm thử không?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Có, trong Claude, Copilot, Codex, Gemini CLI và các ứng dụng khác nhận máy chủ MCP. Nó tắt cho đến khi bạn cho phép, chỉ làm việc trong các thư mục bạn mở, và có thể viết công thức thay cho các tệp. Cần phiên bản mới hơn 0.7.0." }
+    },
+    {
+      "@type": "Question",
       "name": "Những định dạng nào sắp có?",
       "acceptedAnswer": { "@type": "Answer", "text": "7z và mp3. Hôm nay có 34 định dạng hoạt động trọn vẹn từ đầu đến cuối." }
     },
@@ -344,6 +357,7 @@
         <li><a href="/vi/tep-kiem-thu-bi-hong/">Tệp bị hỏng</a></li>
         <li><a href="/vi/tep-mau/">Tệp mẫu</a></li>
         <li><a href="/vi/tep-kiem-thu-trong-ci/">Tệp kiểm thử trong CI</a></li>
+        <li><a href="/vi/may-chu-mcp-cho-kiem-thu/">Máy chủ MCP</a></li>
       </ul>
     </div>
   </div>

@@ -1,0 +1,131 @@
+{{ with .Up }}<p class="eyebrow"><a href="{{ .URL }}">{{ .Label }}</a></p>{{ end }}
+<h1>Máy chủ MCP cho kiểm thử: nhờ trợ lý AI tạo tệp kiểm thử</h1>
+<p class="lead">
+  Kết nối Testing Files Generator với Claude, Copilot, Codex hoặc Gemini CLI và nói bài kiểm thử của bạn
+  cần những tệp nào. Trợ lý lên kế hoạch, rồi tạo PDF, ảnh, bảng tính và tệp nén thật đúng kích thước
+  bạn nêu, hoặc viết một công thức để bạn tự chạy. Các tệp được tạo trên máy của bạn.
+</p>
+
+<div class="note">
+  <p class="note-title">Câu trả lời ngắn</p>
+  <p>
+    Tạo một thư mục cho tệp kiểm thử và mở nó cho trợ lý bằng
+    <code>tfg mcp allow act --folder ./test-files</code>. Sau đó <code>tfg mcp config claude-code</code>
+    in ra đoạn văn bản thêm máy chủ vào ứng dụng của bạn. Nếu chưa làm bước đầu, trợ lý không làm được
+    gì. Bạn cần phiên bản mới hơn 0.7.0, và <code>tfg version</code> cho biết phiên bản của bạn.
+  </p>
+</div>
+
+<section class="section" id="ask">
+  <p class="eyebrow">Có thể nhờ những gì</p>
+  <h2>Nói bằng lời của bạn</h2>
+  <ul>
+    <li>
+      <strong>"Tạo năm hóa đơn PDF 300 KB và một PNG vừa vượt giới hạn 10 MB của chúng tôi."</strong>
+      Bạn xem kế hoạch trước. Sau đó các tệp được tạo, kèm một manifest nói hệ thống của bạn nên nhận
+      tệp nào và nên từ chối tệp nào.
+    </li>
+    <li>
+      <strong>"Viết cho tôi công thức của các tệp này, tôi sẽ chạy nó trong CI."</strong> Bạn nhận một
+      công thức YAML và không có tệp nào được tạo. Cùng một công thức cho ra cùng các byte trên mọi máy.
+    </li>
+    <li>
+      <strong>"Có gì trong thư mục này thay đổi kể từ khi chúng ta tạo nó không?"</strong> Mỗi tệp được
+      so với manifest của nó, và các tệp bị thiếu hoặc đã đổi được nêu tên.
+    </li>
+    <li>
+      <strong>"Viết một bộ sưu tập Postman gửi các tệp này tới API của chúng tôi."</strong> Cũng dùng
+      được cho Bruno, k6, JMeter và curl. Không có gì được gửi cho đến khi bạn chạy nó.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="recipe">
+  <p class="eyebrow">Ví dụ</p>
+  <h2>Một công thức từ trợ lý</h2>
+  <p>
+    Đây là công thức máy chủ trả lời cho yêu cầu đầu tiên ở trên. Lưu nó thành <code>upload.yaml</code>
+    rồi chạy, có hoặc không có trợ lý:
+  </p>
+  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
+  <p>
+    Toàn bộ yêu cầu được kiểm tra trước khi ghi bất cứ thứ gì. Khi một định dạng không thể nhỏ đến vậy,
+    câu trả lời nêu kích thước nhỏ nhất của nó, nên trợ lý sửa yêu cầu thay vì đưa bạn một tệp sai.
+  </p>
+</section>
+
+<section class="section" id="start">
+  <p class="eyebrow">Bật lên</p>
+  <h2>Hai bước, và bạn quyết định nó được làm gì</h2>
+  <ol class="steps">
+    <li>
+      <h3>Cho phép</h3>
+      <p>
+        Tạo một thư mục cho tệp kiểm thử rồi mở nó. Với <code>read</code> thay cho <code>act</code>, trợ
+        lý có thể lên kế hoạch và đọc, nhưng không tạo được tệp:
+      </p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </li>
+    <li>
+      <h3>Thêm vào trợ lý của bạn</h3>
+      <p>
+        Lệnh này in ra văn bản cho ứng dụng của bạn và nói đặt nó ở đâu:
+      </p>
+      <pre><code>tfg mcp config claude-code</code></pre>
+      <p>
+        Những tên nó biết:
+        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+      </p>
+    </li>
+  </ol>
+  <p>
+    Cửa sổ chương trình (bằng tiếng Anh) có cùng các công tắc trong Preferences, AI assistants. Để thu
+    hồi tất cả, chạy <code>tfg mcp deny</code>.
+  </p>
+</section>
+
+<section class="section" id="safety">
+  <p class="eyebrow">Nó được làm gì</p>
+  <h2>Tắt theo mặc định và chỉ trong các thư mục bạn mở</h2>
+  <ul>
+    <li>
+      <strong>Nó chạy trên máy của bạn.</strong> Ứng dụng trợ lý khởi động nó ở đó. Nó không mở cổng nào
+      và không tự kết nối tới đâu.
+    </li>
+    <li>
+      <strong>Nó ở trong các thư mục đã mở.</strong> Nó không đọc hay ghi ở nơi nào khác, kể cả khi một
+      liên kết trong thư mục dẫn ra ngoài.
+    </li>
+    <li>
+      <strong>Tệp của bạn giữ nguyên như cũ.</strong> Nó không bao giờ ghi đè tệp, và chỉ có thể xóa
+      những tệp do chính nó tạo trong cùng phiên.
+    </li>
+    <li>
+      <strong>Những gì trợ lý đọc sẽ tới công ty làm ra nó.</strong> Tên tệp, kế hoạch và manifest trở
+      thành một phần của cuộc trò chuyện. Hãy mở thư mục chứa tệp kiểm thử, đừng mở thư mục có dữ liệu
+      khách hàng.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="next">
+  <p class="eyebrow">Tiếp theo</p>
+  <h2>Đi đâu từ đây</h2>
+  <ul>
+    <li>
+      <a href="/docs/mcp/" hreflang="en">Tài liệu tham chiếu MCP</a> (tiếng Anh) liệt kê mọi công cụ của
+      máy chủ và cách thiết lập từng ứng dụng.
+    </li>
+    <li>
+      <a href="/vi/truong-hop-kiem-thu-tai-len/">Trường hợp kiểm thử tải lên</a> cho thấy nên nhờ tạo
+      những tệp nào.
+    </li>
+    <li>
+      <a href="/vi/tep-kiem-thu-trong-ci/">Tệp kiểm thử trong CI</a> cho thấy cách chạy công thức trong
+      pipeline.
+    </li>
+  </ul>
+  {{ template "downloadCta" . }}
+</section>

@@ -75,6 +75,13 @@
       "description": "在流程中產生測試檔案，而不是提交二進位檔案：GitHub Actions 工作流程、GitLab 作業、讓建置失敗的結束碼，以及 PowerShell 的陷阱。"
     },
     {
+      "key": "mcp",
+      "slug": "mcp-server-for-testing",
+      "nav": "MCP 伺服器",
+      "title": "用於測試的 MCP 伺服器 - 讓 Claude、Copilot、Codex 產生測試檔案",
+      "description": "讓 Claude、Copilot 或 Codex 在你的電腦上產生真實的測試檔案：大小精確的 PDF、DOCX、PNG，或一份用於 CI 的配方。在本機執行，未經你允許一律關閉。"
+    },
+    {
       "key": "upload-tests",
       "slug": "file-upload-test-cases",
       "nav": "上傳測試案例",
@@ -410,6 +417,11 @@
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
+      "q": "我的 AI 助理能產生測試檔案嗎？",
+      "a": "能，在 Claude、Copilot、Codex、Gemini CLI 以及其他支援 MCP 伺服器的應用程式裡都可以。在你允許之前它是關閉的，只在你開放的資料夾裡運作，也可以不產生檔案而是寫一份配方。需要比 0.7.0 更新的版本。",
+      "code": "tfg mcp allow act --folder ./test-files"
+    },
+    {
       "q": "接下來會支援哪些格式？",
       "a": "7z 與 mp3。目前有 {{ .Facts.FormatCount }} 種格式可以端到端使用。"
     },
@@ -472,6 +484,10 @@
       "guide-window": {
         "title": "桌面應用程式",
         "text": "逐一介紹程式視窗的每個畫面。"
+      },
+      "guide-mcp": {
+        "title": "AI 助理（MCP）",
+        "text": "MCP 伺服器的每個工具、你允許了什麼，以及每個應用程式的設定方法。"
       }
     }
   }

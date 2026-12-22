@@ -1,0 +1,135 @@
+{{ with .Up }}<p class="eyebrow"><a href="{{ .URL }}">{{ .Label }}</a></p>{{ end }}
+<h1>MCP-server voor testen: vraag je AI-assistent om de testbestanden</h1>
+<p class="lead">
+  Verbind Testing Files Generator met Claude, Copilot, Codex of Gemini CLI en zeg welke bestanden je
+  test nodig heeft. De assistent plant ze en maakt dan echte pdf's, afbeeldingen, spreadsheets en
+  archieven van precies de grootte die je noemt, of schrijft een recept dat je zelf uitvoert. De
+  bestanden worden op je eigen computer gemaakt.
+</p>
+
+<div class="note">
+  <p class="note-title">Het korte antwoord</p>
+  <p>
+    Maak een map voor testbestanden en open die voor de assistent met
+    <code>tfg mcp allow act --folder ./test-files</code>. Daarna toont
+    <code>tfg mcp config claude-code</code> de tekst die de server aan je app toevoegt. Zonder de eerste
+    stap kan de assistent niets doen. Je hebt een nieuwere versie dan 0.7.0 nodig, en
+    <code>tfg version</code> toont de jouwe.
+  </p>
+</div>
+
+<section class="section" id="ask">
+  <p class="eyebrow">Wat je kunt vragen</p>
+  <h2>Zeg het in je eigen woorden</h2>
+  <ul>
+    <li>
+      <strong>"Maak vijf pdf-facturen van 300 KB en één PNG net boven onze limiet van 10 MB."</strong>
+      Je ziet eerst het plan. Daarna worden de bestanden gemaakt, met een manifest dat zegt welke je
+      systeem moet accepteren en welke het moet weigeren.
+    </li>
+    <li>
+      <strong>"Schrijf een recept voor deze bestanden, ik voer het uit in CI."</strong> Je krijgt een
+      recept in YAML en er wordt geen bestand gemaakt. Hetzelfde recept geeft op elke computer dezelfde
+      bytes.
+    </li>
+    <li>
+      <strong>"Is er iets in deze map veranderd sinds we hem hebben gemaakt?"</strong> Elk bestand wordt
+      met zijn manifest vergeleken, en ontbrekende en gewijzigde bestanden worden genoemd.
+    </li>
+    <li>
+      <strong>"Schrijf een Postman-collectie die deze bestanden naar onze API stuurt."</strong> Het
+      werkt ook voor Bruno, k6, JMeter en curl. Er wordt niets verstuurd tot je het uitvoert.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="recipe">
+  <p class="eyebrow">Een voorbeeld</p>
+  <h2>Een recept van de assistent</h2>
+  <p>
+    Met dit recept antwoordt de server op het eerste verzoek hierboven. Sla het op als
+    <code>upload.yaml</code> en voer het uit, met of zonder de assistent:
+  </p>
+  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
+  <p>
+    Het hele verzoek wordt gecontroleerd voordat er iets wordt geschreven. Als een formaat niet zo klein
+    kan zijn, noemt het antwoord de kleinste grootte, zodat de assistent het verzoek verbetert in plaats
+    van je een verkeerd bestand te geven.
+  </p>
+</section>
+
+<section class="section" id="start">
+  <p class="eyebrow">Aanzetten</p>
+  <h2>Twee stappen, en jij bepaalt wat hij mag</h2>
+  <ol class="steps">
+    <li>
+      <h3>Sta het toe</h3>
+      <p>
+        Maak één map voor testbestanden en open die. Met <code>read</code> in plaats van
+        <code>act</code> kan de assistent plannen en lezen, maar geen bestanden maken:
+      </p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </li>
+    <li>
+      <h3>Voeg het toe aan je assistent</h3>
+      <p>
+        Deze opdracht toont de tekst voor je app en zegt waar die hoort:
+      </p>
+      <pre><code>tfg mcp config claude-code</code></pre>
+      <p>
+        De namen die hij kent:
+        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+      </p>
+    </li>
+  </ol>
+  <p>
+    Het venster van het programma (in het Engels) heeft dezelfde schakelaars onder Preferences, AI
+    assistants. Alles terugnemen doe je met <code>tfg mcp deny</code>.
+  </p>
+</section>
+
+<section class="section" id="safety">
+  <p class="eyebrow">Wat hij mag</p>
+  <h2>Standaard uit, en alleen in de mappen die je opent</h2>
+  <ul>
+    <li>
+      <strong>Hij draait op je computer.</strong> Daar start de app van de assistent hem. Hij opent geen
+      poort en maakt zelf geen verbinding.
+    </li>
+    <li>
+      <strong>Hij blijft in de geopende mappen.</strong> Hij leest en schrijft nergens anders, ook niet
+      als een link in een map naar buiten leidt.
+    </li>
+    <li>
+      <strong>Je bestanden blijven zoals ze zijn.</strong> Hij overschrijft nooit een bestand en kan
+      alleen bestanden verwijderen die hij in dezelfde sessie zelf heeft gemaakt.
+    </li>
+    <li>
+      <strong>Wat de assistent leest, gaat naar de maker ervan.</strong> Bestandsnamen, plannen en
+      manifesten worden deel van het gesprek. Open een map met testbestanden, niet een met
+      klantgegevens.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="next">
+  <p class="eyebrow">Verder</p>
+  <h2>Waar je vandaar heen kunt</h2>
+  <ul>
+    <li>
+      <a href="/docs/mcp/" hreflang="en">De MCP-referentie</a> (in het Engels) noemt elk hulpmiddel van
+      de server en de instelling van elke app.
+    </li>
+    <li>
+      <a href="/nl/testgevallen-bestandsupload/">Testgevallen voor upload</a> laten zien om welke
+      bestanden het de moeite waard is te vragen.
+    </li>
+    <li>
+      <a href="/nl/testbestanden-in-ci/">Testbestanden in CI</a> laat zien hoe je het recept in een
+      pipeline uitvoert.
+    </li>
+  </ul>
+  {{ template "downloadCta" . }}
+</section>

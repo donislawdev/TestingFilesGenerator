@@ -62,6 +62,13 @@ var mayBeConcurrent = map[string]string{
 	// not answer took 21.0 s on 2026-11-26. The newest press wins, counted on
 	// the interface thread, and a guard waits on the group.
 	"internal/gui/window/copycommand.go": "where tfg is gets asked beside the window, so a folder on PATH that does not answer cannot freeze it",
+	// The same search behind Copy setup, and the changes of what assistants may
+	// do, both added 2026-12-22 (docs/MCP-2026-12-22.md section 14.5). A change
+	// waits its turn behind another program changing the same file, three
+	// seconds behind one that was killed. Presses wait in a list under a lock,
+	// and closing the window waits for the list to be written.
+	"internal/gui/window/prefassistants.go":      "where tfg is gets asked beside the window for the setup of an assistant app, as Copy command asks it",
+	"internal/gui/window/prefassistantswrite.go": "what assistants may do is written beside the window, one press after another, so waiting for a turn cannot freeze it",
 	// The same kind of wait again: Open recipe reads a file the person chose,
 	// which may sit on a network host, and judging a recipe at the size limit
 	// takes about a second (docs/OPEN-RECIPE-2026-12-07.md). The answer comes

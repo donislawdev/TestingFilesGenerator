@@ -1,0 +1,131 @@
+{{ with .Up }}<p class="eyebrow"><a href="{{ .URL }}">{{ .Label }}</a></p>{{ end }}
+<h1>MCP server pro testování: požádejte o testovací soubory AI asistenta</h1>
+<p class="lead">
+  Připojte Testing Files Generator ke Claude, Copilotu, Codexu nebo Gemini CLI a řekněte, jaké soubory
+  váš test potřebuje. Asistent je naplánuje a pak vytvoří skutečná PDF, obrázky, tabulky a archivy
+  přesně té velikosti, kterou uvedete, nebo napíše recept, který spustíte sami. Soubory vznikají na
+  vašem počítači.
+</p>
+
+<div class="note">
+  <p class="note-title">Stručná odpověď</p>
+  <p>
+    Vytvořte složku pro testovací soubory a otevřete ji asistentovi příkazem
+    <code>tfg mcp allow act --folder ./test-files</code>. Potom <code>tfg mcp config claude-code</code>
+    vypíše text, který přidá server do vaší aplikace. Bez prvního kroku asistent nemůže nic. Potřebujete
+    verzi novější než 0.7.0 a <code>tfg version</code> ukáže tu vaši.
+  </p>
+</div>
+
+<section class="section" id="ask">
+  <p class="eyebrow">O co požádat</p>
+  <h2>Řekněte to vlastními slovy</h2>
+  <ul>
+    <li>
+      <strong>"Vytvoř pět PDF faktur po 300 KB a jedno PNG těsně nad naším limitem 10 MB."</strong>
+      Nejdřív uvidíte plán. Potom vzniknou soubory s manifestem, který říká, které z nich má váš systém
+      přijmout a které odmítnout.
+    </li>
+    <li>
+      <strong>"Napiš mi recept na tyhle soubory, spustím ho v CI."</strong> Dostanete recept v YAML a
+      žádný soubor nevznikne. Stejný recept dá na každém počítači stejné bajty.
+    </li>
+    <li>
+      <strong>"Změnilo se něco v této složce od chvíle, kdy jsme ji vytvořili?"</strong> Každý soubor se
+      porovná se svým manifestem a chybějící a změněné se vyjmenují.
+    </li>
+    <li>
+      <strong>"Napiš kolekci pro Postman, která tyhle soubory pošle na naše API."</strong> Funguje to i
+      pro Bruno, k6, JMeter a curl. Nic se neodešle, dokud to nespustíte.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="recipe">
+  <p class="eyebrow">Příklad</p>
+  <h2>Recept od asistenta</h2>
+  <p>
+    Tímto receptem server odpovídá na první prosbu výše. Uložte ho jako <code>upload.yaml</code> a
+    spusťte, s asistentem nebo bez něj:
+  </p>
+  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
+  <p>
+    Celá žádost se zkontroluje dřív, než se cokoli zapíše. Když formát nemůže být tak malý, odpověď
+    uvede jeho nejmenší velikost, takže asistent žádost opraví, místo aby vám dal špatný soubor.
+  </p>
+</section>
+
+<section class="section" id="start">
+  <p class="eyebrow">Zapnutí</p>
+  <h2>Dva kroky a vy rozhodujete, co smí</h2>
+  <ol class="steps">
+    <li>
+      <h3>Povolte ho</h3>
+      <p>
+        Vytvořte jednu složku pro testovací soubory a otevřete ji. S <code>read</code> místo
+        <code>act</code> může asistent plánovat a číst, ale nemůže vytvářet soubory:
+      </p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </li>
+    <li>
+      <h3>Přidejte ho k asistentovi</h3>
+      <p>
+        Tento příkaz vypíše text pro vaši aplikaci a řekne, kam patří:
+      </p>
+      <pre><code>tfg mcp config claude-code</code></pre>
+      <p>
+        Názvy, které zná:
+        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+      </p>
+    </li>
+  </ol>
+  <p>
+    Okno programu (v angličtině) má stejné přepínače v Preferences, AI assistants. Vše vezmete zpět
+    příkazem <code>tfg mcp deny</code>.
+  </p>
+</section>
+
+<section class="section" id="safety">
+  <p class="eyebrow">Co smí</p>
+  <h2>Ve výchozím stavu vypnutý a jen ve složkách, které otevřete</h2>
+  <ul>
+    <li>
+      <strong>Běží na vašem počítači.</strong> Tam ho spouští aplikace asistenta. Neotevírá žádný port a
+      sám se k ničemu nepřipojuje.
+    </li>
+    <li>
+      <strong>Zůstává v otevřených složkách.</strong> Nikde jinde nečte ani nezapisuje, ani když odkaz
+      ve složce vede ven.
+    </li>
+    <li>
+      <strong>Vaše soubory zůstanou, jak jsou.</strong> Nikdy soubor nepřepíše a odstranit může jen ty,
+      které sám vytvořil ve stejné relaci.
+    </li>
+    <li>
+      <strong>Co asistent přečte, jde k jeho výrobci.</strong> Názvy souborů, plány a manifesty se
+      stanou součástí konverzace. Otevřete složku s testovacími soubory, ne s daty zákazníků.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="next">
+  <p class="eyebrow">Dál</p>
+  <h2>Kam jít odtud</h2>
+  <ul>
+    <li>
+      <a href="/docs/mcp/" hreflang="en">Referenční příručka MCP</a> (anglicky) uvádí každý nástroj
+      serveru a nastavení každé aplikace.
+    </li>
+    <li>
+      <a href="/cs/testovaci-pripady-nahravani-souboru/">Testovací případy nahrávání</a> ukazují, o
+      které soubory stojí za to požádat.
+    </li>
+    <li>
+      <a href="/cs/testovaci-soubory-v-ci/">Testovací soubory v CI</a> ukazují, jak recept spustit v
+      pipeline.
+    </li>
+  </ul>
+  {{ template "downloadCta" . }}
+</section>

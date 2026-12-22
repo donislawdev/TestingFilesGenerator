@@ -31,6 +31,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/test-files-in-ci/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/mcp-server-for-testing/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/file-upload-test-cases/</loc>
   </url>
   <url>
@@ -59,6 +62,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/docs/desktop-app/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/docs/mcp/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/tools/</loc>
@@ -119,6 +125,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/ar/test-files-in-ci/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/ar/mcp-server-for-testing/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/ar/file-upload-test-cases/</loc>
@@ -184,6 +193,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/cs/testovaci-soubory-v-ci/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/cs/mcp-server-pro-testovani/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/cs/testovaci-pripady-nahravani-souboru/</loc>
   </url>
   <url>
@@ -245,6 +257,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/de/testdateien-in-ci/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/de/mcp-server-fuer-tests/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/de/testfaelle-datei-upload/</loc>
@@ -310,6 +325,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/es/archivos-de-prueba-en-ci/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/es/servidor-mcp-para-pruebas/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/es/casos-de-prueba-de-subida-de-archivos/</loc>
   </url>
   <url>
@@ -371,6 +389,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/fr/fichiers-de-test-en-ci/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/fr/serveur-mcp-pour-les-tests/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/fr/cas-de-test-envoi-de-fichiers/</loc>
@@ -436,6 +457,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/hi/test-files-in-ci/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/hi/mcp-server-for-testing/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/hi/file-upload-test-cases/</loc>
   </url>
   <url>
@@ -497,6 +521,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/id/file-uji-di-ci/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/id/server-mcp-untuk-pengujian/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/id/kasus-uji-unggah-file/</loc>
@@ -562,6 +589,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/it/file-di-test-in-ci/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/it/server-mcp-per-i-test/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/it/casi-di-test-upload-file/</loc>
   </url>
   <url>
@@ -623,6 +653,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/ja/test-files-in-ci/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/ja/mcp-server-for-testing/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/ja/file-upload-test-cases/</loc>
@@ -688,6 +721,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/ko/test-files-in-ci/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/ko/mcp-server-for-testing/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/ko/file-upload-test-cases/</loc>
   </url>
   <url>
@@ -749,6 +785,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/nl/testbestanden-in-ci/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/nl/mcp-server-voor-testen/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/nl/testgevallen-bestandsupload/</loc>
@@ -814,6 +853,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/pl/pliki-testowe-w-ci/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/pl/serwer-mcp-do-testow/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/pl/przypadki-testowe-uploadu/</loc>
   </url>
   <url>
@@ -875,6 +917,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/pt-br/arquivos-de-teste-no-ci/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/pt-br/servidor-mcp-para-testes/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/pt-br/casos-de-teste-de-upload-de-arquivos/</loc>
@@ -940,6 +985,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/ro/fisiere-de-test-in-ci/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/ro/server-mcp-pentru-testare/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/ro/cazuri-de-test-incarcare-fisiere/</loc>
   </url>
   <url>
@@ -1001,6 +1049,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/ru/test-files-in-ci/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/ru/mcp-server-for-testing/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/ru/file-upload-test-cases/</loc>
@@ -1066,6 +1117,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/th/test-files-in-ci/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/th/mcp-server-for-testing/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/th/file-upload-test-cases/</loc>
   </url>
   <url>
@@ -1127,6 +1181,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/tr/ci-icinde-test-dosyalari/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/tr/test-icin-mcp-sunucusu/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/tr/dosya-yukleme-test-senaryolari/</loc>
@@ -1192,6 +1249,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/uk/test-files-in-ci/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/uk/mcp-server-for-testing/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/uk/file-upload-test-cases/</loc>
   </url>
   <url>
@@ -1253,6 +1313,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/vi/tep-kiem-thu-trong-ci/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/vi/may-chu-mcp-cho-kiem-thu/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/vi/truong-hop-kiem-thu-tai-len/</loc>
@@ -1318,6 +1381,9 @@
     <loc>https://testingfilesgenerator.donislawdev.com/zh-hans/test-files-in-ci/</loc>
   </url>
   <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/zh-hans/mcp-server-for-testing/</loc>
+  </url>
+  <url>
     <loc>https://testingfilesgenerator.donislawdev.com/zh-hans/file-upload-test-cases/</loc>
   </url>
   <url>
@@ -1379,6 +1445,9 @@
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/zh-hant/test-files-in-ci/</loc>
+  </url>
+  <url>
+    <loc>https://testingfilesgenerator.donislawdev.com/zh-hant/mcp-server-for-testing/</loc>
   </url>
   <url>
     <loc>https://testingfilesgenerator.donislawdev.com/zh-hant/file-upload-test-cases/</loc>

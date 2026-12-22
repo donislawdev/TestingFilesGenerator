@@ -111,6 +111,7 @@
       <a href="/zh-hant/corrupt-test-files/">損毀檔案</a>
       <a href="/zh-hant/sample-files/">範例檔案</a>
       <a href="/zh-hant/test-files-in-ci/">CI 中的測試檔案</a>
+      <a href="/zh-hant/mcp-server-for-testing/">MCP 伺服器</a>
     </nav>
     <details class="langmenu">
       <summary aria-label="語言: 繁體中文">
@@ -203,6 +204,13 @@
     </div>
   </details>
   <details class="qa">
+    <summary><h2>我的 AI 助理能產生測試檔案嗎？</h2></summary>
+    <div class="qa-body">
+      <p>能，在 Claude、Copilot、Codex、Gemini CLI 以及其他支援 MCP 伺服器的應用程式裡都可以。在你允許之前它是關閉的，只在你開放的資料夾裡運作，也可以不產生檔案而是寫一份配方。需要比 0.7.0 更新的版本。</p>
+      <pre><code>tfg mcp allow act --folder ./test-files</code></pre>
+    </div>
+  </details>
+  <details class="qa">
     <summary><h2>接下來會支援哪些格式？</h2></summary>
     <div class="qa-body">
       <p>7z 與 mp3。目前有 34 種格式可以端到端使用。</p>
@@ -275,6 +283,11 @@
     },
     {
       "@type": "Question",
+      "name": "我的 AI 助理能產生測試檔案嗎？",
+      "acceptedAnswer": { "@type": "Answer", "text": "能，在 Claude、Copilot、Codex、Gemini CLI 以及其他支援 MCP 伺服器的應用程式裡都可以。在你允許之前它是關閉的，只在你開放的資料夾裡運作，也可以不產生檔案而是寫一份配方。需要比 0.7.0 更新的版本。" }
+    },
+    {
+      "@type": "Question",
       "name": "接下來會支援哪些格式？",
       "acceptedAnswer": { "@type": "Answer", "text": "7z 與 mp3。目前有 34 種格式可以端到端使用。" }
     },
@@ -340,6 +353,7 @@
         <li><a href="/zh-hant/corrupt-test-files/">損毀檔案</a></li>
         <li><a href="/zh-hant/sample-files/">範例檔案</a></li>
         <li><a href="/zh-hant/test-files-in-ci/">CI 中的測試檔案</a></li>
+        <li><a href="/zh-hant/mcp-server-for-testing/">MCP 伺服器</a></li>
       </ul>
     </div>
   </div>

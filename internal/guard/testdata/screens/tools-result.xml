@@ -300,11 +300,13 @@
 																				</widget>
 																			</widget>
 																		</container>
-																		<widget pos="739,0" size="48x28" type="*parts.Button">
-																			<rectangle pos="-2,-2" radius="6" size="52x32" strokeColor="hyperlink"/>
-																			<rectangle fillColor="button" radius="6" size="46x27" strokeColor="inputBorder" strokeWidth="1"/>
-																			<text alignment="center" bold pos="6,6" size="36x16">Copy</text>
-																		</widget>
+																		<container pos="739,0" size="48x28">
+																			<widget size="48x28" type="*parts.Button">
+																				<rectangle pos="-2,-2" radius="6" size="52x32" strokeColor="hyperlink"/>
+																				<rectangle fillColor="button" radius="6" size="46x27" strokeColor="inputBorder" strokeWidth="1"/>
+																				<text alignment="center" bold pos="6,6" size="36x16">Copy</text>
+																			</widget>
+																		</container>
 																	</container>
 																</container>
 															</container>

@@ -59,7 +59,7 @@ func toolList(args []string, out, errOut io.Writer) int {
 	}
 	if fs.NArg() > 0 {
 		fmt.Fprintf(errOut, "tfg: tool list takes no names and %q came after it. Run \"tfg tool show %s\" for one tool.\n",
-			fs.Arg(0), fs.Arg(0))
+			fs.Arg(0), core.Shown(fs.Arg(0)))
 		return ExitUsage
 	}
 	all := tool.All()
@@ -171,7 +171,7 @@ func toolRun(ctx context.Context, id string, args []string, out, errOut io.Write
 	req := tool.Request{Inputs: map[string]string{}, Values: map[string]string{}}
 	for i, path := range given {
 		if err := patternGiven(path, d.ID, "works on "+inputCount(d), toolInstead(d.Inputs[i].Kind)+toolExample(d)); err != nil {
-			fmt.Fprintf(errOut, "tfg: %s\n", err)
+			fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
 			return ExitUsage
 		}
 		req.Inputs[d.Inputs[i].Name] = path

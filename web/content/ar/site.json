@@ -76,6 +76,13 @@
       "description": "ولّد ملفات الاختبار في الخط بدل إيداع الملفات الثنائية: سير عمل GitHub Actions، ومهمة GitLab، ورموز الخروج، وفخ PowerShell."
     },
     {
+      "key": "mcp",
+      "slug": "mcp-server-for-testing",
+      "nav": "خادم MCP",
+      "title": "خادم MCP للاختبار - ملفات اختبار عبر Claude وCopilot وCodex",
+      "description": "يُنشئ Claude أو Copilot أو Codex ملفات اختبار حقيقية على حاسوبك: PDF أو DOCX أو PNG بحجم دقيق، أو وصفة لـ CI. محلي، ومعطّل إلى أن تسمح به."
+    },
+    {
       "key": "upload-tests",
       "slug": "file-upload-test-cases",
       "nav": "حالات اختبار الرفع",
@@ -411,6 +418,11 @@
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
+      "q": "هل يستطيع مساعد الذكاء الاصطناعي لديّ إنشاء ملفات الاختبار؟",
+      "a": "نعم، في Claude وCopilot وCodex وGemini CLI وغيرها من التطبيقات التي تقبل خادم MCP. هو معطّل إلى أن تسمح به، ويعمل فقط في المجلدات التي تفتحها، ويستطيع أن يكتب وصفة بدل الملفات. يحتاج إلى إصدار أحدث من 0.7.0.",
+      "code": "tfg mcp allow act --folder ./test-files"
+    },
+    {
       "q": "ما الصيغ القادمة؟",
       "a": "7z وmp3. تعمل اليوم {{ .Facts.FormatCount }} صيغة من البداية إلى النهاية."
     },
@@ -473,6 +485,10 @@
       "guide-window": {
         "title": "تطبيق سطح المكتب",
         "text": "نافذة البرنامج، شاشةً شاشة."
+      },
+      "guide-mcp": {
+        "title": "مساعدو الذكاء الاصطناعي (MCP)",
+        "text": "كل أداة في خادم MCP، وما الذي تسمح به، وإعداد كل تطبيق."
       }
     }
   }

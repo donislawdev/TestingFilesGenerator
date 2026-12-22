@@ -1,0 +1,130 @@
+{{ with .Up }}<p class="eyebrow"><a href="{{ .URL }}">{{ .Label }}</a></p>{{ end }}
+<h1>Serwer MCP do testów: poproś asystenta AI o pliki testowe</h1>
+<p class="lead">
+  Podłącz Testing Files Generator do Claude, Copilota, Codexa albo Gemini CLI i powiedz, jakich plików
+  potrzebuje Twój test. Asystent je zaplanuje, a potem zrobi prawdziwe PDF-y, obrazy, arkusze i archiwa
+  o dokładnie takim rozmiarze, jaki podasz, albo napisze przepis, który uruchomisz samodzielnie. Pliki
+  powstają na Twoim komputerze.
+</p>
+
+<div class="note">
+  <p class="note-title">Krótka odpowiedź</p>
+  <p>
+    Zrób folder na pliki testowe i otwórz go asystentowi komendą
+    <code>tfg mcp allow act --folder ./test-files</code>. Potem <code>tfg mcp config claude-code</code>
+    wypisze tekst, który dodaje serwer do Twojej aplikacji. Bez pierwszego kroku asystent nie może nic.
+    Potrzebujesz wersji nowszej niż 0.7.0, a <code>tfg version</code> pokaże, którą masz.
+  </p>
+</div>
+
+<section class="section" id="ask">
+  <p class="eyebrow">O co prosić</p>
+  <h2>Powiedz to własnymi słowami</h2>
+  <ul>
+    <li>
+      <strong>"Zrób pięć faktur PDF po 300 KB i jeden PNG tuż ponad naszym limitem 10 MB."</strong>
+      Najpierw widzisz plan. Potem powstają pliki z manifestem, który mówi, które z nich Twój system
+      powinien przyjąć, a które odrzucić.
+    </li>
+    <li>
+      <strong>"Napisz mi przepis na te pliki, uruchomię go w CI."</strong> Dostajesz przepis w YAML i
+      nie powstaje żaden plik. Ten sam przepis daje te same bajty na każdym komputerze.
+    </li>
+    <li>
+      <strong>"Czy w tym folderze coś się zmieniło, odkąd go zrobiliśmy?"</strong> Każdy plik jest
+      porównywany z manifestem, a brakujące i zmienione są wymienione z nazwy.
+    </li>
+    <li>
+      <strong>"Napisz kolekcję Postmana, która wyśle te pliki do naszego API."</strong> Działa też dla
+      Bruno, k6, JMetera i curla. Nic nie jest wysyłane, dopóki sam tego nie uruchomisz.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="recipe">
+  <p class="eyebrow">Przykład</p>
+  <h2>Przepis od asystenta</h2>
+  <p>
+    Tym przepisem serwer odpowiada na pierwszą prośbę z listy wyżej. Zapisz go jako
+    <code>upload.yaml</code> i uruchom, z asystentem albo bez niego:
+  </p>
+  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
+  <p>
+    Cała prośba jest sprawdzana, zanim cokolwiek zostanie zapisane. Gdy format nie może być aż tak mały,
+    odpowiedź podaje jego najmniejszy rozmiar, więc asystent poprawia prośbę, zamiast dać Ci zły plik.
+  </p>
+</section>
+
+<section class="section" id="start">
+  <p class="eyebrow">Włączenie</p>
+  <h2>Dwa kroki, a Ty decydujesz, co mu wolno</h2>
+  <ol class="steps">
+    <li>
+      <h3>Pozwól mu</h3>
+      <p>
+        Zrób jeden folder na pliki testowe i otwórz go. Z <code>read</code> zamiast <code>act</code>
+        asystent może planować i czytać, ale nie może robić plików:
+      </p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </li>
+    <li>
+      <h3>Dodaj go do asystenta</h3>
+      <p>
+        Ta komenda wypisuje tekst dla Twojej aplikacji i mówi, gdzie go wkleić:
+      </p>
+      <pre><code>tfg mcp config claude-code</code></pre>
+      <p>
+        Nazwy, które zna:
+        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+      </p>
+    </li>
+  </ol>
+  <p>
+    Okno programu ma te same przełączniki w Preferencjach, w sekcji Asystenci AI. Aby cofnąć wszystko,
+    uruchom <code>tfg mcp deny</code>.
+  </p>
+</section>
+
+<section class="section" id="safety">
+  <p class="eyebrow">Co mu wolno</p>
+  <h2>Domyślnie wyłączony i tylko w folderach, które otworzysz</h2>
+  <ul>
+    <li>
+      <strong>Działa na Twoim komputerze.</strong> Tam uruchamia go aplikacja asystenta. Nie otwiera
+      żadnego portu i sam z niczym się nie łączy.
+    </li>
+    <li>
+      <strong>Nie wychodzi poza otwarte foldery.</strong> Nigdzie indziej nie czyta i nie zapisuje,
+      nawet gdy link w folderze prowadzi na zewnątrz.
+    </li>
+    <li>
+      <strong>Twoje pliki zostają takie, jakie są.</strong> Nigdy nie nadpisuje pliku, a usunąć może
+      tylko te, które sam zrobił w tej samej sesji.
+    </li>
+    <li>
+      <strong>To, co czyta asystent, trafia do jego producenta.</strong> Nazwy plików, plany i manifesty
+      stają się częścią rozmowy. Otwórz folder z plikami testowymi, a nie z danymi klientów.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="next">
+  <p class="eyebrow">Dalej</p>
+  <h2>Dokąd pójść stąd</h2>
+  <ul>
+    <li>
+      <a href="/docs/mcp/" hreflang="en">Opis serwera MCP</a> (po angielsku) wymienia każde narzędzie
+      serwera i konfigurację każdej aplikacji.
+    </li>
+    <li>
+      <a href="/pl/przypadki-testowe-uploadu/">Przypadki testowe uploadu</a> pokazują, o jakie pliki
+      warto prosić.
+    </li>
+    <li>
+      <a href="/pl/pliki-testowe-w-ci/">Pliki testowe w CI</a> pokazują, jak uruchomić przepis w potoku.
+    </li>
+  </ul>
+  {{ template "downloadCta" . }}
+</section>

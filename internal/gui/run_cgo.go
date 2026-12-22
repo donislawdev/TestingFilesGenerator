@@ -15,6 +15,7 @@ import (
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/lang"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/assistants"
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/catalogue"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/icon"
@@ -190,6 +191,13 @@ func (d desktop) MachineMemory() (int64, error) { return core.MachineMemory() }
 
 func (d desktop) SettingsFolder() string {
 	return filepath.FromSlash(fyne.CurrentApp().Storage().RootURI().Path())
+}
+
+// Assistants is the file tfg mcp writes. An account with no home folder gets a
+// store that allows nothing and says so when it is written to.
+func (d desktop) Assistants() assistants.Store {
+	store, _ := assistants.Open()
+	return store
 }
 
 // SystemLanguage asks the toolkit, which asks the system. The toolkit answers

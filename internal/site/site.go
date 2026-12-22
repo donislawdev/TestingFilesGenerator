@@ -179,6 +179,9 @@ type Facts struct {
 	// recipes of the gallery (reference.go).
 	Docs DocsFacts
 
+	// Assistants is what tfg mcp offers to an AI assistant (assistants.go).
+	Assistants AssistantFacts
+
 	// Year is fixed rather than taken from the clock. A footer that rendered
 	// the current year would make the committed pages differ from freshly
 	// rendered ones every first of January, and the guard would go red for a

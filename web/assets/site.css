@@ -896,6 +896,13 @@ pre code {
     overflow-wrap: anywhere;
   }
 
+  /* A block of commands inside a step is not a sentence. Its lines stay lines,
+   * or two commands copied from a phone come out as one. */
+  main li pre code {
+    white-space: pre;
+    overflow-wrap: normal;
+  }
+
   .footer-inner {
     grid-template-columns: 1fr;
     gap: 26px;

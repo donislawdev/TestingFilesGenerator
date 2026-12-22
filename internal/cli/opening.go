@@ -7,6 +7,8 @@ import (
 	"io"
 	"path"
 	"strings"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
 
 // opening is what a command does before it does anything of its own: it
@@ -25,7 +27,7 @@ type opening struct {
 // the help is printed.
 func open(name, text string, out, errOut io.Writer) *opening {
 	o := &opening{FlagSet: flag.NewFlagSet(name, flag.ContinueOnError), out: out, errOut: errOut}
-	o.SetOutput(errOut)
+	o.SetOutput(inSight{errOut})
 	o.help = func(w io.Writer) {
 		fmt.Fprint(w, text)
 		if !strings.HasSuffix(text, "\nFlags:\n") {
@@ -41,6 +43,21 @@ func open(name, text string, out, errOut io.Writer) *opening {
 	// gets the whole of it, the help included.
 	o.Usage = func() { o.help(o.Output()) }
 	return o
+}
+
+// inSight writes what the flag package says with every character shown.
+//
+// That package repeats a flag it does not know as it was typed. A flag copied
+// from a page can hold a character of no width, and then the answer was that
+// -yes is not defined, under a help text listing -yes. Found by FuzzCommandLine
+// on 2026-12-22.
+type inSight struct{ to io.Writer }
+
+func (s inSight) Write(p []byte) (int, error) {
+	if _, err := io.WriteString(s.to, core.ShownText(string(p))); err != nil {
+		return 0, err
+	}
+	return len(p), nil
 }
 
 // read reads the flags in args. When ended is true the command is over with
@@ -70,7 +87,7 @@ func (o *opening) oneFile(args []string, kind, example string) (file string, cod
 		return "", ExitUsage, false
 	}
 	if err := mustBeFile(file, path.Base(example), o.Name()); err != nil {
-		fmt.Fprintf(o.errOut, "tfg: %s\n", err)
+		fmt.Fprintf(o.errOut, "tfg: %s\n", describeError(err))
 		return "", ExitUsage, false
 	}
 	return file, ExitOK, true
@@ -120,7 +137,7 @@ func (o *opening) atMostOneName(args []string) (name string, code int, ok bool) 
 		return names[0], ExitOK, true
 	}
 	fmt.Fprintf(o.errOut, "tfg: asked about %s at once, and this describes one at a time. "+
-		"Run it again with a single name, or with none for the whole list.\n", strings.Join(names, ", "))
+		"Run it again with a single name, or with none for the whole list.\n", strings.Join(core.ShownEach(names), ", "))
 	return "", ExitUsage, false
 }
 

@@ -111,6 +111,7 @@
       <a href="/th/corrupt-test-files/">ไฟล์เสียหาย</a>
       <a href="/th/sample-files/">ไฟล์ตัวอย่าง</a>
       <a href="/th/test-files-in-ci/">ไฟล์ทดสอบใน CI</a>
+      <a href="/th/mcp-server-for-testing/">เซิร์ฟเวอร์ MCP</a>
     </nav>
     <details class="langmenu">
       <summary aria-label="ภาษา: ไทย">
@@ -204,6 +205,13 @@
     </div>
   </details>
   <details class="qa">
+    <summary><h2>ผู้ช่วย AI ของฉันสร้างไฟล์ทดสอบได้ไหม</h2></summary>
+    <div class="qa-body">
+      <p>ได้ ใน Claude, Copilot, Codex, Gemini CLI และแอปอื่นที่รับเซิร์ฟเวอร์ MCP มันปิดอยู่จนกว่าคุณจะอนุญาต ทำงานเฉพาะในโฟลเดอร์ที่คุณเปิด และเขียนสูตรแทนไฟล์ได้ ต้องใช้เวอร์ชันที่ใหม่กว่า 0.7.0</p>
+      <pre><code>tfg mcp allow act --folder ./test-files</code></pre>
+    </div>
+  </details>
+  <details class="qa">
     <summary><h2>รูปแบบใดจะมาต่อไป</h2></summary>
     <div class="qa-body">
       <p>7z และ mp3 ตอนนี้ 34 รูปแบบทำงานได้ครบตั้งแต่ต้นจนจบ</p>
@@ -276,6 +284,11 @@
     },
     {
       "@type": "Question",
+      "name": "ผู้ช่วย AI ของฉันสร้างไฟล์ทดสอบได้ไหม",
+      "acceptedAnswer": { "@type": "Answer", "text": "ได้ ใน Claude, Copilot, Codex, Gemini CLI และแอปอื่นที่รับเซิร์ฟเวอร์ MCP มันปิดอยู่จนกว่าคุณจะอนุญาต ทำงานเฉพาะในโฟลเดอร์ที่คุณเปิด และเขียนสูตรแทนไฟล์ได้ ต้องใช้เวอร์ชันที่ใหม่กว่า 0.7.0" }
+    },
+    {
+      "@type": "Question",
       "name": "รูปแบบใดจะมาต่อไป",
       "acceptedAnswer": { "@type": "Answer", "text": "7z และ mp3 ตอนนี้ 34 รูปแบบทำงานได้ครบตั้งแต่ต้นจนจบ" }
     },
@@ -342,6 +355,7 @@
         <li><a href="/th/corrupt-test-files/">ไฟล์เสียหาย</a></li>
         <li><a href="/th/sample-files/">ไฟล์ตัวอย่าง</a></li>
         <li><a href="/th/test-files-in-ci/">ไฟล์ทดสอบใน CI</a></li>
+        <li><a href="/th/mcp-server-for-testing/">เซิร์ฟเวอร์ MCP</a></li>
       </ul>
     </div>
   </div>

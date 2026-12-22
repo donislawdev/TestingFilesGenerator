@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="content-language" content="en">
+<title>MCP Server Reference - Every Tool, Permission and App Setup</title>
+<meta name="description" content="Every tool of the tfg MCP server and what it takes, what each permission allows, and the setup text for Claude, Copilot, Codex, Gemini CLI and other apps.">
+<link rel="canonical" href="https://testingfilesgenerator.donislawdev.com/docs/mcp/">
+<link rel="alternate" hreflang="en" href="https://testingfilesgenerator.donislawdev.com/docs/mcp/">
+<link rel="alternate" hreflang="x-default" href="https://testingfilesgenerator.donislawdev.com/docs/mcp/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Testing Files Generator">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="MCP Server Reference - Every Tool, Permission and App Setup">
+<meta property="og:description" content="Every tool of the tfg MCP server and what it takes, what each permission allows, and the setup text for Claude, Copilot, Codex, Gemini CLI and other apps.">
+<meta property="og:url" content="https://testingfilesgenerator.donislawdev.com/docs/mcp/">
+<meta property="og:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Testing Files Generator - real test files at any exact size, with a manifest saying how your system should react to each one">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MCP Server Reference - Every Tool, Permission and App Setup">
+<meta name="twitter:description" content="Every tool of the tfg MCP server and what it takes, what each permission allows, and the setup text for Claude, Copilot, Codex, Gemini CLI and other apps.">
+<meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Testing Files Generator - real test files at any exact size, with a manifest saying how your system should react to each one">
+<meta name="theme-color" content="#131417">
+<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentation",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com\/docs\/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "AI assistants (MCP)",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com\/docs\/mcp\/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/">
+      <img src="/assets/icon.png" width="28" height="28" alt="" loading="lazy">
+      <span>Testing Files Generator</span>
+    </a>
+    <nav class="mainnav" aria-label="Main">
+      <a href="/">Home</a>
+      <a href="/formats/">Formats</a>
+      <a href="/presets/">Presets</a>
+      <a href="/docs/" aria-current="true">Documentation</a>
+      <a href="/use-cases/">Use cases</a>
+      <a href="/create-file-exact-size/">Exact size</a>
+      <a href="/faq/">FAQ</a>
+      <a href="/corrupt-test-files/">Corrupt test files</a>
+      <a href="/sample-files/">Sample files</a>
+      <a href="/test-files-in-ci/">Test files in CI</a>
+      <a href="/mcp-server-for-testing/">MCP server</a>
+    </nav>
+    <details class="langmenu">
+      <summary aria-label="Language: English">
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 4 6 4 9.5s-1.4 6.7-4 9.5c-2.6-2.8-4-6-4-9.5s1.4-6.7 4-9.5z"/></svg>
+        <span>English</span>
+      </summary>
+      <ul class="langlist">
+        <li><a href="/ar/docs/" hreflang="ar" lang="ar">العربية</a></li>
+        <li><a href="/cs/dokumentace/" hreflang="cs" lang="cs">Čeština</a></li>
+        <li><a href="/de/dokumentation/" hreflang="de" lang="de">Deutsch</a></li>
+        <li><a href="/es/documentacion/" hreflang="es" lang="es">Español</a></li>
+        <li><a href="/fr/documentation/" hreflang="fr" lang="fr">Français</a></li>
+        <li><a href="/hi/docs/" hreflang="hi" lang="hi">हिन्दी</a></li>
+        <li><a href="/id/dokumentasi/" hreflang="id" lang="id">Bahasa Indonesia</a></li>
+        <li><a href="/it/documentazione/" hreflang="it" lang="it">Italiano</a></li>
+        <li><a href="/ja/docs/" hreflang="ja" lang="ja">日本語</a></li>
+        <li><a href="/ko/docs/" hreflang="ko" lang="ko">한국어</a></li>
+        <li><a href="/nl/documentatie/" hreflang="nl" lang="nl">Nederlands</a></li>
+        <li><a href="/pl/dokumentacja/" hreflang="pl" lang="pl">Polski</a></li>
+        <li><a href="/pt-br/documentacao/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li>
+        <li><a href="/ro/documentatie/" hreflang="ro" lang="ro">Română</a></li>
+        <li><a href="/ru/docs/" hreflang="ru" lang="ru">Русский</a></li>
+        <li><a href="/th/docs/" hreflang="th" lang="th">ไทย</a></li>
+        <li><a href="/tr/dokumantasyon/" hreflang="tr" lang="tr">Türkçe</a></li>
+        <li><a href="/uk/docs/" hreflang="uk" lang="uk">Українська</a></li>
+        <li><a href="/vi/tai-lieu/" hreflang="vi" lang="vi">Tiếng Việt</a></li>
+        <li><a href="/zh-hans/docs/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li>
+        <li><a href="/zh-hant/docs/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+<nav class="docsmenu" aria-label="Documentation pages">
+  <ul>
+    <li><a href="/docs/">Documentation</a></li>
+    <li><a href="/docs/install/">Install</a></li>
+    <li><a href="/docs/getting-started/">Getting started</a></li>
+    <li><a href="/docs/commands/">Commands</a></li>
+    <li><a href="/docs/recipes/">Writing recipes</a></li>
+    <li><a href="/recipes/">Recipe gallery</a></li>
+    <li><a href="/docs/manifest/">Manifest</a></li>
+    <li><a href="/docs/format-settings/">Format settings</a></li>
+    <li><a href="/docs/test-frameworks/">Test frameworks</a></li>
+    <li><a href="/docs/desktop-app/">Desktop app</a></li>
+    <li><a href="/docs/mcp/" aria-current="page">AI assistants (MCP)</a></li>
+    <li><a href="/tools/">Tools</a></li>
+  </ul>
+</nav>
+<h1>AI assistants (MCP)</h1>
+<p class="lead">
+  <code>tfg mcp</code> is a server for AI assistants, such as Claude, Copilot, Codex or Gemini CLI. The
+  assistant app starts it on your computer and calls its tools to plan test files, make them, write
+  recipes and check what a run left. The lists on this page are read from the server when the page is
+  built. What you can ask for in your own words is on
+  <a href="/mcp-server-for-testing/">the page about using it</a>.
+</p>
+
+<div class="note">
+  <p class="note-title">Which version has it</p>
+  <p>
+    A version newer than 0.7.0. <code>tfg version</code> shows which one you have, and an older one
+    answers <code>tfg mcp</code> with an unknown command.
+  </p>
+</div>
+
+<section class="section" id="allow">
+  <h2>What you allow, and how to take it back</h2>
+  <p>
+    Everything is off until you turn it on. There are two permissions, and the second one includes the
+    first:
+  </p>
+  <ul>
+    <li><code>read</code> lets an assistant ask what can be made, plan it, write a recipe out in its answer, and read files in the open folders</li>
+    <li><code>act</code> lets it make files in the open folders as well, and remove the ones it made</li>
+  </ul>
+  <p>The folder has to exist before you open it. This makes one and opens it for both:</p>
+  <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+  <p>These say what is allowed now, and take back making files, one folder, or everything:</p>
+  <pre><code>tfg mcp status
+tfg mcp deny act
+tfg mcp deny --folder ./test-files
+tfg mcp deny</code></pre>
+  <p>
+    A change works from the next thing the assistant asks for, with no restart. The desktop window has
+    the same switches under Preferences, AI assistants. The permission is kept in
+    <code>.testing-files-generator/assistants.json</code> in your home folder. A file the program
+    cannot read allows nothing.
+  </p>
+</section>
+
+<section class="section" id="folders">
+  <h2>What an open folder means</h2>
+  <ul>
+    <li>The assistant reads and writes only inside the folders you opened. A path that leaves them is refused, and so is a link inside them that leads out.</li>
+    <li>Your home folder, a whole disk and a folder on another computer cannot be opened.</li>
+    <li>Nothing is written over. When a name is taken, the files of the new run get a number.</li>
+    <li>Only files the assistant made in the same session can be removed, after it has shown the list. A file changed since then stays.</li>
+    <li>With no folder open, an assistant can still plan files and hand you a recipe.</li>
+  </ul>
+  <p>
+    The server opens no port and makes no connection. The assistant app does: what the server answers
+    becomes part of your conversation and goes to the company that runs the assistant. Open a folder made
+    for test files.
+  </p>
+</section>
+
+<section class="section" id="apps">
+  <h2>Add it to your app</h2>
+  <p>
+    <code>tfg mcp config &lt;app&gt;</code> prints the text for an app with the path of
+    <code>tfg</code> on your computer already in it, so copy it from there. The examples below have the
+    path <code>/usr/local/bin/tfg</code>.
+  </p>
+  <h3>Claude Desktop</h3>
+  <p><code>tfg mcp config claude-desktop</code></p>
+  <p>In Claude Desktop, open Settings, Developer, Edit Config and add the text to the file it shows. If the file already lists servers, add only the testing-files-generator part to them. Then quit the app and open it again.</p>
+  <pre><code>{
+  &#34;mcpServers&#34;: {
+    &#34;testing-files-generator&#34;: {
+      &#34;command&#34;: &#34;/usr/local/bin/tfg&#34;,
+      &#34;args&#34;: [
+        &#34;mcp&#34;
+      ]
+    }
+  }
+}</code></pre>
+  <h3>Claude Code</h3>
+  <p><code>tfg mcp config claude-code</code></p>
+  <p>Run this command in a terminal. It adds this program to Claude Code for all your projects.</p>
+  <pre><code>claude mcp add --transport stdio --scope user testing-files-generator -- /usr/local/bin/tfg mcp</code></pre>
+  <h3>VS Code</h3>
+  <p><code>tfg mcp config vs-code</code></p>
+  <p>Add the text to the file .copilot/mcp-config.json in your home folder. If the file already lists servers, add only the testing-files-generator part to them. Then start VS Code again.</p>
+  <pre><code>{
+  &#34;mcpServers&#34;: {
+    &#34;testing-files-generator&#34;: {
+      &#34;type&#34;: &#34;stdio&#34;,
+      &#34;command&#34;: &#34;/usr/local/bin/tfg&#34;,
+      &#34;args&#34;: [
+        &#34;mcp&#34;
+      ],
+      &#34;tools&#34;: [
+        &#34;*&#34;
+      ]
+    }
+  }
+}</code></pre>
+  <h3>Codex / ChatGPT</h3>
+  <p><code>tfg mcp config codex</code></p>
+  <p>Add the text at the end of the file .codex/config.toml in your home folder. Then start a new session of Codex / ChatGPT.</p>
+  <pre><code>[mcp_servers.testing-files-generator]
+command = &#34;/usr/local/bin/tfg&#34;
+args = [&#34;mcp&#34;]</code></pre>
+  <h3>Gemini CLI</h3>
+  <p><code>tfg mcp config gemini-cli</code></p>
+  <p>Add the text to the file .gemini/settings.json in your home folder. If the file already lists servers, add only the testing-files-generator part to them. Then start Gemini CLI again.</p>
+  <pre><code>{
+  &#34;mcpServers&#34;: {
+    &#34;testing-files-generator&#34;: {
+      &#34;command&#34;: &#34;/usr/local/bin/tfg&#34;,
+      &#34;args&#34;: [
+        &#34;mcp&#34;
+      ]
+    }
+  }
+}</code></pre>
+  <h3>Grok Build</h3>
+  <p><code>tfg mcp config grok-build</code></p>
+  <p>Add the text to the file .cursor/mcp.json in your home folder. If the file already lists servers, add only the testing-files-generator part to them. Then start Grok Build again.</p>
+  <pre><code>{
+  &#34;mcpServers&#34;: {
+    &#34;testing-files-generator&#34;: {
+      &#34;command&#34;: &#34;/usr/local/bin/tfg&#34;,
+      &#34;args&#34;: [
+        &#34;mcp&#34;
+      ]
+    }
+  }
+}</code></pre>
+  <h3>Kimi Code</h3>
+  <p><code>tfg mcp config kimi-code</code></p>
+  <p>Add the text to the file .kimi-code/mcp.json in your home folder. If the file already lists servers, add only the testing-files-generator part to them. Then start Kimi Code again.</p>
+  <pre><code>{
+  &#34;mcpServers&#34;: {
+    &#34;testing-files-generator&#34;: {
+      &#34;command&#34;: &#34;/usr/local/bin/tfg&#34;,
+      &#34;args&#34;: [
+        &#34;mcp&#34;
+      ]
+    }
+  }
+}</code></pre>
+  <h3>Qwen Code</h3>
+  <p><code>tfg mcp config qwen-code</code></p>
+  <p>Add the text to the file .qwen/settings.json in your home folder. If the file already lists servers, add only the testing-files-generator part to them. Then start Qwen Code again.</p>
+  <pre><code>{
+  &#34;mcpServers&#34;: {
+    &#34;testing-files-generator&#34;: {
+      &#34;command&#34;: &#34;/usr/local/bin/tfg&#34;,
+      &#34;args&#34;: [
+        &#34;mcp&#34;
+      ]
+    }
+  }
+}</code></pre>
+  <h3>Another app</h3>
+  <p><code>tfg mcp config other</code></p>
+  <p>Give the app the command and its argument where it asks for them. The app has to run on this computer.</p>
+  <pre><code>command: /usr/local/bin/tfg
+arguments: mcp</code></pre>
+</section>
+
+<section class="section" id="conversation">
+  <h2>How a request goes</h2>
+  <ol>
+    <li>The assistant asks what this version can make, with <code>list_catalog</code> and <code>describe</code>.</li>
+    <li><code>plan_files</code> checks the whole request and writes nothing. It answers with every file, its size, what your system should do with it, and the recipe. A mistake is refused with what to change.</li>
+    <li>You look at the plan. Then <code>generate_files</code> makes exactly that, or <code>save_recipe</code> writes the recipe down. Both take the plan, so what is made is what you saw.</li>
+    <li>Later, <code>verify_files</code> says whether the files are still the same.</li>
+  </ol>
+</section>
+
+<section class="section" id="tools">
+  <h2>Every tool</h2>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Tool</th><th>Permission</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#tool-get-status"><code>get_status</code></a></td><td><code>read</code></td><td>See what is allowed</td></tr>
+      <tr><td><a href="#tool-list-catalog"><code>list_catalog</code></a></td><td><code>read</code></td><td>List what can be made</td></tr>
+      <tr><td><a href="#tool-describe"><code>describe</code></a></td><td><code>read</code></td><td>Describe one entry</td></tr>
+      <tr><td><a href="#tool-plan-files"><code>plan_files</code></a></td><td><code>read</code></td><td>Plan files without writing</td></tr>
+      <tr><td><a href="#tool-read-manifest"><code>read_manifest</code></a></td><td><code>read</code></td><td>Read the record of a run</td></tr>
+      <tr><td><a href="#tool-verify-files"><code>verify_files</code></a></td><td><code>read</code></td><td>Check files against a manifest</td></tr>
+      <tr><td><a href="#tool-inspect-files"><code>inspect_files</code></a></td><td><code>read</code></td><td>Look into files</td></tr>
+      <tr><td><a href="#tool-generate-files"><code>generate_files</code></a></td><td><code>act</code></td><td>Make files</td></tr>
+      <tr><td><a href="#tool-run-writing-tool"><code>run_writing_tool</code></a></td><td><code>act</code></td><td>Run a tool that writes</td></tr>
+      <tr><td><a href="#tool-save-recipe"><code>save_recipe</code></a></td><td><code>act</code></td><td>Save a recipe</td></tr>
+      <tr><td><a href="#tool-clean-up-files"><code>clean_up_files</code></a></td><td><code>act</code></td><td>Remove files you made</td></tr>
+      <tr><td><a href="#tool-job-status"><code>job_status</code></a></td><td><code>read</code></td><td>Follow long work</td></tr>
+      <tr><td><a href="#tool-stop-job"><code>stop_job</code></a></td><td><code>read</code></td><td>Stop long work</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="tool-get-status">
+  <h2><code>get_status</code></h2>
+  <p>Says which version runs, whether you may write files, and which folders the person opened to you.</p>
+</section>
+
+<section class="section" id="tool-list-catalog">
+  <h2><code>list_catalog</code></h2>
+  <p>Lists every preset, format, damage and tool with one line on each, and the outcomes and reasons a file can be expected with. Call it before you plan, because the list grows with each version.</p>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Takes</th><th>Type</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>kind</code></td><td>string</td><td>Only this part of the catalog. Left out, every part but recipe_keys. One of: <code>formats</code>, <code>presets</code>, <code>damages</code>, <code>tools</code>, <code>recipe_keys</code>, <code>outcomes</code>.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="tool-describe">
+  <h2><code>describe</code></h2>
+  <p>Gives every setting of one format, preset, damage or tool: what it does, the values it takes, its default and its limits.</p>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Takes</th><th>Type</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>string, required</td><td>The id, from list_catalog.</td></tr>
+      <tr><td><code>kind</code></td><td>string, required</td><td>What the id names. One of: <code>format</code>, <code>preset</code>, <code>damage</code>, <code>tool</code>.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="tool-plan-files">
+  <h2><code>plan_files</code></h2>
+  <p>Works out exactly what a request would make and writes nothing: how many files, their names, sizes and expected reactions, the space they take, and the recipe that makes them, a whole file the person can keep. Reports every mistake in the request at once. The answer names a plan, and generate_files and save_recipe work from it.</p>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Takes</th><th>Type</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>files</code></td><td>array</td><td>The files to make, as a list. Each entry is one target of a recipe, so one entry can stand for many files alike.</td></tr>
+      <tr><td><code>files[].format</code></td><td>string, required</td><td>The format of the files, by its id, such as pdf or png. list_catalog lists them.</td></tr>
+      <tr><td><code>files[].id</code></td><td>string, required</td><td>The name of the target. It is unique in the recipe, the seeds of its files come from it, and the manifest names it beside every file in <code>target_id</code>.</td></tr>
+      <tr><td><code>files[].boundary</code></td><td>string</td><td>Three files around a limit: one byte under it, the limit itself and one byte over it. Written as a size, such as <code>5mb</code>.</td></tr>
+      <tr><td><code>files[].contains</code></td><td>array</td><td>For an archive: the files inside it, as a list of entries, each with a <code>format</code>, a <code>count</code> and a <code>size</code>.</td></tr>
+      <tr><td><code>files[].contains[].format</code></td><td>string, required</td><td>The format of the files inside, by its id.</td></tr>
+      <tr><td><code>files[].contains[].count</code></td><td>string</td><td>How many of them. 1 when left out.</td></tr>
+      <tr><td><code>files[].contains[].size</code></td><td>string</td><td>The size of each, such as 20kb.</td></tr>
+      <tr><td><code>files[].count</code></td><td>string</td><td>How many files the target makes. <code>1</code> unless you say otherwise.</td></tr>
+      <tr><td><code>files[].damage</code></td><td>array</td><td>Ways to break the files on purpose, applied in the order listed. Each one is a type with its settings, or its id alone. list_catalog lists them.</td></tr>
+      <tr><td><code>files[].damage[].type</code></td><td>string, required</td><td>The id of a damage, such as zero-head.</td></tr>
+      <tr><td><code>files[].damage[].settings</code></td><td>object</td><td>The settings of the damage, by name. describe lists them.</td></tr>
+      <tr><td><code>files[].expected</code></td><td>object</td><td>What your system should do with these files: <code>accept</code>, <code>reject</code>, <code>sanitize</code> or <code>unspecified</code>, alone or with a <code>reason</code>. The manifest carries it beside every file.</td></tr>
+      <tr><td><code>files[].expected.outcome</code></td><td>string, required</td><td>accept, reject, sanitize or unspecified.</td></tr>
+      <tr><td><code>files[].expected.reason</code></td><td>string</td><td>Why, one of the reasons list_catalog gives.</td></tr>
+      <tr><td><code>files[].group</code></td><td>string</td><td>A name of your own for the kind of case these files are. The manifest carries it, so a report can group by it.</td></tr>
+      <tr><td><code>files[].name</code></td><td>string</td><td>The template for the file names, such as <code>invoice_{index:04}.pdf</code>. <code>{index:04}</code> is the number of the file, four digits or more, and the only placeholder there is.</td></tr>
+      <tr><td><code>files[].properties</code></td><td>object</td><td>The settings of the format, by name, such as pages for a pdf or width and height for a picture. describe lists them.</td></tr>
+      <tr><td><code>files[].purpose</code></td><td>string</td><td>A sentence or two on what these files are and why they are in the set. The manifest carries it, and the instructions written beside the manifest are made from it.</td></tr>
+      <tr><td><code>files[].send-as</code></td><td>string</td><td>The name to give these files to your system under, when it is one no disk stores, such as <code>../climbed_out.jpg</code>. The file keeps an ordinary name on disk, and the manifest carries this one in <code>send_as</code>.</td></tr>
+      <tr><td><code>files[].size</code></td><td>string</td><td>The exact size of every file, such as <code>300kb</code>, <code>10mb</code> or a plain byte count. Units count in 1024s. <code>smallest</code> makes a picture as small as it can be at its <code>width</code> and <code>height</code>.</td></tr>
+      <tr><td><code>files[].size-range</code></td><td>string</td><td>A size drawn for each file from a range, such as <code>1kb-8kb</code>. The draw comes from the seed, so the same seed gives the same sizes.</td></tr>
+      <tr><td><code>folder</code></td><td>string</td><td>The folder to write into, such as upload-tests, made when it is not there. A path that is not a full one starts in the first open folder. Left out, the files go where the recipe says, or straight into the open folder.</td></tr>
+      <tr><td><code>label</code></td><td>boolean</td><td>Whether files carry a short label saying which run made them. true when left out.</td></tr>
+      <tr><td><code>preset</code></td><td>string</td><td>The id of a preset, a ready set of files that answers one test question. Entries in files are added after its own.</td></tr>
+      <tr><td><code>recipe</code></td><td>string</td><td>A whole recipe as text, instead of the fields above.</td></tr>
+      <tr><td><code>recipe_path</code></td><td>string</td><td>The path of a recipe file inside an open folder, instead of the fields above.</td></tr>
+      <tr><td><code>seed</code></td><td>string</td><td>A whole number every byte comes from. The same seed gives the same files. 0 when left out.</td></tr>
+      <tr><td><code>with</code></td><td>object</td><td>The parameters of the preset, by name, such as limit. describe lists them. Those left out take their defaults.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="tool-read-manifest">
+  <h2><code>read_manifest</code></h2>
+  <p>Reads a manifest, the list a run leaves beside its files: each file with its size, checksum, the reaction a correct system should have and why. Answers a page at a time.</p>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Takes</th><th>Type</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>manifest</code></td><td>string, required</td><td>The path of the manifest a run wrote, such as upload-tests/manifest.json.</td></tr>
+      <tr><td><code>from</code></td><td>integer</td><td>Where to start in the list, next_from of the answer before. 0 when left out.</td></tr>
+      <tr><td><code>outcome</code></td><td>string</td><td>Only the files with this expected outcome. One of: <code>accept</code>, <code>reject</code>, <code>sanitize</code>, <code>unspecified</code>.</td></tr>
+      <tr><td><code>target</code></td><td>string</td><td>Only the files of this target.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="tool-verify-files">
+  <h2><code>verify_files</code></h2>
+  <p>Compares a folder with its manifest and names files that are missing, changed or not listed.</p>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Takes</th><th>Type</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>manifest</code></td><td>string, required</td><td>The path of the manifest a run wrote.</td></tr>
+      <tr><td><code>folder</code></td><td>string</td><td>The folder to compare with it. Left out, the folder the manifest is in.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="tool-inspect-files">
+  <h2><code>inspect_files</code></h2>
+  <p>Runs one of the tools that only read, such as a checksum, a scan of an archive before it is unpacked, or a check of the answers an API gave. list_catalog marks them with the effect reads.</p>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Takes</th><th>Type</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>inputs</code></td><td>object, required</td><td>What the tool works on, by name: the paths of files or folders inside an open folder. describe names them.</td></tr>
+      <tr><td><code>tool</code></td><td>string, required</td><td>The id of a tool, from list_catalog.</td></tr>
+      <tr><td><code>settings</code></td><td>object</td><td>The settings of the tool, by name. describe lists them. Those left out take their defaults.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="tool-generate-files">
+  <h2><code>generate_files</code></h2>
+  <p>Makes the files of a plan and a manifest beside them. Never writes over anything: when a name is taken, the names of this run get a number. A long run goes on by itself and answers with a job.</p>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Takes</th><th>Type</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>plan</code></td><td>string, required</td><td>The plan to make, such as p1, from the answer of plan_files.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="tool-run-writing-tool">
+  <h2><code>run_writing_tool</code></h2>
+  <p>Runs one of the tools that write a file of their own, such as requests that send the files to an API with curl, Postman, Bruno, k6 or JMeter, or a checksum file. Nothing is sent anywhere until the person runs what was written. list_catalog marks them with the effect writes.</p>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Takes</th><th>Type</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>inputs</code></td><td>object, required</td><td>What the tool works on, by name: the paths of files or folders inside an open folder. describe names them.</td></tr>
+      <tr><td><code>tool</code></td><td>string, required</td><td>The id of a tool, from list_catalog.</td></tr>
+      <tr><td><code>settings</code></td><td>object</td><td>The settings of the tool, by name. describe lists them. Those left out take their defaults.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="tool-save-recipe">
+  <h2><code>save_recipe</code></h2>
+  <p>Writes a plan down as a recipe file that makes the same files again, for a repository or for CI.</p>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Takes</th><th>Type</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>path</code></td><td>string, required</td><td>The file to write the recipe to, such as recipes/upload.yaml. A file that is already there is never written over.</td></tr>
+      <tr><td><code>plan</code></td><td>string, required</td><td>The plan to write down, such as p1, from the answer of plan_files.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="tool-clean-up-files">
+  <h2><code>clean_up_files</code></h2>
+  <p>Removes the files of a run you made with generate_files in this conversation, its manifest and its instructions, and nothing else. The first call lists what would go and gives a code. Call again with the code once the person agrees. A file changed since it was made stays.</p>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Takes</th><th>Type</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>manifest</code></td><td>string, required</td><td>The manifest of a run generate_files made in this conversation.</td></tr>
+      <tr><td><code>confirm</code></td><td>string</td><td>The code the first call answered with. Left out, nothing is removed and the answer says what would be.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="tool-job-status">
+  <h2><code>job_status</code></h2>
+  <p>Says how far a long piece of work is, and gives its answer once it is done.</p>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Takes</th><th>Type</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>job</code></td><td>string</td><td>The id of the job, such as j1. Left out, every job of this connection is listed.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="tool-stop-job">
+  <h2><code>stop_job</code></h2>
+  <p>Stops a long piece of work. Files already made stay, and their manifest lists exactly those.</p>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Takes</th><th>Type</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>job</code></td><td>string, required</td><td>The id of the job to stop, such as j1.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="prompts">
+  <h2>Conversations to start from</h2>
+  <p>
+    Apps that show the prompts of a server, such as Claude Code, offer these. Each asks you for the
+    values it needs and starts the conversation:
+  </p>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Prompt</th><th>What it does</th><th>Asks for</th></tr></thead>
+    <tbody>
+      <tr><td><code>test_an_upload_form</code></td><td>Makes a set of files around the size limit and the types your form takes, with what the form should do with each.</td><td><code>limit</code>, <code>types</code> (optional)</td></tr>
+      <tr><td><code>test_an_api</code></td><td>Makes files for an endpoint that takes uploads, and the requests that send them.</td><td><code>address</code>, <code>client</code> (optional)</td></tr>
+      <tr><td><code>why_was_it_rejected</code></td><td>Looks a file up in the manifest it came with and says what was tested with it.</td><td><code>file</code>, <code>manifest</code></td></tr>
+      <tr><td><code>files_for_ci</code></td><td>Turns the files you need into a recipe that makes the same ones in every build.</td><td><code>purpose</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="trouble">
+  <h2>When it does not work</h2>
+  <ul>
+    <li><strong>The assistant says it is not allowed.</strong> Run <code>tfg mcp status</code>. It says what is on and which folders are open.</li>
+    <li><strong>The app cannot start the server.</strong> Print the text again with <code>tfg mcp config</code> and compare the path in it with the one in the app. The path has to be whole, because apps start without the <code>PATH</code> of your terminal.</li>
+    <li><strong>The app does not see the server.</strong> Start the app again or open a new session, since most read their settings once.</li>
+    <li><strong>In the Docker image it stays off.</strong> The image has no home folder to keep the permission in. Run <code>tfg</code> on the computer itself.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-col">
+      <p class="footer-brand">Testing Files Generator 0.7.0</p>
+      <p class="muted">Test files for QA, at any exact size, with a manifest that states how your system should react to each one.</p>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Project</p>
+      <ul class="plain">
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator">Source on GitHub</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/releases">Downloads</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/issues">Report a problem</a></li>
+        <li><a href="https://donislawdev.com/support/">Support the project</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Pages</p>
+      <ul class="plain">
+        <li><a href="/">Home</a></li>
+        <li><a href="/formats/">Formats</a></li>
+        <li><a href="/presets/">Presets</a></li>
+        <li><a href="/docs/">Documentation</a></li>
+        <li><a href="/use-cases/">Use cases</a></li>
+        <li><a href="/create-file-exact-size/">Exact size</a></li>
+        <li><a href="/faq/">FAQ</a></li>
+        <li><a href="/corrupt-test-files/">Corrupt test files</a></li>
+        <li><a href="/sample-files/">Sample files</a></li>
+        <li><a href="/test-files-in-ci/">Test files in CI</a></li>
+        <li><a href="/mcp-server-for-testing/">MCP server</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-legal">
+    <p class="muted">Copyright (C) 2026 DonislawDev. Released under the GNU General Public License, version 3. The files you generate are yours - the licence covers the tool, not its output.</p>
+    <p class="muted">This site loads no fonts, no scripts and no trackers from anywhere. It sets no cookies.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<h1>AI assistants (MCP)</h1>
+<p class="lead">
+  <code>tfg mcp</code> is a server for AI assistants, such as Claude, Copilot, Codex or Gemini CLI. The
+  assistant app starts it on your computer and calls its tools to plan test files, make them, write
+  recipes and check what a run left. The lists on this page are read from the server when the page is
+  built. What you can ask for in your own words is on
+  <a href="/mcp-server-for-testing/">the page about using it</a>.
+</p>
+
+<div class="note">
+  <p class="note-title">Which version has it</p>
+  <p>
+    A version newer than 0.7.0. <code>tfg version</code> shows which one you have, and an older one
+    answers <code>tfg mcp</code> with an unknown command.
+  </p>
+</div>
+
+<section class="section" id="allow">
+  <h2>What you allow, and how to take it back</h2>
+  <p>
+    Everything is off until you turn it on. There are two permissions, and the second one includes the
+    first:
+  </p>
+  <ul>
+    <li><code>read</code> lets an assistant ask what can be made, plan it, write a recipe out in its answer, and read files in the open folders</li>
+    <li><code>act</code> lets it make files in the open folders as well, and remove the ones it made</li>
+  </ul>
+  <p>The folder has to exist before you open it. This makes one and opens it for both:</p>
+  <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+  <p>These say what is allowed now, and take back making files, one folder, or everything:</p>
+  <pre><code>tfg mcp status
+tfg mcp deny act
+tfg mcp deny --folder ./test-files
+tfg mcp deny</code></pre>
+  <p>
+    A change works from the next thing the assistant asks for, with no restart. The desktop window has
+    the same switches under Preferences, AI assistants. The permission is kept in
+    <code>.testing-files-generator/assistants.json</code> in your home folder. A file the program
+    cannot read allows nothing.
+  </p>
+</section>
+
+<section class="section" id="folders">
+  <h2>What an open folder means</h2>
+  <ul>
+    <li>The assistant reads and writes only inside the folders you opened. A path that leaves them is refused, and so is a link inside them that leads out.</li>
+    <li>Your home folder, a whole disk and a folder on another computer cannot be opened.</li>
+    <li>Nothing is written over. When a name is taken, the files of the new run get a number.</li>
+    <li>Only files the assistant made in the same session can be removed, after it has shown the list. A file changed since then stays.</li>
+    <li>With no folder open, an assistant can still plan files and hand you a recipe.</li>
+  </ul>
+  <p>
+    The server opens no port and makes no connection. The assistant app does: what the server answers
+    becomes part of your conversation and goes to the company that runs the assistant. Open a folder made
+    for test files.
+  </p>
+</section>
+
+<section class="section" id="apps">
+  <h2>Add it to your app</h2>
+  <p>
+    <code>tfg mcp config &lt;app&gt;</code> prints the text for an app with the path of
+    <code>tfg</code> on your computer already in it, so copy it from there. The examples below have the
+    path <code>/usr/local/bin/tfg</code>.
+  </p>
+  {{- range .Facts.Assistants.Apps }}
+  <h3>{{ with .Name }}{{ . }}{{ else }}Another app{{ end }}</h3>
+  <p><code>tfg mcp config {{ .ID }}</code></p>
+  <p>{{ ascii .HowTo }}</p>
+  <pre><code>{{ ascii .Setup }}</code></pre>
+  {{- end }}
+</section>
+
+<section class="section" id="conversation">
+  <h2>How a request goes</h2>
+  <ol>
+    <li>The assistant asks what this version can make, with <code>list_catalog</code> and <code>describe</code>.</li>
+    <li><code>plan_files</code> checks the whole request and writes nothing. It answers with every file, its size, what your system should do with it, and the recipe. A mistake is refused with what to change.</li>
+    <li>You look at the plan. Then <code>generate_files</code> makes exactly that, or <code>save_recipe</code> writes the recipe down. Both take the plan, so what is made is what you saw.</li>
+    <li>Later, <code>verify_files</code> says whether the files are still the same.</li>
+  </ol>
+</section>
+
+<section class="section" id="tools">
+  <h2>Every tool</h2>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Tool</th><th>Permission</th><th>What it does</th></tr></thead>
+    <tbody>
+    {{- range .Facts.Assistants.Tools }}
+      <tr><td><a href="#{{ .Anchor }}"><code>{{ .Name }}</code></a></td><td><code>{{ if .Writes }}act{{ else }}read{{ end }}</code></td><td>{{ ascii .Title }}</td></tr>
+    {{- end }}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+{{- range .Facts.Assistants.Tools }}
+
+<section class="section" id="{{ .Anchor }}">
+  <h2><code>{{ .Name }}</code></h2>
+  <p>{{ ascii .Text }}</p>
+  {{- if .Takes }}
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Takes</th><th>Type</th><th>What it is</th></tr></thead>
+    <tbody>
+    {{- range .Takes }}
+      <tr><td><code>{{ .Name }}</code></td><td>{{ .Kind }}{{ if .Required }}, required{{ end }}</td><td>{{ .Says }}</td></tr>
+    {{- end }}
+    </tbody>
+  </table>
+  </div>
+  {{- end }}
+</section>
+{{- end }}
+
+<section class="section" id="prompts">
+  <h2>Conversations to start from</h2>
+  <p>
+    Apps that show the prompts of a server, such as Claude Code, offer these. Each asks you for the
+    values it needs and starts the conversation:
+  </p>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Prompt</th><th>What it does</th><th>Asks for</th></tr></thead>
+    <tbody>
+    {{- range .Facts.Assistants.Prompts }}
+      <tr><td><code>{{ .Name }}</code></td><td>{{ ascii .Text }}</td><td>{{ range $i, $f := .Takes }}{{ if $i }}, {{ end }}<code>{{ $f.Name }}</code>{{ if not $f.Required }} (optional){{ end }}{{ end }}</td></tr>
+    {{- end }}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="trouble">
+  <h2>When it does not work</h2>
+  <ul>
+    <li><strong>The assistant says it is not allowed.</strong> Run <code>tfg mcp status</code>. It says what is on and which folders are open.</li>
+    <li><strong>The app cannot start the server.</strong> Print the text again with <code>tfg mcp config</code> and compare the path in it with the one in the app. The path has to be whole, because apps start without the <code>PATH</code> of your terminal.</li>
+    <li><strong>The app does not see the server.</strong> Start the app again or open a new session, since most read their settings once.</li>
+    <li><strong>In the Docker image it stays off.</strong> The image has no home folder to keep the permission in. Run <code>tfg</code> on the computer itself.</li>
+  </ul>
+</section>

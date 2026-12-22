@@ -113,5 +113,5 @@ func (t *Tools) resultRow(row []string) fyne.CanvasObject {
 		showOn(t.status, text.ToolCopied(row[0]))
 	})
 	return parts.Wide(t.fields.Named(row[0], parts.NoDetail,
-		container.NewBorder(nil, nil, nil, copyIt, parts.Prose(value))))
+		parts.WithButton(parts.Prose(value), copyIt)))
 }

@@ -1,0 +1,133 @@
+{{ with .Up }}<p class="eyebrow"><a href="{{ .URL }}">{{ .Label }}</a></p>{{ end }}
+<h1>Server MCP pentru testare: cere fișierele de test asistentului tău AI</h1>
+<p class="lead">
+  Conectează Testing Files Generator la Claude, Copilot, Codex sau Gemini CLI și spune de ce fișiere are
+  nevoie testul tău. Asistentul le planifică, apoi creează PDF-uri, imagini, foi de calcul și arhive
+  reale exact de mărimea cerută, sau scrie o rețetă pe care o rulezi tu. Fișierele sunt create pe
+  calculatorul tău.
+</p>
+
+<div class="note">
+  <p class="note-title">Răspunsul scurt</p>
+  <p>
+    Creează un folder pentru fișierele de test și deschide-l asistentului cu
+    <code>tfg mcp allow act --folder ./test-files</code>. Apoi <code>tfg mcp config claude-code</code>
+    afișează textul care adaugă serverul în aplicația ta. Fără primul pas, asistentul nu poate face
+    nimic. Ai nevoie de o versiune mai nouă decât 0.7.0, iar <code>tfg version</code> o arată pe a ta.
+  </p>
+</div>
+
+<section class="section" id="ask">
+  <p class="eyebrow">Ce poți cere</p>
+  <h2>Spune-o cu cuvintele tale</h2>
+  <ul>
+    <li>
+      <strong>"Creează cinci facturi PDF de 300 KB și un PNG puțin peste limita noastră de 10
+      MB."</strong> Întâi vezi planul. Apoi sunt create fișierele, cu un manifest care spune pe care
+      sistemul tău trebuie să le accepte și pe care să le respingă.
+    </li>
+    <li>
+      <strong>"Scrie-mi o rețetă pentru fișierele astea, o voi rula în CI."</strong> Primești o rețetă
+      în YAML și nu este creat niciun fișier. Aceeași rețetă dă aceiași octeți pe orice calculator.
+    </li>
+    <li>
+      <strong>"S-a schimbat ceva în folderul ăsta de când l-am creat?"</strong> Fiecare fișier este
+      comparat cu manifestul lui, iar cele lipsă și cele schimbate sunt numite.
+    </li>
+    <li>
+      <strong>"Scrie o colecție Postman care trimite fișierele astea către API-ul nostru."</strong>
+      Merge și pentru Bruno, k6, JMeter și curl. Nu se trimite nimic până nu o rulezi.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="recipe">
+  <p class="eyebrow">Un exemplu</p>
+  <h2>O rețetă de la asistent</h2>
+  <p>
+    Cu această rețetă răspunde serverul la prima cerere de mai sus. Salveaz-o ca
+    <code>upload.yaml</code> și ruleaz-o, cu sau fără asistent:
+  </p>
+  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
+  <p>
+    Întreaga cerere este verificată înainte să fie scris ceva. Când un format nu poate fi atât de mic,
+    răspunsul spune mărimea lui minimă, așa că asistentul corectează cererea în loc să îți dea un fișier
+    greșit.
+  </p>
+</section>
+
+<section class="section" id="start">
+  <p class="eyebrow">Pornire</p>
+  <h2>Doi pași, iar tu hotărăști ce are voie</h2>
+  <ol class="steps">
+    <li>
+      <h3>Permite-l</h3>
+      <p>
+        Creează un folder pentru fișierele de test și deschide-l. Cu <code>read</code> în loc de
+        <code>act</code>, asistentul poate planifica și citi, dar nu poate crea fișiere:
+      </p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </li>
+    <li>
+      <h3>Adaugă-l la asistentul tău</h3>
+      <p>
+        Comanda afișează textul pentru aplicația ta și spune unde se pune:
+      </p>
+      <pre><code>tfg mcp config claude-code</code></pre>
+      <p>
+        Numele pe care le cunoaște:
+        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+      </p>
+    </li>
+  </ol>
+  <p>
+    Fereastra programului (în engleză) are aceleași comutatoare în Preferences, AI assistants. Ca să
+    retragi totul, rulează <code>tfg mcp deny</code>.
+  </p>
+</section>
+
+<section class="section" id="safety">
+  <p class="eyebrow">Ce are voie</p>
+  <h2>Oprit implicit și doar în folderele pe care le deschizi</h2>
+  <ul>
+    <li>
+      <strong>Rulează pe calculatorul tău.</strong> Acolo îl pornește aplicația asistentului. Nu
+      deschide niciun port și nu se conectează singur la nimic.
+    </li>
+    <li>
+      <strong>Rămâne în folderele deschise.</strong> Nu citește și nu scrie în altă parte, nici când un
+      link dintr-un folder duce în afara lui.
+    </li>
+    <li>
+      <strong>Fișierele tale rămân așa cum sunt.</strong> Nu suprascrie niciodată un fișier și le poate
+      șterge doar pe cele create chiar de el în aceeași sesiune.
+    </li>
+    <li>
+      <strong>Ce citește asistentul ajunge la producătorul lui.</strong> Numele fișierelor, planurile și
+      manifestele devin parte din conversație. Deschide un folder cu fișiere de test, nu unul cu date
+      ale clienților.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="next">
+  <p class="eyebrow">Mai departe</p>
+  <h2>Unde să mergi de aici</h2>
+  <ul>
+    <li>
+      <a href="/docs/mcp/" hreflang="en">Referința MCP</a> (în engleză) enumeră fiecare unealtă a
+      serverului și configurarea fiecărei aplicații.
+    </li>
+    <li>
+      <a href="/ro/cazuri-de-test-incarcare-fisiere/">Cazurile de test pentru încărcare</a> arată ce
+      fișiere merită cerute.
+    </li>
+    <li>
+      <a href="/ro/fisiere-de-test-in-ci/">Fișiere de test în CI</a> arată cum rulezi rețeta într-un
+      pipeline.
+    </li>
+  </ul>
+  {{ template "downloadCta" . }}
+</section>

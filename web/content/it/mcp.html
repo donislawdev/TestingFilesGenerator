@@ -1,0 +1,133 @@
+{{ with .Up }}<p class="eyebrow"><a href="{{ .URL }}">{{ .Label }}</a></p>{{ end }}
+<h1>Server MCP per i test: chiedi i file di test al tuo assistente IA</h1>
+<p class="lead">
+  Collega Testing Files Generator a Claude, Copilot, Codex o Gemini CLI e di' quali file servono al tuo
+  test. L'assistente li pianifica, poi crea PDF, immagini, fogli di calcolo e archivi veri esattamente
+  della dimensione che indichi, oppure scrive una ricetta che esegui tu. I file nascono sul tuo
+  computer.
+</p>
+
+<div class="note">
+  <p class="note-title">La risposta breve</p>
+  <p>
+    Crea una cartella per i file di test e aprila all'assistente con
+    <code>tfg mcp allow act --folder ./test-files</code>. Poi <code>tfg mcp config claude-code</code>
+    mostra il testo che aggiunge il server alla tua app. Senza il primo passo l'assistente non può fare
+    nulla. Serve una versione più recente della 0.7.0, e <code>tfg version</code> mostra la tua.
+  </p>
+</div>
+
+<section class="section" id="ask">
+  <p class="eyebrow">Che cosa chiedere</p>
+  <h2>Dillo con parole tue</h2>
+  <ul>
+    <li>
+      <strong>"Crea cinque fatture PDF da 300 KB e un PNG appena sopra il nostro limite di 10
+      MB."</strong> Prima vedi il piano. Poi vengono creati i file, con un manifest che dice quali il
+      tuo sistema deve accettare e quali deve rifiutare.
+    </li>
+    <li>
+      <strong>"Scrivimi una ricetta per questi file, la eseguirò in CI."</strong> Ricevi una ricetta in
+      YAML e non viene creato alcun file. La stessa ricetta dà gli stessi byte su ogni computer.
+    </li>
+    <li>
+      <strong>"È cambiato qualcosa in questa cartella da quando l'abbiamo creata?"</strong> Ogni file
+      viene confrontato con il suo manifest, e quelli mancanti o cambiati sono indicati per nome.
+    </li>
+    <li>
+      <strong>"Scrivi una collection di Postman che invii questi file alla nostra API."</strong>
+      Funziona anche per Bruno, k6, JMeter e curl. Non viene inviato nulla finché non la esegui.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="recipe">
+  <p class="eyebrow">Un esempio</p>
+  <h2>Una ricetta dall'assistente</h2>
+  <p>
+    Con questa ricetta il server risponde alla prima richiesta qui sopra. Salvala come
+    <code>upload.yaml</code> ed eseguila, con o senza l'assistente:
+  </p>
+  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
+  <p>
+    L'intera richiesta viene controllata prima di scrivere qualsiasi cosa. Se un formato non può essere
+    così piccolo, la risposta indica la sua dimensione minima, quindi l'assistente corregge la richiesta
+    invece di darti un file sbagliato.
+  </p>
+</section>
+
+<section class="section" id="start">
+  <p class="eyebrow">Attivalo</p>
+  <h2>Due passi, e decidi tu che cosa può fare</h2>
+  <ol class="steps">
+    <li>
+      <h3>Consentilo</h3>
+      <p>
+        Crea una cartella per i file di test e aprila. Con <code>read</code> al posto di
+        <code>act</code> l'assistente può pianificare e leggere, ma non creare file:
+      </p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </li>
+    <li>
+      <h3>Aggiungilo al tuo assistente</h3>
+      <p>
+        Questo comando mostra il testo per la tua app e dice dove va messo:
+      </p>
+      <pre><code>tfg mcp config claude-code</code></pre>
+      <p>
+        I nomi che conosce:
+        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+      </p>
+    </li>
+  </ol>
+  <p>
+    La finestra del programma (in inglese) ha gli stessi interruttori in Preferences, AI assistants. Per
+    revocare tutto, esegui <code>tfg mcp deny</code>.
+  </p>
+</section>
+
+<section class="section" id="safety">
+  <p class="eyebrow">Che cosa può fare</p>
+  <h2>Spento per impostazione predefinita e solo nelle cartelle che apri</h2>
+  <ul>
+    <li>
+      <strong>Gira sul tuo computer.</strong> Lì lo avvia l'app dell'assistente. Non apre porte e non si
+      collega a nulla da solo.
+    </li>
+    <li>
+      <strong>Resta nelle cartelle aperte.</strong> Non legge e non scrive altrove, nemmeno quando un
+      link in una cartella porta fuori.
+    </li>
+    <li>
+      <strong>I tuoi file restano come sono.</strong> Non sovrascrive mai un file e può rimuovere solo
+      quelli che ha creato lui nella stessa sessione.
+    </li>
+    <li>
+      <strong>Quello che l'assistente legge va al suo produttore.</strong> Nomi di file, piani e
+      manifest entrano nella conversazione. Apri una cartella con file di test, non una con dati di
+      clienti.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="next">
+  <p class="eyebrow">Avanti</p>
+  <h2>Dove andare da qui</h2>
+  <ul>
+    <li>
+      <a href="/docs/mcp/" hreflang="en">Il riferimento MCP</a> (in inglese) elenca ogni strumento del
+      server e la configurazione di ogni app.
+    </li>
+    <li>
+      <a href="/it/casi-di-test-upload-file/">I casi di test per upload</a> mostrano quali file vale la
+      pena chiedere.
+    </li>
+    <li>
+      <a href="/it/file-di-test-in-ci/">File di test in CI</a> mostra come eseguire la ricetta in una
+      pipeline.
+    </li>
+  </ul>
+  {{ template "downloadCta" . }}
+</section>

@@ -1,0 +1,113 @@
+{{ with .Up }}<p class="eyebrow"><a href="{{ .URL }}">{{ .Label }}</a></p>{{ end }}
+<h1>用於測試的 MCP 伺服器：向 AI 助理要測試檔案</h1>
+<p class="lead">
+  把 Testing Files Generator 接到 Claude、Copilot、Codex 或 Gemini CLI，說出你的測試需要哪些檔案。助理會先做計畫，然後依你給的大小精確產生真實的
+  PDF、圖片、試算表和壓縮檔，或者寫一份由你自己執行的配方。檔案都在你的電腦上產生。
+</p>
+
+<div class="note">
+  <p class="note-title">簡短回答</p>
+  <p>
+    建立一個放測試檔案的資料夾，用 <code>tfg mcp allow act --folder ./test-files</code> 把它開放給助理。接著
+    <code>tfg mcp config claude-code</code> 會印出把伺服器加進你的應用程式所需的文字。還沒做第一步之前，助理什麼都做不了。需要比 0.7.0
+    更新的版本，<code>tfg version</code> 會顯示你的版本。
+  </p>
+</div>
+
+<section class="section" id="ask">
+  <p class="eyebrow">可以要什麼</p>
+  <h2>用你自己的話說</h2>
+  <ul>
+    <li>
+      <strong>"產生五張 300 KB 的 PDF 發票，再來一張剛好超過我們 10 MB 限制的
+      PNG。"</strong>你會先看到計畫。接著檔案產生，並附上一份清單，說明哪些應該被你的系統接受，哪些應該被拒絕。
+    </li>
+    <li>
+      <strong>"幫這些檔案寫一份配方，我要在 CI 裡執行。"</strong>你會得到一份 YAML 配方，不會產生任何檔案。同一份配方在每台電腦上都給出相同的位元組。
+    </li>
+    <li>
+      <strong>"這個資料夾從我們產生之後有什麼變化嗎？"</strong>每個檔案都會和它的清單比對，缺少的和改動過的會逐一列出名稱。
+    </li>
+    <li>
+      <strong>"寫一個 Postman 集合，把這些檔案送到我們的 API。"</strong>Bruno、k6、JMeter 和 curl 也可以。在你執行之前，什麼都不會送出。
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="recipe">
+  <p class="eyebrow">範例</p>
+  <h2>助理寫的配方</h2>
+  <p>
+    對上面的第一個請求，伺服器回覆的就是這份配方。把它存成 <code>upload.yaml</code> 再執行，用不用助理都行：
+  </p>
+  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
+  <p>
+    在寫入任何內容之前，整個請求都會先檢查一遍。如果某種格式做不到那麼小，回覆會給出它的最小大小，助理就會改正請求，而不是給你一個錯誤的檔案。
+  </p>
+</section>
+
+<section class="section" id="start">
+  <p class="eyebrow">開啟</p>
+  <h2>兩步，能做什麼由你決定</h2>
+  <ol class="steps">
+    <li>
+      <h3>允許它</h3>
+      <p>
+        建立一個放測試檔案的資料夾並開放它。把 <code>act</code> 換成 <code>read</code>，助理就只能做計畫和讀取，不能產生檔案：
+      </p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </li>
+    <li>
+      <h3>加到你的助理裡</h3>
+      <p>
+        這道指令會印出適合你的應用程式的文字，並說明放在哪裡：
+      </p>
+      <pre><code>tfg mcp config claude-code</code></pre>
+      <p>
+        它認得的名稱：
+        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+      </p>
+    </li>
+  </ol>
+  <p>
+    程式視窗（英文）裡也有同樣的開關，在 Preferences 的 AI assistants 下。要全部收回，執行 <code>tfg mcp deny</code>。
+  </p>
+</section>
+
+<section class="section" id="safety">
+  <p class="eyebrow">它能做什麼</p>
+  <h2>預設關閉，而且只在你開放的資料夾裡運作</h2>
+  <ul>
+    <li>
+      <strong>它在你的電腦上執行。</strong>由助理的應用程式在本機啟動。它不開啟連接埠，自己也不連線到任何地方。
+    </li>
+    <li>
+      <strong>它不會離開開放的資料夾。</strong>即使資料夾裡的連結指向外面，它也不會在別處讀取或寫入。
+    </li>
+    <li>
+      <strong>你的檔案保持原樣。</strong>它從不覆寫檔案，只能刪除它自己在同一個工作階段裡產生的檔案。
+    </li>
+    <li>
+      <strong>助理讀到的內容會送到它的開發商。</strong>檔名、計畫和清單都會成為對話的一部分。請開放裝測試檔案的資料夾，不要開放有客戶資料的資料夾。
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="next">
+  <p class="eyebrow">接下來</p>
+  <h2>從這裡去哪裡</h2>
+  <ul>
+    <li>
+      <a href="/docs/mcp/" hreflang="en">MCP 參考</a>（英文）列出伺服器的每個工具和每個應用程式的設定方法。
+    </li>
+    <li>
+      <a href="/zh-hant/file-upload-test-cases/">上傳測試案例</a>告訴你值得要哪些檔案。
+    </li>
+    <li>
+      <a href="/zh-hant/test-files-in-ci/">CI 中的測試檔案</a>說明如何在流程裡執行配方。
+    </li>
+  </ul>
+  {{ template "downloadCta" . }}
+</section>

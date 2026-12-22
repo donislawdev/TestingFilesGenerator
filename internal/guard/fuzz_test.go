@@ -38,12 +38,21 @@ func FuzzParseSize(f *testing.F) {
 	for _, seed := range []string{
 		"1", "0", "1024", "10mb", "1.5gib", "700kB", "  8kb  ", "2MB",
 		"-1", "", "mb", "1e9", "9223372036854775807", "1.7976931348623157e309",
-		"1kb1", "٣", "1\x00mb", "1 mb", "+5", "0x10", "1,5mb",
+		"1kb1", "٣", "1\x00mb", "1 mb", "+5", "0x10", "1,5mb", "1kb-2kb", "2kb-1kb", "-", "50%", "auto", "none",
 	} {
 		f.Add(seed)
 	}
 
 	f.Fuzz(func(t *testing.T, s string) {
+		if low, high, err := core.ParseSizeRange(s); err != nil && (low != 0 || high != 0) || err == nil && (low < 0 || high < low) {
+			t.Fatalf("ParseSizeRange(%q) gave %d to %d with %v", s, low, high, err)
+		}
+		if limit, err := core.ParseBoundary(s); err != nil && limit != 0 || err == nil && limit < 0 {
+			t.Fatalf("ParseBoundary(%q) gave %d with %v", s, limit, err)
+		}
+		if memory, err := core.ParseMemory(s); err != nil && memory != (core.Memory{}) {
+			t.Fatalf("ParseMemory(%q) refused with %v and still returned %+v", s, err, memory)
+		}
 		n, err := core.ParseSize(s)
 		if err != nil {
 			// A refusal is a fine answer. What is not fine is a refusal that

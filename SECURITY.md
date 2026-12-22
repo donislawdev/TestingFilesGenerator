@@ -50,6 +50,7 @@ assistant app starts on your computer and talks to through standard input and
 output, so it listens on no port. It refuses every request until you run
 `tfg mcp allow read --folder ./test-files`, which lets it read in that folder, or
 `tfg mcp allow act --folder ./test-files`, which lets it make files there as well.
+The window has the same switches under Preferences, AI assistants.
 A path or a link out of the folders you opened, a file written over, and a file
 removed that it did not make in that session are all reports worth sending. What it
 answers goes to the company that runs the assistant, which this program cannot limit.

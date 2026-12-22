@@ -33,6 +33,9 @@ type closing struct {
 	// busy is the state of the same screens, asked whether there is anything
 	// to wait for at all.
 	busy []*busy
+	// saving is whether something a person changed is still being written, which
+	// no screen is busy with and which is waited for all the same.
+	saving func() bool
 	// quiet is the window's wait for quiet (tidy.go), called off with the rest.
 	quiet interface{ Stop() }
 
@@ -94,7 +97,7 @@ func (c *closing) leave() {
 		c.host.Remembered().RememberDirectory(screen.OutDir())
 		c.host.Remembered().RememberNumbersIfTaken(screen.NumbersIfTaken())
 	}
-	if !anyBusy(c.busy) {
+	if !anyBusy(c.busy) && !c.saving() {
 		c.host.Close()
 		return
 	}

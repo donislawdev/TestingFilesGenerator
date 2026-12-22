@@ -75,6 +75,13 @@
       "description": "Generujte testovací soubory v pipeline místo commitování binárek: workflow pro GitHub Actions, job v GitLabu, návratové kódy a past PowerShellu."
     },
     {
+      "key": "mcp",
+      "slug": "mcp-server-pro-testovani",
+      "nav": "MCP server",
+      "title": "MCP server pro testování - testovací soubory pro Claude a Codex",
+      "description": "Claude, Copilot nebo Codex vytvoří na vašem počítači skutečné testovací soubory: PDF, DOCX či PNG přesné velikosti, nebo recept pro CI. Lokálně a jen s vaším svolením."
+    },
+    {
       "key": "upload-tests",
       "slug": "testovaci-pripady-nahravani-souboru",
       "nav": "Testovací případy nahrávání",
@@ -410,6 +417,11 @@
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
+      "q": "Může testovací soubory vytvořit můj AI asistent?",
+      "a": "Ano, v Claude, Copilotu, Codexu, Gemini CLI a dalších aplikacích, které přijímají MCP server. Je vypnutý, dokud ho nepovolíte, pracuje jen ve složkách, které otevřete, a místo souborů může napsat recept. Potřebuje verzi novější než 0.7.0.",
+      "code": "tfg mcp allow act --folder ./test-files"
+    },
+    {
       "q": "Které formáty přijdou dál?",
       "a": "7z a mp3. Dnes funguje od začátku do konce {{ .Facts.FormatCount }} formátů."
     },
@@ -472,6 +484,10 @@
       "guide-window": {
         "title": "Desktopová aplikace",
         "text": "Okno programu, obrazovka po obrazovce."
+      },
+      "guide-mcp": {
+        "title": "AI asistenti (MCP)",
+        "text": "Každý nástroj MCP serveru, co povolujete a nastavení každé aplikace."
       }
     }
   }

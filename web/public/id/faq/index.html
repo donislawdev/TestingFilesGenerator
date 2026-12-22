@@ -111,6 +111,7 @@
       <a href="/id/file-uji-rusak/">File rusak</a>
       <a href="/id/contoh-file/">Contoh file</a>
       <a href="/id/file-uji-di-ci/">File uji di CI</a>
+      <a href="/id/server-mcp-untuk-pengujian/">Server MCP</a>
     </nav>
     <details class="langmenu">
       <summary aria-label="Bahasa: Bahasa Indonesia">
@@ -205,6 +206,13 @@
     </div>
   </details>
   <details class="qa">
+    <summary><h2>Bisakah asisten AI saya membuat file uji?</h2></summary>
+    <div class="qa-body">
+      <p>Ya, di Claude, Copilot, Codex, Gemini CLI, dan aplikasi lain yang menerima server MCP. Server ini mati sampai Anda mengizinkannya, hanya bekerja di folder yang Anda buka, dan bisa menulis resep sebagai ganti file. Diperlukan versi yang lebih baru dari 0.7.0.</p>
+      <pre><code>tfg mcp allow act --folder ./test-files</code></pre>
+    </div>
+  </details>
+  <details class="qa">
     <summary><h2>Format apa yang akan hadir berikutnya?</h2></summary>
     <div class="qa-body">
       <p>7z dan mp3. Saat ini 34 format bekerja dari ujung ke ujung.</p>
@@ -277,6 +285,11 @@
     },
     {
       "@type": "Question",
+      "name": "Bisakah asisten AI saya membuat file uji?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Ya, di Claude, Copilot, Codex, Gemini CLI, dan aplikasi lain yang menerima server MCP. Server ini mati sampai Anda mengizinkannya, hanya bekerja di folder yang Anda buka, dan bisa menulis resep sebagai ganti file. Diperlukan versi yang lebih baru dari 0.7.0." }
+    },
+    {
+      "@type": "Question",
       "name": "Format apa yang akan hadir berikutnya?",
       "acceptedAnswer": { "@type": "Answer", "text": "7z dan mp3. Saat ini 34 format bekerja dari ujung ke ujung." }
     },
@@ -344,6 +357,7 @@
         <li><a href="/id/file-uji-rusak/">File rusak</a></li>
         <li><a href="/id/contoh-file/">Contoh file</a></li>
         <li><a href="/id/file-uji-di-ci/">File uji di CI</a></li>
+        <li><a href="/id/server-mcp-untuk-pengujian/">Server MCP</a></li>
       </ul>
     </div>
   </div>

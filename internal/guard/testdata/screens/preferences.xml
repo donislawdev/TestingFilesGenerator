@@ -40,8 +40,8 @@
 				</container>
 			</container>
 			<widget pos="0,70" size="1092x1221" type="*parts.Scroll">
-				<container size="1092x1221">
-					<container pos="136,0" size="820x1221">
+				<container size="1092x1435">
+					<container pos="136,0" size="820x1435">
 						<container size="820x66">
 							<container pos="16,0" size="788x66">
 								<container size="788x24">
@@ -54,8 +54,8 @@
 								<widget pos="0,32" size="788x33" type="*parts.QuietText">
 									<container size="788x33">
 										<widget pos="-6,-6" size="800x45" type="*widget.RichText">
-											<text color="placeholder" pos="6,6" size="749x16">How this window speaks, how much memory its runs may take, and what it remembers for the next time it opens.</text>
-											<text color="placeholder" pos="6,22" size="265x16">Nothing here changes the files it makes.</text>
+											<text color="placeholder" pos="6,6" size="779x16">How this window speaks, how much memory its runs may take, what AI assistants may do, and what it remembers for</text>
+											<text color="placeholder" pos="6,22" size="416x16">the next time it opens. Nothing here changes the files it makes.</text>
 										</widget>
 									</container>
 								</widget>
@@ -161,7 +161,134 @@
 								</container>
 							</container>
 						</container>
-						<container pos="0,640" size="820x280">
+						<container pos="0,640" size="820x490">
+							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x490" strokeColor="button" strokeWidth="1"/>
+							<container size="820x490">
+								<container pos="16,16" size="788x458">
+									<text bold size="788x20" textSize="17">AI assistants</text>
+									<container pos="0,36" size="788x422">
+										<container size="788x67">
+											<widget pos="-6,-6" size="800x79" type="*widget.Label">
+												<widget size="800x79" type="*widget.RichText">
+													<text pos="6,6" size="767x16">An assistant app on this computer, such as Claude Desktop, Codex or VS Code, can plan test files with this program</text>
+													<text pos="6,22" size="778x16">and make them for you. Everything is off until you turn it on here, and only the folders in the list are open to it. It never</text>
+													<text pos="6,39" size="786x16">writes over a file and can remove only files it made itself. What it reads goes on to the company that runs the assistant,</text>
+													<text pos="6,56" size="227x16">so add a folder made for test files.</text>
+												</widget>
+											</widget>
+										</container>
+										<container pos="0,83" size="788x88">
+											<container size="386x24">
+												<container size="386x24">
+													<container size="386x24">
+														<widget size="24x24" type="*parts.Toggle">
+															<rectangle radius="6" size="24x24"/>
+															<rectangle radius="4" size="24x24" strokeColor="hyperlink"/>
+															<rectangle fillColor="inputBackground" pos="2,2" radius="4" size="20x20" strokeColor="inputBorder" strokeWidth="1"/>
+														</widget>
+														<container pos="32,3" size="216x16">
+															<text color="rgba(211,211,215,255)" size="216x16">Let assistants plan and read files</text>
+															<widget size="216x16" type="*parts.NameTap">
+																<rectangle size="216x16"/>
+															</widget>
+														</container>
+													</container>
+												</container>
+											</container>
+											<container pos="402,0" size="386x24">
+												<container size="386x24">
+													<container size="386x24">
+														<widget size="24x24" type="*parts.Toggle">
+															<rectangle radius="6" size="24x24"/>
+															<rectangle radius="4" size="24x24" strokeColor="hyperlink"/>
+															<rectangle pos="2,2" radius="4" size="20x20" strokeColor="button" strokeWidth="1"/>
+														</widget>
+														<container pos="32,3" size="162x16">
+															<text color="rgba(211,211,215,255)" size="162x16">Let assistants make files</text>
+															<widget size="162x16" type="*parts.NameTap">
+																<rectangle size="162x16"/>
+															</widget>
+														</container>
+													</container>
+												</container>
+											</container>
+											<container pos="0,40" size="788x48">
+												<container size="788x48">
+													<container size="788x48">
+														<container size="788x24">
+															<text color="rgba(211,211,215,255)" pos="0,3" size="173x16">Folders open to assistants</text>
+														</container>
+														<container pos="0,32" size="788x16">
+															<container size="788x16">
+																<container size="788x16">
+																	<widget pos="-6,-6" size="800x28" type="*widget.Label">
+																		<widget size="800x28" type="*widget.RichText">
+																			<text pos="6,6" size="63x16">None yet.</text>
+																		</widget>
+																	</widget>
+																</container>
+															</container>
+															<rectangle radius="6" size="788x16"/>
+														</container>
+													</container>
+												</container>
+											</container>
+										</container>
+										<container pos="0,188" size="788x28">
+											<widget size="83x28" type="*parts.Button">
+												<rectangle pos="-2,-2" radius="6" size="87x32" strokeColor="hyperlink"/>
+												<rectangle fillColor="button" radius="6" size="82x27" strokeColor="inputBorder" strokeWidth="1"/>
+												<text alignment="center" bold pos="6,6" size="71x16">Add folder</text>
+											</widget>
+										</container>
+										<widget pos="0,233" size="788x16" type="*parts.QuietText">
+											<container size="788x16">
+												<widget pos="-6,-6" size="800x28" type="*widget.RichText">
+													<text color="placeholder" pos="6,6" size="556x16">Assistants are allowed nothing. Let them plan first, then you can let them make files.</text>
+												</widget>
+											</container>
+										</widget>
+										<container pos="0,266" size="788x60">
+											<container size="185x60">
+												<container size="185x60">
+													<container size="185x24">
+														<text color="rgba(211,211,215,255)" pos="0,3" size="89x16">Assistant app</text>
+													</container>
+													<container pos="0,32" size="185x28">
+														<widget size="185x28" type="*parts.Chooser">
+															<rectangle fillColor="inputBackground" radius="6" size="185x28"/>
+															<rectangle size="0x0"/>
+															<widget pos="3,3" size="156x22" type="*widget.RichText">
+																<text pos="3,3" size="105x16">Claude Desktop</text>
+															</widget>
+															<widget pos="159,4" size="20x20" type="*widget.Icon">
+																<image fillMode="contain" rsc="menuDropDownIcon" size="iconInlineSize" themed="primary"/>
+															</widget>
+														</widget>
+													</container>
+												</container>
+											</container>
+										</container>
+										<container pos="0,343" size="788x28">
+											<widget size="90x28" type="*parts.Button">
+												<rectangle pos="-2,-2" radius="6" size="94x32" strokeColor="hyperlink"/>
+												<rectangle fillColor="button" radius="6" size="88x27" strokeColor="inputBorder" strokeWidth="1"/>
+												<text alignment="center" bold pos="6,6" size="78x16">Copy setup</text>
+											</widget>
+										</container>
+										<widget pos="0,388" size="788x33" type="*parts.QuietText">
+											<container size="788x33">
+												<widget pos="-6,-6" size="800x45" type="*widget.RichText">
+													<text color="placeholder" pos="6,6" size="762x16">In Claude Desktop, open Settings, Developer, Edit Config and add the text to the file it shows. If the file already lists</text>
+													<text color="placeholder" pos="6,22" size="623x16">servers, add only the testing-files-generator part to them. Then quit the app and open it again.</text>
+												</widget>
+											</container>
+										</widget>
+									</container>
+								</container>
+							</container>
+						</container>
+						<container pos="0,1155" size="820x280">
 							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x280" strokeColor="button" strokeWidth="1"/>
 							<container size="820x280">
 								<container pos="16,16" size="788x248">
@@ -208,7 +335,7 @@
 											<container size="788x33">
 												<widget pos="-6,-6" size="800x45" type="*widget.RichText">
 													<text color="placeholder" pos="6,6" size="772x16">Forget clears the four things above. This window then keeps nothing when it closes, and the next one opens the way</text>
-													<text color="placeholder" pos="6,22" size="108x16">the first one did.</text>
+													<text color="placeholder" pos="6,22" size="375x16">the first one did. What AI assistants may do stays as it is.</text>
 												</widget>
 											</container>
 										</widget>
@@ -218,6 +345,14 @@
 						</container>
 					</container>
 				</container>
+				<widget pos="0,1221" size="1092x0" type="*widget.Shadow">
+					<linearGradient pos="0,-8" size="1092x8"/>
+				</widget>
+				<widget pos="1080,0" size="12x1221" type="*widget.scrollBarArea">
+					<widget pos="9,0" size="3x1038" type="*widget.scrollBar">
+						<rectangle fillColor="scrollbar" radius="3" size="3x1038"/>
+					</widget>
+				</widget>
 			</widget>
 		</container>
 	</content>

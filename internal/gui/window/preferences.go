@@ -42,8 +42,10 @@ type Preferences struct {
 	forget    *parts.Button
 	forgotten *parts.QuietText
 
-	// memory is the section that says how much memory a run may take.
-	memory *memoryPreference
+	// memory is the section that says how much memory a run may take, and
+	// assistants the one that says what an AI assistant may do.
+	memory     *memoryPreference
+	assistants *assistantsPreference
 
 	object fyne.CanvasObject
 }
@@ -84,13 +86,30 @@ func NewPreferences(h Host, leave func(), busy func() bool) *Preferences {
 		p.forgotten,
 	)
 	p.memory = newMemoryPreference(h)
-	page := parts.Screen(parts.Titled(text.TabPreferences(), text.SubtitlePreferences()), language, p.memory.object, remembered)
+	p.assistants = newAssistantsPreference(h)
+	page := parts.Screen(parts.Titled(text.TabPreferences(), text.SubtitlePreferences()), language, p.memory.object, p.assistants.object, remembered)
 	p.object = parts.VScroll(page)
 	return p
 }
 
 // Object is the screen, for the tab that holds it.
 func (p *Preferences) Object() fyne.CanvasObject { return p.object }
+
+// ComeBackTo is told when the person moves to this screen. What assistants may
+// do is read again then, because tfg mcp writes it as well.
+func (p *Preferences) ComeBackTo() { p.assistants.reload() }
+
+// Settled waits for what this screen does on a worker.
+func (p *Preferences) Settled() {
+	p.assistants.looking.Wait()
+	p.Stop()
+}
+
+// Saving is whether a change of what assistants may do is still being written,
+// and Stop waits until it is. A window that closed before that would leave the
+// permission on for a person who has just switched it off.
+func (p *Preferences) Saving() bool { return p.assistants.changes.atWork() }
+func (p *Preferences) Stop()        { p.assistants.changes.writing.Wait() }
 
 // BusyChanged is told when files start or stop being made on any screen.
 func (p *Preferences) BusyChanged() { p.refresh() }
