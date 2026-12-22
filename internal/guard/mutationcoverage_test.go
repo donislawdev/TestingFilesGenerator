@@ -1,6 +1,8 @@
 package guard
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -163,20 +165,32 @@ const (
 	retiredMutations = "internal/guard/mutation/retired.txt"
 )
 
-// mostRetired is how many guards the retired list held on the day it was made.
-// It may only come down: a name added to that list would say a guard was proven
-// that nobody ever broke, and nothing else here could tell.
-const mostRetired = 561
+// retiredOnTheDay is the SHA-256 of the names the retired list was made with,
+// the ones that have left it since included. A name added would say a guard was
+// proven that nobody ever broke, and a count would not notice one name put in
+// the place of another. So this value never changes.
+const retiredOnTheDay = "652dc5e9656d0d51589f89569afd2e880194fc1dc97a3acfbfe796ec11b69b36"
 
-// linesOfNames is a list kept one name to a line, with # opening a comment.
-func linesOfNames(body string) map[string]bool {
-	names := map[string]bool{}
+// readRetired reads the retired list, one name to a line, with # opening a
+// comment: the names still on it, and the digest of all of them together with
+// the ones that left it, which stay in the file behind a "- ".
+func readRetired(body string) (on map[string]bool, digest string) {
+	on = map[string]bool{}
+	var all []string
 	for line := range strings.Lines(body) {
-		if name := strings.TrimSpace(line); name != "" && !strings.HasPrefix(name, "#") {
-			names[name] = true
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		name, left := strings.CutPrefix(line, "- ")
+		all = append(all, name)
+		if !left {
+			on[name] = true
 		}
 	}
-	return names
+	sort.Strings(all)
+	sum := sha256.Sum256([]byte(strings.Join(all, "\n")))
+	return on, hex.EncodeToString(sum[:])
 }
 
 // readRegister reads one of the two lists. Both are tracked, the first since
@@ -201,14 +215,25 @@ func TestEveryGuardIsEitherProvenByMutationOrListedAsNotProven(t *testing.T) {
 	if got := mutationTargets(sample); len(got) != 2 || got["TestDouble"] != 2 || got["TestSingle"] != 1 {
 		t.Fatalf("the mutation list is read wrongly: %v from %s, and TestDouble twice and TestSingle once were in it", got, sample)
 	}
-	if got := linesOfNames("# TestSaid\nTestKept\n\n"); len(got) != 1 || !got["TestKept"] {
-		t.Fatalf("the list of retired mutations is read wrongly: %v, and TestKept alone was in it", got)
+	got, before := readRetired("# TestSaid\nTestKept\nTestGone\n\n")
+	if len(got) != 2 || !got["TestKept"] {
+		t.Fatalf("the list of retired mutations is read wrongly: %v, and TestKept and TestGone were in it", got)
+	}
+	if got, after := readRetired("TestKept\n- TestGone\n"); len(got) != 1 || !got["TestKept"] || after != before {
+		t.Fatalf("a guard that left the retired list is read wrongly: %v is on it, and TestKept alone should be, with the digest unmoved", got)
+	}
+	if _, swapped := readRetired("TestKept\nTestPutInItsPlace\n"); swapped == before {
+		t.Fatal("one name put in the place of another on the retired list was not noticed")
 	}
 
 	named := mutationTargets(readRegister(t, mutationEntries))
-	retired := linesOfNames(readRegister(t, retiredMutations))
-	if len(named) == 0 || len(retired) == 0 {
-		t.Fatal("the mutation list or the retired one names no test at all - this guard would pass without checking anything")
+	if len(named) == 0 {
+		t.Fatal("the mutation list names no test at all - this guard would pass without checking anything")
+	}
+	retired, digest := readRetired(readRegister(t, retiredMutations))
+	if digest != retiredOnTheDay {
+		t.Errorf("%s does not hold the names it was made with. Nothing is added to it - a new guard is proven by a canary and a "+
+			"line on provenByProbe. A guard rewritten, renamed or removed leaves it by a \"- \" in front of its name, and the line stays", retiredMutations)
 	}
 
 	guards := guardTests(t)
@@ -275,13 +300,9 @@ func TestEveryGuardIsEitherProvenByMutationOrListedAsNotProven(t *testing.T) {
 				"every refactor and a build on every run. Keep the break that matters most to a user", mutationEntries, times, name)
 		}
 	}
-	if len(retired) > mostRetired {
-		t.Errorf("%s holds %d guards and held %d when it was made. Nothing is added to it - a new guard is proven by a canary "+
-			"and a line on provenByProbe", retiredMutations, len(retired), mostRetired)
-	}
 	for name := range retired {
 		if !exists[name] {
-			t.Errorf("%s names %s and no such guard exists - it was renamed or removed", retiredMutations, name)
+			t.Errorf("%s names %s and no such guard exists - it was renamed or removed, so put a \"- \" in front of it", retiredMutations, name)
 		}
 	}
 
