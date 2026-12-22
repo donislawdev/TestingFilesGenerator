@@ -23,9 +23,6 @@ package tool
 import (
 	"context"
 	"fmt"
-	"maps"
-	"slices"
-	"sync"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 
@@ -228,23 +225,16 @@ type Descriptor struct {
 // tools, so no tool can be called one of them.
 var reserved = map[string]bool{"list": true, "show": true}
 
-var (
-	mu       sync.RWMutex
-	registry = map[string]Descriptor{}
-)
+var registry = core.NewRegistry[Descriptor]("tool", func(id string, known []string) error {
+	return &UnknownError{ID: id, Known: known}
+})
 
 // Register adds a tool. It panics on a declaration that could not work, the
 // way format.Register and damage.Register do: these are faults in the build,
 // found by the first test that imports the package.
 func Register(d Descriptor) {
-	mu.Lock()
-	defer mu.Unlock()
-
 	if problem := unusable(d); problem != "" {
 		panic(fmt.Sprintf("tool: %q %s", d.ID, problem))
-	}
-	if _, exists := registry[d.ID]; exists {
-		panic(fmt.Sprintf("tool: %q is registered twice", d.ID))
 	}
 	if format.AnyConditional(d.Settings) {
 		panic(fmt.Sprintf("tool: %q declares a setting with a condition, which only a format keeps", d.ID))
@@ -255,14 +245,12 @@ func Register(d Descriptor) {
 	for i := range d.Settings {
 		format.SortChoices(d.Settings[i].Choices)
 	}
-	registry[d.ID] = d
+	registry.Add(d.ID, d)
 }
 
 // unusable is what is wrong with a declaration, or nothing.
 func unusable(d Descriptor) string {
 	switch {
-	case d.ID == "":
-		return "has no id"
 	case reserved[d.ID]:
 		return "is an operation of tfg tool and cannot name a tool"
 	case d.Run == nil:
@@ -350,40 +338,14 @@ func clashingName(d Descriptor) string {
 }
 
 // Get is one tool by its id.
-func Get(id string) (Descriptor, error) {
-	mu.RLock()
-	defer mu.RUnlock()
-
-	d, ok := registry[id]
-	if !ok {
-		return Descriptor{}, &UnknownError{ID: id, Known: names()}
-	}
-	return d, nil
-}
+func Get(id string) (Descriptor, error) { return registry.Get(id) }
 
 // All is every tool, by id, except that a tool following another comes after
 // it (listed). The window offers them in this order and opens on the first.
-func All() []Descriptor {
-	mu.RLock()
-	defer mu.RUnlock()
-
-	out := make([]Descriptor, 0, len(registry))
-	for _, id := range listed(registry) {
-		out = append(out, registry[id])
-	}
-	return out
-}
+func All() []Descriptor { return listed(registry.All()) }
 
 // Names is the id of every tool, sorted.
-func Names() []string {
-	mu.RLock()
-	defer mu.RUnlock()
-	return names()
-}
-
-func names() []string {
-	return slices.Sorted(maps.Keys(registry))
-}
+func Names() []string { return registry.IDs() }
 
 // SettingNames is what a tool takes, in the declared order.
 func (d Descriptor) SettingNames() []string {

@@ -3,6 +3,7 @@ package format
 import (
 	"sort"
 	"strings"
+	"sync"
 )
 
 // OctetStream is the type of a name whose extension no format has.
@@ -27,8 +28,18 @@ type nameType struct{ ext, media string }
 
 // nameTypes is KnownNameTypes worked out once, and nil again whenever a
 // format registers - a guard registers formats of its own while tests run.
-// Guarded by mu, like the registry it is read from.
-var nameTypes NameTypes
+var (
+	nameTypesMu sync.RWMutex
+	nameTypes   NameTypes
+)
+
+// keepNameTypes puts away what was worked out, or nil to have it worked out
+// again.
+func keepNameTypes(m NameTypes) {
+	nameTypesMu.Lock()
+	defer nameTypesMu.Unlock()
+	nameTypes = m
+}
 
 // KnownNameTypes reads the registry. Two formats that share an extension and
 // disagree about its type give the one of the format first by id, so the
@@ -37,9 +48,9 @@ var nameTypes NameTypes
 // Worked out once and kept: a form body asks for every file it makes, and a
 // run can be a million of them.
 func KnownNameTypes() NameTypes {
-	mu.RLock()
+	nameTypesMu.RLock()
 	kept := nameTypes
-	mu.RUnlock()
+	nameTypesMu.RUnlock()
 	if kept != nil {
 		return kept
 	}
@@ -55,9 +66,7 @@ func KnownNameTypes() NameTypes {
 		out = append(out, nameType{ext, d.MediaType})
 	}
 	sort.SliceStable(out, func(i, j int) bool { return len(out[i].ext) > len(out[j].ext) })
-	mu.Lock()
-	nameTypes = out
-	mu.Unlock()
+	keepNameTypes(out)
 	return out
 }
 

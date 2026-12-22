@@ -241,14 +241,14 @@ func Settle(parts []Part, shape Shape, want int64) (Package, error) {
 // size is a package's length and the region its parts take, read off the map
 // it marks as it is written - SettleForACut asks for the region.
 func size(p Package) (mapped, error) {
-	c := &counter{}
+	c := &core.Counter{}
 	rec := &format.MapRecorder{W: c}
 	if err := write(context.Background(), rec, p, false); err != nil {
 		return mapped{}, err
 	}
-	for _, r := range rec.Map(c.n, true) {
+	for _, r := range rec.Map(c.N, true) {
 		if r.Role == format.RoleContent {
-			return mapped{size: c.n, content: r}, nil
+			return mapped{size: c.N, content: r}, nil
 		}
 	}
 	return mapped{}, core.Defect(fmt.Errorf("opc: a package of %d parts marked no content", len(p.Parts)))
@@ -457,10 +457,6 @@ func comment(n int) string {
 	}
 	return b.String()[:n]
 }
-
-type counter struct{ n int64 }
-
-func (c *counter) Write(p []byte) (int, error) { c.n += int64(len(p)); return len(p), nil }
 
 // Words is what the three Office formats fill their documents with. Plain
 // ASCII on purpose, so nothing here ever needs escaping and the byte count of

@@ -40,11 +40,6 @@ import (
 // ordered.
 const solveRounds = 8
 
-// counter counts what a write would come to without keeping any of it.
-type counter struct{ n int64 }
-
-func (c *counter) Write(p []byte) (int, error) { c.n += int64(len(p)); return len(p), nil }
-
 // measure builds the archive described by m and reports its length.
 //
 // It writes nothing anybody keeps, but it does GENERATE the files inside,
@@ -52,11 +47,11 @@ func (c *counter) Write(p []byte) (int, error) { c.n += int64(len(p)); return le
 // price of compression in this container and it is paid at write time, never
 // at planning time - the guard that keeps a preview cheap is about planning.
 func measure(ctx context.Context, m memo) (int64, error) {
-	c := &counter{}
+	c := &core.Counter{}
 	if err := build(ctx, c, m); err != nil {
 		return 0, err
 	}
-	return c.n, nil
+	return c.N, nil
 }
 
 // settleCompressed finds the filler and extra field that make the archive come

@@ -268,7 +268,7 @@ func (r *records) append(dst []byte, rng *rand.Rand, want int64) []byte {
 	// Everything written so far, plus the bytes that close the record and the
 	// root element.
 	used := int64(len(dst)-start) + int64(len(tailLast))
-	dst = appendFiller(dst, want-used)
+	dst = core.AppendFiller(dst, words, want-used, nil)
 	return append(dst, tailLast...)
 }
 
@@ -289,16 +289,6 @@ func appendEscaped(dst []byte, s string) []byte {
 		}
 	}
 	return dst
-}
-
-// appendFiller writes exactly n bytes of note out of readable words.
-//
-// It never emits an ampersand or an angle bracket - the characters that would
-// have to be escaped, and an escape would make the text longer than the count
-// asked for.
-// appendFiller stretches the closing element's text to the byte.
-func appendFiller(dst []byte, n int64) []byte {
-	return core.AppendFiller(dst, words, n, nil)
 }
 
 // declarationFor is the opening line for one encoding. It has to name what the
@@ -372,6 +362,10 @@ var vendors = []string{
 
 // words is the vocabulary for names and notes. English by default, like the
 // rest of the text group.
+//
+// None of them holds an ampersand or an angle bracket, the characters that
+// would have to be escaped. An escape would make the text that stretches the
+// last record longer than the count asked for.
 var words = []string{
 	"account", "amount", "balance", "branch", "broker", "budget", "buyer",
 	"carrier", "charge", "client", "column", "contact", "contract", "credit",

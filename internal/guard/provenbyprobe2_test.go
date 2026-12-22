@@ -176,4 +176,9 @@ var probedPart2 = map[string]string{
 		"and it asserts that the walk reached a field inside a damage, a group of contents, the notes and a range.",
 	"TestARunKeepsItsOwnCopyOfThePresetRecord": "it asserts that the record holds a value given and a value defaulted - " +
 		"and broken on 2026-12-22 by handing over the maps of the expansion themselves: red, writing to the record changed the preset.",
+	// Copies of functions, 2026-12-22.
+	"TestNoFunctionIsWrittenTwice": "it asserts that it read over a thousand functions - " +
+		"and red on the tree of 2026-12-21: 72 functions written in 31 groups, the registries of damages and tools among them.",
+	"TestACopyIsSeenUnderOtherNamesAndAnotherFunctionIsNot": "it is the canary of the guard above: " +
+		"a copy under other names has to be found, and three functions that are not copies have to be left alone.",
 }

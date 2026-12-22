@@ -7,16 +7,8 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
 
-// What the encoder's stream passes through on its way to a file: a count
-// while planning, and the start marker taken off while writing.
-
-// counter counts bytes and keeps none.
-type counter struct{ n int64 }
-
-func (c *counter) Write(p []byte) (int, error) {
-	c.n += int64(len(p))
-	return len(p), nil
-}
+// What the encoder's stream passes through on its way to a file: the start
+// marker is taken off.
 
 // headSkipper drops the first keep bytes and passes the rest through, so the
 // encoder's own start marker does not follow the padding we already wrote.

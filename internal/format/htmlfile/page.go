@@ -22,11 +22,6 @@ const placeholderTitle = `<title>Page</title>`
 // bytes so no escape in this file can be turned into something else on the way.
 var byteOrderMark = string([]byte{0xEF, 0xBB, 0xBF})
 
-// writeChunk is how much of what a page repeats is built before it is written,
-// and so how often an interrupted run is noticed - the size the blocks are
-// written in (core.FillRecords).
-const writeChunk = 32 * 1024
-
 // prologue is everything in front of the label: the mark, and the skeleton down
 // to the body with whatever the catalogue and the style sheet put in the head -
 // or for a fragment the mark and the sheet. A fragment has no head, and a sheet

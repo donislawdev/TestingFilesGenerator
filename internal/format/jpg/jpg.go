@@ -369,11 +369,11 @@ func encode(w io.Writer, m drawing) error {
 // included. Encoding once during planning is what lets a size this format
 // cannot reach be refused before any file exists.
 func encodedSize(m drawing) (int64, error) {
-	c := &counter{}
+	c := &core.Counter{}
 	if err := encode(c, m); err != nil {
 		return 0, err
 	}
-	return c.n, nil
+	return c.N, nil
 }
 
 // declaredMinimumBytes is minimumBytes computed once. Plan needs it on every

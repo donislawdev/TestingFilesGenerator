@@ -88,7 +88,7 @@ func existingAncestor(path string) string {
 		if _, err := syscall.UTF16PtrFromString(dir); err != nil {
 			return dir
 		}
-		if pathExists(dir) {
+		if PathExists(dir) {
 			return dir
 		}
 		parent := filepath.Dir(dir)

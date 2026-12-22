@@ -37,7 +37,6 @@ package webp
 
 import (
 	"context"
-	"encoding/binary"
 	"fmt"
 	"io"
 
@@ -350,7 +349,7 @@ func writeContainer(ctx context.Context, w io.Writer, m memo, body, stream int64
 		case part.text != "":
 			err = core.WriteAll(w, []byte(part.text))
 		default:
-			err = writeUint32(w, part.num)
+			err = core.WriteUint32LE(w, part.num)
 		}
 		if err != nil {
 			return err
@@ -364,7 +363,7 @@ func writeFiller(ctx context.Context, w io.Writer, name string, seed uint64, siz
 	if err := core.WriteAll(w, []byte(name)); err != nil {
 		return err
 	}
-	if err := writeUint32(w, uint32(size)); err != nil {
+	if err := core.WriteUint32LE(w, uint32(size)); err != nil {
 		return err
 	}
 	if err := core.RandomPaddingLE(seed).Put(ctx, w, size); err != nil {
@@ -380,10 +379,4 @@ func filler(seed uint64, size int64) []byte {
 	out := make([]byte, size)
 	core.FillRandomLE(out, core.NewRand(seed))
 	return out
-}
-
-func writeUint32(w io.Writer, v uint32) error {
-	var b [4]byte
-	binary.LittleEndian.PutUint32(b[:], v)
-	return core.WriteAll(w, b[:])
 }

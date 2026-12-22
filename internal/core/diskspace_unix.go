@@ -34,7 +34,7 @@ func existingAncestor(path string) string {
 		dir = path
 	}
 	for {
-		if pathExists(dir) {
+		if PathExists(dir) {
 			return dir
 		}
 		parent := filepath.Dir(dir)

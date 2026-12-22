@@ -386,17 +386,9 @@ func withoutFormat(err error, id string) core.Said {
 }
 
 // registry holds what this build knows, written at init and read after.
-//
-// No lock, and that is deliberate rather than forgotten. The format registry
-// beside this one carries the single lock in the tree, and a guard names the
-// two files allowed to be concurrent so that widening that surface has to be a
-// decision. Here there is nothing to decide about: registration happens in
-// init, every init finishes before anything reads, and no goroutine goes near
-// it. A lock would have been habit rather than need.
-//
-// If a preset ever has to be registered while the tool is running, the lock
-// comes back and this file goes through that gate.
-var registry = map[string]Preset{}
+var registry = core.NewRegistry[Preset]("preset", func(id string, known []string) error {
+	return &UnknownPresetError{ID: id, Known: known}
+})
 
 // landing is the id of the preset that declared itself the one to open on,
 // written at init beside the registry and read after.
@@ -415,7 +407,7 @@ func Landing() string {
 	if landing != "" {
 		return landing
 	}
-	if ids := ids(); len(ids) > 0 {
+	if ids := registry.IDs(); len(ids) > 0 {
 		return ids[0]
 	}
 	return ""
@@ -424,14 +416,8 @@ func Landing() string {
 // Register adds a preset. It panics on a mistake that a build should not
 // survive, the same way the format registry does.
 func Register(p Preset) {
-	switch {
-	case p.ID == "":
-		panic("preset: a preset with no id")
-	case p.Expand == nil:
+	if p.Expand == nil {
 		panic(fmt.Sprintf("preset: %s cannot expand into anything", p.ID))
-	}
-	if _, taken := registry[p.ID]; taken {
-		panic(fmt.Sprintf("preset: %s is registered twice", p.ID))
 	}
 	if p.Landing {
 		if first := landing; first != "" {
@@ -461,31 +447,17 @@ func Register(p Preset) {
 	if why := format.DefaultByProblem(p.Parameters); why != "" {
 		panic(fmt.Sprintf("preset: %s: %s", p.ID, why))
 	}
-	registry[p.ID] = p
+	registry.Add(p.ID, p)
 }
 
 // Get returns one preset by id.
-func Get(id string) (Preset, error) {
-	p, ok := registry[id]
-	if !ok {
-		return Preset{}, &UnknownPresetError{ID: id, Known: ids()}
-	}
-	return p, nil
-}
+func Get(id string) (Preset, error) { return registry.Get(id) }
 
 // All returns every registered preset, by id.
-func All() []Preset {
-	out := make([]Preset, 0, len(registry))
-	for _, id := range ids() {
-		out = append(out, registry[id])
-	}
-	return out
-}
+func All() []Preset { return registry.All() }
 
 // IDs is every registered id, sorted.
-func IDs() []string {
-	return ids()
-}
+func IDs() []string { return registry.IDs() }
 
 // Declaring is every preset that declares a parameter of this name, by id.
 //
@@ -502,9 +474,9 @@ func IDs() []string {
 // preset they were not using, with a sentence that read as certain.
 func Declaring(name string) []string {
 	var out []string
-	for _, id := range ids() {
-		if declares(registry[id], name) {
-			out = append(out, id)
+	for _, p := range registry.All() {
+		if declares(p, name) {
+			out = append(out, p.ID)
 		}
 	}
 	return out
@@ -517,8 +489,4 @@ func declares(p Preset, name string) bool {
 		}
 	}
 	return false
-}
-
-func ids() []string {
-	return slices.Sorted(maps.Keys(registry))
 }

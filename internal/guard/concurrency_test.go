@@ -25,17 +25,15 @@ import (
 // This is not a ban. It is a gate: adding concurrency somewhere new means
 // adding the file here, which means somebody looked at it.
 var mayBeConcurrent = map[string]string{
-	// The registry is read by every generator and written once at startup, so
-	// it carries the one lock in the tree.
-	"internal/format/registry.go": "the format registry is written at init and read by everything after",
-	// The same shape one axis over, and the same reason: written once when the
-	// package starts and read by planning, by the recipe reader, by both
-	// surfaces and by the guards. It holds the second lock in the tree because
-	// it is the second registry, not because anything here runs beside
-	// anything else.
-	"internal/damage/damage.go": "the damage registry is written at init and read by everything after",
-	// The third registry, the tools, for the same reason as the two above.
-	"internal/tool/tool.go": "the tool registry is written at init and read by everything after",
+	// What a build knows by id - formats, damages, presets, tools. Written
+	// once when the program starts, and read by planning, by the recipe reader,
+	// by both surfaces and by every generator, on whichever goroutine they run.
+	"internal/core/registry.go": "a registry is written at init and read by everything after",
+	// Two answers worked out once and kept beside the formats they are about:
+	// the smallest size of a request, and the type a name is sent under.
+	// Planning asks for both, and plans are made beside each other.
+	"internal/format/registry.go": "the smallest size of a request is worked out once and kept, while plans are made beside each other",
+	"internal/format/nametype.go": "the types of names are worked out once and kept, while request bodies are written beside each other",
 	// The picture a PDF page shows is made the first time a document asks
 	// for one rather than at startup, where it cost every run of the program
 	// 4 to 5 ms (internal/format/pdf/image.go). Documents are planned beside

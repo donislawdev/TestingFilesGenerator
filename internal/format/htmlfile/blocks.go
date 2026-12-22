@@ -95,22 +95,16 @@ func (b blocks) AppendExact(dst []byte, rng *rand.Rand, n int64) []byte {
 	dst = append(dst, b.lead...)
 	dst = append(dst, b.m[paraOpen]...)
 	used := int64(len(dst)-start) + int64(len(b.m[paraClose]))
-	dst = appendFiller(dst, n-used)
+	dst = core.AppendFiller(dst, words, n-used, nil)
 	return append(dst, b.m[paraClose]...)
-}
-
-// appendFiller writes exactly n bytes of paragraph text out of readable words.
-//
-// It never emits an ampersand or an angle bracket, the two characters that
-// would have to be escaped - an escape would make the text longer than the
-// count asked for.
-// appendFiller stretches the closing paragraph to the byte.
-func appendFiller(dst []byte, n int64) []byte {
-	return core.AppendFiller(dst, words, n, nil)
 }
 
 // words is the filler vocabulary. English by default, like the rest of the text
 // group.
+//
+// None of them holds an ampersand or an angle bracket, the characters that
+// would have to be escaped. An escape would make the text that stretches the
+// last record longer than the count asked for.
 var words = []string{
 	"account", "anchor", "banner", "browser", "caption", "content", "control",
 	"default", "element", "feature", "footer", "gallery", "handler", "header",

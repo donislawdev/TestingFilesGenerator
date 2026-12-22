@@ -216,12 +216,12 @@ func measureCut(m memo, label string) (cutShape, error) {
 // that measures, squeezing every file into a counter.
 func squeezedFiles(ctx context.Context, m memo) (int64, error) {
 	m.withFiller, m.split = false, split{}
-	c := &counter{}
+	c := &core.Counter{}
 	rec := &format.MapRecorder{W: c}
 	if err := build(ctx, rec, m, true); err != nil {
 		return 0, err
 	}
-	content, err := contentOf(rec.Map(c.n, true))
+	content, err := contentOf(rec.Map(c.N, true))
 	if err != nil {
 		return 0, err
 	}

@@ -60,7 +60,10 @@ func (wideCell) MinSize(objects []fyne.CanvasObject) fyne.Size {
 	return size
 }
 
-func (wideCell) Layout(objects []fyne.CanvasObject, size fyne.Size) {
+func (wideCell) Layout(objects []fyne.CanvasObject, size fyne.Size) { layWhole(objects, size) }
+
+// layWhole gives each of them the whole room, one over the other.
+func layWhole(objects []fyne.CanvasObject, size fyne.Size) {
 	for _, o := range objects {
 		o.Resize(size)
 		o.Move(fyne.NewPos(0, 0))

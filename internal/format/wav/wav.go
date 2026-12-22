@@ -300,7 +300,7 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 	if err := core.WriteAll(w, []byte("RIFF")); err != nil {
 		return err
 	}
-	if err := putU32(w, uint32(total-8)); err != nil {
+	if err := core.WriteUint32LE(w, uint32(total-8)); err != nil {
 		return err
 	}
 	if err := core.WriteAll(w, []byte("WAVE")); err != nil {
@@ -319,7 +319,7 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 	if err := core.WriteAll(w, []byte("data")); err != nil {
 		return err
 	}
-	if err := putU32(w, uint32(m.dataLen)); err != nil {
+	if err := core.WriteUint32LE(w, uint32(m.dataLen)); err != nil {
 		return err
 	}
 	if err := m.writeSamples(ctx, w); err != nil {
@@ -330,7 +330,7 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 		if err := core.WriteAll(w, []byte("JUNK")); err != nil {
 			return err
 		}
-		if err := putU32(w, uint32(m.junkLen)); err != nil {
+		if err := core.WriteUint32LE(w, uint32(m.junkLen)); err != nil {
 			return err
 		}
 		// The alignment byte an odd payload would normally get is left off,
@@ -347,7 +347,7 @@ func (m memo) writeFmt(w io.Writer) error {
 	if err := core.WriteAll(w, []byte("fmt ")); err != nil {
 		return err
 	}
-	if err := putU32(w, 16); err != nil {
+	if err := core.WriteUint32LE(w, 16); err != nil {
 		return err
 	}
 	fs := m.frameSize()
@@ -426,12 +426,6 @@ func appendSample(buf []byte, v float64, width int) []byte {
 		n := int32(v * 2147483647)
 		return append(buf, byte(n), byte(n>>8), byte(n>>16), byte(n>>24))
 	}
-}
-
-func putU32(w io.Writer, v uint32) error {
-	var b [4]byte
-	binary.LittleEndian.PutUint32(b[:], v)
-	return core.WriteAll(w, b[:])
 }
 
 func labelHint(label bool) core.Said {

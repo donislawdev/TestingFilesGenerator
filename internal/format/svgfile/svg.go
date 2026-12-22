@@ -427,18 +427,8 @@ func (s shapes) AppendExact(dst []byte, rng *rand.Rand, n int64) []byte {
 	start := len(dst)
 	dst = append(dst, s.open...)
 	used := int64(len(dst)-start) + int64(len(tailLast))
-	dst = appendFiller(dst, n-used)
+	dst = core.AppendFiller(dst, words, n-used, nil)
 	return append(dst, tailLast...)
-}
-
-// appendFiller writes exactly n bytes of label text out of readable words.
-//
-// It never emits an ampersand or an angle bracket, the characters that would
-// have to be escaped - an escape would make the text longer than the count
-// asked for.
-// appendFiller stretches the closing label's text to the byte.
-func appendFiller(dst []byte, n int64) []byte {
-	return core.AppendFiller(dst, words, n, nil)
 }
 
 // minimumBytes is the declaration, the root element and one whole record,
@@ -482,6 +472,10 @@ var colours = []string{
 
 // words is the vocabulary for the closing label. English by default, like the
 // rest of the text group.
+//
+// None of them holds an ampersand or an angle bracket, the characters that
+// would have to be escaped. An escape would make the text that stretches the
+// last record longer than the count asked for.
 var words = []string{
 	"anchor", "border", "canvas", "circle", "colour", "corner", "cursor",
 	"dashed", "figure", "filter", "gradient", "layer", "legend", "marker",

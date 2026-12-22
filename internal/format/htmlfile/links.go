@@ -3,6 +3,8 @@ package htmlfile
 import (
 	"context"
 	"io"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
 
 // The links a page carries when links is above 0: a list above the pictures
@@ -78,12 +80,12 @@ func (c content) writeLinks(ctx context.Context, w io.Writer, in indents) error 
 	if s.links == 0 {
 		return nil
 	}
-	out := newChunks(ctx, w)
-	out.add(in.lead, m[linksOpen])
-	for i := 0; i < s.links && out.err == nil; i++ {
-		out.add(in.inner, m[liOpen])
-		out.add(linkKinds[i%len(linkKinds)], m[liClose])
+	out := core.NewChunks(ctx, w)
+	out.Add(in.lead, m[linksOpen])
+	for i := 0; i < s.links && out.Err() == nil; i++ {
+		out.Add(in.inner, m[liOpen])
+		out.Add(linkKinds[i%len(linkKinds)], m[liClose])
 	}
-	out.add(in.lead, m[linksClose])
-	return out.close()
+	out.Add(in.lead, m[linksClose])
+	return out.Close()
 }

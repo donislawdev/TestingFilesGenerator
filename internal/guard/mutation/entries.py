@@ -91,8 +91,8 @@ MUTATIONS = [
     (
         "the check goes, so a second run walks into a directory another run is filling",
         "internal/engine/preflight.go",
-        "if path := RunLockPath(opt.OutDir); exists(path) {",
-        "if path := RunLockPath(opt.OutDir); false && exists(path) {",
+        "\tif path := RunLockPath(opt.OutDir); core.PathExists(path) {",
+        "\tif path := RunLockPath(opt.OutDir); false && core.PathExists(path) {",
         # Named at the dry run rather than at the real one, and the first
         # attempt got that wrong. The real run is protected twice - this check
         # and the claim itself - so removing one leaves the other, and the
@@ -2095,9 +2095,9 @@ MUTATIONS = [
         # The registry hands its ids back in map order, which is deliberately
         # random in Go. Both menus are built straight from this.
         "the list of formats comes back in whatever order the map likes",
-        "internal/format/registry.go",
-        "\treturn slices.Sorted(maps.Keys(registry))",
-        "\treturn slices.Collect(maps.Keys(registry))",
+        "internal/core/registry.go",
+        "\treturn slices.Sorted(maps.Keys(r.known))",
+        "\treturn slices.Collect(maps.Keys(r.known))",
         "TestTheFormatAndPresetMenusAreInOrder",
     ),
     (
@@ -3353,8 +3353,8 @@ MUTATIONS = [
         # the old behaviour really did replace it.
         "a name held by a link pointing nowhere stops being a name that is taken",
         "internal/engine/preflight.go",
-        "\tif l == nil {\n\t\treturn exists(path), \"\"\n\t}",
-        "\tif true {\n\t\treturn exists(path), \"\"\n\t}",
+        "\tif l == nil {\n\t\treturn core.PathExists(path), \"\"\n\t}",
+        "\tif true {\n\t\treturn core.PathExists(path), \"\"\n\t}",
         "TestANameTakenByALinkPointingNowhereIsStillTaken",
     ),
     (
@@ -3611,8 +3611,8 @@ MUTATIONS = [
     (
         "html nesting opens half the levels it was asked for",
         "internal/format/htmlfile/content.go",
-        "\tfor k := 0; k < s.nesting && out.err == nil; k++ {",
-        "\tfor k := 0; k < s.nesting/2 && out.err == nil; k++ {",
+        "\tfor k := 0; k < s.nesting && out.Err() == nil; k++ {",
+        "\tfor k := 0; k < s.nesting/2 && out.Err() == nil; k++ {",
         "TestNestingPutsTheContentThatManyLevelsDeep",
     ),
     (
@@ -4246,8 +4246,8 @@ MUTATIONS = [
         # aimed at the one road where the preflight is the whole answer.
         "a preview stops asking whether a run holds the manifest's name",
         "internal/engine/preflight.go",
-        "\tif path := manifest.ReservationPath(ManifestPath(opt)); exists(path) {",
-        "\tif path := manifest.ReservationPath(ManifestPath(opt)); exists(path) && false {",
+        "\tif path := manifest.ReservationPath(ManifestPath(opt)); core.PathExists(path) {",
+        "\tif path := manifest.ReservationPath(ManifestPath(opt)); core.PathExists(path) && false {",
         "TestALeftReservationStopsEvenADryRun",
     ),
     (
@@ -4943,9 +4943,9 @@ MUTATIONS = [
     ),
     (
         "a page writing its levels and links a chunk at a time never asks whether the run was stopped",
-        "internal/format/htmlfile/content.go",
-        "\tif err := ctx.Err(); err != nil {",
-        "\tif err := error(nil); err != nil {",
+        "internal/core/writers.go",
+        "\tif c.err = c.ctx.Err(); c.err == nil {",
+        "\tif c.err = nil; c.err == nil {",
         "TestADeepIndentedPageAndAMillionLinksStopSoonAfterARunIsStopped",
     ),
     (

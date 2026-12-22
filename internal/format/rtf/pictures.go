@@ -287,6 +287,9 @@ func writeData(ctx context.Context, w io.Writer, p pictureLine) error {
 	return nil
 }
 
+// hexChunk is how much hex is gathered before it is written.
+const hexChunk = 32 * 1024
+
 // dataWriter writes a picture's bytes in hex lines of hexLine, each after a
 // line end of its own, or as they are when binary - and counts the bytes it was
 // given either way.
@@ -329,7 +332,7 @@ func (h *dataWriter) appendLine(p []byte) []byte {
 
 // flushFull writes the hex gathered once it is a chunk.
 func (h *dataWriter) flushFull() error {
-	if len(h.buf) < writeChunk {
+	if len(h.buf) < hexChunk {
 		return nil
 	}
 	return h.flush()

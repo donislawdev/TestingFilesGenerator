@@ -264,32 +264,16 @@ func roomFor(dir, target string, need int) error {
 func writeResult(dir, target, algorithm string, plan writePlan) tool.Result {
 	// Empty lists rather than null, so a script can count them without
 	// asking first whether they are there.
-	left := LeftOut{Links: orEmpty(plan.leftOut.Links), NotFiles: orEmpty(plan.leftOut.NotFiles), Unfinished: orEmpty(plan.leftOut.Unfinished)}
+	left := LeftOut{Links: tool.OrEmpty(plan.leftOut.Links), NotFiles: tool.OrEmpty(plan.leftOut.NotFiles), Unfinished: tool.OrEmpty(plan.leftOut.Unfinished)}
 	data := &Written{Folder: dir, File: target, Algorithm: algorithm, Files: len(plan.files), LeftOut: left}
 	notes := []tool.Noted{
 		{ID: noteWritten, Items: []string{target}},
 		{ID: noteListed, Items: []string{strconv.Itoa(len(plan.files))}},
 	}
-	notes = appendNote(notes, noteLinks, plan.leftOut.Links)
-	notes = appendNote(notes, noteOthers, plan.leftOut.NotFiles)
-	notes = appendNote(notes, noteOurs, plan.leftOut.Unfinished)
+	notes = tool.AppendNote(notes, noteLinks, plan.leftOut.Links)
+	notes = tool.AppendNote(notes, noteOthers, plan.leftOut.NotFiles)
+	notes = tool.AppendNote(notes, noteOurs, plan.leftOut.Unfinished)
 	return tool.Result{Notes: notes, Data: data}
-}
-
-// appendNote adds a note when it has something to say.
-func appendNote(notes []tool.Noted, id string, items []string) []tool.Noted {
-	if len(items) == 0 {
-		return notes
-	}
-	return append(notes, tool.Noted{ID: id, Items: items})
-}
-
-// orEmpty is a list, never nil.
-func orEmpty(items []string) []string {
-	if items == nil {
-		return []string{}
-	}
-	return items
 }
 
 // mustBeFolder refuses a path that is not a folder, in words about folders.

@@ -135,11 +135,11 @@ func (m *memo) squeezeForACut(ctx context.Context) error {
 	if !m.squeeze.On() || !m.cuts(m.target) {
 		return nil
 	}
-	c := &counter{}
+	c := &core.Counter{}
 	if err := writeFiles(ctx, c, io.Discard, *m); err != nil {
 		return err
 	}
-	f, _, err := layOut(*m, m.comment, c.n, m.target)
+	f, _, err := layOut(*m, m.comment, c.N, m.target)
 	m.frame = f
 	return err
 }
@@ -335,12 +335,12 @@ func writeForACut(ctx context.Context, w io.Writer, m memo) error {
 	if err := writeFront(ctx, w, sum, m); err != nil {
 		return err
 	}
-	files := &counter{}
+	files := &core.Counter{}
 	if err := writeFiles(ctx, io.MultiWriter(w, files), sum, m); err != nil {
 		return err
 	}
-	if files.n != f.content {
-		return core.Defect(fmt.Errorf("targz: the files inside came to %d B where the pass that measured them made %d B", files.n, f.content))
+	if files.N != f.content {
+		return core.Defect(fmt.Errorf("targz: the files inside came to %d B where the pass that measured them made %d B", files.N, f.content))
 	}
 	if err := writeTail(ctx, w, sum, m); err != nil {
 		return err
