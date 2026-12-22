@@ -81,6 +81,12 @@ because it turns other people's test suites red.
 
 ### Fixed
 
+- **A recipe with a stray `!` no longer stops the program on Windows.** A YAML
+  tag where a list belongs, such as `targets: !`, crashed the YAML library.
+  Most computers answered with a refusal, and on Windows with some processors
+  the whole program stopped. It is refused everywhere now, and the message
+  names the line.
+
 - **A damage chosen in the window reaches the files.** In 0.7.0 the *Several
   batches* and *Presets* screens wrote every file whole and said nothing about
   it. A batch with a damage chosen came out undamaged, and so did the seven

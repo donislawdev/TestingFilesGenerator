@@ -237,6 +237,8 @@ var probedPart2 = map[string]string{
 	"TestAKitDoesNotFollowALinkOutOfTheFolderOfItsManifest": "a link inside the folder is taken beside the one that leads out, and it was red on 2026-12-22 without the question.",
 	"TestTwoProgramsChangingThePermissionLoseNothing":       "its own canary - two programs that do not take turns lose a folder.",
 	"TestAPermissionLeftHalfChangedCanStillBeChanged":       "broken on 2026-12-22 by never taking over a lock left behind, and by writing a file too long to read: red both times.",
+	"TestATagWhereAListStandsNeverReachesTheDecoder": "broken on 2026-12-23 by asking nothing before the decoder, by not looking under an " +
+		"anchor and by leaving the aliases out: red each time. A tag in front of a real list is asked beside them and is accepted.",
 	"TestTheAssistantPagesShowWhatTheServerOffers": "broken on 2026-12-22 by renaming a tool in the server and not on the " +
 		"page, by a recipe with a key it does not have, and by a row left out of one tool while another has the same: red each time.",
 }

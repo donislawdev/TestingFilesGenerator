@@ -251,6 +251,7 @@ func FuzzParseRecipe(f *testing.F) {
 		"\xef\xbb\xbfversion: 1\n",
 		"version: 99999999999999999999\n",
 		"version: 1\ntargets:\n  - id: \"\\u0000\"\n    format: txt\n    size: 1\n",
+		"with:\n  a: &x !a b\ntargets: *x\n",
 	} {
 		f.Add(seed)
 	}
@@ -266,6 +267,9 @@ func FuzzParseRecipe(f *testing.F) {
 			// RC7: every problem at once, and a message a person can act on.
 			if strings.TrimSpace(err.Error()) == "" {
 				t.Fatal("Parse refused with an empty message")
+			}
+			if strings.Contains(err.Error(), afterACrashOfTheDecoder) {
+				t.Fatal("the YAML library crashed on this and the crash was caught, which it cannot be on every Windows computer - refuse the shape before the decoder is asked")
 			}
 			return
 		}
