@@ -106,7 +106,7 @@ MUTATIONS = [
         "the lock name carries the process id, so two runs never meet on it",
         "internal/engine/runlock.go",
         "return filepath.Join(outDir, core.RunLockName)",
-        'return filepath.Join(outDir, fmt.Sprintf("%s%d", core.RunLockName, os.Getpid()))',
+        "return filepath.Join(outDir, core.RunLockName+string(rune('a'+os.Getpid()%26)))",
         "TestTheRunLockIsSpelledInOnePlace",
     ),
     (
