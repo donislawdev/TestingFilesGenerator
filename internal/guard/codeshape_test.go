@@ -37,7 +37,10 @@ const (
 	// Lowered from 79 on 2026-09-06: engine.Run stopped being the longest
 	// function in the tree when the writing went into parallel.go and what was
 	// left was the checks a run does once. The ratchet only tightens.
-	longestFunction = 75
+	// Lowered from 75 on 2026-12-22: the command line's commands share one
+	// opening, and taking the output directory and reading the writers' answers
+	// back left engine.Run.
+	longestFunction = 71
 	// 503 until 2026-09-03. engine.go lost the line that told the plan budget
 	// how big a target was, because the budget stopped needing to be told - it
 	// takes its reference point when it is built. A ratchet goes down when work
@@ -88,7 +91,11 @@ const (
 	// Lowered from 384 on 2026-11-26: the refusal of a target with no id moved
 	// out of engine/engine.go into errors.go the same way, for the same
 	// button. engine/engine.go is still the longest.
-	longestFile = 382
+	// Lowered from 382 on 2026-12-22: engine/engine.go split by what its parts
+	// answer - a target, the options, the plan, the run, the lock, the entry in
+	// the manifest and the name of a file. The longest file is
+	// format/targz/cut.go now.
+	longestFile = 377
 
 	// Depth answers a different question than length, and it is the better
 	// question of the two. A hundred line function that is flat reads top to

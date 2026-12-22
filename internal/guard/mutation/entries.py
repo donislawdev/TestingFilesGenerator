@@ -91,8 +91,8 @@ MUTATIONS = [
     (
         "the check goes, so a second run walks into a directory another run is filling",
         "internal/engine/preflight.go",
-        "if path := RunLockPath(opt.OutDir); exists(path) {",
-        "if path := RunLockPath(opt.OutDir); false && exists(path) {",
+        "\tif path := RunLockPath(opt.OutDir); core.PathExists(path) {",
+        "\tif path := RunLockPath(opt.OutDir); false && core.PathExists(path) {",
         # Named at the dry run rather than at the real one, and the first
         # attempt got that wrong. The real run is protected twice - this check
         # and the claim itself - so removing one leaves the other, and the
@@ -104,9 +104,9 @@ MUTATIONS = [
     ),
     (
         "the lock name carries the process id, so two runs never meet on it",
-        "internal/engine/preflight.go",
+        "internal/engine/runlock.go",
         "return filepath.Join(outDir, core.RunLockName)",
-        'return filepath.Join(outDir, fmt.Sprintf("%s%d", core.RunLockName, os.Getpid()))',
+        "return filepath.Join(outDir, core.RunLockName+string(rune('a'+os.Getpid()%26)))",
         "TestTheRunLockIsSpelledInOnePlace",
     ),
     (
@@ -239,16 +239,16 @@ MUTATIONS = [
     ),
     (
         "the smallest Office file is worked out for one label state instead of both",
-        "internal/format/xlsx/xlsx.go",
-        'for _, label := range []string{"", format.Request{}.LabelText("xlsx")} {',
-        'for _, label := range []string{""} {',
+        "internal/format/opc/document.go",
+        "for _, label := range []string{\"\", format.Request{}.LabelText(id)} {",
+        "for _, label := range []string{\"\"} {",
         "TestSizeBelowTheMinimumIsRefused",
     ),
     (
         "a BMP grows its picture one row past what the request pays for",
-        "internal/format/bmp/bmp.go",
-        'h := avail / int64(stride(width))',
-        'h := avail/int64(stride(width)) + 1',
+        "internal/format/pixels/stored.go",
+        "max(room/s.Row(width), smallest)",
+        "max(room/s.Row(width)+1, smallest)",
         "TestEveryFormatHitsTheOrderedSizeExactly",
     ),
     (
@@ -316,9 +316,9 @@ MUTATIONS = [
     ),
     (
         "a property value is no longer checked against its declaration",
-        "internal/format/format.go",
-        "if why := p.Allows(raw); !why.IsZero() {",
-        "if why := p.Allows(raw); !why.IsZero() && false {",
+        "internal/format/stated.go",
+        "if why := p.Allows(value); !why.IsZero() {",
+        "if why := p.Allows(value); !why.IsZero() && false {",
         "TestABadPropertyValueIsTheCallersMistakeNotOurs",
     ),
     (
@@ -344,21 +344,21 @@ MUTATIONS = [
     ),
     (
         "every group is named by boundary role, not just a boundary set",
-        "internal/engine/engine.go",
+        "internal/engine/rendername.go",
         "case t.BoundaryLimit > 0 && index < len(boundaryRoles):",
         "case index < len(boundaryRoles):",
         "TestAnOrdinaryGroupIsStillNumbered",
     ),
     (
         "a boundary set goes back to plain numbering",
-        "internal/engine/engine.go",
+        "internal/engine/rendername.go",
         "case t.BoundaryLimit > 0 && index < len(boundaryRoles):",
         "case t.BoundaryLimit > 0 && index < len(boundaryRoles) && false:",
         "TestABoundarySetSaysWhichFileIsWhich",
     ),
     (
         "a name template stops winning over the boundary roles",
-        "internal/engine/engine.go",
+        "internal/engine/rendername.go",
         "	case tmpl != \"\":",
         "	case tmpl != \"\" && false:",
         "TestABoundarySetStillObeysANameTemplate",
@@ -414,9 +414,9 @@ MUTATIONS = [
     ),
     (
         "asking for help is not recognised, so it falls through as a mistake",
-        "internal/cli/cli.go",
-        '\t\tcase "-h", "-help", "--help":\n\t\t\treturn true',
-        '\t\tcase "-h", "-help", "--help":\n\t\t\treturn false',
+        "internal/cli/opening.go",
+        "\t\tcase \"-h\", \"-help\", \"--help\":\n\t\t\treturn true",
+        "\t\tcase \"-h\", \"-help\", \"--help\":\n\t\t\treturn false",
         "TestAskingForHelpIsNotAMistake",
     ),
     (
@@ -463,7 +463,7 @@ MUTATIONS = [
         # Aimed at a line with no column alignment in it. A pattern inside an
         # aligned struct literal goes stale the moment gofmt moves a column,
         # and a stale pattern is reported as SKIP rather than passing quietly.
-        "internal/engine/engine.go",
+        "internal/engine/entry.go",
         "switch f.Target.Expected {",
         'switch "" {',
         "TestAnExpectationFromTheRecipeReachesTheManifestUnchanged",
@@ -607,7 +607,7 @@ MUTATIONS = [
         # Adding a target anywhere changes every other target, because the seed
         # starts depending on how many targets the run has.
         "the number of targets reaches the seed of each of them",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         # totalFiles was tried here first and proved nothing: it is added to
         # after this line, so the targets already planned keep the seed they
         # had and a target appended at the end changes nothing before it. The
@@ -652,7 +652,7 @@ MUTATIONS = [
         # files, so renaming one changes nothing when it has to change
         # everything of that target.
         "the target id stops reaching the seed, so every target draws the same",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "targetSeed := core.TargetSeed(opt.Seed, t.ID)",
         "targetSeed := core.TargetSeed(opt.Seed, t.ID[:0])",
         "TestChangingATargetIdChangesThatTargetOnly",
@@ -677,9 +677,9 @@ MUTATIONS = [
         # move when one layer is mutated, which is how NOT CAUGHT ends up being
         # a sentence about the guard rather than about the code.
         "a yaml record number is not handed back, so the ids skip",
-        "internal/format/yamlfile/yaml.go",
-        "func (r *records) Discard() { r.next-- }",
-        "func (r *records) Discard() {}",
+        "internal/format/customers/customers.go",
+        "func (r *Records) Discard() { r.next-- }",
+        "func (r *Records) Discard() {}",
         "TestRecordNumbersRunFromOneWithoutAGap",
     ),
     (
@@ -687,9 +687,9 @@ MUTATIONS = [
         # the document is still valid JSON of exactly the right size - only a
         # guard that knows which types were promised notices.
         "a json record loses its null, so one value type never reaches a parser",
-        "internal/format/jsonfile/json.go",
-        "dst = append(dst, r.s.nullPart...)",
-        "dst = append(dst, r.s.nullPart[:0]...)",
+        "internal/format/customers/customers.go",
+        "dst = append(dst, s.Null...)",
+        "dst = append(dst, s.Null[:0]...)",
         "TestAJSONDocumentIsAnArrayOfRecordsWithEveryType",
     ),
     (
@@ -711,7 +711,7 @@ MUTATIONS = [
     ),
     (
         "a format that holds nothing accepts contains anyway",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "if len(t.Contains) > 0 && desc.Container == nil {",
         "if false {",
         "TestContentsThatCannotBeHonouredAreRefusedWithTheRightCode",
@@ -987,8 +987,8 @@ MUTATIONS = [
         # readable list, which had nothing in it to build from.
         "the joint limit stops reaching anything that is not prose",
         "internal/cli/formats.go",
-        "Label: string(d.Label), Properties: props, JointLimits: jointsOf(d),",
-        "Label: string(d.Label), Properties: props,",
+        "Properties: propertyEntriesFor(d.Properties), JointLimits: jointsOf(d),",
+        "Properties: propertyEntriesFor(d.Properties),",
         "TestTheJointLimitReachesMachineOutput",
     ),
     (
@@ -1297,8 +1297,8 @@ MUTATIONS = [
         # full pass - and no single swap expresses that.
         "measuring an archive generates everything inside it again",
         "internal/format/zip/zip.go",
-        "\t\tif withContents {\n\t\t\tif err := c.desc.Generator.Write(ctx, entry, c.plan); err != nil {",
-        "\t\tif true {\n\t\t\tif err := c.desc.Generator.Write(ctx, entry, c.plan); err != nil {",
+        "\t\tif withContents {\n\t\t\tif err := c.Desc.Generator.Write(ctx, entry, c.Plan); err != nil {",
+        "\t\tif true {\n\t\t\tif err := c.Desc.Generator.Write(ctx, entry, c.Plan); err != nil {",
         "TestPlanningAContainerDoesNotGenerateWhatItHolds",
     ),
     (
@@ -1344,7 +1344,7 @@ MUTATIONS = [
         # run first, so the guard asking validate about pieces never reached
         # this line again.
         "the ceiling is applied per target, so writing the number out in pieces gets past it",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "totalFiles += len(t.Sizes)",
         "totalFiles = len(t.Sizes)",
         "TestTheEngineCountsTheWholeRunOfTargetsHandedToItDirectly",
@@ -1499,8 +1499,8 @@ MUTATIONS = [
     ),
     (
         "a path before the flags stops being accepted",
-        "internal/cli/cli.go",
-        "case leading != \"\" && fs.NArg() == 0:",
+        "internal/cli/opening.go",
+        "case leading != \"\" && o.NArg() == 0:",
         "case false:",
         "TestAPathIsAcceptedBeforeOrAfterTheFlags",
     ),
@@ -1565,21 +1565,21 @@ MUTATIONS = [
     ),
     (
         "the manifest name is not checked, so a manifest lands elsewhere",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "if err := checkFileName(SettingOutputManifest, core.Says(\"engine.TheManifest\", \"the manifest\"), opt.ManifestName); err != nil {",
         "if err := error(nil); err != nil {",
         "TestAManifestNameThatIsAPathIsRefused",
     ),
     (
         "an unknown placeholder is left in the file name",
-        "internal/engine/engine.go",
+        "internal/engine/rendername.go",
         'if strings.Contains(name, "{") {',
         "if false {",
         "TestAnUnknownPlaceholderInANameIsRefused",
     ),
     (
         "the declared reason is dropped on the way to the manifest",
-        "internal/engine/engine.go",
+        "internal/engine/entry.go",
         "Reason:     f.Target.ExpectedReason,",
         'Reason:     "",',
         "TestTheDeclaredReasonReachesTheManifest",
@@ -1624,7 +1624,7 @@ MUTATIONS = [
         # for one 16 MiB image, while the byte budget beside it stayed green
         # because the boxes are small and short lived.
         "a colour is boxed onto the heap for every pixel",
-        "internal/format/png/png.go",
+        "internal/format/pixels/pixels.go",
         "img.SetRGBA(x, y, color.RGBA{",
         "img.Set(x, y, color.RGBA{",
         "TestNoGeneratorHoldsTheWholeFileInMemory",
@@ -1762,7 +1762,7 @@ MUTATIONS = [
         # any starting point, so it corrects the mutation. Worth knowing about
         # the design rather than about the guard.
         "an archive sized by its contents stops settling with its own label",
-        "internal/format/targz/targz.go",
+        "internal/format/archive/members.go",
         "if measured == size {",
         "if measured == size || true {",
         "TestATarGzDeclaringItsContentsNeedsNoSizeAndTheDryRunIsExact",
@@ -1773,9 +1773,9 @@ MUTATIONS = [
         # archive - tar takes two entries under one name without complaint, so
         # nothing but a name check notices.
         "two members of an archive are written under one name",
-        "internal/format/targz/targz.go",
-        'name: prefix + fmt.Sprintf("%s_%04d%s", g.Format, numbered[g.Format], desc.Extension),',
-        'name: prefix + fmt.Sprintf("%s_%04d%s", g.Format, 1, desc.Extension),',
+        "internal/format/archive/members.go",
+        "Name: prefix + fmt.Sprintf(\"%s_%04d%s\", g.Format, numbered[g.Format], desc.Extension),",
+        "Name: prefix + fmt.Sprintf(\"%s_%04d%s\", g.Format, 1, desc.Extension),",
         "TestTheMembersOfATarGzAreRealFilesOfEveryFormatAsked",
     ),
     (
@@ -1796,7 +1796,7 @@ MUTATIONS = [
         # assertion somebody wanted to write about a whole class has nothing
         # to stand on.
         "the group of a file never arrives in the manifest",
-        "internal/engine/engine.go",
+        "internal/engine/entry.go",
         "Group:         f.Target.Group,",
         'Group:         "",',
         "TestAGroupInTheRecipeReachesTheManifest",
@@ -1807,7 +1807,7 @@ MUTATIONS = [
         # numbered names for a boundary set instead of under_1b, at_limit
         # and over_1b - and refused recipes generate accepts.
         "validate goes back to imagining the wrong names for a boundary set",
-        "internal/cli/generate.go",
+        "internal/fromrecipe/fromrecipe.go",
         "BoundaryLimit:    t.BoundaryLimit,",
         "BoundaryLimit:    0,",
         "TestValidateAgreesWithGenerateAboutBoundaryNames",
@@ -1872,7 +1872,7 @@ MUTATIONS = [
         # the same command line would produce.
         "eject expands on the defaults rather than on what was given",
         "internal/cli/presetcmd.go",
-        "expanded, err := preset.Expand(id, givenPresetArgs(fs, p))",
+        "expanded, err := preset.Expand(id, givenPresetArgs(fs.FlagSet, p))",
         "expanded, err := preset.Expand(id, nil)",
         "TestEjectingAPresetAndRunningItGivesTheSameRunBackDefaultsIncluded",
     ),
@@ -1881,9 +1881,9 @@ MUTATIONS = [
         # produce files that look identical and mean opposite things, and the
         # manifest is the only place that outlives the sentence saying which.
         "the manifest stops saying which numbers were ours",
-        "internal/cli/preset.go",
-        "Defaulted:  e.Defaulted,",
-        "Defaulted:  nil,",
+        "internal/fromrecipe/fromrecipe.go",
+        "Defaulted:  slices.Clone(e.Defaulted),",
+        "Defaulted:  slices.Clone(e.Defaulted[:0]),",
         "TestTheManifestSaysWhichNumbersWereOursRatherThanTheCallers",
     ),
     (
@@ -2001,7 +2001,7 @@ MUTATIONS = [
         # message by, and it falls back to the foot of the form - which is
         # where it sat, 748 px below the field it named. O73.
         "a refusal stops saying which setting it is about",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "&RecipeError{Setting: SettingCount,\n\t\t\tDetail: core.Says(\"engine.NoFiles\",",
         "&RecipeError{\n\t\t\tDetail: core.Says(\"engine.NoFiles\",",
         "TestARefusalAboutOneSettingAppearsUnderIt",
@@ -2095,9 +2095,9 @@ MUTATIONS = [
         # The registry hands its ids back in map order, which is deliberately
         # random in Go. Both menus are built straight from this.
         "the list of formats comes back in whatever order the map likes",
-        "internal/format/registry.go",
-        "\tsort.Strings(out)\n\treturn out",
-        "\treturn out",
+        "internal/core/registry.go",
+        "\treturn slices.Sorted(maps.Keys(r.known))",
+        "\treturn slices.Collect(maps.Keys(r.known))",
         "TestTheFormatAndPresetMenusAreInOrder",
     ),
     (
@@ -2110,7 +2110,7 @@ MUTATIONS = [
         # pass on a guard that only watched internal/cli, and that was the
         # narrower guard worth refusing.
         "a counted noun goes back to dodging the plural",
-        "internal/format/zip/zip.go",
+        "internal/format/archive/members.go",
         "core.SaysN(\"format.GroupOf\", \"%d %s file of %d B\", \"%d %s files of %d B\",",
         "core.SaysN(\"format.GroupOf\", \"%d %s file(s) of %d B\", \"%d %s file(s) of %d B\",",
         "TestNoMessageDodgesThePluralWithBrackets",
@@ -2231,7 +2231,7 @@ MUTATIONS = [
     ),
     (
         "the manifest name goes back to calling itself a file name",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "if err := checkFileName(SettingOutputManifest, core.Says(\"engine.TheManifest\", \"the manifest\"), opt.ManifestName); err != nil {",
         "if err := checkFileName(SettingName, core.Says(\"engine.TheManifest\", \"the manifest\"), opt.ManifestName); err != nil {",
         "TestARefusalAboutTheManifestNameMarksTheManifestBox",
@@ -2252,7 +2252,7 @@ MUTATIONS = [
     ),
     (
         "the manifest stops holding its own name, so a target can take it",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "names[collisionKey(manifestNameOf(opt))] = nameOwner{",
         'names[collisionKey("")] = nameOwner{',
         "TestNoTargetCanTakeTheNameTheManifestNeeds",
@@ -2290,8 +2290,8 @@ MUTATIONS = [
     (
         "a recipe past the ceiling goes back to being a fault of the tool",
         "internal/cli/errors.go",
-        "if errors.As(err, &recipeTooLarge) {",
-        "if errors.As(err, &recipeTooLarge) && false {",
+        "{is[*recipe.TooLargeError], ExitRecipe},",
+        "{is[*recipe.TooLargeError], ExitRuntime},",
         "TestARecipeTooLargeToBeWrittenByHandIsRefused",
     ),
     (
@@ -2525,8 +2525,8 @@ MUTATIONS = [
     (
         "a chain that cuts away what it added comes back as a format problem, telling a script to try another format",
         "internal/cli/errors.go",
-        "\tif errors.As(err, &eaten) {\n\t\treturn ExitUsage, true",
-        "\tif errors.As(err, &eaten) {\n\t\treturn ExitFormat, true",
+        "{is[*damage.EatenError], ExitUsage},",
+        "{is[*damage.EatenError], ExitFormat},",
         "TestAChainThatCutsAwayWhatItAddedIsRefused",
     ),
     (
@@ -2551,13 +2551,13 @@ MUTATIONS = [
     (
         "a damage setting stops being checked against its declaration",
         "internal/damage/apply.go",
-        "why := p.Allows(raw)\n\tif why.IsZero() {",
-        "why := p.Allows(raw)\n\tif why.IsZero() || true {",
+        "\treturn format.CheckStated(d.ID, d.Parameters, v, nil)",
+        "\treturn format.CheckStated(d.ID, d.Parameters, nil, nil)",
         "TestADamageSettingOutsideItsDeclarationIsRefused",
     ),
     (
         "a file nobody damaged is treated as damaged",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "\treturn f.Target != nil && len(f.Target.Damage) > 0",
         "\treturn f.Target != nil && len(f.Target.Damage) >= 0",
         "TestARunWithNoDamageIsUnchanged",
@@ -2628,8 +2628,8 @@ MUTATIONS = [
     (
         "the manifest stops recording the password, so nothing can open the file it describes",
         "internal/format/zip/zip.go",
-        "\tif m.lock.On() {\n\t\tp.Properties[archive.Encryption] = m.lock.Method\n",
-        "\tif false && m.lock.On() {\n\t\tp.Properties[archive.Encryption] = m.lock.Method\n",
+        "\tif lock.On() {\n\t\tp.Properties[archive.Encryption] = lock.Method\n",
+        "\tif false && lock.On() {\n\t\tp.Properties[archive.Encryption] = lock.Method\n",
         "TestTheManifestCarriesThePasswordSoATestCanOpenTheFile",
     ),
     (
@@ -2837,7 +2837,7 @@ MUTATIONS = [
     ),
     (
         "the manifest entry stops naming the target the file came from, so counting files per target means parsing names again",
-        "internal/engine/engine.go",
+        "internal/engine/entry.go",
         "\t\tTargetID:      f.Target.ID,",
         "\t\tTargetID:      f.Target.Group,",
         "TestTheManifestSaysWhichTargetEachFileCameFrom",
@@ -3011,9 +3011,9 @@ MUTATIONS = [
     ),
     (
         "planning codes the picture again, so previewing a large run costs what the run costs",
-        "internal/format/avif/avif.go",
-        "\treturn memo{drawing: drawing{width: pick.width, height: pick.height, quality: q, seed: r.Seed, label: label}}, nil",
-        "\treturn coded(r.Measured, drawing{width: pick.width, height: pick.height, quality: q, seed: r.Seed, label: label})",
+        "internal/format/coded/coded.go",
+        "return Picture{Drawing: d.sized(pick.Width, pick.Height)}, nil",
+        "return codedNow(r.Measured, d.sized(pick.Width, pick.Height))",
         "TestAvifPlanningDoesNotCodeThePicture",
     ),
     (
@@ -3060,23 +3060,23 @@ MUTATIONS = [
     ),
     (
         "JPEG XL planning codes the picture again, so previewing a large run costs what the run costs",
-        "internal/format/jxl/jxl.go",
-        "	return memo{drawing: drawing{width: pick.width, height: pick.height, quality: q, seed: r.Seed, label: label}}, nil",
-        "	return coded(r.Measured, drawing{width: pick.width, height: pick.height, quality: q, seed: r.Seed, label: label})",
+        "internal/format/coded/coded.go",
+        "return Picture{Drawing: d.sized(pick.Width, pick.Height)}, nil",
+        "return codedNow(r.Measured, d.sized(pick.Width, pick.Height))",
         "TestJxlPlanningDoesNotCodeThePicture",
     ),
     (
         "a named JPEG XL quality trusts a ceiling table measured at a different one, so the picture does not fit the file",
-        "internal/format/jxl/jxl.go",
-        "	if _, named := r.Properties[\"quality\"]; named && q != defaultQuality {",
-        "	if _, named := r.Properties[\"quality\"]; named && q == defaultQuality {",
+        "internal/format/coded/coded.go",
+        "if d.Quality != k.Usual {",
+        "if d.Quality == k.Usual {",
         "TestJxlStillFitsWhenTheQualityIsNotTheOneTheCeilingsWereMeasuredAt",
     ),
     (
         "a named quality trusts a ceiling table measured at a different one, so the picture does not fit the file",
-        "internal/format/avif/avif.go",
-        "\tif _, named := r.Properties[\"quality\"]; named && q != defaultQuality {",
-        "\tif _, named := r.Properties[\"quality\"]; named && q == defaultQuality {",
+        "internal/format/coded/coded.go",
+        "if d.Quality != k.Usual {",
+        "if d.Quality == k.Usual {",
         "TestAvifStillFitsWhenTheQualityIsNotTheOneTheCeilingsWereMeasuredAt",
     ),
     (
@@ -3234,8 +3234,8 @@ MUTATIONS = [
     (
         "the manifest reports the owner the archive would have had anyway, so asking for root leaves no trace",
         "internal/format/targz/targz.go",
-        "archive.EntryOwner: m.own.Stated.Owner,",
-        "archive.EntryOwner: archive.OwnerUnset,",
+        "p.Properties[archive.EntryOwner] = own.Stated.Owner",
+        "p.Properties[archive.EntryOwner] = archive.OwnerUnset",
         "TestTheArchiveManifestSaysWhoOwnsTheEntries",
     ),
     (
@@ -3276,8 +3276,8 @@ MUTATIONS = [
     (
         "validate goes back to planning with a context nobody can finish",
         "internal/cli/recipecmd.go",
-        "engine.PlanContext(ctx, targets, opt)",
-        "engine.Plan(targets, opt)",
+        "engine.PlanContext(ctx, fromrecipe.Targets(rec), opt)",
+        "engine.Plan(fromrecipe.Targets(rec), opt)",
         "TestPlanningFromTheCommandLineCanBeStopped",
     ),
     (
@@ -3353,8 +3353,8 @@ MUTATIONS = [
         # the old behaviour really did replace it.
         "a name held by a link pointing nowhere stops being a name that is taken",
         "internal/engine/preflight.go",
-        "\tif l == nil {\n\t\treturn exists(path), \"\"\n\t}",
-        "\tif true {\n\t\treturn exists(path), \"\"\n\t}",
+        "\tif l == nil {\n\t\treturn core.PathExists(path), \"\"\n\t}",
+        "\tif true {\n\t\treturn core.PathExists(path), \"\"\n\t}",
         "TestANameTakenByALinkPointingNowhereIsStillTaken",
     ),
     (
@@ -3380,8 +3380,8 @@ MUTATIONS = [
     (
         "a format goes back to keeping its own copy of the bulk filler loop",
         "internal/format/png/png.go",
-        "\t\tchunk := buf[:size]\n\t\tcore.FillRandomBE(chunk, rng)\n",
-        "\t\tchunk := buf[:size]\n\t\tfor i := range chunk {\n\t\t\tchunk[i] = byte(rng.Uint64())\n\t\t}\n",
+        "\tif err := core.WriteRandomBE(ctx, io.MultiWriter(crc, w), seed, n); err != nil {\n\t\treturn err\n\t}\n",
+        "\trng := core.NewRand(seed)\n\tfor range n {\n\t\tif _, err := io.MultiWriter(crc, w).Write([]byte{byte(rng.Uint64())}); err != nil {\n\t\t\treturn err\n\t\t}\n\t}\n",
         "TestBulkRandomBytesComeFromOnePlace",
     ),
     (
@@ -3432,9 +3432,9 @@ MUTATIONS = [
         # The note has to say what the label COSTS in this encoding. Report the
         # length of the string instead and it is out by a factor of two.
         "the note about a missing label reports its cost in the wrong encoding",
-        "internal/format/txt/txt.go",
-        "core.A(\"Length\", codec.Cost(int64(len(line)))), core.A(\"Bytes\", r.Bytes)),",
-        "core.A(\"Length\", int64(len(line))), core.A(\"Bytes\", r.Bytes)),",
+        "internal/format/prose/prose.go",
+        "format.NoRoomForTheLabel(codec.Cost(int64(len(line))), r.Bytes)",
+        "format.NoRoomForTheLabel(int64(len(line)), r.Bytes)",
         "TestALabelThatWillNotFitSaysWhatItWouldCost",
     ),
     (
@@ -3473,8 +3473,8 @@ MUTATIONS = [
         # asked for, so an indented document is offered a size it cannot hold.
         "the json minimum is worked out for the wrong layout",
         "internal/format/jsonfile/json.go",
-        "\tr := records{s: s}",
-        "\tr := records{s: defaultStyle()}",
+        "customers.New(s.Spelling, words).Shortest()",
+        "customers.New(defaultStyle().Spelling, words).Shortest()",
         "TestEachJSONLayoutAnswersForItsOwnMinimum",
     ),
     (
@@ -3611,8 +3611,8 @@ MUTATIONS = [
     (
         "html nesting opens half the levels it was asked for",
         "internal/format/htmlfile/content.go",
-        "\tfor k := 0; k < s.nesting && out.err == nil; k++ {",
-        "\tfor k := 0; k < s.nesting/2 && out.err == nil; k++ {",
+        "\tfor k := 0; k < s.nesting && out.Err() == nil; k++ {",
+        "\tfor k := 0; k < s.nesting/2 && out.Err() == nil; k++ {",
         "TestNestingPutsTheContentThatManyLevelsDeep",
     ),
     (
@@ -3667,8 +3667,8 @@ MUTATIONS = [
     (
         "the machine readable damage list keeps the names and drops the settings",
         "internal/cli/damagecmd.go",
-        "\t\tSmallestFileBytes: defaultFloor(d), Parameters: params,",
-        "\t\tSmallestFileBytes: defaultFloor(d), Parameters: params[:0],",
+        "Parameters: propertyEntriesFor(d.Parameters),",
+        "Parameters: propertyEntriesFor(d.Parameters[:0]),",
         "TestTheMachineReadableDamageListCarriesTheWholeDeclaration",
     ),
     (
@@ -3680,9 +3680,9 @@ MUTATIONS = [
     ),
     (
         "the format list answers about the first of two names instead of refusing",
-        "internal/cli/formats.go",
-        "\twanted, ok := atMostOneName(leading, fs, errOut)\n\tif !ok {\n\t\treturn ExitUsage\n\t}",
-        "\twanted, ok := atMostOneName(leading, fs, errOut)\n\tif !ok && false {\n\t\treturn ExitUsage\n\t}",
+        "internal/cli/opening.go",
+        "\tcase 1:\n\t\treturn names[0], ExitOK, true",
+        "\tdefault:\n\t\treturn names[0], ExitOK, true",
         "TestAListingCommandRefusesANameItCannotAnswerAbout",
     ),
     (
@@ -4246,8 +4246,8 @@ MUTATIONS = [
         # aimed at the one road where the preflight is the whole answer.
         "a preview stops asking whether a run holds the manifest's name",
         "internal/engine/preflight.go",
-        "\tif path := manifest.ReservationPath(ManifestPath(opt)); exists(path) {",
-        "\tif path := manifest.ReservationPath(ManifestPath(opt)); exists(path) && false {",
+        "\tif path := manifest.ReservationPath(ManifestPath(opt)); core.PathExists(path) {",
+        "\tif path := manifest.ReservationPath(ManifestPath(opt)); core.PathExists(path) && false {",
         "TestALeftReservationStopsEvenADryRun",
     ),
     (
@@ -4255,7 +4255,7 @@ MUTATIONS = [
         # keeps what it is, the reservation is the temporary name, eject goes
         # through core.WriteNew). Same labels, same guards, new code.
         "the run stops taking the directory, so nothing holds it while the files are written",
-        "internal/engine/engine.go",
+        "internal/engine/runlock.go",
         "\tlock, err := claimRunLock(lockPath)",
         "\tlock, err := os.FileInfo(nil), error(nil)",
         "TestTheDirectoryIsHeldWhileTheRunWritesAndGivenBackWhenItEnds",
@@ -4263,8 +4263,8 @@ MUTATIONS = [
     (
         "the run keeps the directory after it ends, so nothing can generate there again",
         "internal/engine/engine.go",
-        "defer releaseRunLock(lockPath, lock)",
-        "defer func() { _, _ = lockPath, lock }()",
+        "\tdefer release()",
+        "\t_ = release",
         "TestAStoppedRunGivesTheDirectoryBack",
     ),
     (
@@ -4311,9 +4311,9 @@ MUTATIONS = [
     ),
     (
         "every failure to take the run's lock is called another run writing there",
-        'internal/engine/engine.go',
-        "\t\tif errors.Is(err, fs.ErrExist) {\n\t\t\treturn res, &RunInProgressError{Path: lockPath, Dir: opt.OutDir}",
-        "\t\tif !errors.Is(err, fs.ErrExist) {\n\t\t\treturn res, &RunInProgressError{Path: lockPath, Dir: opt.OutDir}",
+        "internal/engine/runlock.go",
+        "\t\tif errors.Is(err, fs.ErrExist) {\n\t\t\treturn nil, &RunInProgressError{Path: lockPath, Dir: outDir}",
+        "\t\tif !errors.Is(err, fs.ErrExist) {\n\t\t\treturn nil, &RunInProgressError{Path: lockPath, Dir: outDir}",
         'TestADirectoryWeCannotWriteInIsAPermissionProblem',
     ),
     (
@@ -4334,7 +4334,7 @@ MUTATIONS = [
     ),
     (
         'the lock stops being empty, so a reader could find something half written in it',
-        'internal/engine/engine.go',
+        "internal/engine/runlock.go",
         '\town, err := core.Finish(fh, nil)',
         '\t_, _ = fh.WriteString("x")\n\town, err := core.Finish(fh, nil)',
         'TestTheRunLockCarriesNothing',
@@ -4769,9 +4769,9 @@ MUTATIONS = [
         # The label is left out of a message too small for it, and the note
         # says something else: the size holds and label_embedded is right.
         "eml leaves out its label under a code nothing reads",
-        "internal/format/eml/eml.go",
-        "\t\tCode: \"label_omitted\",\n",
-        "\t\tCode: \"label_dropped\",\n",
+        "internal/format/label.go",
+        "\t\tCode:   \"label_omitted\",\n\t\tDetail: core.Says(\"format.TheLabelNeedsBAndThe\"",
+        "\t\tCode:   \"label_dropped\",\n\t\tDetail: core.Says(\"format.TheLabelNeedsBAndThe\"",
         "TestAnEMLTooSmallForItsLabelSaysItCarriesNone",
     ),
     (
@@ -4887,9 +4887,9 @@ MUTATIONS = [
     ),
     (
         "a zip plans every file inside it whatever the run says",
-        "internal/format/zip/children.go",
-        "cp, err := format.PlanWith(ctx, desc.Generator, format.Request{",
-        "cp, err := desc.Generator.Plan(format.Request{",
+        "internal/format/archive/members.go",
+        "plan, err := format.PlanWith(ctx, desc.Generator, format.Request{",
+        "plan, err := desc.Generator.Plan(format.Request{",
         "TestAContainerStopsBetweenTheFilesItPlans",
     ),
     (
@@ -4943,9 +4943,9 @@ MUTATIONS = [
     ),
     (
         "a page writing its levels and links a chunk at a time never asks whether the run was stopped",
-        "internal/format/htmlfile/content.go",
-        "\tif err := ctx.Err(); err != nil {",
-        "\tif err := error(nil); err != nil {",
+        "internal/core/writers.go",
+        "\tif c.err = c.ctx.Err(); c.err == nil {",
+        "\tif c.err = nil; c.err == nil {",
         "TestADeepIndentedPageAndAMillionLinksStopSoonAfterARunIsStopped",
     ),
     (
@@ -4995,9 +4995,9 @@ MUTATIONS = [
         # The label is left out of a document too small for it, and the note says
         # something else: the size holds and label_embedded is right.
         "rtf leaves out its label under a code nothing reads",
-        "internal/format/rtf/rtf.go",
-        "\t\t\t\tCode:   \"label_omitted\",\n",
-        "\t\t\t\tCode:   \"label_dropped\",\n",
+        "internal/format/label.go",
+        "\t\tCode:   \"label_omitted\",\n\t\tDetail: core.Says(\"format.TheLabelNeedsBAndThe\"",
+        "\t\tCode:   \"label_dropped\",\n\t\tDetail: core.Says(\"format.TheLabelNeedsBAndThe\"",
         "TestAnRTFTooSmallForItsLabelSaysItCarriesNone",
     ),
     (
@@ -5414,7 +5414,7 @@ MUTATIONS = [
         # the ceiling that could not be moved, which is R02.
         # Repointed 2026-11-18 (#252): the run's limit is set beside the ceiling, and stays.
         "planning ignores the memory setting and works to the old ceiling",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "pl.budget, pl.run = newPlanMemory(opt.Memory, limits), limits.Run",
         "pl.budget, pl.run = newPlanMemory(opt.Memory, core.MemoryLimits{Plan: core.MaxPlanBytes}), limits.Run",
         "TestThePlanCeilingIsTheMemorySetting",
@@ -5433,9 +5433,9 @@ MUTATIONS = [
         # nothing, so the setting cannot see it.
         # Repointed 2026-11-18 (#252): the plan says PlanHolds when it codes and Holds when the writer does.
         "a jxl coded while writing declares nothing",
-        "internal/format/jxl/jxl.go",
-        "\tif m.coded == nil {\n\t\tp.Holds = holdsPerPixel",
-        "\tif false && m.coded == nil {\n\t\tp.Holds = holdsPerPixel",
+        "internal/format/coded/coded.go",
+        "\tif m.Coded == nil {\n\t\tp.Holds = k.HoldsPerPixel",
+        "\tif false && m.Coded == nil {\n\t\tp.Holds = k.HoldsPerPixel",
         "TestEveryPictureItChoosesSaysWhatWritingItHolds",
     ),
     (
@@ -5443,8 +5443,8 @@ MUTATIONS = [
         # while it writes.
         "a zip does not pass up what its pictures hold",
         "internal/format/zip/zip.go",
-        "\tp.Holds = format.OneAtATime(m.children, func(c child) format.Plan { return c.plan })\n",
-        "\tp.Holds = 0 * format.OneAtATime(m.children, func(c child) format.Plan { return c.plan })\n",
+        "\tp.Holds = format.OneAtATime(m.children, archive.PlanOf)\n",
+        "\tp.Holds = 0 * format.OneAtATime(m.children, archive.PlanOf)\n",
         "TestAContainerHoldsWhatItsLargestPictureHolds",
     ),
     (
@@ -5498,7 +5498,7 @@ MUTATIONS = [
     ),
     (
         "the plan list is reserved before any file passed its checks, so a run refused at its first file takes the whole list first",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "\tpl.reserve = planCapacity(targets, pl.budget)\n",
         "\tpl.reserve = planCapacity(targets, pl.budget)\n\tpl.out = make([]PlannedFile, 0, pl.reserve)\n",
         "TestARunRefusedAtItsFirstFileReservesNothing",
@@ -5519,7 +5519,7 @@ MUTATIONS = [
     ),
     (
         "a plan no longer hands its memory setting to the runtime",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "\tHandToRuntime(limits)\n",
         "\t_ = limits\n",
         "TestTheCommandLineHoldsTheWholeRunToItsMemorySetting",
@@ -5696,7 +5696,7 @@ MUTATIONS = [
     ),
     (
         "a damaged file claims its label again, as the generator left it",
-        "internal/engine/engine.go",
+        "internal/engine/entry.go",
         "	if label && f.Damaged() {",
         "	if false && label && f.Damaged() {",
         "TestADamagedFileNeverClaimsItsLabel",
@@ -5801,7 +5801,7 @@ MUTATIONS = [
     ),
     (
         "the manifest entry drops the name a file is sent under",
-        "internal/engine/engine.go",
+        "internal/engine/entry.go",
         "\t\tSendAs:        f.Target.SendAs,",
         "\t\tSendAs:        \"\",",
         "TestTheNameAFileIsSentUnderIsTakenExactlyAsWritten",

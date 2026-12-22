@@ -58,7 +58,7 @@ func Reveal(scroll *Scroll, control fyne.CanvasObject) bool {
 		scroll.Refresh()
 	}
 
-	found := inside(control, func(o fyne.CanvasObject) bool {
+	found := Inside(control, func(o fyne.CanvasObject) bool {
 		_, ok := o.(fyne.Focusable)
 		return ok
 	})
@@ -69,7 +69,7 @@ func Reveal(scroll *Scroll, control fyne.CanvasObject) bool {
 	return true
 }
 
-// inside is the first object at or under o that the question says yes to.
+// Inside is the first object at or under o that the question says yes to.
 //
 // A registered control is not always the widget itself: several are wrapped in
 // a container that fixes their width, so asking the registered object whether
@@ -79,7 +79,7 @@ func Reveal(scroll *Scroll, control fyne.CanvasObject) bool {
 //
 // Only containers are opened. This package cannot see inside a widget, and does
 // not need to: every wrapper it puts round a control is a container it built.
-func inside(o fyne.CanvasObject, want func(fyne.CanvasObject) bool) fyne.CanvasObject {
+func Inside(o fyne.CanvasObject, want func(fyne.CanvasObject) bool) fyne.CanvasObject {
 	if o == nil {
 		return nil
 	}
@@ -91,7 +91,7 @@ func inside(o fyne.CanvasObject, want func(fyne.CanvasObject) bool) fyne.CanvasO
 		return nil
 	}
 	for _, child := range box.Objects {
-		if found := inside(child, want); found != nil {
+		if found := Inside(child, want); found != nil {
 			return found
 		}
 	}

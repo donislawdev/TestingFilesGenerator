@@ -216,7 +216,7 @@ func (description) Append(dst []byte, rng *rand.Rand) []byte {
 // padding on a line of its own, and the tags that close the document.
 func (description) AppendExact(dst []byte, _ *rand.Rand, n int64) []byte {
 	if room := n - int64(len(descTail)); room > 0 {
-		dst = appendFiller(append(dst, '\n'), room-1)
+		dst = core.AppendFiller(append(dst, '\n'), words, room-1, nil)
 	}
 	return append(dst, descTail...)
 }

@@ -22,9 +22,9 @@
 package textenc
 
 import (
-	"fmt"
 	"io"
-	"sort"
+	"maps"
+	"slices"
 	"unicode/utf16"
 	"unicode/utf8"
 
@@ -293,12 +293,7 @@ var axes = map[string]format.Property{
 // this package says the setting is, so an axis added tomorrow is covered
 // without a line changing in that guard.
 func Names() []string {
-	out := make([]string, 0, len(axes))
-	for n := range axes {
-		out = append(out, n)
-	}
-	sort.Strings(out)
-	return out
+	return slices.Sorted(maps.Keys(axes))
 }
 
 // Axes is the declarations for the settings named, in the order given.
@@ -311,18 +306,6 @@ func Names() []string {
 // exactly the drift the guard above exists to refuse. The choice is by NAME
 // rather than by value, because no text format wants a narrower set of
 // encodings and building for one that might is guessing at a shape.
-//
-// An unknown name panics rather than being skipped, for the reason archive
-// gives: this is called from init, the caller is a programmer, and a silently
-// dropped axis is a setting that vanishes from both surfaces with nothing said.
 func Axes(names ...string) []format.Property {
-	out := make([]format.Property, 0, len(names))
-	for _, n := range names {
-		p, ok := axes[n]
-		if !ok {
-			panic(fmt.Sprintf("textenc: %q is not a text encoding setting this build declares", n))
-		}
-		out = append(out, p)
-	}
-	return out
+	return format.Pick("textenc", axes, names)
 }

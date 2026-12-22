@@ -33,6 +33,5 @@ func claimsOf(ctx context.Context, path string, memory core.Memory, stopped stri
 		fmt.Fprintf(errOut, "tfg: %s\n", stopped)
 		return manifest.Claims{}, ExitInterrupted, false
 	}
-	fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-	return manifest.Claims{}, classify(err), false
+	return manifest.Claims{}, refused(errOut, err), false
 }

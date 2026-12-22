@@ -6,11 +6,10 @@ package txt
 
 import (
 	"context"
-	"fmt"
 	"io"
 
-	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/prose"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/textenc"
 )
 
@@ -18,18 +17,7 @@ import (
 // takes as many bytes as you give it, which is why this format is the first
 // one built - it isolates the size arithmetic from every other difficulty.
 
-const (
-	generatorVersion = "1"
-
-	// lineWidth is where filler text wraps. Long enough to look like prose,
-	// short enough that an editor does not scroll sideways.
-	lineWidth = 72
-
-	// chunkSize is how much is built before a write. It also sets how often
-	// cancellation is noticed, so it stays small enough that interrupting a
-	// multi gigabyte file feels immediate.
-	chunkSize = 32 * 1024
-)
+const generatorVersion = "1"
 
 func init() {
 	format.Register(format.Descriptor{
@@ -67,153 +55,19 @@ func init() {
 
 type generator struct{}
 
-// memo carries what writing needs to know, worked out once during planning.
-type memo struct {
-	labelLine string // includes the trailing newline, empty when absent
-	seed      uint64
-	codec     textenc.Codec
-	// source is how many bytes of ASCII content the file holds, which is the
-	// ordered size less the mark and divided by the width of a character.
-	// Everything below counts in these rather than in file bytes, so the
-	// filling loop is the same loop it always was.
-	source int64
-}
+// text is this format to the package that plans and writes it.
+var text = prose.Kind{ID: "txt", Name: "TXT", AfterLabel: "\n"}
 
 func (generator) Plan(r format.Request) (format.Plan, error) {
-	if r.Bytes < 0 {
-		return format.Plan{}, &format.BelowMinimumError{
-			Format:    "TXT",
-			Requested: r.Bytes,
-			Minimum:   0,
-			Reason:    core.Says("format.AFileCannotHoldFewerThan", "a file cannot hold fewer than zero bytes"),
-			Hint:      core.Says("format.AskFor0BOrMore", "Ask for 0 B or more."),
-		}
-	}
-
-	codec, err := textenc.Parse("txt", r.Properties)
-	if err != nil {
-		return format.Plan{}, err
-	}
-	if err := codec.Check("TXT", r.Bytes); err != nil {
-		return format.Plan{}, err
-	}
-
-	p := format.Plan{
-		Bytes:       r.Bytes,
-		Exact:       true,
-		Determinism: format.DeterminismByte,
-		Properties: map[string]any{
-			textenc.Setting:    codec.Name(),
-			textenc.SettingBOM: codec.HasBOM(),
-			"line_ending":      "lf",
-			"content":          "english",
-		},
-	}
-
-	m := memo{seed: r.Seed, codec: codec, source: codec.Source(r.Bytes)}
-	if r.Label {
-		line := r.LabelText("txt") + "\n"
-		if int64(len(line)) <= m.source {
-			m.labelLine = line
-		} else {
-			// Silence is banned. The label did not fit, so that has to be
-			// visible rather than quietly absent from a file the user
-			// believes carries one.
-			//
-			// The number is what the label COSTS in this encoding, not how
-			// long it is to read. In UTF-16 those differ by a factor of two,
-			// and a note off by half is worse than no note.
-			p.Notes = append(p.Notes, format.Note{
-				Code:   "label_omitted",
-				Detail: core.Says("format.TheLabelNeedsBAndThe", "The label needs %d B and the file is %d B, so this file carries no label. Its name and the manifest still identify it.", core.A("Length", codec.Cost(int64(len(line)))), core.A("Bytes", r.Bytes)),
-			})
-		}
-	}
-
-	p.Properties[format.PropertyLabelEmbedded] = m.labelLine != ""
-	p.Memo = m
-	return p, nil
+	return text.Plan(r, map[string]any{"content": "english"})
 }
 
 func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
-	m, ok := p.Memo.(memo)
-	if !ok {
-		return core.Defect(fmt.Errorf("txt: the plan was not produced by this generator"))
-	}
-
-	// The mark is bytes rather than text, so it goes out as itself. Everything
-	// after it is characters, so it goes through the encoder.
-	if err := writeAll(w, m.codec.Preamble()); err != nil {
+	t, err := text.Begin(w, p)
+	if err != nil {
 		return err
 	}
-	w = m.codec.Writer(w)
-
-	remaining := m.source
-
-	if m.labelLine != "" {
-		if err := writeAll(w, []byte(m.labelLine)); err != nil {
-			return err
-		}
-		remaining -= int64(len(m.labelLine))
-	}
-
-	// The random source belongs to this file and nothing else. A generator
-	// reaching for a shared source would make its output depend on the order
-	// files happen to be produced in.
-	rng := core.NewRand(m.seed)
-
-	buf := make([]byte, 0, chunkSize+16)
-	col := 0
-	for remaining > 0 {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		default:
-		}
-
-		buf = buf[:0]
-		for len(buf) < chunkSize && remaining > int64(len(buf)) {
-			word := words[rng.IntN(len(words))]
-			if col+len(word)+1 > lineWidth {
-				buf = append(buf, '\n')
-				col = 0
-			} else if col > 0 {
-				buf = append(buf, ' ')
-				col++
-			}
-			buf = append(buf, word...)
-			col += len(word)
-		}
-
-		// Cut to the exact number of bytes still owed. A word may end up
-		// clipped, and that is the right trade - the size is the promise.
-		if int64(len(buf)) > remaining {
-			buf = buf[:remaining]
-		}
-		// A round that emits nothing would spin here for ever, and a run that
-		// hangs is worse than one that fails - nobody can tell it apart from
-		// a very large file. Found by mutation testing, not by reasoning.
-		if len(buf) == 0 {
-			return core.Defect(fmt.Errorf("txt: made no progress with %d B still owed", remaining))
-		}
-
-		if err := writeAll(w, buf); err != nil {
-			return err
-		}
-		remaining -= int64(len(buf))
-	}
-	return nil
-}
-
-func writeAll(w io.Writer, b []byte) error {
-	for len(b) > 0 {
-		n, err := w.Write(b)
-		if err != nil {
-			return err
-		}
-		b = b[n:]
-	}
-	return nil
+	return t.Fill(ctx, words)
 }
 
 // words is the filler vocabulary. English by default, because a generated

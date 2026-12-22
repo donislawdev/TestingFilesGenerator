@@ -9,6 +9,7 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/picture"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/placeholder"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
@@ -331,23 +332,11 @@ func pictureFormat(id string) (format.Descriptor, error) {
 		return format.Descriptor{}, &format.PropertyValueError{
 			Format: pictureSizesID, Key: "format", Value: id,
 			Reason: core.Says("preset.NotAPictureFormat", "%s files are not pictures, and every file of this set is one. The picture formats of this build: %s",
-				core.A("Format", desc.ID), core.A("Formats", strings.Join(pictureFormatIDs(), ", "))),
+				core.A("Format", desc.ID), core.A("Formats", strings.Join(picture.Formats(), ", "))),
 			Remedy: core.Says("preset.NotAPictureFormatFix", "Choose one of the picture formats"),
 		}
 	}
 	return desc, nil
-}
-
-// pictureFormatIDs is every picture format of this build, asked of the
-// registry rather than listed here.
-func pictureFormatIDs() []string {
-	var out []string
-	for _, d := range format.All() {
-		if d.IsPicture() {
-			out = append(out, d.ID)
-		}
-	}
-	return out
 }
 
 // drawsContent refuses the placeholder for a format that does not declare

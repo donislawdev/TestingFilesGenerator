@@ -6,43 +6,17 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"sort"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
-	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
+	"github.com/donislawdev/TestingFilesGenerator/internal/fromrecipe"
 	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
-
-// Expanding a preset lives in internal/preset, because the window expands them
-// too and the two surfaces cannot import each other. What stays here is the one
-// thing that is about output rather than about presets: turning an expansion
-// into the manifest record.
-
-// record is what goes into the manifest.
-//
-// A three field literal rather than a shared constructor, and deliberately so:
-// putting it in internal/preset would make that package import the manifest,
-// which is the output contract and no business of an input concept. The drift
-// this invites is watched behaviourally instead - a guard runs the same preset
-// from both surfaces and compares the records they produce.
-//
-// Nil in, nil out: a recipe file that stands alone has no preset to record,
-// and the manifest field is absent rather than empty for it.
-func record(e *preset.Expansion) *manifest.Preset {
-	if e == nil {
-		return nil
-	}
-	return &manifest.Preset{
-		ID:         e.Preset.ID,
-		Question:   e.Preset.Question,
-		Parameters: map[string]string(e.Settled),
-		Defaulted:  e.Defaulted,
-	}
-}
 
 // sayNotes tells a person what a preset invented, on standard error, where
 // a run's other asides go. One place for the three roads that say it, so
@@ -71,13 +45,11 @@ func budgetOf(ctx context.Context, e *preset.Expansion, memory core.Memory) (bud
 	if err != nil {
 		return budget{}, err
 	}
-	targets := make([]engine.Target, 0, len(rec.Targets))
 	seen := map[string]bool{}
 	for _, t := range rec.Targets {
-		targets = append(targets, engineTarget(t, t.Label))
 		seen[t.Format] = true
 	}
-	planned, err := engine.PlanContext(ctx, targets, engine.Options{OutDir: rec.Output.Dir, Seed: rec.Seed, Memory: memory})
+	planned, err := engine.PlanContext(ctx, fromrecipe.Targets(rec), engine.Options{OutDir: rec.Output.Dir, Seed: rec.Seed, Memory: memory})
 	if err != nil {
 		return budget{}, err
 	}
@@ -85,11 +57,7 @@ func budgetOf(ctx context.Context, e *preset.Expansion, memory core.Memory) (bud
 	// Read back from the expansion rather than from the parameters, because a
 	// preset may settle a format nobody named and the budget is for the files
 	// it would really write.
-	formats := make([]string, 0, len(seen))
-	for id := range seen {
-		formats = append(formats, id)
-	}
-	sort.Strings(formats)
+	formats := slices.Sorted(maps.Keys(seen))
 
 	return budget{
 		Targets: len(rec.Targets), Files: len(planned),
@@ -117,18 +85,9 @@ type presetEntry struct {
 }
 
 func presetEntryFor(p preset.Preset) presetEntry {
-	params := make([]propertyEntry, 0, len(p.Parameters))
-	for _, param := range p.Parameters {
-		params = append(params, propertyEntry{
-			Name: param.Name, Kind: string(param.Kind),
-			Min: param.Min, Max: param.Max, Unit: param.Unit,
-			Choices: param.Choices, Default: param.Default, Detail: param.Detail,
-			DefaultBy: defaultByOf(param),
-		})
-	}
 	return presetEntry{
 		ID: p.ID, Title: p.Title, Question: p.Question,
-		Parameters: params, Reads: p.Reads,
+		Parameters: propertyEntriesFor(p.Parameters), Reads: p.Reads,
 		Requires: p.Requires, Catches: p.Catches,
 	}
 }
@@ -370,8 +329,7 @@ func describingFlagsBeside(p preset.Preset, given map[string]bool) []string {
 func targetsFromPreset(fs *flag.FlagSet, g *generateOpts, given map[string]bool, opt *engine.Options, errOut io.Writer) ([]engine.Target, int) {
 	p, err := preset.Get(g.presetID)
 	if err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return nil, classify(err)
+		return nil, refused(errOut, err)
 	}
 	if bad := describingFlagsBeside(p, given); len(bad) > 0 {
 		fmt.Fprintf(errOut,
@@ -382,22 +340,19 @@ func targetsFromPreset(fs *flag.FlagSet, g *generateOpts, given map[string]bool,
 
 	expanded, err := preset.Expand(g.presetID, givenPresetArgs(fs, p))
 	if err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return nil, classify(err)
+		return nil, refused(errOut, err)
 	}
 	rec, err := recipe.Parse(expanded.Source, g.presetID)
 	if err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return nil, classify(err)
+		return nil, refused(errOut, err)
 	}
 	hash, err := recipe.Hash(expanded.Source)
 	if err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return nil, classify(err)
+		return nil, refused(errOut, err)
 	}
 
 	sayNotes(expanded.Notes(), errOut)
-	opt.Preset = record(expanded)
+	opt.Preset = fromrecipe.Preset(expanded)
 	return targetsFromParsedRecipe(rec, hash, g, given, opt), ExitOK
 }
 

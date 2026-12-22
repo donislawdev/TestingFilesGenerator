@@ -3,7 +3,6 @@ package cli
 
 import (
 	"encoding/json"
-	"flag"
 	"fmt"
 	"io"
 	"maps"
@@ -203,6 +202,21 @@ func smallestAccepted(d format.Descriptor) int64 {
 	return d.SmallestAccepted(format.Request{Label: true})
 }
 
+// propertyEntriesFor is a list of declared settings as a script sees them, the
+// same for a format, a preset, a damage and a tool.
+func propertyEntriesFor(declared []format.Property) []propertyEntry {
+	out := make([]propertyEntry, 0, len(declared))
+	for _, p := range declared {
+		out = append(out, propertyEntry{
+			Name: p.Name, Kind: string(p.Kind), Min: p.Min, Max: p.Max, Extensions: p.Extensions,
+			Unit: p.Unit, Choices: p.Choices, Default: p.Default, Detail: p.Detail,
+			Group: p.Group, OnlyWhen: conditionOf(p, declared), AppliesWhen: alternativesOf(p.OnlyWhen),
+			DefaultBy: defaultByOf(p),
+		})
+	}
+	return out
+}
+
 func jointsOf(d format.Descriptor) []jointLimitEntry {
 	if len(d.JointLimits) == 0 {
 		return nil
@@ -217,21 +231,13 @@ func jointsOf(d format.Descriptor) []jointLimitEntry {
 }
 
 func entryFor(d format.Descriptor) formatEntry {
-	props := make([]propertyEntry, 0, len(d.Properties))
-	for _, p := range d.Properties {
-		props = append(props, propertyEntry{
-			Name: p.Name, Kind: string(p.Kind), Min: p.Min, Max: p.Max, Extensions: p.Extensions,
-			Unit: p.Unit, Choices: p.Choices, Default: p.Default, Detail: p.Detail,
-			Group: p.Group, OnlyWhen: conditionOf(p, d.Properties), AppliesWhen: alternativesOf(p.OnlyWhen),
-		})
-	}
 	return formatEntry{
 		ID: d.ID, Extension: d.Extension,
 		Name:     d.Name,
 		Fidelity: string(d.Fidelity), Determinism: string(d.Determinism),
 		MinBytes: d.MinBytes, SmallestAccepted: smallestAccepted(d),
 		Padding: d.Padding.Name, PaddingCap: d.Padding.Capacity,
-		Label: string(d.Label), Properties: props, JointLimits: jointsOf(d), Requirements: requirementsOf(d),
+		Label: string(d.Label), Properties: propertyEntriesFor(d.Properties), JointLimits: jointsOf(d), Requirements: requirementsOf(d),
 		Oracle: d.Oracle, Version: d.GeneratorVersion,
 	}
 }
@@ -306,11 +312,7 @@ func endings(d format.Descriptor) string {
 // declaration, so the two would have described one format in two ways.
 
 func formats(args []string, out, errOut io.Writer) int {
-	fs := flag.NewFlagSet("formats", flag.ContinueOnError)
-	fs.SetOutput(errOut)
-	asJSON := fs.Bool("json", false, "write the list as JSON to standard output")
-	usage := func(w io.Writer) {
-		fmt.Fprint(w, `tfg formats - list the formats this build supports.
+	fs := open("formats", `tfg formats - list the formats this build supports.
 
 Says three things a request depends on and that nobody can guess: how faithful
 the file will be, whether it repeats to the byte, and how small it can go.
@@ -320,27 +322,11 @@ Usage:
   tfg formats --json
 
 Flags:
-`)
-		fs.SetOutput(w)
-		printFlags(fs)
-		fs.SetOutput(errOut)
-	}
-	fs.Usage = func() { usage(errOut) }
-	if helpRequested(args) {
-		usage(out)
-		return ExitOK
-	}
-	leading, rest := splitLeadingPath(args)
-	if err := fs.Parse(rest); err != nil {
-		return ExitUsage
-	}
-	// Two names used to describe the first and say nothing about the second,
-	// ending with zero: measured 2026-09-09, "tfg formats png svg" printed the
-	// card for png and ignored svg, so a script asking about the wrong thing
-	// got a confident answer about something else. O196.
-	wanted, ok := atMostOneName(leading, fs, errOut)
+`, out, errOut)
+	asJSON := fs.Bool("json", false, "write the list as JSON to standard output")
+	wanted, code, ok := fs.atMostOneName(args)
 	if !ok {
-		return ExitUsage
+		return code
 	}
 
 	if wanted != "" {
@@ -348,8 +334,7 @@ Flags:
 		if err != nil {
 			// The registry already names the formats it does know, so the
 			// message stays where it is rather than being written twice.
-			fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-			return classify(err)
+			return refused(errOut, err)
 		}
 		if *asJSON {
 			return renderJSON([]formatEntry{entryFor(d)}, out, errOut)

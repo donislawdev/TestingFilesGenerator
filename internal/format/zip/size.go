@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/archive"
 )
@@ -46,20 +47,20 @@ func archiveSize(m memo) (mapped, error) {
 	// What this pass writes of the files is their headers alone, so the
 	// length the writing pass marks them with is not theirs here.
 	m.split.sized = false
-	c := &counter{}
+	c := &core.Counter{}
 	rec := &format.MapRecorder{W: c}
 	if err := build(context.Background(), rec, m, false); err != nil {
 		return mapped{}, err
 	}
-	content, err := contentOf(rec.Map(c.n, true))
+	content, err := contentOf(rec.Map(c.N, true))
 	if err != nil {
 		return mapped{}, err
 	}
 	var files int64
 	for _, ch := range m.children {
-		files += ch.plan.Bytes + m.lock.EntryOverhead()
+		files += ch.Plan.Bytes + m.lock.EntryOverhead()
 	}
-	total := c.n + files
+	total := c.N + files
 	content.Length += files
 	if m.split.front {
 		front := m.split.frontBytes + m.lock.EntryOverhead()
@@ -71,10 +72,6 @@ func archiveSize(m memo) (mapped, error) {
 	}
 	return mapped{size: total, content: content}, nil
 }
-
-type counter struct{ n int64 }
-
-func (c *counter) Write(p []byte) (int, error) { c.n += int64(len(p)); return len(p), nil }
 
 // minimumBytes is the smallest archive this generator can produce: one empty
 // entry, no label, no padding.
@@ -110,8 +107,8 @@ func minimumBytes() int64 {
 	if err != nil {
 		panic(fmt.Sprintf("zip: the default entry format %q cannot produce an empty file, so the minimum size of an archive cannot be worked out: %v", archive.DefaultFormat, err))
 	}
-	n, err := archiveSize(memo{children: []child{{
-		name: "txt_0001.txt", desc: desc, plan: cp,
+	n, err := archiveSize(memo{children: []archive.Member{{
+		Name: "txt_0001.txt", Desc: desc, Plan: cp,
 	}}})
 	if err != nil {
 		panic(fmt.Sprintf("zip: the smallest archive cannot be measured: %v", err))

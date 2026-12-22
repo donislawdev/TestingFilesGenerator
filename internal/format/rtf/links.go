@@ -88,54 +88,17 @@ func linksBytes(n int) int64 {
 // writeLinks writes the list a chunk at a time, so a million links never sit in
 // memory and an interrupted run stops between two chunks.
 func writeLinks(ctx context.Context, w io.Writer, n int) error {
-	out := chunks{ctx: ctx, w: w}
-	for i := 0; i < n && out.err == nil; i++ {
+	out := core.NewChunks(ctx, w)
+	for i := 0; i < n && out.Err() == nil; i++ {
 		k := linkKinds[i%len(linkKinds)]
 		if i == 0 {
-			out.add(bookmarkStart)
+			out.Add(bookmarkStart)
 		}
-		out.add(fieldOpen, k.instruction, fieldResult, k.text, fieldClose)
+		out.Add(fieldOpen, k.instruction, fieldResult, k.text, fieldClose)
 		if i == n-1 {
-			out.add(bookmarkEnd)
+			out.Add(bookmarkEnd)
 		}
-		out.add(endBlock)
+		out.Add(endBlock)
 	}
-	return out.close()
-}
-
-// writeChunk is how much is gathered before it is written, and so how often a
-// stop is noticed.
-const writeChunk = 32 * 1024
-
-// chunks gathers pieces and writes them a chunk at a time, after asking
-// whether the run was stopped.
-type chunks struct {
-	ctx context.Context
-	w   io.Writer
-	buf []byte
-	err error
-}
-
-func (c *chunks) add(pieces ...string) {
-	if c.err != nil {
-		return
-	}
-	for _, p := range pieces {
-		c.buf = append(c.buf, p...)
-	}
-	if len(c.buf) < writeChunk {
-		return
-	}
-	if c.err = c.ctx.Err(); c.err == nil {
-		c.err = core.WriteAll(c.w, c.buf)
-	}
-	c.buf = c.buf[:0]
-}
-
-// close writes what is left, or says why nothing more was written.
-func (c *chunks) close() error {
-	if c.err != nil {
-		return c.err
-	}
-	return core.WriteAll(c.w, c.buf)
+	return out.Close()
 }

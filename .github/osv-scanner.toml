@@ -88,3 +88,20 @@ reason = "semgrep pins mcp==1.29.0 in every release, and the advisory is about a
 id = "GHSA-53pm-wgxf-c6qf"
 ignoreUntil = 2027-01-11
 reason = "semgrep asks for wcmatch~=8.3 and the fix is in 11.2. The advisory is a slow match of crafted file names, and semgrep scan only matches the paths of the tree it scans, under a 15 minute job timeout"
+
+# Pillow 13.0.0, in requirements-oracle.txt for reading back the pictures tfg
+# made. Published and read 2026-12-22: every version up to 13.0.0 is affected
+# and that is the newest on PyPI, so there is nothing to raise it to. The fix is
+# merged in Pillow and belongs to 13.1.0, whose milestone is due 2027-01-02.
+#
+# The advisory is about ImageMath, where a whole number divided by -1 can end
+# the interpreter. The checks open a file, walk its frames and turn them into
+# RGBA (internal/oracle/scripts.go), and nothing in this repository calls
+# ImageMath. It runs on a runner that reads files made by the same job.
+#
+# Raise pillow in requirements-oracle.in once 13.1.0 is out, and take this entry
+# out with it.
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+ignoreUntil = 2027-01-11
+reason = "no release of Pillow has the fix before 13.1.0, and the advisory is about ImageMath, which nothing here calls"

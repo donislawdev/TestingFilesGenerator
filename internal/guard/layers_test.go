@@ -47,6 +47,15 @@ var layer = map[string]int{
 	"internal/format/all":        1,
 	"internal/format/imagelabel": 1,
 	"internal/format/imagedim":   1,
+	// The test picture every picture format draws, and the planning the two
+	// formats with an encoder of somebody else share.
+	"internal/format/pixels": 1,
+	// What several text formats share: the record JSON, YAML and TOML hold, and
+	// the words of plain text and Markdown.
+	"internal/format/customers":  1,
+	"internal/format/jsontokens": 1,
+	"internal/format/prose":      1,
+	"internal/format/coded":      1,
 	// The placeholder picture: the look, the outlines of its letters, the
 	// rasteriser that draws them, and the builder of the outline file, which
 	// only a guard and a probe run (docs/PLACEHOLDER-2026-11-14.md).
@@ -113,6 +122,11 @@ var layer = map[string]int{
 
 	"internal/engine": 3,
 	"internal/audit":  3,
+
+	// What turns a read recipe into a run, for every surface. It imports the
+	// recipe, the preset, the engine and the manifest, so it stands above all
+	// four, and nothing below a surface may ask it anything.
+	"internal/fromrecipe": 4,
 
 	"internal/tool":             4,
 	"internal/tool/checksum":    4,
@@ -191,32 +205,37 @@ var sameLayerAllowed = map[string][]string{
 	},
 	"internal/format/imagelabel": {"internal/format"},
 	"internal/format/imagedim":   {"internal/format"},
-	"internal/format/placeholder": {"internal/format", "internal/format/placeholder/glyphs",
+	"internal/format/customers":  {},
+	"internal/format/jsontokens": {},
+	"internal/format/prose":      {"internal/format", "internal/format/textenc"},
+	"internal/format/pixels":     {"internal/format", "internal/format/imagelabel", "internal/format/imagedim"},
+	"internal/format/coded":      {"internal/format", "internal/format/imagelabel", "internal/format/imagedim", "internal/format/pixels"},
+	"internal/format/placeholder": {"internal/format", "internal/format/imagelabel", "internal/format/pixels", "internal/format/placeholder/glyphs",
 		"internal/format/placeholder/raster"},
 	"internal/format/placeholder/glyphs/fromttf": {"internal/format/placeholder/glyphs"},
 	"internal/format/textenc":                    {"internal/format"},
 	"internal/format/archive":                    {"internal/format"},
 	"internal/format/picture":                    {"internal/format", "internal/format/archive"},
-	"internal/format/txt":                        {"internal/format", "internal/format/imagelabel", "internal/format/textenc"},
-	"internal/format/md":                         {"internal/format", "internal/format/textenc"},
+	"internal/format/txt":                        {"internal/format", "internal/format/prose", "internal/format/textenc"},
+	"internal/format/md":                         {"internal/format", "internal/format/prose", "internal/format/textenc"},
 	"internal/format/logfile":                    {"internal/format"},
 	"internal/format/csvfile":                    {"internal/format"},
-	"internal/format/jsonfile":                   {"internal/format"},
-	"internal/format/geojson":                    {"internal/format"},
-	"internal/format/otlp":                       {"internal/format", "internal/format/textenc"},
-	"internal/format/yamlfile":                   {"internal/format"},
-	"internal/format/tomlfile":                   {"internal/format", "internal/format/textenc"},
+	"internal/format/jsonfile":                   {"internal/format", "internal/format/customers"},
+	"internal/format/geojson":                    {"internal/format", "internal/format/jsontokens"},
+	"internal/format/otlp":                       {"internal/format", "internal/format/jsontokens", "internal/format/textenc"},
+	"internal/format/yamlfile":                   {"internal/format", "internal/format/customers"},
+	"internal/format/tomlfile":                   {"internal/format", "internal/format/customers", "internal/format/textenc"},
 	"internal/format/xmlfile":                    {"internal/format", "internal/format/textenc"},
 	"internal/format/htmlfile":                   {"internal/format", "internal/format/picture", "internal/format/textenc"},
 	"internal/format/svgfile": {"internal/format", "internal/format/imagedim", "internal/format/placeholder",
 		"internal/format/placeholder/raster"},
-	"internal/format/bmp":   {"internal/format", "internal/format/imagelabel", "internal/format/imagedim"},
+	"internal/format/bmp":   {"internal/format", "internal/format/imagelabel", "internal/format/imagedim", "internal/format/pixels"},
 	"internal/format/opc":   {"internal/format", "internal/format/archive"},
 	"internal/format/docx":  {"internal/format", "internal/format/opc"},
 	"internal/format/xlsx":  {"internal/format", "internal/format/opc"},
 	"internal/format/pptx":  {"internal/format", "internal/format/opc"},
 	"internal/format/gif":   {"internal/format", "internal/format/imagelabel", "internal/format/imagedim"},
-	"internal/format/ico":   {"internal/format", "internal/format/imagelabel", "internal/format/imagedim"},
+	"internal/format/ico":   {"internal/format", "internal/format/imagelabel", "internal/format/imagedim", "internal/format/pixels"},
 	"internal/format/jpg":   {"internal/format", "internal/format/imagelabel", "internal/format/imagedim", "internal/format/placeholder"},
 	"internal/format/png":   {"internal/format", "internal/format/imagelabel", "internal/format/imagedim", "internal/format/placeholder"},
 	"internal/format/pdf":   {"internal/format", "internal/format/archive", "internal/format/imagelabel", "internal/format/placeholder"},
@@ -228,10 +247,10 @@ var sameLayerAllowed = map[string][]string{
 	// import txt only so it registers first (see minimumBytes in each).
 	"internal/format/multipart":  {"internal/format", "internal/format/archive", "internal/format/txt"},
 	"internal/format/jsonbase64": {"internal/format", "internal/format/archive", "internal/format/txt"},
-	"internal/format/tiff":       {"internal/format", "internal/format/imagelabel", "internal/format/imagedim"},
-	"internal/format/webp":       {"internal/format", "internal/format/imagelabel", "internal/format/imagedim"},
-	"internal/format/avif":       {"internal/format", "internal/format/imagelabel", "internal/format/imagedim", "internal/format/isobmff"},
-	"internal/format/jxl":        {"internal/format", "internal/format/imagelabel", "internal/format/imagedim", "internal/format/isobmff"},
+	"internal/format/tiff":       {"internal/format", "internal/format/imagelabel", "internal/format/imagedim", "internal/format/pixels"},
+	"internal/format/webp":       {"internal/format", "internal/format/imagelabel", "internal/format/imagedim", "internal/format/pixels"},
+	"internal/format/avif":       {"internal/format", "internal/format/imagedim", "internal/format/coded", "internal/format/isobmff"},
+	"internal/format/jxl":        {"internal/format", "internal/format/imagedim", "internal/format/coded", "internal/format/isobmff"},
 	"internal/format/video":      {"internal/format", "internal/format/imagelabel", "internal/format/imagedim"},
 	"internal/format/webm":       {"internal/format", "internal/format/video"},
 	"internal/format/mp4":        {"internal/format", "internal/format/video", "internal/format/isobmff"},

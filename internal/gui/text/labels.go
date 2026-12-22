@@ -1,7 +1,8 @@
 package text
 
 import (
-	"sort"
+	"maps"
+	"slices"
 	"strings"
 )
 
@@ -96,10 +97,5 @@ var respelled = map[string]string{
 // for the guard that asks each of them to still be a declared setting - an
 // entry for a key nothing declares any more changes nothing and says nothing.
 func RespelledKeys() []string {
-	keys := make([]string, 0, len(respelled))
-	for k := range respelled {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	return keys
+	return slices.Sorted(maps.Keys(respelled))
 }

@@ -37,7 +37,6 @@ package webp
 
 import (
 	"context"
-	"encoding/binary"
 	"fmt"
 	"io"
 
@@ -72,10 +71,6 @@ const (
 
 	// A RIFF size is a four byte unsigned field.
 	maxFileBytes = 1<<32 - 1
-
-	// The tallest label band the rasteriser produces, so the rows carrying the
-	// label are built once and the rest of the picture streams past.
-	maxBandHeight = 24
 )
 
 func init() {
@@ -191,15 +186,7 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 		},
 	}
 
-	labelled := r.Label && imagelabel.Fits(w, len(label))
-	if r.Label && !labelled {
-		p.Notes = append(p.Notes, format.Note{
-			Code:   "label_omitted",
-			Detail: core.Says("format.ThePictureIsPxWideAnd", "The picture is %d px wide and the label needs more room, so this file carries no visible label. Its name and the manifest still identify it.", core.A("Width", w)),
-		})
-	}
-	labelled, p.Notes = imagelabel.Claim(labelled, w, h, len(label), p.Notes)
-	p.Properties[format.PropertyLabelEmbedded] = labelled
+	imagelabel.Tell(&p, label, w, h)
 	p.Memo = m
 	return p, nil
 }
@@ -229,26 +216,14 @@ func settlePadding(m *memo, delta int64) {
 // the request, because a pixel always costs three bytes here and the size is
 // therefore arithmetic. What is left over goes into the padding.
 func chooseSize(r format.Request) (int, int, error) {
-	_, wSet := r.Properties["width"]
-	_, hSet := r.Properties["height"]
-
-	if wSet || hSet {
-		w, err := imagedim.Value("webp", imagedim.SettingWidth, r.Properties, maxDimension, 0)
-		if err != nil {
-			return 0, 0, err
-		}
-		h, err := imagedim.Value("webp", imagedim.SettingHeight, r.Properties, maxDimension, 0)
-		if err != nil {
-			return 0, 0, err
-		}
-		switch {
-		case wSet && hSet:
-			return w, h, nil
-		case wSet:
-			return w, fillHeight(r.Bytes, w), nil
-		default:
-			return fillWidth(r.Bytes, h), h, nil
-		}
+	w, h, err := imagedim.Sides("webp", r.Properties, maxDimension, 0, 0)
+	switch {
+	case err != nil || (w > 0 && h > 0):
+		return w, h, err
+	case w > 0:
+		return w, fill(r.Bytes, w, func(n int) int64 { return bareBytes(w, n) }), nil
+	case h > 0:
+		return fill(r.Bytes, h, func(n int) int64 { return bareBytes(n, h) }), h, nil
 	}
 
 	avail := (r.Bytes - bareBytes(minDimension, minDimension)) / samplesPerPixel
@@ -257,7 +232,7 @@ func chooseSize(r format.Request) (int, int, error) {
 	}
 	// A square puts the most pixels into the request and is what a person
 	// expects when they said nothing.
-	side := int(isqrt(uint64(avail + 1)))
+	side := int(core.Isqrt(uint64(avail + 1)))
 	if side < minDimension {
 		side = minDimension
 	}
@@ -270,53 +245,18 @@ func chooseSize(r format.Request) (int, int, error) {
 	return side, side, nil
 }
 
-func fillHeight(bytes int64, width int) int {
-	h := int64(minDimension)
-	if width >= minDimension {
-		room := bytes - bareBytes(width, minDimension)
-		if room > 0 {
-			h += room / (int64(width) * samplesPerPixel)
-		}
+// fill is the longest one side can be in a file of bytes bytes, when a unit of
+// it costs step samples and bare is what the file takes with that side at n.
+func fill(bytes int64, step int, bare func(n int) int64) int {
+	n := int64(minDimension)
+	if step >= minDimension {
+		n += max(0, bytes-bare(minDimension)) / (int64(step) * samplesPerPixel)
 	}
-	if h > maxDimension {
-		h = maxDimension
+	n = min(n, maxDimension)
+	for n > minDimension && bare(int(n)) > bytes {
+		n--
 	}
-	for h > minDimension && bareBytes(width, int(h)) > bytes {
-		h--
-	}
-	return int(h)
-}
-
-func fillWidth(bytes int64, height int) int {
-	w := int64(minDimension)
-	if height >= minDimension {
-		room := bytes - bareBytes(minDimension, height)
-		if room > 0 {
-			w += room / (int64(height) * samplesPerPixel)
-		}
-	}
-	if w > maxDimension {
-		w = maxDimension
-	}
-	for w > minDimension && bareBytes(int(w), height) > bytes {
-		w--
-	}
-	return int(w)
-}
-
-// isqrt is the whole number square root, worked out rather than taken from
-// floating point so the answer is the same on every machine.
-func isqrt(n uint64) uint64 {
-	if n == 0 {
-		return 0
-	}
-	x := n
-	y := (x + 1) / 2
-	for y < x {
-		x = y
-		y = (x + n/x) / 2
-	}
-	return x
+	return int(n)
 }
 
 func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
@@ -366,7 +306,7 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 		return core.Defect(fmt.Errorf("webp: the bitstream came to %d B where the header promised %d B", written, stream))
 	}
 	if stream%2 == 1 {
-		if err := writeAll(w, []byte{0}); err != nil {
+		if err := core.WriteAll(w, []byte{0}); err != nil {
 			return err
 		}
 	}
@@ -377,7 +317,7 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 		}
 	}
 	if m.tail > 0 {
-		return writeAll(w, filler(m.seed+1, m.tail))
+		return core.WriteAll(w, filler(m.seed+1, m.tail))
 	}
 	return nil
 }
@@ -407,9 +347,9 @@ func writeContainer(ctx context.Context, w io.Writer, m memo, body, stream int64
 		case part.front:
 			err = writeFront(ctx, w, m)
 		case part.text != "":
-			err = writeAll(w, []byte(part.text))
+			err = core.WriteAll(w, []byte(part.text))
 		default:
-			err = writeUint32(w, part.num)
+			err = core.WriteUint32LE(w, part.num)
 		}
 		if err != nil {
 			return err
@@ -420,32 +360,17 @@ func writeContainer(ctx context.Context, w io.Writer, m memo, body, stream int64
 
 // writeFiller emits the padding chunk without holding its payload in memory.
 func writeFiller(ctx context.Context, w io.Writer, name string, seed uint64, size int64) error {
-	if err := writeAll(w, []byte(name)); err != nil {
+	if err := core.WriteAll(w, []byte(name)); err != nil {
 		return err
 	}
-	if err := writeUint32(w, uint32(size)); err != nil {
+	if err := core.WriteUint32LE(w, uint32(size)); err != nil {
 		return err
 	}
-	rng := core.NewRand(seed)
-	buf := make([]byte, 32*1024)
-	for left := size; left > 0; {
-		n := int64(len(buf))
-		if left < n {
-			n = left
-		}
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		default:
-		}
-		core.FillRandomLE(buf[:n], rng)
-		if err := writeAll(w, buf[:n]); err != nil {
-			return err
-		}
-		left -= n
+	if err := core.RandomPaddingLE(seed).Put(ctx, w, size); err != nil {
+		return err
 	}
 	if size%2 == 1 {
-		return writeAll(w, []byte{0})
+		return core.WriteAll(w, []byte{0})
 	}
 	return nil
 }
@@ -454,15 +379,4 @@ func filler(seed uint64, size int64) []byte {
 	out := make([]byte, size)
 	core.FillRandomLE(out, core.NewRand(seed))
 	return out
-}
-
-func writeUint32(w io.Writer, v uint32) error {
-	var b [4]byte
-	binary.LittleEndian.PutUint32(b[:], v)
-	return writeAll(w, b[:])
-}
-
-func writeAll(w io.Writer, b []byte) error {
-	_, err := w.Write(b)
-	return err
 }

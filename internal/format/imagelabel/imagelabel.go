@@ -131,6 +131,25 @@ func Claim(drawn bool, width, height, chars int, notes []format.Note) (bool, []f
 	})
 }
 
+// Tell puts in the plan of a picture whether it carries its label, with the note
+// for one that does not. label is empty when the request asked for none.
+func Tell(p *format.Plan, label string, width, height int) {
+	carries := label != "" && Fits(width, len(label))
+	if label != "" && !carries {
+		p.Notes = append(p.Notes, TooNarrow(width))
+	}
+	carries, p.Notes = Claim(carries, width, height, len(label), p.Notes)
+	p.Properties[format.PropertyLabelEmbedded] = carries
+}
+
+// TooNarrow is the note for a picture this wide that has no room for its label.
+func TooNarrow(width int) format.Note {
+	return format.Note{
+		Code:   "label_omitted",
+		Detail: core.Says("format.ThePictureIsPxWideAnd", "The picture is %d px wide and the label needs more room, so this file carries no visible label. Its name and the manifest still identify it.", core.A("Width", width)),
+	}
+}
+
 // textHeight is how many rows from the top the text of a label reaches.
 func textHeight(width, chars int) int {
 	return pad + glyphHeight*scaleFor(width, chars)

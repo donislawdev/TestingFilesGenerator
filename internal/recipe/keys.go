@@ -1,8 +1,9 @@
 package recipe
 
 import (
+	"maps"
 	"reflect"
-	"sort"
+	"slices"
 	"strings"
 )
 
@@ -23,12 +24,7 @@ func Keys() []string {
 	// nosemgrep: trailofbits.go.iterate-over-empty-map.iterate-over-empty-map
 	seen := map[string]bool{}
 	collect(reflect.TypeOf(rawRecipe{}), "", seen)
-	out := make([]string, 0, len(seen))
-	for k := range seen {
-		out = append(out, k)
-	}
-	sort.Strings(out)
-	return out
+	return slices.Sorted(maps.Keys(seen))
 }
 
 // collect walks one structure, following the nested ones a recipe has.

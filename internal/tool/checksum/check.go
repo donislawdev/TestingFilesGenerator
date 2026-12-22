@@ -237,11 +237,11 @@ func checkResult(sumsPath string, parsed Sums, targets []target, answers []Probl
 	}
 	notes := []tool.Noted{{ID: noteChecked, Items: []string{strconv.Itoa(len(answers))}}}
 	for _, kind := range failing {
-		notes = appendNote(notes, kind, byKind[kind])
+		notes = tool.AppendNote(notes, kind, byKind[kind])
 	}
-	notes = appendNote(notes, noteItself, data.NotChecked.Itself)
-	notes = appendNote(notes, noteTwice, data.NotChecked.Twice)
-	notes = appendNote(notes, noteNotChecksums, ranges(data.NotChecked.NotChecksums))
+	notes = tool.AppendNote(notes, noteItself, data.NotChecked.Itself)
+	notes = tool.AppendNote(notes, noteTwice, data.NotChecked.Twice)
+	notes = tool.AppendNote(notes, noteNotChecksums, ranges(data.NotChecked.NotChecksums))
 	if unknown := data.NotChecked.Unknown; len(unknown) > 0 {
 		notes = append(notes, tool.Noted{ID: noteUnknown, Items: unknown, Words: parsed.UnknownWords})
 	}

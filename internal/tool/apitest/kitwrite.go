@@ -261,19 +261,7 @@ func codesOf(values map[string]string) (codeSet, codeSet, error) {
 // plainField says whether a form field name can be written into every kit
 // as it is.
 func plainField(s string) bool {
-	if s == "" || len(s) > 100 {
-		return false
-	}
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		switch {
-		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9':
-		case c == '_', c == '-', c == '.', c == '[', c == ']':
-		default:
-			return false
-		}
-	}
-	return true
+	return plain(s, 100, "_-.[]")
 }
 
 // outputOf is the folder a kit is written into: the one the person named,

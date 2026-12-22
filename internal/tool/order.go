@@ -2,7 +2,7 @@ package tool
 
 import "sort"
 
-// listed is the id of every tool in the order a list shows them: by id,
+// listed is every tool in the order a list shows them: by id,
 // except that a tool following another (Descriptor.Follows) comes after it.
 // api-judge reads what api-requests writes, and a list naming the judge first
 // asks a person to start with the second step.
@@ -14,29 +14,31 @@ import "sort"
 // A Follows naming no tool, or a ring of tools following each other, leaves
 // a tool in its own place by id rather than failing a list nobody can fix
 // from the screen. TestEveryToolThatReadsAnotherIsListedAfterIt reports it.
-func listed(reg map[string]Descriptor) []string {
+func listed(all []Descriptor) []Descriptor {
 	type place struct {
 		root  string
 		depth int
 	}
-	ids := make([]string, 0, len(reg))
-	at := make(map[string]place, len(reg))
+	reg := make(map[string]Descriptor, len(all))
+	for _, d := range all {
+		reg[d.ID] = d
+	}
+	at := make(map[string]place, len(all))
 	for id := range reg {
-		ids = append(ids, id)
 		root, depth := chainOf(reg, id)
 		at[id] = place{root, depth}
 	}
-	sort.Slice(ids, func(i, j int) bool {
-		a, b := at[ids[i]], at[ids[j]]
+	sort.Slice(all, func(i, j int) bool {
+		a, b := at[all[i].ID], at[all[j].ID]
 		if a.root != b.root {
 			return a.root < b.root
 		}
 		if a.depth != b.depth {
 			return a.depth < b.depth
 		}
-		return ids[i] < ids[j]
+		return all[i].ID < all[j].ID
 	})
-	return ids
+	return all
 }
 
 // chainOf is the tool the chain of Follows above id starts at, and how many

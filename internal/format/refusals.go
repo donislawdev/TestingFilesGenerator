@@ -96,17 +96,15 @@ func (e *UnsupportedSettingError) Said() core.Said {
 		core.A("What", e.what()), core.A("Why", e.Reason), core.A("Fix", e.Remedy))
 }
 
-// cannotCarry says whether this format has declared the key as one it cannot
-// take, and gives the refusal if it has.
-func (d Descriptor) cannotCarry(key string) (*UnsupportedSettingError, bool) {
+// notDeclared is the refusal of a key this format does not take: why it cannot,
+// where the format declares that, and otherwise the keys there are.
+func (d Descriptor) notDeclared(key string) error {
 	for _, u := range d.Unsupported {
 		if u.Name == key {
-			return &UnsupportedSettingError{
-				Format: d.ID, Key: key, Reason: u.Why, Remedy: u.Instead,
-			}, true
+			return &UnsupportedSettingError{Format: d.ID, Key: key, Reason: u.Why, Remedy: u.Instead}
 		}
 	}
-	return nil, false
+	return &UnknownPropertyError{Format: d.ID, Key: key, Known: d.PropertyNames()}
 }
 
 // UnknownPropertyError is a property key no format recognises.

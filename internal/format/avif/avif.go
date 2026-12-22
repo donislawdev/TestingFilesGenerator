@@ -47,8 +47,8 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/coded"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/imagedim"
-	"github.com/donislawdev/TestingFilesGenerator/internal/format/imagelabel"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/isobmff"
 )
 
@@ -152,92 +152,6 @@ func init() {
 
 type generator struct{}
 
-// drawing is everything the picture is drawn and coded from, and nothing
-// else. picture and codePicture read only this, so it is the whole of what the
-// bytes coded in one round of a walk to the smallest file are kept under for
-// the next (format.Measure).
-type drawing struct {
-	width, height int
-	quality       int
-	seed          uint64
-	label         string
-}
-
-type memo struct {
-	drawing
-
-	// coded is the file the encoder produced, and it is filled in only when the
-	// recipe named the picture size. Left out, the picture is chosen from the
-	// ladder without coding it and the work happens while writing.
-	coded []byte
-	// total is the size the file has to come to, so writing can work out how
-	// much free box follows the picture. There is always at least one, empty,
-	// which is what makes every size above the minimum reachable a byte at a
-	// time.
-	total int64
-	// cutAt is where a damage will cut the file, zero when nothing does
-	// (format.Request.CutAt).
-	cutAt int64
-}
-
-func (generator) Plan(r format.Request) (format.Plan, error) {
-	label := ""
-	if r.Label {
-		label = r.PictureLabel("avif")
-	}
-
-	q, err := quality(r.Properties)
-	if err != nil {
-		return format.Plan{}, err
-	}
-
-	m, err := chooseSize(r, label, q)
-	if err != nil {
-		return format.Plan{}, err
-	}
-
-	if err := checkFits(r.Bytes, m); err != nil {
-		return format.Plan{}, err
-	}
-	m.total, m.cutAt = r.Bytes, r.CutAt
-
-	p := format.Plan{
-		Bytes:       r.Bytes,
-		Exact:       true,
-		Determinism: format.DeterminismByte,
-		Properties: map[string]any{
-			"width":       m.width,
-			"height":      m.height,
-			"quality":     m.quality,
-			"compression": "av1",
-			"bit_depth":   8,
-			"animated":    false,
-			"frame_count": 1,
-		},
-	}
-
-	carries := labelled(m.width, label)
-	if r.Label && !carries {
-		p.Notes = append(p.Notes, format.Note{
-			Code:   "label_omitted",
-			Detail: core.Says("format.ThePictureIsPxWideAnd", "The picture is %d px wide and the label needs more room, so this file carries no visible label. Its name and the manifest still identify it.", core.A("Width", m.width)),
-		})
-	}
-	carries, p.Notes = imagelabel.Claim(carries, m.width, m.height, len(label), p.Notes)
-	p.Properties[format.PropertyLabelEmbedded] = carries
-	p.Memo = m
-	// Coded while writing or while planning, and whichever did it held the
-	// picture and the encoder's work - see holdsPerPixel. The plan says which,
-	// so the writers wait for room only when they code, and the planner plans
-	// fewer at once when it does.
-	if m.coded == nil {
-		p.Holds = holdsPerPixel * int64(m.width) * int64(m.height)
-	} else {
-		p.PlanHolds = holdsPerPixel * int64(m.width) * int64(m.height)
-	}
-	return p, nil
-}
-
 // holdsPerPixel is what coding one of these holds at once for each pixel, for
 // the memory setting (format.Plan.Holds). Only a picture chosen from the
 // ladder is coded while writing, and the largest rung is 640x480, so this
@@ -250,42 +164,6 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 // for jpg the second writer added a third of it - which makes it a bound from
 // above rather than a measurement of this.
 const holdsPerPixel = 8
-
-// checkFits refuses a request the format cannot answer.
-//
-// The gate is the declared floor, not this seed's own encoded size, so the
-// number the tool announces is the number it accepts whatever the seed. A
-// picture named by hand can be larger than the smallest one, and then its own
-// size is the floor that applies.
-func checkFits(want int64, m memo) error {
-	floor := int64(minimumBytes)
-	reason := core.Says("avif.MinimumReason",
-		"the smallest picture this format draws codes to %d B at worst, and the file always carries a padding box, which costs %d B even when it holds nothing",
-		core.A("Coded", minimumBytes-boxHeader), core.A("Box", boxHeader))
-
-	// A picture named by hand can be larger than the smallest one, and then its
-	// own size is the floor that applies - which is known here, because naming
-	// a size is what makes planning code the picture.
-	if m.coded != nil {
-		if own := int64(len(m.coded)) + boxHeader; own > floor {
-			floor = own
-			reason = core.Says("avif.MinimumReasonOwn",
-				"a %dx%d picture at quality %d codes to %d B, and the file always carries a padding box, which costs %d B even when it holds nothing",
-				core.A("Width", m.width), core.A("Height", m.height), core.A("Quality", m.quality), core.A("Coded", len(m.coded)), core.A("Box", boxHeader))
-		}
-	}
-
-	if want >= floor {
-		return nil
-	}
-	return &format.BelowMinimumError{
-		Format:    "AVIF",
-		Requested: want,
-		Minimum:   floor,
-		Reason:    reason,
-		Hint:      core.Says("format.AskForBOrMoreOr", "Ask for %d B or more, or set a smaller width and height, or a lower quality", core.A("Floor", floor)),
-	}
-}
 
 // sizeLadder is tried from the largest down when the recipe names no picture
 // size, so a small file gets a small picture instead of being refused.
@@ -333,200 +211,62 @@ func checkFits(want int64, m memo) error {
 // still draws, measured the same day: 640x480 coded to 20280 B, 320x240 to
 // 7814, 256x256 to 6311 and 160x120 to 3581, each above the first number. A
 // rung too narrow to draw a damaged label keeps the first number.
-var sizeLadder = []rung{
+var sizeLadder = coded.Ladder([][4]int64{
 	{640, 480, 18722, 22308}, {320, 240, 7732, 8596}, {256, 256, 6140, 6943}, {160, 120, 3865, 3940},
 	{80, 60, 832, 832}, {40, 30, 549, 549}, {20, 15, 448, 448}, {8, 6, 348, 348},
 	{4, 3, 344, 344}, {2, 2, 327, 327}, {1, 1, minimumBytes, minimumBytes},
+})
+
+// pictures is what this format says about itself to the package that plans it.
+var pictures = coded.Kind{
+	ID: "avif", Name: "AVIF", Compression: "av1", By: encoder{},
+	Ladder: sizeLadder, Longest: maxDimension,
+	Lowest: minQuality, Highest: maxQuality, Usual: defaultQuality,
+	Around: boxHeader, Smallest: minimumBytes, HoldsPerPixel: holdsPerPixel,
+	Why: func() core.Said {
+		return core.Says("avif.MinimumReason",
+			"the smallest picture this format draws codes to %d B at worst, and the file always carries a padding box, which costs %d B even when it holds nothing",
+			core.A("Coded", minimumBytes-boxHeader), core.A("Box", boxHeader))
+	},
+	WhyOwn: func(m coded.Picture) core.Said {
+		return core.Says("avif.MinimumReasonOwn",
+			"a %dx%d picture at quality %d codes to %d B, and the file always carries a padding box, which costs %d B even when it holds nothing",
+			core.A("Width", m.Width), core.A("Height", m.Height), core.A("Quality", m.Quality), core.A("Coded", len(m.Coded)), core.A("Box", boxHeader))
+	},
 }
 
-type rung struct {
-	width, height int
-	ceiling       int64
-	// damaged is the ceiling for the label of a damaged file, which names its
-	// damage as well. A longer label can put more ink into the picture than
-	// any the ceiling was measured with, until it is too long to draw at all.
-	damaged int64
-}
+func (generator) Plan(r format.Request) (format.Plan, error) { return pictures.Plan(r) }
 
-// bound is the ceiling that speaks for the label r carries. A file nothing
-// damages keeps the ceiling it always had, so its picture and its bytes do not
-// move (D11).
-func (s rung) bound(r format.Request) int64 {
-	if r.Damage != "" {
-		return s.damaged
-	}
-	return s.ceiling
-}
-
-// Rungs reports the ladder as the dimensions of each rung with its two
-// ceilings - for a file nothing damages and for a damaged one - so a guard and
-// a probe walk exactly the table planning walks rather than a second copy.
-func Rungs() [][4]int64 {
-	out := make([][4]int64, 0, len(sizeLadder))
-	for _, r := range sizeLadder {
-		out = append(out, [4]int64{int64(r.width), int64(r.height), r.ceiling, r.damaged})
-	}
-	return out
-}
-
-// chooseSize settles the picture size and encodes it.
-func chooseSize(r format.Request, label string, q int) (memo, error) {
-	_, wSet := r.Properties["width"]
-	_, hSet := r.Properties["height"]
-	if wSet || hSet {
-		return namedSize(r, label, q)
-	}
-
-	// The ceilings were measured at the default quality and speak for nothing
-	// else, so a run that asked for a different one takes the slow road: code
-	// each step until one fits. Measured on 2026-08-29, which is how this was
-	// found - quality 100 at 20 kB picked 640x480 off the table and produced
-	// no file at all, because that picture is several times the ceiling.
-	if _, named := r.Properties["quality"]; named && q != defaultQuality {
-		return measuredSize(r, label, q)
-	}
-
-	// The largest rung certain to leave room for the padding. Nothing is coded
-	// here, which is what keeps a preview of ten thousand files as cheap as it
-	// is for every other format.
-	pick := sizeLadder[len(sizeLadder)-1]
-	for _, step := range sizeLadder {
-		if r.Bytes >= step.bound(r) {
-			pick = step
-			break
-		}
-	}
-	return memo{drawing: drawing{width: pick.width, height: pick.height, quality: q, seed: r.Seed, label: label}}, nil
-}
-
-// measuredSize walks the ladder coding each step, and takes the first that
-// leaves room for the padding. Only reached when the request named a quality
-// the ceilings were not measured at.
-func measuredSize(r format.Request, label string, q int) (memo, error) {
-	var smallest memo
-	for _, step := range sizeLadder {
-		m, err := coded(r.Measured, drawing{width: step.width, height: step.height, quality: q, seed: r.Seed, label: label})
-		if err != nil {
-			return memo{}, err
-		}
-		smallest = m
-		if r.Bytes >= int64(len(m.coded))+boxHeader {
-			return m, nil
-		}
-	}
-	// Nothing fitted, not even one pixel. checkFits turns this into the
-	// refusal that names the minimum.
-	return smallest, nil
-}
-
-// namedSize handles a recipe that asked for a picture of its own size.
-func namedSize(r format.Request, label string, q int) (memo, error) {
-	w, err := imagedim.Value("avif", imagedim.SettingWidth, r.Properties, maxDimension, sizeLadder[0].width)
-	if err != nil {
-		return memo{}, err
-	}
-	h, err := imagedim.Value("avif", imagedim.SettingHeight, r.Properties, maxDimension, sizeLadder[0].height)
-	if err != nil {
-		return memo{}, err
-	}
-	if err := checkJointLimits(w, h); err != nil {
-		return memo{}, err
-	}
-	return coded(r.Measured, drawing{width: w, height: h, quality: q, seed: r.Seed, label: label})
-}
-
-// coded fills in the encoded bytes for a picture that has been settled.
-//
-// Once in a walk to the smallest file, whose later rounds ask for the same
-// picture: the bytes the first round coded are the bytes the plan carries.
-func coded(measured *format.Measured, d drawing) (memo, error) {
-	b, err := format.Measure(measured, d, codePicture)
-	if err != nil {
-		return memo{}, err
-	}
-	return memo{drawing: d, coded: b}, nil
-}
-
-// codePicture is the picture d draws, coded.
-func codePicture(d drawing) ([]byte, error) {
-	return encode(picture(d), d.quality)
-}
-
-// checkJointLimits asks the registry's own declaration about a pair of
-// dimensions, so the refusal, the sentence tfg formats avif prints and the
-// field a window draws all come from one line.
-func checkJointLimits(w, h int) error {
-	d, err := format.Get("avif")
+func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
+	m, err := pictures.Settled(ctx, p)
 	if err != nil {
 		return err
 	}
-	for _, j := range d.JointLimits {
-		if refused := j.Refusal("avif", int64(w), int64(h)); refused != nil {
-			return refused
-		}
-	}
-	return nil
-}
 
-func quality(props map[string]string) (int, error) {
-	raw, ok := props["quality"]
-	if !ok || raw == "" {
-		return defaultQuality, nil
-	}
-	n, err := strconv.Atoi(raw)
-	if err != nil {
-		return 0, core.Defect(fmt.Errorf("avif: quality must be a whole number, got %q", raw))
-	}
-	if n < minQuality || n > maxQuality {
-		return 0, core.Defect(fmt.Errorf("avif: quality must be between %d and %d, got %d", minQuality, maxQuality, n))
-	}
-	return n, nil
-}
-
-func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
-	m, ok := p.Memo.(memo)
-	if !ok {
-		return core.Defect(fmt.Errorf("avif: the plan was not produced by this generator"))
-	}
-
-	select {
-	case <-ctx.Done():
-		return ctx.Err()
-	default:
-	}
-
-	coded := m.coded
-	if coded == nil {
-		// Planning chose the picture without coding it, so this is where the
-		// work actually happens.
-		b, err := codePicture(m.drawing)
-		if err != nil {
-			return err
-		}
-		coded = b
-	}
-
-	pad := m.total - int64(len(coded))
+	pad := m.Total - int64(len(m.Coded))
 	if pad < boxHeader {
 		// The ladder's ceiling for this picture was too low. Said out loud
 		// rather than written short, because a short file is a wrong file.
 		return core.Defect(fmt.Errorf("avif: a %dx%d picture coded to %d B and the file was to be %d B, which leaves no room for the free box every one of these carries",
-			m.width, m.height, len(coded), m.total))
+			m.Width, m.Height, len(m.Coded), m.Total))
 	}
 
-	if m.cutAt > 0 {
-		if done, err := writeForACut(ctx, w, m, coded); done || err != nil {
+	if m.CutAt > 0 {
+		if done, err := writeForACut(ctx, w, m); done || err != nil {
 			return err
 		}
 	}
 
 	// The map: the coder's boxes, its media data the content, and the free
 	// boxes after them that make up the size.
-	markBoxes(w, coded)
-	format.Mark(w, format.RolePadding, int64(len(coded)), pad)
+	markBoxes(w, m.Coded)
+	format.Mark(w, format.RolePadding, int64(len(m.Coded)), pad)
 
-	if _, err := w.Write(coded); err != nil {
+	if _, err := w.Write(m.Coded); err != nil {
 		return err
 	}
-	return isobmff.WritePadding(ctx, w, m.seed, pad)
+	return isobmff.WritePadding(ctx, w, m.Seed, pad)
 }
+
+// Rungs is the ladder, for the guard and the probe that measure it.
+func Rungs() [][4]int64 { return pictures.Rungs() }

@@ -1,7 +1,6 @@
 package recipe
 
 import (
-	"sort"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -557,17 +556,6 @@ func (raw rawRecipe) applySettings(p *problems, rec *Recipe) {
 			rec.Output.Manifest = name
 		}
 	}
-}
-
-// sortedKeys is map iteration with the randomness taken out, for the places
-// where the keys become text somebody reads.
-func sortedKeys[V any](m map[string]V) []string {
-	out := make([]string, 0, len(m))
-	for k := range m {
-		out = append(out, k)
-	}
-	sort.Strings(out)
-	return out
 }
 
 // scalarText renders a YAML scalar the way a person wrote it.

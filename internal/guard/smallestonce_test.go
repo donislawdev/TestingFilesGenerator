@@ -296,7 +296,7 @@ func TestEveryMeasurementIsAFunctionOfItsKeyAlone(t *testing.T) {
 			reached = append(reached, p.rel)
 		}
 	}
-	for _, want := range []string{"internal/format/jpg", "internal/format/avif"} {
+	for _, want := range []string{"internal/format/jpg", "internal/format/coded"} {
 		if !slices.Contains(reached, want) {
 			t.Fatalf("no call of format.Measure found in %s, which plans through one - this reached %v", want, reached)
 		}

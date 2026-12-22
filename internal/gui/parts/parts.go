@@ -522,10 +522,7 @@ func clearOf(objects []fyne.CanvasObject) (left, right float32) {
 func (r railOver) Layout(objects []fyne.CanvasObject, size fyne.Size) {
 	// Told before the column is laid out, since laying it out lays the row out.
 	row, moved := r.keepRailClear(objects)
-	for _, o := range objects {
-		o.Resize(size)
-		o.Move(fyne.NewPos(0, 0))
-	}
+	layWhole(objects, size)
 	// A rail whose words grow while the bar keeps its size is laid out here
 	// again by the toolkit, and the column handed the size it already has is
 	// not laid out at all - fyne v2.8.1 Container.Resize returns early - so the
@@ -879,10 +876,7 @@ func (r *reserving) MinSize(objects []fyne.CanvasObject) fyne.Size {
 }
 
 func (r *reserving) Layout(objects []fyne.CanvasObject, size fyne.Size) {
-	for _, o := range objects {
-		// Given the whole box rather than its own minimum, so the scroll inside
-		// fills the reserve and knows how much of the message it can show.
-		o.Resize(size)
-		o.Move(fyne.NewPos(0, 0))
-	}
+	// The whole box rather than its own minimum, so the scroll inside fills the
+	// reserve and knows how much of the message it can show.
+	layWhole(objects, size)
 }

@@ -2,7 +2,8 @@ package recipe
 
 import (
 	"errors"
-	"sort"
+	"maps"
+	"slices"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
@@ -430,7 +431,7 @@ func expectation(p *problems, where spot, v any) (string, string) {
 
 		// Any key other than the two we carry would be dropped on the way to
 		// the manifest, and a dropped expectation is one nobody ever checks.
-		for _, k := range sortedKeys(x) {
+		for _, k := range slices.Sorted(maps.Keys(x)) {
 			switch k {
 			case "outcome", "reason":
 			default:
@@ -483,11 +484,7 @@ func properties(p *problems, where spot, formatID string, in map[string]scalar) 
 	}
 	out := make(map[string]string, len(in))
 
-	keys := make([]string, 0, len(in))
-	for k := range in {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
+	keys := slices.Sorted(maps.Keys(in))
 
 	for _, k := range keys {
 		s, ok := in[k].value()

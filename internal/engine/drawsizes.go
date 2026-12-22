@@ -144,7 +144,7 @@ func drawSizes(ctx context.Context, t *Target, desc format.Descriptor, targetSee
 	t.SizeMoved = make([]bool, len(t.Sizes))
 	draw := func(i int) drawn { return drawOne(ctx, t, desc, targetSeed, damaged, i) }
 	pace := pace{run: run}
-	got := make([]drawn, min(len(t.Sizes), widthFor(len(t.Sizes))*planStretchPerWriter))
+	got := make([]drawn, min(len(t.Sizes), core.Workers(len(t.Sizes))*planStretchPerWriter))
 	for from := 0; from < len(t.Sizes); {
 		n, width := pace.stretch(len(t.Sizes)-from, planStretchPerWriter, t.Range.Max, len(got))
 		planStretch(&pace, got[:n], from, width, draw)

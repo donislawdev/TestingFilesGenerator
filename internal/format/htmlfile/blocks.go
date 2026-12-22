@@ -42,14 +42,14 @@ func (b blocks) Append(dst []byte, rng *rand.Rand) []byte {
 	switch rng.IntN(5) {
 	case 0:
 		dst = append(dst, m[h2Open]...)
-		dst = appendPhrase(dst, rng, 2+rng.IntN(3))
+		dst = core.AppendPhrase(dst, words, rng, 2+rng.IntN(3))
 		return append(dst, m[h2Close]...)
 	case 1:
 		dst = append(dst, m[ulOpen]...)
 		for i, n := 0, 2+rng.IntN(3); i < n; i++ {
 			dst = append(dst, b.inner...)
 			dst = append(dst, m[liOpen]...)
-			dst = appendPhrase(dst, rng, 3+rng.IntN(4))
+			dst = core.AppendPhrase(dst, words, rng, 3+rng.IntN(4))
 			dst = append(dst, m[liClose]...)
 		}
 		dst = append(dst, b.lead...)
@@ -75,13 +75,13 @@ func (b blocks) Append(dst []byte, rng *rand.Rand) []byte {
 		// classic way a document stops being well formed. The fixture carries
 		// one on purpose.
 		dst = append(dst, m[quoteOpen]...)
-		dst = appendPhrase(dst, rng, 4+rng.IntN(4))
+		dst = core.AppendPhrase(dst, words, rng, 4+rng.IntN(4))
 		dst = append(dst, " &amp; "...)
-		dst = appendPhrase(dst, rng, 2)
+		dst = core.AppendPhrase(dst, words, rng, 2)
 		return append(dst, m[quoteClose]...)
 	default:
 		dst = append(dst, m[paraOpen]...)
-		dst = appendPhrase(dst, rng, 12+rng.IntN(12))
+		dst = core.AppendPhrase(dst, words, rng, 12+rng.IntN(12))
 		return append(dst, m[paraClose]...)
 	}
 }
@@ -95,32 +95,16 @@ func (b blocks) AppendExact(dst []byte, rng *rand.Rand, n int64) []byte {
 	dst = append(dst, b.lead...)
 	dst = append(dst, b.m[paraOpen]...)
 	used := int64(len(dst)-start) + int64(len(b.m[paraClose]))
-	dst = appendFiller(dst, n-used)
+	dst = core.AppendFiller(dst, words, n-used, nil)
 	return append(dst, b.m[paraClose]...)
-}
-
-func appendPhrase(dst []byte, rng *rand.Rand, n int) []byte {
-	for i := 0; i < n; i++ {
-		if i > 0 {
-			dst = append(dst, ' ')
-		}
-		dst = append(dst, words[rng.IntN(len(words))]...)
-	}
-	return dst
-}
-
-// appendFiller writes exactly n bytes of paragraph text out of readable words.
-//
-// It never emits an ampersand or an angle bracket, the two characters that
-// would have to be escaped - an escape would make the text longer than the
-// count asked for.
-// appendFiller stretches the closing paragraph to the byte.
-func appendFiller(dst []byte, n int64) []byte {
-	return core.AppendFiller(dst, words, n, nil)
 }
 
 // words is the filler vocabulary. English by default, like the rest of the text
 // group.
+//
+// None of them holds an ampersand or an angle bracket, the characters that
+// would have to be escaped. An escape would make the text that stretches the
+// last record longer than the count asked for.
 var words = []string{
 	"account", "anchor", "banner", "browser", "caption", "content", "control",
 	"default", "element", "feature", "footer", "gallery", "handler", "header",

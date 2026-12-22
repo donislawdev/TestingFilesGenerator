@@ -12,7 +12,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"sync"
 	"sync/atomic"
@@ -66,30 +65,14 @@ import (
 // file that the sequential loop did not need: forty megabytes at the
 // millionth file, beside a plan that is already far larger.
 
-// widthFor is how many goroutines a run of n files gets.
-//
-// GOMAXPROCS rather than a number, for the reason written beside the same
-// function in internal/audit: a constant would describe this machine rather
-// than the one the tool is run on. Never more than there are files, so a run
-// of three does not start sixteen goroutines to have thirteen of them find
-// nothing to do.
+// How many files are written at once is core.Workers.
 //
 // Measured on an SSD, and that is a limit of the measurement rather than a
 // property of the answer. A run held up by a slow disk rather than by the
 // processor could be worse at sixteen writers than at one, and that case is
 // NOT measured - both formats measured above kept improving to the widest
 // setting tried. If it turns up, it turns up as a run that is slower than it
-// was, and the number to change is here.
-func widthFor(n int) int {
-	w := runtime.GOMAXPROCS(0)
-	if w > n {
-		w = n
-	}
-	if w < 1 {
-		w = 1
-	}
-	return w
-}
+// was, and core.Workers is what to change.
 
 // fileResult is what one file came to. The zero value is a file that was never
 // started, which a cancelled run leaves behind and which is neither a success
@@ -126,7 +109,7 @@ func writeAll(ctx context.Context, files []PlannedFile, outDir string, gate *pro
 		defer wg.Done()
 		w.drain(ctx)
 	}
-	for w := widthFor(len(files)); w > 0; w-- {
+	for w := core.Workers(len(files)); w > 0; w-- {
 		wg.Add(1)
 		go work()
 	}

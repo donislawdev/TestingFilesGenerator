@@ -35,7 +35,7 @@ func presetCmd(ctx context.Context, args []string, out, errOut io.Writer) int {
 
 	// Asking about the command itself, before any operation is named.
 	if helpRequested(args) {
-		presetUsage(out)
+		fmt.Fprint(out, presetUsage)
 		return ExitOK
 	}
 	if len(args) == 0 {
@@ -43,12 +43,11 @@ func presetCmd(ctx context.Context, args []string, out, errOut io.Writer) int {
 	} else {
 		fmt.Fprintf(errOut, "tfg: preset has no operation called %q. It takes list, show or eject.\n", args[0])
 	}
-	presetUsage(errOut)
+	fmt.Fprint(errOut, presetUsage)
 	return ExitUsage
 }
 
-func presetUsage(w io.Writer) {
-	fmt.Fprint(w, `tfg preset - build a set of files from a named test question.
+const presetUsage = `tfg preset - build a set of files from a named test question.
 
 Usage:
   tfg preset list                       what this build offers
@@ -59,8 +58,7 @@ A preset is a recipe with a name. Ejecting one gives back an ordinary recipe
 file, so nothing here is a closed box.
 
 Run "tfg generate --preset <id>" to produce the files.
-`)
-}
+`
 
 // presetFlagSet builds the flag set of an operation taking one preset id.
 //
@@ -72,19 +70,17 @@ Run "tfg generate --preset <id>" to produce the files.
 // machine readable form, and -o for eject, which writes a file. Eject has no
 // --json - a recipe is already machine readable, and a second encoding of it
 // would be a second thing to keep in step.
-func presetFlagSet(name string, args []string, out, errOut io.Writer, usage func(io.Writer), own func(*flag.FlagSet)) (
+func presetFlagSet(name, help string, args []string, out, errOut io.Writer, own func(*flag.FlagSet)) (
 	*preset.Expansion, int) {
 
-	fs := flag.NewFlagSet("preset "+name, flag.ContinueOnError)
-	fs.SetOutput(errOut)
-	fs.Usage = func() { usage(errOut) }
+	fs := open("preset "+name, help, out, errOut)
 	if helpRequested(args) {
-		usage(out)
+		fs.help(out)
 		return nil, ExitOK
 	}
 	// Registered before the parameters, so a preset declaring one called json
 	// is caught by the collision check rather than by the flag package panicking.
-	own(fs)
+	own(fs.FlagSet)
 
 	id, rest := splitLeadingPath(args)
 	if id == "" {
@@ -93,55 +89,41 @@ func presetFlagSet(name string, args []string, out, errOut io.Writer, usage func
 	}
 	p, err := preset.Get(id)
 	if err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return nil, classify(err)
+		return nil, refused(errOut, err)
 	}
-	if clash := clashingParameter(fs, p); clash != "" {
+	if clash := clashingParameter(fs.FlagSet, p); clash != "" {
 		fmt.Fprintf(errOut, "tfg: the preset %s declares a parameter called %q and that is already a flag of this command. This is a fault in the build rather than in what you typed, and there is nothing you can do about it from here.\n", p.ID, clash)
 		return nil, ExitRuntime
 	}
-	registerPresetFlags(fs, p)
+	registerPresetFlags(fs.FlagSet, p)
 
-	if err := fs.Parse(rest); err != nil {
-		return nil, ExitUsage
+	if code, ended := fs.read(rest); ended {
+		return nil, code
 	}
 	if fs.NArg() > 0 {
 		fmt.Fprintf(errOut, "tfg: preset %s takes one preset id and %q came after it. Give the parameters as flags, for example --limit 10mb.\n", name, fs.Arg(0))
 		return nil, ExitUsage
 	}
 
-	expanded, err := preset.Expand(id, givenPresetArgs(fs, p))
+	expanded, err := preset.Expand(id, givenPresetArgs(fs.FlagSet, p))
 	if err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return nil, classify(err)
+		return nil, refused(errOut, err)
 	}
 	return expanded, ExitOK
 }
 
 func presetList(args []string, out, errOut io.Writer) int {
-	fs := flag.NewFlagSet("preset list", flag.ContinueOnError)
-	fs.SetOutput(errOut)
-	asJSON := fs.Bool("json", false, "write the list as JSON to standard output")
-	usage := func(w io.Writer) {
-		fmt.Fprint(w, `tfg preset list - the test questions this build can answer.
+	fs := open("preset list", `tfg preset list - the test questions this build can answer.
 
 Usage:
   tfg preset list
   tfg preset list --json
 
 Flags:
-`)
-		fs.SetOutput(w)
-		printFlags(fs)
-		fs.SetOutput(errOut)
-	}
-	fs.Usage = func() { usage(errOut) }
-	if helpRequested(args) {
-		usage(out)
-		return ExitOK
-	}
-	if err := fs.Parse(args); err != nil {
-		return ExitUsage
+`, out, errOut)
+	asJSON := fs.Bool("json", false, "write the list as JSON to standard output")
+	if code, ended := fs.read(args); ended {
+		return code
 	}
 	// This operation takes no name, and until 2026-09-09 anything written
 	// after it was dropped without a word: tfg preset list size-boundaries
@@ -178,8 +160,7 @@ Flags:
 }
 
 func presetShow(ctx context.Context, args []string, out, errOut io.Writer) int {
-	usage := func(w io.Writer) {
-		fmt.Fprint(w, `tfg preset show - what a preset takes and what it would produce.
+	help := `tfg preset show - what a preset takes and what it would produce.
 
 The budget is counted from the plan, at the parameters you gave, so it is the
 number of files and bytes this run would really write.
@@ -193,12 +174,11 @@ Flags, beside the preset's own parameters:
   -json
     	write the answer as JSON to standard output
   -memory value
-    	`+memoryHelp+` (default auto)
-`)
-	}
+    	` + memoryHelp + ` (default auto)
+`
 	var asJSON bool
 	var memory memoryValue
-	expanded, code := presetFlagSet("show", args, out, errOut, usage, func(fs *flag.FlagSet) {
+	expanded, code := presetFlagSet("show", help, args, out, errOut, func(fs *flag.FlagSet) {
 		fs.BoolVar(&asJSON, "json", false, "write the answer as JSON to standard output")
 		memoryFlag(fs, &memory)
 	})
@@ -208,8 +188,7 @@ Flags, beside the preset's own parameters:
 
 	b, err := budgetOf(ctx, expanded, memory.Memory)
 	if err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return classify(err)
+		return refused(errOut, err)
 	}
 
 	if asJSON {
@@ -262,8 +241,7 @@ func describePreset(e *preset.Expansion, b budget, out io.Writer) {
 }
 
 func presetEject(args []string, out, errOut io.Writer) int {
-	usage := func(w io.Writer) {
-		fmt.Fprint(w, `tfg preset eject - the recipe a preset stands for.
+	help := `tfg preset eject - the recipe a preset stands for.
 
 Prints an ordinary recipe file. Edit it, commit it, run it with tfg generate -
 from here on it is yours and nothing about it is special.
@@ -281,10 +259,9 @@ Usage:
   tfg preset eject size-boundaries -o my.yaml
   tfg preset eject size-boundaries --limit 20mb --format png -o my.yaml
   tfg preset eject size-boundaries > my.yaml
-`)
-	}
+`
 	var to fileFlag
-	expanded, code := presetFlagSet("eject", args, out, errOut, usage, func(fs *flag.FlagSet) {
+	expanded, code := presetFlagSet("eject", help, args, out, errOut, func(fs *flag.FlagSet) {
 		fs.Var(&to, "o", "write the recipe to this file rather than to standard output. A file already there is refused")
 	})
 	if expanded == nil {

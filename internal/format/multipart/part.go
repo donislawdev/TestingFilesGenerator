@@ -5,6 +5,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 )
 
@@ -113,21 +114,7 @@ func asciiOnly(name string) string {
 
 // percentEncoded is RFC 5987 section 3.2.1's encoding: the attr-char
 // characters as they are, every other byte of the UTF-8 as %XX.
-func percentEncoded(text string) string {
-	const hex = "0123456789ABCDEF"
-	var b strings.Builder
-	for i := 0; i < len(text); i++ {
-		c := text[i]
-		if c < 0x80 && attrChar(c) {
-			b.WriteByte(c)
-			continue
-		}
-		b.WriteByte('%')
-		b.WriteByte(hex[c>>4])
-		b.WriteByte(hex[c&15])
-	}
-	return b.String()
-}
+func percentEncoded(text string) string { return core.PercentEncoded(text, attrChar) }
 
 // attrChar says c is one RFC 5987 lets a value carry as it is.
 func attrChar(c byte) bool {

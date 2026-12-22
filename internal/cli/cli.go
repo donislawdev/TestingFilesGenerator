@@ -82,68 +82,9 @@ func Run(ctx context.Context, args []string, out, errOut io.Writer) int {
 	return ExitUsage
 }
 
-// helpRequested reports whether these arguments explicitly ask for help.
-//
-// The question has to be settled before the flag package parses. By the time
-// it hands back ErrHelp it has already printed the text to the stream the set
-// was pointed at, and it reports the parse as a failure - so an answer arrives
-// on the channel meant for complaints, with the ending that means the caller
-// typed something wrong.
-//
-// Scanning stops at "--", after which nothing is a flag any more. A value that
-// happens to read as "--help" is therefore taken as a request for help, which
-// is the harmless way to be wrong about it.
-func helpRequested(args []string) bool {
-	for _, a := range args {
-		switch a {
-		case "--":
-			return false
-		case "-h", "-help", "--help":
-			return true
-		}
-	}
-	return false
-}
-
 // defaultManifestName mirrors the engine, which has to know the name to keep
 // a run from writing over an earlier one's record.
 const defaultManifestName = engine.DefaultManifestName
-
-// splitLeadingPath takes the file a command works on off the front of the
-// arguments, leaving the rest for flag parsing.
-//
-// It has to be first. A path recognised anywhere in the list could not be told
-// apart from the value of a flag, so "--seed 5" would turn 5 into a file name.
-//
-// Every command that takes a file uses this, so "tfg verify m.json --against
-// x" and "tfg generate r.yaml --seed 9" read the same way round. The flag
-// package on its own stops at the first non flag argument, which turns the
-// documented form of a command into a usage error.
-func splitLeadingPath(args []string) (string, []string) {
-	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
-		return args[0], args[1:]
-	}
-	return "", args
-}
-
-// onePath resolves the single file a command works on, accepting it either
-// before or after the flags.
-//
-// Both forms are in circulation. docs/CLI.md writes "tfg verify manifest.json
-// --against dir" and a person who has just typed "tfg recipe fmt --check f"
-// expects the other order to work too. Turning one of them into a usage error
-// is a papercut with nothing on the other side of it.
-//
-// Anything else - no path, or two - is a real mistake and says so.
-func onePath(leading string, fs *flag.FlagSet) (string, bool) {
-	switch {
-	case leading != "" && fs.NArg() == 0:
-		return leading, true
-	case leading == "" && fs.NArg() == 1:
-		return fs.Arg(0), true
-	}
-	return "", false
-}
 
 // flagsGiven is the set of flags the user actually wrote.
 //

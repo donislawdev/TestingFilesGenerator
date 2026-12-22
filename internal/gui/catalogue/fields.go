@@ -221,7 +221,7 @@ func tips() Entry {
 		detail := tips.Say("The exact size every file will have, to the byte. Units count in 1024s, so 10mb is 10 485 760 B.")
 		s := form()
 		row := s.Add("size", "Size", "10mb", detail, parts.Numeric(parts.NewEntry()))
-		button, _ := find(row, func(o fyne.CanvasObject) bool {
+		button, _ := parts.Inside(row, func(o fyne.CanvasObject) bool {
 			_, ok := o.(*parts.DetailButton)
 			return ok
 		}).(*parts.DetailButton)
@@ -364,23 +364,4 @@ func folding() Entry {
 			return f.Object()
 		}},
 	}}
-}
-
-// find walks containers for the first object the predicate accepts. The rows
-// a form builds are containers of containers, so this is all a builder needs
-// to lay hands on the button inside one.
-func find(o fyne.CanvasObject, accept func(fyne.CanvasObject) bool) fyne.CanvasObject {
-	if accept(o) {
-		return o
-	}
-	c, ok := o.(*fyne.Container)
-	if !ok {
-		return nil
-	}
-	for _, child := range c.Objects {
-		if found := find(child, accept); found != nil {
-			return found
-		}
-	}
-	return nil
 }

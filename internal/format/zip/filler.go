@@ -64,7 +64,7 @@ func writeStoredFiller(ctx context.Context, zw *stdzip.Writer, zm *archive.Strea
 	// opens without the password and the rest do not is a file nobody
 	// asked for, and the arithmetic is the same either way.
 	crc, err := plaintextCRC(ctx, m, withContents, func(w io.Writer) error {
-		return writeFiller(ctx, w, m.seed, f.size)
+		return core.WriteRandomBE(ctx, w, m.seed, f.size)
 	})
 	if err != nil {
 		return err
@@ -82,7 +82,7 @@ func writeStoredFiller(ctx context.Context, zw *stdzip.Writer, zm *archive.Strea
 	if !withContents {
 		return nil
 	}
-	if err := writeFiller(ctx, entry, m.seed, f.size); err != nil {
+	if err := core.WriteRandomBE(ctx, entry, m.seed, f.size); err != nil {
 		return err
 	}
 	return shut()
@@ -163,32 +163,8 @@ func writeCompressedFiller(ctx context.Context, zw *stdzip.Writer, zm *archive.S
 			Hint: core.Says("format.AskForBOrMoreOr10", "Ask for %d B or more, or ask for compression: none.", core.A("Target", m.target-size)),
 		}
 	}
-	if err := writeFiller(ctx, entry, m.seed, size); err != nil {
+	if err := core.WriteRandomBE(ctx, entry, m.seed, size); err != nil {
 		return err
 	}
 	return shut()
-}
-
-// writeFiller emits the padding entry without holding it in memory.
-func writeFiller(ctx context.Context, w io.Writer, seed uint64, n int64) error {
-	rng := core.NewRand(seed)
-	buf := make([]byte, writeChunk)
-	for remaining := n; remaining > 0; {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		default:
-		}
-		size := int64(len(buf))
-		if remaining < size {
-			size = remaining
-		}
-		chunk := buf[:size]
-		core.FillRandomBE(chunk, rng)
-		if _, err := w.Write(chunk); err != nil {
-			return err
-		}
-		remaining -= size
-	}
-	return nil
 }

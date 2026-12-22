@@ -50,7 +50,7 @@ func (pl *planning) files(ctx context.Context, t *Target, desc format.Descriptor
 	ask := func(idx int) answer { return walk.planAt(ctx, idx, t.Sizes[idx]) }
 	largest := slices.Max(t.Sizes)
 	pace := pace{run: pl.run}
-	got := make([]answer, min(len(t.Sizes), widthFor(len(t.Sizes))*planStretchPerWriter))
+	got := make([]answer, min(len(t.Sizes), core.Workers(len(t.Sizes))*planStretchPerWriter))
 	for from := 0; from < len(t.Sizes); {
 		n, width := pace.stretch(len(t.Sizes)-from, planStretchPerWriter, largest, min(pl.budget.ahead(), len(got)))
 		planStretch(&pace, got[:n], from, width, ask)

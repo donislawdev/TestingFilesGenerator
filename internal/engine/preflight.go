@@ -118,7 +118,7 @@ func preflight(ctx context.Context, files []PlannedFile, opt Options, record Rec
 	// before the claim. A preview that says a run would succeed, while another
 	// run is filling the directory it would write into, is answering a question
 	// nobody asked.
-	if path := RunLockPath(opt.OutDir); exists(path) {
+	if path := RunLockPath(opt.OutDir); core.PathExists(path) {
 		return &RunInProgressError{Path: path, Dir: opt.OutDir}
 	}
 	// The manifest's reservation, which outlives the lock above: the lock is
@@ -126,7 +126,7 @@ func preflight(ctx context.Context, files []PlannedFile, opt Options, record Rec
 	// manifest is. A run killed between the two leaves only this one, and a
 	// manifest pointed outside the output directory has its reservation there
 	// rather than beside the lock. Same fault, same remedy, same words.
-	if path := manifest.ReservationPath(ManifestPath(opt)); exists(path) {
+	if path := manifest.ReservationPath(ManifestPath(opt)); core.PathExists(path) {
 		return &RunInProgressError{Path: path, Dir: filepath.Dir(path)}
 	}
 
@@ -137,14 +137,14 @@ func preflight(ctx context.Context, files []PlannedFile, opt Options, record Rec
 	// files could never be cleaned up by this tool again. It happened on a
 	// successful run as readily as on a refused one, and on the successful one
 	// it happened in silence.
-	if path := ManifestPath(opt); exists(path) {
+	if path := ManifestPath(opt); core.PathExists(path) {
 		return &CollisionError{Path: path, Manifest: true}
 	}
 	// And the instructions beside it, in a run that will write them. An
 	// earlier run's instructions describe that run's files, and a second run
 	// writing over them would leave its manifest beside words about others.
 	if explainedFiles(files) {
-		if path := InstructionsPath(opt); exists(path) {
+		if path := InstructionsPath(opt); core.PathExists(path) {
 			return &CollisionError{Path: path, Instructions: true}
 		}
 	}
@@ -286,7 +286,7 @@ func namesIn(dir string) *listing {
 // rename, as every case did before.
 func (l *listing) holds(path, name string) (bool, string) {
 	if l == nil {
-		return exists(path), ""
+		return core.PathExists(path), ""
 	}
 	if _, ok := l.exact[name]; ok {
 		return true, ""
@@ -327,11 +327,6 @@ func tempPathFor(outDir, name string) string {
 // so a legal name was never written (O239).
 func tempNameFor(name string) string {
 	return core.SiblingName(name, fmt.Sprintf("%s%d", core.PartialMarker, os.Getpid()))
-}
-
-func exists(path string) bool {
-	_, err := os.Stat(path)
-	return err == nil
 }
 
 // manifestNameOf is where this run's record lands. One definition, because the
@@ -390,18 +385,4 @@ func explainedFiles(files []PlannedFile) bool {
 		}
 	}
 	return false
-}
-
-// RunLockPath is the name a run holds while it writes into a directory.
-//
-// Exported for the same reason ManifestPath is: more than one part of the tool
-// has to mean the same file. The check above asks whether it is taken, the run
-// takes it, and a guard has to be able to put one there and watch a second run
-// refuse.
-//
-// It does not depend on the manifest name, and that independence is the whole
-// point. Two runs pointing output.manifest at different files are two runs
-// writing into one directory, which is the case the manifest claim cannot see.
-func RunLockPath(outDir string) string {
-	return filepath.Join(outDir, core.RunLockName)
 }

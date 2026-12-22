@@ -3,7 +3,6 @@ package format
 import (
 	"context"
 	"fmt"
-	"sort"
 	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
@@ -184,15 +183,12 @@ type inParts interface {
 // Containers lists the formats that accept contains, for a message that tells
 // somebody what to write instead.
 func Containers() []string {
-	mu.RLock()
-	defer mu.RUnlock()
 	var out []string
-	for id, d := range registry {
+	for _, d := range registry.All() {
 		if d.Container != nil {
-			out = append(out, id)
+			out = append(out, d.ID)
 		}
 	}
-	sort.Strings(out)
 	return out
 }
 

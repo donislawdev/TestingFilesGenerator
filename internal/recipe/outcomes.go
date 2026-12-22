@@ -1,6 +1,10 @@
 package recipe
 
-import "sort"
+import (
+	"maps"
+	"slices"
+	"sort"
+)
 
 // The two closed lists an expectation is written from: what a system under
 // test is expected to do with a file, and the rule that case is about. Apart
@@ -42,12 +46,7 @@ var reasons = map[string]bool{
 // could never fill the category the list exists to make countable. Two copies
 // of a closed list is how the two surfaces drift, which is D1 one level down.
 func Reasons() []string {
-	out := make([]string, 0, len(reasons))
-	for r := range reasons {
-		out = append(out, r)
-	}
-	sort.Strings(out)
-	return out
+	return slices.Sorted(maps.Keys(reasons))
 }
 
 // KnownReason says whether a reason is on the list.

@@ -59,10 +59,7 @@ func Plan(formatID string, r format.Request, need func(Stream) int64, refuse fun
 		Holds:       Holds(c.Width, c.Height),
 	}
 	if r.Label && !Labelled(c.Width, c.Label) {
-		p.Notes = append(p.Notes, format.Note{
-			Code:   "label_omitted",
-			Detail: core.Says("format.ThePictureIsPxWideAnd", "The picture is %d px wide and the label needs more room, so this file carries no visible label. Its name and the manifest still identify it.", core.A("Width", c.Width)),
-		})
+		p.Notes = append(p.Notes, imagelabel.TooNarrow(c.Width))
 	}
 	// The answer is c.Labelled, which Facts has already put in the plan. This
 	// is the note a label drawn and cut off at the foot of the picture owes.
@@ -113,4 +110,17 @@ func Hint(need int64, c Choice) core.Said {
 	return core.Says("video.AskForBOrMoreFilmPictures",
 		"Ask for %d B or more, or a shorter film, fewer frames a second, key frames further apart or a new picture less often",
 		core.A("Floor", need))
+}
+
+// Smallest is the size of the smallest film at the default settings - the
+// smallest rung's bound, ten seconds at thirty frames, one key frame, a new
+// picture every second. Worked out by the need planning uses rather than
+// written down, so the two cannot disagree.
+func Smallest(formatID string, need func(Stream) int64) int64 {
+	t, err := NewTimeline(formatID, 10_000, 60_000, 1_000, 30)
+	if err != nil {
+		panic(err)
+	}
+	smallest := Ladder[len(Ladder)-1]
+	return need(NewStream(t, smallest.Ceiling, smallest.Width, smallest.Height, ""))
 }

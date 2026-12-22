@@ -2,6 +2,9 @@ package engine
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -127,4 +130,9 @@ func newManifest(opt Options) *manifest.Manifest {
 	m.Run.Overrides = opt.Overrides
 	m.Run.Preset = opt.Preset
 	return m
+}
+
+func runID(seed int64) string {
+	h := sha256.Sum256([]byte(fmt.Sprintf("run:%d", seed)))
+	return "run_" + hex.EncodeToString(h[:5])
 }

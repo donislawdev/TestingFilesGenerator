@@ -58,7 +58,7 @@ type settings struct {
 func parse(r format.Request) (settings, error) {
 	values := map[string]string{}
 	for _, p := range properties() {
-		v, err := valueOf(r.Properties, p)
+		v, err := format.ValueOf(ID, r.Properties, p)
 		if err != nil {
 			return settings{}, err
 		}
@@ -98,19 +98,6 @@ func distinct(s settings) error {
 		named[k[1]] = k[0]
 	}
 	return nil
-}
-
-// valueOf is one setting's value, or its default, refused in the
-// declaration's own words when the declaration does not allow it.
-func valueOf(props map[string]string, p format.Property) (string, error) {
-	v, ok := props[p.Name]
-	if !ok || v == "" {
-		return p.Default, nil
-	}
-	if bad := p.Allows(v); !bad.IsZero() {
-		return "", &format.PropertyValueError{Format: ID, Key: p.Name, Value: v, Reason: bad, Remedy: p.Instead()}
-	}
-	return v, nil
 }
 
 // properties is the declaration, in the order a person meets it: how the

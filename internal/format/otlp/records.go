@@ -8,6 +8,7 @@ import (
 	"math/rand/v2"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/jsontokens"
 )
 
 // records builds the spans or the log records of a file, one at a time, for
@@ -43,7 +44,7 @@ type state struct {
 
 func newRecords(s settings) *records {
 	r := &records{
-		s: s, e: emitter{indent: s.layout.indent, sp: s.spelling()},
+		s: s, e: emitter{Emitter: jsontokens.Emitter{Indent: s.layout.indent}, sp: s.spelling()},
 		open: opening(envelopes[s.signal], s.layout.indent, s.spelling()), shut: closing(s.layout, s.spelling()),
 	}
 	if s.signal == Metrics {
@@ -98,7 +99,7 @@ func (r *records) record(dst []byte, rng *rand.Rand, padded bool) (out []byte, a
 	if r.st.inBatch == 0 {
 		dst = append(dst, r.open...)
 	}
-	r.e.b, r.e.depth, r.e.fresh = dst, recordDepth, r.st.inBatch == 0
+	r.e.B, r.e.Depth, r.e.Fresh = dst, recordDepth, r.st.inBatch == 0
 	switch r.s.signal {
 	case Traces:
 		at = r.writeSpan(r.drawSpan(rng), padded)
@@ -108,14 +109,14 @@ func (r *records) record(dst []byte, rng *rand.Rand, padded bool) (out []byte, a
 		p := r.m.draw(rng, r.st.count)
 		if p.slot.series > 0 {
 			// Inside the metric the point before it opened.
-			r.e.depth, r.e.fresh = pointDepth, false
+			r.e.Depth, r.e.Fresh = pointDepth, false
 		}
 		// The closing point of the file closes its metric wherever it falls.
 		at = pointWriter{&r.e}.write(p, p.slot.series == 0, padded, padded || p.slot.last)
 	}
 	r.st.count++
 	r.st.inBatch++
-	return r.e.b, at
+	return r.e.B, at
 }
 
 // measureShortest is the closing record at its longest with nothing in its
@@ -149,9 +150,9 @@ func (r *records) widestPoint() int {
 
 // measured is how many bytes write adds as the first record of a batch.
 func (r *records) measured(write func()) int {
-	r.e.b, r.e.depth, r.e.fresh = r.e.b[:0], recordDepth, true
+	r.e.B, r.e.Depth, r.e.Fresh = r.e.B[:0], recordDepth, true
 	write()
-	return len(r.e.b)
+	return len(r.e.B)
 }
 
 // LongestLine is the longest line a file of these settings can hold, without

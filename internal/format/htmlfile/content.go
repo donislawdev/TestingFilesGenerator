@@ -18,50 +18,6 @@ type content struct{ s settings }
 // content is the writing of a page of these settings.
 func (s settings) content() content { return content{s} }
 
-// chunks builds what a page repeats and writes it each time it passes
-// writeChunk, asking between two writes whether the run was stopped. After the
-// first error it builds nothing more, and close says what the error was.
-type chunks struct {
-	ctx context.Context
-	w   io.Writer
-	buf []byte
-	err error
-}
-
-func newChunks(ctx context.Context, w io.Writer) *chunks {
-	return &chunks{ctx: ctx, w: w, buf: make([]byte, 0, writeChunk+1024)}
-}
-
-// add appends two pieces, one after the other - most often an indentation and
-// what stands at it.
-func (c *chunks) add(first, second string) {
-	if c.err != nil {
-		return
-	}
-	c.buf = append(append(c.buf, first...), second...)
-	if len(c.buf) >= writeChunk {
-		c.err = flush(c.ctx, c.w, c.buf)
-		c.buf = c.buf[:0]
-	}
-}
-
-// close writes what is left, or says why nothing more was written.
-func (c *chunks) close() error {
-	if c.err != nil {
-		return c.err
-	}
-	return core.WriteAll(c.w, c.buf)
-}
-
-// flush writes what was built so far, after asking whether the run was
-// interrupted.
-func flush(ctx context.Context, w io.Writer, buf []byte) error {
-	if err := ctx.Err(); err != nil {
-		return err
-	}
-	return core.WriteAll(w, buf)
-}
-
 // levelIndent is the indentation of the level k levels in, cut from the
 // deepest one rather than built for every level, nothing unless the page is
 // indented.
@@ -88,15 +44,14 @@ func (c content) levelsBytes(piece string) int64 {
 // chunk at a time - a hundred thousand of them indented are 10 GB.
 func (c content) writeOpening(ctx context.Context, w io.Writer, in indents) error {
 	s, m := c.s, c.s.spelling()
-	out := newChunks(ctx, w)
-	for k := 0; k < s.nesting && out.err == nil; k++ {
-		out.add(c.levelIndent(in, k), m[divOpen])
+	out := core.NewChunks(ctx, w)
+	for k := 0; k < s.nesting && out.Err() == nil; k++ {
+		out.Add(c.levelIndent(in, k), m[divOpen])
 	}
-	if out.err == nil {
-		out.buf = c.appendInternational(out.buf, in.lead)
-		out.buf = c.appendCatalogue(out.buf, in.lead)
-	}
-	return out.close()
+	out.Build(func(dst []byte) []byte {
+		return c.appendCatalogue(c.appendInternational(dst, in.lead), in.lead)
+	})
+	return out.Close()
 }
 
 // openingBytes is what writeOpening writes, worked out without building it.
@@ -110,12 +65,12 @@ func (c content) openingBytes() int64 {
 // record.
 func (c content) writeClosing(ctx context.Context, w io.Writer, in indents) error {
 	s, m := c.s, c.s.spelling()
-	out := newChunks(ctx, w)
-	for k := s.nesting - 1; k >= 0 && out.err == nil; k-- {
-		out.add(c.levelIndent(in, k), m[divClose])
+	out := core.NewChunks(ctx, w)
+	for k := s.nesting - 1; k >= 0 && out.Err() == nil; k-- {
+		out.Add(c.levelIndent(in, k), m[divClose])
 	}
-	out.add("", c.documentClose())
-	return out.close()
+	out.Add(c.documentClose())
+	return out.Close()
 }
 
 // closingBytes is what writeClosing writes, worked out without building it.

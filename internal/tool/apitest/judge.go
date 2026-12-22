@@ -286,25 +286,25 @@ func (j *Judged) failures() int {
 // judgeResult is a judgement as notes, a conclusion and data.
 func judgeResult(j *Judged) tool.Result {
 	notes := []tool.Noted{{ID: notePassed, Items: []string{strconv.Itoa(j.Passed)}}}
-	notes = appendNote(notes, noteAcceptedWrong, answered(j.AcceptedWrongly))
-	notes = appendNote(notes, noteRefusedWrong, answered(j.RefusedWrongly))
+	notes = tool.AppendNote(notes, noteAcceptedWrong, answered(j.AcceptedWrongly))
+	notes = tool.AppendNote(notes, noteRefusedWrong, answered(j.RefusedWrongly))
 	for _, c := range []string{causeWho, causeWhere, causeHowOften, causeBroke, causeRedirect, causeOther, causeNoAnswer} {
-		notes = appendNote(notes, causeNotes[c], answered(j.Unrelated[c]))
+		notes = tool.AppendNote(notes, causeNotes[c], answered(j.Unrelated[c]))
 	}
 	noResult := make([]string, 0, len(j.NoResult))
 	for _, a := range j.NoResult {
 		noResult = append(noResult, a.ID+" "+a.Name)
 	}
-	notes = appendNote(notes, noteNoResult, noResult)
-	notes = appendNote(notes, noteJudgeNotJudged, answered(j.NotJudged))
-	notes = appendNote(notes, noteJudgeSanitized, answered(j.Sanitized))
-	notes = appendNote(notes, noteUnknown, j.Unknown)
-	notes = appendNote(notes, noteTwice, j.Twice)
+	notes = tool.AppendNote(notes, noteNoResult, noResult)
+	notes = tool.AppendNote(notes, noteJudgeNotJudged, answered(j.NotJudged))
+	notes = tool.AppendNote(notes, noteJudgeSanitized, answered(j.Sanitized))
+	notes = tool.AppendNote(notes, noteUnknown, j.Unknown)
+	notes = tool.AppendNote(notes, noteTwice, j.Twice)
 	lines := make([]string, 0, len(j.Unreadable))
 	for _, n := range j.Unreadable {
 		lines = append(lines, strconv.Itoa(n))
 	}
-	notes = appendNote(notes, noteUnreadable, lines)
+	notes = tool.AppendNote(notes, noteUnreadable, lines)
 
 	concluded := concludedNothing
 	switch {
@@ -339,7 +339,7 @@ func (j *Judged) fill() {
 			*l = []Answer{}
 		}
 	}
-	j.Unknown, j.Twice = orEmpty(j.Unknown), orEmpty(j.Twice)
+	j.Unknown, j.Twice = tool.OrEmpty(j.Unknown), tool.OrEmpty(j.Twice)
 	if j.Unreadable == nil {
 		j.Unreadable = []int{}
 	}

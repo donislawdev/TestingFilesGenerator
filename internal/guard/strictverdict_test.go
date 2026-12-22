@@ -135,6 +135,7 @@ sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location("tfg_strict", sys.argv[1])
 strict = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(strict)
+from strictchecks.verdict import fail, ok
 
 def raises(data):
     raise ValueError("planted")
@@ -144,10 +145,10 @@ def says_nothing(data):
 
 def refuses_inside_a_handler(data):
     try:
-        strict.fail("planted refusal")
+        fail("planted refusal")
     except Exception:
         pass
-    strict.ok("the refusal was swallowed")
+    ok("the refusal was swallowed")
 
 strict.CHECKS["png"] = raises
 strict.CHECKS["gif"] = says_nothing

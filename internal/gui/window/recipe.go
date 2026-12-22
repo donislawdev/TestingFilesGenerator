@@ -8,9 +8,9 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/fromrecipe"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
-	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
@@ -665,30 +665,17 @@ func (r *Recipe) settle() ([]engine.Target, engine.Options, error) {
 	// What the run has to say out loud about a preset's value nobody gave.
 	r.notes = notesIn(read.Expansion)
 
-	targets := make([]engine.Target, 0, len(rec.Targets))
-	for _, t := range rec.Targets {
-		targets = append(targets, engineTarget(t))
-	}
-	opt := engine.Options{
+	return fromrecipe.Targets(rec), engine.Options{
 		OutDir:        statedDirectory(r.outDir.Text, rec.Output.Dir),
 		Seed:          rec.Seed,
 		Command:       "tfg-gui",
 		ManifestName:  manifestName(rec.Output.Manifest),
 		NumberIfTaken: r.numbers.Checked,
 		RecipeHash:    hash,
-	}
-	// Which numbers were the preset's own rather than only which preset the
-	// recipe built on - the same record the preset screen writes, because it
-	// is the same fact.
-	if e := read.Expansion; e != nil {
-		opt.Preset = &manifest.Preset{
-			ID:         e.Preset.ID,
-			Question:   e.Preset.Question,
-			Parameters: map[string]string(e.Settled),
-			Defaulted:  e.Defaulted,
-		}
-	}
-	return targets, opt, nil
+		// Which numbers were the preset's own rather than only which preset
+		// the recipe built on - the same record the preset screen writes.
+		Preset: fromrecipe.Preset(read.Expansion),
+	}, nil
 }
 
 // documentOf is the screen as a recipe document, every value the text that

@@ -5,7 +5,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"flag"
 	"fmt"
 	"io"
 	"strings"
@@ -13,7 +12,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
-	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/fromrecipe"
 	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
@@ -48,10 +47,15 @@ type generateOpts struct {
 	repeated repeatedFlags
 }
 
-func generateFlagSet(errOut io.Writer, g *generateOpts) (*flag.FlagSet, func(io.Writer)) {
-	fs := flag.NewFlagSet("generate", flag.ContinueOnError)
-	fs.SetOutput(errOut)
+func generateFlagSet(out, errOut io.Writer, g *generateOpts) *opening {
+	fs := open("generate", `tfg generate - produce files.
 
+Usage:
+  tfg generate <recipe.yaml> [flags]   settings come from the file
+  tfg generate --format txt --size 1mb  settings come from the flags
+
+Flags:
+`, out, errOut)
 	fs.StringVar(&g.presetID, "preset", "", "build the set a named test question calls for. Run \"tfg preset list\" to see them")
 	fs.StringVar(&g.formatID, "format", "", "format of the files to produce, for example txt")
 	fs.StringVar(&g.sizeStr, "size", "", "exact size of each file. Units count in 1024s, so 10mb is 10485760 bytes. Also accepts a plain byte count, or smallest for a picture with its width and height set")
@@ -97,36 +101,18 @@ func generateFlagSet(errOut io.Writer, g *generateOpts) (*flag.FlagSet, func(io.
 	fs.Var(&g.repeated.damage, "damage", "break the files on purpose, repeatable and applied in order: "+
 		"--damage zero-head, or --damage zero-head:bytes=16. This build has: "+
 		strings.Join(damage.Names(), ", ")+". Run \"tfg damage\" for what each one does")
-
-	usage := func(w io.Writer) {
-		fmt.Fprint(w, `tfg generate - produce files.
-
-Usage:
-  tfg generate <recipe.yaml> [flags]   settings come from the file
-  tfg generate --format txt --size 1mb  settings come from the flags
-
-Flags:
-`)
-		fs.SetOutput(w)
-		printFlags(fs)
-		fs.SetOutput(errOut)
-	}
-	// Pointed at wherever the set is currently writing rather than at errOut,
-	// so a caller that wants to hold the complaint back and answer it better
-	// gets the whole of it, help text included.
-	fs.Usage = func() { usage(fs.Output()) }
-	return fs, usage
+	return fs
 }
 
 func generate(ctx context.Context, args []string, out, errOut io.Writer) int {
 	var g generateOpts
-	fs, usage := generateFlagSet(errOut, &g)
+	fs := generateFlagSet(out, errOut, &g)
 	// Beside the options rather than among them: it says nothing about the
 	// files, only about the machine, and generateOpts is at the crowding band.
 	var memory memoryValue
-	memoryFlag(fs, &memory)
+	memoryFlag(fs.FlagSet, &memory)
 	if helpRequested(args) {
-		usage(out)
+		fs.help(out)
 		return ExitOK
 	}
 
@@ -137,7 +123,7 @@ func generate(ctx context.Context, args []string, out, errOut io.Writer) int {
 	// Which flags exist depends on which preset was named, because the
 	// parameters of a preset are flags. Read out of the arguments rather than
 	// parsed, since parsing is the thing that needs the answer.
-	if code := addPresetFlags(fs, rest, errOut); code != ExitOK {
+	if code := addPresetFlags(fs.FlagSet, rest, errOut); code != ExitOK {
 		return code
 	}
 
@@ -150,7 +136,7 @@ func generate(ctx context.Context, args []string, out, errOut io.Writer) int {
 	err := fs.Parse(rest)
 	fs.SetOutput(errOut)
 	if err != nil {
-		if !explainUndefinedFlag(fs, rest, errOut) {
+		if !explainUndefinedFlag(fs.FlagSet, rest, errOut) {
 			_, _ = errOut.Write(complaint.Bytes())
 		}
 		return ExitUsage
@@ -160,7 +146,7 @@ func generate(ctx context.Context, args []string, out, errOut io.Writer) int {
 	// the default --count 1 and would otherwise wipe out count: 500 from the
 	// file, which is the whole class of "my recipe stopped working after I
 	// added a flag I did not touch".
-	given := flagsGiven(fs)
+	given := flagsGiven(fs.FlagSet)
 
 	opt := engine.Options{
 		OutDir:        g.outDir,
@@ -187,7 +173,7 @@ func generate(ctx context.Context, args []string, out, errOut io.Writer) int {
 	case recipePath != "":
 		targets, code = targetsFromRecipe(recipePath, &g, given, &opt, errOut)
 	case g.presetID != "":
-		targets, code = targetsFromPreset(fs, &g, given, &opt, errOut)
+		targets, code = targetsFromPreset(fs.FlagSet, &g, given, &opt, errOut)
 	default:
 		targets, code = targetsFromFlags(&g, given, errOut)
 	}
@@ -221,7 +207,7 @@ func targetsFromRecipe(path string, g *generateOpts, given map[string]bool, opt 
 	// A file that builds on a preset is recorded and heard the way a --preset
 	// run is. Nil for a file that stands alone, and the field stays absent.
 	sayNotes(read.Notes(), errOut)
-	opt.Preset = record(read.Expansion)
+	opt.Preset = fromrecipe.Preset(read.Expansion)
 	return targetsFromParsedRecipe(read.Recipe, hash, g, given, opt), ExitOK
 }
 
@@ -249,15 +235,11 @@ func targetsFromParsedRecipe(rec *recipe.Recipe, hash string, g *generateOpts, g
 		opt.Seed = g.seed
 	}
 
-	var targets []engine.Target
-	for _, t := range rec.Targets {
-		label := t.Label
-		if given["clean"] {
-			label = !g.clean
-		}
-		targets = append(targets, engineTarget(t, label))
-	}
+	targets := fromrecipe.Targets(rec)
 	if given["clean"] {
+		for i := range targets {
+			targets[i].Label = !g.clean
+		}
 		opt.Overrides["label"] = manifest.Override{FromRecipe: "per target", FromFlag: !g.clean}
 	}
 	if len(opt.Overrides) == 0 {
@@ -434,8 +416,7 @@ func produce(ctx context.Context, targets []engine.Target, opt engine.Options, g
 	// ignored and SIGTERM in CI runs out its grace period.
 	planned, err := engine.PlanContext(ctx, targets, opt)
 	if err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return classify(err)
+		return refused(errOut, err)
 	}
 
 	// Echo the exact byte count. The exact number is the point of this tool,
@@ -534,51 +515,4 @@ func echoBoundaries(targets []engine.Target, planned []engine.PlannedFile, errOu
 		}
 
 	}
-}
-
-// engineTarget turns one recipe target into one engine target.
-//
-// One function rather than one per command, and that is a repair. There were
-// two, in generate and in validate, and they had drifted: validate left out
-// BoundaryLimit, which decides what the three files of a boundary set are
-// called. So validate planned names that generate never produces, and the
-// collision check ran against the wrong ones in both directions.
-//
-// Measured on 2026-08-04, on a recipe holding a boundary set beside a target
-// named cap_0001.txt: validate refused it with exit 3 and generate wrote four
-// files with no collision at all. That command exists to sit in a pre-commit
-// hook, so a false alarm there blocks a commit that was never wrong.
-//
-// The label is the one thing the caller decides, because generate honours
-// --clean over what the recipe says and validate has no flag to honour.
-func engineTarget(t recipe.Target, label bool) engine.Target {
-	return engine.Target{
-		ID:               t.ID,
-		Format:           t.Format,
-		Sizes:            t.Sizes,
-		Contains:         contentsOf(t),
-		SizeFromContents: t.SizeFromContents,
-		Smallest:         t.Smallest,
-		Range:            engine.SizeRange(t.Range),
-		BoundaryLimit:    t.BoundaryLimit,
-		NameTmpl:         t.Name,
-		Label:            label,
-		Notes:            engine.Notes(t.Notes),
-		Properties:       t.Properties,
-		Damage:           t.Damage,
-	}
-}
-
-// contentsOf maps the recipe's view of a container's contents onto the format
-// layer's. Two types rather than one so the recipe package stays a description
-// of a recipe, and this is the one line that costs.
-func contentsOf(t recipe.Target) []format.Content {
-	if t.Contains == nil {
-		return nil
-	}
-	out := make([]format.Content, 0, len(t.Contains))
-	for _, c := range t.Contains {
-		out = append(out, format.Content{Format: c.Format, Count: c.Count, Bytes: c.Bytes})
-	}
-	return out
 }

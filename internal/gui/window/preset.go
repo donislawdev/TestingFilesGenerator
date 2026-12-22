@@ -3,16 +3,15 @@ package window
 import (
 	"errors"
 	"maps"
-	"slices"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/container"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/fromrecipe"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
-	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
@@ -296,32 +295,18 @@ func (p *Preset) settle() ([]engine.Target, engine.Options, error) {
 	// What the run has to say out loud about a value nobody gave it.
 	p.notes = notes
 
-	targets := make([]engine.Target, 0, len(rec.Targets))
-	for _, t := range rec.Targets {
-		targets = append(targets, engineTarget(t))
-	}
-
 	// Which numbers were ours rather than only which preset this came from.
 	// Untouchable rule 5: the limit of somebody else's system, replaced by one
 	// we invented, produces a set carrying expectations that read exactly like a
 	// set built around the real one.
-	return targets, engine.Options{
+	return fromrecipe.Targets(rec), engine.Options{
 		OutDir:        p.outDir.Text,
 		Seed:          seed,
 		Command:       "tfg-gui",
 		ManifestName:  engine.DefaultManifestName,
 		NumberIfTaken: p.numbers.Checked,
 		RecipeHash:    hash,
-		// Copies, because the expansion stays behind for the next reading of
-		// the form while these go to a worker and into a manifest. Nothing
-		// writes to either today - checked 2026-09-23 - and no guard would
-		// notice the day something did, so the copy is the whole defence.
-		Preset: &manifest.Preset{
-			ID:         expanded.Preset.ID,
-			Question:   expanded.Preset.Question,
-			Parameters: maps.Clone(map[string]string(expanded.Settled)),
-			Defaulted:  slices.Clone(expanded.Defaulted),
-		},
+		Preset:        fromrecipe.Preset(expanded),
 	}, nil
 }
 
@@ -401,39 +386,4 @@ func presetTitle(id string) string {
 		return ""
 	}
 	return text.PresetTitle(id, p.Title)
-}
-
-// engineTarget turns one recipe target into one engine target.
-//
-// The command line has the same conversion and the two cannot be shared - they
-// sit on the same layer - so a guard runs one preset from both surfaces and
-// compares the files and the manifest rather than trusting that these two lists
-// of fields stay in step. That drift is not hypothetical: validate and generate
-// each had one of these, and the one in validate had lost BoundaryLimit.
-func engineTarget(t recipe.Target) engine.Target {
-	return engine.Target{
-		ID:               t.ID,
-		Format:           t.Format,
-		Sizes:            t.Sizes,
-		Contains:         contentsOf(t),
-		SizeFromContents: t.SizeFromContents,
-		Smallest:         t.Smallest,
-		Range:            engine.SizeRange(t.Range),
-		BoundaryLimit:    t.BoundaryLimit,
-		NameTmpl:         t.Name,
-		Label:            t.Label,
-		Notes:            engine.Notes(t.Notes),
-		Properties:       t.Properties,
-	}
-}
-
-func contentsOf(t recipe.Target) []format.Content {
-	if t.Contains == nil {
-		return nil
-	}
-	out := make([]format.Content, 0, len(t.Contains))
-	for _, c := range t.Contains {
-		out = append(out, format.Content{Format: c.Format, Count: c.Count, Bytes: c.Bytes})
-	}
-	return out
 }

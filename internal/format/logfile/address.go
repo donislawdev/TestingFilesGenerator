@@ -15,6 +15,8 @@ import (
 	// nosemgrep: go.lang.security.audit.crypto.math_random.math-random-used
 	"math/rand/v2"
 	"strconv"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
 
 // pick chooses one of a list, without spending a draw on a list of one.
@@ -156,17 +158,7 @@ func longestAddress(o options) int {
 // knows, because that is what the minimum entry has to leave room for. Reading
 // the whole vocabulary instead would be wrong in the safe direction - a floor
 // one byte too high - but it would announce a minimum the format can beat.
-func longestLevel(o options) int  { return longest(o.levels) }
-func longestMethod(o options) int { return longest(o.methods) }
-func longestAgent() int           { return longest(agents) }
-func longestTag() int             { return longest(tags) }
-
-func longest(xs []string) int {
-	n := 0
-	for _, x := range xs {
-		if len(x) > n {
-			n = len(x)
-		}
-	}
-	return n
-}
+func longestLevel(o options) int  { return core.Longest(o.levels) }
+func longestMethod(o options) int { return core.Longest(o.methods) }
+func longestAgent() int           { return core.Longest(agents) }
+func longestTag() int             { return core.Longest(tags) }

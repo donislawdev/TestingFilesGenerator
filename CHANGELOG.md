@@ -59,6 +59,13 @@ because it turns other people's test suites red.
 
 ### Fixed
 
+- **A damage chosen in the window reaches the files.** In 0.7.0 the *Several
+  batches* and *Presets* screens wrote every file whole and said nothing about
+  it. A batch with a damage chosen came out undamaged, and so did the seven
+  broken files of `pdf-intake`, such as `broken_page_tree.pdf`. If you made
+  such files in the window, make them again. The *Single batch* screen and
+  the command line were not affected.
+
 - **The README no longer tells you to run `go install`.** Go has refused that
   command for this program since 0.4.0, because the source carries its own
   copy of one library. To build it with Go, clone the repository and run `go

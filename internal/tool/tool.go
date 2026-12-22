@@ -23,8 +23,6 @@ package tool
 import (
 	"context"
 	"fmt"
-	"sort"
-	"sync"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 
@@ -227,23 +225,16 @@ type Descriptor struct {
 // tools, so no tool can be called one of them.
 var reserved = map[string]bool{"list": true, "show": true}
 
-var (
-	mu       sync.RWMutex
-	registry = map[string]Descriptor{}
-)
+var registry = core.NewRegistry[Descriptor]("tool", func(id string, known []string) error {
+	return &UnknownError{ID: id, Known: known}
+})
 
 // Register adds a tool. It panics on a declaration that could not work, the
 // way format.Register and damage.Register do: these are faults in the build,
 // found by the first test that imports the package.
 func Register(d Descriptor) {
-	mu.Lock()
-	defer mu.Unlock()
-
 	if problem := unusable(d); problem != "" {
 		panic(fmt.Sprintf("tool: %q %s", d.ID, problem))
-	}
-	if _, exists := registry[d.ID]; exists {
-		panic(fmt.Sprintf("tool: %q is registered twice", d.ID))
 	}
 	if format.AnyConditional(d.Settings) {
 		panic(fmt.Sprintf("tool: %q declares a setting with a condition, which only a format keeps", d.ID))
@@ -254,14 +245,12 @@ func Register(d Descriptor) {
 	for i := range d.Settings {
 		format.SortChoices(d.Settings[i].Choices)
 	}
-	registry[d.ID] = d
+	registry.Add(d.ID, d)
 }
 
 // unusable is what is wrong with a declaration, or nothing.
 func unusable(d Descriptor) string {
 	switch {
-	case d.ID == "":
-		return "has no id"
 	case reserved[d.ID]:
 		return "is an operation of tfg tool and cannot name a tool"
 	case d.Run == nil:
@@ -271,27 +260,28 @@ func unusable(d Descriptor) string {
 	case len(d.Columns) == 0 && len(d.Notes) == 0:
 		return "declares neither columns nor notes, so a result would have nothing to say"
 	}
-	if problem := unusableNote(d.Notes); problem != "" {
+	if problem := unusablePart("note", d.Notes, func(n Note) (string, string) { return n.ID, n.Says }); problem != "" {
 		return problem
 	}
-	if problem := unusableConclusion(d.Conclusions); problem != "" {
+	if problem := unusablePart("conclusion", d.Conclusions, func(c Conclusion) (string, string) { return c.ID, c.Says }); problem != "" {
 		return problem
 	}
 	return clashingName(d)
 }
 
-// unusableConclusion is what is wrong with the conclusions a tool declares, or
-// nothing.
-func unusableConclusion(conclusions []Conclusion) string {
+// unusablePart is what is wrong with the notes or the conclusions a tool declares,
+// or nothing. of is the key and the sentence of one.
+func unusablePart[T any](kind string, declared []T, of func(T) (id, says string)) string {
 	seen := map[string]bool{}
-	for _, c := range conclusions {
+	for _, one := range declared {
+		id, says := of(one)
 		switch {
-		case c.ID == "" || c.Says == "":
-			return "declares a conclusion without a key or without a sentence"
-		case seen[c.ID]:
-			return "declares the conclusion " + c.ID + " twice"
+		case id == "" || says == "":
+			return "declares a " + kind + " without a key or without a sentence"
+		case seen[id]:
+			return "declares the " + kind + " " + id + " twice"
 		}
-		seen[c.ID] = true
+		seen[id] = true
 	}
 	return ""
 }
@@ -316,21 +306,6 @@ func (d Descriptor) Failed(r Result) bool {
 	}
 	c, ok := d.Conclusion(r.Concluded)
 	return ok && c.Fails
-}
-
-// unusableNote is what is wrong with the notes a tool declares, or nothing.
-func unusableNote(notes []Note) string {
-	seen := map[string]bool{}
-	for _, n := range notes {
-		switch {
-		case n.ID == "" || n.Says == "":
-			return "declares a note without a key or without a sentence"
-		case seen[n.ID]:
-			return "declares the note " + n.ID + " twice"
-		}
-		seen[n.ID] = true
-	}
-	return ""
 }
 
 // NoteSays is the English of a note this tool declares, or nothing.
@@ -363,53 +338,18 @@ func clashingName(d Descriptor) string {
 }
 
 // Get is one tool by its id.
-func Get(id string) (Descriptor, error) {
-	mu.RLock()
-	defer mu.RUnlock()
-
-	d, ok := registry[id]
-	if !ok {
-		return Descriptor{}, &UnknownError{ID: id, Known: names()}
-	}
-	return d, nil
-}
+func Get(id string) (Descriptor, error) { return registry.Get(id) }
 
 // All is every tool, by id, except that a tool following another comes after
 // it (listed). The window offers them in this order and opens on the first.
-func All() []Descriptor {
-	mu.RLock()
-	defer mu.RUnlock()
-
-	out := make([]Descriptor, 0, len(registry))
-	for _, id := range listed(registry) {
-		out = append(out, registry[id])
-	}
-	return out
-}
+func All() []Descriptor { return listed(registry.All()) }
 
 // Names is the id of every tool, sorted.
-func Names() []string {
-	mu.RLock()
-	defer mu.RUnlock()
-	return names()
-}
-
-func names() []string {
-	out := make([]string, 0, len(registry))
-	for id := range registry {
-		out = append(out, id)
-	}
-	sort.Strings(out)
-	return out
-}
+func Names() []string { return registry.IDs() }
 
 // SettingNames is what a tool takes, in the declared order.
 func (d Descriptor) SettingNames() []string {
-	out := make([]string, 0, len(d.Settings))
-	for _, p := range d.Settings {
-		out = append(out, p.Name)
-	}
-	return out
+	return format.NamesOf(d.Settings)
 }
 
 // CheckEach is every problem with a request, inputs first, in a stable order -
@@ -421,7 +361,7 @@ func (d Descriptor) CheckEach(in Request) []error {
 			bad = append(bad, &MissingInputError{Tool: d.ID, Input: want})
 		}
 	}
-	for _, err := range format.CheckStated(d.ID, d.Settings, in.Values) {
+	for _, err := range format.CheckStated(d.ID, d.Settings, in.Values, nil) {
 		bad = append(bad, &SettingError{Err: err})
 	}
 	return bad

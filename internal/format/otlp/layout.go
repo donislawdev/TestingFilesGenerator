@@ -3,7 +3,8 @@ package otlp
 import (
 	"encoding/base64"
 	"encoding/hex"
-	"strconv"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/jsontokens"
 )
 
 // layout is how a file is laid out: whether it is cut into lines, one batch
@@ -56,19 +57,11 @@ const (
 	paddingKey = "tfg.padding"
 )
 
-// emitter appends JSON tokens with the whitespace its layout asks for.
-//
-// It appends into one slice rather than writing to a stream, because the
-// closing record has to be measured before its padding is written. The same
-// shape as the emitter of the geojson format, which nests for the same reason.
+// emitter is the tokens of a file, with the numbers, the ids and the
+// attributes of this format on top, spelled the way the pitfalls ask.
 type emitter struct {
-	b      []byte
-	indent bool
-	depth  int
-	// fresh is true right after a container opens, before its first element,
-	// which is the one element not preceded by a comma.
-	fresh bool
-	sp    spelling
+	jsontokens.Emitter
+	sp spelling
 }
 
 // spelling is how the tokens of a file are spelled where the pitfalls change
@@ -89,56 +82,15 @@ func (s settings) spelling() spelling {
 	return spelling{ids: s.idEncoding, names: s.enumNames, snake: s.snakeKeys, bare: s.bareNumbers}
 }
 
-// indentation is enough spaces for the deepest token a record has: the value
-// of an attribute sits ten levels down, twenty spaces.
-const indentation = "                                "
-
-func (e *emitter) newline() {
-	e.b = append(e.b, '\n')
-	e.b = append(e.b, indentation[:2*e.depth]...)
-}
-
-// next is what comes before any element of a container - a member of an object
-// or a value of an array.
-func (e *emitter) next() {
-	if !e.fresh {
-		e.b = append(e.b, ',')
-	}
-	e.fresh = false
-	if e.indent {
-		e.newline()
-	}
-}
-
-func (e *emitter) open(c byte) {
-	e.b = append(e.b, c)
-	e.depth++
-	e.fresh = true
-}
-
-// close ends a container that holds at least one element. An empty one is
-// written by nothing.
-func (e *emitter) close(c byte) {
-	e.depth--
-	if e.indent {
-		e.newline()
-	}
-	e.fresh = false
-	e.b = append(e.b, c)
-}
-
 func (e *emitter) key(k string) {
-	e.next()
-	e.b = append(e.b, '"')
+	e.Next()
+	e.B = append(e.B, '"')
 	if e.sp.snake {
-		e.b = appendSnake(e.b, k)
+		e.B = appendSnake(e.B, k)
 	} else {
-		e.b = append(e.b, k...)
+		e.B = append(e.B, k...)
 	}
-	e.b = append(e.b, '"', ':')
-	if e.indent {
-		e.b = append(e.b, ' ')
-	}
+	e.Colon()
 }
 
 // appendSnake appends a key in snake case: resourceSpans as resource_spans,
@@ -158,28 +110,18 @@ func appendSnake(dst []byte, k string) []byte {
 // enum is a value of an enum: its number, or its name where the pitfall asks.
 func (e *emitter) enum(number int64, name string) {
 	if e.sp.names {
-		e.text(name)
+		e.Text(name)
 		return
 	}
-	e.whole(number)
+	e.Whole(number)
 }
-
-// text is a string value. Every string this format writes comes from its own
-// vocabulary, none of which needs escaping.
-func (e *emitter) text(v string) {
-	e.b = append(e.b, '"')
-	e.b = append(e.b, v...)
-	e.b = append(e.b, '"')
-}
-
-func (e *emitter) whole(v int64) { e.b = strconv.AppendInt(e.b, v, 10) }
 
 // quoted is a whole number written as text, which is how the JSON encoding of
 // OTLP writes every number of 64 bits, a time among them - or as a JSON
 // number where the pitfall asks, which a reader is told to take as well.
 func (e *emitter) quoted(v int64) {
 	if e.sp.bare {
-		e.whole(v)
+		e.Whole(v)
 		return
 	}
 	e.numbered("", v)
@@ -193,18 +135,18 @@ func (e *emitter) quoted(v int64) {
 // that way cost 37292 objects for a 64 MiB file of spans, against a budget of
 // 128, and TestNoGeneratorHoldsTheWholeFileInMemory turned CI red on it.
 func (e *emitter) numbered(prefix string, v int64) {
-	e.b = append(e.b, '"')
-	e.b = append(e.b, prefix...)
-	e.whole(v)
-	e.b = append(e.b, '"')
+	e.B = append(e.B, '"')
+	e.B = append(e.B, prefix...)
+	e.Whole(v)
+	e.B = append(e.B, '"')
 }
 
 // nothing is an object with no member, written the same in every layout.
-func (e *emitter) nothing() { e.b = append(e.b, '{', '}') }
+func (e *emitter) nothing() { e.B = append(e.B, '{', '}') }
 
 // truth is the one boolean this format writes. A false one is left out, which
 // is how the Collector writes it.
-func (e *emitter) truth() { e.b = append(e.b, "true"...) }
+func (e *emitter) truth() { e.B = append(e.B, "true"...) }
 
 // micros is how many millionths of a unit a decimal value is. Every fraction
 // this format writes is counted that way and never held as a float64.
@@ -225,7 +167,7 @@ const microCeiling micros = (1 << 33) * 1_000_000
 // the whole part, then the fraction without the zeros it ends in, and no point
 // at all for a whole number - 100, 0.5, 0.000125.
 func (e *emitter) decimal(v micros) {
-	e.whole(v / 1_000_000)
+	e.Whole(v / 1_000_000)
 	frac := v % 1_000_000
 	if frac == 0 {
 		return
@@ -239,28 +181,28 @@ func (e *emitter) decimal(v micros) {
 	for digits[n-1] == '0' {
 		n--
 	}
-	e.b = append(e.b, '.')
-	e.b = append(e.b, digits[:n]...)
+	e.B = append(e.B, '.')
+	e.B = append(e.B, digits[:n]...)
 }
 
 // id is a trace id or a span id, two hex digits a byte. Lower case because
 // that is what the Collector writes back, though the specification takes
 // either.
 func (e *emitter) id(id []byte) {
-	e.b = append(e.b, '"')
+	e.B = append(e.B, '"')
 	switch e.sp.ids {
 	case UpperHex:
-		at := len(e.b)
-		e.b = hex.AppendEncode(e.b, id)
-		capitals(e.b[at:])
+		at := len(e.B)
+		e.B = hex.AppendEncode(e.B, id)
+		capitals(e.B[at:])
 	case Base64:
 		// What the JSON mapping of protobuf writes for bytes, and what the
 		// OTLP specification says the ids are not.
-		e.b = base64.StdEncoding.AppendEncode(e.b, id)
+		e.B = base64.StdEncoding.AppendEncode(e.B, id)
 	default:
-		e.b = hex.AppendEncode(e.b, id)
+		e.B = hex.AppendEncode(e.B, id)
 	}
-	e.b = append(e.b, '"')
+	e.B = append(e.B, '"')
 }
 
 // capitals turns the letters of hex digits into capitals, in place.
@@ -274,24 +216,24 @@ func capitals(digits []byte) {
 
 // attribute opens one attribute through the brace of its value.
 func (e *emitter) attribute(key string) {
-	e.next()
-	e.open('{')
+	e.Next()
+	e.Open('{')
 	e.key("key")
-	e.text(key)
+	e.Text(key)
 	e.key("value")
-	e.open('{')
+	e.Open('{')
 }
 
 // shut closes the value of an attribute and the attribute.
 func (e *emitter) shut() {
-	e.close('}')
-	e.close('}')
+	e.Close('}')
+	e.Close('}')
 }
 
 func (e *emitter) textAttribute(key, value string) {
 	e.attribute(key)
 	e.key("stringValue")
-	e.text(value)
+	e.Text(value)
 	e.shut()
 }
 
@@ -319,9 +261,9 @@ func (e *emitter) numberedAttribute(key, prefix string, value int64) {
 func (e *emitter) padding() (at int) {
 	e.attribute(paddingKey)
 	e.key("stringValue")
-	e.b = append(e.b, '"')
-	at = len(e.b)
-	e.b = append(e.b, '"')
+	e.B = append(e.B, '"')
+	at = len(e.B)
+	e.B = append(e.B, '"')
 	e.shut()
 	return at
 }
@@ -330,50 +272,50 @@ func (e *emitter) padding() (at int) {
 // bracket that opens its records: the resource the records come from and the
 // scope that wrote them.
 func opening(names envelope, indent bool, sp spelling) []byte {
-	e := &emitter{indent: indent, sp: sp}
-	e.open('{')
+	e := &emitter{Emitter: jsontokens.Emitter{Indent: indent}, sp: sp}
+	e.Open('{')
 	e.key(names.resources)
-	e.open('[')
-	e.next()
-	e.open('{')
+	e.Open('[')
+	e.Next()
+	e.Open('{')
 	e.key("resource")
-	e.open('{')
+	e.Open('{')
 	e.key("attributes")
-	e.open('[')
+	e.Open('[')
 	e.textAttribute("service.name", serviceName)
 	e.textAttribute("service.version", serviceVersion)
-	e.close(']')
-	e.close('}')
+	e.Close(']')
+	e.Close('}')
 	e.key(names.scopes)
-	e.open('[')
-	e.next()
-	e.open('{')
+	e.Open('[')
+	e.Next()
+	e.Open('{')
 	e.key("scope")
-	e.open('{')
+	e.Open('{')
 	e.key("name")
-	e.text(scopeName)
+	e.Text(scopeName)
 	e.key("version")
-	e.text(serviceVersion)
-	e.close('}')
+	e.Text(serviceVersion)
+	e.Close('}')
 	e.key(names.records)
-	e.open('[')
-	return e.b
+	e.Open('[')
+	return e.B
 }
 
 // closing is what ends a batch, from the bracket that closes its records. The
 // schema address follows the records it describes at both levels, which is
 // where the Collector writes it.
 func closing(l layout, sp spelling) []byte {
-	e := &emitter{indent: l.indent, depth: recordDepth, sp: sp}
-	e.close(']')
+	e := &emitter{Emitter: jsontokens.Emitter{Indent: l.indent, Depth: recordDepth}, sp: sp}
+	e.Close(']')
 	e.key("schemaUrl")
-	e.text(schemaURL)
-	e.close('}')
-	e.close(']')
+	e.Text(schemaURL)
+	e.Close('}')
+	e.Close(']')
 	e.key("schemaUrl")
-	e.text(schemaURL)
-	e.close('}')
-	e.close(']')
-	e.close('}')
-	return append(e.b, l.end...)
+	e.Text(schemaURL)
+	e.Close('}')
+	e.Close(']')
+	e.Close('}')
+	return append(e.B, l.end...)
 }

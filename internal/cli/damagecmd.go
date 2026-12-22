@@ -2,7 +2,6 @@
 package cli
 
 import (
-	"flag"
 	"fmt"
 	"io"
 	"slices"
@@ -63,20 +62,13 @@ type policyEntry struct {
 
 // damageEntryFor is one damage as a script sees it.
 func damageEntryFor(d damage.Descriptor) damageEntry {
-	params := make([]propertyEntry, 0, len(d.Parameters))
-	for _, p := range d.Parameters {
-		params = append(params, propertyEntry{
-			Name: p.Name, Kind: string(p.Kind), Min: p.Min, Max: p.Max,
-			Unit: p.Unit, Choices: p.Choices, Default: p.Default, Detail: p.Detail,
-		})
-	}
 	policy := make([]policyEntry, 0, len(d.Policy))
 	for _, c := range d.Policy {
 		policy = append(policy, policyEntry{Format: c.Format, Settings: c.When, Reason: c.Why})
 	}
 	return damageEntry{
 		ID: d.ID, Detail: d.Detail,
-		SmallestFileBytes: defaultFloor(d), Parameters: params, PolicyDependent: policy,
+		SmallestFileBytes: defaultFloor(d), Parameters: propertyEntriesFor(d.Parameters), PolicyDependent: policy,
 		Formats: d.Formats(),
 	}
 }
@@ -221,27 +213,6 @@ func listDamages(out io.Writer) {
 	fmt.Fprint(out, "A damage with an \"Only for\" line breaks one part of the structure of those formats, and any other format is refused.\n")
 }
 
-func damageUsage(w io.Writer, fs *flag.FlagSet, errOut io.Writer) {
-	fmt.Fprint(w, `tfg damage - list the ways this build can break a file on purpose.
-
-A damaged file comes out exactly the size you asked for. Where the damage
-breaks the rules of the format, the manifest expects the file to be rejected.
-Where readers differ - a text cut short is still text - it says the outcome
-depends on your system, and why. Use them with "tfg generate --damage <id>"
-or with the damage key of a recipe.
-
-Usage:
-  tfg damage
-  tfg damage --json
-  tfg damage <id>
-
-Flags:
-`)
-	fs.SetOutput(w)
-	printFlags(fs)
-	fs.SetOutput(errOut)
-}
-
 // everyDamageEntry is the whole registry as a script sees it.
 func everyDamageEntry() []damageEntry {
 	all := damage.All()
@@ -262,22 +233,25 @@ func everyDamageEntry() []damageEntry {
 // a damage parameter is none of the three. Written up in
 // docs/CORRUPTION-ARCHITECTURE-2026-09-08.md section 14.5.
 func damageCmd(args []string, out, errOut io.Writer) int {
-	fs := flag.NewFlagSet("damage", flag.ContinueOnError)
-	fs.SetOutput(errOut)
-	asJSON := fs.Bool("json", false, "write the list as JSON to standard output")
-	fs.Usage = func() { damageUsage(errOut, fs, errOut) }
-	if helpRequested(args) {
-		damageUsage(out, fs, errOut)
-		return ExitOK
-	}
-	leading, rest := splitLeadingPath(args)
-	if err := fs.Parse(rest); err != nil {
-		return ExitUsage
-	}
+	fs := open("damage", `tfg damage - list the ways this build can break a file on purpose.
 
-	wanted, ok := atMostOneName(leading, fs, errOut)
+A damaged file comes out exactly the size you asked for. Where the damage
+breaks the rules of the format, the manifest expects the file to be rejected.
+Where readers differ - a text cut short is still text - it says the outcome
+depends on your system, and why. Use them with "tfg generate --damage <id>"
+or with the damage key of a recipe.
+
+Usage:
+  tfg damage
+  tfg damage --json
+  tfg damage <id>
+
+Flags:
+`, out, errOut)
+	asJSON := fs.Bool("json", false, "write the list as JSON to standard output")
+	wanted, code, ok := fs.atMostOneName(args)
 	if !ok {
-		return ExitUsage
+		return code
 	}
 
 	if wanted == "" {
@@ -292,38 +266,11 @@ func damageCmd(args []string, out, errOut io.Writer) int {
 	if err != nil {
 		// The registry already names the damages it knows, so the message is
 		// written once rather than here as well.
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return classify(err)
+		return refused(errOut, err)
 	}
 	if *asJSON {
 		return renderJSON([]damageEntry{damageEntryFor(d)}, out, errOut)
 	}
 	describeOneDamage(d, out)
 	return ExitOK
-}
-
-// atMostOneName takes the single id a listing command was asked about.
-//
-// Two names are refused rather than answered about the first. Silence about an
-// argument somebody typed is the shape untouchable rule 6 forbids: measured on
-// 2026-09-09, "tfg formats png svg" describes png, ignores svg and ends with
-// zero, so a script asking about the wrong thing gets a confident answer about
-// something else. This command does not repeat that.
-func atMostOneName(leading string, fs *flag.FlagSet, errOut io.Writer) (string, bool) {
-	extra := fs.Args()
-	switch {
-	case leading == "" && len(extra) == 0:
-		return "", true
-	case leading == "" && len(extra) == 1:
-		return extra[0], true
-	case leading != "" && len(extra) == 0:
-		return leading, true
-	}
-	names := append([]string{}, extra...)
-	if leading != "" {
-		names = append([]string{leading}, names...)
-	}
-	fmt.Fprintf(errOut, "tfg: asked about %s at once, and this describes one at a time. "+
-		"Run it again with a single name, or with none for the whole list.\n", strings.Join(names, ", "))
-	return "", false
 }

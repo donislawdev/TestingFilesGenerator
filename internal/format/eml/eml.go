@@ -170,11 +170,7 @@ func fit(m *message, r format.Request) ([]format.Note, error) {
 	m.label = ""
 	// Silence is banned - a file the user believes carries a label has to say
 	// that it does not.
-	return []format.Note{{
-		Code: "label_omitted",
-		Detail: core.Says("format.TheLabelNeedsBAndThe", "The label needs %d B and the file is %d B, so this file carries no label. Its name and the manifest still identify it.",
-			core.A("Length", cost), core.A("Bytes", r.Bytes)),
-	}}, nil
+	return []format.Note{format.NoRoomForTheLabel(cost, r.Bytes)}, nil
 }
 
 // settle is the size of a message whose size comes from what it carries: no

@@ -2,7 +2,8 @@ package preset
 
 import (
 	"fmt"
-	"sort"
+	"maps"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -115,12 +116,7 @@ func filesText(s serverStack) string {
 }
 
 func stackIDs() []string {
-	out := make([]string, 0, len(serverStacks))
-	for id := range serverStacks {
-		out = append(out, id)
-	}
-	sort.Strings(out)
-	return out
+	return slices.Sorted(maps.Keys(serverStacks))
 }
 
 func init() {

@@ -1,6 +1,9 @@
 package recipe
 
 import (
+	"maps"
+	"slices"
+
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
 
@@ -31,7 +34,7 @@ func contentGroups(p *problems, where spot, raw []map[string]scalar) []Content {
 		// Sorted, because Go randomises map order and these keys become
 		// problems in the report. Unsorted, the same broken recipe would print
 		// its problems in a different order on two runs.
-		for _, key := range sortedKeys(item) {
+		for _, key := range slices.Sorted(maps.Keys(item)) {
 			switch key {
 			case "format", "count", "size":
 			default:

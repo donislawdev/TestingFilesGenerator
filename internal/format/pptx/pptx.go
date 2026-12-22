@@ -14,8 +14,6 @@ package pptx
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"io"
 	"strconv"
 	"strings"
@@ -60,7 +58,7 @@ func init() {
 		Fidelity:    format.FidelityFull,
 		Determinism: format.DeterminismByte,
 
-		MinBytes: minimumBytes(),
+		MinBytes: opc.Smallest("pptx", func(label string) []opc.Part { return parts(1, 0, label) }),
 
 		Padding: format.PaddingChannel{
 			Name:     "an extra part inside the package, with the archive comment for the last few bytes",
@@ -84,87 +82,34 @@ func init() {
 
 type generator struct{}
 
-type memo struct {
-	slides int
-	pkg    opc.Package
-}
-
 func (generator) Plan(r format.Request) (format.Plan, error) {
 	label := ""
 	if r.Label {
 		label = r.LabelText("pptx")
 	}
 
-	slides, err := intProperty(r.Properties, "slides", 1)
+	slides, err := format.WholeNumber("pptx", r.Properties, "slides", 1, minSlides, maxSlides)
 	if err != nil {
 		return format.Plan{}, err
 	}
 
-	built := parts(slides, r.Seed, label)
-	shape, err := opc.Measure(built)
-	if err != nil {
-		return format.Plan{}, err
-	}
-
-	pkg, err := opc.SettleForACut(built, shape, r.Bytes, r.CutAt)
-	if err != nil {
-		return format.Plan{}, refusal(err, r.Bytes, shape, slides)
-	}
-	pkg.Seed = r.Seed
-
-	return format.Plan{
-		Bytes:       r.Bytes,
-		Exact:       true,
-		Determinism: format.DeterminismByte,
+	return opc.Document{
+		ID:       "pptx",
+		Name:     "PPTX",
+		Parts:    parts(slides, r.Seed, label),
+		Labelled: label != "",
 		Properties: map[string]any{
-			"slides":                     slides,
-			"parts":                      len(built),
-			format.PropertyLabelEmbedded: label != "",
-			"padding_part":               opc.FillerName,
+			"slides": slides,
 		},
-		Memo: memo{slides: slides, pkg: pkg},
-	}, nil
-}
-
-func refusal(err error, want int64, shape opc.Shape, slides int) error {
-	// The ceiling before the floor, because a package past it is refused by
-	// the packager for a reason that has nothing to do with being too small.
-	var big *opc.TooLarge
-	if errors.As(err, &big) {
-		return &format.AboveMaximumError{
-			Format:    "PPTX",
-			Requested: big.Want,
-			Maximum:   big.Ceiling,
-			Reason: core.Says("format.AnOfficeFileIsAZIP", "an Office file is a ZIP archive, and this build works out its size before it writes it "+
-				"in a way that cannot account for the zip64 records a larger one needs"),
-			Hint: core.Says("format.AskForLessThan4GiB", "Ask for less than 4 GiB, or split the content across several files."),
-		}
-	}
-	var gap *opc.Unreachable
-	if errors.As(err, &gap) {
-		return &format.BelowMinimumError{
-			Format:    "PPTX",
-			Requested: want,
-			Minimum:   gap.Above,
-			Reason:    core.Says("format.TheArchiveCommentCarriesAtMost", "the archive comment carries at most %d B and the smallest extra part costs %d B, so nothing between those two is reachable", core.A("CommentLimit", opc.CommentLimit), core.A("FillerOverhead", shape.FillerOverhead)),
-			Hint:      core.Says("format.AskForBOrLessOr", "Ask for %d B or less, or %d B or more.", core.A("Below", gap.Below), core.A("Above", gap.Above)),
-		}
-	}
-	return &format.BelowMinimumError{
-		Format:    "PPTX",
-		Requested: want,
-		Minimum:   shape.Bare,
-		Reason:    core.Says("format.ADeckOfAlreadyPackagesTo", "a deck of %s already packages to that much - a presentation needs a master, a layout and a theme whether it shows them or not", core.A("Count", core.SaysN("pptx.Slides", "%d slide", "%d slides", core.A("Count", slides)))),
-		Hint:      core.Says("format.AskForBOrMoreOr5", "Ask for %d B or more, or set fewer slides", core.A("Bare", shape.Bare)),
-	}
+		TooSmall: func(bare int64) (reason, hint core.Said) {
+			return core.Says("format.ADeckOfAlreadyPackagesTo", "a deck of %s already packages to that much - a presentation needs a master, a layout and a theme whether it shows them or not", core.A("Count", core.SaysN("pptx.Slides", "%d slide", "%d slides", core.A("Count", slides)))),
+				core.Says("format.AskForBOrMoreOr5", "Ask for %d B or more, or set fewer slides", core.A("Bare", bare))
+		},
+	}.Plan(r)
 }
 
 func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
-	m, ok := p.Memo.(memo)
-	if !ok {
-		return core.Defect(fmt.Errorf("pptx: the plan was not produced by this generator"))
-	}
-	return opc.Write(ctx, w, m.pkg)
+	return opc.WritePlan(ctx, w, "pptx", p)
 }
 
 func parts(slides int, seed uint64, label string) []opc.Part {
@@ -322,39 +267,4 @@ func theme() []byte {
 	b.WriteString(`<a:bgFillStyleLst>` + strings.Repeat(fill, 3) + `</a:bgFillStyleLst>`)
 	b.WriteString(`</a:fmtScheme></a:themeElements></a:theme>`)
 	return []byte(b.String())
-}
-
-func intProperty(props map[string]string, key string, fallback int) (int, error) {
-	raw, ok := props[key]
-	if !ok || raw == "" {
-		return fallback, nil
-	}
-	n, err := strconv.Atoi(raw)
-	if err != nil {
-		return 0, core.Defect(fmt.Errorf("pptx: %s must be a whole number, got %q", key, raw))
-	}
-	if n < minSlides || n > maxSlides {
-		return 0, core.Defect(fmt.Errorf("pptx: %s must be between %d and %d, got %d", key, minSlides, maxSlides, n))
-	}
-	return n, nil
-}
-
-// minimumBytes is the smallest package this generator can produce.
-//
-// Both label states are measured and the smaller wins, which is not the same
-// thing for all three formats: here the label replaces the filler text of the first slide rather
-// than adding to it, so the labelled deck is the SMALLER one. In a Word
-// document the label is an extra paragraph and it goes the other way.
-func minimumBytes() int64 {
-	smallest := int64(1) << 62
-	for _, label := range []string{"", format.Request{}.LabelText("pptx")} {
-		shape, err := opc.Measure(parts(1, 0, label))
-		if err != nil {
-			continue
-		}
-		if shape.Bare < smallest {
-			smallest = shape.Bare
-		}
-	}
-	return smallest
 }

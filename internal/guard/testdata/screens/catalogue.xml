@@ -1,7 +1,7 @@
-<canvas padded size="1100x20510">
+<canvas padded size="1100x20531">
 	<content>
-		<container pos="4,4" size="1092x20502">
-			<container pos="136,0" size="820x20502">
+		<container pos="4,4" size="1092x20523">
+			<container pos="136,0" size="820x20523">
 				<container size="820x49">
 					<container pos="16,0" size="788x49">
 						<container size="788x24">
@@ -7073,13 +7073,13 @@
 						</container>
 					</container>
 				</container>
-				<container pos="0,19615" size="820x429">
-					<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x429" strokeColor="button" strokeWidth="1"/>
-					<container size="820x429">
-						<container pos="16,16" size="788x397">
+				<container pos="0,19615" size="820x450">
+					<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x450" strokeColor="button" strokeWidth="1"/>
+					<container size="820x450">
+						<container pos="16,16" size="788x418">
 							<text bold size="788x20" textSize="17">Not drawn, and why</text>
-							<container pos="0,36" size="788x360">
-								<container size="788x360">
+							<container pos="0,36" size="788x381">
+								<container size="788x381">
 									<container size="788x16">
 										<text color="rgba(211,211,215,255)" size="7x16">•</text>
 										<container pos="15,0" size="772x16">
@@ -7222,7 +7222,17 @@
 											</widget>
 										</container>
 									</container>
-									<container pos="0,327" size="788x33">
+									<container pos="0,327" size="788x16">
+										<text color="rgba(211,211,215,255)" size="7x16">•</text>
+										<container pos="15,0" size="772x16">
+											<widget pos="-6,-6" size="784x28" type="*widget.Label">
+												<widget size="784x28" type="*widget.RichText">
+													<text pos="6,6" size="526x16">Inside - a search: the first object at or under another that a question says yes to</text>
+												</widget>
+											</widget>
+										</container>
+									</container>
+									<container pos="0,347" size="788x33">
 										<text color="rgba(211,211,215,255)" size="7x16">•</text>
 										<container pos="15,0" size="772x33">
 											<widget pos="-6,-6" size="784x45" type="*widget.Label">
@@ -7238,7 +7248,7 @@
 						</container>
 					</container>
 				</container>
-				<container pos="0,20069" size="820x441">
+				<container pos="0,20090" size="820x441">
 					<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x441" strokeColor="button" strokeWidth="1"/>
 					<container size="820x441">
 						<container pos="16,16" size="788x409">

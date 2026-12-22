@@ -284,7 +284,7 @@ func named(formatID string, r format.Request, s Settings, c Choice) (Choice, Str
 	if err != nil {
 		return Choice{}, Stream{}, err
 	}
-	if err := checkJointLimits(formatID, w, h); err != nil {
+	if err := format.CheckJointLimits(formatID, w, h); err != nil {
 		return Choice{}, Stream{}, err
 	}
 	tiles, reserve, err := sampleReserve(w, h, c.Seed, c.Label, s.Timeline, c.QIndex)
@@ -293,21 +293,6 @@ func named(formatID string, r format.Request, s Settings, c Choice) (Choice, Str
 	}
 	c.Width, c.Height, c.tiles, c.Ceiling, c.Named = w, h, tiles, reserve, true
 	return c, NewStream(s.Timeline, c.Ceiling, w, h, c.Label), nil
-}
-
-// checkJointLimits asks the registry's own declaration, so the refusal, the
-// sentence tfg formats prints and the field a window draws come from one line.
-func checkJointLimits(formatID string, w, h int) error {
-	d, err := format.Get(formatID)
-	if err != nil {
-		return err
-	}
-	for _, j := range d.JointLimits {
-		if refused := j.Refusal(formatID, int64(w), int64(h)); refused != nil {
-			return refused
-		}
-	}
-	return nil
 }
 
 // Facts is what a film's plan tells the manifest. The keys an image and a

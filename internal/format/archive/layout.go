@@ -169,7 +169,7 @@ func MaxDepth() int { return maxDepth }
 // checkbox, a checkbox always sends its value, and somebody can tick it while
 // depth is still nought.
 func ReadLayout(id string, r format.Request) (Layout, error) {
-	depth, err := intProperty(id, r.Properties, Depth, defaultDepth, 0, maxDepth)
+	depth, err := format.WholeNumber(id, r.Properties, Depth, defaultDepth, 0, maxDepth)
 	if err != nil {
 		return Layout{}, err
 	}

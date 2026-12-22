@@ -65,10 +65,6 @@ const (
 
 	// NoFiller means the package carries no padding part at all.
 	NoFiller = -1
-
-	// Written before each write of the padding part, so a large package costs
-	// a buffer rather than its own size.
-	writeChunk = 32 * 1024
 )
 
 // fixedTime is the timestamp on every part. The same value the ZIP generator
@@ -241,14 +237,14 @@ func Settle(parts []Part, shape Shape, want int64) (Package, error) {
 // size is a package's length and the region its parts take, read off the map
 // it marks as it is written - SettleForACut asks for the region.
 func size(p Package) (mapped, error) {
-	c := &counter{}
+	c := &core.Counter{}
 	rec := &format.MapRecorder{W: c}
 	if err := write(context.Background(), rec, p, false); err != nil {
 		return mapped{}, err
 	}
-	for _, r := range rec.Map(c.n, true) {
+	for _, r := range rec.Map(c.N, true) {
 		if r.Role == format.RoleContent {
-			return mapped{size: c.n, content: r}, nil
+			return mapped{size: c.N, content: r}, nil
 		}
 	}
 	return mapped{}, core.Defect(fmt.Errorf("opc: a package of %d parts marked no content", len(p.Parts)))
@@ -359,7 +355,7 @@ func writePaddingPart(ctx context.Context, zw *zip.Writer, zm *archive.StreamMap
 	if !part.withPadding {
 		return nil
 	}
-	return writeFiller(ctx, entry, part.seed, part.n)
+	return core.WriteRandomBE(ctx, entry, part.seed, part.n)
 }
 
 // writePart writes one part with its sizes and checksum in the header.
@@ -439,7 +435,7 @@ func (c *compressor) press(body []byte) ([]byte, error) {
 // finish - the old code handed back 0 for that case.
 func fillerChecksum(ctx context.Context, seed uint64, n int64) (uint32, error) {
 	sum := crc32.NewIEEE()
-	if err := writeFiller(ctx, sum, seed, n); err != nil {
+	if err := core.WriteRandomBE(ctx, sum, seed, n); err != nil {
 		// writeFiller only fails on a write error or a stopped context, and a
 		// hash never refuses a write, so this is the stop.
 		return 0, err
@@ -457,40 +453,6 @@ func comment(n int) string {
 	}
 	return b.String()[:n]
 }
-
-func writeFiller(ctx context.Context, w io.Writer, seed uint64, n int64) error {
-	if n <= 0 {
-		return nil
-	}
-	rng := core.NewRand(seed)
-	size := int64(writeChunk)
-	if n < size {
-		size = n
-	}
-	buf := make([]byte, size)
-	for remaining := n; remaining > 0; {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		default:
-		}
-		take := int64(len(buf))
-		if remaining < take {
-			take = remaining
-		}
-		chunk := buf[:take]
-		core.FillRandomBE(chunk, rng)
-		if _, err := w.Write(chunk); err != nil {
-			return err
-		}
-		remaining -= take
-	}
-	return nil
-}
-
-type counter struct{ n int64 }
-
-func (c *counter) Write(p []byte) (int, error) { c.n += int64(len(p)); return len(p), nil }
 
 // Words is what the three Office formats fill their documents with. Plain
 // ASCII on purpose, so nothing here ever needs escaping and the byte count of

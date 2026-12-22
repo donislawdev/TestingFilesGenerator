@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"io"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 )
 
@@ -77,7 +78,7 @@ func writeFront(ctx context.Context, w io.Writer, m memo) error {
 	binary.LittleEndian.PutUint32(x[4:8], vp8xBlock-leastChunk)
 	putUint24(x[12:15], m.width-1)
 	putUint24(x[15:18], m.height-1)
-	if err := writeAll(w, x[:]); err != nil {
+	if err := core.WriteAll(w, x[:]); err != nil {
 		return err
 	}
 	return writeFiller(ctx, w, paddingName, m.seed+2, m.front-leastChunk)

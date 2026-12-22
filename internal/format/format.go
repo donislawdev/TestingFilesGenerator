@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"sort"
 	"strconv"
 	"strings"
 
@@ -564,11 +563,7 @@ func (d Descriptor) IsPicture() bool {
 
 // PropertyNames is the declared keys, in the order the format listed them.
 func (d Descriptor) PropertyNames() []string {
-	out := make([]string, 0, len(d.Properties))
-	for _, p := range d.Properties {
-		out = append(out, p.Name)
-	}
-	return out
+	return NamesOf(d.Properties)
 }
 
 // CheckEachProperty is every problem with what was stated, in a stable order.
@@ -581,39 +576,7 @@ func (d Descriptor) PropertyNames() []string {
 // has already been past this and what is left is the one-target path from the
 // command line flags.
 func (d Descriptor) CheckEachProperty(props map[string]string) []error {
-	known := make(map[string]Property, len(d.Properties))
-	for _, p := range d.Properties {
-		known[p.Name] = p
-	}
-	// Sorted, so the same recipe always reports the same key first.
-	keys := make([]string, 0, len(props))
-	for k := range props {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-
-	var bad []error
-	for _, k := range keys {
-		p, ok := known[k]
-		if !ok {
-			if cannot, declared := d.cannotCarry(k); declared {
-				bad = append(bad, cannot)
-				continue
-			}
-			bad = append(bad, &UnknownPropertyError{Format: d.ID, Key: k, Known: d.PropertyNames()})
-			continue
-		}
-		// An empty value means "not stated", the same as leaving the key out,
-		// because that is what an unset flag and an empty recipe entry both
-		// look like by the time they arrive here.
-		if raw := props[k]; raw != "" {
-			if why := p.Allows(raw); !why.IsZero() {
-				bad = append(bad, &PropertyValueError{
-					Format: d.ID, Key: k, Value: raw, Reason: why, Remedy: p.Instead(),
-				})
-			}
-		}
-	}
+	bad := CheckStated(d.ID, d.Properties, props, d.notDeclared)
 	// A value that cannot be read says nothing about the settings beside it,
 	// so what the declaration makes of the whole is asked only of a request
 	// whose every value can be.

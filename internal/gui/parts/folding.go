@@ -227,34 +227,7 @@ func (f *Folding) Head() *FoldHead { return f.head }
 // A fold inside a fold answers true from both, which is exactly what a refusal
 // needs: opening the section is no use while the batch around it is away.
 func (f *Folding) Holds(o fyne.CanvasObject) bool {
-	if o == nil {
-		return false
-	}
-	return holds(f.body, o)
-}
-
-// holds walks containers only, which is all this has to walk: every shape a
-// field is built from - the ring round a box, the column of label and control,
-// the row of two fields - is a plain container, so a registered control is
-// always reachable from the section it was put in without asking a widget for
-// its renderer.
-func holds(where, what fyne.CanvasObject) bool {
-	if where == nil {
-		return false
-	}
-	if where == what {
-		return true
-	}
-	group, container := where.(*fyne.Container)
-	if !container {
-		return false
-	}
-	for _, child := range group.Objects {
-		if holds(child, what) {
-			return true
-		}
-	}
-	return false
+	return o != nil && Inside(f.body, func(at fyne.CanvasObject) bool { return at == o }) != nil
 }
 
 // IsOpen says whether the body is on the screen.

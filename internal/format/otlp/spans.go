@@ -152,8 +152,8 @@ func widestStatus(statuses []int) int {
 // one. at is where the padding begins, nought without one.
 func (r *records) writeSpan(sp span, padded bool) (at int) {
 	e := &r.e
-	e.next()
-	e.open('{')
+	e.Next()
+	e.Open('{')
 	e.key("traceId")
 	e.id(sp.trace[:])
 	e.key("spanId")
@@ -164,11 +164,11 @@ func (r *records) writeSpan(sp span, padded bool) (at int) {
 	}
 	e.key("name")
 	if sp.level == 0 {
-		e.text(sp.request.method + " " + sp.request.route)
+		e.Text(sp.request.method + " " + sp.request.route)
 		e.key("kind")
 		e.enum(kindServer, "SPAN_KIND_SERVER")
 	} else {
-		e.text(sp.function)
+		e.Text(sp.function)
 		e.key("kind")
 		e.enum(kindInternal, "SPAN_KIND_INTERNAL")
 	}
@@ -181,7 +181,7 @@ func (r *records) writeSpan(sp span, padded bool) (at int) {
 	e.key("endTimeUnixNano")
 	e.quoted(end)
 	e.key("attributes")
-	e.open('[')
+	e.Open('[')
 	if sp.level == 0 {
 		r.requestAttributes(sp)
 	} else {
@@ -190,19 +190,19 @@ func (r *records) writeSpan(sp span, padded bool) (at int) {
 	if padded {
 		at = e.padding()
 	}
-	e.close(']')
+	e.Close(']')
 	e.key("status")
 	if sp.failed() {
-		e.open('{')
+		e.Open('{')
 		e.key("code")
 		e.enum(statusError, "STATUS_CODE_ERROR")
-		e.close('}')
+		e.Close('}')
 	} else {
 		// Always there, also with nothing in it: that is how the Collector
 		// writes a span whose status is unset.
 		e.nothing()
 	}
-	e.close('}')
+	e.Close('}')
 	return at
 }
 

@@ -12,31 +12,10 @@
 package gif
 
 import (
-	"fmt"
 	"image"
 	stdgif "image/gif"
 	"io"
-	"strconv"
-
-	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
-
-// frameCount reads the frames setting, which is the one thing about a GIF that
-// no other image format here has to answer.
-func frameCount(props map[string]string) (int, error) {
-	raw, ok := props["frames"]
-	if !ok || raw == "" {
-		return defaultFrames, nil
-	}
-	n, err := strconv.Atoi(raw)
-	if err != nil {
-		return 0, core.Defect(fmt.Errorf("gif: frames must be a whole number, got %q", raw))
-	}
-	if n < minFrames || n > maxFrames {
-		return 0, core.Defect(fmt.Errorf("gif: frames must be between %d and %d, got %d", minFrames, maxFrames, n))
-	}
-	return n, nil
-}
 
 // marker is where the travelling square sits on frame i, and how big it is.
 //

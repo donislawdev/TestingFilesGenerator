@@ -28,14 +28,14 @@ import (
 func writeForACut(ctx context.Context, w io.Writer, m memo, whole int64) error {
 	pad := whole - m.body
 	front := frontPadding(pad, m.body-soiSize-eoiSize, m.cutAt, whole)
-	markAroundThePicture(w, m.body, front, pad-front)
+	format.MarkAround(w, soiSize, front, m.body-soiSize-eoiSize, pad-front, eoiSize)
 
 	if _, err := w.Write([]byte{0xFF, 0xD8}); err != nil {
 		return err
 	}
 	if front > 0 {
 		segments, payload := segmentsFor(front)
-		if err := writeComments(ctx, w, m.seed, segments, payload); err != nil {
+		if err := writeComments(ctx, w, m.Seed, segments, payload); err != nil {
 			return err
 		}
 	}
@@ -85,25 +85,6 @@ func frontPadding(pad, content, cutAt, whole int64) int64 {
 		front = comOverhead
 	}
 	return min(front, pad)
-}
-
-// markAroundThePicture marks the map of a file whose padding is split around
-// its picture: the start marker, the comments in front, the picture, the fill
-// behind and the end marker. A side with no padding has no region.
-func markAroundThePicture(w io.Writer, body, front, back int64) {
-	format.Mark(w, format.RoleStructure, 0, soiSize)
-	at := int64(soiSize)
-	if front > 0 {
-		format.Mark(w, format.RolePadding, at, front)
-		at += front
-	}
-	format.Mark(w, format.RoleContent, at, body-soiSize-eoiSize)
-	at += body - soiSize - eoiSize
-	if back > 0 {
-		format.Mark(w, format.RolePadding, at, back)
-		at += back
-	}
-	format.Mark(w, format.RoleEnd, at, eoiSize)
 }
 
 // writeFill writes n fill bytes, X'FF', in pieces of padChunkSize so that

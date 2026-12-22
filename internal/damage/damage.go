@@ -37,8 +37,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"sort"
-	"sync"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
@@ -223,24 +221,14 @@ type Spec struct {
 	Values Values
 }
 
-var (
-	mu       sync.RWMutex
-	registry = map[string]Descriptor{}
-)
+var registry = core.NewRegistry[Descriptor]("damage", func(id string, known []string) error {
+	return &UnknownError{ID: id, Known: known}
+})
 
 // Register adds a kind of damage. It panics on a duplicate or an incomplete
 // declaration, because both are programming mistakes rather than conditions to
 // handle at runtime - the same bargain the format registry makes.
 func Register(d Descriptor) {
-	mu.Lock()
-	defer mu.Unlock()
-
-	if d.ID == "" {
-		panic("damage: registered a descriptor with no id")
-	}
-	if _, exists := registry[d.ID]; exists {
-		panic(fmt.Sprintf("damage: %q is registered twice", d.ID))
-	}
 	if d.Open == nil {
 		panic(fmt.Sprintf("damage: %q has nothing to apply", d.ID))
 	}
@@ -267,46 +255,14 @@ func Register(d Descriptor) {
 	for i := range d.Parameters {
 		format.SortChoices(d.Parameters[i].Choices)
 	}
-	registry[d.ID] = d
+	registry.Add(d.ID, d)
 }
 
 // Get is one kind of damage by the name a recipe writes.
-func Get(id string) (Descriptor, error) {
-	mu.RLock()
-	defer mu.RUnlock()
-
-	d, ok := registry[id]
-	if !ok {
-		return Descriptor{}, &UnknownError{ID: id, Known: names()}
-	}
-	return d, nil
-}
+func Get(id string) (Descriptor, error) { return registry.Get(id) }
 
 // All is every kind of damage this build knows, in a stable order.
-func All() []Descriptor {
-	mu.RLock()
-	defer mu.RUnlock()
-
-	out := make([]Descriptor, 0, len(registry))
-	for _, id := range names() {
-		out = append(out, registry[id])
-	}
-	return out
-}
+func All() []Descriptor { return registry.All() }
 
 // Names is every kind of damage by name, in a stable order.
-func Names() []string {
-	mu.RLock()
-	defer mu.RUnlock()
-	return names()
-}
-
-// names is the sorted ids. The caller holds the lock.
-func names() []string {
-	out := make([]string, 0, len(registry))
-	for id := range registry {
-		out = append(out, id)
-	}
-	sort.Strings(out)
-	return out
-}
+func Names() []string { return registry.IDs() }

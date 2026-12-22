@@ -9,15 +9,10 @@ import (
 	"context"
 	"fmt"
 	"io"
-	// D11 promises the same bytes from the same seed, so a deliberate,
-	// reproducible generator is the product rather than a weakness. Nothing
-	// here ever makes a secret.
-	// nosemgrep: go.lang.security.audit.crypto.math_random.math-random-used
-	"math/rand/v2"
-	"strconv"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/customers"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/textenc"
 )
 
@@ -36,39 +31,24 @@ import (
 // label instead.
 const (
 	generatorVersion = "1"
-
-	emailDomain = "@example.com"
-
-	// An array of tables rather than one inline array, because that is the
-	// shape a person meets in a real TOML file. There is no root key: a TOML
-	// document is a table already.
-	openID   = "[[records]]\nid = "
-	openName = "\nname = \""
-	openMail = "\"\nemail = \""
-	openAmt  = "\"\namount = "
-	openAct  = "\nactive = "
-	openTags = "\ntags = [\""
-	tagSep   = "\", \""
-	openAddr = "\"]\naddress = { city = \""
-	openZip  = "\", zip = "
-	openNote = " }\nnote = \""
-	tail     = "\"\n"
-
-	// maxIDDigits bounds the width of the record number, so the shortest whole
-	// record holds for every draw rather than for the lucky one.
-	//
-	// A constant rather than the width of the next id, for the three reasons
-	// written out beside the same name in internal/format/yamlfile: Shortest is
-	// a worst case bound on three axes, core.FillRecords reads it once so a
-	// growing width goes stale in the loop, and json and xml stand on the same
-	// constant with their minimums published.
-	maxIDDigits = 19
-
-	amountDigits = 9
-	zipDigits    = 5
-	// "false" is the longer of the two, and the minimum has to hold for both.
-	longestBool = 5
 )
+
+// An array of tables rather than one inline array, because that is the
+// shape a person meets in a real TOML file. There is no root key: a TOML
+// document is a table already.
+var spelling = customers.Spelling{
+	ID:      "[[records]]\nid = ",
+	Name:    "\nname = \"",
+	Mail:    "\"\nemail = \"",
+	Amount:  "\"\namount = ",
+	Active:  "\nactive = ",
+	Tags:    "\ntags = [\"",
+	NextTag: "\", \"",
+	City:    "\"]\naddress = { city = \"",
+	Zip:     "\", zip = ",
+	Note:    " }\nnote = \"",
+	More:    "\"\n", Last: "\"\n",
+}
 
 func init() {
 	format.Register(format.Descriptor{
@@ -159,20 +139,14 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 		},
 	}
 
-	m := memo{seed: r.Seed}
+	// A comment carries the label without touching the content, in front of the
+	// document where a person opening the file reads it first. Nothing in the
+	// label needs escaping, and it has to leave room for a whole record.
+	line := ""
 	if r.Label {
-		line := "# " + r.LabelText("toml") + "\n"
-		if int64(len(line))+min <= r.Bytes {
-			m.comment = line
-		} else {
-			p.Notes = append(p.Notes, format.Note{
-				Code:   "label_omitted",
-				Detail: core.Says("format.TheLabelCommentNeedsBAnd", "The label comment needs %d B and this file has no room for it beside a whole record. Its name and the manifest still identify it.", core.A("Length", len(line))),
-			})
-		}
+		line = "# " + r.LabelText("toml") + "\n"
 	}
-
-	p.Properties[format.PropertyLabelEmbedded] = m.comment != ""
+	m := memo{seed: r.Seed, comment: format.LabelComment(&p, line, int64(len(line)), r.Bytes-min)}
 	p.Memo = m
 	return p, nil
 }
@@ -190,133 +164,13 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 	}
 
 	rng := core.NewRand(m.seed)
-	return core.FillRecords(ctx, w, rng, p.Bytes-int64(len(m.comment)), &records{})
+	return core.FillRecords(ctx, w, rng, p.Bytes-int64(len(m.comment)), customers.New(spelling, words))
 }
 
 // minimumBytes is one shortest whole record, with no label.
 func minimumBytes() int64 {
-	r := &records{}
-	return r.Shortest()
+	return customers.New(spelling, words).Shortest()
 }
-
-// records builds the tables. It carries the record number, so the id counts up
-// the way a real export does.
-type records struct {
-	next int64
-}
-
-// Shortest is the smallest record this builder can close a document with: the
-// widest record number, the longest word in all five places a word appears,
-// the longer of the two booleans, and an empty note.
-func (r *records) Shortest() int64 {
-	return int64(maxIDDigits + 5*longestWord + fixed())
-}
-
-func (r *records) Append(dst []byte, rng *rand.Rand) []byte {
-	return r.append(dst, rng, -1)
-}
-
-func (r *records) AppendExact(dst []byte, rng *rand.Rand, n int64) []byte {
-	return r.append(dst, rng, n)
-}
-
-// Discard hands back the number the thrown away record took with it, so the
-// ids read 1..N with nothing missing.
-func (r *records) Discard() { r.next-- }
-
-// fixed is every byte of a record that does not depend on a draw, measured
-// from the literals beside it rather than written out as a number.
-func fixed() int {
-	return len(openID) + len(openName) + len(openMail) + len(emailDomain) +
-		len(openAmt) + amountDigits + len(openAct) + longestBool +
-		len(openTags) + len(tagSep) + len(openAddr) + len(openZip) + zipDigits +
-		len(openNote) + len(tail)
-}
-
-// append writes one record. A want below zero means whatever length it comes
-// out, any other value is the exact length the record must have.
-//
-// It appends rather than returning a new slice because a document of any size
-// is millions of records, and one allocation per record is a multiple of the
-// file in garbage.
-func (r *records) append(dst []byte, rng *rand.Rand, want int64) []byte {
-	r.next++
-	start := len(dst)
-
-	name := words[rng.IntN(len(words))]
-	whole := 100000 + rng.IntN(899999)
-	cents := rng.IntN(100)
-	active := rng.IntN(2) == 0
-	tagA := words[rng.IntN(len(words))]
-	tagB := words[rng.IntN(len(words))]
-	city := words[rng.IntN(len(words))]
-	zip := 10000 + rng.IntN(90000)
-
-	dst = append(dst, openID...)
-	dst = strconv.AppendInt(dst, r.next, 10)
-	dst = append(dst, openName...)
-	dst = append(dst, name...)
-	dst = append(dst, openMail...)
-	dst = append(dst, name...)
-	dst = append(dst, emailDomain...)
-	dst = append(dst, openAmt...)
-	dst = strconv.AppendInt(dst, int64(whole), 10)
-	dst = append(dst, '.')
-	if cents < 10 {
-		dst = append(dst, '0')
-	}
-	dst = strconv.AppendInt(dst, int64(cents), 10)
-	dst = append(dst, openAct...)
-	if active {
-		dst = append(dst, "true"...)
-	} else {
-		dst = append(dst, "false"...)
-	}
-	dst = append(dst, openTags...)
-	dst = append(dst, tagA...)
-	dst = append(dst, tagSep...)
-	dst = append(dst, tagB...)
-	dst = append(dst, openAddr...)
-	dst = append(dst, city...)
-	dst = append(dst, openZip...)
-	dst = strconv.AppendInt(dst, int64(zip), 10)
-	dst = append(dst, openNote...)
-
-	if want < 0 {
-		dst = appendPhrase(dst, rng, 3+rng.IntN(5))
-		return append(dst, tail...)
-	}
-
-	used := int64(len(dst)-start) + int64(len(tail))
-	dst = core.AppendFiller(dst, words, want-used, nil)
-	return append(dst, tail...)
-}
-
-// appendPhrase writes a readable note. Words and single spaces only - a basic
-// string cannot take a quote or a backslash raw, and neither appears in the
-// vocabulary. Measured 2026-09-22: every other byte from 20 to 7E goes in as
-// itself, so an escape never costs a byte the arithmetic did not budget for.
-func appendPhrase(dst []byte, rng *rand.Rand, n int) []byte {
-	for i := 0; i < n; i++ {
-		if i > 0 {
-			dst = append(dst, ' ')
-		}
-		dst = append(dst, words[rng.IntN(len(words))]...)
-	}
-	return dst
-}
-
-// longestWord is the widest draw, because the minimum has to hold for every
-// draw rather than for the lucky one.
-var longestWord = func() int {
-	longest := 0
-	for _, w := range words {
-		if len(w) > longest {
-			longest = len(w)
-		}
-	}
-	return longest
-}()
 
 // words is the vocabulary for names, tags, cities and notes. Its own copy
 // rather than a shared one, like every other format here: D11 freezes these

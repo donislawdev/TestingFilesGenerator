@@ -79,8 +79,8 @@ func (w pointWriter) write(p *point, opens, padded, closes bool) (at int) {
 	if opens {
 		w.openMetric(inst)
 	}
-	e.next()
-	e.open('{')
+	e.Next()
+	e.Open('{')
 	at = w.writeSeries(inst.series[p.slot.series], padded)
 	e.key("startTimeUnixNano")
 	e.quoted(p.start)
@@ -96,7 +96,7 @@ func (w pointWriter) write(p *point, opens, padded, closes bool) (at int) {
 	case shapeSummary:
 		w.writeSummary(p)
 	}
-	e.close('}')
+	e.Close('}')
 	if closes {
 		w.closeMetric(p)
 	}
@@ -107,24 +107,24 @@ func (w pointWriter) write(p *point, opens, padded, closes bool) (at int) {
 // points: the name, the description, the unit and the member of its shape.
 func (w pointWriter) openMetric(inst *instrument) {
 	e := w.e
-	e.next()
-	e.open('{')
+	e.Next()
+	e.Open('{')
 	e.key("name")
-	e.text(inst.name)
+	e.Text(inst.name)
 	e.key("description")
-	e.text(inst.description)
+	e.Text(inst.description)
 	e.key("unit")
-	e.text(inst.unit)
+	e.Text(inst.unit)
 	e.key(member[inst.shape])
-	e.open('{')
+	e.Open('{')
 	e.key("dataPoints")
-	e.open('[')
+	e.Open('[')
 }
 
 // closeMetric writes what follows the last point of a metric.
 func (w pointWriter) closeMetric(p *point) {
 	e := w.e
-	e.close(']')
+	e.Close(']')
 	if p.temporality != 0 {
 		e.key("aggregationTemporality")
 		e.enum(p.temporality, temporalityNames[p.temporality])
@@ -133,8 +133,8 @@ func (w pointWriter) closeMetric(p *point) {
 		e.key("isMonotonic")
 		e.truth()
 	}
-	e.close('}')
-	e.close('}')
+	e.Close('}')
+	e.Close('}')
 }
 
 // writeSeries writes the attributes of a series, with the padding attribute
@@ -146,7 +146,7 @@ func (w pointWriter) writeSeries(attrs series, padded bool) (at int) {
 	}
 	e := w.e
 	e.key("attributes")
-	e.open('[')
+	e.Open('[')
 	for _, a := range attrs {
 		if a.whole() {
 			e.wholeAttribute(a.key, a.number)
@@ -157,7 +157,7 @@ func (w pointWriter) writeSeries(attrs series, padded bool) (at int) {
 	if padded {
 		at = e.padding()
 	}
-	e.close(']')
+	e.Close(']')
 	return at
 }
 
@@ -170,7 +170,7 @@ func (w pointWriter) writeNumber(p *point) {
 		e.quoted(p.number)
 	case p.number < 0:
 		e.key("asDouble")
-		e.text(nonFiniteNames[-p.number])
+		e.Text(nonFiniteNames[-p.number])
 	default:
 		e.key("asDouble")
 		e.decimal(p.number)
@@ -181,12 +181,12 @@ func (w pointWriter) writeHistogram(p *point) {
 	e := w.e
 	w.writeDistribution(p)
 	e.key("explicitBounds")
-	e.open('[')
+	e.Open('[')
 	for _, b := range requestBounds {
-		e.next()
+		e.Next()
 		e.decimal(b)
 	}
-	e.close(']')
+	e.Close(']')
 	w.writeExemplars(p)
 	w.writeRange(p)
 }
@@ -198,15 +198,15 @@ func (w pointWriter) writeExponential(p *point) {
 	e.key("sum")
 	e.decimal(p.sum)
 	e.key("scale")
-	e.whole(exponentialScale)
+	e.Whole(exponentialScale)
 	e.key("positive")
-	e.open('{')
+	e.Open('{')
 	if p.offset != 0 {
 		e.key("offset")
-		e.whole(int64(p.offset))
+		e.Whole(int64(p.offset))
 	}
 	w.writeCounts(p)
-	e.close('}')
+	e.Close('}')
 	// Always there, also with nothing in it: that is how the Collector writes
 	// a histogram that measured nothing below nought.
 	e.key("negative")
@@ -221,17 +221,17 @@ func (w pointWriter) writeSummary(p *point) {
 	e.key("sum")
 	e.decimal(p.sum)
 	e.key("quantileValues")
-	e.open('[')
+	e.Open('[')
 	for i, q := range timerQuantiles {
-		e.next()
-		e.open('{')
+		e.Next()
+		e.Open('{')
 		e.key("quantile")
 		e.decimal(q)
 		e.key("value")
 		e.decimal(p.quantiles[i])
-		e.close('}')
+		e.Close('}')
 	}
-	e.close(']')
+	e.Close(']')
 }
 
 // writeDistribution is the count, the sum and the counts of the buckets of an
@@ -248,12 +248,12 @@ func (w pointWriter) writeDistribution(p *point) {
 func (w pointWriter) writeCounts(p *point) {
 	e := w.e
 	e.key("bucketCounts")
-	e.open('[')
+	e.Open('[')
 	for _, c := range p.buckets {
-		e.next()
+		e.Next()
 		e.quoted(c)
 	}
-	e.close(']')
+	e.Close(']')
 }
 
 // writeExemplars writes the measurements a point names, when it names any.
@@ -265,10 +265,10 @@ func (w pointWriter) writeExemplars(p *point) {
 	}
 	e := w.e
 	e.key("exemplars")
-	e.open('[')
+	e.Open('[')
 	for _, ex := range p.exemplars[:p.examples] {
-		e.next()
-		e.open('{')
+		e.Next()
+		e.Open('{')
 		e.key("timeUnixNano")
 		e.quoted(ex.at)
 		e.key("asDouble")
@@ -277,9 +277,9 @@ func (w pointWriter) writeExemplars(p *point) {
 		e.id(ex.trace[:])
 		e.key("spanId")
 		e.id(ex.span[:])
-		e.close('}')
+		e.Close('}')
 	}
-	e.close(']')
+	e.Close(']')
 }
 
 func (w pointWriter) writeRange(p *point) {

@@ -17,8 +17,6 @@ package jpg
 import (
 	"context"
 	"fmt"
-	"image"
-	"image/color"
 	stdjpeg "image/jpeg"
 	"io"
 	"strconv"
@@ -26,7 +24,6 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/imagedim"
-	"github.com/donislawdev/TestingFilesGenerator/internal/format/imagelabel"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/placeholder"
 )
 
@@ -141,19 +138,12 @@ func init() {
 
 type generator struct{}
 
-// drawing is everything the picture is drawn and encoded from, and nothing
-// else. picture and encode read only this, so it is the whole of what a
-// length measured in one round of a walk to the smallest file is kept under
-// for the next (format.Measure).
+// drawing is everything the picture is drawn and coded from, and nothing else, so
+// it is the whole of what one round of a walk to the smallest file keeps for the
+// next (format.Measure).
 type drawing struct {
-	width, height int
-	quality       int
-	seed          uint64
-	label         string
-	// look is what the picture shows, and text the words of a placeholder
-	// with this file's numbers in them. A test picture has neither.
-	look placeholder.Settings
-	text string
+	placeholder.Shown
+	quality int
 }
 
 type memo struct {
@@ -173,23 +163,6 @@ type memo struct {
 	// (format.Request.CutAt). writeForACut splits the padding around the
 	// picture for it.
 	cutAt int64
-}
-
-// checkJointLimits asks the registry's own declaration about a pair of
-// dimensions, rather than repeating the rule here. Same reasoning as PNG: the
-// refusal, the sentence "tfg formats jpg" prints and the field a window would
-// draw then all come from one line.
-func checkJointLimits(w, h int) error {
-	d, err := format.Get("jpg")
-	if err != nil {
-		return err
-	}
-	for _, j := range d.JointLimits {
-		if refused := j.Refusal("jpg", int64(w), int64(h)); refused != nil {
-			return refused
-		}
-	}
-	return nil
 }
 
 // segmentsFor is how many comment segments are needed to add exactly extra
@@ -218,7 +191,7 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 		label = r.PictureLabel("jpg")
 	}
 
-	quality, err := qualityOf(r.Properties)
+	quality, err := format.WholeNumber("jpg", r.Properties, "quality", defaultQuality, minQuality, maxQuality)
 	if err != nil {
 		return format.Plan{}, err
 	}
@@ -228,7 +201,7 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 		return format.Plan{}, err
 	}
 	m.cutAt = r.CutAt
-	w, h := m.width, m.height
+	w, h := m.Width, m.Height
 	bare := m.body
 
 	p := format.Plan{
@@ -272,32 +245,9 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 	m.segments, m.padPayload = segmentsFor(r.Bytes - bare)
 	p.Holds = holdsPerPixel * int64(w) * int64(h)
 
-	m.claim(&p, label)
+	m.Tell(&p)
 	p.Memo = m
 	return p, nil
-}
-
-// claim says in the plan whether the picture carries its label, and for a
-// placeholder what it shows, each in the words of the package that draws it.
-// label is empty when the request asked for none.
-func (m memo) claim(p *format.Plan, label string) {
-	w, h := m.width, m.height
-	if m.look.Placeholder() {
-		drawn := placeholder.Measure(w, h, m.look.Look(m.text, label))
-		p.Properties[format.PropertyLabelEmbedded], p.Notes = placeholder.Claim(drawn, label, w, h, p.Notes)
-		m.look.Describe(p.Properties, m.text, drawn)
-		return
-	}
-	if label != "" && !imagelabel.Fits(w, len(label)) {
-		p.Notes = append(p.Notes, format.Note{
-			Code:   "label_omitted",
-			Detail: core.Says("format.ThePictureIsPxWideAnd", "The picture is %d px wide and the label needs more room, so this file carries no visible label. Its name and the manifest still identify it.", core.A("Width", w)),
-		})
-	}
-	labelled := label != "" && imagelabel.Fits(w, len(label))
-	labelled, p.Notes = imagelabel.Claim(labelled, w, h, len(label), p.Notes)
-	p.Properties[format.PropertyLabelEmbedded] = labelled
-	m.look.Describe(p.Properties, "", placeholder.Drawn{})
 }
 
 // holdsPerPixel is what writing one of these holds at once for each pixel of
@@ -343,7 +293,7 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 	if _, err := w.Write([]byte{0xFF, 0xD8}); err != nil {
 		return err
 	}
-	if err := writeComments(ctx, w, m.seed, m.segments, m.padPayload); err != nil {
+	if err := writeComments(ctx, w, m.Seed, m.segments, m.padPayload); err != nil {
 		return err
 	}
 
@@ -373,21 +323,14 @@ var sizeLadder = [][2]int{
 // in a walk to the smallest file, whose later rounds ask for the same picture.
 func chooseSize(r format.Request, label string, q int, look placeholder.Settings) (memo, error) {
 	at := func(w, h int) memo {
-		return memo{drawing: drawing{width: w, height: h, quality: q, seed: r.Seed, label: label, look: look, text: look.Expand(r.Number, w, h)}}
+		return memo{drawing: drawing{Shown: look.Show(r, label, w, h), quality: q}}
 	}
 	_, wSet := r.Properties["width"]
 	_, hSet := r.Properties["height"]
 
 	if wSet || hSet {
-		w, err := imagedim.Value("jpg", imagedim.SettingWidth, r.Properties, maxDimension, defaultWidth)
+		w, h, err := imagedim.Sides("jpg", r.Properties, maxDimension, defaultWidth, defaultHeight)
 		if err != nil {
-			return memo{}, err
-		}
-		h, err := imagedim.Value("jpg", imagedim.SettingHeight, r.Properties, maxDimension, defaultHeight)
-		if err != nil {
-			return memo{}, err
-		}
-		if err := checkJointLimits(w, h); err != nil {
 			return memo{}, err
 		}
 		m := at(w, h)
@@ -418,69 +361,19 @@ func chooseSize(r format.Request, label string, q int, look placeholder.Settings
 	return smallest, nil
 }
 
-func qualityOf(props map[string]string) (int, error) {
-	raw, ok := props["quality"]
-	if !ok || raw == "" {
-		return defaultQuality, nil
-	}
-	n, err := strconv.Atoi(raw)
-	if err != nil {
-		return 0, core.Defect(fmt.Errorf("jpg: quality must be a whole number, got %q", raw))
-	}
-	if n < minQuality || n > maxQuality {
-		return 0, core.Defect(fmt.Errorf("jpg: quality must be between %d and %d, got %d", minQuality, maxQuality, n))
-	}
-	return n, nil
-}
-
-// picture builds the image. Deterministic from the seed, and smooth, so that
-// it compresses well and the encoded result stays small next to any realistic
-// requested size.
-func picture(m drawing) image.Image {
-	img := image.NewRGBA(image.Rect(0, 0, m.width, m.height))
-	if m.look.Placeholder() {
-		placeholder.Draw(img, m.look.Look(m.text, m.label))
-		return img
-	}
-	// The seed shifts the gradient, so two seeds give visibly different
-	// pictures rather than the same picture with different padding.
-	off := int(m.seed % 256)
-	// SetRGBA rather than Set, for the reason measured on PNG: the interface
-	// version boxes a colour onto the heap for every pixel.
-	for y := 0; y < m.height; y++ {
-		for x := 0; x < m.width; x++ {
-			img.SetRGBA(x, y, color.RGBA{
-				R: uint8((x + off) % 256),
-				G: uint8((y + off) % 256),
-				B: uint8((x + y + off) % 256),
-				A: 255,
-			})
-		}
-	}
-	// Draw decides for itself whether the label fits and does nothing when it
-	// does not, so there is no condition here beyond having one at all. An
-	// earlier version asked Fits first, which reads as caution and is dead
-	// code: Fits IS scaleFor() > 0, and Draw returns on the same test. Proven
-	// by removing it - not one golden value moved.
-	if m.label != "" {
-		imagelabel.Draw(img, m.label)
-	}
-	return img
-}
-
 func encode(w io.Writer, m drawing) error {
-	return stdjpeg.Encode(w, picture(m), &stdjpeg.Options{Quality: m.quality})
+	return stdjpeg.Encode(w, m.Picture(), &stdjpeg.Options{Quality: m.quality})
 }
 
 // encodedSize is how many bytes the picture takes on its own, start marker
 // included. Encoding once during planning is what lets a size this format
 // cannot reach be refused before any file exists.
 func encodedSize(m drawing) (int64, error) {
-	c := &counter{}
+	c := &core.Counter{}
 	if err := encode(c, m); err != nil {
 		return 0, err
 	}
-	return c.n, nil
+	return c.N, nil
 }
 
 // declaredMinimumBytes is minimumBytes computed once. Plan needs it on every
@@ -526,7 +419,7 @@ func declaredMinimum() int64 { return declaredMinimumBytes }
 func minimumBytes() int64 {
 	var worst int64
 	for off := uint64(0); off < 256; off++ {
-		n, err := encodedSize(drawing{width: 1, height: 1, quality: defaultQuality, seed: off})
+		n, err := encodedSize(drawing{Shown: placeholder.Shown{Width: 1, Height: 1, Seed: off}, quality: defaultQuality})
 		if err != nil {
 			// Panics rather than returning a number nobody measured.
 			//
@@ -561,8 +454,7 @@ func writeComments(ctx context.Context, w io.Writer, seed uint64, segments int, 
 	if segments == 0 {
 		return nil
 	}
-	rng := core.NewRand(seed)
-	buf := make([]byte, padChunkSize)
+	filler := core.RandomPaddingLE(seed)
 	// Built once. Taking a slice of an array declared inside the loop puts it
 	// on the heap every time round, which measured 1024 allocations for a
 	// 64 MiB file against a ceiling of 128.
@@ -586,23 +478,8 @@ func writeComments(ctx context.Context, w io.Writer, seed uint64, segments int, 
 			return err
 		}
 
-		for remaining := n; remaining > 0; {
-			select {
-			case <-ctx.Done():
-				return ctx.Err()
-			default:
-			}
-
-			size := int64(len(buf))
-			if remaining < size {
-				size = remaining
-			}
-			chunk := buf[:size]
-			core.FillRandomLE(chunk, rng)
-			if _, err := w.Write(chunk); err != nil {
-				return err
-			}
-			remaining -= size
+		if err := filler.Put(ctx, w, n); err != nil {
+			return err
 		}
 	}
 	return nil

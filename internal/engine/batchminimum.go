@@ -150,7 +150,7 @@ func (w batchWalk) sizeEveryFileTakes(ctx context.Context, first int, below *for
 		got: everyFile{size: max(below.Minimum, below.Requested+1), last: below}}
 	ask := func(i int) answer { return w.planAt(ctx, i%n, s.got.size) }
 	pace := pace{run: w.run}
-	got := make([]answer, widthFor(n))
+	got := make([]answer, core.Workers(n))
 	for s.inARow < n {
 		if err := ctx.Err(); err != nil {
 			return everyFile{}, err

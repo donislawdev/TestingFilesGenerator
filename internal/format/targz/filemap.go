@@ -59,7 +59,7 @@ func markArchive(w io.Writer, m memo) {
 	dirs := int64(len(m.layout.Directories())) * tarBlock
 	files := dirs
 	for _, c := range m.children {
-		files += tarBlock + roundUpBlock(c.plan.Bytes)
+		files += tarBlock + roundUpBlock(c.Plan.Bytes)
 	}
 	end := tarLength(m) - 2*tarBlock
 	format.Mark(w, format.RoleStructure, head, at(dirs)-head)

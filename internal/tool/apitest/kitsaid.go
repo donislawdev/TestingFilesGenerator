@@ -14,11 +14,11 @@ func (run *kitRun) result(written []string) tool.Result {
 	p := run.p
 	data := &Kit{
 		Manifest: run.manifest, Target: run.t.id, Files: written, Requests: p.requests,
-		NotJudged: p.notJudged, Sanitized: p.sanitized, Renamed: orEmpty(p.renamed),
+		NotJudged: p.notJudged, Sanitized: p.sanitized, Renamed: tool.OrEmpty(p.renamed),
 		LeftOut: KitLeftOut{
-			NotWritten: orEmpty(p.notWritten), Missing: orEmpty(p.missing),
-			CannotName: orEmpty(p.cannotName), CannotCarry: orEmpty(p.cannotCarry),
-			NoHeader: orEmpty(p.noHeader),
+			NotWritten: tool.OrEmpty(p.notWritten), Missing: tool.OrEmpty(p.missing),
+			CannotName: tool.OrEmpty(p.cannotName), CannotCarry: tool.OrEmpty(p.cannotCarry),
+			NoHeader: tool.OrEmpty(p.noHeader),
 		},
 	}
 	notes := []tool.Noted{
@@ -40,7 +40,7 @@ func (run *kitRun) result(written []string) tool.Result {
 		notes = append(notes, tool.Noted{ID: noteJudge, Items: []string{
 			"tfg tool " + JudgeID + " " + quotedArg(absolute(run.manifest)) + " " + quotedArg(absolute(filepath.Join(run.out, "results.txt"))),
 		}})
-		notes = appendNote(notes, noteStatuses, run.k.ownStatuses())
+		notes = tool.AppendNote(notes, noteStatuses, run.k.ownStatuses())
 	}
 	if run.k.bearer {
 		notes = append(notes, tool.Noted{ID: noteToken, Items: []string{tokenVariable}})
@@ -48,12 +48,12 @@ func (run *kitRun) result(written []string) tool.Result {
 	if sameFolder(run.out, filepath.Dir(run.manifest)) {
 		notes = append(notes, tool.Noted{ID: noteBeside, Items: written})
 	}
-	notes = appendNote(notes, noteNotWritten, p.notWritten)
-	notes = appendNote(notes, noteMissing, p.missing)
-	notes = appendNote(notes, noteCannotName, p.cannotName)
-	notes = appendNote(notes, noteCannotCarry, p.cannotCarry)
-	notes = appendNote(notes, noteNoHeader, p.noHeader)
-	notes = appendNote(notes, noteRenamed, p.renamed)
+	notes = tool.AppendNote(notes, noteNotWritten, p.notWritten)
+	notes = tool.AppendNote(notes, noteMissing, p.missing)
+	notes = tool.AppendNote(notes, noteCannotName, p.cannotName)
+	notes = tool.AppendNote(notes, noteCannotCarry, p.cannotCarry)
+	notes = tool.AppendNote(notes, noteNoHeader, p.noHeader)
+	notes = tool.AppendNote(notes, noteRenamed, p.renamed)
 	notes = appendCount(notes, noteNotJudged, p.notJudged)
 	notes = appendCount(notes, noteSanitized, p.sanitized)
 	return tool.Result{Notes: notes, Data: data}
@@ -108,27 +108,10 @@ func sameFolder(a, b string) bool {
 	return errA == nil && errB == nil && absA == absB
 }
 
-// appendNote adds a note when it has something to say.
-func appendNote(notes []tool.Noted, id string, items []string) []tool.Noted {
-	if len(items) == 0 {
-		return notes
-	}
-	return append(notes, tool.Noted{ID: id, Items: items})
-}
-
 // appendCount adds a note of a number when the number is not nought.
 func appendCount(notes []tool.Noted, id string, n int) []tool.Noted {
 	if n == 0 {
 		return notes
 	}
 	return append(notes, tool.Noted{ID: id, Items: []string{strconv.Itoa(n)}})
-}
-
-// orEmpty is a list, never nil, so a script can count it without asking
-// first whether it is there.
-func orEmpty(items []string) []string {
-	if items == nil {
-		return []string{}
-	}
-	return items
 }
