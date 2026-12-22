@@ -390,9 +390,22 @@ func TestTheRecordOfARunGoesLastAndOnlyAsTheRunWroteIt(t *testing.T) {
 func TestAFolderClosedIsClosedForWorkInHandAsWell(t *testing.T) {
 	c := startMCP(t, true, true)
 	plan := func(folder string, count int) any {
-		return c.must("plan_files", map[string]any{"folder": folder, "files": []any{map[string]any{"id": "a", "format": "txt", "size": 300, "count": count}}})["plan"]
+		said := c.must("plan_files", map[string]any{"folder": folder, "files": []any{map[string]any{"id": "a", "format": "txt", "size": 300, "count": count}}})
+		// A slow computer plans past the time one call may take, and is then
+		// answered with the job in place of the plan.
+		for begun := time.Now(); said["plan"] == nil; time.Sleep(100 * time.Millisecond) {
+			if time.Since(begun) > 2*time.Minute {
+				t.Fatalf("no plan within two minutes: %v", said)
+			}
+			said = c.must("job_status", map[string]any{"job": said["job"]})
+			if result, ended := said["result"].(map[string]any); ended {
+				said = result
+			}
+		}
+		return said["plan"]
 	}
-	long, short := plan("long", 200000), plan("short", 1)
+	// Enough files to be at work for as long as this takes.
+	long, short := plan("long", 50000), plan("short", 1)
 	if c.must("job_status", map[string]any{"job": "j2"})["result"] == nil {
 		t.Fatal("the canary: what a job came to is shown while its folder is open")
 	}
