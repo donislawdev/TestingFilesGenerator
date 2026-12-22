@@ -419,7 +419,7 @@
     {
       "q": "ผู้ช่วย AI ของฉันสร้างไฟล์ทดสอบได้ไหม",
       "a": "ได้ ใน Claude, Copilot, Codex, Gemini CLI และแอปอื่นที่รับเซิร์ฟเวอร์ MCP มันปิดอยู่จนกว่าคุณจะอนุญาต ทำงานเฉพาะในโฟลเดอร์ที่คุณเปิด และเขียนสูตรแทนไฟล์ได้ ต้องใช้เวอร์ชันที่ใหม่กว่า 0.7.0",
-      "code": "tfg mcp allow act --folder ./test-files"
+      "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
       "q": "รูปแบบใดจะมาต่อไป",

@@ -20,6 +20,7 @@
   "AssistantCopied": { "hash": "sha256-f754e4366776", "other": "Skopiowano. {{.How}}" },
   "AssistantOther": { "hash": "sha256-40753837514b", "other": "Inna aplikacja" },
   "AssistantWithoutTfg": { "hash": "sha256-8edf4b609dad", "other": "Na tym komputerze nie znaleziono tfg, więc nic nie skopiowano. Aplikacje z asystentem uruchamiają tfg, czyli wiersz poleceń tego programu. Zainstaluj go albo dodaj jego folder do PATH i jeszcze raz naciśnij Kopiuj konfigurację." },
+  "AssistantsKeptOpen": { "hash": "sha256-a173b38cf519", "other": "Okno się nie zamknęło, bo ostatnia zmiana nie została zapisana. Zamknij je jeszcze raz, żeby wyjść bez niej." },
   "AssistantsMayAct": { "hash": "sha256-e1d2df4f72c4", "other": "Asystenci mogą planować oraz czytać i tworzyć pliki w udostępnionych folderach." },
   "AssistantsMayRead": { "hash": "sha256-13c3da77e651", "other": "Asystenci mogą planować i czytać pliki w udostępnionych folderach." },
   "AssistantsNoFolder": { "hash": "sha256-1b195c0ab28a", "other": "Asystenci mogą planować. Nie przeczytają ani nie utworzą żadnego pliku, dopóki nie dodasz folderu." },

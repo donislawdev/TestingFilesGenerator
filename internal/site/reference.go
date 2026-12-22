@@ -38,6 +38,8 @@ type DocsFacts struct {
 	Reasons        []string
 	ManifestFields []string
 	Recipes        []Recipe
+	// Assistants is what tfg mcp offers to an AI assistant (assistants.go).
+	Assistants AssistantFacts
 }
 
 // KeyText is one key of a recipe and what it does, with the words a reader

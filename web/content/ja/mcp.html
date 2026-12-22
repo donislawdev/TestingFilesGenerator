@@ -38,7 +38,7 @@
   <p>
     上の最初の依頼に対して、サーバーはこのレシピを返します。<code>upload.yaml</code>として保存し、アシスタントを使っても使わなくても実行できます。
   </p>
-  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>{{ .Facts.Docs.Assistants.Recipe }}</code></pre>
   <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
   <p>
     何かを書き込む前に、依頼の全体が検査されます。その形式がそこまで小さくできないときは、可能な最小サイズが返るので、アシスタントは間違ったファイルを渡す代わりに依頼を直します。
@@ -65,7 +65,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
       <pre><code>tfg mcp config claude-code</code></pre>
       <p>
         指定できる名前:
-        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+        {{ range $i, $a := .Facts.Docs.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
       </p>
     </li>
   </ol>

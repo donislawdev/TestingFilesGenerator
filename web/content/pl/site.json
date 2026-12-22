@@ -409,7 +409,7 @@
     {
       "q": "Czy mój asystent AI może zrobić pliki testowe?",
       "a": "Tak, w Claude, Copilocie, Codexie, Gemini CLI i innych aplikacjach, które przyjmują serwer MCP. Jest wyłączony, dopóki na niego nie pozwolisz, działa tylko w folderach, które otworzysz, i zamiast plików może napisać przepis. Potrzebuje wersji nowszej niż 0.7.0.",
-      "code": "tfg mcp allow act --folder ./test-files"
+      "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
       "q": "Jakie formaty są następne w kolejce?",

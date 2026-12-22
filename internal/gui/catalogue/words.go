@@ -100,7 +100,9 @@ func barAfterARun() fyne.CanvasObject {
 
 // readWithButton is something to read with a button about it at its right edge.
 func readWithButton(said string) fyne.CanvasObject {
-	return parts.WithButton(parts.Prose(said), parts.NewButton(parts.Secondary, "Copy", func() {}))
+	return parts.WithButton(parts.Prose(said), parts.NewButton(parts.Secondary, "Copy", func() {
+		// Shown and never pressed: this window only draws the parts.
+	}))
 }
 
 // What a screen is built from besides its fields: the panel a section is,

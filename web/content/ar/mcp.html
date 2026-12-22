@@ -46,7 +46,7 @@
     بهذه الوصفة يجيب الخادم عن الطلب الأول أعلاه. احفظها باسم <code>upload.yaml</code> وشغّلها، مع
     المساعد أو من دونه:
   </p>
-  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>{{ .Facts.Docs.Assistants.Recipe }}</code></pre>
   <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
   <p>
     يُفحص الطلب كله قبل كتابة أي شيء. وإذا كانت الصيغة لا يمكن أن تكون بهذا الصغر، يذكر الجواب أصغر حجم
@@ -75,7 +75,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
       <pre><code>tfg mcp config claude-code</code></pre>
       <p>
         الأسماء التي يعرفها:
-        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+        {{ range $i, $a := .Facts.Docs.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
       </p>
     </li>
   </ol>

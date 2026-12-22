@@ -209,7 +209,8 @@
     <summary><h2>Чи може мій ШІ-асистент створити тестові файли?</h2></summary>
     <div class="qa-body">
       <p>Так, у Claude, Copilot, Codex, Gemini CLI та інших застосунках, які приймають MCP-сервер. Він вимкнений, доки ви його не дозволите, працює лише в теках, які ви відкрили, і замість файлів може написати рецепт. Потрібна версія, новіша за 0.7.0.</p>
-      <pre><code>tfg mcp allow act --folder ./test-files</code></pre>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
     </div>
   </details>
   <details class="qa">

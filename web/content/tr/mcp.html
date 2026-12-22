@@ -48,7 +48,7 @@
     Sunucu yukarıdaki ilk isteğe bu tarifle yanıt verir. Onu <code>upload.yaml</code> olarak kaydedin ve
     asistanla ya da asistansız çalıştırın:
   </p>
-  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>{{ .Facts.Docs.Assistants.Recipe }}</code></pre>
   <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
   <p>
     Herhangi bir şey yazılmadan önce isteğin tamamı denetlenir. Bir biçim o kadar küçük olamıyorsa yanıt
@@ -77,7 +77,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
       <pre><code>tfg mcp config claude-code</code></pre>
       <p>
         Bildiği adlar:
-        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+        {{ range $i, $a := .Facts.Docs.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
       </p>
     </li>
   </ol>

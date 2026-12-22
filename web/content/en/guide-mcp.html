@@ -64,7 +64,7 @@ tfg mcp deny</code></pre>
     <code>tfg</code> on your computer already in it, so copy it from there. The examples below have the
     path <code>/usr/local/bin/tfg</code>.
   </p>
-  {{- range .Facts.Assistants.Apps }}
+  {{- range .Facts.Docs.Assistants.Apps }}
   <h3>{{ with .Name }}{{ . }}{{ else }}Another app{{ end }}</h3>
   <p><code>tfg mcp config {{ .ID }}</code></p>
   <p>{{ ascii .HowTo }}</p>
@@ -88,7 +88,7 @@ tfg mcp deny</code></pre>
   <table class="data">
     <thead><tr><th>Tool</th><th>Permission</th><th>What it does</th></tr></thead>
     <tbody>
-    {{- range .Facts.Assistants.Tools }}
+    {{- range .Facts.Docs.Assistants.Tools }}
       <tr><td><a href="#{{ .Anchor }}"><code>{{ .Name }}</code></a></td><td><code>{{ if .Writes }}act{{ else }}read{{ end }}</code></td><td>{{ ascii .Title }}</td></tr>
     {{- end }}
     </tbody>
@@ -96,7 +96,7 @@ tfg mcp deny</code></pre>
   </div>
 </section>
 
-{{- range .Facts.Assistants.Tools }}
+{{- range .Facts.Docs.Assistants.Tools }}
 
 <section class="section" id="{{ .Anchor }}">
   <h2><code>{{ .Name }}</code></h2>
@@ -126,7 +126,7 @@ tfg mcp deny</code></pre>
   <table class="data">
     <thead><tr><th>Prompt</th><th>What it does</th><th>Asks for</th></tr></thead>
     <tbody>
-    {{- range .Facts.Assistants.Prompts }}
+    {{- range .Facts.Docs.Assistants.Prompts }}
       <tr><td><code>{{ .Name }}</code></td><td>{{ ascii .Text }}</td><td>{{ range $i, $f := .Takes }}{{ if $i }}, {{ end }}<code>{{ $f.Name }}</code>{{ if not $f.Required }} (optional){{ end }}{{ end }}</td></tr>
     {{- end }}
     </tbody>

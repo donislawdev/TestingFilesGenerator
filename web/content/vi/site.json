@@ -419,7 +419,7 @@
     {
       "q": "Trợ lý AI của tôi có tạo được tệp kiểm thử không?",
       "a": "Có, trong Claude, Copilot, Codex, Gemini CLI và các ứng dụng khác nhận máy chủ MCP. Nó tắt cho đến khi bạn cho phép, chỉ làm việc trong các thư mục bạn mở, và có thể viết công thức thay cho các tệp. Cần phiên bản mới hơn 0.7.0.",
-      "code": "tfg mcp allow act --folder ./test-files"
+      "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
       "q": "Những định dạng nào sắp có?",

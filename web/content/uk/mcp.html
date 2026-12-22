@@ -48,7 +48,7 @@
     Цим рецептом сервер відповідає на перше прохання зі списку вище. Збережіть його як
     <code>upload.yaml</code> і запустіть, з асистентом чи без нього:
   </p>
-  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>{{ .Facts.Docs.Assistants.Recipe }}</code></pre>
   <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
   <p>
     Усе прохання перевіряється, перш ніж щось буде записано. Якщо формат не може бути таким малим,
@@ -78,7 +78,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
       <pre><code>tfg mcp config claude-code</code></pre>
       <p>
         Назви, які вона знає:
-        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+        {{ range $i, $a := .Facts.Docs.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
       </p>
     </li>
   </ol>

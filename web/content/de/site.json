@@ -419,7 +419,7 @@
     {
       "q": "Kann mein KI-Assistent die Testdateien erzeugen?",
       "a": "Ja, in Claude, Copilot, Codex, Gemini CLI und anderen Apps, die einen MCP-Server annehmen. Er ist aus, bis du ihn erlaubst, arbeitet nur in den Ordnern, die du öffnest, und kann statt der Dateien ein Rezept schreiben. Nötig ist eine neuere Version als 0.7.0.",
-      "code": "tfg mcp allow act --folder ./test-files"
+      "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
       "q": "Welche Formate kommen als Nächstes?",

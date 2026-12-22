@@ -47,7 +47,7 @@
     ऊपर के पहले अनुरोध पर सर्वर इसी रेसिपी से जवाब देता है। इसे <code>upload.yaml</code> नाम से सहेजें
     और चलाएँ, सहायक के साथ या उसके बिना:
   </p>
-  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>{{ .Facts.Docs.Assistants.Recipe }}</code></pre>
   <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
   <p>
     कुछ भी लिखने से पहले पूरे अनुरोध की जाँच होती है। जब कोई फ़ॉर्मैट इतना छोटा नहीं हो सकता, तो जवाब
@@ -76,7 +76,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
       <pre><code>tfg mcp config claude-code</code></pre>
       <p>
         जो नाम यह जानता है:
-        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+        {{ range $i, $a := .Facts.Docs.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
       </p>
     </li>
   </ol>

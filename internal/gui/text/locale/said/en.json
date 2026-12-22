@@ -4399,11 +4399,6 @@
     "hash": "sha256-0f3adf9d29dc",
     "other": "a recipe can build on a preset, and on nothing else in this build - not on another file"
   },
-  "recipe.ARecipeIsAUTF8File": {
-    "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-644d4c52f68f",
-    "other": "a recipe is a UTF-8 file, and text like that would come back from it changed"
-  },
   "recipe.ARecipeIsOneDocumentAnd": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-01123bae35c4",
@@ -4954,6 +4949,11 @@
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-01ff946afd1e",
     "other": "settings are written down as text, and a control character either breaks the text or is dropped without a word"
+  },
+  "recipe.SettingsAreWrittenDownAsUTF8": {
+    "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-4de6f889b374",
+    "other": "settings are written down as UTF-8 text, and this one would come back changed"
   },
   "recipe.SettlingItTwiceGivesTwoDifferent": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",

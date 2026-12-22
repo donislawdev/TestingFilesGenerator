@@ -12,8 +12,11 @@ import (
 	"time"
 
 	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/test"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/assistants"
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 )
@@ -163,6 +166,7 @@ func TestAFolderNotToGiveIsRefusedInTheWindow(t *testing.T) {
 	}
 	host.picked = refused
 	press(t, prefs, text.ButtonAddFolder())
+	join(host)
 	if on := textIn(prefs); !strings.Contains(on, text.Refusal(why, text.FieldAssistantsFolders())) {
 		t.Errorf("the screen does not say why the folder was refused:\n%s", on)
 	}
@@ -235,6 +239,68 @@ func TestClosingTheWindowWaitsForThePermissionToBeWritten(t *testing.T) {
 	}
 	if set.Read || set.Act || !slices.Equal(set.Folders, []string{kept}) {
 		t.Errorf("the window closed and the file allows %+v", set)
+	}
+}
+
+// TestAChangeThatWasNotSavedKeepsTheWindowOpen switches reading off and leaves at
+// once, by the close button and by Restart now, while the change cannot be
+// written. A window that went all the same would leave assistants allowed for a
+// person who has just seen the switch go off. It stays, says why where it can be
+// seen, and the next close is taken.
+func TestAChangeThatWasNotSavedKeepsTheWindowOpen(t *testing.T) {
+	for _, restart := range []bool{false, true} {
+		w := test.NewWindow(nil)
+		t.Cleanup(w.Close)
+		host := newFakeHost(t)
+		host.canvas = w.Canvas()
+		if err := host.assistants.Save(assistants.Settings{Read: true}); err != nil {
+			t.Fatal(err)
+		}
+		// A folder stands where the new file is written before it takes the
+		// place of the old one.
+		if err := os.MkdirAll(filepath.Join(core.SiblingPath(host.assistants.Path(), core.WritingMarker), "kept"), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		letGo := holdTheTurn(t, host.assistants)
+		window.Open(host)
+		w.Resize(fyne.NewSize(window.LargestOpening.Width, 500))
+		if checkNamed(tabNamed(t, host.content, text.TabPreferences()), text.FieldAssistantsRead()).Checked {
+			t.Error("the permission was read while the window was starting, so a home folder slow to answer holds the start up")
+		}
+		prefs := selectTab(t, host.content, text.TabPreferences())
+		read := checkNamed(prefs, text.FieldAssistantsRead())
+		read.SetChecked(false)
+		if restart {
+			chooserUnder(t, prefs, text.FieldLanguage()).SetSelected(polishName(t))
+			press(t, prefs, text.ButtonRestart())
+		} else {
+			selectTab(t, host.content, text.TabTools())
+			host.intercept()
+		}
+		letGo()
+		if set := allowedNow(t, host); !set.Read {
+			t.Fatal("the canary: the change was written, so nothing here was refused")
+		}
+		tabs := tabsIn(host.content)
+		if host.closed != 0 || host.restarts != 0 || tabs == nil || tabs.Selected().Text != text.TabPreferences() {
+			t.Fatalf("restart %v: the change was not saved and the window was closed %d time(s) and asked for %d new one(s), with these tabs on show: %v",
+				restart, host.closed, host.restarts, tabNames(host.content))
+		}
+		_, why := host.assistants.Change(func(set assistants.Settings, _ error) (assistants.Settings, error) { return set, nil })
+		on := textIn(prefs)
+		for _, sentence := range []string{text.Refusal(why, ""), text.AssistantsKeptOpen(), text.AssistantsNoFolder()} {
+			if !strings.Contains(on, sentence) {
+				t.Errorf("restart %v: the window that stayed does not say %q:\n%s", restart, sentence, on)
+			}
+		}
+		if at := prefs.(*parts.Scroll).Offset.Y; !read.Checked || at <= 0 {
+			t.Errorf("restart %v: the switch says %v for a permission that still stands, and the screen was moved by %.0f px to it", restart, read.Checked, at)
+		}
+		host.intercept()
+		join(host)
+		if host.closed != 1 || host.restarts != 0 {
+			t.Errorf("restart %v: closed again, the window was closed %d time(s) and asked for %d new one(s)", restart, host.closed, host.restarts)
+		}
 	}
 }
 

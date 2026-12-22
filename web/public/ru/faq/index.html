@@ -209,7 +209,8 @@
     <summary><h2>Может ли мой ИИ-ассистент создать тестовые файлы?</h2></summary>
     <div class="qa-body">
       <p>Да, в Claude, Copilot, Codex, Gemini CLI и других приложениях, которые принимают MCP-сервер. Он выключен, пока вы его не разрешите, работает только в папках, которые вы открыли, и вместо файлов может написать рецепт. Нужна версия новее 0.7.0.</p>
-      <pre><code>tfg mcp allow act --folder ./test-files</code></pre>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
     </div>
   </details>
   <details class="qa">

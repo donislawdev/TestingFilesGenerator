@@ -256,7 +256,8 @@ func newFakeHost(t *testing.T) *fakeHost {
 	// here: the sweep that moved 58 call sites onto this constructor ate this
 	// line too and left the function calling itself. Nothing but reading the
 	// result caught it - go vet compiles infinite recursion happily.
-	h := &fakeHost{assistants: assistants.At(filepath.Join(t.TempDir(), "assistants.json"))}
+	h := &fakeHost{}
+	h.assistants = assistants.At(filepath.Join(t.TempDir(), "assistants.json"))
 	t.Cleanup(func() { join(h) })
 	return h
 }

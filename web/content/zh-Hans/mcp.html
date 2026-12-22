@@ -40,7 +40,7 @@
   <p>
     对上面的第一个请求，服务器返回的就是这份配方。把它保存为 <code>upload.yaml</code> 再运行，用不用助手都行：
   </p>
-  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>{{ .Facts.Docs.Assistants.Recipe }}</code></pre>
   <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
   <p>
     在写入任何内容之前，整个请求都会先检查一遍。如果某种格式做不到那么小，回答会给出它的最小大小，助手就会改正请求，而不是给你一个错误的文件。
@@ -67,7 +67,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
       <pre><code>tfg mcp config claude-code</code></pre>
       <p>
         它认识的名字：
-        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+        {{ range $i, $a := .Facts.Docs.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
       </p>
     </li>
   </ol>

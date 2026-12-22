@@ -208,7 +208,8 @@
     <summary><h2>هل يستطيع مساعد الذكاء الاصطناعي لديّ إنشاء ملفات الاختبار؟</h2></summary>
     <div class="qa-body">
       <p>نعم، في Claude وCopilot وCodex وGemini CLI وغيرها من التطبيقات التي تقبل خادم MCP. هو معطّل إلى أن تسمح به، ويعمل فقط في المجلدات التي تفتحها، ويستطيع أن يكتب وصفة بدل الملفات. يحتاج إلى إصدار أحدث من 0.7.0.</p>
-      <pre><code>tfg mcp allow act --folder ./test-files</code></pre>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
     </div>
   </details>
   <details class="qa">

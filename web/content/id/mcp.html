@@ -50,7 +50,7 @@
     Inilah resep yang dijawab server untuk permintaan pertama di atas. Simpan sebagai
     <code>upload.yaml</code> dan jalankan, dengan atau tanpa asisten:
   </p>
-  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>{{ .Facts.Docs.Assistants.Recipe }}</code></pre>
   <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
   <p>
     Seluruh permintaan diperiksa sebelum apa pun ditulis. Jika sebuah format tidak bisa sekecil itu,
@@ -80,7 +80,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
       <pre><code>tfg mcp config claude-code</code></pre>
       <p>
         Nama yang dikenalnya:
-        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+        {{ range $i, $a := .Facts.Docs.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
       </p>
     </li>
   </ol>

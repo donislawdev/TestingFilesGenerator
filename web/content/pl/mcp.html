@@ -48,7 +48,7 @@
     Tym przepisem serwer odpowiada na pierwszą prośbę z listy wyżej. Zapisz go jako
     <code>upload.yaml</code> i uruchom, z asystentem albo bez niego:
   </p>
-  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>{{ .Facts.Docs.Assistants.Recipe }}</code></pre>
   <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
   <p>
     Cała prośba jest sprawdzana, zanim cokolwiek zostanie zapisane. Gdy format nie może być aż tak mały,
@@ -77,7 +77,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
       <pre><code>tfg mcp config claude-code</code></pre>
       <p>
         Nazwy, które zna:
-        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+        {{ range $i, $a := .Facts.Docs.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
       </p>
     </li>
   </ol>

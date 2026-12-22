@@ -419,7 +419,7 @@
     {
       "q": "Bisakah asisten AI saya membuat file uji?",
       "a": "Ya, di Claude, Copilot, Codex, Gemini CLI, dan aplikasi lain yang menerima server MCP. Server ini mati sampai Anda mengizinkannya, hanya bekerja di folder yang Anda buka, dan bisa menulis resep sebagai ganti file. Diperlukan versi yang lebih baru dari 0.7.0.",
-      "code": "tfg mcp allow act --folder ./test-files"
+      "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
       "q": "Format apa yang akan hadir berikutnya?",

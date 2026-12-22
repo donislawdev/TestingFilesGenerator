@@ -115,13 +115,23 @@ func backticked(values []any) []string {
 // server really answers with.
 func TestTheAssistantPagesShowWhatTheServerOffers(t *testing.T) {
 	facts, public := assistantFacts(t), filepath.Join(repoRoot(t), "web", "public")
-	reference := plainText(t, filepath.Join(public, "docs", "mcp", "index.html"))
+	path := filepath.Join(public, "docs", "mcp", "index.html")
+	reference := plainText(t, path)
+	page, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
 	wanted := map[string]bool{}
 	for _, tool := range facts.Tools {
 		wanted[tool.Name] = true
-		for _, field := range tool.Takes {
-			wanted[field.Name] = true
+		if missing := notInItsOwnPart(string(page), tool); len(missing) > 0 {
+			t.Errorf("the part of the reference about %s does not show that it takes %v", tool.Name, missing)
 		}
+	}
+	// The canary: several tools take a manifest, and none of them is this one.
+	other := site.AssistantTool{Name: "list_catalog", Takes: []site.AssistantField{{Name: "manifest"}}}
+	if missing := notInItsOwnPart(string(page), other); len(missing) != 1 {
+		t.Fatal("what one tool takes is found in the part about another")
 	}
 	for _, app := range facts.Apps {
 		wanted["tfg mcp config "+app.ID], wanted[app.Setup] = true, true
@@ -129,7 +139,7 @@ func TestTheAssistantPagesShowWhatTheServerOffers(t *testing.T) {
 	for _, prompt := range facts.Prompts {
 		wanted[prompt.Name] = true
 	}
-	if len(wanted) < 50 || strings.Contains(reference, "make_coffee") {
+	if len(wanted) < 30 || strings.Contains(reference, "make_coffee") {
 		t.Fatalf("the canary: %d things looked for, and one the server does not have is on the page", len(wanted))
 	}
 	for text := range wanted {
@@ -154,6 +164,20 @@ func TestTheAssistantPagesShowWhatTheServerOffers(t *testing.T) {
 	if pages != len(languages) {
 		t.Errorf("the page about AI assistants is there in %d of %d languages", pages, len(languages))
 	}
+}
+
+// notInItsOwnPart is what a tool takes and no row of its own part of the reference
+// shows. Tools share the names of what they take, so a name found somewhere on
+// the page says nothing about the tool it is missing from.
+func notInItsOwnPart(page string, tool site.AssistantTool) (missing []string) {
+	_, part, _ := strings.Cut(page, `id="`+tool.Anchor()+`">`)
+	part, _, _ = strings.Cut(part, "</section>")
+	for _, field := range tool.Takes {
+		if !strings.Contains(part, "<tr><td><code>"+field.Name+"</code></td>") {
+			missing = append(missing, field.Name)
+		}
+	}
+	return missing
 }
 
 // plainText is a published page the way a reader has it: no tags, and every

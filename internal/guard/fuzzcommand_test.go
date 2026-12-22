@@ -2,6 +2,7 @@ package guard
 
 import (
 	"bytes"
+	"flag"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -96,6 +97,31 @@ func FuzzCommandLine(f *testing.F) {
 			t.Fatalf("tfg %q over %q shows a hidden character as it is: %q", args, given, said)
 		}
 	})
+}
+
+// TestAFlagTypedWithAHiddenCharacterIsShownWithIt types flags that do not exist
+// with a character in them nobody can see, a tab and a line break among them. The
+// flag package repeats such a flag as it was typed, and what comes under it - the
+// help of the command - keeps the lines it is laid out in.
+func TestAFlagTypedWithAHiddenCharacterIsShownWithIt(t *testing.T) {
+	for typed, shown := range map[string]string{
+		"--\u200byes": `-\u200byes`, "--ye\ts": `-ye\ts`, "--yes\nforce": `-yes\nforce`, "---\tx": `---\tx`,
+	} {
+		plain := flag.NewFlagSet("plain", flag.ContinueOnError)
+		var raw bytes.Buffer
+		plain.SetOutput(&raw)
+		if err := plain.Parse([]string{typed}); err == nil || strings.Contains(raw.String(), shown) {
+			t.Fatalf("the canary: the flag package shows %q escaped by itself: %q", typed, raw.String())
+		}
+		for _, command := range []string{"cleanup", "generate", "tool checksum"} {
+			var out, errOut bytes.Buffer
+			code := cli.Run(t.Context(), append(strings.Fields(command), typed), &out, &errOut)
+			first, help, _ := strings.Cut(errOut.String(), "\n")
+			if code != cli.ExitUsage || !strings.HasSuffix(first, shown) || strings.Count(help, "\n") < 5 {
+				t.Errorf("tfg %s %q ended with %d and said %q, with %d line(s) of help under it", command, typed, code, first, strings.Count(help, "\n"))
+			}
+		}
+	}
 }
 
 // dangerous is text that may ask generate for more than a search should make, or

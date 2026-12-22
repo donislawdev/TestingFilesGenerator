@@ -50,6 +50,12 @@ func AssistantsMayAct() string {
 // AssistantsSaving stands there from a press until the change is in the file.
 func AssistantsSaving() string { return say("AssistantsSaving", "Saving...") }
 
+// AssistantsKeptOpen stands over why a change was not saved, when the window was
+// being closed meanwhile.
+func AssistantsKeptOpen() string {
+	return say("AssistantsKeptOpen", "The window did not close, because your last change was not saved. Close it again to leave without it.")
+}
+
 func FieldAssistantApp() string { return say("FieldAssistantApp", "Assistant app") }
 
 // AssistantOther is the last entry of the list of apps, for one that is not on it.

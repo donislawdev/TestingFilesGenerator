@@ -419,7 +419,7 @@
     {
       "q": "Meu assistente de IA pode criar os arquivos de teste?",
       "a": "Sim, no Claude, Copilot, Codex, Gemini CLI e em outros aplicativos que aceitam um servidor MCP. Ele fica desligado até você permitir, funciona só nas pastas que você abre e pode escrever uma receita em vez dos arquivos. É preciso uma versão mais nova que a 0.7.0.",
-      "code": "tfg mcp allow act --folder ./test-files"
+      "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
       "q": "Quais formatos vêm a seguir?",

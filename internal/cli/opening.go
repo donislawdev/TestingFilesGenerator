@@ -41,7 +41,14 @@ func open(name, text string, out, errOut io.Writer) *opening {
 	// Pointed at wherever the set is writing at that moment rather than at
 	// errOut, so a caller that holds the complaint back to answer it better
 	// gets the whole of it, the help included.
-	o.Usage = func() { o.help(o.Output()) }
+	o.Usage = func() {
+		to := o.Output()
+		if complaint, ok := to.(inSight); ok {
+			// The help is laid out in lines, and it is ours.
+			to = complaint.to
+		}
+		o.help(to)
+	}
 	return o
 }
 
@@ -50,11 +57,12 @@ func open(name, text string, out, errOut io.Writer) *opening {
 // That package repeats a flag it does not know as it was typed. A flag copied
 // from a page can hold a character of no width, and then the answer was that
 // -yes is not defined, under a help text listing -yes. Found by FuzzCommandLine
-// on 2026-12-22.
+// on 2026-12-22. Each complaint is one line and one write, so a tab and a line
+// break inside it belong to what was typed and are shown as well.
 type inSight struct{ to io.Writer }
 
 func (s inSight) Write(p []byte) (int, error) {
-	if _, err := io.WriteString(s.to, core.ShownText(string(p))); err != nil {
+	if _, err := fmt.Fprintln(s.to, core.Shown(strings.TrimSuffix(string(p), "\n"))); err != nil {
 		return 0, err
 	}
 	return len(p), nil

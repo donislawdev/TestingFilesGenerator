@@ -104,6 +104,11 @@
     "hash": "sha256-8edf4b609dad",
     "other": "tfg was not found on this computer, so nothing was copied. Assistant apps start tfg, the command line of this program. Install it, or put the folder it is in on PATH, and press Copy setup again."
   },
+  "AssistantsKeptOpen": {
+    "description": "Shown in the window.",
+    "hash": "sha256-a173b38cf519",
+    "other": "The window did not close, because your last change was not saved. Close it again to leave without it."
+  },
   "AssistantsMayAct": {
     "description": "Shown in the window.",
     "hash": "sha256-e1d2df4f72c4",

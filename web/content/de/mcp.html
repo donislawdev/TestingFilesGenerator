@@ -50,7 +50,7 @@
     Mit diesem Rezept antwortet der Server auf die erste Bitte oben. Speichern Sie es als
     <code>upload.yaml</code> und führen Sie es aus, mit oder ohne Assistent:
   </p>
-  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>{{ .Facts.Docs.Assistants.Recipe }}</code></pre>
   <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
   <p>
     Die ganze Anfrage wird geprüft, bevor etwas geschrieben wird. Wenn ein Format nicht so klein sein
@@ -80,7 +80,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
       <pre><code>tfg mcp config claude-code</code></pre>
       <p>
         Diese Namen kennt er:
-        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+        {{ range $i, $a := .Facts.Docs.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
       </p>
     </li>
   </ol>

@@ -419,7 +419,7 @@
     {
       "q": "AIアシスタントにテストファイルを作らせることはできますか。",
       "a": "はい。Claude、Copilot、Codex、Gemini CLIなど、MCPサーバーに対応したアプリでできます。許可するまではオフで、開いたフォルダーの中だけで動き、ファイルの代わりにレシピを書くこともできます。0.7.0より新しいバージョンが必要です。",
-      "code": "tfg mcp allow act --folder ./test-files"
+      "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
       "q": "次に対応する形式は何ですか。",

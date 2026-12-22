@@ -47,7 +47,7 @@
     นี่คือสูตรที่เซิร์ฟเวอร์ตอบสำหรับคำขอแรกด้านบน บันทึกเป็น <code>upload.yaml</code> แล้วรัน
     จะใช้ผู้ช่วยหรือไม่ก็ได้:
   </p>
-  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>{{ .Facts.Docs.Assistants.Recipe }}</code></pre>
   <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
   <p>
     คำขอทั้งหมดถูกตรวจก่อนเขียนอะไรลงไป เมื่อรูปแบบใดเล็กขนาดนั้นไม่ได้ คำตอบจะบอกขนาดเล็กที่สุดของมัน
@@ -76,7 +76,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
       <pre><code>tfg mcp config claude-code</code></pre>
       <p>
         ชื่อที่รู้จัก:
-        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+        {{ range $i, $a := .Facts.Docs.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
       </p>
     </li>
   </ol>

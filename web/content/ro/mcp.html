@@ -48,7 +48,7 @@
     Cu această rețetă răspunde serverul la prima cerere de mai sus. Salveaz-o ca
     <code>upload.yaml</code> și ruleaz-o, cu sau fără asistent:
   </p>
-  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>{{ .Facts.Docs.Assistants.Recipe }}</code></pre>
   <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
   <p>
     Întreaga cerere este verificată înainte să fie scris ceva. Când un format nu poate fi atât de mic,
@@ -78,7 +78,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
       <pre><code>tfg mcp config claude-code</code></pre>
       <p>
         Numele pe care le cunoaște:
-        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+        {{ range $i, $a := .Facts.Docs.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
       </p>
     </li>
   </ol>

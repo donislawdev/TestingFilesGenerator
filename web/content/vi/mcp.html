@@ -47,7 +47,7 @@
     Đây là công thức máy chủ trả lời cho yêu cầu đầu tiên ở trên. Lưu nó thành <code>upload.yaml</code>
     rồi chạy, có hoặc không có trợ lý:
   </p>
-  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>{{ .Facts.Docs.Assistants.Recipe }}</code></pre>
   <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
   <p>
     Toàn bộ yêu cầu được kiểm tra trước khi ghi bất cứ thứ gì. Khi một định dạng không thể nhỏ đến vậy,
@@ -76,7 +76,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
       <pre><code>tfg mcp config claude-code</code></pre>
       <p>
         Những tên nó biết:
-        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+        {{ range $i, $a := .Facts.Docs.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
       </p>
     </li>
   </ol>

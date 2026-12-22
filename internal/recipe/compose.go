@@ -480,7 +480,7 @@ func (p *problems) notUTF8(at, value string, what core.Said) {
 		return
 	}
 	p.add(at, what,
-		core.Says("recipe.ARecipeIsAUTF8File", "a recipe is a UTF-8 file, and text like that would come back from it changed"),
+		core.Says("recipe.SettingsAreWrittenDownAsUTF8", "settings are written down as UTF-8 text, and this one would come back changed"),
 		core.Says("recipe.TypeItAgainOrRename", "type it again, or rename the file or folder it came from"))
 }
 

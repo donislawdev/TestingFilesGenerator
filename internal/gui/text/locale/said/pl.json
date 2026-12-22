@@ -875,7 +875,7 @@
   "recipe.ARangeIsTwoSizesWith": { "hash": "sha256-5a18946381db", "other": "zakres to dwa rozmiary z łącznikiem między nimi" },
   "recipe.AReasonIsOneValueFrom": { "hash": "sha256-0111a952089c", "other": "testowana reguła to jedna wartość z zamkniętej listy" },
   "recipe.ARecipeCanBuildOnA": { "hash": "sha256-0f3adf9d29dc", "other": "przepis może budować na presecie i na niczym innym w tej wersji - nie na innym pliku" },
-  "recipe.ARecipeIsAUTF8File": { "hash": "sha256-644d4c52f68f", "other": "przepis jest plikiem UTF-8 i taki tekst wróciłby z niego zmieniony" },
+  "recipe.SettingsAreWrittenDownAsUTF8": { "hash": "sha256-4de6f889b374", "other": "ustawienia są zapisywane jako tekst UTF-8, a to wróciłoby zmienione" },
   "recipe.ARecipeIsOneDocumentAnd": { "hash": "sha256-01123bae35c4", "other": "przepis to jeden dokument, a wszystko po pierwszym separatorze zostałoby pominięte bez słowa" },
   "recipe.ARecipeThatBuildsOnA": { "hash": "sha256-e559b6752421", "other": "przepis budujący na presecie czyta czytnik, który najpierw rozwija preset, a ten tego nie robi" },
   "recipe.ARecipeWithoutTargetsHasNothing": { "hash": "sha256-f69e05f3bab1", "other": "przepis bez partii nie ma czego wytworzyć" },

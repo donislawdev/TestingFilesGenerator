@@ -419,7 +419,7 @@
     {
       "q": "我的 AI 助手能生成测试文件吗？",
       "a": "能，在 Claude、Copilot、Codex、Gemini CLI 以及其他支持 MCP 服务器的应用里都可以。在你允许之前它是关闭的，只在你开放的文件夹里工作，也可以不生成文件而是写一份配方。需要比 0.7.0 更新的版本。",
-      "code": "tfg mcp allow act --folder ./test-files"
+      "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
       "q": "接下来会支持哪些格式？",

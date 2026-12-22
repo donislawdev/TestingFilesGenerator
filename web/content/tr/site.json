@@ -419,7 +419,7 @@
     {
       "q": "Yapay zekâ asistanım test dosyalarını oluşturabilir mi?",
       "a": "Evet, Claude, Copilot, Codex, Gemini CLI ve MCP sunucusu kabul eden diğer uygulamalarda. Siz izin verene kadar kapalıdır, yalnızca açtığınız klasörlerde çalışır ve dosyalar yerine bir tarif yazabilir. 0.7.0'dan yeni bir sürüm gerekir.",
-      "code": "tfg mcp allow act --folder ./test-files"
+      "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
       "q": "Sırada hangi biçimler var?",

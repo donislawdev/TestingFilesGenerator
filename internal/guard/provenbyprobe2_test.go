@@ -220,6 +220,10 @@ var probedPart2 = map[string]string{
 		"change was not saved: red both times.",
 	"TestClosingTheWindowWaitsForThePermissionToBeWritten": "its own canary, the file must be unchanged while another program " +
 		"has the turn - and broken on 2026-12-22 by closing without asking whether a change is being written: red.",
+	"TestAChangeThatWasNotSavedKeepsTheWindowOpen": "its own canary, the file must still allow what it allowed - and broken on 2026-12-22 by letting the " +
+		"window go all the same, by asking for the restart before the end, by leaving the screen where it was and by " +
+		"reading the file while the window starts: red each time.",
+	"TestAFlagTypedWithAHiddenCharacterIsShownWithIt": "its own canary, the flag package alone repeats such a flag as it was typed.",
 	"TestTheSetupCopiedInTheWindowStartsTheTfgOfThisComputer": "broken on 2026-12-22 by naming tfg without its path: red " +
 		"at the first app. The last press, with no tfg to find, must leave the clipboard empty.",
 	"TestAnAssistantIsNotKeptWaitingByAPipe": "red on macOS on 2026-12-22 while a pipe given as the folder to compare was " +
@@ -234,5 +238,5 @@ var probedPart2 = map[string]string{
 	"TestTwoProgramsChangingThePermissionLoseNothing":       "its own canary - two programs that do not take turns lose a folder.",
 	"TestAPermissionLeftHalfChangedCanStillBeChanged":       "broken on 2026-12-22 by never taking over a lock left behind, and by writing a file too long to read: red both times.",
 	"TestTheAssistantPagesShowWhatTheServerOffers": "broken on 2026-12-22 by renaming a tool in the server and not on the " +
-		"page, and by a recipe with a key it does not have: red both times.",
+		"page, by a recipe with a key it does not have, and by a row left out of one tool while another has the same: red each time.",
 }

@@ -48,7 +48,7 @@
     Tímto receptem server odpovídá na první prosbu výše. Uložte ho jako <code>upload.yaml</code> a
     spusťte, s asistentem nebo bez něj:
   </p>
-  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>{{ .Facts.Docs.Assistants.Recipe }}</code></pre>
   <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
   <p>
     Celá žádost se zkontroluje dřív, než se cokoli zapíše. Když formát nemůže být tak malý, odpověď
@@ -77,7 +77,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
       <pre><code>tfg mcp config claude-code</code></pre>
       <p>
         Názvy, které zná:
-        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+        {{ range $i, $a := .Facts.Docs.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
       </p>
     </li>
   </ol>

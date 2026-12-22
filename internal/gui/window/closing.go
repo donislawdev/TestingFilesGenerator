@@ -33,9 +33,15 @@ type closing struct {
 	// busy is the state of the same screens, asked whether there is anything
 	// to wait for at all.
 	busy []*busy
-	// saving is whether something a person changed is still being written, which
-	// no screen is busy with and which is waited for all the same.
-	saving func() bool
+	// changes is what a person changed that may still be being written, which no
+	// screen is busy with and which is waited for all the same.
+	changes interface {
+		Saving() bool
+		NotSaved() bool
+	}
+	// back puts the screens back in the window, on the one that says why a change
+	// was not saved.
+	back func()
 	// quiet is the window's wait for quiet (tidy.go), called off with the rest.
 	quiet interface{ Stop() }
 
@@ -51,8 +57,10 @@ type closing struct {
 	// begun is whether the way out has been taken, so a second press of the
 	// close button while the window waits does nothing.
 	begun bool
-	// gone is closed once the window has been let go after a wait, for
-	// Settled. Nil until a wait begins.
+	// again is whether the program starts again once the window is gone.
+	again bool
+	// gone is closed once a wait is over, whether the window has been let go or
+	// stays, for Settled. Nil until a wait begins.
 	gone chan struct{}
 }
 
@@ -69,7 +77,7 @@ const tabClosing = "closing"
 // so calling it alone would skip the runs and the folder.
 func closeCleanly(h Host, c *closing) *closing {
 	c.host = h
-	h.SetCloseIntercept(c.leave)
+	h.SetCloseIntercept(func() { c.leave(false) })
 	return c
 }
 
@@ -87,18 +95,23 @@ func closeCleanly(h Host, c *closing) *closing {
 // stopped while another is still winding down is a screen whose Generate works
 // again, and a run started there after the wait had passed it would be ended
 // in the middle of a file when the window goes.
-func (c *closing) leave() {
+//
+// A change that could not be saved calls the way out off. The window is the only
+// place that can say so, and a person who has just switched assistants off would
+// go away believing it. The next press of the close button closes it.
+func (c *closing) leave(again bool) {
 	if c.begun {
 		return
 	}
-	c.begun = true
+	c.begun, c.again = true, again
 	c.quiet.Stop()
 	if screen, ok := c.working[*c.showing]; ok {
 		c.host.Remembered().RememberDirectory(screen.OutDir())
 		c.host.Remembered().RememberNumbersIfTaken(screen.NumbersIfTaken())
 	}
-	if !anyBusy(c.busy) && !c.saving() {
-		c.host.Close()
+	saving, looked := c.changes.Saving(), *c.looking
+	if !anyBusy(c.busy) && !saving {
+		c.letGo()
 		return
 	}
 	*c.looking = tabClosing
@@ -109,12 +122,51 @@ func (c *closing) leave() {
 		for _, screen := range c.screens {
 			screen.Stop()
 		}
-		fyne.Do(func() { c.host.Close() })
+		fyne.Do(func() { c.waited(saving, looked) })
 		close(gone)
 	}()
 }
 
-// Settled waits for a window that is closing to have closed, for a guard - the
+// waited is the end of the wait. saving is whether a change was being written when
+// it began, and looked the tab that was on show.
+func (c *closing) waited(saving bool, looked string) {
+	if !saving || !c.changes.NotSaved() {
+		c.letGo()
+		return
+	}
+	c.begun, *c.looking = false, looked
+	c.back()
+}
+
+// backToPreferences puts the screens back in a window that was closing, on the
+// Preferences screen, which says what was not saved.
+func backToPreferences(h Host, tabs *parts.Tabs, tabbed fyne.CanvasObject, prefs *Preferences) func() {
+	return func() {
+		h.SetContent(tabbed)
+		tabs.Select(tabCalled(tabs, tabPrefs))
+		prefs.KeptOpen()
+	}
+}
+
+// tabCalled is the tab with an id, or nil.
+func tabCalled(tabs *parts.Tabs, id string) *parts.Tab {
+	for _, tab := range tabs.Items() {
+		if tab.ID == id {
+			return tab
+		}
+	}
+	return nil
+}
+
+// letGo closes the window.
+func (c *closing) letGo() {
+	if c.again {
+		c.host.RestartWhenClosed()
+	}
+	c.host.Close()
+}
+
+// Settled waits for a window that is closing to have closed or stayed, for a guard - the
 // same seam as runner.Settled. Returns at once when no wait has begun.
 func (c *closing) Settled() {
 	if c.gone != nil {

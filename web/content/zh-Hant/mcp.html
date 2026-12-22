@@ -40,7 +40,7 @@
   <p>
     對上面的第一個請求，伺服器回覆的就是這份配方。把它存成 <code>upload.yaml</code> 再執行，用不用助理都行：
   </p>
-  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>{{ .Facts.Docs.Assistants.Recipe }}</code></pre>
   <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
   <p>
     在寫入任何內容之前，整個請求都會先檢查一遍。如果某種格式做不到那麼小，回覆會給出它的最小大小，助理就會改正請求，而不是給你一個錯誤的檔案。
@@ -67,7 +67,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
       <pre><code>tfg mcp config claude-code</code></pre>
       <p>
         它認得的名稱：
-        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+        {{ range $i, $a := .Facts.Docs.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
       </p>
     </li>
   </ol>

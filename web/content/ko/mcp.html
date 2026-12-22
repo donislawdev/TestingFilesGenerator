@@ -42,7 +42,7 @@
   <p>
     위의 첫 번째 요청에 서버는 이 레시피로 답합니다. <code>upload.yaml</code>로 저장하고, 어시스턴트가 있든 없든 실행하세요:
   </p>
-  <pre><code>{{ .Facts.Assistants.Recipe }}</code></pre>
+  <pre><code>{{ .Facts.Docs.Assistants.Recipe }}</code></pre>
   <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
   <p>
     무언가를 쓰기 전에 요청 전체를 검사합니다. 어떤 형식이 그만큼 작아질 수 없으면 답에 가능한 가장 작은 크기가 나오므로, 어시스턴트는 잘못된 파일을 주는 대신 요청을 고칩니다.
@@ -70,7 +70,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
       <pre><code>tfg mcp config claude-code</code></pre>
       <p>
         아는 이름:
-        {{ range $i, $a := .Facts.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+        {{ range $i, $a := .Facts.Docs.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
       </p>
     </li>
   </ol>

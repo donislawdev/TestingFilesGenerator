@@ -114,10 +114,11 @@ whose test suites depend on it.
   has to see it, and a line at the end of the last part of `provenByProbe`
   (`internal/guard/provenbyprobe2_test.go` today) says which fault. A test that
   guards a promise to the user - the files and data written, the network,
-  secrets, the signing of a release - gets an entry in
-  `internal/guard/mutation/entries.py` instead, which breaks the code on
-  purpose. One entry for a test, and no more. A test that is not proven yet goes
-  on the list in `internal/guard/mutationcoverage_test.go`.
+  secrets, the signing of a release - and cannot plant its own fault gets an
+  entry in `internal/guard/mutation/entries.py` instead, which breaks the code
+  on purpose. One entry for a test, at most three in a pull request, and none
+  for a fuzz target. A test that is not proven yet goes on the list in
+  `internal/guard/mutationcoverage_test.go`.
 - **Words a user reads are English, with a flat hyphen and no semicolons.** That
   covers the README, the changelog, `--help`, every message, and every comment
   in the code. A test enforces the punctuation.

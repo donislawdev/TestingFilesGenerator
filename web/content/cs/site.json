@@ -419,7 +419,7 @@
     {
       "q": "Může testovací soubory vytvořit můj AI asistent?",
       "a": "Ano, v Claude, Copilotu, Codexu, Gemini CLI a dalších aplikacích, které přijímají MCP server. Je vypnutý, dokud ho nepovolíte, pracuje jen ve složkách, které otevřete, a místo souborů může napsat recept. Potřebuje verzi novější než 0.7.0.",
-      "code": "tfg mcp allow act --folder ./test-files"
+      "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
       "q": "Které formáty přijdou dál?",

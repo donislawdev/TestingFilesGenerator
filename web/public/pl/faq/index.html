@@ -209,7 +209,8 @@
     <summary><h2>Czy mój asystent AI może zrobić pliki testowe?</h2></summary>
     <div class="qa-body">
       <p>Tak, w Claude, Copilocie, Codexie, Gemini CLI i innych aplikacjach, które przyjmują serwer MCP. Jest wyłączony, dopóki na niego nie pozwolisz, działa tylko w folderach, które otworzysz, i zamiast plików może napisać przepis. Potrzebuje wersji nowszej niż 0.7.0.</p>
-      <pre><code>tfg mcp allow act --folder ./test-files</code></pre>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
     </div>
   </details>
   <details class="qa">
