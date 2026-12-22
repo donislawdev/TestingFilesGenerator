@@ -424,6 +424,7 @@ func engineTarget(t recipe.Target) engine.Target {
 		Label:            t.Label,
 		Notes:            engine.Notes(t.Notes),
 		Properties:       t.Properties,
+		Damage:           t.Damage,
 	}
 }
 

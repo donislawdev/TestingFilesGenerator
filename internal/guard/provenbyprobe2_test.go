@@ -167,4 +167,9 @@ var probedPart2 = map[string]string{
 		"and broken on 2026-12-21 by leaving default_by out: red for both listings.",
 	"TestEveryWholeTreeTestRunStatesItsOwnTimeout": "it asserts that it found the runs it judges - " +
 		"and broken on 2026-12-21 by taking -timeout off the guards of a part in ci.yml: red with the name of that step.",
+	// Damage lost between the window and the engine, 2026-12-22. Both were
+	// written before the fix, on the code of 0.7.0.
+	"TestARunOfBatchesFromTheWindowIsReallyDamaged": "red on 0.7.0 as it was released: the first byte of the file was whole and the manifest recorded no damage.",
+	"TestAPresetThatDamagesFilesIsTheSameOnBothSurfaces": "it asserts that the preset damages something - " +
+		"and red on 0.7.0 as it was released, for all seven damaged files of pdf-intake.",
 }
