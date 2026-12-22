@@ -85,18 +85,9 @@ type presetEntry struct {
 }
 
 func presetEntryFor(p preset.Preset) presetEntry {
-	params := make([]propertyEntry, 0, len(p.Parameters))
-	for _, param := range p.Parameters {
-		params = append(params, propertyEntry{
-			Name: param.Name, Kind: string(param.Kind),
-			Min: param.Min, Max: param.Max, Unit: param.Unit,
-			Choices: param.Choices, Default: param.Default, Detail: param.Detail,
-			DefaultBy: defaultByOf(param),
-		})
-	}
 	return presetEntry{
 		ID: p.ID, Title: p.Title, Question: p.Question,
-		Parameters: params, Reads: p.Reads,
+		Parameters: propertyEntriesFor(p.Parameters), Reads: p.Reads,
 		Requires: p.Requires, Catches: p.Catches,
 	}
 }
@@ -338,8 +329,7 @@ func describingFlagsBeside(p preset.Preset, given map[string]bool) []string {
 func targetsFromPreset(fs *flag.FlagSet, g *generateOpts, given map[string]bool, opt *engine.Options, errOut io.Writer) ([]engine.Target, int) {
 	p, err := preset.Get(g.presetID)
 	if err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return nil, classify(err)
+		return nil, refused(errOut, err)
 	}
 	if bad := describingFlagsBeside(p, given); len(bad) > 0 {
 		fmt.Fprintf(errOut,
@@ -350,18 +340,15 @@ func targetsFromPreset(fs *flag.FlagSet, g *generateOpts, given map[string]bool,
 
 	expanded, err := preset.Expand(g.presetID, givenPresetArgs(fs, p))
 	if err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return nil, classify(err)
+		return nil, refused(errOut, err)
 	}
 	rec, err := recipe.Parse(expanded.Source, g.presetID)
 	if err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return nil, classify(err)
+		return nil, refused(errOut, err)
 	}
 	hash, err := recipe.Hash(expanded.Source)
 	if err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return nil, classify(err)
+		return nil, refused(errOut, err)
 	}
 
 	sayNotes(expanded.Notes(), errOut)

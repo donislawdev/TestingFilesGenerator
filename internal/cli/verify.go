@@ -4,7 +4,6 @@ package cli
 import (
 	"context"
 	"errors"
-	"flag"
 	"fmt"
 	"io"
 	"maps"
@@ -19,14 +18,7 @@ import (
 
 // verify compares a directory against a manifest an earlier run wrote.
 func verify(ctx context.Context, args []string, out, errOut io.Writer) int {
-	fs := flag.NewFlagSet("verify", flag.ContinueOnError)
-	fs.SetOutput(errOut)
-	against := fs.String("against", "", "directory to check. Defaults to the directory holding the manifest")
-	asJSON := fs.Bool("json", false, "write the report to stdout as JSON")
-	var memory memoryValue
-	checkingMemoryFlag(fs, &memory)
-	usage := func(w io.Writer) {
-		fmt.Fprint(w, `tfg verify - check that a directory still matches a manifest.
+	fs := open("verify", `tfg verify - check that a directory still matches a manifest.
 
 Reports files that are missing, files nobody asked for, and files whose
 content has changed. The directory is always a local one.
@@ -35,28 +27,14 @@ Usage:
   tfg verify <manifest.json> [--against <dir>]
 
 Flags:
-`)
-		fs.SetOutput(w)
-		printFlags(fs)
-		fs.SetOutput(errOut)
-	}
-	fs.Usage = func() { usage(errOut) }
-	if helpRequested(args) {
-		usage(out)
-		return ExitOK
-	}
-	leading, rest := splitLeadingPath(args)
-	if err := fs.Parse(rest); err != nil {
-		return ExitUsage
-	}
-	path, ok := onePath(leading, fs)
+`, out, errOut)
+	against := fs.String("against", "", "directory to check. Defaults to the directory holding the manifest")
+	asJSON := fs.Bool("json", false, "write the report to stdout as JSON")
+	var memory memoryValue
+	checkingMemoryFlag(fs.FlagSet, &memory)
+	path, code, ok := fs.oneFile(args, "manifest", "out/manifest.json")
 	if !ok {
-		fmt.Fprintln(errOut, "tfg: verify takes one manifest file. Example: tfg verify out/manifest.json")
-		return ExitUsage
-	}
-	if err := mustBeFile(path, "manifest.json", "verify"); err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", err)
-		return ExitUsage
+		return code
 	}
 
 	claims, code, ok := claimsOf(ctx, path, memory.Memory, "verify was interrupted while reading the manifest and checked nothing.", errOut)
@@ -85,8 +63,7 @@ Flags:
 	// outside the directory used to arrive here as exit code 130.
 	if verifyErr != nil {
 		if !errors.Is(verifyErr, context.Canceled) {
-			fmt.Fprintf(errOut, "tfg: %s\n", describeError(verifyErr))
-			return classify(verifyErr)
+			return refused(errOut, verifyErr)
 		}
 		fmt.Fprintf(errOut, "tfg: verify was interrupted after %s and did not check everything.\n", core.Count(len(diffs), "difference", "differences"))
 		for _, d := range diffs {

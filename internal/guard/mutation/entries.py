@@ -414,9 +414,9 @@ MUTATIONS = [
     ),
     (
         "asking for help is not recognised, so it falls through as a mistake",
-        "internal/cli/cli.go",
-        '\t\tcase "-h", "-help", "--help":\n\t\t\treturn true',
-        '\t\tcase "-h", "-help", "--help":\n\t\t\treturn false',
+        "internal/cli/opening.go",
+        "\t\tcase \"-h\", \"-help\", \"--help\":\n\t\t\treturn true",
+        "\t\tcase \"-h\", \"-help\", \"--help\":\n\t\t\treturn false",
         "TestAskingForHelpIsNotAMistake",
     ),
     (
@@ -987,8 +987,8 @@ MUTATIONS = [
         # readable list, which had nothing in it to build from.
         "the joint limit stops reaching anything that is not prose",
         "internal/cli/formats.go",
-        "Label: string(d.Label), Properties: props, JointLimits: jointsOf(d),",
-        "Label: string(d.Label), Properties: props,",
+        "Properties: propertyEntriesFor(d.Properties), JointLimits: jointsOf(d),",
+        "Properties: propertyEntriesFor(d.Properties),",
         "TestTheJointLimitReachesMachineOutput",
     ),
     (
@@ -1499,8 +1499,8 @@ MUTATIONS = [
     ),
     (
         "a path before the flags stops being accepted",
-        "internal/cli/cli.go",
-        "case leading != \"\" && fs.NArg() == 0:",
+        "internal/cli/opening.go",
+        "case leading != \"\" && o.NArg() == 0:",
         "case false:",
         "TestAPathIsAcceptedBeforeOrAfterTheFlags",
     ),
@@ -1872,7 +1872,7 @@ MUTATIONS = [
         # the same command line would produce.
         "eject expands on the defaults rather than on what was given",
         "internal/cli/presetcmd.go",
-        "expanded, err := preset.Expand(id, givenPresetArgs(fs, p))",
+        "expanded, err := preset.Expand(id, givenPresetArgs(fs.FlagSet, p))",
         "expanded, err := preset.Expand(id, nil)",
         "TestEjectingAPresetAndRunningItGivesTheSameRunBackDefaultsIncluded",
     ),
@@ -2290,8 +2290,8 @@ MUTATIONS = [
     (
         "a recipe past the ceiling goes back to being a fault of the tool",
         "internal/cli/errors.go",
-        "if errors.As(err, &recipeTooLarge) {",
-        "if errors.As(err, &recipeTooLarge) && false {",
+        "{is[*recipe.TooLargeError], ExitRecipe},",
+        "{is[*recipe.TooLargeError], ExitRuntime},",
         "TestARecipeTooLargeToBeWrittenByHandIsRefused",
     ),
     (
@@ -2525,8 +2525,8 @@ MUTATIONS = [
     (
         "a chain that cuts away what it added comes back as a format problem, telling a script to try another format",
         "internal/cli/errors.go",
-        "\tif errors.As(err, &eaten) {\n\t\treturn ExitUsage, true",
-        "\tif errors.As(err, &eaten) {\n\t\treturn ExitFormat, true",
+        "{is[*damage.EatenError], ExitUsage},",
+        "{is[*damage.EatenError], ExitFormat},",
         "TestAChainThatCutsAwayWhatItAddedIsRefused",
     ),
     (
@@ -3667,8 +3667,8 @@ MUTATIONS = [
     (
         "the machine readable damage list keeps the names and drops the settings",
         "internal/cli/damagecmd.go",
-        "\t\tSmallestFileBytes: defaultFloor(d), Parameters: params,",
-        "\t\tSmallestFileBytes: defaultFloor(d), Parameters: params[:0],",
+        "Parameters: propertyEntriesFor(d.Parameters),",
+        "Parameters: propertyEntriesFor(d.Parameters[:0]),",
         "TestTheMachineReadableDamageListCarriesTheWholeDeclaration",
     ),
     (
@@ -3680,9 +3680,9 @@ MUTATIONS = [
     ),
     (
         "the format list answers about the first of two names instead of refusing",
-        "internal/cli/formats.go",
-        "\twanted, ok := atMostOneName(leading, fs, errOut)\n\tif !ok {\n\t\treturn ExitUsage\n\t}",
-        "\twanted, ok := atMostOneName(leading, fs, errOut)\n\tif !ok && false {\n\t\treturn ExitUsage\n\t}",
+        "internal/cli/opening.go",
+        "\tcase 1:\n\t\treturn names[0], ExitOK, true",
+        "\tdefault:\n\t\treturn names[0], ExitOK, true",
         "TestAListingCommandRefusesANameItCannotAnswerAbout",
     ),
     (

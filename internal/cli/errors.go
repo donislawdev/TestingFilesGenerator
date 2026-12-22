@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -177,25 +178,28 @@ func patternGiven(path, command, takes, instead string) error {
 		"and bash does the same when no file matches it. %s", core.Shown(path), command, takes, instead)
 }
 
+// refused says why a command stops, and gives the code it ends with.
+func refused(errOut io.Writer, err error) int {
+	fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
+	return classify(err)
+}
+
 // classify turns an error into an exit code.
 //
 // The mapping lives here and nowhere else, and it works on error types rather
 // than on message text. Anything unrecognised becomes a runtime error, which
 // is the honest answer for a failure the tool did not anticipate.
 //
-// Split into three by what the error is about rather than left as one chain.
-// The chain reached the ceiling on function length, and cutting it where the
-// subject changes is the cut that costs nothing to read: a caller still asks
-// one question and gets one number.
+// The kinds that carry nothing but their type are the table below, and the rest
+// are asked here.
 func classify(err error) int {
 	if code, ok := classifyTool(err); ok {
 		return code
 	}
-	if code, ok := classifyRequest(err); ok {
-		return code
-	}
-	if code, ok := classifyReading(err); ok {
-		return code
+	for _, kind := range refusalCodes {
+		if kind.is(err) {
+			return kind.code
+		}
 	}
 	if errors.Is(err, context.Canceled) {
 		return ExitInterrupted
@@ -235,90 +239,52 @@ func classifyTool(err error) (int, bool) {
 	return 0, false
 }
 
-// classifyRequest covers what was asked for: the recipe, the preset and what
-// the format can deliver.
-func classifyRequest(err error) (int, bool) {
-	var recipeErr *engine.RecipeError
-	if errors.As(err, &recipeErr) {
-		return ExitRecipe, true
-	}
-	var invalid *recipe.ValidationError
-	if errors.As(err, &invalid) {
-		return ExitRecipe, true
-	}
-	var syntax *recipe.SyntaxError
-	if errors.As(err, &syntax) {
-		return ExitRecipe, true
-	}
-	// A recipe too large to read is a recipe problem, the same as one that does
-	// not parse. The command checks the size on the directory entry and answers
-	// this itself, so the path here is the narrow one: the file grew between
-	// that look and the read, and recipe.Parse asks again on the bytes it got.
-	// Without this the answer was RUNTIME, which tells CI to file a report
-	// against this tool for a file somebody handed it - the same mistake the
-	// manifest twin of this error already had a comment about.
-	var recipeTooLarge *recipe.TooLargeError
-	if errors.As(err, &recipeTooLarge) {
-		return ExitRecipe, true
-	}
-	// Same class, one more shape: a recipe whose collections nest far enough to
-	// exhaust this machine - in either style, since 2026-09-06, because block
-	// lists reach the same depth in two bytes a level and carry no bracket. A
-	// fact about the document rather than a fault of ours, so it ends the way a
-	// recipe that will not parse does.
-	var recipeTooDeep *recipe.TooDeepError
-	if errors.As(err, &recipeTooDeep) {
-		return ExitRecipe, true
-	}
+// is says whether err is a T or wraps one.
+func is[T error](err error) bool {
+	var target T
+	return errors.As(err, &target)
+}
+
+// refusalCodes is the exit code of every kind of refusal, asked from the top,
+// so an error that wraps another is filed by the first of the two standing here.
+var refusalCodes = []struct {
+	is   func(error) bool
+	code int
+}{
+	// What was asked for. A recipe that says something wrong, or that cannot be
+	// read as one: too large, and nested far enough to exhaust this machine -
+	// in either style, since 2026-09-06, because block lists reach the same
+	// depth in two bytes a level and carry no bracket. The command looks at the
+	// size on the directory entry and answers that itself, so the error arrives
+	// here only for a file that grew between the look and the read. Each is a
+	// fact about the document, and RUNTIME would tell CI to file a report
+	// against this tool for a file somebody handed it.
+	{is[*engine.RecipeError], ExitRecipe},
+	{is[*recipe.ValidationError], ExitRecipe},
+	{is[*recipe.SyntaxError], ExitRecipe},
+	{is[*recipe.TooLargeError], ExitRecipe},
+	{is[*recipe.TooDeepError], ExitRecipe},
 	// Two parts of one recipe saying different things about the same archive
 	// is a recipe problem, like a boundary stated beside a size.
-	var conflict *format.ContentsConflictError
-	if errors.As(err, &conflict) {
-		return ExitRecipe, true
-	}
-	var badProp *format.UnknownPropertyError
-	if errors.As(err, &badProp) {
-		return ExitUsage, true
-	}
+	{is[*format.ContentsConflictError], ExitRecipe},
+	{is[*format.UnknownPropertyError], ExitUsage},
 	// A preset id nobody registered is a typo in the invocation, which is what
 	// USAGE means. Deliberately not the code an unknown format gets: a format
 	// can arrive from inside a recipe, where it describes a request rather than
 	// something somebody just typed, and a preset id only ever comes from the
 	// command line.
-	var unknownPreset *preset.UnknownPresetError
-	if errors.As(err, &unknownPreset) {
-		return ExitUsage, true
-	}
-	if code, ok := classifyDamage(err); ok {
-		return code, true
-	}
-	if code, ok := classifyFormat(err); ok {
-		return code, true
-	}
-	return 0, false
-}
+	{is[*preset.UnknownPresetError], ExitUsage},
 
-// classifyDamage covers what was asked to be broken.
-//
-// Its own function rather than more of classifyRequest, which crossed the
-// line the crowding guard draws at sixty lines when the setting refusal
-// arrived. Asked before classifyFormat, for the reason the last branch gives.
-func classifyDamage(err error) (int, bool) {
-	// A damage this build does not know is a typo in the invocation, the same
-	// class as an unknown preset - a recipe naming one is refused while the
-	// recipe is read, so anything reaching here came off the command line.
-	var unknownDamage *damage.UnknownError
-	if errors.As(err, &unknownDamage) {
-		return ExitUsage, true
-	}
+	// What was asked to be broken. A damage this build does not know is a typo
+	// in the invocation, the same class as an unknown preset - a recipe naming
+	// one is refused while the recipe is read, so anything reaching here came
+	// off the command line.
+	{is[*damage.UnknownError], ExitUsage},
 	// A file smaller than the damage it was given is the same class as a size
 	// below a format's minimum: the request is well formed and nothing here can
 	// deliver it. It gets the same code for that reason rather than by
 	// resemblance.
-	var tooSmall *damage.TooSmallError
-	if errors.As(err, &tooSmall) {
-		return ExitFormat, true
-	}
+	{is[*damage.TooSmallError], ExitFormat},
 	// Damaging a file and declaring it will be accepted is two flags that
 	// cancel each other, which is a fault in the invocation rather than a
 	// request no format can meet - the same conflict stands for all of them.
@@ -328,166 +294,72 @@ func classifyDamage(err error) (int, bool) {
 	// Anything arriving here came off the command line: a recipe declaring the
 	// same pair is refused while the recipe is read, with the address of the
 	// target and code 3 beside its other problems. O199.
-	var impossible *damage.ExpectationConflictError
-	if errors.As(err, &impossible) {
-		return ExitUsage, true
-	}
+	{is[*damage.ExpectationConflictError], ExitUsage},
 	// The same class, for the same reason: a list of damages that cuts away
-	// what it added, and a damage that changes the length of an archive sized
-	// by what it holds, are wrong whatever format or size is asked for. The fix
-	// is in the invocation - the order of the flags, or a size.
-	var eaten *damage.EatenError
-	if errors.As(err, &eaten) {
-		return ExitUsage, true
-	}
-	var unsized *damage.NeedsSizeError
-	if errors.As(err, &unsized) {
-		return ExitUsage, true
-	}
-	var overwritten *damage.OverwrittenError
-	if errors.As(err, &overwritten) {
-		return ExitUsage, true
-	}
+	// what it added or writes over it, and a damage that changes the length of
+	// an archive sized by what it holds, are wrong whatever format or size is
+	// asked for. The fix is in the invocation - the order of the flags, or a
+	// size.
+	{is[*damage.EatenError], ExitUsage},
+	{is[*damage.NeedsSizeError], ExitUsage},
+	{is[*damage.OverwrittenError], ExitUsage},
 	// A damage made for the structure of other formats is well formed, and
 	// this format has nothing it could break - the class of a size below the
 	// minimum. A script walking formats and damages reads it as a pair to
 	// skip.
-	var aimed *damage.PlaceError
-	if errors.As(err, &aimed) {
-		return ExitFormat, true
-	}
-	// The same class once more: a setting a damage does not take, or a value
-	// it does not allow, is wrong for every format and size. Asked before
-	// classifyFormat on purpose, because the refusal it wraps is the one a
-	// format setting out of range ends with FORMAT for - and that one is a fact
-	// about the format, which this is not.
-	var setting *damage.SettingError
-	if errors.As(err, &setting) {
-		return ExitUsage, true
-	}
-	return 0, false
-}
+	{is[*damage.PlaceError], ExitFormat},
+	// A setting a damage does not take, or a value it does not allow, is wrong
+	// for every format and size. It stands above the formats on purpose,
+	// because the refusal it wraps is the one a format setting out of range
+	// ends with FORMAT for - and that one is a fact about the format, which
+	// this is not.
+	{is[*damage.SettingError], ExitUsage},
 
-// classifyFormat is the one class the frozen table gives its own code: the
-// request is well formed and no format here can deliver it.
-func classifyFormat(err error) (int, bool) {
-	var belowMin *format.BelowMinimumError
-	if errors.As(err, &belowMin) {
-		return ExitFormat, true
-	}
-	// The other end of the same range. A size the format is too small to
-	// describe is the same class as one it is too large to reach: the request
-	// is well formed and no format here can deliver it.
-	var aboveMax *format.AboveMaximumError
-	if errors.As(err, &aboveMax) {
-		return ExitFormat, true
-	}
-	var unknown *format.UnknownFormatError
-	if errors.As(err, &unknown) {
-		return ExitFormat, true
-	}
-	// A format that holds nothing being asked to hold something, and a
-	// container asked to nest, are both "this format cannot do that" - the
-	// same class as a size below the minimum.
-	var notContainer *format.NotAContainerError
-	if errors.As(err, &notContainer) {
-		return ExitFormat, true
-	}
-	var nesting *format.NestingUnsupportedError
-	if errors.As(err, &nesting) {
-		return ExitFormat, true
-	}
-	// A file inside that its own format cannot make is a request no format
-	// here can deliver, the same class as a size below the minimum. It ended
-	// with RUNTIME, a fault of this program, until 2026-12-15 (O378).
-	var member *format.MemberRefusedError
-	if errors.As(err, &member) {
-		return ExitFormat, true
-	}
+	// What the frozen table gives its own code: the request is well formed and
+	// no format here can deliver it. A size too small or too large, a format
+	// that holds nothing asked to hold something, a container asked to nest,
+	// and a file inside that its own format cannot make - which ended with
+	// RUNTIME, a fault of this program, until 2026-12-15 (O378).
+	{is[*format.BelowMinimumError], ExitFormat},
+	{is[*format.AboveMaximumError], ExitFormat},
+	{is[*format.UnknownFormatError], ExitFormat},
+	{is[*format.NotAContainerError], ExitFormat},
+	{is[*format.NestingUnsupportedError], ExitFormat},
+	{is[*format.MemberRefusedError], ExitFormat},
 	// A setting the format cannot carry is the same class again: the request
 	// is well formed and this file format has nowhere to put it. Deliberately
 	// not the code a misspelt key gets - that one is a typo in what somebody
 	// typed, and this one is true of the format itself.
-	var unsupported *format.UnsupportedSettingError
-	if errors.As(err, &unsupported) {
-		return ExitFormat, true
-	}
-	// A value outside what the format declares is a request the format cannot
-	// deliver, which is what FORMAT means - the same class as a size below the
-	// minimum. It used to fall through to RUNTIME, so "--set width=abc" told
-	// CI this program had a bug rather than that the value was wrong.
-	var badValue *format.PropertyValueError
-	if errors.As(err, &badValue) {
-		return ExitFormat, true
-	}
-	// A set the build cannot complete is a request no format here can deliver -
-	// the same class as a size below the minimum, and usually literally that,
-	// since it is the floor of a format that puts the smallest step out of
-	// reach. Refusing the whole set rather than the part that fits is PR7: the
-	// files nearest the limit are the ones the run was about.
-	var impossible *preset.ImpossibleError
-	if errors.As(err, &impossible) {
-		return ExitFormat, true
-	}
-	return 0, false
-}
+	{is[*format.UnsupportedSettingError], ExitFormat},
+	// A value outside what the format declares. It used to fall through to
+	// RUNTIME, so "--set width=abc" told CI this program had a bug rather than
+	// that the value was wrong.
+	{is[*format.PropertyValueError], ExitFormat},
+	// A set the build cannot complete is usually literally a size below the
+	// minimum, since it is the floor of a format that puts the smallest step
+	// out of reach. Refusing the whole set rather than the part that fits is
+	// PR7: the files nearest the limit are the ones the run was about.
+	{is[*preset.ImpossibleError], ExitFormat},
 
-// classifyReading covers the disk and what came off it.
-func classifyReading(err error) (int, bool) {
-	var spaceErr *engine.SpaceError
-	if errors.As(err, &spaceErr) {
-		return ExitSpace, true
-	}
-	var collision *engine.CollisionError
-	if errors.As(err, &collision) {
-		return ExitIO, true
-	}
-	// A directory somebody else's run is holding. The same code as a name that
-	// is taken, because it is the same kind of answer - the disk would not have
-	// this run - and the frozen table has one row for that. What differs is the
-	// sentence, and that lives on the error.
-	var inProgress *engine.RunInProgressError
-	if errors.As(err, &inProgress) {
-		return ExitIO, true
-	}
-	// A directory whose earlier run gives this one a number too long for one
-	// of its names. The same row again: the name was fine, the directory is
-	// what will not have it.
-	var numberTooLong *engine.NumberTooLongError
-	if errors.As(err, &numberTooLong) {
-		return ExitIO, true
-	}
-	// A manifest we cannot read is a reading failure, not a bug in the tool.
-	// Falling through to RUNTIME would tell CI to file a report against us for
-	// a file somebody handed in.
-	var schema *manifest.SchemaError
-	if errors.As(err, &schema) {
-		return ExitIO, true
-	}
-	// Same class, one step earlier: a manifest too large to read is a file we
-	// will not take, not a fault of ours.
-	var manifestTooLarge *manifest.TooLargeError
-	if errors.As(err, &manifestTooLarge) {
-		return ExitIO, true
-	}
-	// The two ways a manifest read a piece at a time is too large: one value
-	// past what is read at once, and more files than the memory setting lets
-	// a command check. Both are the document's size against a limit, the same
-	// answer as the ceiling the whole document had before.
-	var valueTooLarge *manifest.ValueTooLargeError
-	if errors.As(err, &valueTooLarge) {
-		return ExitIO, true
-	}
-	var tooMuchToHold *manifest.TooMuchToHoldError
-	if errors.As(err, &tooMuchToHold) {
-		return ExitIO, true
-	}
+	// The disk, and what came off it.
+	{is[*engine.SpaceError], ExitSpace},
+	// A name that is taken, a directory somebody else's run is holding, and a
+	// directory whose earlier run gives this one a number too long for one of
+	// its names are one kind of answer - the disk would not have this run - and
+	// the frozen table has one row for that. What differs is the sentence, and
+	// that lives on the error.
+	{is[*engine.CollisionError], ExitIO},
+	{is[*engine.RunInProgressError], ExitIO},
+	{is[*engine.NumberTooLongError], ExitIO},
+	// A manifest we cannot read is a file we will not take, not a bug in the
+	// tool: one of another shape, one too large, one value past what is read at
+	// once, and more files than the memory setting lets a command check.
+	{is[*manifest.SchemaError], ExitIO},
+	{is[*manifest.TooLargeError], ExitIO},
+	{is[*manifest.ValueTooLargeError], ExitIO},
+	{is[*manifest.TooMuchToHoldError], ExitIO},
 	// And the same class one step later: a manifest whose entries leave the
 	// directory once the links are followed. The text of the path passed, the
 	// filesystem did not.
-	var escape *audit.EscapeError
-	if errors.As(err, &escape) {
-		return ExitIO, true
-	}
-	return 0, false
+	{is[*audit.EscapeError], ExitIO},
 }

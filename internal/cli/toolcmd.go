@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
-	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
 )
 
@@ -31,22 +30,6 @@ type toolInputEntry struct {
 	Name   string `json:"name"`
 	Kind   string `json:"kind"`
 	Detail string `json:"detail"`
-}
-
-// propertyEntriesFor is a list of declared settings as a script sees them.
-//
-// The fourth place that needs this, and the first written once for anybody -
-// formats, presets and damages each build it inline (O261).
-func propertyEntriesFor(declared []format.Property) []propertyEntry {
-	out := make([]propertyEntry, 0, len(declared))
-	for _, p := range declared {
-		out = append(out, propertyEntry{
-			Name: p.Name, Kind: string(p.Kind), Min: p.Min, Max: p.Max,
-			Unit: p.Unit, Choices: p.Choices, Default: p.Default, Detail: p.Detail,
-			Group: p.Group,
-		})
-	}
-	return out
 }
 
 func toolEntryFor(d tool.Descriptor) toolEntry {
@@ -80,16 +63,15 @@ func toolCmd(ctx context.Context, args []string, out, errOut io.Writer) int {
 		}
 	}
 	if helpRequested(args) {
-		toolUsage(out)
+		fmt.Fprint(out, toolUsage)
 		return ExitOK
 	}
 	fmt.Fprintln(errOut, "tfg: tool takes one operation: list, show or the id of a tool. Example: tfg tool list")
-	toolUsage(errOut)
+	fmt.Fprint(errOut, toolUsage)
 	return ExitUsage
 }
 
-func toolUsage(w io.Writer) {
-	fmt.Fprint(w, `tfg tool - small things to do with files you already have.
+const toolUsage = `tfg tool - small things to do with files you already have.
 
 Usage:
   tfg tool list                    the tools this build has
@@ -97,20 +79,13 @@ Usage:
   tfg tool <id> <path> [flags]     run it
 
 Every tool is also on the Tools tab of the window, with the same settings.
-`)
-}
+`
 
 func toolList(args []string, out, errOut io.Writer) int {
-	fs := flag.NewFlagSet("tool list", flag.ContinueOnError)
-	fs.SetOutput(errOut)
+	fs := open("tool list", toolUsage, out, errOut)
 	asJSON := fs.Bool("json", false, "write the list as JSON to standard output")
-	fs.Usage = func() { toolUsage(errOut) }
-	if helpRequested(args) {
-		toolUsage(out)
-		return ExitOK
-	}
-	if err := fs.Parse(args); err != nil {
-		return ExitUsage
+	if code, ended := fs.read(args); ended {
+		return code
 	}
 	if fs.NArg() > 0 {
 		fmt.Fprintf(errOut, "tfg: tool list takes no names and %q came after it. Run \"tfg tool show %s\" for one tool.\n",
@@ -135,21 +110,11 @@ func toolList(args []string, out, errOut io.Writer) int {
 }
 
 func toolShow(args []string, out, errOut io.Writer) int {
-	fs := flag.NewFlagSet("tool show", flag.ContinueOnError)
-	fs.SetOutput(errOut)
+	fs := open("tool show", toolUsage, out, errOut)
 	asJSON := fs.Bool("json", false, "write the description as JSON to standard output")
-	fs.Usage = func() { toolUsage(errOut) }
-	if helpRequested(args) {
-		toolUsage(out)
-		return ExitOK
-	}
-	leading, rest := splitLeadingPath(args)
-	if err := fs.Parse(rest); err != nil {
-		return ExitUsage
-	}
-	wanted, ok := atMostOneName(leading, fs, errOut)
+	wanted, code, ok := fs.atMostOneName(args)
 	if !ok {
-		return ExitUsage
+		return code
 	}
 	if wanted == "" {
 		fmt.Fprintln(errOut, "tfg: tool show takes the id of one tool. Run \"tfg tool list\" to see them.")
@@ -157,8 +122,7 @@ func toolShow(args []string, out, errOut io.Writer) int {
 	}
 	d, err := tool.Get(wanted)
 	if err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return classify(err)
+		return refused(errOut, err)
 	}
 	if *asJSON {
 		return renderJSON(toolEntryFor(d), out, errOut)
@@ -205,15 +169,15 @@ func toolExample(d tool.Descriptor) string {
 func toolRun(ctx context.Context, id string, args []string, out, errOut io.Writer) int {
 	d, err := tool.Get(id)
 	if err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return classify(err)
+		return refused(errOut, err)
 	}
-	fs := flag.NewFlagSet("tool "+id, flag.ContinueOnError)
-	fs.SetOutput(errOut)
+	fs := open("tool "+id, "", out, errOut)
+	fs.help = func(w io.Writer) { describeOneTool(d, w) }
 	asJSON := fs.Bool("json", false, "write the result as JSON")
-	fs.Usage = func() { describeOneTool(d, errOut) }
+	// Before the settings go on, because a tool that declares one this command
+	// has already is a fault that --help has no reason to report.
 	if helpRequested(args) {
-		describeOneTool(d, out)
+		fs.help(out)
 		return ExitOK
 	}
 	for _, p := range d.Settings {
@@ -224,7 +188,7 @@ func toolRun(ctx context.Context, id string, args []string, out, errOut io.Write
 		}
 		fs.String(p.Name, "", parameterUsage(p))
 	}
-	given, err := parseAround(fs, args)
+	given, err := parseAround(fs.FlagSet, args)
 	if err != nil {
 		return ExitUsage
 	}
@@ -250,8 +214,7 @@ func toolRun(ctx context.Context, id string, args []string, out, errOut io.Write
 
 	result, err := d.Start(ctx, req, nil)
 	if err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return classify(err)
+		return refused(errOut, err)
 	}
 	return renderToolResult(d, result, *asJSON, out, errOut)
 }

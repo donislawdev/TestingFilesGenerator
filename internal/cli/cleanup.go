@@ -4,7 +4,6 @@ package cli
 import (
 	"context"
 	"errors"
-	"flag"
 	"fmt"
 	"io"
 	"os"
@@ -16,17 +15,7 @@ import (
 )
 
 func cleanup(ctx context.Context, args []string, out, errOut io.Writer) int {
-	fs := flag.NewFlagSet("cleanup", flag.ContinueOnError)
-	fs.SetOutput(errOut)
-	yes := fs.Bool("yes", false, "actually remove the files. Without this nothing is deleted and the list is printed")
-	force := fs.Bool("force", false, "remove files whose content has changed since they were written")
-	withManifest := fs.Bool("with-manifest", false, "remove the manifest and the instructions beside it as well, once every file it lists is gone")
-	asJSON := fs.Bool("json", false, "write the report as JSON instead of prose")
-	against := fs.String("against", "", "directory to clean. Defaults to the directory holding the manifest")
-	var memory memoryValue
-	checkingMemoryFlag(fs, &memory)
-	usage := func(w io.Writer) {
-		fmt.Fprint(w, `tfg cleanup - remove the files a manifest lists.
+	fs := open("cleanup", `tfg cleanup - remove the files a manifest lists.
 
 Removes what the manifest lists and nothing else. Without --yes it deletes
 nothing and prints what it would remove. A file whose content has changed
@@ -36,28 +25,17 @@ Usage:
   tfg cleanup <manifest.json> [--yes]
 
 Flags:
-`)
-		fs.SetOutput(w)
-		printFlags(fs)
-		fs.SetOutput(errOut)
-	}
-	fs.Usage = func() { usage(errOut) }
-	if helpRequested(args) {
-		usage(out)
-		return ExitOK
-	}
-	leading, rest := splitLeadingPath(args)
-	if err := fs.Parse(rest); err != nil {
-		return ExitUsage
-	}
-	path, ok := onePath(leading, fs)
+`, out, errOut)
+	yes := fs.Bool("yes", false, "actually remove the files. Without this nothing is deleted and the list is printed")
+	force := fs.Bool("force", false, "remove files whose content has changed since they were written")
+	withManifest := fs.Bool("with-manifest", false, "remove the manifest and the instructions beside it as well, once every file it lists is gone")
+	asJSON := fs.Bool("json", false, "write the report as JSON instead of prose")
+	against := fs.String("against", "", "directory to clean. Defaults to the directory holding the manifest")
+	var memory memoryValue
+	checkingMemoryFlag(fs.FlagSet, &memory)
+	path, code, ok := fs.oneFile(args, "manifest", "out/manifest.json")
 	if !ok {
-		fmt.Fprintln(errOut, "tfg: cleanup takes one manifest file. Example: tfg cleanup out/manifest.json")
-		return ExitUsage
-	}
-	if err := mustBeFile(path, "manifest.json", "cleanup"); err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", err)
-		return ExitUsage
+		return code
 	}
 
 	claims, code, ok := claimsOf(ctx, path, memory.Memory, "cleanup was interrupted while reading the manifest and removed nothing.", errOut)

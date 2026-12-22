@@ -5,7 +5,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"flag"
 	"fmt"
 	"io"
 	"strings"
@@ -48,10 +47,15 @@ type generateOpts struct {
 	repeated repeatedFlags
 }
 
-func generateFlagSet(errOut io.Writer, g *generateOpts) (*flag.FlagSet, func(io.Writer)) {
-	fs := flag.NewFlagSet("generate", flag.ContinueOnError)
-	fs.SetOutput(errOut)
+func generateFlagSet(out, errOut io.Writer, g *generateOpts) *opening {
+	fs := open("generate", `tfg generate - produce files.
 
+Usage:
+  tfg generate <recipe.yaml> [flags]   settings come from the file
+  tfg generate --format txt --size 1mb  settings come from the flags
+
+Flags:
+`, out, errOut)
 	fs.StringVar(&g.presetID, "preset", "", "build the set a named test question calls for. Run \"tfg preset list\" to see them")
 	fs.StringVar(&g.formatID, "format", "", "format of the files to produce, for example txt")
 	fs.StringVar(&g.sizeStr, "size", "", "exact size of each file. Units count in 1024s, so 10mb is 10485760 bytes. Also accepts a plain byte count, or smallest for a picture with its width and height set")
@@ -97,36 +101,18 @@ func generateFlagSet(errOut io.Writer, g *generateOpts) (*flag.FlagSet, func(io.
 	fs.Var(&g.repeated.damage, "damage", "break the files on purpose, repeatable and applied in order: "+
 		"--damage zero-head, or --damage zero-head:bytes=16. This build has: "+
 		strings.Join(damage.Names(), ", ")+". Run \"tfg damage\" for what each one does")
-
-	usage := func(w io.Writer) {
-		fmt.Fprint(w, `tfg generate - produce files.
-
-Usage:
-  tfg generate <recipe.yaml> [flags]   settings come from the file
-  tfg generate --format txt --size 1mb  settings come from the flags
-
-Flags:
-`)
-		fs.SetOutput(w)
-		printFlags(fs)
-		fs.SetOutput(errOut)
-	}
-	// Pointed at wherever the set is currently writing rather than at errOut,
-	// so a caller that wants to hold the complaint back and answer it better
-	// gets the whole of it, help text included.
-	fs.Usage = func() { usage(fs.Output()) }
-	return fs, usage
+	return fs
 }
 
 func generate(ctx context.Context, args []string, out, errOut io.Writer) int {
 	var g generateOpts
-	fs, usage := generateFlagSet(errOut, &g)
+	fs := generateFlagSet(out, errOut, &g)
 	// Beside the options rather than among them: it says nothing about the
 	// files, only about the machine, and generateOpts is at the crowding band.
 	var memory memoryValue
-	memoryFlag(fs, &memory)
+	memoryFlag(fs.FlagSet, &memory)
 	if helpRequested(args) {
-		usage(out)
+		fs.help(out)
 		return ExitOK
 	}
 
@@ -137,7 +123,7 @@ func generate(ctx context.Context, args []string, out, errOut io.Writer) int {
 	// Which flags exist depends on which preset was named, because the
 	// parameters of a preset are flags. Read out of the arguments rather than
 	// parsed, since parsing is the thing that needs the answer.
-	if code := addPresetFlags(fs, rest, errOut); code != ExitOK {
+	if code := addPresetFlags(fs.FlagSet, rest, errOut); code != ExitOK {
 		return code
 	}
 
@@ -150,7 +136,7 @@ func generate(ctx context.Context, args []string, out, errOut io.Writer) int {
 	err := fs.Parse(rest)
 	fs.SetOutput(errOut)
 	if err != nil {
-		if !explainUndefinedFlag(fs, rest, errOut) {
+		if !explainUndefinedFlag(fs.FlagSet, rest, errOut) {
 			_, _ = errOut.Write(complaint.Bytes())
 		}
 		return ExitUsage
@@ -160,7 +146,7 @@ func generate(ctx context.Context, args []string, out, errOut io.Writer) int {
 	// the default --count 1 and would otherwise wipe out count: 500 from the
 	// file, which is the whole class of "my recipe stopped working after I
 	// added a flag I did not touch".
-	given := flagsGiven(fs)
+	given := flagsGiven(fs.FlagSet)
 
 	opt := engine.Options{
 		OutDir:        g.outDir,
@@ -187,7 +173,7 @@ func generate(ctx context.Context, args []string, out, errOut io.Writer) int {
 	case recipePath != "":
 		targets, code = targetsFromRecipe(recipePath, &g, given, &opt, errOut)
 	case g.presetID != "":
-		targets, code = targetsFromPreset(fs, &g, given, &opt, errOut)
+		targets, code = targetsFromPreset(fs.FlagSet, &g, given, &opt, errOut)
 	default:
 		targets, code = targetsFromFlags(&g, given, errOut)
 	}
@@ -430,8 +416,7 @@ func produce(ctx context.Context, targets []engine.Target, opt engine.Options, g
 	// ignored and SIGTERM in CI runs out its grace period.
 	planned, err := engine.PlanContext(ctx, targets, opt)
 	if err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return classify(err)
+		return refused(errOut, err)
 	}
 
 	// Echo the exact byte count. The exact number is the point of this tool,

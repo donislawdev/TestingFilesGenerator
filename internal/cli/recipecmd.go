@@ -5,7 +5,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"flag"
 	"fmt"
 	"io"
 
@@ -35,13 +34,11 @@ func loadRecipe(path string, errOut io.Writer) (*preset.Read, string, int) {
 	}
 	read, err := preset.ReadRecipe(src, path)
 	if err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return nil, "", classify(err)
+		return nil, "", refused(errOut, err)
 	}
 	hash, err := recipe.Hash(src)
 	if err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return nil, "", classify(err)
+		return nil, "", refused(errOut, err)
 	}
 	return read, hash, ExitOK
 }
@@ -52,44 +49,16 @@ type validateFlags struct {
 	memory memoryValue
 }
 
-// validateFlagSet is the flags of validate and its help, the way
-// generateFlagSet is for generate.
-func validateFlagSet(errOut io.Writer, v *validateFlags) (*flag.FlagSet, func(io.Writer)) {
-	fs := flag.NewFlagSet("validate", flag.ContinueOnError)
-	fs.SetOutput(errOut)
-	fs.BoolVar(&v.asJSON, "json", false, "write the result as JSON, with every problem separately")
-	memoryFlag(fs, &v.memory)
-	usage := func(w io.Writer) {
-		fmt.Fprint(w, "tfg validate - check a recipe and write nothing.\n\nUsage:\n  tfg validate <recipe.yaml>\n\nFlags:\n")
-		fs.SetOutput(w)
-		printFlags(fs)
-		fs.SetOutput(errOut)
-	}
-	fs.Usage = func() { usage(errOut) }
-	return fs, usage
-}
-
 // validate runs the checks a run would run and writes nothing at all, so it
 // suits a pre commit hook.
 func validate(ctx context.Context, args []string, out, errOut io.Writer) int {
 	var v validateFlags
-	fs, usage := validateFlagSet(errOut, &v)
-	if helpRequested(args) {
-		usage(out)
-		return ExitOK
-	}
-	leading, rest := splitLeadingPath(args)
-	if err := fs.Parse(rest); err != nil {
-		return ExitUsage
-	}
-	path, ok := onePath(leading, fs)
+	fs := open("validate", "tfg validate - check a recipe and write nothing.\n\nUsage:\n  tfg validate <recipe.yaml>\n\nFlags:\n", out, errOut)
+	fs.BoolVar(&v.asJSON, "json", false, "write the result as JSON, with every problem separately")
+	memoryFlag(fs.FlagSet, &v.memory)
+	path, code, ok := fs.oneFile(args, "recipe", "recipe.yaml")
 	if !ok {
-		fmt.Fprintln(errOut, "tfg: validate takes one recipe file. Example: tfg validate recipe.yaml")
-		return ExitUsage
-	}
-	if err := mustBeFile(path, "recipe.yaml", "validate"); err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", err)
-		return ExitUsage
+		return code
 	}
 
 	read, hash, code := loadRecipeReporting(path, v.asJSON, errOut)
@@ -149,8 +118,7 @@ func planningRefusal(err error, path string, asJSON bool, errOut io.Writer) int 
 		return writeJSON(errOut, errOut, validateReport{Recipe: path, Valid: false,
 			Problems: []validateProblem{problemOf(err)}}, classify(err))
 	}
-	fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-	return classify(err)
+	return refused(errOut, err)
 }
 
 // planningOptions is what this command hands the planner.
@@ -289,12 +257,7 @@ func recipeCmd(args []string, out, errOut io.Writer) int {
 		return ExitUsage
 	}
 
-	fs := flag.NewFlagSet("recipe fmt", flag.ContinueOnError)
-	fs.SetOutput(errOut)
-	write := fs.Bool("w", false, "write the result back to the file instead of printing it")
-	check := fs.Bool("check", false, "print nothing and end with code 3 when the layout is not settled. It says nothing about whether the recipe is valid - use tfg validate for that")
-	usage := func(w io.Writer) {
-		fmt.Fprint(w, `tfg recipe fmt - print a recipe in its settled shape, comments kept.
+	fs := open("recipe fmt", `tfg recipe fmt - print a recipe in its settled shape, comments kept.
 
 This settles the layout of a file. It does not check that the recipe makes
 sense - a file with a key nobody recognises or a format that does not exist
@@ -305,28 +268,12 @@ Usage:
   tfg recipe fmt <recipe.yaml>
 
 Flags:
-`)
-		fs.SetOutput(w)
-		printFlags(fs)
-		fs.SetOutput(errOut)
-	}
-	fs.Usage = func() { usage(errOut) }
-	if helpRequested(args) {
-		usage(out)
-		return ExitOK
-	}
-	leading, rest := splitLeadingPath(args[1:])
-	if err := fs.Parse(rest); err != nil {
-		return ExitUsage
-	}
-	path, ok := onePath(leading, fs)
+`, out, errOut)
+	write := fs.Bool("w", false, "write the result back to the file instead of printing it")
+	check := fs.Bool("check", false, "print nothing and end with code 3 when the layout is not settled. It says nothing about whether the recipe is valid - use tfg validate for that")
+	path, code, ok := fs.oneFile(args[1:], "recipe", "recipe.yaml")
 	if !ok {
-		fmt.Fprintln(errOut, "tfg: recipe fmt takes one recipe file. Example: tfg recipe fmt recipe.yaml")
-		return ExitUsage
-	}
-	if err := mustBeFile(path, "recipe.yaml", "recipe fmt"); err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", err)
-		return ExitUsage
+		return code
 	}
 
 	src, err := recipe.ReadFile(path)
@@ -338,8 +285,7 @@ Flags:
 
 	canon, err := recipe.Canonical(src, path)
 	if err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-		return classify(err)
+		return refused(errOut, err)
 	}
 
 	// Reading the file and finding it already settled is the answer a hook
