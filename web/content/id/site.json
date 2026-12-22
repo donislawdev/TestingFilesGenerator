@@ -315,6 +315,7 @@
     "formats": "mendaftar format yang didukung build ini",
     "damage": "mendaftar cara build ini dapat merusak file dengan sengaja",
     "tool": "alat kecil untuk file yang sudah Anda miliki",
+    "mcp": "membiarkan asisten AI merencanakan dan membuat file",
     "version": "mencetak versi alat",
     "license": "mencetak lisensi dan artinya bagi file yang dihasilkan"
   },

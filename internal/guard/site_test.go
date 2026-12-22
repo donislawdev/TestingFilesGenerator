@@ -131,7 +131,7 @@ func factsFromTheProgram(t *testing.T) site.Facts {
 		Samples:   samplesFromTheRecipe(t),
 		Tools:     toolsTheProgramHas(),
 		Presets:   presets,
-		Docs: site.DocsFacts{Commands: docs, RecipeKeys: recipe.Keys(), Outcomes: recipe.Outcomes(),
+		Docs: site.DocsFacts{Commands: docs, RecipeKeys: recipeKeyTexts(), Outcomes: recipe.Outcomes(),
 			Reasons: recipe.Reasons(), ManifestFields: manifestFieldsOf(), Recipes: recipes},
 		Downloads: declaredDownloads(),
 		// Fixed on purpose. See the comment on the field.

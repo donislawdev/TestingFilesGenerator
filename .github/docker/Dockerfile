@@ -8,8 +8,9 @@
 # Windows build of the same commit, every checksum equal.
 #
 # Nothing else is in it. The command line is static, never opens a connection
-# (D16) and reads no home directory, temporary directory, user database or time
-# zone, so there is no operating system to put under it.
+# (D16) and needs no home directory, temporary directory, user database or time
+# zone, so there is no operating system to put under it. The one thing a home
+# directory holds is what tfg mcp may do, and with none that stays off here.
 FROM scratch
 
 COPY tfg /tfg

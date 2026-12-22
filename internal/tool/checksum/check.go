@@ -39,6 +39,7 @@ const (
 func init() {
 	tool.Register(tool.Descriptor{
 		ID:       CheckID,
+		Effect:   tool.Reads,
 		Question: "Is every file still what its checksum file says?",
 		Detail: "Reads a checksum file - SHA256SUMS, MD5SUMS or the tagged kind shasum writes - and checks every file it lists " +
 			"in the folder the checksum file is in. Files it does not list are not looked at, the same as sha256sum -c.",

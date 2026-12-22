@@ -131,6 +131,8 @@ var othersFlags = map[string]string{
 	"internal/tool/apitest/bruno.go|bru run --env-var ":                                           "the Bruno CLI takes a variable of a collection only on its command line too",
 	"internal/tool/apitest/kitsaid.go|k6 run --log-format raw --log-output file=results.txt ":     "k6 writes the lines the judge reads only with these flags",
 	"internal/tool/apitest/k6.go|//   k6 run --log-format raw --log-output file=results.txt %s\n": "the same, at the head of the script",
+	"internal/assistants/apps.go|claude mcp add --transport stdio --scope user ":                  "Claude Code takes a server for every folder only on its command line",
+	"internal/assistants/program.go|--from":                                                       "uvx runs a command whose name is not the one of its package only with this flag",
 	// Not a flag at all, and not a message: the boundary of a form body, which
 	// is bytes of the file. A boundary line opens with two dashes (RFC 2046),
 	// and browsers put four more in front of the boundary they make.

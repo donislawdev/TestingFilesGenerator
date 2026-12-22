@@ -742,6 +742,101 @@
     "hash": "sha256-161d36039e9c",
     "other": "wait until whatever is writing it has finished, and run this again"
   },
+  "assistants.AddAtTheEnd": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.File}}, {{.App}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-18a5ae82428d",
+    "other": "Add the text at the end of the file {{.File}} in your home folder. Then start a new session of {{.App}}."
+  },
+  "assistants.AddFromItsSettings": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.App}}, {{.Server}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-3bb86870a92a",
+    "other": "In {{.App}}, open Settings, Developer, Edit Config and add the text to the file it shows. If the file already lists servers, add only the {{.Server}} part to them. Then quit the app and open it again."
+  },
+  "assistants.AddToTheFile": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.File}}, {{.Server}}, {{.App}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-a5ffebf8fd06",
+    "other": "Add the text to the file {{.File}} in your home folder. If the file already lists servers, add only the {{.Server}} part to them. Then start {{.App}} again."
+  },
+  "assistants.FileNotOurs": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-0307a1753dcf",
+    "other": "it is not the settings file this program writes"
+  },
+  "assistants.FileOtherVersion": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Version}}, {{.Known}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-c8d2f80ab182",
+    "other": "it is written for version {{.Version}} of these settings and this program knows version {{.Known}}"
+  },
+  "assistants.FileRelativeFolder": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-50bef9a07960",
+    "other": "it names a folder without its full path"
+  },
+  "assistants.FileTooLarge": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-2c1683ffe297",
+    "other": "it is far larger than anything this program writes there"
+  },
+  "assistants.FileUnreadable": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-339d92259adc",
+    "other": "it cannot be read"
+  },
+  "assistants.FileUnusable": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.File}}, {{.Why}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-260c6954a394",
+    "other": "{{.File}} cannot be used, because {{.Why}}. Assistants are allowed nothing until the permission is given again"
+  },
+  "assistants.FillInTheCommand": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-d24b5cde1e50",
+    "other": "Give the app the command and its argument where it asks for them. The app has to run on this computer."
+  },
+  "assistants.FolderElsewhere": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-9db55d49e853",
+    "other": "it is on another computer and assistants work only with folders of this one"
+  },
+  "assistants.FolderHome": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-df5e02688f3a",
+    "other": "it holds your whole home folder"
+  },
+  "assistants.FolderIsFile": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-a49c7be82a24",
+    "other": "it is a file"
+  },
+  "assistants.FolderMissing": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-beb1aba4fbfb",
+    "other": "there is no folder at that path"
+  },
+  "assistants.FolderNoPath": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-915858f2ce85",
+    "other": "its full path cannot be worked out"
+  },
+  "assistants.FolderPermissions": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-2e76219e68d7",
+    "other": "it holds the file with these permissions"
+  },
+  "assistants.FolderRefused": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Folder}}, {{.Why}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-ccd8ce8e16d8",
+    "other": "{{.Folder}} cannot be opened to assistants, because {{.Why}}. Name a folder made for test files, such as test-files inside your project"
+  },
+  "assistants.FolderWholeDisk": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-c9ae6057094e",
+    "other": "it is a whole disk"
+  },
+  "assistants.RunTheLine": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.App}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-8fc80f871fdf",
+    "other": "Run this command in a terminal. It adds this program to {{.App}} for all your projects."
+  },
   "avif.MinimumReason": {
     "description": "Said by internal/format/avif - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Coded}}, {{.Box}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-0ce5a98f055a",

@@ -74,6 +74,7 @@ func Names() []string {
 func init() {
 	tool.Register(tool.Descriptor{
 		ID:       ID,
+		Effect:   tool.Reads,
 		Question: "Is this file the one it claims to be?",
 		Detail: "Works out the checksum of a file, and compares it with one you were given - " +
 			"from a download page, a release note or a colleague.",

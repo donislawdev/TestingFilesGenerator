@@ -315,6 +315,7 @@
     "formats": "die Formate dieses Builds auflisten",
     "damage": "die Arten auflisten, wie dieser Build eine Datei absichtlich beschädigen kann",
     "tool": "kleine Helfer für Dateien, die du schon hast",
+    "mcp": "einen KI-Assistenten Dateien planen und erzeugen lassen",
     "version": "die Version des Tools ausgeben",
     "license": "die Lizenz ausgeben und was sie für erzeugte Dateien bedeutet"
   },

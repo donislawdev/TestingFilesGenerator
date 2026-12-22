@@ -483,7 +483,7 @@ func opensFrom(field *Field, fold *Folding) {
 // longText is free text the declaration calls long, which takes the row the
 // way a path does - see format.TextLong.
 func longText(p format.Property) bool {
-	return p.Text == format.TextLong && p.Kind == format.PropertyText
+	return p.Text.TakesTheRow() && p.Kind == format.PropertyText
 }
 
 // ShapedFor gives a control the width the value in it needs.

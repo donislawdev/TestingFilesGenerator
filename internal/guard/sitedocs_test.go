@@ -20,6 +20,7 @@ import (
 	"github.com/goccy/go-yaml"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/cli"
+	"github.com/donislawdev/TestingFilesGenerator/internal/describe"
 	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 	"github.com/donislawdev/TestingFilesGenerator/internal/site"
@@ -385,12 +386,23 @@ func TestTheReferenceDescribesEveryKeyFieldAndRecipe(t *testing.T) {
 			gallery = append(gallery, r.ID)
 		}
 	}
-	problems := describedBothWays("recipe key", recipe.Keys(), root.Docs.RecipeKeys)
+	problems := describedBothWays("recipe key", recipe.Keys(), describe.RecipeKeys())
 	problems = append(problems, describedBothWays("manifest field", manifestFieldsOf(), root.Docs.ManifestFields)...)
 	problems = append(problems, describedBothWays("recipe of the gallery", gallery, root.Docs.Recipes)...)
 	for _, p := range problems {
 		t.Error(p)
 	}
+}
+
+// recipeKeyTexts is every key of a recipe with the program's sentence about it,
+// in the order recipe.Keys gives them.
+func recipeKeyTexts() []site.KeyText {
+	said := describe.RecipeKeys()
+	out := make([]site.KeyText, 0, len(said))
+	for _, k := range recipe.Keys() {
+		out = append(out, site.KeyText{Key: k, Text: said[k]})
+	}
+	return out
 }
 
 // galleryRecipeProblems is what is wrong with one recipe of the gallery

@@ -34,6 +34,17 @@
 # part took TestTheMinimumStandsWhateverTheSeedIsUnderEveryDeclaredChoice to
 # 41.7 s, up from 27.9, because PDF has more settings to combine, so 42.6.
 #
+# The answer the site guards share took one of them 74.1 s on 2026-12-22, on an
+# Intel Xeon 8573C whose listed tests took 0.90 of their weights, so 82.3. It
+# was TestEveryRecipeOfTheGalleryIsValidAndWritesToItsOwnFolder, which had come
+# later than the seven and was not here. It and the two others that ask
+# presetFactsFromTheProgram weigh that much, and the next test that asks it
+# belongs here too, however little it took: which of them pays depends on the
+# part it lands in.
+#
+# The rest that the logs of six runs of 2026-12-21 and 22 show at 10 s or more
+# came the same day, scaled the same way (tools/race-unlisted.py).
+#
 # A test that is not here and takes 60 s or more fails its part with the line
 # to add. A test that is here and no longer exists fails every part.
 unlisted 0.58
@@ -52,6 +63,10 @@ unlisted 0.58
 93.8 TestAFilmPictureLargerThanAnyAV1LevelIsRefusedNotBroken
 86.2 TestAPlanIsTheSameHoweverManyFilesArePlannedAtOnce
 84.3 TestEveryFormatsMapIsTheOneItsStructureReadsBack
+82.3 TestEveryRecipeOfTheGalleryIsValidAndWritesToItsOwnFolder
+82.3 TestTheCommandReferenceIsReadFromTheHelp
+82.3 TestTheReferenceDescribesEveryKeyFieldAndRecipe
+80.9 TestAServerBodyNearAGapInItsFormatBuildsOrIsRefused
 73.5 TestAFileTooSmallForItsPicturesIsRefusedBeforeAnyIsMade
 68.2 TestADeclaredDefaultIsTheOneTheFormatUses
 65.9 TestNoGeneratorHoldsTheWholeFileInMemory
@@ -68,6 +83,7 @@ unlisted 0.58
 55.6 TestEveryJxlRungStillFitsInsideItsDeclaredCeiling
 55.6 TestTheArchiveScanLooksIntoTheArchivesInside
 55.3 TestAFilmOfANamedSizeKeepsEveryPictureInsideItsReserve
+54.4 TestEveryReadyMadeRecipeOpensOnTheScreenAsTheRecipeItIs
 52.2 TestChoosingAToolLaysTheScreenOutAsIfItOpenedWithIt
 52.2 TestThePicturesPlannedAtOnceHoldNoMoreThanTheMemorySettingLeaves
 52.0 TestEveryLanguageDescribesEverythingTheProgramCanProduce
@@ -79,6 +95,8 @@ unlisted 0.58
 35.9 TestTheArchiveScanFindsEveryTrapItNames
 34.0 TestOurOwnGeneratorsHaveNotDrifted
 29.9 TestTheSameSeedGivesTheSameBytes
+28.4 TestEveryFixUnderASizeRefusalLeadsToARunThatIsAccepted
+27.2 TestTheChangeALineNamesBringsTheSettingBack
 24.9 TestEveryEMLSettingSurvivesItsReferenceTool
 24.2 TestAPictureSaysItCarriesItsLabelOnlyWhenItsTextIsWhole
 23.2 TestAnAVIFLargerThanOneAV1TileSurvivesItsReferenceTool
@@ -89,16 +107,25 @@ unlisted 0.58
 20.7 TestTheWindowBinaryStartsWithoutAConsole
 20.3 TestAFilmWhoseSquareCoversItsLabelSaysSoInItsPlan
 19.8 TestTheArchiveScanHoldsNoMoreOfANameThanTheName
+19.3 TestTheCommandLineCarriesOnlyTheEmbeddedBytesMarkedForIt
+18.1 TestEjectingAPresetGivesTheBytesItAlwaysGave
+17.9 TestTheBarsButtonsNeverStandOverOneAnother
 17.4 TestThePresetScreenKeepsTheNameAFileIsSentUnder
 17.0 TestTheSmallestDamagedFileIsTakenAndOneByteLessIsNot
 16.9 TestEveryFormatSurvivesItsReferenceTool
 16.3 TestTheSameWorkDoneAgainLeavesTheWindowAsItWas
 16.2 TestABuildWithNoWindowInItSaysSoAndKeepsStandardOutputEmpty
 15.4 TestAvifStillFitsWhenTheQualityIsNotTheOneTheCeilingsWereMeasuredAt
+15.2 TestEveryPictureOfTheSizesSetIsTheSizeItIsNamed
 15.1 TestABuildWithoutTheBuildTagsRefusesAndSaysWhy
 14.9 TestAShortcutCannotStartASecondRunDuringTheFirst
+14.9 TestAnAVIFOrAJPEGXLLaidOutForACutComesToEverySizeAndReads
 14.6 TestTheLicenceCommandListsWhatTheBinaryLinks
+14.1 TestEveryFormatMakesEverySizeAboveItsGap
+12.8 TestNoSentenceOfTheRegistriesReachesTheWindowUndisguised
 12.2 TestTheMemoryFlagReachesThePlanOnEveryCommandThatPlans
 12.1 TestTheManifestOfARunPastTheOldCeilingIsVerifiedAndCleanedUp
 12.0 TestTheUploadSetSendsFourFilesUnderNamesThatLeaveTheDirectory
+12.0 TestAPDFLaidOutForACutComesToEverySizeAndItsOffsetsLand
 11.2 TestTheCommandLineHoldsTheWholeRunToItsMemorySetting
+10.1 TestTheWindowSaysNoWordOfTheRecipe

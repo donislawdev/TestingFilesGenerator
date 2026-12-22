@@ -52,6 +52,7 @@ var causeNotes = map[string]string{
 func init() {
 	tool.Register(tool.Descriptor{
 		ID:       JudgeID,
+		Effect:   tool.Reads,
 		Follows:  RequestsID,
 		Question: "Did my API answer every file the way the manifest expects?",
 		Detail: "Reads what the requests from tfg tool api-requests printed, with curl or k6, and says which files " +

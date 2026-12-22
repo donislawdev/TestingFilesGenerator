@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/audit"
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 )
@@ -121,10 +123,11 @@ func written(f manifest.File) bool { return !f.Failed && f.Materialized }
 // planner turns the entries of a manifest into requests, one at a time, and
 // counts what it leaves out and why.
 type planner struct {
-	// dir is the folder of the manifest, where its paths start, and from is
+	// folder is the one of the manifest, where its paths start, and from is
 	// the way from the folder of the kit to it, slash separated.
-	dir, from string
-	target    *target
+	folder core.Boundary
+	from   string
+	target *target
 	// post is a kit that sends each file in a form, under a name. One that
 	// PUTs the file as the whole body sends no name at all.
 	post  bool
@@ -141,6 +144,17 @@ type planner struct {
 	outsideASCII int
 }
 
+// inside refuses an entry that leaves the folder of the manifest through a link,
+// in the words of verify and cleanup, which will not act on such a manifest
+// either. Asked before anything else about the file, because even whether it is
+// there is an answer about a place nobody named.
+func (p *planner) inside(f manifest.File) error {
+	if written(f) && p.folder.Escapes(filepath.Join(p.folder.Dir(), filepath.FromSlash(f.Path))) {
+		return &audit.EscapeError{Dir: p.folder.Dir(), Path: f.Path}
+	}
+	return nil
+}
+
 // entry is the request an entry becomes, or false when it is left out - and
 // then it has been counted under the reason.
 func (p *planner) entry(f manifest.File) (request, bool) {
@@ -148,7 +162,7 @@ func (p *planner) entry(f manifest.File) (request, bool) {
 		p.notWritten = append(p.notWritten, f.Path)
 		return request{}, false
 	}
-	full := filepath.Join(p.dir, filepath.FromSlash(f.Path))
+	full := filepath.Join(p.folder.Dir(), filepath.FromSlash(f.Path))
 	info, err := os.Stat(full)
 	if err != nil || !info.Mode().IsRegular() {
 		// curl stops the whole kit at the first file it cannot read

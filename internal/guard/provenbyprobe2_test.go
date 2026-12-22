@@ -181,4 +181,43 @@ var probedPart2 = map[string]string{
 		"and red on the tree of 2026-12-21: 72 functions written in 31 groups, the registries of damages and tools among them.",
 	"TestACopyIsSeenUnderOtherNamesAndAnotherFunctionIsNot": "it is the canary of the guard above: " +
 		"a copy under other names has to be found, and three functions that are not copies have to be left alone.",
+	// The server for AI assistants, 2026-12-22.
+	"TestEveryPathAnAssistantCanGiveIsTriedAtTheBoundary": "red on 2026-12-22 for six text settings of tools nobody had judged - " +
+		"a path field that no attack goes through, or a text setting that may hold a path, fails by its name.",
+	"TestAnAssistantIsToldOfEverythingThisBuildCanDo": "its own canary - a format and a key no build has are missing from the same answers - " +
+		"and it asserts that it asked about over 300 capabilities.",
+	"TestEveryRecipeKeyOfATargetIsAFieldAnAssistantCanFill": "red on 2026-12-22 for targets.fill, which no tool took and nobody had written down.",
+	"TestEveryCommandHasItsPlaceOnTheSideOfAnAssistant":     "it reads the commands both ways: one with no tool and no reason fails, and so does a reason for a command that is gone.",
+	"TestTheWordsAModelReadsChangeOnlyOnPurpose": "red on 2026-12-22 for three fields that sent a model to a command and to a page, " +
+		"and the digest was red again after they were reworded.",
+	"TestTheServerSpeaksBothErasOfTheProtocol": "it asserts that a request before the handshake, and one naming a version nobody knows, are refused.",
+	"TestABrokenMessageIsAnsweredAndTheServerGoesOn": "it is a table of planted faults: each has to be answered with what is wrong, " +
+		"and an ordinary request after each has to be served.",
+	"TestACallThatDoesNotFitItsToolSaysWhatFits": "red on 2026-12-22 for two sentences it expected in other words, so it reads what the refusal says.",
+	"TestWhatIsHiddenInANameReachesAModelInTheOpen": "it asserts that the hidden characters were planted in the manifest, " +
+		"and that they come back as escapes rather than not at all.",
+	"TestALongManifestIsReadAPageAtATime": "it asserts that the run does not fit one answer, and counts every file of it across the pages.",
+	"TestTheServerGivesBackWhatItTook":    "its own canary - one goroutine left behind for each server is seen.",
+	"TestEveryDoubtAboutThePermissionMeansNo": "its own canary - the same file without the fault turns everything on - " +
+		"and each fault has to leave a reason behind.",
+	"TestTheWallIsNeverAroundEverything":                     "its own canary: an ordinary folder beside the refused ones is taken.",
+	"TestThePermissionIsGivenAndTakenBackFromTheCommandLine": "it reads the settings after every command, the refused ones included, so a command that does nothing fails too.",
+	"TestTheTextForEveryAssistantAppStartsThisProgram":       "it parses the text the way the app does and compares the program with the one asked for, from a path holding quotes and a control character.",
+	"TestTheServerCommandSaysWhatItIsToAPersonWhoTypesIt":    "red without the check of who is on the other end: the server starts and says nothing.",
+	// The recipe an assistant hands over, 2026-12-22. Broken with tools/break-once.py, the tree untouched.
+	"TestTheRecipeAnAssistantHandsOverMakesTheSameFiles": "broken on 2026-12-22 by leaving a recipe put together from fields " +
+		"out of the answer, and by answering it two bytes short: red both times.",
+	"TestARecipeIsHandedOverWhileNothingMayBeWritten": "broken on 2026-12-22 by sending a recipe back to the assistant that " +
+		"wrote it, and by leaving a long one out without a word: red both times.",
+	"TestAnAssistantIsNotKeptWaitingByAPipe": "red on macOS on 2026-12-22 while a pipe given as the folder to compare was " +
+		"answered as one that differs. The wait itself was seen in the program before the fix: no answer within 40 s.",
+	// What the review of the server found, 2026-12-22. Each broken with tools/break-once.py, the tree untouched.
+	"TestALongValueInAPromptIsRefusedAndNeverCut":           "both sides of the limit are asked, and it was red on 2026-12-22 with the limit twice as far.",
+	"TestAnAppThatStopsReadingDoesNotHoldTheServer":         "broken on 2026-12-22 by letting an answer wait for room: red, the server never ended.",
+	"TestTheRecordOfARunGoesLastAndOnlyAsTheRunWroteIt":     "broken on 2026-12-22 in the three places it is about - changed instructions, instructions in the way, a longer list than agreed: red each time.",
+	"TestAFolderClosedIsClosedForWorkInHandAsWell":          "its own canary for what a job came to, and broken on 2026-12-22 by not asking again after the wait: red.",
+	"TestARunWhoseRecordFailsSaysWhatIsLeft":                "broken on 2026-12-22 by leaving out the names of the files and the note about the instructions: red both times.",
+	"TestAKitDoesNotFollowALinkOutOfTheFolderOfItsManifest": "a link inside the folder is taken beside the one that leads out, and it was red on 2026-12-22 without the question.",
+	"TestTwoProgramsChangingThePermissionLoseNothing":       "its own canary - two programs that do not take turns lose a folder.",
+	"TestAPermissionLeftHalfChangedCanStillBeChanged":       "broken on 2026-12-22 by never taking over a lock left behind, and by writing a file too long to read: red both times.",
 }

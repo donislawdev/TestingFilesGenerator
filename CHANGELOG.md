@@ -16,6 +16,24 @@ because it turns other people's test suites red.
 
 ### Added
 
+- **AI assistants can ask for test files: `tfg mcp`.** A local MCP server for
+  Claude, Copilot, Codex, Gemini CLI and other assistant apps. You say which
+  files your test needs, and the assistant plans them, makes them with their
+  manifest, or gives you a recipe to run yourself. It can also check files
+  against a manifest and use the tools of `tfg tool`. It is off until you
+  allow it: `tfg mcp allow act --folder ./test-files`, then `tfg mcp config
+  claude-code` prints the text that adds it to the app.
+
+- **What an assistant may do has limits you set.** It works only in the folders
+  you open, never writes over a file, and can remove only files it made itself
+  in the same session. `allow read` lets it plan and read without making
+  anything, and `tfg mcp deny` takes everything back. The server opens no port
+  and makes no connection. What it answers goes to the company that runs the
+  assistant, so open a folder made for test files.
+
+- **`tfg tool list --json` says whether a tool writes.** Each tool has an
+  `effect`, `reads` or `writes`.
+
 - **Requests for Bruno.** `tfg tool api-requests manifest.json --target
   bruno --url http://127.0.0.1:8080/upload` writes a Bruno collection: a
   folder named `manifest-api-bruno` with one file a request. Run `bru run` in
@@ -65,6 +83,13 @@ because it turns other people's test suites red.
   broken files of `pdf-intake`, such as `broken_page_tree.pdf`. If you made
   such files in the window, make them again. The *Single batch* screen and
   the command line were not affected.
+
+- **`tfg tool api-requests` no longer follows a link out of the folder of its
+  manifest.** A manifest from somebody else could name a file elsewhere on
+  your disk that way, and the requests would have sent it. The tool now
+  refuses such a manifest, as `tfg verify` and `tfg cleanup` do. Links that
+  stay inside the folder work as before on Linux and macOS. On Windows a
+  symbolic link inside works too, and a junction is refused.
 
 - **The README no longer tells you to run `go install`.** Go has refused that
   command for this program since 0.4.0, because the source carries its own

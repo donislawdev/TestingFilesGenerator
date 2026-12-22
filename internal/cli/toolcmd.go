@@ -9,39 +9,9 @@ import (
 	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+	"github.com/donislawdev/TestingFilesGenerator/internal/describe"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
 )
-
-// toolEntry is what "tfg tool list --json" and "tfg tool show --json" return.
-//
-// The settings ride in the same propertyEntry a format, a preset and a damage
-// use, because a tool setting IS a format.Property - a script that draws a
-// field from one draws it from the others with no new code.
-type toolEntry struct {
-	ID       string           `json:"id"`
-	Question string           `json:"question"`
-	Detail   string           `json:"detail"`
-	Inputs   []toolInputEntry `json:"inputs,omitempty"`
-	Settings []propertyEntry  `json:"settings,omitempty"`
-}
-
-// toolInputEntry is one thing a tool works on.
-type toolInputEntry struct {
-	Name   string `json:"name"`
-	Kind   string `json:"kind"`
-	Detail string `json:"detail"`
-}
-
-func toolEntryFor(d tool.Descriptor) toolEntry {
-	inputs := make([]toolInputEntry, 0, len(d.Inputs))
-	for _, in := range d.Inputs {
-		inputs = append(inputs, toolInputEntry{Name: in.Name, Kind: string(in.Kind), Detail: in.Detail})
-	}
-	return toolEntry{
-		ID: d.ID, Question: d.Question, Detail: d.Detail,
-		Inputs: inputs, Settings: propertyEntriesFor(d.Settings),
-	}
-}
 
 // toolCmd answers "tfg tool": what the tools are, what one takes, or the run
 // of one.
@@ -94,9 +64,9 @@ func toolList(args []string, out, errOut io.Writer) int {
 	}
 	all := tool.All()
 	if *asJSON {
-		entries := make([]toolEntry, 0, len(all))
+		entries := make([]describe.Tool, 0, len(all))
 		for _, d := range all {
-			entries = append(entries, toolEntryFor(d))
+			entries = append(entries, describe.ToolOf(d))
 		}
 		return renderJSON(entries, out, errOut)
 	}
@@ -125,7 +95,7 @@ func toolShow(args []string, out, errOut io.Writer) int {
 		return refused(errOut, err)
 	}
 	if *asJSON {
-		return renderJSON(toolEntryFor(d), out, errOut)
+		return renderJSON(describe.ToolOf(d), out, errOut)
 	}
 	describeOneTool(d, out)
 	return ExitOK

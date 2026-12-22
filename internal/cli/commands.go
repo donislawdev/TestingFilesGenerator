@@ -100,6 +100,7 @@ func commands() []command {
 			},
 		},
 		{Verb: "tool", Summary: "small things to do with files you already have", Run: toolCmd},
+		{Verb: "mcp", Summary: "let an AI assistant plan and make files", Run: mcpCmd},
 		{
 			Verb: "version", Aliases: []string{"--version"},
 			Summary: "print the tool version",

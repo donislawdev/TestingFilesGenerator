@@ -191,6 +191,18 @@ type Result struct {
 // audit.Tally, which keeps that promise.
 type Progress func(done, total int64)
 
+// Effect is what a run of a tool does to the disk.
+type Effect string
+
+// The two effects.
+const (
+	// Reads is a tool that opens files and changes nothing.
+	Reads Effect = "reads"
+	// Writes is a tool that adds a file or a folder of its own. None changes
+	// or removes what is already there.
+	Writes Effect = "writes"
+)
+
 // Descriptor is one tool.
 type Descriptor struct {
 	// ID is the name after "tfg tool". A public name under untouchable rule 10.
@@ -199,6 +211,11 @@ type Descriptor struct {
 	// of tools puts it after that one (listed, in order.go), so the window
 	// and tfg tool list never offer the second step first.
 	Follows string
+	// Effect is what a run does to the disk. Every tool says, and Register
+	// refuses one that does not: an AI assistant may have been allowed to read
+	// and not to write (internal/mcp), so a tool that writes and forgot to say
+	// so would write for an assistant nobody allowed to.
+	Effect Effect
 	// Question is the title of the tool, asked the way a person asks it.
 	Question string
 	// Detail is one sentence on what the tool does.
@@ -255,6 +272,8 @@ func unusable(d Descriptor) string {
 		return "is an operation of tfg tool and cannot name a tool"
 	case d.Run == nil:
 		return "has nothing to run"
+	case d.Effect != Reads && d.Effect != Writes:
+		return "does not say whether it only reads or also writes"
 	case d.Question == "" || d.Detail == "":
 		return "has no question or no sentence describing it"
 	case len(d.Columns) == 0 && len(d.Notes) == 0:

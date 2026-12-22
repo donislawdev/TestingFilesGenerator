@@ -1154,7 +1154,7 @@ jobs:
         # in somebody else's file.
         run: |
           set -euo pipefail
-          watched='internal/core/registry.go internal/format/registry.go internal/format/nametype.go internal/format/pdf/image.go internal/format/pdf/compress.go internal/format/pdf/scanband.go cmd/tfg/main.go internal/gui/window/run.go internal/gui/run_cgo.go internal/gui/window/tidy.go internal/audit/parallel.go internal/engine/parallel.go internal/gui/window/tools.go internal/gui/window/work.go internal/gui/window/closing.go internal/gui/window/dropping.go internal/gui/window/copycommand.go internal/gui/window/recipeopen.go internal/gui/choosing.go internal/gui/chooser/dialog_windows.go internal/gui/chooser/inspect_windows.go internal/gui/chooser/portal_linux.go internal/format/video/ahead.go go.mod .github/workflows/ci.yml .github/build-tags .github/race-weights .github/scripts/race_parts.py .github/scripts/guard_part.sh internal/guard/guardpart_test.go'
+          watched='internal/core/registry.go internal/format/registry.go internal/format/nametype.go internal/format/pdf/image.go internal/format/pdf/compress.go internal/format/pdf/scanband.go cmd/tfg/main.go internal/gui/window/run.go internal/gui/run_cgo.go internal/gui/window/tidy.go internal/audit/parallel.go internal/engine/parallel.go internal/gui/window/tools.go internal/gui/window/work.go internal/gui/window/closing.go internal/gui/window/dropping.go internal/gui/window/copycommand.go internal/gui/window/recipeopen.go internal/gui/choosing.go internal/gui/chooser/dialog_windows.go internal/gui/chooser/inspect_windows.go internal/gui/chooser/portal_linux.go internal/format/video/ahead.go internal/mcp/protocol/server.go internal/mcp/protocol/calls.go internal/mcp/protocol/wire.go internal/mcp/protocol/log.go internal/mcp/session.go internal/mcp/jobs.go internal/mcp/plan.go internal/mcp/tidy.go go.mod .github/workflows/ci.yml .github/build-tags .github/race-weights .github/scripts/race_parts.py .github/scripts/guard_part.sh internal/guard/guardpart_test.go'
           # On a pull request there is no "before" - the field belongs to a push
           # - so this asked for something empty and every pull request answered
           # "touched". That quietly undid the decision of 2026-08-20, because
@@ -1816,8 +1816,8 @@ jobs:
     # searching.
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    # Seven targets at five minutes each, plus the build and the baseline pass.
-    timeout-minutes: 55
+    # Eight targets at five minutes each, plus the build and the baseline pass.
+    timeout-minutes: 60
     env:
       CGO_ENABLED: "0"
     steps:
@@ -1841,7 +1841,7 @@ jobs:
         # next search starts from nothing.
         run: |
           set -euo pipefail
-          for target in FuzzParseSize FuzzParseRecipe FuzzNameTemplate FuzzCanonicalRecipe FuzzPresetExpansion FuzzChecksumFile FuzzArchiveScan; do
+          for target in FuzzParseSize FuzzParseRecipe FuzzNameTemplate FuzzCanonicalRecipe FuzzPresetExpansion FuzzChecksumFile FuzzArchiveScan FuzzAssistantMessage; do
             echo "=== $target ==="
             go test -tags "$(cat .github/build-tags)" ./internal/guard/ -run "^$" -fuzz "^${target}$" -fuzztime 5m
           done

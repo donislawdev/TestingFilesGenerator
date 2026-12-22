@@ -144,6 +144,7 @@
     <tr><td><a href="#tfg-formats"><code>tfg formats</code></a></td><td>List the formats this build supports.</td></tr>
     <tr><td><a href="#tfg-damage"><code>tfg damage</code></a></td><td>List the ways this build can break a file on purpose.</td></tr>
     <tr><td><a href="#tfg-tool"><code>tfg tool</code></a></td><td>Small things to do with files you already have.</td></tr>
+    <tr><td><a href="#tfg-mcp"><code>tfg mcp</code></a></td><td>Let an AI assistant on this computer plan and make test files.</td></tr>
     <tr><td><a href="#tfg-version"><code>tfg version</code></a></td><td>Print the tool version.</td></tr>
     <tr><td><a href="#tfg-license"><code>tfg license</code></a></td><td>Print the licence and what it means for generated files.</td></tr>
   </tbody>
@@ -446,6 +447,21 @@ tfg damage &lt;id&gt;</code></pre>
 tfg tool show &lt;id&gt;               what one tool works on and takes
 tfg tool &lt;id&gt; &lt;path&gt; [flags]     run it</code></pre>
   <p>Every tool is also on the Tools tab of the window, with the same settings.</p>
+</section>
+
+<section class="section" id="tfg-mcp">
+  <h2><code>tfg mcp</code></h2>
+  <p>Let an AI assistant on this computer plan and make test files.</p>
+  <p>Everything is off until you allow it here. Nothing listens on the network: the assistant app starts tfg on this computer and talks to it directly. What tfg answers goes on to the company that runs the assistant, so open a folder made for test files.</p>
+  <pre><code>tfg mcp allow read [--folder &lt;dir&gt;]   let assistants ask what can be made, plan
+                                      it, and read files in the folder
+tfg mcp allow act [--folder &lt;dir&gt;]    let them make files in the folder as well
+tfg mcp config &lt;app&gt;                  the text that adds tfg to an assistant app
+tfg mcp status [--json]               what is allowed now
+tfg mcp deny [act] [--folder &lt;dir&gt;]   stop allowing it: everything, only making
+                                      files, or one folder
+tfg mcp                               the server, which the assistant app starts</code></pre>
+  <p>A change works from the next thing an assistant asks for. An assistant can remove only files it made itself, and never writes over a file.</p>
 </section>
 
 <section class="section" id="tfg-version">

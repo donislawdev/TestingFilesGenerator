@@ -67,6 +67,20 @@ var mayBeConcurrent = map[string]string{
 	// takes about a second (docs/OPEN-RECIPE-2026-12-07.md). The answer comes
 	// back through fyne.Do, and a guard waits on the group.
 	"internal/gui/window/recipeopen.go": "a recipe file is read and judged beside the window, so a slow disk or a large recipe cannot freeze it",
+	// The server for AI assistants, added 2026-12-22 (docs/MCP-2026-12-22.md).
+	// It hears the app while it works: a cancel, a question about a run in hand
+	// and the end of the connection all arrive during a call. So the reading,
+	// each call, each piece of heavy work and the writing to the app and to
+	// the log are goroutines of their own, and what they share is behind the
+	// locks of the files below.
+	"internal/mcp/protocol/server.go": "requests are read beside the calls they start, so a cancel is heard while one runs",
+	"internal/mcp/protocol/calls.go":  "each call runs on its own, and the list of the running ones is behind a lock",
+	"internal/mcp/protocol/wire.go":   "answers are written on a goroutine of their own, so an app that stops reading cannot stop the server from hearing it",
+	"internal/mcp/protocol/log.go":    "calls that run beside each other count the log lines nobody read",
+	"internal/mcp/session.go":         "the end of a connection waits for its jobs, for a time and not for good",
+	"internal/mcp/jobs.go":            "heavy work goes on after the call that asked for it, one piece at a time",
+	"internal/mcp/plan.go":            "plans are kept for calls that run beside each other",
+	"internal/mcp/tidy.go":            "the runs of a conversation are kept for calls that run beside each other",
 	// Signals arrive on a channel by definition, and the handler has to run
 	// beside the work it interrupts.
 	"cmd/tfg/main.go": "the interrupt handler has to run beside the work it stops",

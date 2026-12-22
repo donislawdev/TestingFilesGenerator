@@ -440,10 +440,21 @@ func (m *Manifest) Claims() Claims {
 // refused for that fault - nothing is held of it past the limit in the
 // meantime.
 func ReadClaims(ctx context.Context, path string, most int64) (Claims, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return Claims{}, err
+	}
+	defer func() { _ = f.Close() }()
+	return ReadClaimsIn(ctx, f, path, most)
+}
+
+// ReadClaimsIn is ReadClaims for a manifest the caller has opened itself, for
+// the reason EachIn is there.
+func ReadClaimsIn(ctx context.Context, r io.Reader, path string, most int64) (Claims, error) {
 	var claims Claims
 	var need int64
 	files := 0
-	instructions, err := EachClaim(ctx, path, func(c ClaimedFile) {
+	m, err := EachIn(ctx, r, path, claimedOnly(func(c ClaimedFile) {
 		files++
 		need += checkingCost(c.Path, c.SHA256)
 		if most > 0 && need > most {
@@ -453,14 +464,14 @@ func ReadClaims(ctx context.Context, path string, most int64) (Claims, error) {
 			return
 		}
 		claims.Files = append(claims.Files, c)
-	})
+	}))
 	if err != nil {
 		return Claims{}, err
 	}
 	if most > 0 && need > most {
 		return Claims{}, &TooMuchToHoldError{Path: path, Files: files, Need: need, Most: most}
 	}
-	claims.Instructions = instructions
+	claims.Instructions = m.Run.Instructions
 	return claims, nil
 }
 
@@ -473,15 +484,21 @@ func ReadClaims(ctx context.Context, path string, most int64) (Claims, error) {
 // a caller that keeps a few of the claims out of many, which is what the
 // records of the other runs in a directory are to verify.
 func EachClaim(ctx context.Context, path string, keep func(ClaimedFile)) (string, error) {
-	m, err := Each(ctx, path, func(e File) {
-		if e.claimed() {
-			keep(claimOf(e))
-		}
-	})
+	m, err := Each(ctx, path, claimedOnly(keep))
 	if err != nil {
 		return "", err
 	}
 	return m.Run.Instructions, nil
+}
+
+// claimedOnly hands on what an entry claims, and nothing of an entry that
+// claims no file.
+func claimedOnly(keep func(ClaimedFile)) func(File) {
+	return func(e File) {
+		if e.claimed() {
+			keep(claimOf(e))
+		}
+	}
 }
 
 // Each reads the manifest at path a piece at a time and hands every entry to

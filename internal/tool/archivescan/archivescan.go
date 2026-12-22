@@ -81,6 +81,7 @@ const (
 func init() {
 	tool.Register(tool.Descriptor{
 		ID:       ID,
+		Effect:   tool.Reads,
 		Question: "Is this archive safe to unpack?",
 		Detail: "Reads a ZIP, TAR, TAR.GZ or gzip file and everything in it without unpacking anything, " +
 			"and says whether unpacking it could write outside its folder, overwrite a file or fill the disk.",

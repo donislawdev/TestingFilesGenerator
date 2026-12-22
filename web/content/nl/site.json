@@ -315,6 +315,7 @@
     "formats": "de formaten opsommen die deze build ondersteunt",
     "damage": "de manieren opsommen waarop deze build een bestand met opzet kan beschadigen",
     "tool": "kleine hulpmiddelen voor bestanden die je al hebt",
+    "mcp": "een AI-assistent bestanden laten plannen en maken",
     "version": "de versie van de tool tonen",
     "license": "de licentie tonen en wat die betekent voor gegenereerde bestanden"
   },
