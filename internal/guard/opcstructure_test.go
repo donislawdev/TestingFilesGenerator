@@ -18,7 +18,7 @@ import (
 
 // noReader is what the structural checker says when the library that reads a
 // package back is not installed. It names the library after it, and the wording
-// lives in internal/oracle/strict.py.
+// lives in internal/oracle/strictchecks/office.py.
 //
 // A marker rather than a match on the whole sentence, so that naming a
 // different library does not silently turn this guard back into one that

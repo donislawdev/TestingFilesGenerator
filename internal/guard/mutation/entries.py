@@ -104,7 +104,7 @@ MUTATIONS = [
     ),
     (
         "the lock name carries the process id, so two runs never meet on it",
-        "internal/engine/preflight.go",
+        "internal/engine/runlock.go",
         "return filepath.Join(outDir, core.RunLockName)",
         'return filepath.Join(outDir, fmt.Sprintf("%s%d", core.RunLockName, os.Getpid()))',
         "TestTheRunLockIsSpelledInOnePlace",
@@ -344,21 +344,21 @@ MUTATIONS = [
     ),
     (
         "every group is named by boundary role, not just a boundary set",
-        "internal/engine/engine.go",
+        "internal/engine/rendername.go",
         "case t.BoundaryLimit > 0 && index < len(boundaryRoles):",
         "case index < len(boundaryRoles):",
         "TestAnOrdinaryGroupIsStillNumbered",
     ),
     (
         "a boundary set goes back to plain numbering",
-        "internal/engine/engine.go",
+        "internal/engine/rendername.go",
         "case t.BoundaryLimit > 0 && index < len(boundaryRoles):",
         "case t.BoundaryLimit > 0 && index < len(boundaryRoles) && false:",
         "TestABoundarySetSaysWhichFileIsWhich",
     ),
     (
         "a name template stops winning over the boundary roles",
-        "internal/engine/engine.go",
+        "internal/engine/rendername.go",
         "	case tmpl != \"\":",
         "	case tmpl != \"\" && false:",
         "TestABoundarySetStillObeysANameTemplate",
@@ -463,7 +463,7 @@ MUTATIONS = [
         # Aimed at a line with no column alignment in it. A pattern inside an
         # aligned struct literal goes stale the moment gofmt moves a column,
         # and a stale pattern is reported as SKIP rather than passing quietly.
-        "internal/engine/engine.go",
+        "internal/engine/entry.go",
         "switch f.Target.Expected {",
         'switch "" {',
         "TestAnExpectationFromTheRecipeReachesTheManifestUnchanged",
@@ -607,7 +607,7 @@ MUTATIONS = [
         # Adding a target anywhere changes every other target, because the seed
         # starts depending on how many targets the run has.
         "the number of targets reaches the seed of each of them",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         # totalFiles was tried here first and proved nothing: it is added to
         # after this line, so the targets already planned keep the seed they
         # had and a target appended at the end changes nothing before it. The
@@ -652,7 +652,7 @@ MUTATIONS = [
         # files, so renaming one changes nothing when it has to change
         # everything of that target.
         "the target id stops reaching the seed, so every target draws the same",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "targetSeed := core.TargetSeed(opt.Seed, t.ID)",
         "targetSeed := core.TargetSeed(opt.Seed, t.ID[:0])",
         "TestChangingATargetIdChangesThatTargetOnly",
@@ -711,7 +711,7 @@ MUTATIONS = [
     ),
     (
         "a format that holds nothing accepts contains anyway",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "if len(t.Contains) > 0 && desc.Container == nil {",
         "if false {",
         "TestContentsThatCannotBeHonouredAreRefusedWithTheRightCode",
@@ -1344,7 +1344,7 @@ MUTATIONS = [
         # run first, so the guard asking validate about pieces never reached
         # this line again.
         "the ceiling is applied per target, so writing the number out in pieces gets past it",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "totalFiles += len(t.Sizes)",
         "totalFiles = len(t.Sizes)",
         "TestTheEngineCountsTheWholeRunOfTargetsHandedToItDirectly",
@@ -1565,21 +1565,21 @@ MUTATIONS = [
     ),
     (
         "the manifest name is not checked, so a manifest lands elsewhere",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "if err := checkFileName(SettingOutputManifest, core.Says(\"engine.TheManifest\", \"the manifest\"), opt.ManifestName); err != nil {",
         "if err := error(nil); err != nil {",
         "TestAManifestNameThatIsAPathIsRefused",
     ),
     (
         "an unknown placeholder is left in the file name",
-        "internal/engine/engine.go",
+        "internal/engine/rendername.go",
         'if strings.Contains(name, "{") {',
         "if false {",
         "TestAnUnknownPlaceholderInANameIsRefused",
     ),
     (
         "the declared reason is dropped on the way to the manifest",
-        "internal/engine/engine.go",
+        "internal/engine/entry.go",
         "Reason:     f.Target.ExpectedReason,",
         'Reason:     "",',
         "TestTheDeclaredReasonReachesTheManifest",
@@ -1796,7 +1796,7 @@ MUTATIONS = [
         # assertion somebody wanted to write about a whole class has nothing
         # to stand on.
         "the group of a file never arrives in the manifest",
-        "internal/engine/engine.go",
+        "internal/engine/entry.go",
         "Group:         f.Target.Group,",
         'Group:         "",',
         "TestAGroupInTheRecipeReachesTheManifest",
@@ -2001,7 +2001,7 @@ MUTATIONS = [
         # message by, and it falls back to the foot of the form - which is
         # where it sat, 748 px below the field it named. O73.
         "a refusal stops saying which setting it is about",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "&RecipeError{Setting: SettingCount,\n\t\t\tDetail: core.Says(\"engine.NoFiles\",",
         "&RecipeError{\n\t\t\tDetail: core.Says(\"engine.NoFiles\",",
         "TestARefusalAboutOneSettingAppearsUnderIt",
@@ -2231,7 +2231,7 @@ MUTATIONS = [
     ),
     (
         "the manifest name goes back to calling itself a file name",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "if err := checkFileName(SettingOutputManifest, core.Says(\"engine.TheManifest\", \"the manifest\"), opt.ManifestName); err != nil {",
         "if err := checkFileName(SettingName, core.Says(\"engine.TheManifest\", \"the manifest\"), opt.ManifestName); err != nil {",
         "TestARefusalAboutTheManifestNameMarksTheManifestBox",
@@ -2252,7 +2252,7 @@ MUTATIONS = [
     ),
     (
         "the manifest stops holding its own name, so a target can take it",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "names[collisionKey(manifestNameOf(opt))] = nameOwner{",
         'names[collisionKey("")] = nameOwner{',
         "TestNoTargetCanTakeTheNameTheManifestNeeds",
@@ -2557,7 +2557,7 @@ MUTATIONS = [
     ),
     (
         "a file nobody damaged is treated as damaged",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "\treturn f.Target != nil && len(f.Target.Damage) > 0",
         "\treturn f.Target != nil && len(f.Target.Damage) >= 0",
         "TestARunWithNoDamageIsUnchanged",
@@ -2837,7 +2837,7 @@ MUTATIONS = [
     ),
     (
         "the manifest entry stops naming the target the file came from, so counting files per target means parsing names again",
-        "internal/engine/engine.go",
+        "internal/engine/entry.go",
         "\t\tTargetID:      f.Target.ID,",
         "\t\tTargetID:      f.Target.Group,",
         "TestTheManifestSaysWhichTargetEachFileCameFrom",
@@ -4255,7 +4255,7 @@ MUTATIONS = [
         # keeps what it is, the reservation is the temporary name, eject goes
         # through core.WriteNew). Same labels, same guards, new code.
         "the run stops taking the directory, so nothing holds it while the files are written",
-        "internal/engine/engine.go",
+        "internal/engine/runlock.go",
         "\tlock, err := claimRunLock(lockPath)",
         "\tlock, err := os.FileInfo(nil), error(nil)",
         "TestTheDirectoryIsHeldWhileTheRunWritesAndGivenBackWhenItEnds",
@@ -4263,8 +4263,8 @@ MUTATIONS = [
     (
         "the run keeps the directory after it ends, so nothing can generate there again",
         "internal/engine/engine.go",
-        "defer releaseRunLock(lockPath, lock)",
-        "defer func() { _, _ = lockPath, lock }()",
+        "\tdefer release()",
+        "\t_ = release",
         "TestAStoppedRunGivesTheDirectoryBack",
     ),
     (
@@ -4311,9 +4311,9 @@ MUTATIONS = [
     ),
     (
         "every failure to take the run's lock is called another run writing there",
-        'internal/engine/engine.go',
-        "\t\tif errors.Is(err, fs.ErrExist) {\n\t\t\treturn res, &RunInProgressError{Path: lockPath, Dir: opt.OutDir}",
-        "\t\tif !errors.Is(err, fs.ErrExist) {\n\t\t\treturn res, &RunInProgressError{Path: lockPath, Dir: opt.OutDir}",
+        "internal/engine/runlock.go",
+        "\t\tif errors.Is(err, fs.ErrExist) {\n\t\t\treturn nil, &RunInProgressError{Path: lockPath, Dir: outDir}",
+        "\t\tif !errors.Is(err, fs.ErrExist) {\n\t\t\treturn nil, &RunInProgressError{Path: lockPath, Dir: outDir}",
         'TestADirectoryWeCannotWriteInIsAPermissionProblem',
     ),
     (
@@ -4334,7 +4334,7 @@ MUTATIONS = [
     ),
     (
         'the lock stops being empty, so a reader could find something half written in it',
-        'internal/engine/engine.go',
+        "internal/engine/runlock.go",
         '\town, err := core.Finish(fh, nil)',
         '\t_, _ = fh.WriteString("x")\n\town, err := core.Finish(fh, nil)',
         'TestTheRunLockCarriesNothing',
@@ -5414,7 +5414,7 @@ MUTATIONS = [
         # the ceiling that could not be moved, which is R02.
         # Repointed 2026-11-18 (#252): the run's limit is set beside the ceiling, and stays.
         "planning ignores the memory setting and works to the old ceiling",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "pl.budget, pl.run = newPlanMemory(opt.Memory, limits), limits.Run",
         "pl.budget, pl.run = newPlanMemory(opt.Memory, core.MemoryLimits{Plan: core.MaxPlanBytes}), limits.Run",
         "TestThePlanCeilingIsTheMemorySetting",
@@ -5498,7 +5498,7 @@ MUTATIONS = [
     ),
     (
         "the plan list is reserved before any file passed its checks, so a run refused at its first file takes the whole list first",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "\tpl.reserve = planCapacity(targets, pl.budget)\n",
         "\tpl.reserve = planCapacity(targets, pl.budget)\n\tpl.out = make([]PlannedFile, 0, pl.reserve)\n",
         "TestARunRefusedAtItsFirstFileReservesNothing",
@@ -5519,7 +5519,7 @@ MUTATIONS = [
     ),
     (
         "a plan no longer hands its memory setting to the runtime",
-        "internal/engine/engine.go",
+        "internal/engine/plan.go",
         "\tHandToRuntime(limits)\n",
         "\t_ = limits\n",
         "TestTheCommandLineHoldsTheWholeRunToItsMemorySetting",
@@ -5696,7 +5696,7 @@ MUTATIONS = [
     ),
     (
         "a damaged file claims its label again, as the generator left it",
-        "internal/engine/engine.go",
+        "internal/engine/entry.go",
         "	if label && f.Damaged() {",
         "	if false && label && f.Damaged() {",
         "TestADamagedFileNeverClaimsItsLabel",
@@ -5801,7 +5801,7 @@ MUTATIONS = [
     ),
     (
         "the manifest entry drops the name a file is sent under",
-        "internal/engine/engine.go",
+        "internal/engine/entry.go",
         "\t\tSendAs:        f.Target.SendAs,",
         "\t\tSendAs:        \"\",",
         "TestTheNameAFileIsSentUnderIsTakenExactlyAsWritten",

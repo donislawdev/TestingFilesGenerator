@@ -79,54 +79,76 @@ func (c Closed) Write(ctx context.Context, w io.Writer, whole, body, cutAt int64
 		}
 		body = measured
 	}
+	if body == Unmeasured {
+		return c.writeUnmeasured(ctx, w, whole)
+	}
 
 	// The map goes out before the bytes wherever the picture's length is
 	// known, because a mark behind a cut never arrives.
-	var to io.Writer = w
-	front := int64(0)
-	if body == Unmeasured {
-		Mark(w, RoleStructure, 0, c.Head)
-		Mark(w, RoleContent, c.Head, -1)
-	} else {
-		pad, err := c.padding(whole, body)
-		if err != nil {
-			return err
-		}
-		if cut {
-			front = c.Front(pad, body-c.Head, cutAt, whole)
-			to = &AfterTheHead{W: w, Head: c.Head, Insert: c.inFront(ctx, front)}
-		}
-		MarkAround(w, c.Head, front, body-c.Head, pad-front, int64(c.Closing))
-	}
-
-	holder := &TailHolder{W: to, Keep: c.Closing}
-	if err := c.Encode(holder); err != nil {
+	pad, err := c.padding(whole, body)
+	if err != nil {
 		return err
 	}
-	if body != Unmeasured && holder.Written != body {
-		return core.Defect(fmt.Errorf("%s: the picture encoded to %d B where planning said %d B", c.ID, holder.Written, body))
+	to, front := w, int64(0)
+	if cut {
+		front = c.Front(pad, body-c.Head, cutAt, whole)
+		to = &AfterTheHead{W: w, Head: c.Head, Insert: c.inFront(ctx, front)}
 	}
-	if err := c.Closes(holder.Tail); err != nil {
-		return core.Defect(err)
+	MarkAround(w, c.Head, front, body-c.Head, pad-front, int64(c.Closing))
+
+	holder, err := c.encoded(to, body)
+	if err != nil {
+		return err
+	}
+	return c.finish(ctx, w, pad-front, holder.Tail)
+}
+
+// writeUnmeasured writes a file whose picture planning did not encode, so what
+// is left for padding is known only once the picture has gone out.
+func (c Closed) writeUnmeasured(ctx context.Context, w io.Writer, whole int64) error {
+	Mark(w, RoleStructure, 0, c.Head)
+	Mark(w, RoleContent, c.Head, -1)
+	holder, err := c.encoded(w, Unmeasured)
+	if err != nil {
+		return err
 	}
 	pad, err := c.padding(whole, holder.Written)
 	if err != nil {
 		return err
 	}
-	if body == Unmeasured {
-		if pad > 0 {
-			Mark(w, RolePadding, holder.Written, pad)
-		}
-		Mark(w, RoleEnd, whole-int64(c.Closing), int64(c.Closing))
+	if pad > 0 {
+		Mark(w, RolePadding, holder.Written, pad)
 	}
-	// The padding on both sides draws from the file's seed. Nobody reads it,
-	// and what is behind the picture lies past any cut.
-	if behind := pad - front; behind > 0 {
+	Mark(w, RoleEnd, whole-int64(c.Closing), int64(c.Closing))
+	return c.finish(ctx, w, pad, holder.Tail)
+}
+
+// encoded sends the picture to w and holds back the piece that closes it,
+// having checked that it is that piece and that the picture came to body bytes.
+func (c Closed) encoded(w io.Writer, body int64) (*TailHolder, error) {
+	holder := &TailHolder{W: w, Keep: c.Closing}
+	if err := c.Encode(holder); err != nil {
+		return nil, err
+	}
+	if body != Unmeasured && holder.Written != body {
+		return nil, core.Defect(fmt.Errorf("%s: the picture encoded to %d B where planning said %d B", c.ID, holder.Written, body))
+	}
+	if err := c.Closes(holder.Tail); err != nil {
+		return nil, core.Defect(err)
+	}
+	return holder, nil
+}
+
+// finish writes the padding behind the picture and the piece that closes the
+// file. The padding on both sides draws from the file's seed. Nobody reads it,
+// and what is behind the picture lies past any cut.
+func (c Closed) finish(ctx context.Context, w io.Writer, behind int64, tail []byte) error {
+	if behind > 0 {
 		if err := c.Pad(ctx, w, behind); err != nil {
 			return err
 		}
 	}
-	_, err = w.Write(holder.Tail)
+	_, err := w.Write(tail)
 	return err
 }
 

@@ -65,7 +65,10 @@ const (
 	// Lowered from 9 on 2026-11-14: the plan of a png gave its padding and
 	// its label to two methods when the placeholder took it past the ceiling,
 	// and the plan of a jpg its label, which left both under sixty lines.
-	crowdedFunctions = 8
+	// Lowered from 8 on 2026-12-22, when what the formats and the commands said
+	// more than once got one home each, and engine.Run gave away two of its
+	// parts.
+	crowdedFunctions = 4
 	crowdedFiles     = 0
 )
 

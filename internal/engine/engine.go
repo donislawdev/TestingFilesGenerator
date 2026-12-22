@@ -2,191 +2,11 @@ package engine
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"errors"
-	"fmt"
-	"io/fs"
-	"maps"
-	"os"
-	"path/filepath"
-	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
-	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
-	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 )
-
-// Target is one group of files to produce.
-type Target struct {
-	ID     string
-	Format string
-	// Sizes is the exact size of every file in the group, one entry per file,
-	// so the number of files is the length of this list.
-	//
-	// A single size repeated is the common case and Uniform builds it. The
-	// list is the general form because files in one group do not have to be
-	// the same size - a boundary set is three consecutive sizes under one id,
-	// and a range will be a different size per file. Carrying a count and one
-	// size would have needed a second way of saying it the moment the first of
-	// those arrived.
-	Sizes []int64
-	// Contains is what a container holds. Only a format that declares itself a
-	// container may have it, and asking it of any other is refused before
-	// planning starts rather than ignored.
-	Contains []format.Content
-	// SizeFromContents says no size was named and the container works it out
-	// from Contains. The entries in Sizes then only carry the count, and their
-	// value is not read.
-	SizeFromContents bool
-	// Smallest says no size was named and each file is the smallest its
-	// format makes at its settings (core.SizeSmallest). Sizes then only carry
-	// the count, as for SizeFromContents, and the size comes from planning -
-	// so a dry run still reports it to the byte (AR10).
-	//
-	// Apart from SizeFromContents rather than a second spelling of it, because
-	// a container with an empty list of contents is a legal archive with
-	// nothing in it, and the two must not read as one.
-	Smallest bool
-	// Range says the sizes are drawn rather than stated, and Sizes then arrives
-	// carrying only the count.
-	//
-	// One field rather than three, because the type stood at the crowding band
-	// and the answer to that is to move state out rather than raise a number.
-	// They were one statement to begin with: a minimum without the flag beside
-	// it says nothing, and neither does a maximum.
-	//
-	// The draw happens here rather than in the recipe package because this is
-	// the first place that knows the seed the run will actually use - the
-	// --seed flag overrides the recipe, and a size drawn before that would
-	// belong to a different run than the manifest describes. It still happens
-	// during planning, so AR10 holds and a dry run reports exact numbers.
-	Range SizeRange
-	// SizeMoved marks the files whose drawn size was not one the format can
-	// write, so the nearest writable one was used instead. Empty for a target
-	// that is not a range.
-	//
-	// Kept so the move can be REPORTED rather than done quietly. Silence is
-	// banned, and a person who asked for a spread and got one size back should
-	// not have to find that out by reading a manifest they had no reason to
-	// open.
-	SizeMoved []bool
-	// BoundaryLimit is the limit a boundary set was built around, zero when
-	// this target is not one. The three files name themselves from it.
-	//
-	// Reported by hand: three files called files_0001, files_0002 and
-	// files_0003 do not say which is the limit and which is a byte either
-	// side, and somebody dropping one into an upload form has no way to tell.
-	BoundaryLimit int64
-	NameTmpl      string
-	Label         bool
-	// Notes is what the manifest says about these files and nothing writes
-	// into them. See Notes.
-	Notes
-	Properties map[string]string
-	// Damage is what to break about these files, in the order to break it.
-	//
-	// Empty for every target that does not ask, and that emptiness is what
-	// keeps D11 whole: a run with no damage goes down the same write path it
-	// always did, byte for byte.
-	Damage damage.Chain
-}
-
-// SizeRange is a size drawn per file rather than stated.
-//
-// Used is what says a range was asked for at all. Min and Max mean nothing
-// without it, which is why they travel together.
-type SizeRange struct {
-	Used     bool
-	Min, Max int64
-}
-
-// Uniform is n files of the same size, which is what most targets ask for. It
-// is core's, under the name the engine's callers reach for.
-func Uniform(n int, bytes int64) []int64 { return core.Uniform(n, bytes) }
-
-// Options are the settings of one run.
-type Options struct {
-	OutDir  string
-	Seed    int64
-	DryRun  bool
-	Command string
-
-	// RecipeHash and Overrides describe where the settings of this run came
-	// from. Both are empty for a run driven by flags alone.
-	RecipeHash string
-	Overrides  map[string]manifest.Override
-	// Preset says which named question this run came from, when it came from
-	// one. Nil for a recipe file and for flags on their own.
-	Preset *manifest.Preset
-	// ManifestName is the file the manifest lands in, relative to OutDir.
-	ManifestName string
-	// NumberIfTaken lets a run into a directory that already holds names it
-	// would write - an earlier run's manifest above all - take a number on
-	// every name, its manifest's too, rather than be refused. Off, the run is
-	// refused as it always was. See numbering.go, and Result.Number for the
-	// number it took.
-	NumberIfTaken bool
-
-	// AvailableBytes reports the free space at a path. It is injected so a
-	// test can describe a small disk without owning one - and so that a test
-	// of the guard writes kilobytes rather than trying for a petabyte when
-	// the guard is broken. Nil means ask the operating system.
-	AvailableBytes func(path string) (int64, error)
-
-	// Memory is how much memory this run may take, the plan and the writing
-	// together - the --memory flag, or Memory on the window's Preferences
-	// screen. The zero value is auto, so a caller that never heard of it gets
-	// half of what the machine gives the program rather than no limit.
-	//
-	// It sets two things (core.Memory.On): the ceiling the plan is refused
-	// at, and how much the files being written at once may hold between them
-	// before the next one waits (writeAll). The second never refuses anything.
-	//
-	// A small size is also how a test reaches the plan's ceiling. The ceiling
-	// used to be a field of its own, MaxPlanBytes, injected so a guard need
-	// not allocate two gigabytes to get there - and a second way in to one
-	// number is a way for the two to come apart, so it went on 2026-10-27.
-	Memory core.Memory
-
-	// MachineMemory reports how much memory this machine gives the program,
-	// which auto halves. Nil means ask the system (core.MachineMemory).
-	// Injected for the reason AvailableBytes is: a test describes a machine of
-	// two gigabytes without owning one.
-	MachineMemory func() (int64, error)
-
-	// OnProgress is called as the run advances. Nil means silence, which is
-	// what every caller that has nobody to show it to should pass.
-	//
-	// NEVER TWO AT ONCE, though not always from the same goroutine. Until
-	// 2026-09-06 this promised the stronger thing - "from the same goroutine
-	// doing the work" - and both callers were built on it: the command line bar
-	// moves last and printed without a lock, and the window's throttle reads
-	// and writes a timestamp without one. The files are written over several
-	// goroutines now, so the engine serialises these calls instead. The lock
-	// gives happens-before, so both callers stay correct unchanged. What a
-	// caller may NOT do is assume the goroutine, which is why the sentence is
-	// here rather than only in the commit that changed it.
-	//
-	// Called often - once per write inside a file, not only once per finished
-	// file - so rate limiting what actually reaches a screen belongs to the
-	// caller. Without the writes inside a file, one 5 GB file would report
-	// once, at the end.
-	//
-	// With several files in flight the byte count is the whole run's, so it
-	// moves while any writer moves rather than tracking one file. It still
-	// falls back when a file fails, exactly as it did before, because a file
-	// that failed counts for nothing.
-	OnProgress func(Progress)
-}
-
-func (o Options) availableBytes(path string) (int64, error) {
-	if o.AvailableBytes != nil {
-		return o.AvailableBytes(path)
-	}
-	return core.AvailableBytes(path)
-}
 
 // Result is what a run produced.
 type Result struct {
@@ -238,274 +58,6 @@ type Result struct {
 	reservation *manifest.Reservation
 }
 
-// PlannedFile is one file worked out before anything is written.
-//
-// Properties inside Plan is the map the target was given, not a copy of it, and
-// it reaches the manifest by the same reference. Nothing copies it because no
-// generator keeps that map or touches it while writing - they read it in Plan
-// and answer with sizes. A copy would defend against a generator that does not
-// exist, and this tree has removed several defences of that shape. A generator
-// that ever does keep it has to copy at that end, where the guard for it can
-// be written.
-type PlannedFile struct {
-	ID     string
-	Target *Target
-	Index  int
-	Name   string
-	Seed   uint64
-	Desc   format.Descriptor
-	Plan   format.Plan
-}
-
-// Damaged says whether this file is broken on purpose.
-func (f PlannedFile) Damaged() bool {
-	return f.Target != nil && len(f.Target.Damage) > 0
-}
-
-// settleTarget checks everything that has to be true about one target before
-// any of its files are planned, and settles the sizes of a range.
-//
-// Split out of Plan when that function crossed the shape ceiling. The line is
-// what a part does rather than how long it is: this answers "is this target
-// askable at all", and the loop it was taken out of answers "what files does it
-// come to". seen carries across targets because a duplicate id is a fact about
-// the run rather than about one entry, and run is what the memory setting lets
-// the run hold, which the draw of a range is kept inside (planstretch.go).
-func settleTarget(ctx context.Context, t *Target, opt Options, seen map[string]bool, run int64) (format.Descriptor, error) {
-	if err := MissingID(t.ID); err != nil {
-		return format.Descriptor{}, err
-	}
-	if seen[t.ID] {
-		return format.Descriptor{}, &RecipeError{Setting: SettingID,
-			Detail:  core.Says("engine.IDTwice", "target id %q is used twice", core.A("ID", t.ID)),
-			Because: core.Says("engine.IDTwiceWhy", "ids identify targets, so a duplicate is an error rather than a silent overwrite")}
-	}
-	seen[t.ID] = true
-
-	if len(t.Sizes) == 0 {
-		return format.Descriptor{}, &RecipeError{Setting: SettingCount,
-			Detail: core.Says("engine.NoFiles", "target %q asks for 0 files", core.A("Target", t.ID)),
-			Remedy: core.Says("engine.NoFilesFix", "Ask for at least one")}
-	}
-
-	desc, err := format.Get(t.Format)
-	if err != nil {
-		return format.Descriptor{}, err
-	}
-
-	if err := desc.CheckProperties(t.Properties); err != nil {
-		return format.Descriptor{}, err
-	}
-
-	if err := checkSendAs(t); err != nil {
-		return format.Descriptor{}, err
-	}
-
-	// A format that holds nothing cannot be asked what it holds. Silently
-	// ignoring contains would give an archive with none of the files somebody
-	// listed, reported as a success - the file looks right and the test suite
-	// believes it.
-	if len(t.Contains) > 0 && desc.Container == nil {
-		return format.Descriptor{}, &format.NotAContainerError{Format: t.Format, Containers: format.Containers()}
-	}
-	if err := checkSmallest(t, desc); err != nil {
-		return format.Descriptor{}, err
-	}
-
-	desc, err = prepareDamage(t, desc)
-	if err != nil {
-		return format.Descriptor{}, err
-	}
-
-	// A size below the minimum is refused by the generator itself, on the first
-	// size that cannot be delivered, and planning writes nothing - so every size
-	// of a boundary set is judged before any file exists.
-	//
-	// There used to be a loop here checking the same thing against the declared
-	// minimum first. Mutation showed no test could tell whether it ran, because
-	// every generator already refuses and a guard walks sizes below the minimum
-	// for every registered format. It was removed rather than kept as defence
-	// nobody can verify.
-	if t.Range.Used {
-		if err := drawSizes(ctx, t, desc, core.TargetSeed(opt.Seed, t.ID), run); err != nil {
-			return format.Descriptor{}, err
-		}
-	}
-
-	// After the draw, because a range arrives here carrying only a count and a
-	// damage floor has to be judged against the sizes that will really be
-	// written.
-	if err := checkDamage(t, desc); err != nil {
-		return format.Descriptor{}, err
-	}
-	return desc, nil
-}
-
-// Plan works out every file of every target without touching the disk.
-//
-// Everything is planned before anything is written. A size a format cannot
-// deliver is refused here, which is what makes the promise of "zero files on
-// disk" true rather than nearly true.
-//
-// It changes the targets it was given, which the signature does not show. A
-// range target arrives carrying only a count and leaves carrying a size per
-// file, because the draw needs the seed the run will actually use and this is
-// the first place that knows it. Every planned file also keeps a pointer into
-// the caller's slice rather than a copy of the target.
-//
-// Both of those are depended on rather than merely tolerated, so a later
-// tidying that copies the slice has to change the caller in the same breath:
-// echoBoundaries finds the files of a boundary set by comparing that pointer
-// against the address of its own target, and a copy would leave it matching
-// nothing and printing a heading with no files under it. The guard on that
-// output asks only about the heading, deliberately, so the suite would stay
-// green while the three lines that name the limit disappeared.
-// Plan works out every file of a run without writing anything.
-//
-// The version without a context, for callers that have none. It is the one the
-// guards use and the one a caller reaches for first, and it cannot disagree
-// with PlanContext because it is PlanContext.
-//
-// Two names for one thing rather than one name with a context argument,
-// because the argument would have to be threaded through thirty four call
-// sites to say "no context" thirty of those times. The standard library takes
-// the same shape wherever it grew a context late - exec.Command beside
-// exec.CommandContext, sql.Query beside QueryContext.
-func Plan(targets []Target, opt Options) ([]PlannedFile, error) {
-	return PlanContext(context.Background(), targets, opt)
-}
-
-// PlanContext is Plan, stoppable.
-//
-// Planning was assumed to be fast, and the comment in the window that said so
-// carried a measurement: "15.7 ms for ten thousand files". That number was
-// taken on txt. Measured on 2026-08-26 across formats, two thousand files by
-// --dry-run: txt 380-416 ms, pdf 474-581 ms, docx 835-1052 ms, gif about 5.3 s,
-// jpg 9.9-14.6 s and png 16.5-22.8 s - because png, jpg and gif ENCODE the
-// picture while planning, and walk a ladder of sizes doing it when no size is
-// given. Ten thousand PNGs is a minute and a half before a byte is written.
-//
-// So planning is work somebody may want to stop, which is the whole reason
-// this exists.
-func PlanContext(ctx context.Context, targets []Target, opt Options) ([]PlannedFile, error) {
-	seen := map[string]bool{}
-	pl := &planning{names: map[string]nameOwner{}}
-
-	// The running total of the whole run, kept here rather than worked out
-	// afterwards. Both of these used to be settled too late to help: the file
-	// count was only bounded by whatever a caller had already allocated, and
-	// the byte total was summed after planning by a function that could not
-	// report a wrap - so a total that had left the range was handed to the free
-	// space check as a negative requirement and satisfied it.
-	var totalFiles int
-
-	// Watches what the plan costs while it is being built. Constructed here
-	// rather than at the first file because constructing it is what takes the
-	// reference point, and that has to happen before any of the plan exists.
-	limits := opt.memoryLimits()
-	pl.budget, pl.run = newPlanMemory(opt.Memory, limits), limits.Run
-	HandToRuntime(limits)
-
-	// The manifest lands beside the files, so its name is a name too. A path
-	// here would leave a manifest outside the directory the run was pointed
-	// at, describing files that are not next to it.
-	if opt.ManifestName != "" {
-		if err := checkFileName(SettingOutputManifest, core.Says("engine.TheManifest", "the manifest"), opt.ManifestName); err != nil {
-			return nil, err
-		}
-	}
-	// The manifest holds its name before any target can take it, because a file
-	// landing on that name is the worst ending this tool has. Measured on
-	// 2026-08-25: the run wrote every file, renamed the last one over the
-	// manifest's claim, and then refused to save the manifest because the name
-	// was no longer empty - exit 5, files on the disk, and nothing that could
-	// remove them. validate and --dry-run both called it fine, which is the
-	// same shape preflight was written to end.
-	//
-	// Seeded from manifestNameOf rather than opt.ManifestName, because a run
-	// that never names one still writes manifest.json and a target can be
-	// pointed straight at it.
-	pl.names[collisionKey(manifestNameOf(opt))] = nameOwner{
-		name: manifestNameOf(opt), manifest: true}
-	// The instructions beside the manifest hold their name the same way, in a
-	// run that will write them. Their name is the manifest's with a longer
-	// ending, so a manifest named as long as a system allows gives
-	// instructions it does not - refused here, on the manifest's box, before
-	// anything is written rather than after every file.
-	if explained(targets) {
-		name := instructionsNameOf(opt)
-		if err := checkFileName(SettingOutputManifest, core.Says("engine.TheInstructions", "the instructions beside the manifest"), name); err != nil {
-			return nil, err
-		}
-		pl.names[collisionKey(name)] = nameOwner{name: name, instructions: true}
-	}
-
-	if opt.OutDir == "" {
-		return nil, NoOutDir()
-	}
-
-	// Worked out after the budget took its reference point, so the reserved
-	// list is weighed as part of the plan - which is what it is. Taken at the
-	// first file that passes its checks (plantarget.go), not here.
-	pl.reserve = planCapacity(targets, pl.budget)
-
-	for i := range targets {
-		t := &targets[i]
-
-		// Everything refused from here down is refused about one target, so it
-		// carries which one. See atTarget for what that is worth and what it
-		// deliberately leaves alone.
-		desc, err := settleTarget(ctx, t, opt, seen, pl.run)
-		if err != nil {
-			return nil, atTarget(i+1, t, err)
-		}
-		targetSeed := core.TargetSeed(opt.Seed, t.ID)
-
-		// Counted across every target, not per target. A ceiling on one target
-		// alone is one somebody reaches by writing the number out in pieces.
-		totalFiles += len(t.Sizes)
-		if totalFiles > core.MaxFilesPerRun {
-			// Addressed to the target that took the total past the ceiling,
-			// which is the one somebody can shrink. The ceiling is a fact
-			// about the run rather than about one entry, so the sentence says
-			// so - but a refusal a window cannot place is a refusal at the
-			// foot of a form with twenty batches above it and nothing marked.
-			//
-			// No surface reaches this any more. The recipe reader counts the
-			// same total since O302 and refuses first, in the same words, so
-			// a recipe never arrives here past the ceiling - and the flag
-			// path and the Generate screen are one target, bounded on its
-			// own. It stays because Plan is
-			// handed targets by whoever calls it, and planCapacity reserves
-			// nothing past the ceiling on the word of this refusal. Its
-			// position counts the merged list, which for a recipe built on a
-			// preset is not the file's (measured on 2026-11-04) - the
-			// reader's is.
-			return nil, &RecipeError{
-				Setting: core.TargetAddress(i+1, SettingCount),
-				Detail:  core.TooManyFilesInRun(filesIn(targets), len(targets)),
-				Because: core.TooManyFilesWhy,
-				Remedy:  core.TooManyFilesFix}
-		}
-
-		if err := pl.files(ctx, t, desc, targetSeed, i+1); err != nil {
-			return nil, err
-		}
-	}
-	return pl.out, nil
-}
-
-// filesIn is every file the targets ask for, which is what a refusal of the
-// run's ceiling says - rather than the running total at the target that
-// crossed it, which is where the refusal is made.
-func filesIn(targets []Target) int64 {
-	var n int64
-	for i := range targets {
-		n += int64(len(targets[i].Sizes))
-	}
-	return n
-}
-
 // Run writes a planned set of files.
 //
 // Each file is written under a temporary name and only then renamed, so the
@@ -547,37 +99,15 @@ func Run(ctx context.Context, files []PlannedFile, opt Options) (*Result, error)
 		return res, nil
 	}
 
-	if err := os.MkdirAll(opt.OutDir, 0o755); err != nil {
-		return res, core.Refuse(core.Says("engine.CannotCreateOutDir", "cannot create the output directory %s: %w",
-			core.A("Dir", core.Shown(opt.OutDir)), core.A("Cause", err)))
-	}
-
-	// The directory is taken before the manifest name is, and the two are not
-	// the same claim. This one does not depend on what the manifest is called,
-	// so a recipe that points output.manifest somewhere of its own is held by
-	// it exactly as a default run is.
-	//
-	// That difference is the whole of it. Measured on 2026-09-07 with two runs
-	// started on the same instant, eight times: twice both ended 0, both said
-	// sixty files, and sixty files existed - the second run's, over the first
-	// run's names. verify against the first manifest then reported sixty wrong
-	// hashes for a run that had been told it succeeded. With the same manifest
-	// name the claim below already refused that, four times out of four, which
-	// is why this is the same mechanism rather than a new one.
-	lockPath := RunLockPath(opt.OutDir)
-	lock, err := claimRunLock(lockPath)
+	release, err := holdDirectory(opt.OutDir)
 	if err != nil {
-		if errors.Is(err, fs.ErrExist) {
-			return res, &RunInProgressError{Path: lockPath, Dir: opt.OutDir}
-		}
-		return res, core.Refuse(core.Says("engine.CannotStart", "cannot start a run in %s: %w",
-			core.A("Dir", core.Shown(opt.OutDir)), core.A("Cause", err)))
+		return res, err
 	}
 	// Given back however this run ends, including one stopped part way: the
 	// signal cancels the context, Run returns, and this runs. What it cannot
 	// cover is the process being killed outright, and that is why the refusal
-	// above names the file to remove.
-	defer releaseRunLock(lockPath, lock)
+	// of a directory with a run in it names the file to remove.
+	defer release()
 
 	// The manifest name is taken before the first file, not after the last one.
 	// reserveManifest says why, and in which words a refusal comes back.
@@ -609,19 +139,32 @@ func Run(ctx context.Context, files []PlannedFile, opt Options) (*Result, error)
 	written := writeAll(ctx, files, opt.OutDir, newProgressGate(files, opt.OnProgress), queue)
 	res.noteOverrun(queue.Overrun())
 
-	// Read back in the order the plan lists, on this goroutine alone. Two
-	// things rest on that and neither is tidiness:
-	//
-	//   - the manifest keeps the order it has always had, which is the order
-	//     cleanup prints to a person before deleting from it,
-	//   - a run stopped part way names the LOWEST cancelled file rather than
-	//     whichever writer happened to notice first, so the same interruption
-	//     reports the same thing on every machine.
+	if stopped := res.readBack(ctx, files, written); stopped != nil {
+		m.Run.Complete = false
+		return res, stopped
+	}
+
+	m.Run.Complete = true
+	return res, nil
+}
+
+// readBack puts what the writers did into the manifest, and says what stopped
+// the run when something did.
+//
+// In the order the plan lists, on one goroutine alone. Two things rest on that
+// and neither is tidiness:
+//
+//   - the manifest keeps the order it has always had, which is the order
+//     cleanup prints to a person before deleting from it,
+//   - a run stopped part way names the LOWEST cancelled file rather than
+//     whichever writer happened to notice first, so the same interruption
+//     reports the same thing on every machine.
+func (res *Result) readBack(ctx context.Context, files []PlannedFile, written []fileResult) error {
 	var stopped error
 	for i, r := range written {
 		switch {
 		case r.ok:
-			m.Add(res.entryFor(files[i], r.wrote, true, nil))
+			res.Manifest.Add(res.entryFor(files[i], r.wrote, true, nil))
 		case r.err == nil:
 			// Never started. A cancelled run leaves these behind and they are
 			// neither a success nor a failure, so they get no entry - which is
@@ -636,7 +179,7 @@ func Run(ctx context.Context, files []PlannedFile, opt Options) (*Result, error)
 			// One file failing does not end the run. Nine thousand good
 			// files are worth keeping, and the entry says what went wrong.
 			res.Failures++
-			m.Add(res.entryFor(files[i], wrote{}, false, r.err))
+			res.Manifest.Add(res.entryFor(files[i], wrote{}, false, r.err))
 		}
 	}
 
@@ -649,231 +192,5 @@ func Run(ctx context.Context, files []PlannedFile, opt Options) (*Result, error)
 	if stopped == nil && ctx.Err() != nil {
 		stopped = ctx.Err()
 	}
-	if stopped != nil {
-		m.Run.Complete = false
-		return res, stopped
-	}
-
-	m.Run.Complete = true
-	return res, nil
-}
-
-// reserveManifest takes the name a run's manifest will have, before the first
-// file is written, and turns a refusal into the words that fit it.
-//
-// Claiming it at save time already stopped two runs from both writing a
-// manifest, but it happened at the end - so a second run wrote its whole set
-// of files and only then found out it had nowhere to record them. Measured on
-// 2026-08-03: two runs started together under different ids ended 0 and 5,
-// with sixteen files on the disk and eight of them in nobody's manifest.
-// Taking the name here turns that into a refusal before anything is written.
-//
-// Its own function since 2026-09-29, when the reservation moved to the
-// manifest's temporary name (O252) and Run went past the size a person can
-// follow.
-func reserveManifest(manifestPath, outDir string) (*manifest.Reservation, error) {
-	reservation, err := manifest.Claim(manifestPath)
-	if err == nil {
-		return reservation, nil
-	}
-	// The reservation name held by somebody is a run going or a run killed,
-	// not a finished one - the same fault and the same remedy as the lock,
-	// so the same words. Asked before the collision below, because that
-	// refusal is a fs.ErrExist too.
-	var held *core.NameTakenError
-	if errors.As(err, &held) {
-		return nil, &RunInProgressError{Path: held.Path, Dir: filepath.Dir(manifestPath)}
-	}
-	// Only a name that is genuinely taken is a collision. Reporting every
-	// failure that way said "manifest.json already exists ... it is the only
-	// record of what an earlier run wrote" about an empty directory the user
-	// simply had no permission to write in - a sentence that is untrue and
-	// sends somebody looking for a run that never happened. Measured on
-	// 2026-08-04 with write denied on the output directory.
-	if errors.Is(err, fs.ErrExist) {
-		return nil, &CollisionError{Path: manifestPath, Manifest: true}
-	}
-	return nil, core.Refuse(core.Says("engine.CannotStart", "cannot start a run in %s: %w",
-		core.A("Dir", core.Shown(outDir)), core.A("Cause", err)))
-}
-
-// claimRunLock takes the name that says this directory has a run in it.
-//
-// core.CreateNew rather than os.Create, and that is the whole claim: it refuses
-// a name something already holds and it believes the refusal only when Lstat
-// finds something there, so a directory reached through a link still works.
-// The file stays empty. Nothing reads it, so there is nothing in it to be read
-// half written. What it is comes back with it, so the release removes this
-// file rather than whatever holds the name by then.
-func claimRunLock(path string) (os.FileInfo, error) {
-	fh, err := core.CreateNew(path, 0o666)
-	if err != nil {
-		return nil, err
-	}
-	// A lock made and then failing to close is still a lock, and nothing
-	// would ever give it back - every later run into the directory would be
-	// told a run is going. Taken back here, by what it is.
-	own, err := core.Finish(fh, nil)
-	if err != nil {
-		_ = core.RemoveOwn(path, own)
-		return nil, err
-	}
-	return own, nil
-}
-
-// releaseRunLock gives the name back, if it still holds our lock.
-//
-// By identity rather than by name since 2026-09-29, the third window of O252:
-// a name removed by name removes whatever somebody put there after us.
-//
-// The failure is dropped on purpose. A run that finished and could not remove
-// its own lock has nothing useful to say to the person - the files are written
-// and the manifest is saved - and the next run into that directory will name
-// the file and say what to do about it.
-func releaseRunLock(path string, own os.FileInfo) {
-	_ = core.RemoveOwn(path, own)
-}
-
-func (res *Result) entryFor(f PlannedFile, w wrote, materialized bool, failure error) manifest.File {
-	var notes []manifest.Note
-	for _, n := range f.Plan.Notes {
-		notes = append(notes, res.note(n.Code, n.Detail))
-	}
-
-	label, _ := f.Plan.Properties[format.PropertyLabelEmbedded].(bool)
-	props := f.Plan.Properties
-	if label && f.Damaged() {
-		// The generator wrote the label and a damage came after it. Where the
-		// label sits differs by format - the first line of a text, pixels in
-		// a picture, a part inside a package - so whether a damage reached it
-		// cannot be said once for all of them. Measured 2026-11-09: zero-head
-		// on txt overwrote the label it sat beside, and the manifest still
-		// claimed it. So a damaged file never claims its label, and the note
-		// says why (docs/DAMAGE-ETAP-2-2026-11-09.md section 4.7).
-		label = false
-		props = maps.Clone(props)
-		props[format.PropertyLabelEmbedded] = false
-		notes = append(notes, res.note("label_not_guaranteed",
-			core.Says("engine.LabelNotGuaranteed", "The label was written before the file was damaged, so the damage may have overwritten it.")))
-	}
-	notes = res.withCutNote(notes, w.cut)
-
-	e := manifest.File{
-		ID:            f.ID,
-		Path:          filepath.ToSlash(f.Name),
-		Name:          f.Name,
-		SendAs:        f.Target.SendAs,
-		Materialized:  materialized,
-		Bytes:         f.Plan.Bytes,
-		Format:        f.Desc.ID,
-		Fidelity:      string(f.Desc.Fidelity),
-		Hashes:        manifest.Hashes{SHA256: w.sha},
-		Seed:          core.SeedLabel(f.Seed),
-		Generator:     manifest.GeneratorRef{Name: f.Desc.ID, Version: f.Desc.GeneratorVersion},
-		Determinism:   string(f.Plan.Determinism),
-		Properties:    props,
-		LabelEmbedded: label,
-		Damage:        damageFor(f, w.cut),
-		Notes:         notes,
-		Expected:      expectationFor(f),
-		Group:         f.Target.Group,
-		Purpose:       f.Target.Purpose,
-		TargetID:      f.Target.ID,
-	}
-
-	if failure != nil {
-		e.Failed = true
-		e.Error = failure.Error()
-		e.Materialized = false
-		e.Notes = append(e.Notes, res.note("generation_failed",
-			core.Says("engine.NotProduced", "This file was not produced. The run carried on and ended with the partial exit code.")))
-	}
-	return e
-}
-
-func expectationFor(f PlannedFile) manifest.Expected {
-	switch f.Target.Expected {
-	case "":
-		// Only where nothing was declared. A recipe that states an expectation
-		// reaches the manifest unchanged, and the one statement that cannot be
-		// true beside damage that breaks a format's rules - accept - is
-		// refused while reading the recipe rather than quietly replaced here.
-		if f.Damaged() {
-			return damagedExpectation(f)
-		}
-		return manifest.Expected{
-			Outcome:    manifest.OutcomeUnspecified,
-			Detail:     "No expectation was declared for this file.",
-			Confidence: "policy_dependent",
-		}
-	case manifest.OutcomeAccept, manifest.OutcomeReject,
-		manifest.OutcomeSanitize, manifest.OutcomeUnspecified:
-		return manifest.Expected{
-			Outcome:    f.Target.Expected,
-			Reason:     f.Target.ExpectedReason,
-			Confidence: "certain",
-		}
-	default:
-		return manifest.Expected{
-			Outcome:    manifest.OutcomeUnspecified,
-			Detail:     fmt.Sprintf("Unrecognised expectation %q was declared.", f.Target.Expected),
-			Confidence: "policy_dependent",
-		}
-	}
-}
-
-// indexToken is the one placeholder a name template understands.
-const indexToken = "{index:04}"
-
-// boundaryRoles names the three files of a boundary set in the order the sizes
-// are built, which is one byte under the limit, the limit, one byte over.
-//
-// The words rather than the arithmetic, because the arithmetic form has a plus
-// sign in it and these files exist to be dropped into upload forms, where a
-// plus sign in a name is a well known way to lose an afternoon.
-// Changed on 2026-08-18, decision of the owner. They used to be "under_limit"
-// and "over_limit", which left out the number that matters: the file is one
-// byte under, not merely under. The preset that builds a wider set has always
-// named the distance - 10mb_under_1kb - so this is also two naming schemes
-// becoming one, across a flag and a preset that answer the same question.
-var boundaryRoles = [3]string{"under_1b", "at_limit", "over_1b"}
-
-// renderName is the name of one file of t, which ends in ext unless the user
-// wrote a template.
-func renderName(t *Target, ext string, index int) (string, error) {
-	tmpl := t.NameTmpl
-	switch {
-	case tmpl != "":
-		// A template the user wrote wins. They asked for it by name.
-	case t.BoundaryLimit > 0 && index < len(boundaryRoles):
-		// A boundary set says which file is which. The role goes in as literal
-		// text rather than as a token, so it still passes the same name checks
-		// below - the id comes from the user and can hold anything.
-		tmpl = t.ID + "_" + boundaryRoles[index] + ext
-	default:
-		tmpl = t.ID + "_" + indexToken + ext
-	}
-	name := strings.ReplaceAll(tmpl, indexToken, fmt.Sprintf("%04d", index+1))
-
-	// Every token was just replaced, so a brace left over is a placeholder
-	// that does not exist. Left alone it becomes part of the file name, and
-	// somebody ends up with a file called invoice_{index}.pdf rather than the
-	// numbering they asked for.
-	if strings.Contains(name, "{") {
-		return "", &RecipeError{Setting: SettingName,
-			Detail: core.Says("engine.NameTemplateUnknown", "target %q has a name template this build does not understand: %q",
-				core.A("Target", t.ID), core.A("Template", tmpl)),
-			Remedy: core.Says("engine.NameTemplateFix", "The only placeholder is %s, so a name looks like invoice_%s.pdf",
-				core.A("Placeholder", indexToken), core.A("Example", indexToken))}
-	}
-
-	if err := checkFileName(SettingName, core.Says("engine.Target", "target %q", core.A("Target", t.ID)), name); err != nil {
-		return "", err
-	}
-	return name, nil
-}
-
-func runID(seed int64) string {
-	h := sha256.Sum256([]byte(fmt.Sprintf("run:%d", seed)))
-	return "run_" + hex.EncodeToString(h[:5])
+	return stopped
 }

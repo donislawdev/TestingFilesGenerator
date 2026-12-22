@@ -391,17 +391,3 @@ func explainedFiles(files []PlannedFile) bool {
 	}
 	return false
 }
-
-// RunLockPath is the name a run holds while it writes into a directory.
-//
-// Exported for the same reason ManifestPath is: more than one part of the tool
-// has to mean the same file. The check above asks whether it is taken, the run
-// takes it, and a guard has to be able to put one there and watch a second run
-// refuse.
-//
-// It does not depend on the manifest name, and that independence is the whole
-// point. Two runs pointing output.manifest at different files are two runs
-// writing into one directory, which is the case the manifest claim cannot see.
-func RunLockPath(outDir string) string {
-	return filepath.Join(outDir, core.RunLockName)
-}

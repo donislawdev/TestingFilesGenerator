@@ -18,12 +18,11 @@ import (
 // signatures the day it went in - and a ratchet that arrives red gets raised
 // to make it pass, which is how a ratchet becomes a rubber band.
 const (
-	// The number has not moved. Who holds it has: the guard's own log named
-	// internal/recipe/target.go rawTarget.resolveSize until 2026-09-07, and
-	// names internal/engine/engine.go Run since the run lock went in there.
-	// Written down because a comment naming the wrong function sends the next
-	// reader to flatten something that is not the one at the ceiling.
-	worstComplexity = 21 // internal/engine/engine.go Run
+	// Lowered from 21 on 2026-12-22, when taking the output directory and
+	// reading the writers' answers back left engine.Run. The function is named
+	// because a comment naming the wrong one sends the next reader to flatten
+	// something that is not the one at the ceiling.
+	worstComplexity = 20 // internal/recipe/target.go rawTarget.resolveSize
 	// 9 until 2026-09-25, when applyCleanup's arguments became one cleanupRun
 	// and the preview took the same value instead of an eighth argument.
 	mostArguments = 7 // internal/cli/verify.go reportVerify
@@ -43,7 +42,8 @@ const (
 
 	// Lowered from 5 on 2026-09-05: splitting the verify loop into compare and
 	// claimedPaths took one function out of the band. The ratchet only tightens.
-	crowdedComplexity = 4
+	// Lowered from 4 on 2026-12-22 - engine.Run, see worstComplexity.
+	crowdedComplexity = 3
 	// 5 until 2026-09-25 - applyCleanup and previewCleanup, see mostArguments.
 	crowdedArguments = 3
 	// 53 until 2026-08-29, when TIFF arrived. The function that took it to 54
@@ -68,7 +68,9 @@ const (
 	// moved out of write into writePaddingPart, so write came out of the band.
 	// Lowered from 48 on 2026-12-02: the answer of a path box's picker moved
 	// out of the closure in NewPathBox into answered.
-	crowdedDepthFunctions = 47
+	// Lowered from 47 on 2026-12-22, when the copies of one loop in several
+	// formats became one function each.
+	crowdedDepthFunctions = 43
 
 	// An axis this set does not watch. crowding() asks n >= band, so nothing
 	// reaches it.
