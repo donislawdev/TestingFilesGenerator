@@ -40,7 +40,9 @@ done
 # cannot be summed is a download that cannot be trusted.
 mkdir -p "${into}"
 fetched="$(mktemp -d "${into}/.software-renderer.XXXXXX")"
-curl --silent --show-error --fail --location --retry 3 \
+# GitHub answers with a redirect to its storage, so a redirect is followed, and
+# only to an https address.
+curl --silent --show-error --fail --location --proto '=https' --retry 3 \
   --output "${fetched}/${archive}" \
   "https://github.com/pal1000/mesa-dist-win/releases/download/${version}/${archive}"
 (cd "${fetched}" && echo "${sha256}  ${archive}" | sha256sum -c -)

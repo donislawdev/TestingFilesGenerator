@@ -96,7 +96,8 @@ var probedPart2 = map[string]string{
 	"TestEveryScannedPdfPageSurvivesItsReferenceTool": "its own canaries - a line of print more than the manifest " +
 		"gives, a line one character longer than its print, a stream that is not deflate - and broken on 2026-12-16 " +
 		"by flipping a bit of the Adler-32 of every compressed scan: red, zlib: invalid checksum on three pages, " +
-		"where poppler drew the pages as before.",
+		"where poppler drew the pages as before. Broken again on 2026-12-21 by drawing the print of a blank scan " +
+		"page as a page with content: red.",
 	"TestEveryLockedPdfSurvivesItsReferenceTool": "its own canaries - a locked document with one hex digit of its U " +
 		"changed, and a document with no lock, must both be seen - and broken on 2026-12-16 by leaving the strings " +
 		"of every object unencrypted: red in all six cases, the title read back as noise.",
@@ -118,7 +119,7 @@ var probedPart2 = map[string]string{
 	"TestAFileNamedTwiceInTheResultsIsAFailureAndNotJudged":   "its own canary - without the second line the file must fail on its own answer.",
 	"TestTheJudgeRefusesResultsWithMoreStrayLinesThanItKeeps": "its own canary - as many stray lines as the ceiling must be judged.",
 	"TestAKitWithStatusesOfItsOwnSaysThemForTheJudge":         "its own canary - the note of the judge's line must be there.",
-	"TestEveryKitTakesARedirectAsTheAnswer":                   "its own canary - a collection without the setting must not read as following none.",
+	"TestEveryKitTakesARedirectAsTheAnswer":                   "its own canaries - a collection without the setting, and a Bruno request without settings, must not read as following none.",
 	"TestAKitLooksAtThePathItHoldsAndARefusalNamesWhy":        "its own canary - curl, which holds any path, must take the same file.",
 	"TestARunLineQuotesWhatAShellWouldRead":                   "its own canary - a plain name must stay as it is.",
 	"TestAKitWrittenThroughALinkedFolderFindsItsFiles":        "its own canary - the way between the names must lead nowhere from the folder the link points at.",
@@ -146,4 +147,22 @@ var probedPart2 = map[string]string{
 		"and broken on 2026-12-16 by sharing a body from the floor rather than the end of the gap: red, a GIF body of 801 B did not plan.",
 	"TestTheCountRefusalOffersOnlyWhatBuilds": "its own canary - fewer files under the file-limit as it was must be refused - " +
 		"and broken on 2026-12-16 by offering fewer files without asking the share: red, max-files 2 was offered and refused.",
+	"TestALimitBoxSaysTheDefaultOfTheServerChosenAboveIt": "it asserts that each box said at least two things across the stacks, " +
+		"so a box that never moved cannot pass, and its own canary reads the last box against another stack's default - " +
+		"and broken on 2026-12-17 by taking sayDefaults out of applying.show: red, sixteen lines, every box empty.",
+	"TestADefaultByAChoiceIsRefusedWhereNothingCouldKeepIt": "its own canary - a declaration that keeps every rule must be taken - " +
+		"and eight broken declarations, each of which has to be refused, so a check that refused everything or nothing is red.",
+	// The Bruno kit, 2026-12-21, each broken once through go test.
+	"TestABrunoKitHoldsEveryTextAsItWasGiven": "its own canaries - an unescaped quote, U+0085 as it is and an escape written twice must each be refused or read as other text - " +
+		"and broken on 2026-12-21 by dropping the escape of C1 and of the quote: red both times.",
+	"TestNoInstallInstructionNamesAnAddressGoRefuses": "its own canary - the command README gave until 2026-12-21, " +
+		"which go refused that day because go.mod holds a replace directive.",
+	"TestAPdfSaysWhichOfItsPagesAreBlank": "its own canary - the rule written in the test tells all, even and last apart - " +
+		"and broken on 2026-12-21 by taking the odd pages for even, by leaving blank_page_numbers out, by claiming the " +
+		"label of a document with every page blank and by drawing the picture on a blank page: red four times.",
+	// The review of #300 and the findings of SonarQube Cloud, 2026-12-21.
+	"TestEveryRegistryRefusesADefaultByItCannotKeep": "each registry is asked for its own words, so a refusal for something else is red - " +
+		"and broken on 2026-12-21 by switching the check off in all four registries: red four times.",
+	"TestTheListingsOfPresetsNameADefaultByAChoice": "it asserts that it read settings of both kinds and a value with no limit - " +
+		"and broken on 2026-12-21 by leaving default_by out: red for both listings.",
 }

@@ -76,6 +76,10 @@ func (p scanPaper) within(text string) string {
 func labelWhole(scans []*scanPage, label string) (bool, int) {
 	whole, narrowest := true, 0
 	for _, p := range scans {
+		// A blank page shows no label, so its width says nothing about it.
+		if p.blank {
+			continue
+		}
 		n := p.paper.charsAcross()
 		if narrowest == 0 || n < narrowest {
 			narrowest = n
@@ -90,6 +94,11 @@ func labelWhole(scans []*scanPage, label string) (bool, int) {
 // scannedLabel is whether the document m describes carries its label for
 // the manifest, and the note when a scanned page cuts it. asked is whether a
 // label was asked for at all.
+//
+// A scanned page draws its label in the picture, and a line holds so many
+// characters, so a long label - two damages on A5 standing - is cut. The file
+// then says it carries no readable label, as a picture does
+// (imagelabel.Claim), and ocr_text holds what is drawn.
 func scannedLabel(m memo, asked bool) (bool, []format.Note) {
 	if !asked || m.scans == nil {
 		return asked, nil
@@ -149,9 +158,11 @@ type band struct {
 // parts stand, which variant of the text it shows, and its heading
 // compressed - the one band no other page shares.
 type scanPage struct {
-	paper                     scanPaper
-	level                     int
-	compressed                bool
+	paper      scanPaper
+	level      int
+	compressed bool
+	// blank is the picture of an empty sheet: white rows and nothing else.
+	blank                     bool
 	heading                   string
 	variant, lines            int
 	headTop, bodyTop, labelAt int
@@ -169,31 +180,41 @@ func scanPages(m memo, labelled bool) ([]*scanPage, error) {
 	}
 	out := make([]*scanPage, o.pages)
 	for i := range out {
-		paper, s := o.geometry(i), sheetOf(m, i)
-		p := &scanPage{
-			paper:      scanPaperOf(paper),
-			level:      o.level,
-			compressed: o.compressed(),
-			heading:    fmt.Sprintf("Page %d of %d", i+1, o.pages),
-			variant:    core.NewRand(core.FileSeed(m.seed, i)).IntN(variantCount),
-			lines:      linesOf(s),
-			headTop:    rowOf(paper.height, s.heading) - glyphAscent,
-			bodyTop:    rowOf(paper.height, s.body) - glyphAscent,
-			labelAt:    -1,
-		}
-		if labelled {
-			p.labelAt = rowOf(paper.height, labelBaseline) - glyphAscent
-		}
-		if err := p.measure(); err != nil {
+		out[i] = scanPageOf(m, i, labelled)
+		if err := out[i].measure(); err != nil {
 			return nil, err
 		}
-		out[i] = p
 	}
 	return out, nil
 }
 
+// scanPageOf is the picture of page i, not measured yet: an empty sheet for a
+// blank page, and what the page says for any other.
+func scanPageOf(m memo, i int, labelled bool) *scanPage {
+	o := m.opts
+	paper := o.geometry(i)
+	p := &scanPage{paper: scanPaperOf(paper), level: o.level, compressed: o.compressed(), labelAt: -1}
+	if o.blankPage(i) {
+		p.blank = true
+		return p
+	}
+	s := sheetOf(m, i)
+	p.heading = fmt.Sprintf("Page %d of %d", i+1, o.pages)
+	p.variant = core.NewRand(core.FileSeed(m.seed, i)).IntN(variantCount)
+	p.lines = linesOf(s)
+	p.headTop = rowOf(paper.height, s.heading) - glyphAscent
+	p.bodyTop = rowOf(paper.height, s.body) - glyphAscent
+	if labelled {
+		p.labelAt = rowOf(paper.height, labelBaseline) - glyphAscent
+	}
+	return p
+}
+
 // bands is the page top to bottom, every row in one band.
 func (p *scanPage) bands() ([]band, error) {
+	if p.blank {
+		return []band{{bandWhite, p.paper.height}}, nil
+	}
 	var out []band
 	at := 0
 	add := func(kind, top, rows int) error {
@@ -241,15 +262,17 @@ func (p *scanPage) measure() error {
 		p.longest = p.length
 		return nil
 	}
-	if p.set, err = lineSetOf(p.paper, p.level); err != nil {
-		return err
-	}
-	raw, err := textBand(p.paper, glyphRows, p.heading)
-	if err != nil {
-		return err
-	}
-	if p.head, err = squeeze(raw, p.level); err != nil {
-		return err
+	if !p.blank {
+		if p.set, err = lineSetOf(p.paper, p.level); err != nil {
+			return err
+		}
+		raw, err := textBand(p.paper, glyphRows, p.heading)
+		if err != nil {
+			return err
+		}
+		if p.head, err = squeeze(raw, p.level); err != nil {
+			return err
+		}
 	}
 	// The zlib header, the closing block and the checksum.
 	length := int64(2 + len(closingBlock) + 4)
@@ -265,8 +288,10 @@ func (p *scanPage) measure() error {
 		}
 		length, at = length+int64(len(pk.data)), next
 	}
-	p.length = length
-	p.longest = length + int64(p.set.longest[p.lines]-p.linesLength())
+	p.length, p.longest = length, length
+	if !p.blank {
+		p.longest += int64(p.set.longest[p.lines] - p.linesLength())
+	}
 	return nil
 }
 
@@ -299,6 +324,9 @@ func (p *scanPage) entries() string {
 // ocrText is what the picture says, a line of text to a line: the heading,
 // the lines of text and the label.
 func (p *scanPage) ocrText(label string) string {
+	if p.blank {
+		return ""
+	}
 	lines := append([]string{p.heading}, scanLines(p.variant, p.paper.charsAcross(), p.lines)...)
 	if p.labelAt >= 0 {
 		lines = append(lines, p.paper.within(label))

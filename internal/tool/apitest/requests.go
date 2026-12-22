@@ -37,8 +37,8 @@ func init() {
 	tool.Register(tool.Descriptor{
 		ID:       RequestsID,
 		Question: "How do I send all of these files to my API?",
-		Detail: "Writes the requests that send the files a manifest lists to an address, for curl, Postman, k6 or JMeter. " +
-			"Nothing is sent until you run them. Postman, k6 and JMeter check each answer against what the manifest expects, " +
+		Detail: "Writes the requests that send the files a manifest lists to an address, for curl, Postman, Bruno, k6 or JMeter. " +
+			"Nothing is sent until you run them. Postman, Bruno, k6 and JMeter check each answer against what the manifest expects, " +
 			"and for curl tfg tool api-judge does it afterwards.",
 		Inputs: []tool.Input{{
 			Name: InputManifest, Kind: tool.File,
@@ -54,7 +54,7 @@ func init() {
 func requestSettings() []format.Property {
 	return []format.Property{
 		{
-			Name: SettingURL, Kind: format.PropertyText, Long: true,
+			Name: SettingURL, Kind: format.PropertyText, Text: format.TextLong,
 			Shape: "an address starting with http:// or https://",
 			Detail: "The address every file is sent to, such as http://127.0.0.1:8080/upload on a server of your own. " +
 				"It only goes into the file written here, and nothing connects to it until you run that file.",
@@ -62,7 +62,7 @@ func requestSettings() []format.Property {
 		{
 			Name: SettingTarget, Kind: format.PropertyChoice, Choices: targetNames(), Default: targetCurl,
 			Detail: "The tool that sends the requests. With curl and k6, tfg tool api-judge reads what they print. " +
-				"Postman and JMeter check the answers themselves.",
+				"Postman, Bruno and JMeter check the answers themselves. For Bruno a folder is written, with one file a request.",
 		},
 		{
 			Name: SettingMethod, Kind: format.PropertyChoice, Choices: []string{methodPost, methodPut}, Default: methodPost,
@@ -85,10 +85,10 @@ func requestSettings() []format.Property {
 				" in the Authorization header when they run. The token is never written into the file.",
 		},
 		{
-			Name: SettingOutput, Kind: format.PropertyText, Long: true,
+			Name: SettingOutput, Kind: format.PropertyText, Text: format.TextLong,
 			Shape: "a folder",
 			Detail: "The folder the requests are written into. Left empty, they go beside the manifest, " +
-				"and tfg verify then lists them as a file the run did not write.",
+				"and tfg verify then lists them as files the run did not write.",
 		},
 	}
 }

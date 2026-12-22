@@ -16,5 +16,5 @@
 # a set pip can install. To compile it by hand, from the root of the
 # repository:
 #
-#   docker run --rm -v "$PWD/.github:/w" -w /w python:3.14-slim sh -c "pip install -q pip==26.1.1 pip-tools==7.5.3 && pip-compile --strip-extras --no-emit-index-url --output-file=requirements-mutation.txt requirements-mutation.in"
+#   docker run --rm -v "$PWD/.github:/w" -w /w python:3.14-slim sh -c "pip install -q pip==26.1.1 pip-tools==7.5.3 && pip-compile --generate-hashes --strip-extras --no-emit-index-url --output-file=requirements-mutation.txt requirements-mutation.in"
 psutil==7.2.2

@@ -111,8 +111,16 @@ func renderPdfPage(t *testing.T, path string) grayPage {
 // or in colour.
 func renderPdf(t *testing.T, path string, dpi int, gray bool) grayPage {
 	t.Helper()
+	return renderPdfAt(t, path, 1, dpi, gray)
+}
+
+// renderPdfAt is page of the PDF at path, counted from 1, as renderPdf draws
+// the first.
+func renderPdfAt(t *testing.T, path string, page, dpi int, gray bool) grayPage {
+	t.Helper()
 	prefix := filepath.Join(t.TempDir(), "page")
-	args := []string{"-r", strconv.Itoa(dpi), "-f", "1", "-l", "1", "-singlefile"}
+	at := strconv.Itoa(page)
+	args := []string{"-r", strconv.Itoa(dpi), "-f", at, "-l", at, "-singlefile"}
 	magic, ext, channels := "P6", ".ppm", 3
 	if gray {
 		args = append(args, "-gray")
@@ -157,10 +165,17 @@ var pdfPageHeight = regexp.MustCompile(`<page width="[\d.]+" height="([\d.]+)">`
 // area counted from the bottom like a field's.
 func readPdfWords(t *testing.T, pdftotext, path string) []pageWord {
 	t.Helper()
-	return readPdfPageWords(t, pdftotext, path, 1)
+	words := readPdfPageWords(t, pdftotext, path, 1)
+	// A page that is not blank always has its heading, so a first page with
+	// no words is a reader that answered in some other shape.
+	if len(words) == 0 {
+		t.Fatalf("pdftotext found no word on the first page of %s", path)
+	}
+	return words
 }
 
-// readPdfPageWords is readPdfWords for the page numbered number, from one.
+// readPdfPageWords is readPdfWords for the page numbered number, from one,
+// and no words for a page that is blank (blank_pages).
 func readPdfPageWords(t *testing.T, pdftotext, path string, number int) []pageWord {
 	t.Helper()
 	n := strconv.Itoa(number)
@@ -180,11 +195,6 @@ func readPdfPageWords(t *testing.T, pdftotext, path string, number int) []pageWo
 			v[i], _ = strconv.ParseFloat(m[i+1], 64)
 		}
 		words = append(words, pageWord{text: m[5], area: pdfRect{v[0], h - v[3], v[2], h - v[1]}})
-	}
-	// The heading is always there, so a page with no words is a reader that
-	// answered in some other shape.
-	if len(words) == 0 {
-		t.Fatalf("pdftotext found no word on the first page:\n%s", out)
 	}
 	return words
 }

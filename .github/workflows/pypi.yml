@@ -143,7 +143,7 @@ jobs:
         # the binaries for Linux and macOS.
         run: |
           set -euo pipefail
-          python -m pip install --disable-pip-version-check -r .github/requirements-pypi.txt
+          python -m pip install --disable-pip-version-check --require-hashes --only-binary :all: -r .github/requirements-pypi.txt
           python python/testing-files-generator/release/assemble.py build "$VERSION" binaries dist
           python python/testing-files-generator/release/try_wheels.py --without-binary dist "$VERSION"
           mv binaries.txt dist/binaries.txt
@@ -220,7 +220,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install --disable-pip-version-check -r .github/requirements-pypi.txt
+          python -m pip install --disable-pip-version-check --require-hashes --only-binary :all: -r .github/requirements-pypi.txt
           for installer in pip uv; do
             python python/testing-files-generator/release/try_wheels.py dist "$VERSION" dist/binaries.txt "$SYSTEM" "$installer"
           done
@@ -233,7 +233,7 @@ jobs:
           set -euo pipefail
           docker run --rm -v "$PWD:/w" -w /w -e VERSION -e SYSTEM "$IMAGE" sh -c '
             set -eu
-            python -m pip install --root-user-action=ignore --disable-pip-version-check -r .github/requirements-pypi.txt
+            python -m pip install --root-user-action=ignore --disable-pip-version-check --require-hashes --only-binary :all: -r .github/requirements-pypi.txt
             for installer in pip uv; do
               python python/testing-files-generator/release/try_wheels.py dist "$VERSION" dist/binaries.txt "$SYSTEM" "$installer"
             done'

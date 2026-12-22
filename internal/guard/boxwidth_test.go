@@ -509,7 +509,7 @@ func TestALongValueTakesTheRowAndOnTheToolsTabNothingElseButAPathDoes(t *testing
 			allowed(text.SettingLabel(in.Name))
 		}
 		for _, p := range d.Settings {
-			if p.Long {
+			if p.Text == format.TextLong {
 				allowed(text.SettingLabel(p.Name))
 			}
 		}
@@ -528,7 +528,7 @@ func TestALongValueTakesTheRowAndOnTheToolsTabNothingElseButAPathDoes(t *testing
 			}
 		})
 		for _, p := range d.Settings {
-			if !p.Long {
+			if p.Text != format.TextLong {
 				continue
 			}
 			width := typedInWidth(controlUnder(screen, text.SettingLabel(p.Name)))

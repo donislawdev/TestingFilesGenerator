@@ -182,6 +182,29 @@ func TestAKitIsWrittenWholeOrNotAtAll(t *testing.T) {
 	if left := newIn(t, out, nil); len(left) > 0 {
 		t.Errorf("a manifest cut short left %v behind", left)
 	}
+	// Bruno's kit is a folder, filled request by request before the
+	// manifest is known to be sound: neither it nor the folder it was
+	// filled under may stay.
+	if code, _, errOut := runTool(t, apitest.RequestsID, broken, "--url", "http://127.0.0.1:9/u", "--target", "bruno", "--output", out); code == cli.ExitOK {
+		t.Errorf("a manifest cut short was written into a Bruno kit: %s", errOut)
+	}
+	if left := newIn(t, out, nil); len(left) > 0 {
+		t.Errorf("a manifest cut short left %v of a Bruno kit behind", left)
+	}
+	folder := filepath.Join(out, "manifest-api-bruno")
+	if err := os.Mkdir(folder, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	beside := newIn(t, out, nil)
+	if code, _, _ := runTool(t, apitest.RequestsID, manifestPath, "--url", "http://127.0.0.1:9/u", "--target", "bruno", "--output", out); code != cli.ExitIO {
+		t.Errorf("a Bruno kit over an empty folder of its name ended with %d", code)
+	}
+	if inside, added := newIn(t, folder, nil), newIn(t, out, beside); len(inside) > 0 || len(added) > 0 {
+		t.Errorf("a Bruno kit over a folder of its name wrote %v into it and %v beside it", inside, added)
+	}
+	if err := os.Remove(folder); err != nil {
+		t.Fatal(err)
+	}
 
 	kit := kitJSON(t, manifestPath, "--url", "http://127.0.0.1:9/u", "--output", out).Files[0]
 	first, _ := os.ReadFile(kit)

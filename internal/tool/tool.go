@@ -248,6 +248,9 @@ func Register(d Descriptor) {
 	if format.AnyConditional(d.Settings) {
 		panic(fmt.Sprintf("tool: %q declares a setting with a condition, which only a format keeps", d.ID))
 	}
+	if format.AnyDefaultBy(d.Settings) {
+		panic(fmt.Sprintf("tool: %q declares a default by another setting, which only a preset keeps", d.ID))
+	}
 	for i := range d.Settings {
 		format.SortChoices(d.Settings[i].Choices)
 	}
@@ -441,6 +444,7 @@ func (d Descriptor) Start(ctx context.Context, in Request, progress Progress) (R
 		}
 	}
 	if progress == nil {
+		// Nobody is shown the progress, and a tool reports it all the same.
 		progress = func(int64, int64) {}
 	}
 	result, err := d.Run(ctx, Request{Inputs: in.Inputs, Values: values}, progress)

@@ -93,6 +93,20 @@ func TestEveryKitTakesARedirectAsTheAnswer(t *testing.T) {
 	if err != nil || !followsNone(collection) {
 		t.Errorf("the Postman collection lets Newman follow a redirect (%v)", err)
 	}
+	// The same for Bruno: a collection whose request has no settings is not
+	// taken for one that follows none.
+	planted := t.TempDir()
+	writeCollection(t, planted, "info:\n  name: \"f_0001\"\n  seq: 1\n")
+	if brunoFollowsNone(planted) == nil {
+		t.Fatal("a Bruno request without settings reads as following no redirect, so the check below would pass anything")
+	}
+	_, out, err = writeKit(t, manifestPath, map[string]string{"target": "bruno"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := brunoFollowsNone(filepath.Join(out, "manifest-api-bruno")); err != nil {
+		t.Errorf("the Bruno collection %v", err)
+	}
 	_, out, err = writeKit(t, manifestPath, map[string]string{"target": "k6"})
 	if err != nil {
 		t.Fatal(err)

@@ -86,6 +86,13 @@ func (p Property) Allowed() string {
 	if p.Default != "" {
 		what += ", default " + core.Literal(p.Default)
 	}
+	switch {
+	case p.DefaultBy.IsZero():
+	case what == "":
+		return p.DefaultBy.Describe()
+	default:
+		what += ", " + p.DefaultBy.Describe()
+	}
 	return what
 }
 

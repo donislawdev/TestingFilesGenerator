@@ -472,6 +472,9 @@ func Register(p Preset) {
 	for i := range p.Parameters {
 		format.SortChoices(p.Parameters[i].Choices)
 	}
+	if why := format.DefaultByProblem(p.Parameters); why != "" {
+		panic(fmt.Sprintf("preset: %s: %s", p.ID, why))
+	}
 	registry[p.ID] = p
 }
 

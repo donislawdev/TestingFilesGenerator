@@ -105,16 +105,22 @@ func TestEveryPdfSettingSurvivesItsReferenceTool(t *testing.T) {
 			if len(widgets) != c.widgets {
 				t.Errorf("the file has %d form fields a person can click, and was asked for %d", len(widgets), c.widgets)
 			}
-			words := readPdfWords(t, pdftotext, path)
+			pages, _ := strconv.Atoi(info["Pages"])
+			// A first page that is blank has no words to ask about, and
+			// checkPdfBlankPages asks it for none.
+			var words []pageWord
+			if !slices.Contains(blankPagesWanted(c.set["blank_pages"], pages), 1) {
+				words = readPdfWords(t, pdftotext, path)
+			}
 			if len(widgets) > 0 {
 				checkPdfForm(t, path, widgets, words)
 			}
 			checkPdfContent(t, path, c.set["content"], words)
-			pages, _ := strconv.Atoi(info["Pages"])
-			checkPdfPictures(t, path, c.set["images"], pages, words, widgets)
+			checkPdfPictures(t, path, c.set["images"], pages, blankPagesWanted(c.set["blank_pages"], pages), words, widgets)
 			checkPdfCompression(t, d, pdftotext, path, c.set, words, pages)
 			checkPdfAnnots(t, path, len(widgets) > 0 || slices.ContainsFunc(c.structure, func(s string) bool { return strings.HasPrefix(s, "link ") }))
 			checkPdfAttachments(t, path, c.set)
+			checkPdfBlankPages(t, pdftotext, path, c.set, pages)
 			if res := oracle.Strict("pdf", path); res.Available && res.Err != nil {
 				t.Errorf("the structural check refuses it: %v", res.Err)
 			}
@@ -284,6 +290,26 @@ func pdfWitnessCases() []pdfWitnessCase {
 			set:       map[string]string{"pages": "2", "page_size": "a5", "orientation": "landscape", "links": "internal"},
 			want:      pagesWant("1.7", "0", "595 x 420", "595 x 420"),
 			structure: []string{"link on 1 to 2 Next page", "link on 2 to 1 Next page"},
+		},
+		{
+			// A blank page has no link and no picture of its own, and a page
+			// before it still leads to it. Compressed, so a blank page draws
+			// from two empty streams, and a bookmark for every page.
+			name: "every second page blank under links, bookmarks and a picture, compressed",
+			set: map[string]string{
+				"pages": "5", "blank_pages": "even", "links": "internal", "bookmarks": "pages", "compression": "default",
+				"images": "jpg",
+			},
+			want: map[string]string{"Pages": "5"},
+			structure: []string{
+				"bookmark 1 Page 1", "bookmark 2 Page 2", "bookmark 3 Page 3", "bookmark 4 Page 4", "bookmark 5 Page 5",
+				"link on 1 to 2 Next page", "link on 3 to 4 Next page", "link on 5 to 1 Next page",
+			},
+		},
+		{
+			name: "every page blank on mixed paper",
+			set:  map[string]string{"pages": "3", "blank_pages": "all", "page_size": "mixed", "orientation": "mixed"},
+			want: pagesWant("1.7", "0", "595 x 842", "792 x 612", "612 x 1008"),
 		},
 		{
 			// Two of one format and named in its order, the way eml and the

@@ -143,7 +143,7 @@ func (d Descriptor) misapplied(props map[string]string) []error {
 		}
 		failing := p.OnlyWhen.failing(d.Properties, value)
 		bad = append(bad, &PropertyValueError{
-			Format: d.ID, Key: p.Name, Value: v, Hidden: p.Secret, Boxes: boxes(p.Name, failing),
+			Format: d.ID, Key: p.Name, Value: v, Hidden: p.Text == TextSecret, Boxes: boxes(p.Name, failing),
 			Reason: changesNothing(p.OnlyWhen.Because, failing),
 		})
 	}
@@ -169,7 +169,7 @@ func (r Requirement) Refusal(formatID string, declared []Property, value func(na
 		return nil
 	}
 	return &PropertyValueError{
-		Format: formatID, Key: q.Name, Value: v, Hidden: q.Secret && v != "",
+		Format: formatID, Key: q.Name, Value: v, Hidden: q.Text == TextSecret && v != "",
 		Boxes: append([]string{q.Name}, r.When.Settings()...), Reason: required(r),
 	}
 }

@@ -5,6 +5,8 @@ import (
 	"runtime"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
 
 // kit is what every request of one kit shares, checked and read from the
@@ -68,12 +70,16 @@ type target struct {
 	// judged is a kit whose run prints the lines tfg tool api-judge reads.
 	judged bool
 	open   func(w *bufio.Writer, k kit) writer
+	// folder is a tool whose kit is a folder of files rather than one, and
+	// which reads every path from inside that folder. open is not used then.
+	folder func(f *core.Folder, k kit) writer
 }
 
 // The tools a kit is written for.
 const (
 	targetCurl    = "curl"
 	targetPostman = "postman"
+	targetBruno   = "bruno"
 	targetK6      = "k6"
 	targetJMeter  = "jmeter"
 )
@@ -100,6 +106,18 @@ var targets = map[string]*target{
 		alters: holdsAny(`"`),
 		open:   func(w *bufio.Writer, k kit) writer { return &postmanWriter{w: w, k: k} },
 	},
+	targetBruno: {
+		id: targetBruno, suffix: "-bruno",
+		// Bruno CLI 4.4.0 puts a variable in place of {{its name}} in the
+		// path of a file too, and then fails the request for a file it
+		// cannot find. A path holding {{ is left out rather than sent to
+		// fail (section 12.2).
+		carries: func(path string) bool { return !strings.Contains(path, "{{") },
+		// It writes a quote, a carriage return and a line feed in a name as
+		// %22, %0D and %0A, as curl does.
+		alters: holdsAny(`"` + "\r\n"),
+		folder: func(f *core.Folder, k kit) writer { return &brunoWriter{f: f, k: k} },
+	},
 	targetK6: {
 		id: targetK6, suffix: ".k6.js", anyName: true, judged: true,
 		open: func(w *bufio.Writer, k kit) writer { return &k6Writer{w: w, k: k, at: map[string]int{}} },
@@ -118,7 +136,7 @@ var targets = map[string]*target{
 
 // targetNames is the ids of the targets, sorted.
 func targetNames() []string {
-	return []string{targetCurl, targetJMeter, targetK6, targetPostman}
+	return []string{targetBruno, targetCurl, targetJMeter, targetK6, targetPostman}
 }
 
 // holdsAny is a test for a name holding any of these characters.

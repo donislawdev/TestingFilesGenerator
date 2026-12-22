@@ -60,6 +60,8 @@ type options struct {
 	// none when nobody asked, content is what the pages show and images
 	// the form of the picture on every page.
 	bookmarks, links, formFields, content, images string
+	// blankPages is which pages show nothing, none when nobody asked.
+	blankPages string
 	// compression is the word asked for, and level the flate level it
 	// means - archive.CompressNone and 0 when nobody asked, which is every
 	// document written before the setting existed.
@@ -102,7 +104,7 @@ func readOptions(props map[string]string) (options, error) {
 	if err != nil {
 		return options{}, err
 	}
-	o := options{pages: pages, version: defaultVersion, orientation: orientPortrait, bookmarks: none, links: none, formFields: none, content: contentText, images: imagesNone, compression: archive.CompressNone}
+	o := options{pages: pages, version: defaultVersion, orientation: orientPortrait, bookmarks: none, links: none, formFields: none, content: contentText, images: imagesNone, blankPages: none, compression: archive.CompressNone}
 	if o.sizes, o.sizeName, err = paperSizes(props, pages); err != nil {
 		return options{}, err
 	}
@@ -117,7 +119,7 @@ func readOptions(props map[string]string) (options, error) {
 	}
 	for key, value := range map[string]*string{
 		"bookmarks": &o.bookmarks, "links": &o.links, "form_fields": &o.formFields, "content": &o.content,
-		"images": &o.images,
+		"images": &o.images, blankPagesKey: &o.blankPages,
 	} {
 		if raw := props[key]; raw != "" {
 			*value = raw

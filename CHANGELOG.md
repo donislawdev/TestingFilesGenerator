@@ -14,6 +14,57 @@ because it turns other people's test suites red.
 
 ## [Unreleased]
 
+### Added
+
+- **Requests for Bruno.** `tfg tool api-requests manifest.json --target
+  bruno --url http://127.0.0.1:8080/upload` writes a Bruno collection: a
+  folder named `manifest-api-bruno` with one file a request. Run `bru run` in
+  that folder. Each request checks the answer against what the manifest
+  expects, and the run ends with exit code 1 when one does not match. Bruno
+  sends a file only under its name on the disk, so a file the manifest sends
+  under another name is left out and named, as with Postman. A collection
+  holds at most 10 000 requests. Checked with Bruno CLI 4.4.0.
+
+- **Blank pages in a PDF: `blank_pages`.** `tfg generate --format pdf --set
+  pages=6 --set blank_pages=even` leaves pages 2, 4 and 6 blank, the way
+  one-sided sheets come out of a two-sided scan. `all` leaves every page
+  blank and `last` the final page. A blank page keeps its paper size and
+  shows nothing, and with `content: scan` it is the picture of an empty
+  sheet. The manifest lists the blank pages as `blank_page_numbers`, so a
+  test can check which pages your system drops. A setting that no page would
+  show, such as a picture when every page is blank, is refused.
+
+- **`pdf-intake` has `duplex_scan_backs.pdf`:** four scanned pages where
+  every second one is the blank back of a sheet. The recipe `tfg preset
+  eject pdf-intake` prints is one target longer, so a manifest from a run of
+  that preset records a different `recipe_hash`. Every file the preset wrote
+  before is written as it was, and the files that come after the new one in
+  the run take the next `id`.
+
+### Changed
+
+- **The limit boxes of `server-limits` say the default of the stack you
+  chose.** In the window an empty request, file or file count limit now reads
+  `default: 1mb` for nginx and `default: 8mb` once you choose PHP, or
+  `default: no limit` where the stack has none. Before, they said "worked out
+  from the size", which was not true of a server's limit. `tfg preset show
+  server-limits` lists the default of each stack beside each limit, and
+  `--json` adds `default_by` with the same values.
+
+- **The window is built with Fyne 2.8.5.** This toolkit release fixes a hole
+  in notifications on Windows, where the text of a notification could run a
+  PowerShell command (GHSA-558x-h934-5rwc). The window sends no
+  notifications, so it was not open to this. The command line tool does not
+  contain the toolkit, and no generated file changes.
+
+### Fixed
+
+- **The README no longer tells you to run `go install`.** Go has refused that
+  command for this program since 0.4.0, because the source carries its own
+  copy of one library. To build it with Go, clone the repository and run `go
+  build` as the README shows. The README also lists winget, Chocolatey and
+  the Windows installer, which it left out.
+
 ## [0.7.0] - 2026-12-16
 
 ### Added

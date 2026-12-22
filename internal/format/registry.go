@@ -50,6 +50,9 @@ func Register(d Descriptor) {
 	if why := FoldProblem(d.Properties); why != "" {
 		panic(fmt.Sprintf("format: %q: %s", d.ID, why))
 	}
+	if AnyDefaultBy(d.Properties) {
+		panic(fmt.Sprintf("format: %q declares a default by another setting, which only a preset keeps", d.ID))
+	}
 	registry[d.ID] = d
 }
 
@@ -286,7 +289,7 @@ func SecretProperties() []string {
 // the deepest one is.
 func collectSecrets(props []Property, into map[string]struct{}) {
 	for _, p := range props {
-		if p.Secret {
+		if p.Text == TextSecret {
 			into[p.Name] = struct{}{}
 		}
 	}

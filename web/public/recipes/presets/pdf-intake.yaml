@@ -96,6 +96,19 @@ targets:
     properties:
       compression: default
       content: scan
+  - id: everyday_duplex_scan_backs
+    format: pdf
+    count: 1
+    size: 45185
+    name: duplex_scan_backs.pdf
+    group: everyday
+    purpose: Four scanned pages where every second one is the blank back of a sheet, the way a two-sided scan of one-sided paper comes out. The manifest lists the blank pages as blank_page_numbers, so a test can check which pages your system drops or keeps.
+    expected: accept
+    properties:
+      blank_pages: even
+      compression: default
+      content: scan
+      pages: "4"
   - id: everyday_unicode_title
     format: pdf
     count: 1

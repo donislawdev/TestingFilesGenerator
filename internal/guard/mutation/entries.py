@@ -190,8 +190,8 @@ MUTATIONS = [
     (
         "the archive password stops being declared a credential",
         "internal/format/archive/archive.go",
-        "Secret:   true,",
-        "Secret:   false,",
+        "Text:     format.TextSecret,",
+        "Text:     format.TextPlain,",
         "TestTheRecordAndTheRegistryAgreeOnWhatIsACredential",
     ),
     # --- the build tags reach every build, including the ones people type (2026-09-06) ---
@@ -212,8 +212,8 @@ MUTATIONS = [
     (
         "the install instructions drop the tag again",
         "README.md",
-        "go install -tags noasm github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest",
-        "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest",
+        'cd TestingFilesGenerator\ngo build -tags "$(cat .github/build-tags)" ./cmd/tfg\n',
+        "cd TestingFilesGenerator\ngo build ./cmd/tfg\n",
         "TestTheInstallInstructionsCarryTheBuildTags",
     ),
     # --- a stopped run says so in our own words (2026-09-06) ---
@@ -318,8 +318,8 @@ MUTATIONS = [
     (
         "the claim stops being exclusive, so it writes through whatever holds the name",
         "internal/core/createnew.go",
-        "os.O_WRONLY|os.O_CREATE|os.O_EXCL, perm",
-        "os.O_WRONLY|os.O_CREATE, perm",
+        "os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, perm",
+        "os.OpenFile(path, os.O_WRONLY|os.O_CREATE, perm",
         "TestCreateNewCreatesOnlyWhenTheNameIsFree",
     ),
     (
@@ -2238,7 +2238,7 @@ MUTATIONS = [
         # entry beside this one already proves the too-narrow direction.
         "a box for a number goes back to running the width of the form",
         "internal/gui/parts/property.go",
-        "	return Sized(fyne.Max(NumericWidth, roomFor(leftAlone(p, ofATool))), control)",
+        "	return Sized(fyne.Max(NumericWidth, roomForEvery(leftAloneEvery(p, ofATool))), control)",
         "	return Sized(ColumnWidth, control)",
         "TestABoxForANumberIsNotAsWideAsTheForm",
     ),
@@ -2248,7 +2248,7 @@ MUTATIONS = [
         # mid-word.
         "a box for a number is too narrow to show its own placeholder",
         "internal/gui/parts/property.go",
-        "	return Sized(fyne.Max(NumericWidth, roomFor(leftAlone(p, ofATool))), control)",
+        "	return Sized(fyne.Max(NumericWidth, roomForEvery(leftAloneEvery(p, ofATool))), control)",
         "	return Numeric(control)",
         "TestABoxIsWideEnoughForItsOwnPlaceholder",
     ),
@@ -5593,6 +5593,25 @@ MUTATIONS = [
         "TestWhatIsRenamedIntoPlaceIsOnTheDiskFirst",
     ),
     (
+        # A folder kit gives up by removing what it wrote and then the folder
+        # only while it is empty - somebody's file put into it stays (rule 7).
+        "a folder that gives up removes everything in it, somebody else's files included",
+        "internal/core/writefolder.go",
+        "\t_ = os.Remove(f.dir)\n}",
+        "\t_ = os.RemoveAll(f.dir)\n}",
+        "TestAFolderIsWrittenWholeOrNotAtAll",
+    ),
+    (
+        # A plain rename replaces an empty folder on Linux and macOS, so a
+        # folder somebody made under the kit's name while it was filled would
+        # be lost without a word.
+        "a folder is given its name by a rename that replaces what holds it",
+        "internal/core/writefolder.go",
+        "\t\terr = Publish(tmp, path)",
+        "\t\terr = os.Rename(tmp, path)",
+        "TestAFolderIsWrittenWholeOrNotAtAll",
+    ),
+    (
         "a report that could not be written goes back to being a success",
         "internal/cli/cli.go",
         "if err := enc.Encode(v); err != nil {",
@@ -5802,7 +5821,7 @@ MUTATIONS = [
         "one container declares a shared setting its own way instead of the shared way",
         "internal/format/zip/zip.go",
         "\t\tProperties: archive.Axes(archive.Entries, archive.EntryFormat, archive.EntrySize,\n\t\t\tarchive.Compression, archive.Depth, archive.DirectoryEntries,\n\t\t\t// The method first, because the password says something only\n\t\t\t// once there is one, and a condition names what is above it.\n\t\t\tarchive.Encryption, archive.Password),",
-        '\t\tProperties: append(archive.Axes(archive.Entries, archive.EntryFormat,\n\t\t\tarchive.Compression, archive.Depth, archive.DirectoryEntries,\n\t\t\tarchive.Encryption, archive.Password), ''format.Property{Name: archive.EntrySize, Kind: format.PropertySize, Default: "4kb"}),',
+        '\t\tProperties: append(archive.Axes(archive.Entries, archive.EntryFormat,\n\t\t\tarchive.Compression, archive.Depth, archive.DirectoryEntries,\n\t\t\tarchive.Encryption, archive.Password), format.Property{Name: archive.EntrySize, Kind: format.PropertySize, Default: "4kb"}),',
         "TestEveryContainerDeclaresTheSharedAxesAsTheyAreDeclaredOnce",
     ),
     (
@@ -10094,7 +10113,7 @@ MUTATIONS = [
         "internal/gui/parts/property.go",
         # Repointed 2026-09-23: unsized, a box takes one column of the grid,
         # so the defect is a width as wide as the form.
-        "\tcase p.Kind == format.PropertyText:\n\t\treturn Sized(fyne.Max(TextWidth, roomFor(leftAlone(p, ofATool))), control)\n",
+        "\tcase p.Kind == format.PropertyText:\n\t\treturn Sized(fyne.Max(TextWidth, roomForEvery(leftAloneEvery(p, ofATool))), control)\n",
         "\tcase p.Kind == format.PropertyText:\n\t\treturn Sized(ColumnWidth, control)\n",
         "TestOnlyAPathTakesTheWholeRow",
     ),
@@ -17006,8 +17025,8 @@ MUTATIONS = [
     (
         "the tools the PyPI jobs install are asked for a licence like a shipped dependency",
         ".github/scripts/dependency_gate.py",
-        'SKIPPED_MANIFESTS = frozenset({".github/requirements-semgrep.txt", ".github/requirements-pypi.txt"})',
-        'SKIPPED_MANIFESTS = frozenset({".github/requirements-semgrep.txt"})',
+        '    ".github/requirements-pypi.txt",\n    ".github/requirements-semgrep.txt",\n',
+        '    ".github/requirements-semgrep.txt",\n',
         "TestTheDependencyGateRefusesALicenceThisProjectCannotDistribute",
     ),
     (
@@ -17737,7 +17756,7 @@ MUTATIONS = [
         # a screen somebody may be sharing.
         "a password refused for changing nothing is printed in the refusal",
         "internal/format/requirement.go",
-        "Hidden: p.Secret,",
+        "Hidden: p.Text == TextSecret,",
         "Hidden: false,",
         "TestTheTwoHalvesOfALockHaveToAgree",
     ),
@@ -17754,5 +17773,31 @@ MUTATIONS = [
         "strings.NewReplacer(`\\`, `\\\\`, `\"`, `\\\"`)",
         "strings.NewReplacer(`\"`, `\\\"`)",
         "TestTheCurlKitSendsEveryFileUnderItsNameAndTheJudgeReadsWhatItPrinted",
+    ),
+    (
+        # A folder somebody puts under the temporary name while the kit is
+        # written would get the rest of the files. Caught on Linux and macOS:
+        # Windows refuses to move the folder away.
+        "a file of a folder kit goes to whatever stands under the folder's name",
+        "internal/core/writefolder.go",
+        "\tfile, err := CreateNewIn(f.in, name, 0o644)\n",
+        "\tfile, err := CreateNew(path, 0o644)\n",
+        "TestAFolderSwappedWhileItIsFilledIsNeitherWrittenIntoNorPublished",
+    ),
+    (
+        # The tag names a folder that is removed on the Mac, and ssh reads an
+        # address starting with a hyphen as an option.
+        "the signing script stops checking the tag and the address it puts into commands",
+        ".github/scripts/sign_release.py",
+        "    check_shapes(args.tag, args.macos_host)\n",
+        "",
+        "TestTheSigningScriptRefusesATagOrAnAddressACommandWouldMisread",
+    ),
+    (
+        "CI installs semgrep by version alone, so it takes whatever the index serves under it",
+        ".github/workflows/ci.yml",
+        "          pip install --require-hashes --only-binary :all: -r .github/requirements-semgrep.txt\n",
+        "          pip install -r .github/requirements-semgrep.txt\n",
+        "TestWhatAWorkflowInstallsIsHeldToWhatWasLookedAt",
     ),
 ]

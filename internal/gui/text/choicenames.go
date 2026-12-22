@@ -112,6 +112,7 @@ var named = map[string]map[string]string{
 		"server-errors": "server errors",
 	},
 	"target": {
+		"bruno":   "Bruno",
 		"jmeter":  "JMeter",
 		"postman": "Postman",
 	},

@@ -29,9 +29,10 @@ import (
 // manifest still go in a form. An entry naming no header a line can carry,
 // or one of spaces alone, is left out and named, never sent under one made up.
 //
-// curl is run against a server here. The other three kits are read the way
-// their tools read them, and all four were run against a server with
-// tools/probes/uploadecho/realkits.py on 2026-12-16, with POST and with PUT.
+// curl is run against a server here. The other kits are read the way their
+// tools read them, and all five were run against a server with
+// tools/probes/uploadecho/realkits.py, with POST and with PUT - Bruno's on
+// 2026-12-21, the others on 2026-12-16.
 
 // bodyEntry is one file of the guard's manifest of request bodies.
 type bodyEntry struct {
@@ -106,10 +107,16 @@ func TestARequestBodyGoesAsItIsUnderItsOwnHeader(t *testing.T) {
 	}
 	manifestPath := bodySet(t)
 	out := t.TempDir()
-	for _, target := range []string{"postman", "k6", "jmeter"} {
+	for _, target := range []string{"postman", "bruno", "k6", "jmeter"} {
 		k := kitJSON(t, manifestPath, "--url", "http://127.0.0.1:9/upload", "--target", target, "--output", out)
 		if err := kitLeavesOutTheBodiesWithNoHeader(k); err != nil {
 			t.Errorf("the %s kit %v", target, err)
+		}
+		if target == "bruno" {
+			if err := brunoSendsBodies(k.Files[0]); err != nil {
+				t.Errorf("the bruno kit %v", err)
+			}
+			continue
 		}
 		body, err := os.ReadFile(k.Files[0])
 		if err != nil {

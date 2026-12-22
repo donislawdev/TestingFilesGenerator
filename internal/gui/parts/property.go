@@ -3,6 +3,7 @@ package parts
 import (
 	"slices"
 	"strconv"
+	"strings"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/theme"
@@ -52,6 +53,10 @@ type PropertyField struct {
 	// laid out, and what the fields send worked out, from the fields alone -
 	// see DeclaredRows and StatedValues.
 	Declared format.Property
+	// placeHolder says again what an empty box does, for a setting whose
+	// default a choice above it decides (format.DefaultBy) - see
+	// applying.sayDefaults. Nil for every control that is not a box.
+	placeHolder func(string)
 }
 
 // FromProperty draws the field a declaration describes.
@@ -199,6 +204,7 @@ func textField(p format.Property, ofATool bool) PropertyField {
 			entry.SetText(v)
 			return true
 		},
+		placeHolder: entry.SetPlaceHolder,
 	}
 }
 
@@ -214,8 +220,15 @@ func textField(p format.Property, ofATool bool) PropertyField {
 // Nor is anything worked out for a tool, which makes no file of any size: the
 // limit of archive-scan read "worked out from the size" on the day it arrived
 // (2026-10-19), and an empty limit is no limit.
+//
+// Nor for a setting whose default a choice above it decides, the limits of a
+// server: those boxes said "worked out from the size" until 2026-12-17 (O383).
+// What they say depends on the choice, so the form says it once it has the
+// choice's value, and again whenever it changes - see applying.sayDefaults.
 func leftAlone(p format.Property, ofATool bool) string {
 	switch {
+	case !p.DefaultBy.IsZero():
+		return ""
 	case p.Default != "" && len(p.Choices) > 0:
 		// A value of a list is said the way the list says it.
 		return text.PlaceholderLeftEmpty(text.ChoiceName(p.Name, p.Default))
@@ -226,6 +239,36 @@ func leftAlone(p format.Property, ofATool bool) string {
 	default:
 		return text.PlaceholderWorkedOut()
 	}
+}
+
+// leftAloneBy is what the empty box of p says while the choice its default
+// follows holds value: "default: 1mb", or "default: no limit" where that value
+// has no such limit. Nothing for a value the choice does not offer, which the
+// form never holds.
+func leftAloneBy(p format.Property, value string) string {
+	def, ok := p.DefaultBy.For(value)
+	switch {
+	case !ok:
+		return ""
+	case def == "":
+		return text.PlaceholderLeftEmpty(text.PlaceholderNoLimit())
+	}
+	return text.PlaceholderLeftEmpty(def)
+}
+
+// leftAloneEvery is every placeholder the box of p can show, so the box is
+// made as wide as the widest - a box sized to the stack it opened on would cut
+// the default of the next one mid-word.
+func leftAloneEvery(p format.Property, ofATool bool) []string {
+	if p.DefaultBy.IsZero() {
+		return []string{leftAlone(p, ofATool)}
+	}
+	values := p.DefaultBy.Values()
+	out := make([]string, 0, len(values))
+	for _, v := range values {
+		out = append(out, leftAloneBy(p, v))
+	}
+	return out
 }
 
 // PropertyFields draws every field one format declares, in the order it
@@ -438,9 +481,9 @@ func opensFrom(field *Field, fold *Folding) {
 }
 
 // longText is free text the declaration calls long, which takes the row the
-// way a path does - see Property.Long.
+// way a path does - see format.TextLong.
 func longText(p format.Property) bool {
-	return p.Long && p.Kind == format.PropertyText
+	return p.Text == format.TextLong && p.Kind == format.PropertyText
 }
 
 // ShapedFor gives a control the width the value in it needs.
@@ -463,7 +506,7 @@ func longText(p format.Property) bool {
 // show what it is already showing.
 //
 // Text the declaration calls long is left to the row it is given - see
-// Property.Long and DeclaredFields.
+// format.TextLong and DeclaredFields.
 func ShapedFor(p format.Property, control fyne.CanvasObject) fyne.CanvasObject {
 	return shapedFor(p, control, false)
 }
@@ -475,11 +518,20 @@ func shapedFor(p format.Property, control fyne.CanvasObject, ofATool bool) fyne.
 	case longText(p):
 		return control
 	case narrowOnAScreen(p):
-		return Sized(fyne.Max(NumericWidth, roomFor(leftAlone(p, ofATool))), control)
+		return Sized(fyne.Max(NumericWidth, roomForEvery(leftAloneEvery(p, ofATool))), control)
 	case p.Kind == format.PropertyText:
-		return Sized(fyne.Max(TextWidth, roomFor(leftAlone(p, ofATool))), control)
+		return Sized(fyne.Max(TextWidth, roomForEvery(leftAloneEvery(p, ofATool))), control)
 	}
 	return control
+}
+
+// roomForEvery is how wide a box has to be to show the widest of words.
+func roomForEvery(words []string) float32 {
+	var most float32
+	for _, w := range words {
+		most = fyne.Max(most, roomFor(w))
+	}
+	return most
 }
 
 // roomFor is how wide a box has to be to show a string without cutting it.
@@ -570,8 +622,22 @@ func Allowed(p format.Property) string {
 		return text.AllowedDefault(core.Literal(p.Default))
 	case p.Default != "":
 		return text.AllowedWithDefault(what, core.Literal(p.Default))
+	case p.DefaultBy.IsZero():
+		return what
 	}
-	return what
+	by := p.DefaultBy
+	each := make([]string, 0, len(by.Defaults))
+	for _, v := range by.Values() {
+		if def, _ := by.For(v); def != "" {
+			each = append(each, text.AllowedDefaultFor(core.Literal(def), core.Literal(v)))
+		} else {
+			each = append(each, text.AllowedNoLimitFor(core.Literal(v)))
+		}
+	}
+	if what == "" {
+		return text.AllowedDefaultBy(core.Literal(by.Setting), strings.Join(each, ", "))
+	}
+	return text.AllowedWithDefaultBy(what, core.Literal(by.Setting), strings.Join(each, ", "))
 }
 
 // allowedKind is the part of Allowed that the kind of the setting decides.

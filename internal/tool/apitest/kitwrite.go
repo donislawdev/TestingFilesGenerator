@@ -7,6 +7,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -71,6 +72,11 @@ func placeKit(t *target, k kit, manifestPath, output string) (*kitRun, error) {
 	if err != nil {
 		return nil, err
 	}
+	if t.folder != nil {
+		// Read from inside the kit's own folder, which is one down from
+		// the folder it is written into.
+		from = path.Join("..", from)
+	}
 	names := kitNames(t, manifestPath)
 	for _, name := range names {
 		if _, err := os.Lstat(filepath.Join(out, name)); err == nil {
@@ -85,8 +91,16 @@ func placeKit(t *target, k kit, manifestPath, output string) (*kitRun, error) {
 
 // write writes the kit, and for JMeter the plan beside the list. A plan that
 // cannot be written takes the list with it, since a list alone is half a kit.
+// A kit that is a folder, Bruno's, is written whole or not at all.
 func (run *kitRun) write(ctx context.Context, r io.Reader) ([]string, error) {
 	kitPath := filepath.Join(run.out, run.names[0])
+	if run.t.folder != nil {
+		err := core.WriteNewFolder(kitPath, func(f *core.Folder) error { return run.feed(ctx, r, run.t.folder(f, run.k)) })
+		if err != nil {
+			return nil, taken(err, kitPath)
+		}
+		return []string{kitPath}, nil
+	}
 	own, err := core.WriteNewFrom(kitPath, 0o644, func(w io.Writer) error { return run.stream(ctx, r, w) })
 	if err != nil {
 		return nil, taken(err, kitPath)
@@ -116,10 +130,18 @@ func taken(err error, path string) error {
 	return err
 }
 
-// stream reads the manifest and writes each request as its entry arrives.
+// stream writes a kit of one file through a buffer.
 func (run *kitRun) stream(ctx context.Context, r io.Reader, w io.Writer) error {
 	buf := bufio.NewWriterSize(w, 64<<10)
-	kw := run.t.open(buf, run.k)
+	err := run.feed(ctx, r, run.t.open(buf, run.k))
+	if err == nil {
+		err = buf.Flush()
+	}
+	return err
+}
+
+// feed reads the manifest and writes each request as its entry arrives.
+func (run *kitRun) feed(ctx context.Context, r io.Reader, kw writer) error {
 	if err := kw.begin(); err != nil {
 		return err
 	}
@@ -144,9 +166,6 @@ func (run *kitRun) stream(ctx context.Context, r io.Reader, w io.Writer) error {
 	}
 	if err == nil {
 		err = kw.end()
-	}
-	if err == nil {
-		err = buf.Flush()
 	}
 	return err
 }
@@ -309,8 +328,8 @@ func physical(dir string) (string, error) {
 	if err != nil || runtime.GOOS == "windows" {
 		return abs, err
 	}
-	if real, err := filepath.EvalSymlinks(abs); err == nil {
-		return real, nil
+	if followed, err := filepath.EvalSymlinks(abs); err == nil {
+		return followed, nil
 	}
 	return abs, nil
 }

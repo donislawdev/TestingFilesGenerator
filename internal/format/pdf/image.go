@@ -153,13 +153,14 @@ func pictureObject(p encodedPicture) object {
 
 // drawnPictures is what page i adds to its resources for the pictures it draws:
 // the scan of it and the picture, by name, and nothing for a page without -
-// which keeps the bytes it always had.
-func drawnPictures(n numbers, i int) string {
+// which keeps the bytes it always had. A blank page draws no picture, and its
+// scan only when the pages are scans.
+func drawnPictures(n numbers, i int, blank bool) string {
 	var names string
 	if n.scans > 0 {
 		names += fmt.Sprintf("/%s %s", scanName, ref(n.scans+i))
 	}
-	if n.picture > 0 {
+	if n.picture > 0 && !blank {
 		names += fmt.Sprintf("/%s %s", imageName, ref(n.picture))
 	}
 	if names == "" {

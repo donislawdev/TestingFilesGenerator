@@ -132,7 +132,15 @@ SKIPPED_ECOSYSTEMS = frozenset({"actions"})
 # package and try its wheels. On Python 3.10 pytest brings typing-extensions,
 # whose PSF-2.0 is not in ALLOWED. What the Python packages themselves depend
 # on is in python/*/pyproject.toml, and those are still asked.
-SKIPPED_MANIFESTS = frozenset({".github/requirements-semgrep.txt", ".github/requirements-pypi.txt"})
+#
+# requirements-oracle.txt joined it on 2026-12-21: shapely, Pillow and numpy,
+# which ci.yml installs on a runner to read back the files tfg made. Pillow is
+# MIT-CMU, which is not in ALLOWED.
+SKIPPED_MANIFESTS = frozenset({
+    ".github/requirements-oracle.txt",
+    ".github/requirements-pypi.txt",
+    ".github/requirements-semgrep.txt",
+})
 
 
 def added(review):

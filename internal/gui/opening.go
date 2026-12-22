@@ -79,7 +79,7 @@ func Shown(w fyne.Window) bool {
 // nativeContext is what the driver says about the window it made for w: a
 // context of the system it runs on, holding the window's handles, or nothing
 // for a driver that cannot answer, which is the test driver. Asked on the
-// toolkit's thread, where the driver answers before returning (fyne v2.8.4,
+// toolkit's thread, where the driver answers before returning (fyne v2.8.5,
 // internal/driver/glfw/window_*.go, RunNative).
 func nativeContext(w fyne.Window) any {
 	native, ok := w.(driver.NativeWindow)

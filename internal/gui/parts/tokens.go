@@ -179,7 +179,7 @@ const (
 	// promise, and the owner's report from the running window was the
 	// obvious one: why are they so long. A path is the one value that can
 	// be, so a path still takes the row - and since 2026-09-30 so does a
-	// value its declaration calls long (format.Property.Long), a checksum of
+	// value its declaration calls long (format.TextLong), a checksum of
 	// 64 digits, which this width showed about twenty of.
 	//
 	// One column of the grid since the prototype of 2026-09-23, the same as a

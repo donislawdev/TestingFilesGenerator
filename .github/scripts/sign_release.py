@@ -109,6 +109,12 @@ PIN_FILE = os.path.join("internal", "legal", "codesign.go")
 # then report a missing card while the card was plugged in and working.
 CODE_SIGNING_OID = "1.3.6.1.5.5.7.3.3"
 
+# What a tag and the address of the Mac look like. Both go into commands: the
+# tag names a folder that is removed here and one that is removed on the Mac,
+# and ssh reads an address that starts with a hyphen as an option.
+TAG_SHAPE = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?")
+HOST_SHAPE = re.compile(r"([A-Za-z0-9_][A-Za-z0-9._-]*@)?[A-Za-z0-9][A-Za-z0-9._-]*")
+
 
 def run(argv, **kw):
     """Run something and let it print. A failure raises."""
@@ -144,6 +150,19 @@ def powershell(script, env=None):
         for line in out.stderr.strip().splitlines():
             print("      %s" % line)
     return out.stdout
+
+
+def check_shapes(tag, host):
+    """Refuse a tag or an address that a command would read as something else."""
+    if not TAG_SHAPE.fullmatch(tag):
+        raise SystemExit(
+            "sign_release: %r is not a release tag.\n"
+            "Give the tag the release was made from, for example v0.2.0 or v0.2.0-rc1." % tag)
+    if not HOST_SHAPE.fullmatch(host):
+        raise SystemExit(
+            "sign_release: %r is not an address of a Mac.\n"
+            "Give it as user@host. For anything else ssh takes, such as a port or an IPv6\n"
+            "address, name the machine in ~/.ssh/config and give that name." % host)
 
 
 def pinned_digest(name="CodeSigningSHA256"):
@@ -739,6 +758,7 @@ def main(argv=None):
             "Pass --macos-host user@host, or set TFG_MACOS_HOST.\n"
             "A bare macOS binary cannot carry a notarisation ticket, so those two\n"
             "archives are rejected by Gatekeeper unless this step runs.")
+    check_shapes(args.tag, args.macos_host)
     pin = pinned_digest()
     work = os.path.join("dist", "signing", args.tag)
     tree = os.path.join("dist", "signing", args.tag + ".tree")

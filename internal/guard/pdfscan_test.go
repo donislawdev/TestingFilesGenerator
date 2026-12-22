@@ -17,6 +17,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -56,6 +57,9 @@ func TestEveryScannedPdfPageSurvivesItsReferenceTool(t *testing.T) {
 		damage string
 	}{
 		{"a scan of two pages of A4", map[string]string{"content": "scan", "pages": "2"}, false, ""},
+		// The backs of one-sided sheets: an empty sheet every second page,
+		// with no print in its picture and none in ocr_text.
+		{"a compressed scan with every second page blank", map[string]string{"content": "scan", "compression": "default", "blank_pages": "even", "pages": "4"}, false, ""},
 		{"a compressed scan on pages of every size", map[string]string{"content": "scan", "compression": "default", "page_size": "mixed", "orientation": "mixed", "pages": "6"}, false, ""},
 		{"a scan under links, a form and a picture on the shortest page", map[string]string{
 			"content": "scan", "compression": "best", "page_size": "a5", "orientation": "landscape",
@@ -113,8 +117,20 @@ func TestEveryScannedPdfPageSurvivesItsReferenceTool(t *testing.T) {
 					}
 				}
 			}
+			blank := blankPagesWanted(c.set["blank_pages"], pages)
 			for i, picture := range pictures {
-				for _, p := range printProblems(picture, strings.Split(text[i], "\n")) {
+				// A blank page says nothing, and its picture shows no print -
+				// asked of the setting, so a page drawn with print and said
+				// in ocr_text is caught as well.
+				var lines []string
+				if slices.Contains(blank, i+1) {
+					if text[i] != "" {
+						t.Errorf("page %d is blank and ocr_text gives it %q", i+1, text[i])
+					}
+				} else {
+					lines = strings.Split(text[i], "\n")
+				}
+				for _, p := range printProblems(picture, lines) {
 					t.Errorf("page %d: %s", i+1, p)
 				}
 			}

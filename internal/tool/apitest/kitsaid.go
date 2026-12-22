@@ -70,6 +70,8 @@ func runCommand(t *target, k kit) string {
 			line += " --env-var " + tokenVariable + "=<token>"
 		}
 		return line
+	case targetBruno:
+		return brunoRun(k)
 	case targetK6:
 		return "k6 run --log-format raw --log-output file=results.txt " + quotedArg(k.self)
 	case targetJMeter:

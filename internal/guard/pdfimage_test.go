@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -52,7 +53,7 @@ var pictureEncoding = map[string]string{"jpg": "jpeg", "png": "image"}
 // pictureListProblems is what is wrong with the pictures pdfimages found in a
 // document of pages pages asked for images: one on every page, of the size,
 // colours and encoding asked for - and none at all when nobody asked.
-func pictureListProblems(rows []pdfImageRow, images string, pages int) []string {
+func pictureListProblems(rows []pdfImageRow, images string, pages int, blank []int) []string {
 	if images == "" || images == "none" {
 		if len(rows) > 0 {
 			return []string{fmt.Sprintf("a document nobody asked for pictures has %d", len(rows))}
@@ -68,8 +69,11 @@ func pictureListProblems(rows []pdfImageRow, images string, pages int) []string 
 		}
 	}
 	for p := 1; p <= pages; p++ {
-		if seen[p] != 1 {
-			problems = append(problems, fmt.Sprintf("page %d has %d pictures, and every page has to have one", p, seen[p]))
+		switch blankPage := slices.Contains(blank, p); {
+		case blankPage && seen[p] != 0:
+			problems = append(problems, fmt.Sprintf("page %d is blank and has %d pictures", p, seen[p]))
+		case !blankPage && seen[p] != 1:
+			problems = append(problems, fmt.Sprintf("page %d has %d pictures, and every page that is not blank has to have one", p, seen[p]))
 		}
 	}
 	return problems
@@ -135,12 +139,12 @@ func placeProblems(at pdfRect, width, height float64, words []pageWord, widgets 
 }
 
 // checkPdfPictures asks poppler about the pictures of the PDF at path, asked
-// for as images on pages pages, and runs each check once on what must fail
-// it.
-func checkPdfPictures(t *testing.T, path, images string, pages int, words []pageWord, widgets []pdfRect) {
+// for as images on pages pages of which the pages in blank show nothing, and
+// runs each check once on what must fail it.
+func checkPdfPictures(t *testing.T, path, images string, pages int, blank []int, words []pageWord, widgets []pdfRect) {
 	t.Helper()
 	rows := readPdfImages(t, path)
-	for _, p := range pictureListProblems(rows, images, pages) {
+	for _, p := range pictureListProblems(rows, images, pages, blank) {
 		t.Error(p)
 	}
 	// A document with no picture at all has been reported above, and has no
@@ -148,7 +152,7 @@ func checkPdfPictures(t *testing.T, path, images string, pages int, words []page
 	if images == "" || images == "none" || len(rows) == 0 {
 		return
 	}
-	if len(pictureListProblems(rows[1:], images, pages)) == 0 {
+	if len(pictureListProblems(rows[1:], images, pages, blank)) == 0 {
 		t.Error("canary: a page without its picture was not seen")
 	}
 

@@ -111,7 +111,7 @@ func propertyField() Entry {
 		{"a size", format.Property{Name: "member_size", Kind: format.PropertySize, Default: "1kb", Detail: "How big each file inside is."}},
 		{"a length of time", format.Property{Name: "duration", Kind: format.PropertyDuration, Min: 1, Max: 86_400_000, Default: "10s", Detail: "How long the film plays."}},
 		{"free text", format.Property{Name: "password", Kind: format.PropertyText, Shape: "text", Detail: "What the archive is locked with."}},
-		{"long free text", format.Property{Name: "expected", Kind: format.PropertyText, Long: true, Shape: "a checksum in hexadecimal", Detail: "The checksum the file should have."}},
+		{"long free text", format.Property{Name: "expected", Kind: format.PropertyText, Text: format.TextLong, Shape: "a checksum in hexadecimal", Detail: "The checksum the file should have."}},
 	}
 	var states []State
 	for _, d := range declared {
@@ -135,21 +135,34 @@ func propertyField() Entry {
 		{Name: "background", Kind: format.PropertyText, Shape: "a colour such as cccccc", Default: "cccccc", Detail: "The colour of a placeholder.",
 			Group: "Placeholder", OnlyWhen: format.When("content", "placeholder")},
 	}
-	for _, c := range []struct{ caption, value string }{
-		{"a block shown while the choice above it has one value", "placeholder"},
-		{"the same block hidden while the choice has another, named in the line under it", "test"},
-	} {
-		c := c
-		states = append(states, State{c.caption, func() fyne.CanvasObject {
-			s := form()
-			tips := parts.NewTips()
-			fields, objects := parts.DeclaredFields("format/catalogue", shown, s, tips)
-			fields[0].Control.(*parts.Chooser).SetSelected(c.value)
-			return tips.Over(parts.FieldColumn(objects...))
-		}})
+	states = append(states,
+		choosing("a block shown while the choice above it has one value", shown, "placeholder"),
+		choosing("the same block hidden while the choice has another, named in the line under it", shown, "test"))
+	// A box whose default the choice above it decides, as the limits of a
+	// server do: the empty box says the default of the server chosen, and
+	// "no limit" where that server has none.
+	following := []format.Property{
+		{Name: "stack", Kind: format.PropertyChoice, Choices: []string{"nginx", "php"}, Default: "nginx", Detail: "The server the limits are those of."},
+		{Name: "file-limit", Kind: format.PropertySize, Detail: "The largest single file the server takes.",
+			DefaultBy: format.DefaultBy{Setting: "stack", Defaults: map[string]string{"nginx": "", "php": "2mb"}}},
 	}
-	states = append(states, requiredAndFolded())
+	states = append(states,
+		choosing("a box saying the default the choice above it gives", following, "php"),
+		choosing("the same box where that choice gives no limit at all", following, "nginx"),
+		requiredAndFolded())
 	return Entry{Name: "PropertyField", Covers: []string{"FromProperty", "DeclaredFields", "DeclaredRows", "DeclaredRowsWith", "PropertyFields", "ShapedFor", "PropertyDetail"}, States: states}
+}
+
+// choosing is a list of settings drawn with the choice that opens it set to
+// value, so a state shows what the rows under a choice do when it moves.
+func choosing(caption string, declared []format.Property, value string) State {
+	return State{caption, func() fyne.CanvasObject {
+		s := form()
+		tips := parts.NewTips()
+		fields, objects := parts.DeclaredFields("format/catalogue", declared, s, tips)
+		fields[0].Control.(*parts.Chooser).SetSelected(value)
+		return tips.Over(parts.FieldColumn(objects...))
+	}}
 }
 
 // requiredAndFolded is a list of settings drawn with what a format adds to

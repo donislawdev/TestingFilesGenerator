@@ -70,7 +70,8 @@ jobs:
           python-version: "3.14"
 
       - name: what the runner needs
-        run: pip install -r .github/requirements-mutation.txt
+        run: |
+          pip install --require-hashes --only-binary :all: -r .github/requirements-mutation.txt
 
       - name: the plan
         id: plan
@@ -112,7 +113,8 @@ jobs:
           python-version: "3.14"
 
       - name: what the runner needs
-        run: pip install -r .github/requirements-mutation.txt
+        run: |
+          pip install --require-hashes --only-binary :all: -r .github/requirements-mutation.txt
 
       - name: the entries of this part
         # Never red on its own. The verdicts go to the JSON file and the

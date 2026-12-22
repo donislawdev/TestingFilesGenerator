@@ -55,6 +55,11 @@
     "one": "{{.Count}} of them is the whole body of a request and its entry names no Content-Type to send it under: {{.First}}",
     "other": "{{.Count}} of them are the whole body of a request and their entries name no Content-Type to send them under, the first {{.First}}"
   },
+  "apitest.BrunoKeepsEveryRequest": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-d8cfff016db4",
+    "other": "the Bruno CLI keeps every request of a run in memory, about 40 KB each"
+  },
   "apitest.Cause": {
     "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Cause}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-f68bc08e9a1e",
@@ -256,6 +261,11 @@
     "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-5ab42e8242d3",
     "other": "the manifest has more files to send than {{.Most}}, the most a Postman collection is written with"
+  },
+  "apitest.MoreRequestsThanBruno": {
+    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-7d6c4009b03c",
+    "other": "the manifest has more files to send than {{.Most}}, the most a Bruno collection is written with"
   },
   "apitest.MoveItAway": {
     "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -3294,6 +3304,16 @@
     "hash": "sha256-b21a2d65cac8",
     "other": "Write the date, a T, the time to the second and a Z, with no fraction of a second."
   },
+  "pdf.ABlankPageShowsNoTable": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-8a5c0be15a88",
+    "other": "a blank page shows no table and no print test"
+  },
+  "pdf.APageThatIsNotBlankShowsIt": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-eeef308912d5",
+    "other": "only a page that is not blank shows it"
+  },
   "pdf.APasswordIsAscii": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-39086fe3a46c",
@@ -3328,6 +3348,21 @@
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.At}}, {{.Largest}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-d8c4cf293f68",
     "other": "pdf: the last attached file would start at {{.At}} B, and a PDF can point at nothing that starts after {{.Largest}} B. Ask for fewer or smaller attached files, since only the last one may reach past that point, or put them in a zip."
+  },
+  "pdf.BlankEvenOrLastNeedsTwo": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-184ed43ac875",
+    "other": "blank even or last pages need at least two pages"
+  },
+  "pdf.BlankPagesHaveNothingToCompress": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-3148d05a62d0",
+    "other": "blank pages have nothing to compress unless they are scans"
+  },
+  "pdf.BlankPagesShowNoLabel": {
+    "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-bd32b6190bea",
+    "other": "Every page of this file is blank, so no page shows its label. Its name and the manifest still identify it."
   },
   "pdf.Carrying": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, written the way the program writes them - keep each spelled exactly that way.",

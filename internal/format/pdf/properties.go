@@ -96,7 +96,7 @@ func twoPagesForMixed(setting string) format.Requirement {
 // pageRules are the rules other settings put on the number of pages. The
 // settings declare them, and a refusal of a size reads them for the fewest
 // pages it may suggest, so the two cannot come apart.
-var pageRules = []format.Requirement{twoPagesForMixed("page_size"), twoPagesForMixed("orientation"), nextPageNeedsTwo}
+var pageRules = []format.Requirement{twoPagesForMixed("page_size"), twoPagesForMixed("orientation"), nextPageNeedsTwo, blankNeedsTwo}
 
 // fewestPages is the fewest pages the settings in props allow.
 func fewestPages(props map[string]string) int64 {
@@ -179,18 +179,32 @@ var properties = []format.Property{
 			"A page with little room shows fewer rows or parts, down to none.",
 	},
 	{
+		// Declared before the picture, the links and the form, because each of
+		// them changes the file only while some page is not blank.
+		Name: blankPagesKey, Kind: format.PropertyChoice, Group: pageContentGroup,
+		Choices: []string{none, blankAll, blankEven, blankLast},
+		Default: none,
+		Detail: "Pages that show nothing - no heading, no text and no label. " +
+			"All leaves every page blank. Even leaves every second page blank, starting with page 2, " +
+			"the way one-sided sheets come out of a two-sided scan. Last leaves the final page blank. " +
+			"A blank page keeps its paper size and orientation, and with content scan it is the picture of an empty sheet. " +
+			"The manifest lists the blank pages as blank_page_numbers. Even and last need at least two pages.",
+	},
+	{
 		Name: "images", Kind: format.PropertyChoice, Group: pageContentGroup,
-		Choices: []string{imagesNone, imagesJPG, imagesPNG},
-		Default: imagesNone,
-		Detail: "A picture on every page, between the heading and what the page shows. " +
+		Choices:  []string{imagesNone, imagesJPG, imagesPNG},
+		Default:  imagesNone,
+		OnlyWhen: whileAPageShows,
+		Detail: "A picture on every page that is not blank, between the heading and what the page shows. " +
 			"Jpg stores it as a JPEG and png as the compressed rows of a PNG. " +
 			"It is the same picture of 360 by 240 pixels in every file, drawn up to 120 pt tall " +
 			"and smaller on a page with little room.",
 	},
 	{
 		Name: "form_fields", Kind: format.PropertyChoice, Group: formsAndLinks,
-		Choices: append(append([]string{none}, fieldKinds...), formAll),
-		Default: none,
+		Choices:  append(append([]string{none}, fieldKinds...), formAll),
+		Default:  none,
+		OnlyWhen: whileAPageShows,
 		Detail: "Empty form fields on the first page, for a person or a test to fill in. " +
 			"Each kind gives one field: text to type in, checkbox to tick, radio to pick A or B, " +
 			"choice to pick from a list, signature to sign in. All gives one of each. " +
@@ -205,10 +219,11 @@ var properties = []format.Property{
 	},
 	{
 		Name: "links", Kind: format.PropertyChoice, Group: formsAndLinks,
-		Choices: []string{none, linksInternal, linksExternal, linksBoth},
-		Default: none,
-		Detail: "Links a person can click. Internal puts a Next page link under the heading of every page, " +
-			"the last one leading back to the first, and needs at least two pages. " +
+		Choices:  []string{none, linksInternal, linksExternal, linksBoth},
+		Default:  none,
+		OnlyWhen: whileAPageShows,
+		Detail: "Links a person can click. Internal puts a Next page link under the heading of every page that is not blank, " +
+			"and needs at least two pages. On the last page it leads back to the first, unless that page is blank. " +
 			"External puts a link to https://example.com/ on the first page, which a reader may ask about before " +
 			"it opens a browser. Both does the two.",
 	},
@@ -285,7 +300,7 @@ var properties = []format.Property{
 	},
 	{
 		Name: archive.Password, Kind: format.PropertyText, Group: lockGroup,
-		Secret:   true,
+		Text:     format.TextSecret,
 		OnlyWhen: whileLocked,
 		Shape:    passwordShape,
 		Detail: "The password a reader asks for before it opens the document. Left empty, the document opens " +
@@ -293,7 +308,7 @@ var properties = []format.Property{
 	},
 	{
 		Name: ownerPasswordKey, Kind: format.PropertyText, Group: lockGroup,
-		Secret:   true,
+		Text:     format.TextSecret,
 		OnlyWhen: whileLocked,
 		Requires: []format.Requirement{permissionsNeedAnOwner},
 		Shape:    passwordShape,

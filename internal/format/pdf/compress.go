@@ -117,8 +117,9 @@ func (s *squeezed) make(l layout) error {
 	switch l.content {
 	case contentTable:
 		n = tableVariantCount
-	case contentPrintTest:
-		// The print test is the same whatever the seed, so it is one variant.
+	case contentPrintTest, blankBody:
+		// The print test is the same whatever the seed, and a blank page is
+		// nothing for every seed, so each is one variant.
 		n = 1
 	}
 	var buf bytes.Buffer
@@ -149,6 +150,8 @@ func (s *squeezed) make(l layout) error {
 func plainBody(l layout, v int) string {
 	s := sheet{body: l.body}
 	switch l.content {
+	case blankBody:
+		return ""
 	case contentTable:
 		return tableContent(core.NewRand(core.FileSeed(tableVariants, v)), s, l.width)
 	case contentPrintTest:
@@ -190,7 +193,11 @@ func pageBodies(m memo) (bodies, longest [][]byte, err error) {
 	bodies = make([][]byte, o.pages)
 	longest = make([][]byte, o.pages)
 	for i := range o.pages {
-		s, err := variantsOf(layoutOf(o, sheetOf(m, i), o.geometry(i)))
+		l := layoutOf(o, sheetOf(m, i), o.geometry(i))
+		if o.blankPage(i) {
+			l = layout{content: blankBody, level: o.level}
+		}
+		s, err := variantsOf(l)
 		if err != nil {
 			return nil, nil, err
 		}
