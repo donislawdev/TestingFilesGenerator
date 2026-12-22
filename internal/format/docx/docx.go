@@ -47,7 +47,7 @@ func init() {
 		Fidelity:    format.FidelityFull,
 		Determinism: format.DeterminismByte,
 
-		MinBytes: opc.Smallest("docx", func(label string) []opc.Part { return parts(1, 0, label) }),
+		MinBytes: opc.Smallest("docx", func(lead opc.Lead) []opc.Part { return parts(1, 0, lead.Label) }),
 
 		Padding: format.PaddingChannel{
 			// Measured 2026-08-19 against LibreOffice, the only reader of
@@ -88,10 +88,10 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 	}
 
 	return opc.Document{
-		ID:       "docx",
-		Name:     "DOCX",
-		Parts:    parts(paragraphs, r.Seed, label),
-		Labelled: label != "",
+		ID:    "docx",
+		Name:  "DOCX",
+		Label: label,
+		Parts: func(lead opc.Lead) []opc.Part { return parts(paragraphs, r.Seed, lead.Label) },
 		Properties: map[string]any{
 			"paragraphs": paragraphs,
 		},

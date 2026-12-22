@@ -87,6 +87,12 @@ because it turns other people's test suites red.
   the whole program stopped. It is refused everywhere now, and the message
   names the line.
 
+- **The presets `empty-and-minimal` and `tabular-import` work with `--clean`.**
+  Both were refused every time, because a PPTX and an XLSX without a label
+  needed 32 B more than the same file with one. Turning the label off no
+  longer raises the smallest size of any format. Files that could be made
+  before keep their bytes.
+
 - **A damage chosen in the window reaches the files.** In 0.7.0 the *Several
   batches* and *Presets* screens wrote every file whole and said nothing about
   it. A batch with a damage chosen came out undamaged, and so did the seven

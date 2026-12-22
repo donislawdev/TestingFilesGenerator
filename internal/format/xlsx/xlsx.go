@@ -69,7 +69,7 @@ func init() {
 		Fidelity:    format.FidelityFull,
 		Determinism: format.DeterminismByte,
 
-		MinBytes: opc.Smallest("xlsx", func(label string) []opc.Part { return parts(1, 1, 0, label) }),
+		MinBytes: opc.Smallest("xlsx", func(lead opc.Lead) []opc.Part { return parts(1, 1, 0, lead) }),
 
 		Padding: format.PaddingChannel{
 			Name:     "an extra part inside the package, with the archive comment for the last few bytes",
@@ -123,10 +123,10 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 	}
 
 	return opc.Document{
-		ID:       "xlsx",
-		Name:     "XLSX",
-		Parts:    parts(rows, columns, r.Seed, label),
-		Labelled: label != "",
+		ID:    "xlsx",
+		Name:  "XLSX",
+		Label: label,
+		Parts: func(lead opc.Lead) []opc.Part { return parts(rows, columns, r.Seed, lead) },
 		Properties: map[string]any{
 			"rows":    rows,
 			"columns": columns,
@@ -143,7 +143,7 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 	return opc.WritePlan(ctx, w, "xlsx", p)
 }
 
-func parts(rows, columns int, seed uint64, label string) []opc.Part {
+func parts(rows, columns int, seed uint64, lead opc.Lead) []opc.Part {
 	workbook := `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
 		`<workbook xmlns="` + nsSheet + `" xmlns:r="` + nsRel + `">` +
 		`<sheets><sheet name="tfg" sheetId="1" r:id="rId1"/></sheets></workbook>`
@@ -162,11 +162,11 @@ func parts(rows, columns int, seed uint64, label string) []opc.Part {
 		})},
 		// Stored, so the length of the sheet is exactly its bytes and the floor
 		// of this format is one number for every seed - see opc.LineWidth.
-		{Name: "xl/worksheets/sheet1.xml", Body: sheet(rows, columns, seed, label), Store: true},
+		{Name: "xl/worksheets/sheet1.xml", Body: sheet(rows, columns, seed, lead), Store: true},
 	}
 }
 
-func sheet(rows, columns int, seed uint64, label string) []byte {
+func sheet(rows, columns int, seed uint64, lead opc.Lead) []byte {
 	rng := core.NewRand(seed)
 	var b strings.Builder
 	b.WriteString(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`)
@@ -177,8 +177,8 @@ func sheet(rows, columns int, seed uint64, label string) []byte {
 			text := opc.Line(rng, 2)
 			// The label goes in the first cell, which is where a person looks
 			// and where a spreadsheet reader shows it without scrolling.
-			if row == 1 && col == 1 && label != "" {
-				text = opc.Text(opc.FixedLabel(label))
+			if row == 1 && col == 1 {
+				text = lead.Over(text)
 			}
 			b.WriteString(`<c r="` + column(col) + strconv.Itoa(row) + `" t="inlineStr"><is><t xml:space="preserve">`)
 			b.WriteString(text)
