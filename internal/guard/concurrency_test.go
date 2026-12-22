@@ -67,7 +67,7 @@ var mayBeConcurrent = map[string]string{
 	// waits its turn behind another program changing the same file, three
 	// seconds behind one that was killed. Presses wait in a list under a lock,
 	// and closing the window waits for the list to be written.
-	"internal/gui/window/prefassistants.go":      "where tfg is gets asked beside the window for the setup of an assistant app, as Copy command asks it",
+	"internal/gui/window/prefassistantssetup.go": "where tfg is gets asked beside the window for the setup of an assistant app, as Copy command asks it",
 	"internal/gui/window/prefassistantswrite.go": "what assistants may do is written beside the window, one press after another, so waiting for a turn cannot freeze it",
 	// The same kind of wait again: Open recipe reads a file the person chose,
 	// which may sit on a network host, and judging a recipe at the size limit
