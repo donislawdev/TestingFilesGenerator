@@ -24,6 +24,11 @@ const (
 	answersWithin = 150 * time.Millisecond
 	// stopsWithin is how long those calls then get to stop.
 	stopsWithin = 5 * time.Second
+	// leavesWithin is how long the last answers then get to be read.
+	leavesWithin = time.Second
+	// waitingAnswers is how many messages may wait for a client that reads them
+	// slowly. One that lets more pile up has stopped reading.
+	waitingAnswers = 1000
 )
 
 // Tool is one tool as the client is told about it.
@@ -94,7 +99,7 @@ type Host struct {
 // Server is one connection, from the first line to the end of the input.
 type Server struct {
 	host Host
-	out  *writer
+	out  *outbox
 	log  *Log
 
 	// Used by the reading goroutine alone.
@@ -109,57 +114,73 @@ type Server struct {
 	running sync.WaitGroup
 }
 
-// Serve answers what comes in on in until it ends or ctx does.
+// Serve answers what comes in on in until it ends, ctx does, or nobody reads
+// the answers any more.
 func Serve(ctx context.Context, host Host, in io.Reader, out io.Writer, log *Log) {
-	s := &Server{host: host, out: &writer{out: out}, log: log, tokens: burst, last: time.Now(), calls: map[id]context.CancelFunc{}}
+	s := &Server{host: host, out: newOutbox(out, waitingAnswers), log: log, tokens: burst, last: time.Now(), calls: map[id]context.CancelFunc{}}
 	calls, stop := context.WithCancel(context.WithoutCancel(ctx))
 	defer stop()
-
-	type read struct {
-		line    []byte
-		tooLong bool
+	reading, enough := context.WithCancel(ctx)
+	defer enough()
+	incoming := make(chan input)
+	go feed(reading, in, incoming)
+	for s.next(ctx, calls, incoming) {
 	}
-	incoming := make(chan read)
-	go func() {
-		// Left waiting on the input when ctx ends first. The process ends then,
-		// and nothing else frees a read from standard input on every system.
-		defer close(incoming)
-		l := lines{in: bufio.NewReaderSize(in, 64<<10)}
-		for {
-			line, tooLong, err := l.next()
-			if err != nil {
-				return
-			}
-			select {
-			case incoming <- read{line, tooLong}:
-			case <-ctx.Done():
-				return
-			}
-		}
-	}()
-
-	for open := true; open; {
-		select {
-		case <-ctx.Done():
-			open = false
-		case r, more := <-incoming:
-			switch {
-			case !more:
-				open = false
-			case r.tooLong:
-				s.refuseLine("", errorf(codeInvalidRequest, "a message longer than %d bytes is not read", longestLine))
-			case len(bytes.TrimSpace(r.line)) > 0:
-				s.take(calls, r.line)
-			}
-		}
-	}
-	if ctx.Err() == nil {
+	if ctx.Err() == nil && !s.out.unread() {
 		s.settle(answersWithin)
 	}
 	stop()
 	host.Ended()
 	s.settle(stopsWithin)
+	s.out.end(leavesWithin)
 	log.Say("connection closed")
+}
+
+// input is one line of the client.
+type input struct {
+	line    []byte
+	tooLong bool
+}
+
+// feed hands over what the client sends, line by line. It is left waiting on the
+// input when ctx ends first: the process ends then, and nothing else frees a
+// read from standard input on every system.
+func feed(ctx context.Context, in io.Reader, to chan<- input) {
+	defer close(to)
+	l := lines{in: bufio.NewReaderSize(in, 64<<10)}
+	for {
+		line, tooLong, err := l.next()
+		if err != nil {
+			return
+		}
+		select {
+		case to <- input{line, tooLong}:
+		case <-ctx.Done():
+			return
+		}
+	}
+}
+
+// next takes one line, and reports whether to go on. The calls it starts run
+// under calls, which outlives ctx by the time they get to stop.
+func (s *Server) next(ctx, calls context.Context, incoming <-chan input) bool {
+	select {
+	case <-ctx.Done():
+		return false
+	case <-s.out.broken:
+		s.log.Say("the assistant app stopped reading the answers, so the connection ends")
+		return false
+	case got, more := <-incoming:
+		switch {
+		case !more:
+			return false
+		case got.tooLong:
+			s.refuseLine("", errorf(codeInvalidRequest, "a message longer than %d bytes is not read", longestLine))
+		case len(bytes.TrimSpace(got.line)) > 0:
+			s.take(calls, got.line)
+		}
+		return true
+	}
 }
 
 // settle waits for the calls still running, for at most the time given.
@@ -203,9 +224,18 @@ func (s *Server) refuseLine(to id, e *Error) {
 	}
 }
 
+// send hands a message to the client. It never waits for it to be read.
 func (s *Server) send(m object) {
-	if !s.out.send(m) {
-		s.log.Say("the assistant app stopped reading")
+	if !s.out.put(asLine(m)) {
+		s.out.giveUp()
+	}
+}
+
+// mention is send for a message the client can do without, so it is left out
+// while others wait.
+func (s *Server) mention(m object) {
+	if !s.out.crowded() {
+		s.send(m)
 	}
 }
 

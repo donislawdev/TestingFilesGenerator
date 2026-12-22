@@ -17,10 +17,10 @@ import (
 
 const mcpUsage = `tfg mcp - let an AI assistant on this computer plan and make test files.
 
-Everything is off until you allow it here or in the window, under Preferences,
-AI assistants. Nothing listens on the network: the assistant app starts tfg on
-this computer and talks to it directly. What tfg answers goes on to the company
-that runs the assistant, so open a folder made for test files.
+Everything is off until you allow it here. Nothing listens on the network: the
+assistant app starts tfg on this computer and talks to it directly. What tfg
+answers goes on to the company that runs the assistant, so open a folder made
+for test files.
 
 Usage:
   tfg mcp allow read [--folder <dir>]   let assistants ask what can be made, plan
@@ -105,19 +105,20 @@ func mcpAllow(store assistants.Store, args []string, out, errOut io.Writer) int 
 		fmt.Fprintln(errOut, "tfg: mcp allow takes read or act. Example: tfg mcp allow act --folder ./test-files")
 		return ExitUsage
 	}
-	// A file that cannot be used counts as nothing allowed, and writing the
-	// permission again is what its own message says to do.
-	set, _ := store.Load()
-	set.Read, set.Act = true, set.Act || what == "act"
+	full := ""
 	if *folder != "" {
-		full, err := store.Folder(*folder)
-		if err != nil {
+		var err error
+		if full, err = store.Folder(*folder); err != nil {
 			fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
 			return ExitUsage
 		}
-		set = set.With(full)
 	}
-	return mcpSave(store, set, out, errOut)
+	return mcpChange(store, func(set assistants.Settings, _ error) (assistants.Settings, error) {
+		// A file that cannot be used counts as nothing allowed, and giving the
+		// permission again is what its own message says to do.
+		set.Read, set.Act = true, set.Act || what == "act"
+		return set.With(full), nil
+	}, out, errOut)
 }
 
 // mcpDeny takes a permission back. With nothing after it, all of them.
@@ -132,35 +133,53 @@ func mcpDeny(store assistants.Store, args []string, out, errOut io.Writer) int {
 		fmt.Fprintln(errOut, "tfg: mcp deny takes act, --folder, or nothing to stop allowing everything. Example: tfg mcp deny act")
 		return ExitUsage
 	}
-	if what == "" && *folder == "" {
-		return mcpSave(store, assistants.Settings{}, out, errOut)
-	}
-	set, err := store.Load()
-	if err != nil {
-		return refused(errOut, err)
-	}
-	if what == "act" {
-		set.Act = false
-	}
-	if *folder != "" {
+	return mcpChange(store, func(set assistants.Settings, unusable error) (assistants.Settings, error) {
+		if what == "" && *folder == "" {
+			return assistants.Settings{}, nil
+		}
+		if unusable != nil {
+			return set, unusable
+		}
+		set.Act = set.Act && what != "act"
+		if *folder == "" {
+			return set, nil
+		}
 		left, was, err := set.Closed(*folder)
-		if err != nil {
-			return refused(errOut, err)
+		if err == nil && !was {
+			err = &notOpenError{folder: *folder, open: set.Folders}
 		}
-		if !was {
-			fmt.Fprintf(errOut, "tfg: %s is not open to assistants. Open now: %s\n", core.Shown(*folder), openFolders(set))
-			return ExitUsage
-		}
-		set = left
-	}
-	return mcpSave(store, set, out, errOut)
+		return left, err
+	}, out, errOut)
 }
 
-// mcpSave writes the permission and says what it came to, so a person never has
-// to ask separately whether it took.
-func mcpSave(store assistants.Store, set assistants.Settings, out, errOut io.Writer) int {
-	if err := store.Save(set); err != nil {
-		return refused(errOut, fmt.Errorf("the permission was not changed, because %s could not be written: %w", core.Shown(store.Path()), err))
+// notOpenError is closing a folder that is not open.
+type notOpenError struct {
+	folder string
+	open   []string
+}
+
+func (e *notOpenError) Error() string {
+	open := "none"
+	if len(e.open) > 0 {
+		open = strings.Join(core.ShownEach(e.open), ", ")
+	}
+	return fmt.Sprintf("%s is not open to assistants. Open now: %s", core.Shown(e.folder), open)
+}
+
+// mcpChange changes the permission and says what it came to, so a person never
+// has to ask separately whether it took.
+func mcpChange(store assistants.Store, edit func(assistants.Settings, error) (assistants.Settings, error), out, errOut io.Writer) int {
+	set, err := store.Change(edit)
+	var notOpen *notOpenError
+	if errors.As(err, &notOpen) {
+		fmt.Fprintf(errOut, "tfg: %s\n", notOpen)
+		return ExitUsage
+	}
+	if errors.Is(err, assistants.ErrFull) {
+		err = fmt.Errorf("%w, with: tfg mcp deny --folder <dir>", err)
+	}
+	if err != nil {
+		return refused(errOut, err)
 	}
 	fmt.Fprint(out, allowedNow(set))
 	return ExitOK
@@ -202,7 +221,7 @@ func mcpStatus(store assistants.Store, args []string, out, errOut io.Writer) int
 // allowedNow is what is allowed, as a person reads it.
 func allowedNow(set assistants.Settings) string {
 	if !set.Read {
-		return "AI assistants are not allowed to use tfg.\nTo allow it: tfg mcp allow act --folder <a folder for test files>\n"
+		return "AI assistants are not allowed to use tfg.\nTo let them ask and read: tfg mcp allow read --folder <dir>\nTo let them make files as well: tfg mcp allow act --folder <dir>\n"
 	}
 	var b strings.Builder
 	b.WriteString("AI assistants may ask what can be made, plan it, and read files in the open folders.\n")
@@ -220,13 +239,6 @@ func allowedNow(set assistants.Settings) string {
 		fmt.Fprintf(&b, "  %s\n", core.Shown(f))
 	}
 	return b.String()
-}
-
-func openFolders(set assistants.Settings) string {
-	if len(set.Folders) == 0 {
-		return "none"
-	}
-	return strings.Join(core.ShownEach(set.Folders), ", ")
 }
 
 // mcpConfig prints what adds this program to an assistant app. The text goes to
@@ -253,7 +265,7 @@ func mcpConfig(args []string, out, errOut io.Writer) int {
 	}
 	exe, err := os.Executable()
 	if err != nil {
-		return refused(errOut, errors.New("this program cannot tell where it is installed, so the assistant app could not be told either"))
+		return refused(errOut, errors.New("this program cannot tell where it is installed, so there is nothing to give the assistant app. Start tfg by its full path and run the command again"))
 	}
 	fmt.Fprintf(errOut, "%s\n\n", app.HowTo())
 	fmt.Fprintln(out, app.Setup(assistants.Program(exe, runtime.GOOS), runtime.GOOS))

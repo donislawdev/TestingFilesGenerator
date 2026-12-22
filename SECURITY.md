@@ -47,11 +47,12 @@ hands a link to your browser rather than fetching anything.
 
 **An AI assistant gets in only when you let it.** `tfg mcp` is a server an
 assistant app starts on your computer and talks to through standard input and
-output, so it listens on no port. It refuses every request until you run `tfg mcp
-allow` or turn it on in the window, and then it reads and writes only in the folders
-you opened. A path or a link out of them, a file written over, and a file removed
-that it did not make in that session are all reports worth sending. What it answers
-goes to the company that runs the assistant, which this program cannot limit.
+output, so it listens on no port. It refuses every request until you run
+`tfg mcp allow read --folder ./test-files`, which lets it read in that folder, or
+`tfg mcp allow act --folder ./test-files`, which lets it make files there as well.
+A path or a link out of the folders you opened, a file written over, and a file
+removed that it did not make in that session are all reports worth sending. What it
+answers goes to the company that runs the assistant, which this program cannot limit.
 
 **It never deletes anything it was not told about.** `tfg cleanup` removes exactly
 the files a manifest lists and nothing else.

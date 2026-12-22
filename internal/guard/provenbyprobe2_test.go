@@ -197,7 +197,7 @@ var probedPart2 = map[string]string{
 	"TestWhatIsHiddenInANameReachesAModelInTheOpen": "it asserts that the hidden characters were planted in the manifest, " +
 		"and that they come back as escapes rather than not at all.",
 	"TestALongManifestIsReadAPageAtATime": "it asserts that the run does not fit one answer, and counts every file of it across the pages.",
-	"TestTheServerGivesBackWhatItTook":    "it counts what runs before and after five servers that each made files.",
+	"TestTheServerGivesBackWhatItTook":    "its own canary - one goroutine left behind for each server is seen.",
 	"TestEveryDoubtAboutThePermissionMeansNo": "its own canary - the same file without the fault turns everything on - " +
 		"and each fault has to leave a reason behind.",
 	"TestTheWallIsNeverAroundEverything":                     "its own canary: an ordinary folder beside the refused ones is taken.",
@@ -211,4 +211,13 @@ var probedPart2 = map[string]string{
 		"wrote it, and by leaving a long one out without a word: red both times.",
 	"TestAnAssistantIsNotKeptWaitingByAPipe": "red on macOS on 2026-12-22 while a pipe given as the folder to compare was " +
 		"answered as one that differs. The wait itself was seen in the program before the fix: no answer within 40 s.",
+	// What the review of the server found, 2026-12-22. Each broken with tools/break-once.py, the tree untouched.
+	"TestALongValueInAPromptIsRefusedAndNeverCut":           "both sides of the limit are asked, and it was red on 2026-12-22 with the limit twice as far.",
+	"TestAnAppThatStopsReadingDoesNotHoldTheServer":         "broken on 2026-12-22 by letting an answer wait for room: red, the server never ended.",
+	"TestTheRecordOfARunGoesLastAndOnlyAsTheRunWroteIt":     "broken on 2026-12-22 in the three places it is about - changed instructions, instructions in the way, a longer list than agreed: red each time.",
+	"TestAFolderClosedIsClosedForWorkInHandAsWell":          "its own canary for what a job came to, and broken on 2026-12-22 by not asking again after the wait: red.",
+	"TestARunWhoseRecordFailsSaysWhatIsLeft":                "broken on 2026-12-22 by leaving out the names of the files and the note about the instructions: red both times.",
+	"TestAKitDoesNotFollowALinkOutOfTheFolderOfItsManifest": "a link inside the folder is taken beside the one that leads out, and it was red on 2026-12-22 without the question.",
+	"TestTwoProgramsChangingThePermissionLoseNothing":       "its own canary - two programs that do not take turns lose a folder.",
+	"TestAPermissionLeftHalfChangedCanStillBeChanged":       "broken on 2026-12-22 by never taking over a lock left behind, and by writing a file too long to read: red both times.",
 }

@@ -25,12 +25,14 @@ func refusedFolder(folder string, why core.Said) error {
 // else wrote, and the folder is the wall between those and everything else on
 // the disk, so a wall around everything is none.
 func (s Store) Folder(named string) (string, error) {
-	if IsNetworkPath(named) {
-		return "", refusedFolder(named, core.Says("assistants.FolderElsewhere", "it is on another computer and assistants work only with folders of this one"))
-	}
 	full, err := filepath.Abs(named)
 	if err != nil {
 		return "", refusedFolder(named, core.Says("assistants.FolderNoPath", "its full path cannot be worked out"))
+	}
+	// The full path as well as the name: a short name typed in a folder of
+	// another computer is there too.
+	if IsNetworkPath(named) || IsNetworkPath(full) {
+		return "", refusedFolder(named, core.Says("assistants.FolderElsewhere", "it is on another computer and assistants work only with folders of this one"))
 	}
 	info, err := os.Stat(full)
 	if err != nil {
@@ -61,8 +63,8 @@ func (s Store) Folder(named string) (string, error) {
 // both: measured on macOS 27.2.1 on 2026-12-22, where opening the first gave an
 // assistant the whole disk.
 func holds(folder string, info os.FileInfo, path string) bool {
-	if real, err := filepath.EvalSymlinks(path); err == nil {
-		path = real
+	if followed, err := filepath.EvalSymlinks(path); err == nil {
+		path = followed
 	}
 	if at, err := os.Stat(path); err == nil {
 		again, err := os.Stat(filepath.Join(folder, strings.TrimPrefix(path, filepath.VolumeName(path))))

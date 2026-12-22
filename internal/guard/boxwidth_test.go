@@ -509,7 +509,9 @@ func TestALongValueTakesTheRowAndOnTheToolsTabNothingElseButAPathDoes(t *testing
 			allowed(text.SettingLabel(in.Name))
 		}
 		for _, p := range d.Settings {
-			if p.Text.TakesTheRow() {
+			// Named here and not asked of TakesTheRow: the window asks that, and
+			// one more kind added to it by mistake has to be seen.
+			if p.Text == format.TextLong || p.Text == format.TextFolder {
 				allowed(text.SettingLabel(p.Name))
 			}
 		}
@@ -528,7 +530,7 @@ func TestALongValueTakesTheRowAndOnTheToolsTabNothingElseButAPathDoes(t *testing
 			}
 		})
 		for _, p := range d.Settings {
-			if !p.Text.TakesTheRow() {
+			if p.Text != format.TextLong && p.Text != format.TextFolder {
 				continue
 			}
 			width := typedInWidth(controlUnder(screen, text.SettingLabel(p.Name)))

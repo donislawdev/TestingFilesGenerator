@@ -9,6 +9,7 @@ import (
 	"io"
 	"strings"
 	"sync"
+	"time"
 	"unicode"
 	"unicode/utf16"
 	"unicode/utf8"
@@ -46,35 +47,100 @@ func (l lines) next() (line []byte, tooLong bool, err error) {
 	}
 }
 
-// writer sends messages. Answers come from several goroutines, and two written
-// into each other would be two broken lines.
-type writer struct {
-	mu  sync.Mutex
-	out io.Writer
-	// gone is set once the client stopped reading.
-	gone bool
+// outbox is a stream with a goroutine of its own that writes to it, a line at a
+// time. Whoever has a line hands it over and goes on.
+//
+// A pipe holds a few hundred lines, and a write to a full one waits until the
+// other side reads, which an app may do late or never. Written where the
+// requests are read, that wait would stop the server from hearing anything, a
+// cancel and the end of the connection included.
+type outbox struct {
+	lines chan []byte
+	// broken is closed once nobody reads what is written here.
+	broken  chan struct{}
+	breaks  sync.Once
+	written chan struct{}
+
+	mu   sync.Mutex
+	over bool
 }
 
-// send writes one message and reports whether there is still somebody to read.
+// newOutbox starts one that holds at most room lines nobody has read yet.
+func newOutbox(to io.Writer, room int) *outbox {
+	b := &outbox{lines: make(chan []byte, room), broken: make(chan struct{}), written: make(chan struct{})}
+	go b.write(to)
+	return b
+}
+
+func (b *outbox) write(to io.Writer) {
+	defer close(b.written)
+	for line := range b.lines {
+		if _, err := to.Write(line); err != nil {
+			b.giveUp()
+			return
+		}
+	}
+}
+
+func (b *outbox) giveUp() { b.breaks.Do(func() { close(b.broken) }) }
+
+// unread is whether the other side stopped reading.
+func (b *outbox) unread() bool {
+	select {
+	case <-b.broken:
+		return true
+	default:
+		return false
+	}
+}
+
+// put hands a line over, and reports whether there was room for it. There is
+// none after end.
+func (b *outbox) put(line []byte) bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.over {
+		return false
+	}
+	select {
+	case b.lines <- line:
+		return true
+	default:
+		return false
+	}
+}
+
+// crowded is more than half of the room taken.
+func (b *outbox) crowded() bool { return len(b.lines) > cap(b.lines)/2 }
+
+// end takes no more lines and waits for the ones it has to be written, for at
+// most the time given. A write nobody reads cannot be called back, so its
+// goroutine is left to end with the process.
+func (b *outbox) end(within time.Duration) {
+	b.mu.Lock()
+	if !b.over {
+		b.over = true
+		close(b.lines)
+	}
+	b.mu.Unlock()
+	select {
+	case <-b.written:
+	case <-time.After(within):
+	}
+}
+
+// asLine is a message the way it is sent.
 //
 // In ASCII alone: every other character goes out as an escape, so a message is
 // one line to every reader and no code page can change it on the way. A name
 // that is not UTF-8, which Linux allows, goes out with the replacement character
 // rather than not at all.
-func (w *writer) send(m object) bool {
+func asLine(m object) []byte {
 	text, err := json.Marshal(m, json.Deterministic(true), jsontext.AllowInvalidUTF8(true))
 	if err != nil {
 		text, _ = json.Marshal(refusal("", errorf(codeInternal, "the answer could not be written as JSON"), ""))
 	}
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	if w.gone {
-		return false
-	}
-	if _, err := w.out.Write(append(escaped(text, notASCII), '\n')); err != nil {
-		w.gone = true
-	}
-	return !w.gone
+	return append(escaped(text, notASCII), '\n')
 }
 
 // escaped is JSON with every character that is says yes to written as an
@@ -85,13 +151,18 @@ func escaped(text []byte, is func(rune) bool) []byte {
 	for i := 0; i < len(text); {
 		r, size := utf8.DecodeRune(text[i:])
 		if is(r) {
-			for _, unit := range utf16.Encode([]rune{r}) {
-				out = fmt.Appendf(out, `\u%04x`, unit)
-			}
+			out = appendEscape(out, r)
 		} else {
 			out = append(out, text[i:i+size]...)
 		}
 		i += size
+	}
+	return out
+}
+
+func appendEscape(out []byte, r rune) []byte {
+	for _, unit := range utf16.Encode([]rune{r}) {
+		out = fmt.Appendf(out, `\u%04x`, unit)
 	}
 	return out
 }

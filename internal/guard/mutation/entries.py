@@ -6020,8 +6020,8 @@ MUTATIONS = [
         # so one rewritten after the run would choose what goes.
         "an assistant cleans up with a manifest somebody rewrote after the run",
         "internal/mcp/tidy.go",
-        "\t\tif sum != run.sum {\n",
-        "\t\tif sum == run.sum && run.folder == \"\" {\n",
+        "\tif [sha256.Size]byte(h.Sum(nil)) != r.manifest.sum {\n",
+        "\tif [sha256.Size]byte(h.Sum(nil)) == r.manifest.sum && r.folder == \"\" {\n",
         "TestAnAssistantRemovesOnlyWhatItMade",
     ),
 ]

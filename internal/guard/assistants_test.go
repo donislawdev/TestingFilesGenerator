@@ -1,17 +1,22 @@
 package guard
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
 	"runtime"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/assistants"
 	"github.com/donislawdev/TestingFilesGenerator/internal/cli"
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
 
 // TestEveryDoubtAboutThePermissionMeansNo writes the settings file in every way
@@ -202,6 +207,11 @@ func TestThePermissionIsGivenAndTakenBackFromTheCommandLine(t *testing.T) {
 func TestTheTextForEveryAssistantAppStartsThisProgram(t *testing.T) {
 	const windows = `C:\Program Files\it's "here"\tfg.exe`
 	const unix = "/opt/it's \"here\"/\x7f tfg"
+	// Written by hand from the rules of the two shells, and not by the code
+	// under test: PowerShell doubles a single quote, a POSIX shell closes the
+	// quotes around an escaped one.
+	const windowsLine = `claude mcp add --transport stdio --scope user testing-files-generator "--" 'C:\Program Files\it''s "here"\tfg.exe' mcp`
+	const unixLine = `claude mcp add --transport stdio --scope user testing-files-generator -- '/opt/it'\''s "here"/` + "\x7f tfg' mcp"
 	apps := assistants.Apps()
 	if len(apps) < 9 {
 		t.Fatalf("only %d apps", len(apps))
@@ -213,8 +223,12 @@ func TestTheTextForEveryAssistantAppStartsThisProgram(t *testing.T) {
 			var args []string
 			switch {
 			case app.Way() != assistants.AddToFile:
-				if !strings.HasSuffix(text, " mcp") {
-					t.Errorf("%s: %q does not end with the word that starts the server", app.ID, text)
+				want := "command: " + exe + "\narguments: mcp"
+				if app.Way() == assistants.RunIt {
+					want = map[string]string{"windows": windowsLine, "darwin": unixLine, "linux": unixLine}[goos]
+				}
+				if text != want {
+					t.Errorf("%s on %s: a person pastes\n%s\nand it has to be\n%s", app.ID, goos, text, want)
 				}
 				continue
 			case strings.HasSuffix(app.File, ".toml"):
@@ -247,10 +261,10 @@ func TestTheTextForEveryAssistantAppStartsThisProgram(t *testing.T) {
 		}
 	}
 	for exe, want := range map[string][]string{
-		"/home/a/.npm/_npx/3f2a/node_modules/x/tfg":                       {"npx", "-y", "testing-files-generator"},
-		"/home/a/.cache/uv/archive-v0/9c/bin/tfg":                         {"uvx", "--from", "testing-files-generator", "tfg"},
-		"/usr/local/lib/node_modules/testing-files-generator/bin/tfg":     {"/usr/local/lib/node_modules/testing-files-generator/bin/tfg"},
-		`C:\Users\a\AppData\Local\npm-cache\_npx\3f\node_modules\tfg.exe`: {"cmd", "/c", "npx", "-y", "testing-files-generator"},
+		"/srv/cache/_npx/3f2a/node_modules/x/tfg":                     {"npx", "-y", "testing-files-generator"},
+		"/srv/cache/uv/archive-v0/9c/bin/tfg":                         {"uvx", "--from", "testing-files-generator", "tfg"},
+		"/usr/local/lib/node_modules/testing-files-generator/bin/tfg": {"/usr/local/lib/node_modules/testing-files-generator/bin/tfg"},
+		`D:\npm-cache\_npx\3f\node_modules\tfg.exe`:                   {"cmd", "/c", "npx", "-y", "testing-files-generator"},
 	} {
 		goos := "linux"
 		if strings.Contains(exe, `\`) {
@@ -277,5 +291,105 @@ func TestTheServerCommandSaysWhatItIsToAPersonWhoTypesIt(t *testing.T) {
 	code, out, errOut := run(t, "mcp")
 	if code != cli.ExitUsage || out != "" || !strings.Contains(errOut, "tfg mcp config") {
 		t.Errorf("exit %d, out %q, err %q", code, out, errOut)
+	}
+}
+
+// TestTwoProgramsChangingThePermissionLoseNothing opens folders from many places at
+// once. Without a turn each would write the list it read before the others
+// wrote theirs.
+func TestTwoProgramsChangingThePermissionLoseNothing(t *testing.T) {
+	store := assistants.At(filepath.Join(t.TempDir(), "settings", "assistants.json"))
+	base := t.TempDir()
+	const programs, each = 8, 10
+	var all sync.WaitGroup
+	// The server of an app reads the file all the while.
+	reading, enough := context.WithCancel(t.Context())
+	var reader sync.WaitGroup
+	reader.Go(func() {
+		for reading.Err() == nil {
+			_, _ = store.Load()
+		}
+	})
+	for p := range programs {
+		all.Go(func() {
+			for i := range each {
+				folder := filepath.Join(base, fmt.Sprintf("%d-%d", p, i))
+				if _, err := store.Change(func(set assistants.Settings, unusable error) (assistants.Settings, error) {
+					set.Read = true
+					return set.With(folder), unusable
+				}); err != nil {
+					t.Errorf("%s: %v", folder, err)
+				}
+			}
+		})
+	}
+	all.Wait()
+	enough()
+	reader.Wait()
+	set, err := store.Load()
+	if err != nil || len(set.Folders) != programs*each {
+		t.Errorf("%d folders were opened and %d are there: %v", programs*each, len(set.Folders), err)
+	}
+	if left := filesIn(t, filepath.Dir(store.Path())); len(left) != 1 {
+		t.Errorf("beside the settings are left: %v", left)
+	}
+
+	// The canary: the same work without a turn loses some of it, or the count
+	// above would prove nothing.
+	bare := assistants.At(filepath.Join(t.TempDir(), "assistants.json"))
+	var both sync.WaitGroup
+	var read sync.WaitGroup
+	read.Add(2)
+	for p := range 2 {
+		both.Go(func() {
+			set, _ := bare.Load()
+			read.Done()
+			read.Wait()
+			set.Read = true
+			_ = bare.Save(set.With(filepath.Join(base, fmt.Sprint(p))))
+		})
+	}
+	both.Wait()
+	if set, _ := bare.Load(); len(set.Folders) == 2 {
+		t.Error("reading and writing with nobody taking turns kept both folders")
+	}
+}
+
+// TestAPermissionLeftHalfChangedCanStillBeChanged leaves behind what a program
+// that was killed would, and asks for more folders than the file holds.
+func TestAPermissionLeftHalfChangedCanStillBeChanged(t *testing.T) {
+	store := assistants.At(filepath.Join(t.TempDir(), "assistants.json"))
+	for _, left := range []string{".lock", core.WritingMarker} {
+		if err := os.WriteFile(store.Path()+left, nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	allow := func(set assistants.Settings, _ error) (assistants.Settings, error) {
+		set.Read = true
+		return set, nil
+	}
+	if set, err := store.Change(allow); err != nil || !set.Read {
+		t.Fatalf("a lock nobody holds any more: %+v, %v", set, err)
+	}
+	if left := filesIn(t, filepath.Dir(store.Path())); len(left) != 1 {
+		t.Errorf("beside the settings are left: %v", left)
+	}
+
+	before, err := os.ReadFile(store.Path())
+	if err != nil {
+		t.Fatal(err)
+	}
+	base := filepath.Join(t.TempDir(), strings.Repeat("a", 100))
+	_, err = store.Change(func(set assistants.Settings, _ error) (assistants.Settings, error) {
+		for i := range 2000 {
+			set.Folders = append(set.Folders, filepath.Join(base, fmt.Sprint(i)))
+		}
+		return set, nil
+	})
+	if !errors.Is(err, assistants.ErrFull) {
+		t.Errorf("more folders than the file holds: %v", err)
+	}
+	if after, _ := os.ReadFile(store.Path()); string(after) != string(before) {
+		t.Error("a refused change left another file")
 	}
 }

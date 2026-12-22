@@ -2,15 +2,19 @@ package guard
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/assistants"
+	"github.com/donislawdev/TestingFilesGenerator/internal/audit"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
 )
 
@@ -295,4 +299,225 @@ func TestAnAssistantRemovesOnlyWhatItMade(t *testing.T) {
 func madeIn(t *testing.T, c *mcpClient, folder string) []string {
 	t.Helper()
 	return slices.DeleteFunc(filesIn(t, filepath.Join(c.folder, folder)), func(name string) bool { return !strings.HasPrefix(name, "a_") })
+}
+
+// TestTheRecordOfARunGoesLastAndOnlyAsTheRunWroteIt cleans up three runs whose own
+// files somebody touched after they ended.
+func TestTheRecordOfARunGoesLastAndOnlyAsTheRunWroteIt(t *testing.T) {
+	c := startMCP(t, true, true)
+	runOf := func(folder string) (manifest, instructions, file string) {
+		plan := c.must("plan_files", map[string]any{"folder": folder, "files": []any{map[string]any{"id": "a", "format": "txt", "size": 300, "purpose": "to be removed"}}})
+		made := c.must("generate_files", map[string]any{"plan": plan["plan"]})
+		return made["manifest"].(string), made["instructions"].(string), filepath.Join(c.folder, folder, madeIn(t, c, folder)[0])
+	}
+	preview := func(manifest string) map[string]any {
+		return c.must("clean_up_files", map[string]any{"manifest": manifest})
+	}
+	clean := func(manifest string, code any) map[string]any {
+		return c.must("clean_up_files", map[string]any{"manifest": manifest, "confirm": code})
+	}
+
+	// Notes the person wrote into the instructions are theirs.
+	manifest, instructions, _ := runOf("noted")
+	seen := preview(manifest)
+	if names := seen["record"].([]any); len(names) != 2 || seen["would_remove"] != 1.0 {
+		t.Errorf("the preview has to name the manifest and the instructions beside the one file: %v", seen)
+	}
+	if err := os.WriteFile(instructions, []byte("my notes"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	gone := clean(manifest, seen["confirm"])
+	if content, err := os.ReadFile(instructions); err != nil || string(content) != "my notes" {
+		t.Errorf("the notes of the person are gone: %q, %v", content, err)
+	}
+	if _, err := os.Stat(manifest); err == nil || gone["removed"] != 1.0 || !strings.Contains(gone["kept"].([]any)[0].(string), "changed since") {
+		t.Errorf("the answer is %v and the manifest: %v", gone, err)
+	}
+
+	// What cannot be removed keeps the manifest, so the call can be made again.
+	manifest, instructions, _ = runOf("stuck")
+	seen = preview(manifest)
+	aside := instructions + ".aside"
+	if err := os.Rename(instructions, aside); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(instructions, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if gone := clean(manifest, seen["confirm"]); gone["removed"] != 1.0 || len(gone["kept"].([]any)) != 2 {
+		t.Errorf("with something in the way of the instructions the answer is %v", gone)
+	}
+	if _, err := os.Stat(manifest); err != nil {
+		t.Fatalf("the manifest went before the instructions did: %v", err)
+	}
+	if err := os.Remove(instructions); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(aside, instructions); err != nil {
+		t.Fatal(err)
+	}
+	if gone := clean(manifest, preview(manifest)["confirm"]); len(gone["record"].([]any)) != 2 || len(filesIn(t, filepath.Dir(manifest))) != 0 {
+		t.Errorf("the second call left something: %v", gone)
+	}
+
+	// The person agreed to a list, and a file that was to stay is not on it.
+	manifest, _, file := runOf("grown")
+	content, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(file, []byte("changed"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	seen = preview(manifest)
+	if seen["would_remove"] != nil || seen["record"] != nil {
+		t.Fatalf("the canary: a changed file has to be on the list of what stays: %v", seen)
+	}
+	if err := os.WriteFile(file, content, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if text := c.refusal("clean_up_files", map[string]any{"manifest": manifest, "confirm": seen["confirm"]}); !strings.Contains(text, "not on the list") {
+		t.Errorf("refused for another reason: %s", text)
+	}
+	if _, err := os.Stat(file); err != nil {
+		t.Errorf("a file the person never agreed to is gone: %v", err)
+	}
+	clean(manifest, preview(manifest)["confirm"])
+}
+
+// TestAFolderClosedIsClosedForWorkInHandAsWell takes the permission back while one
+// piece of work runs and another waits for its turn, and after work ended.
+func TestAFolderClosedIsClosedForWorkInHandAsWell(t *testing.T) {
+	c := startMCP(t, true, true)
+	plan := func(folder string, count int) any {
+		return c.must("plan_files", map[string]any{"folder": folder, "files": []any{map[string]any{"id": "a", "format": "txt", "size": 300, "count": count}}})["plan"]
+	}
+	long, short := plan("long", 200000), plan("short", 1)
+	if c.must("job_status", map[string]any{"job": "j2"})["result"] == nil {
+		t.Fatal("the canary: what a job came to is shown while its folder is open")
+	}
+	generate := func(id string, plan any) {
+		line, err := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": id, "method": "tools/call",
+			"params": map[string]any{"name": "generate_files", "arguments": map[string]any{"plan": plan}, "_meta": modernMeta()}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		c.sendRaw(string(line))
+	}
+	generate("long", long)
+	for begun := time.Now(); len(madeIn(t, c, "long")) == 0; time.Sleep(10 * time.Millisecond) {
+		if time.Since(begun) > 30*time.Second {
+			t.Fatal("the long run wrote nothing")
+		}
+	}
+	generate("short", short)
+	// Long enough for the second call to be let in and to stand in line.
+	time.Sleep(300 * time.Millisecond)
+	if err := c.store.Save(assistants.Settings{Read: true, Act: true, Folders: []string{c.outside}}); err != nil {
+		t.Fatal(err)
+	}
+	answers := map[string]string{}
+	for len(answers) < 2 {
+		m := c.next()
+		id, _ := m["id"].(string)
+		result, _ := m["result"].(map[string]any)
+		if id != "" && result != nil {
+			answers[id] = result["content"].([]any)[0].(map[string]any)["text"].(string)
+		}
+	}
+	if !strings.Contains(answers["long"], "no longer allows it") || !strings.Contains(answers["long"], "written before that") {
+		t.Errorf("the run that was going: %s", answers["long"])
+	}
+	if !strings.Contains(answers["short"], "Nothing was done") {
+		t.Errorf("the run that waited: %s", answers["short"])
+	}
+	if _, err := os.Stat(filepath.Join(c.folder, "short")); err == nil {
+		t.Error("the run that waited wrote into a folder that was closed by then")
+	}
+	if ended := c.must("job_status", map[string]any{"job": "j2"}); ended["result"] != nil || !strings.Contains(ended["refused"].(string), "closed a folder") {
+		t.Errorf("a job of a closed folder still says what it came to: %v", ended)
+	}
+}
+
+// TestARunWhoseRecordFailsSaysWhatIsLeft puts a folder where the run is about to
+// write about itself, while it writes its files.
+func TestARunWhoseRecordFailsSaysWhatIsLeft(t *testing.T) {
+	c := startMCP(t, true, true)
+	during := func(folder, name string) (string, bool) {
+		plan := c.must("plan_files", map[string]any{"folder": folder, "files": []any{map[string]any{"id": "a", "format": "txt", "size": 300, "count": 500, "purpose": "to be there"}}})
+		stop := make(chan struct{})
+		put := make(chan error, 1)
+		go func() {
+			for {
+				if first, _ := filepath.Glob(filepath.Join(c.folder, folder, "a_*")); len(first) > 0 {
+					put <- os.Mkdir(filepath.Join(c.folder, folder, name), 0o755)
+					return
+				}
+				select {
+				case <-stop:
+					put <- nil
+					return
+				default:
+				}
+			}
+		}()
+		text, refused := c.call("generate_files", map[string]any{"plan": plan["plan"]})
+		close(stop)
+		if err := <-put; err != nil {
+			t.Fatal(err)
+		}
+		return text, refused
+	}
+	text, refused := during("nomanifest", "manifest.json")
+	if !refused || !strings.Contains(text, "500 files written into") || !strings.Contains(text, "no manifest lists them") || !strings.Contains(text, "a_0001.txt") {
+		t.Errorf("with no manifest the answer has to say what is there: %v %.600s", refused, text)
+	}
+	text, refused = during("noinstructions", manifest.InstructionsName("manifest.json"))
+	if refused || !strings.Contains(text, "The manifest was saved and holds the same facts") {
+		t.Errorf("without the instructions the answer has to say so: %v %.600s", refused, text)
+	}
+}
+
+// TestAKitDoesNotFollowALinkOutOfTheFolderOfItsManifest writes requests for a set
+// with a link in it. One that leads out would send a file nobody named, and
+// one that stays inside is an ordinary way to lay a set out.
+func TestAKitDoesNotFollowALinkOutOfTheFolderOfItsManifest(t *testing.T) {
+	outside := t.TempDir()
+	for where, target := range map[string]func(dir string) string{
+		"out":    func(string) string { return outside },
+		"inside": func(dir string) string { return filepath.Join(dir, "deep") },
+	} {
+		if where == "inside" && runtime.GOOS == "windows" {
+			// The link made here is a junction, and where one leads is not
+			// worked out: verify and cleanup turn it away as well.
+			continue
+		}
+		set := apiSet(t, []apiFile{{disk: "a.txt", outcome: "accept"}})
+		dir := filepath.Dir(set)
+		leads := target(dir)
+		if err := os.MkdirAll(leads, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Rename(filepath.Join(dir, "a.txt"), filepath.Join(leads, "a.txt")); err != nil {
+			t.Fatal(err)
+		}
+		if err := makeDirectoryLink(filepath.Join(dir, "way"), leads); err != nil {
+			t.Fatal(err)
+		}
+		content, err := os.ReadFile(set)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(set, []byte(strings.Replace(string(content), `"path": "a.txt"`, `"path": "way/a.txt"`, 1)), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		_, out, err := writeKit(t, set, nil)
+		var escape *audit.EscapeError
+		if where == "out" && !errors.As(err, &escape) || where == "inside" && err != nil {
+			t.Errorf("a link that leads %s: %v", where, err)
+		}
+		if left := filesIn(t, out); where == "out" && len(left) > 0 {
+			t.Errorf("a refused kit left %v", left)
+		}
+	}
 }

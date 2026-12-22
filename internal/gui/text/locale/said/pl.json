@@ -164,7 +164,7 @@
   "assistants.FolderPermissions": { "hash": "sha256-2e76219e68d7", "other": "zawiera plik z tymi pozwoleniami" },
   "assistants.FolderRefused": { "hash": "sha256-ccd8ce8e16d8", "other": "Nie można udostępnić asystentom {{.Folder}}, bo {{.Why}}. Wskaż folder przeznaczony na pliki testowe, na przykład test-files w Twoim projekcie" },
   "assistants.FolderWholeDisk": { "hash": "sha256-c9ae6057094e", "other": "to jest cały dysk" },
-  "assistants.RunTheLine": { "hash": "sha256-cbc1a611603c", "other": "Uruchom ten wiersz w terminalu. Dodaje ten program do {{.App}} we wszystkich Twoich projektach." },
+  "assistants.RunTheLine": { "hash": "sha256-8fc80f871fdf", "other": "Uruchom to polecenie w terminalu. Dodaje ten program do {{.App}} we wszystkich Twoich projektach." },
   "avif.MinimumReason": { "hash": "sha256-0ce5a98f055a", "other": "najmniejszy obrazek, jaki rysuje ten format, koduje się w najgorszym razie do {{.Coded}} B, a plik zawsze niesie blok dopełnienia, który kosztuje {{.Box}} B nawet pusty" },
   "avif.MinimumReasonOwn": { "hash": "sha256-bed39f5c0c28", "other": "obrazek {{.Width}}x{{.Height}} w jakości {{.Quality}} koduje się do {{.Coded}} B, a plik zawsze niesie blok dopełnienia, który kosztuje {{.Box}} B nawet pusty" },
   "checksum.AChecksumDigitsLongIsNot": { "hash": "sha256-0dcdc03bd2f7", "other": "suma kontrolna o długości {{.Digits}} cyfr nie jest taką, jaką to narzędzie wylicza" },

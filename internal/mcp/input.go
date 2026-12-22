@@ -5,7 +5,6 @@ import (
 	"encoding/json/v2"
 	"fmt"
 	"maps"
-	"math"
 	"reflect"
 	"slices"
 	"strconv"
@@ -140,24 +139,6 @@ func fill(to reflect.Value, raw jsontext.Value, at string) error {
 		return nil
 	}
 	switch to.Kind() {
-	case reflect.String:
-		if raw.Kind() != '"' {
-			return notA(at, "text")
-		}
-		return json.Unmarshal(raw, to.Addr().Interface())
-	case reflect.Bool:
-		text, _ := looseText(raw)
-		if text != "true" && text != "false" {
-			return notA(at, "true or false")
-		}
-		to.SetBool(text == "true")
-	case reflect.Int:
-		text, _ := looseText(raw)
-		n, err := strconv.Atoi(text)
-		if err != nil {
-			return notA(at, "a whole number")
-		}
-		to.SetInt(int64(n))
 	case reflect.Pointer:
 		to.Set(reflect.New(to.Type().Elem()))
 		return fill(to.Elem(), raw, at)
@@ -167,6 +148,31 @@ func fill(to reflect.Value, raw jsontext.Value, at string) error {
 		return fillMap(to, raw, at)
 	case reflect.Struct:
 		return fillStruct(to, raw, at)
+	default:
+		return fillOne(to, raw, at)
+	}
+}
+
+// fillOne fills in a value that holds no others.
+func fillOne(to reflect.Value, raw jsontext.Value, at string) error {
+	text, _ := looseText(raw)
+	switch to.Kind() {
+	case reflect.String:
+		if raw.Kind() != '"' {
+			return notA(at, "text")
+		}
+		to.SetString(text)
+	case reflect.Bool:
+		if text != "true" && text != "false" {
+			return notA(at, "true or false")
+		}
+		to.SetBool(text == "true")
+	case reflect.Int:
+		n, err := strconv.Atoi(text)
+		if err != nil {
+			return notA(at, "a whole number")
+		}
+		to.SetInt(int64(n))
 	default:
 		// A field of a new kind has to be read here. Passed over, it would be
 		// left empty and the call would do something else than it was asked.
@@ -221,21 +227,21 @@ func fillStruct(to reflect.Value, raw jsontext.Value, at string) error {
 		}
 	}
 	for _, f := range fields {
-		value, ok := given[f.name]
-		if !ok || value.Kind() == 'n' {
-			if f.need {
-				return fmt.Errorf("%s is missing: %s", under(at, f.name), f.says)
-			}
-			continue
-		}
-		if err := fillField(to.FieldByIndex(f.index), f, value, under(at, f.name)); err != nil {
+		if err := fillField(to.FieldByIndex(f.index), f, given[f.name], under(at, f.name)); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
+// fillField fills in one field. A value of null is the same as none.
 func fillField(to reflect.Value, f field, value jsontext.Value, at string) error {
+	if value == nil || value.Kind() == 'n' {
+		if f.need {
+			return fmt.Errorf("%s is missing: %s", at, f.says)
+		}
+		return nil
+	}
 	if err := fill(to, value, at); err != nil {
 		return err
 	}
@@ -259,14 +265,46 @@ func looseText(raw jsontext.Value) (string, bool) {
 	case 't', 'f':
 		return string(raw), true
 	case '0':
-		n, err := strconv.ParseFloat(string(raw), 64)
-		if err == nil && n == math.Trunc(n) && math.Abs(n) < 1<<53 {
-			return strconv.FormatInt(int64(n), 10), true
-		}
-		return string(raw), true
+		return plain(string(raw)), true
 	default:
 		return "", false
 	}
+}
+
+// longestWhole is the most digits a number is written out to.
+const longestWhole = 18
+
+// plain is a JSON number as its digits when it is a whole one, so 20480.0 and
+// 2.048e4 are 20480, and the way it came when it is not.
+//
+// Worked out on the digits themselves. A float64 in between is the nearest
+// number it can hold, which makes 1 of 0.99999999999999999 and 0 of 1e-4000.
+func plain(number string) string {
+	mantissa, power, _ := strings.Cut(strings.ToLower(number), "e")
+	units, fraction, _ := strings.Cut(strings.TrimPrefix(mantissa, "-"), ".")
+	digits := strings.TrimLeft(units+fraction, "0")
+	if digits == "" {
+		return "0"
+	}
+	exponent := 0
+	if power != "" {
+		var err error
+		// Three digits are enough for any number that is written out, and a
+		// longer power would not fit the arithmetic below.
+		if exponent, err = strconv.Atoi(power); err != nil || len(power) > 4 {
+			return number
+		}
+	}
+	short := strings.TrimRight(digits, "0")
+	zeros := exponent - len(fraction) + len(digits) - len(short)
+	if zeros < 0 || len(short)+zeros > longestWhole {
+		return number
+	}
+	sign := ""
+	if mantissa[0] == '-' {
+		sign = "-"
+	}
+	return sign + short + strings.Repeat("0", zeros)
 }
 
 func notA(at, what string) error { return fmt.Errorf("%s must be %s", orCall(at), what) }

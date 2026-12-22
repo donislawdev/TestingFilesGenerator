@@ -4,9 +4,11 @@ import (
 	"crypto/sha256"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/cli"
+	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 )
 
 // TestTheRecipeAnAssistantHandsOverMakesTheSameFiles takes the recipe out of an
@@ -51,13 +53,20 @@ func TestTheRecipeAnAssistantHandsOverMakesTheSameFiles(t *testing.T) {
 			}
 		}
 
-		saved := c.must("save_recipe", map[string]any{"plan": plan["plan"], "path": what + ".yaml"})
+		saved := c.must("save_recipe", map[string]any{"plan": plan["plan"], "path": "my " + what + ".yaml"})
+		if next := saved["next"].(string); !strings.Contains(next, `generate "`+saved["path"].(string)+`"`) && !strings.Contains(next, `generate '`+saved["path"].(string)+`'`) {
+			t.Errorf("%s: the command does not name the whole path of the recipe, in quotes: %s", what, next)
+		}
 		if content, err := os.ReadFile(saved["path"].(string)); err != nil || string(content) != text {
 			t.Errorf("%s: the saved recipe is not the one of the answer: %v", what, err)
 		}
 		// One from a file is shown as well, because the assistant has not seen it.
-		if again := c.must("plan_files", map[string]any{"recipe_path": what + ".yaml", "folder": what + "-2"}); again["recipe"] != text {
+		if again := c.must("plan_files", map[string]any{"recipe_path": "my " + what + ".yaml", "folder": what + "-2"}); again["recipe"] != text {
 			t.Errorf("%s: the recipe read from a file is not in the answer: %v", what, again["recipe"])
+		} else if next := c.must("save_recipe", map[string]any{"plan": again["plan"], "path": what + "-2.yaml"})["next"].(string); !strings.Contains(next, "--out "+filepath.Join(c.folder, what+"-2")) {
+			// The recipe still names its own folder, so the command has to say
+			// where the files of this plan go.
+			t.Errorf("%s: the command does not name the folder of the plan: %s", what, next)
 		}
 	}
 }
@@ -67,6 +76,18 @@ func TestTheRecipeAnAssistantHandsOverMakesTheSameFiles(t *testing.T) {
 func TestARecipeIsHandedOverWhileNothingMayBeWritten(t *testing.T) {
 	c := startMCP(t, true, false)
 	writeSettings(t, c.store, `{"schema":1,"read":true,"act":false,"folders":[]}`)
+	// Where the app started the server is nobody's choice, so a run that stands
+	// there, or one going on there, changes nothing in a plan.
+	here := t.TempDir()
+	t.Chdir(here)
+	for _, name := range []string{"manifest.json", "a_0001.txt", filepath.Base(engine.RunLockPath(here))} {
+		if err := os.WriteFile(filepath.Join(here, name), []byte("{}"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if code, _, _ := run(t, "generate", "--format", "txt", "--size", "300", "--id", "a", "--out", ".", "--dry-run"); code == cli.ExitOK {
+		t.Fatal("the canary: the command line plans into that folder, so nothing in it is in the way")
+	}
 	request := map[string]any{"files": []any{map[string]any{"id": "a", "format": "txt", "size": 300}}}
 	plan := c.must("plan_files", request)
 	text, _ := plan["recipe"].(string)

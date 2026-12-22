@@ -12,7 +12,7 @@ func (a App) HowTo() core.Said {
 	switch {
 	case a.Way() == RunIt:
 		return core.Says("assistants.RunTheLine",
-			"Run the line in a terminal. It adds this program to %s for all your projects.", core.A("App", a.Name))
+			"Run this command in a terminal. It adds this program to %s for all your projects.", core.A("App", a.Name))
 	case a.Way() == FillIn:
 		return core.Says("assistants.FillInTheCommand",
 			"Give the app the command and its argument where it asks for them. The app has to run on this computer.")

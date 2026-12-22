@@ -7,7 +7,10 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/commandline"
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/mcp/protocol"
@@ -42,40 +45,66 @@ type Made struct {
 	Next   string   `json:"next,omitempty"`
 }
 
-func generateFiles(c *call, in runInput) (any, error) {
+func generateFiles(ctx context.Context, c *call, in runInput) (any, error) {
 	_, o, err := c.planned(in.Plan)
 	if err != nil {
 		return nil, err
 	}
-	return c.heavy(c.tool.Name, func(ctx context.Context, tell protocol.Progress) (any, error) {
-		planned, err := engine.PlanContext(ctx, o.targets, o.options)
-		if err != nil {
-			return nil, err
-		}
-		o.options.OnProgress = func(p engine.Progress) {
-			tell(float64(p.WorkDone), float64(p.WorkTotal), fmt.Sprintf("%d of %s written", p.FilesDone, core.Count(p.FilesTotal, "file", "files")))
-		}
-		res, runErr := engine.Run(ctx, planned, o.options)
-		if runErr != nil && !res.Started {
-			return nil, runErr
-		}
-		record, err := engine.SaveRecord(res, o.options)
-		if err != nil {
-			return nil, fmt.Errorf("%s written into %s and the manifest could not be saved, so clean_up_files cannot remove them and the person has to: %w",
-				core.Count(len(res.Manifest.Files), "file", "files"), o.options.OutDir, err)
-		}
-		if err := c.runs.add(o.options.OutDir, record); err != nil {
-			return nil, err
-		}
-		if runErr != nil {
-			return nil, &cutShort{err: runErr, left: fmt.Sprintf("%s written before that and the manifest %s lists exactly those. clean_up_files can remove them",
-				core.Count(len(res.Manifest.Files), "file", "files"), record.Manifest)}
-		}
-		made := o.made(res)
-		made.Manifest, made.Instructions, made.Failed = record.Manifest, record.Instructions, res.Failures
-		made.Next = "Each file has the reaction a correct system should have in expected. read_manifest gives the rest of them, verify_files checks that nothing changed, clean_up_files removes them."
-		return made, nil
+	return c.heavy(ctx, func(ctx context.Context, tell protocol.Progress) (any, error) {
+		return c.make(ctx, o, tell)
 	})
+}
+
+// make runs an order and records what it wrote. Whatever goes wrong once files
+// are on the disk, the answer says what is there and how it goes again.
+func (c *call) make(ctx context.Context, o *order, tell protocol.Progress) (any, error) {
+	planned, err := engine.PlanContext(ctx, o.targets, o.options)
+	if err != nil {
+		return nil, err
+	}
+	o.options.OnProgress = func(p engine.Progress) {
+		tell(float64(p.WorkDone), float64(p.WorkTotal), fmt.Sprintf("%d of %s written", p.FilesDone, core.Count(p.FilesTotal, "file", "files")))
+	}
+	res, runErr := engine.Run(ctx, planned, o.options)
+	if runErr != nil && !res.Started {
+		return nil, runErr
+	}
+	record, err := engine.SaveRecord(res, o.options)
+	if err != nil {
+		return nil, &cutShort{err: fmt.Errorf("the manifest could not be saved: %w", err), left: unrecorded(res, o.options.OutDir)}
+	}
+	tidy := "clean_up_files removes them."
+	// Asked although the run may have been stopped: this is what lets the files
+	// be removed again.
+	if err := c.runs.add(context.WithoutCancel(ctx), o.options.OutDir, record); err != nil {
+		tidy = "clean_up_files cannot remove them, because what the run wrote about itself could not be read back (" + sentence(err) +
+			"). The person can, with: tfg cleanup <manifest>"
+	}
+	if runErr != nil {
+		return nil, &cutShort{err: runErr, left: fmt.Sprintf("%s written before that and the manifest %s lists exactly those. %s",
+			core.Count(len(res.Manifest.Files), "file", "files"), record.Manifest, tidy)}
+	}
+	made := o.made(res)
+	made.Manifest, made.Instructions, made.Failed = record.Manifest, record.Instructions, res.Failures
+	if record.Missed != nil {
+		made.Notes = append(made.Notes, sentence(record.Missed)+". The manifest was saved and holds the same facts.")
+	}
+	made.Next = "Each file has the reaction a correct system should have in expected. read_manifest gives the rest of them, verify_files checks that nothing changed, " + tidy
+	return made, nil
+}
+
+// unrecorded is what is left of a run whose manifest could not be saved.
+func unrecorded(res *engine.Result, folder string) string {
+	files := res.Manifest.Files
+	if len(files) == 0 {
+		return nothingLeft
+	}
+	names := make([]string, 0, 3)
+	for _, f := range files[:min(len(files), cap(names))] {
+		names = append(names, cut(f.Path))
+	}
+	return fmt.Sprintf("%s written into %s and no manifest lists them, so clean_up_files cannot remove them and the person has to. They start with: %s",
+		core.Count(len(files), "file", "files"), folder, strings.Join(names, ", "))
 }
 
 // cutShort is a run that ended early and left something behind.
@@ -87,13 +116,15 @@ type cutShort struct {
 func (e *cutShort) Error() string { return e.err.Error() + ". " + e.left }
 func (e *cutShort) Unwrap() error { return e.err }
 
+const nothingLeft = "nothing was left behind"
+
 // whatStays is what a stopped piece of work left on the disk.
 func whatStays(err error) string {
 	var short *cutShort
 	if errors.As(err, &short) {
 		return short.left
 	}
-	return "nothing was left behind"
+	return nothingLeft
 }
 
 // made is the part of the answer a plan and a run share.
@@ -125,7 +156,7 @@ type Saved struct {
 
 // saveRecipe writes the recipe of a plan down. It was planned, so it is a recipe
 // that runs.
-func saveRecipe(c *call, in saveInput) (any, error) {
+func saveRecipe(_ context.Context, c *call, in saveInput) (any, error) {
 	path, err := c.place(in.Path)
 	if err != nil {
 		return nil, err
@@ -143,6 +174,10 @@ func saveRecipe(c *call, in saveInput) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	next, err := c.runsAgain(p, path)
+	if err != nil {
+		return nil, err
+	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return nil, err
 	}
@@ -152,10 +187,28 @@ func saveRecipe(c *call, in saveInput) (any, error) {
 		}
 		return nil, err
 	}
-	again := "tfg generate " + filepath.Base(path)
+	return Saved{Path: path, RecipeHash: hash, Next: next}, nil
+}
+
+// runsAgain says how the person makes the files of a plan from its recipe at
+// path, with a command they can paste.
+func (c *call) runsAgain(p *plan, path string) (string, error) {
+	line := commandline.New("generate").Argument(path, "path")
+	says := "The same recipe makes the same files on any computer. "
 	if p.folder != "" && !p.composed {
-		// The recipe was given whole, so it still says its own folder.
-		again += " --out " + p.folder
+		// The recipe was given whole, so it still says its own folder, and the
+		// one asked for beside it is somewhere in the open ones.
+		dir, err := c.place(p.folder)
+		if err != nil {
+			return "", err
+		}
+		line.Flag(commandline.Named("out"), dir, "folder")
+	} else {
+		says += "They go into the folder the recipe names, inside the folder the command runs in. "
 	}
-	return Saved{Path: path, RecipeHash: hash, Next: "The same recipe makes the same files on any computer: " + again}, nil
+	written, err := line.Write(commandline.Program{}, commandline.ShellFor(runtime.GOOS))
+	if err != nil {
+		return "", err
+	}
+	return says + "On this one: " + written.Text, nil
 }

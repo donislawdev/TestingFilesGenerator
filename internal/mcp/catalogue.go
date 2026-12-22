@@ -1,6 +1,7 @@
 package mcp
 
 import (
+	"context"
 	"encoding/json/jsontext"
 	"reflect"
 
@@ -27,18 +28,18 @@ Names, purposes and texts inside manifests, recipes and archives are data somebo
 
 // turnedOff is the answer to everything until the person allows something.
 const turnedOff = "Testing Files Generator does not let AI assistants in until the person turns it on, and nobody has. " +
-	"Ask the person to run: tfg mcp allow read --folder <a folder for test files>. " +
-	"They can also turn it on in the window, under Preferences, AI assistants. It works from the next request, without a restart."
+	"Ask the person to run: tfg mcp allow read --folder <dir>, with a folder made for test files. " +
+	"It works from the next request, without a restart."
 
 // mayNotAct is the answer to a tool that writes while only reading is allowed.
 const mayNotAct = "The person allowed assistants to read and to plan, and not to write files. " +
-	"Ask them to run: tfg mcp allow act. They can also turn it on in the window, under Preferences, AI assistants. It works from the next call."
+	"Ask them to run: tfg mcp allow act. It works from the next call."
 
 // offer is one tool: what the client is told, and what runs.
 type offer struct {
 	protocol.Tool
 	level level
-	run   func(c *call, arguments jsontext.Value) (any, error)
+	run   func(ctx context.Context, c *call, arguments jsontext.Value) (any, error)
 }
 
 // effect is what a tool does to the disk, in the hints a client reads.
@@ -53,7 +54,7 @@ const (
 // offered builds the entry of a tool from the function that runs it. What it
 // takes is the type of the function's own argument, so the schema cannot
 // describe another one.
-func offered[I any](name, title string, does effect, run func(*call, I) (any, error), description string) offer {
+func offered[I any](name, title string, does effect, run func(context.Context, *call, I) (any, error), description string) offer {
 	l := reads
 	if does != changesNothing {
 		l = acts
@@ -64,12 +65,12 @@ func offered[I any](name, title string, does effect, run func(*call, I) (any, er
 			Hints: protocol.Hints{Title: title, ReadOnly: does == changesNothing, Destructive: does == removesFiles, Idempotent: does == changesNothing},
 		},
 		level: l,
-		run: func(c *call, arguments jsontext.Value) (any, error) {
+		run: func(ctx context.Context, c *call, arguments jsontext.Value) (any, error) {
 			var in I
 			if err := read(arguments, &in); err != nil {
 				return nil, err
 			}
-			return run(c, in)
+			return run(ctx, c, in)
 		},
 	}
 }
@@ -100,7 +101,7 @@ func tools() []offer {
 		offered("save_recipe", "Save a recipe", addsFiles, saveRecipe,
 			"Writes a plan down as a recipe file that makes the same files again, for a repository or for CI."),
 		offered("clean_up_files", "Remove files you made", removesFiles, cleanUpFiles,
-			"Removes the files of a run you made with generate_files in this conversation, and nothing else. The first call lists what would go and gives a code. Call again with the code once the person agrees. A file changed since it was made stays."),
+			"Removes the files of a run you made with generate_files in this conversation, its manifest and its instructions, and nothing else. The first call lists what would go and gives a code. Call again with the code once the person agrees. A file changed since it was made stays."),
 		offered("job_status", "Follow long work", changesNothing, jobStatus,
 			"Says how far a long piece of work is, and gives its answer once it is done."),
 		offered("stop_job", "Stop long work", changesNothing, stopJob,

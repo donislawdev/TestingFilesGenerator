@@ -111,9 +111,12 @@ type message struct {
 type params map[string]jsontext.Value
 
 // text is a parameter that has to be a string.
-func (p params) text(name string) (string, bool) {
+func (p params) text(name string) (string, bool) { return textOf(p[name]) }
+
+// textOf is a value that has to be a string, with its escapes read.
+func textOf(v jsontext.Value) (string, bool) {
 	var s string
-	if p[name].Kind() != '"' || json.Unmarshal(p[name], &s) != nil {
+	if v.Kind() != '"' || json.Unmarshal(v, &s) != nil {
 		return "", false
 	}
 	return s, true
@@ -145,18 +148,12 @@ type envelope struct {
 // refused, because a message two readers could take differently is not one to
 // act on.
 func decode(line []byte) (message, *Error) {
-	if err := shallow(line); err != nil {
-		return message{}, errorf(codeParse, "not a JSON message: %v", err)
-	}
-	if jsontext.Value(line).Kind() == '[' {
-		return message{}, errorf(codeInvalidRequest, "a list of messages is not part of MCP: send one message per line")
-	}
-	var e envelope
-	if jsontext.Value(line).Kind() != '{' || json.Unmarshal(line, &e) != nil {
-		return message{}, errorf(codeInvalidRequest, "a message must be a JSON object")
+	e, bad := unwrap(line)
+	if bad != nil {
+		return message{}, bad
 	}
 	m := message{kind: request, id: readID(e.ID)}
-	if string(e.Version) != `"2.0"` {
+	if version, _ := textOf(e.Version); version != "2.0" {
 		return m, errorf(codeInvalidRequest, `a message must carry "jsonrpc": "2.0"`)
 	}
 	if e.Method == nil {
@@ -166,7 +163,8 @@ func decode(line []byte) (message, *Error) {
 		}
 		return m, errorf(codeInvalidRequest, "a message must carry a method")
 	}
-	if e.Method.Kind() != '"' || json.Unmarshal(e.Method, &m.method) != nil {
+	var ok bool
+	if m.method, ok = textOf(e.Method); !ok {
 		return m, errorf(codeInvalidRequest, "the method must be a string")
 	}
 	switch {
@@ -182,6 +180,21 @@ func decode(line []byte) (message, *Error) {
 		return m, errorf(codeInvalidParams, "params must be a JSON object")
 	}
 	return m, nil
+}
+
+// unwrap is one line as the parts of a message.
+func unwrap(line []byte) (envelope, *Error) {
+	var e envelope
+	if err := shallow(line); err != nil {
+		return e, errorf(codeParse, "not a JSON message: %v", err)
+	}
+	if jsontext.Value(line).Kind() == '[' {
+		return e, errorf(codeInvalidRequest, "a list of messages is not part of MCP: send one message per line")
+	}
+	if jsontext.Value(line).Kind() != '{' || json.Unmarshal(line, &e) != nil {
+		return e, errorf(codeInvalidRequest, "a message must be a JSON object")
+	}
+	return e, nil
 }
 
 // shallow reads the whole line once, token by token, and says why it is not
@@ -210,12 +223,9 @@ func shallow(line []byte) error {
 func readID(v jsontext.Value) id {
 	switch v.Kind() {
 	case '"':
-		var s string
-		if json.Unmarshal(v, &s) != nil {
-			return ""
-		}
+		s, ok := textOf(v)
 		text, err := json.Marshal(s)
-		if err != nil {
+		if !ok || err != nil {
 			return ""
 		}
 		return id(text)

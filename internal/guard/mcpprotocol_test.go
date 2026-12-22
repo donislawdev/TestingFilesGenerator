@@ -3,6 +3,7 @@ package guard
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -66,6 +67,7 @@ func TestABrokenMessageIsAnsweredAndTheServerGoesOn(t *testing.T) {
 		"a bare number":         `7`,
 		"no method":             `{"jsonrpc":"2.0","id":1}`,
 		"another version":       `{"jsonrpc":"1.0","id":1,"method":"ping"}`,
+		"a version as a number": `{"jsonrpc":2.0,"id":1,"method":"ping"}`,
 		"a key twice":           `{"jsonrpc":"2.0","id":1,"id":2,"method":"ping"}`,
 		"an id that is a list":  `{"jsonrpc":"2.0","id":[1],"method":"ping"}`,
 		"params as a list":      `{"jsonrpc":"2.0","id":1,"method":"tools/list","params":[1]}`,
@@ -86,6 +88,12 @@ func TestABrokenMessageIsAnsweredAndTheServerGoesOn(t *testing.T) {
 			t.Fatalf("%s: the next request was not served: %v", what, bad)
 		}
 		time.Sleep(100 * time.Millisecond) // under the limit of requests a second
+	}
+	// The canary for the version: the same text spelled with an escape is the
+	// same text, so this one is served.
+	c.sendRaw(`{"jsonrpc":"2` + "\\" + `u002e0","id":"escaped","method":"ping","params":{` + meta + `}}`)
+	if m := c.next(); m["id"] != "escaped" || m["error"] != nil {
+		t.Errorf("a version written with an escape: %v", m)
 	}
 }
 
@@ -128,6 +136,87 @@ func TestACallThatDoesNotFitItsToolSaysWhatFits(t *testing.T) {
 	// for a text and a text for a number.
 	c.must("plan_files", file(map[string]any{"count": "2", "expected": "reject", "damage": []any{"truncate"}}))
 	c.must("plan_files", file(map[string]any{"count": 2.0, "expected": map[string]any{"outcome": "accept"}}))
+	for number, bytes := range map[string]float64{"300": 300, "300.0": 300, "3e2": 300, "3.0E+2": 300, "30000e-2": 300} {
+		if plan := c.must("plan_files", file(map[string]any{"size": json.Number(number)})); plan["total_bytes"] != bytes {
+			t.Errorf("a size of %s came to %v bytes", number, plan["total_bytes"])
+		}
+	}
+	// None of these is a whole number, and a float in between makes one of each.
+	for _, number := range []string{"0.99999999999999999", "1.00000000000000000001", "1e-4000", "1e400", "1e99999999999999999999", "9e18"} {
+		if text := c.refusal("plan_files", file(map[string]any{"count": json.Number(number)})); strings.Contains(text, "failed inside") {
+			t.Errorf("a count of %s: %s", number, text)
+		}
+	}
+}
+
+// TestALongValueInAPromptIsRefusedAndNeverCut fills a blank with the longest value
+// there is and with one a character longer. A path or an address cut in the
+// middle would lead somewhere else.
+func TestALongValueInAPromptIsRefusedAndNeverCut(t *testing.T) {
+	c := startMCP(t, true, false)
+	address := "http://127.0.0.1/"
+	address += strings.Repeat("a", 1000-len(address))
+	ask := func(address string) (map[string]any, map[string]any) {
+		return c.ask("prompts/get", map[string]any{"name": "test_an_api", "arguments": map[string]any{"address": address}})
+	}
+	whole, bad := ask(address)
+	if text, _ := json.Marshal(whole); bad != nil || !strings.Contains(string(text), address) {
+		t.Errorf("a value of 1000 characters is not in the prompt as it was given: %v", bad)
+	}
+	if _, bad := ask(address + "a"); bad == nil || !strings.Contains(bad["message"].(string), "at most 1000") {
+		t.Errorf("a value of 1001 characters has to be refused with the limit: %v", bad)
+	}
+}
+
+// TestAnAppThatStopsReadingDoesNotHoldTheServer gives the server an output nobody
+// reads. It has to go on hearing what the app sends - the end of the
+// connection above all - and has to end by itself once too many answers wait.
+func TestAnAppThatStopsReadingDoesNotHoldTheServer(t *testing.T) {
+	serve := func(send func(in io.Writer) error) (log string, took time.Duration) {
+		in, toServer := io.Pipe()
+		fromServer, out := io.Pipe()
+		defer func() { _ = fromServer.Close() }()
+		store := assistants.At(filepath.Join(t.TempDir(), "assistants.json"))
+		var said lockedBuffer
+		ended := make(chan struct{})
+		began := time.Now()
+		go func() {
+			defer close(ended)
+			mcp.Serve(context.Background(), mcp.Connection{Store: store, In: in, Out: out, Log: &said})
+			_ = in.Close()
+		}()
+		// An error is the server closing its end, which one of the two waits for.
+		_ = send(toServer)
+		select {
+		case <-ended:
+		case <-time.After(30 * time.Second):
+			t.Fatalf("the server is still there. Its log:\n%s", said.String())
+		}
+		return said.String(), time.Since(began)
+	}
+	line := []byte(`{"jsonrpc":"2.0","id":1,"method":"ping"}` + "\n")
+	log, took := serve(func(in io.Writer) error {
+		for range 20 {
+			if _, err := in.Write(line); err != nil {
+				return err
+			}
+		}
+		return in.(io.Closer).Close()
+	})
+	if !strings.Contains(log, "connection closed") || took > 10*time.Second {
+		t.Errorf("after the input closed the server took %v:\n%s", took, log)
+	}
+	log, _ = serve(func(in io.Writer) error {
+		for {
+			if _, err := in.Write(line); err != nil {
+				return err
+			}
+			time.Sleep(time.Millisecond)
+		}
+	})
+	if !strings.Contains(log, "stopped reading the answers") {
+		t.Errorf("the log does not say why the connection ended:\n%s", log)
+	}
 }
 
 // TestWhatIsHiddenInANameReachesAModelInTheOpen names a file with characters no
@@ -203,20 +292,34 @@ func TestALongManifestIsReadAPageAtATime(t *testing.T) {
 }
 
 // TestTheServerGivesBackWhatItTook starts and ends a few servers and counts what
-// is still running.
+// is still running. Fewer than one a server may stay: the runtime and the test
+// itself start one now and then.
 func TestTheServerGivesBackWhatItTook(t *testing.T) {
+	const servers = 10
 	before := runtime.NumGoroutine()
-	for range 5 {
+	stays := func(within time.Duration) int {
+		deadline := time.Now().Add(within)
+		for runtime.NumGoroutine() >= before+servers && time.Now().Before(deadline) {
+			time.Sleep(50 * time.Millisecond)
+		}
+		return runtime.NumGoroutine() - before
+	}
+	for range servers {
 		c := startMCP(t, true, true)
 		c.makeOne("set")
 		c.close()
 	}
-	deadline := time.Now().Add(10 * time.Second)
-	for runtime.NumGoroutine() > before+5 && time.Now().Before(deadline) {
-		time.Sleep(50 * time.Millisecond)
+	if left := stays(10 * time.Second); left >= servers {
+		t.Errorf("%d goroutines are left after %d servers ended", left, servers)
 	}
-	if now := runtime.NumGoroutine(); now > before+5 {
-		t.Errorf("%d goroutines before five servers and %d after they ended", before, now)
+	// The canary: one left behind by each server is seen.
+	held := make(chan struct{})
+	defer close(held)
+	for range servers {
+		go func() { <-held }()
+	}
+	if left := stays(100 * time.Millisecond); left < servers {
+		t.Errorf("%d goroutines were left on purpose and %d are seen", servers, left)
 	}
 }
 

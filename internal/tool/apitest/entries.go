@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/audit"
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 )
@@ -124,6 +126,7 @@ type planner struct {
 	// dir is the folder of the manifest, where its paths start, and from is
 	// the way from the folder of the kit to it, slash separated.
 	dir, from string
+	folder    core.Boundary
 	target    *target
 	// post is a kit that sends each file in a form, under a name. One that
 	// PUTs the file as the whole body sends no name at all.
@@ -139,6 +142,17 @@ type planner struct {
 	// outsideASCII counts the paths a tool opening files through the code
 	// page might not find (target.byCodePage).
 	outsideASCII int
+}
+
+// inside refuses an entry that leaves the folder of the manifest through a link,
+// in the words of verify and cleanup, which will not act on such a manifest
+// either. Asked before anything else about the file, because even whether it is
+// there is an answer about a place nobody named.
+func (p *planner) inside(f manifest.File) error {
+	if written(f) && p.folder.Escapes(filepath.Join(p.dir, filepath.FromSlash(f.Path))) {
+		return &audit.EscapeError{Dir: p.dir, Path: f.Path}
+	}
+	return nil
 }
 
 // entry is the request an entry becomes, or false when it is left out - and

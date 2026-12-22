@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/cli"
+	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
 
@@ -46,8 +47,17 @@ func TestAnAssistantIsToldOfEverythingThisBuildCanDo(t *testing.T) {
 		}
 		return told[at]
 	}
+	// The parity guard asks for the damages in one of its own, so they are not
+	// among its capabilities.
+	all := capabilities()
+	for _, d := range damage.All() {
+		all = append(all, "damage:"+d.ID)
+	}
+	if len(damage.All()) < 5 {
+		t.Fatalf("only %d damages, so the registry is not the one of the program", len(damage.All()))
+	}
 	asked := 0
-	for _, capability := range capabilities() {
+	for _, capability := range all {
 		kind, name, _ := strings.Cut(capability, ":")
 		id, setting, has := strings.Cut(name, ".")
 		asked++
@@ -161,7 +171,7 @@ func TestEveryCommandHasItsPlaceOnTheSideOfAnAssistant(t *testing.T) {
 
 // mcpWords is the digest of every word the server puts in front of a model
 // before anybody asks it anything.
-const mcpWords = "d693bae07e301ac1"
+const mcpWords = "8febeabbb528ec1f"
 
 // TestTheWordsAModelReadsChangeOnlyOnPurpose holds a digest of the instructions,
 // the tools, the prompts and the fields. These words decide what a model does on

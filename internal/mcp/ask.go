@@ -1,6 +1,8 @@
 package mcp
 
 import (
+	"context"
+
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
 	"github.com/donislawdev/TestingFilesGenerator/internal/describe"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
@@ -20,7 +22,7 @@ type Status struct {
 	Next     string   `json:"next"`
 }
 
-func getStatus(c *call, _ nothing) (any, error) {
+func getStatus(_ context.Context, c *call, _ nothing) (any, error) {
 	out := Status{Version: version.Version, MayWrite: c.set.Act, Folders: c.set.Folders, Next: "Call list_catalog for what can be made, then plan_files."}
 	switch {
 	case len(c.set.Folders) == 0:
@@ -58,7 +60,7 @@ type Listed struct {
 	Only []string `json:"only_for,omitempty"`
 }
 
-func listCatalog(_ *call, in catalogInput) (any, error) {
+func listCatalog(_ context.Context, _ *call, in catalogInput) (any, error) {
 	out := Catalog{Next: "Call describe with the kind and the id for the settings of one entry."}
 	wants := func(kind string) bool { return in.Kind == kind || in.Kind == "" && kind != "recipe_keys" }
 	if wants("presets") {
@@ -95,7 +97,7 @@ type describeInput struct {
 	ID   string `json:"id" need:"" says:"The id, from list_catalog."`
 }
 
-func describeOne(_ *call, in describeInput) (any, error) {
+func describeOne(_ context.Context, _ *call, in describeInput) (any, error) {
 	switch in.Kind {
 	case "format":
 		d, err := format.Get(in.ID)

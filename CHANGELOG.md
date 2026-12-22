@@ -84,6 +84,13 @@ because it turns other people's test suites red.
   such files in the window, make them again. The *Single batch* screen and
   the command line were not affected.
 
+- **`tfg tool api-requests` no longer follows a link out of the folder of its
+  manifest.** A manifest from somebody else could name a file elsewhere on
+  your disk that way, and the requests would have sent it. The tool now
+  refuses such a manifest, as `tfg verify` and `tfg cleanup` do. Links that
+  stay inside the folder work as before on Linux and macOS. On Windows a
+  symbolic link inside works too, and a junction is refused.
+
 - **The README no longer tells you to run `go install`.** Go has refused that
   command for this program since 0.4.0, because the source carries its own
   copy of one library. To build it with Go, clone the repository and run `go

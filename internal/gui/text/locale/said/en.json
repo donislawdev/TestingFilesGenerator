@@ -834,8 +834,8 @@
   },
   "assistants.RunTheLine": {
     "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.App}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-cbc1a611603c",
-    "other": "Run the line in a terminal. It adds this program to {{.App}} for all your projects."
+    "hash": "sha256-8fc80f871fdf",
+    "other": "Run this command in a terminal. It adds this program to {{.App}} for all your projects."
   },
   "avif.MinimumReason": {
     "description": "Said by internal/format/avif - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Coded}}, {{.Box}}, written the way the program writes them - keep each spelled exactly that way.",

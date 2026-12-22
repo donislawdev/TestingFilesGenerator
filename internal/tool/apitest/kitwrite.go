@@ -85,7 +85,7 @@ func placeKit(t *target, k kit, manifestPath, output string) (*kitRun, error) {
 	}
 	k.self = names[len(names)-1]
 	k.manifest = filepath.ToSlash(filepath.Join(from, filepath.Base(manifestPath)))
-	p := &planner{dir: dir, from: from, target: t, post: k.post, media: format.KnownNameTypes()}
+	p := &planner{dir: dir, from: from, folder: core.NewBoundary(dir), target: t, post: k.post, media: format.KnownNameTypes()}
 	return &kitRun{t: t, k: k, p: p, manifest: manifestPath, out: out, names: names}, nil
 }
 
@@ -151,6 +151,9 @@ func (run *kitRun) feed(ctx context.Context, r io.Reader, kw writer) error {
 	// of an entry is looked at on the disk after that.
 	var failed error
 	_, err := manifest.EachIn(ctx, r, run.manifest, func(e manifest.File) {
+		if failed == nil {
+			failed = run.p.inside(e)
+		}
 		if failed != nil {
 			return
 		}

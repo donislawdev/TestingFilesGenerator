@@ -5,12 +5,14 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/mcp/protocol"
 )
 
-// longestBlank is the most of what a person typed into a prompt that is used.
-const longestBlank = 100
+// longestBlank is the longest thing a person can fill a blank with. A path or an
+// address is of no use shortened, so a longer one is refused.
+const longestBlank = 1000
 
 // conversation is a prompt with the text it stands for. A blank is {name}, and a
 // line holding one that was left empty is dropped.
@@ -41,7 +43,7 @@ func conversations() []conversation {
 			Name: "test_an_api", Title: "Test an API with files",
 			Description: "Makes files for an endpoint that takes uploads, and the requests that send them.",
 			Arguments: []protocol.PromptArgument{
-				blank("address", "Where the files are sent, such as http://127.0.0.1:8080/upload", true),
+				blank("address", "The whole address the files are sent to, with http or https at the start", true),
 				blank("client", "What sends them: curl, postman, bruno, k6 or jmeter", false),
 			},
 		}, []string{
@@ -91,6 +93,9 @@ func say(name string, given map[string]string) (string, error) {
 	c := all[slices.IndexFunc(all, func(c conversation) bool { return c.Name == name })]
 	known := map[string]string{}
 	for _, a := range c.Arguments {
+		if n := utf8.RuneCountInString(given[a.Name]); n > longestBlank {
+			return "", fmt.Errorf("%s is %d characters long and the prompt %s takes at most %d. Give a shorter one", a.Name, n, name, longestBlank)
+		}
 		value := protocol.Clean(strings.TrimSpace(given[a.Name]), longestBlank)
 		if value == "" && a.Required {
 			return "", fmt.Errorf("the prompt %s needs %s: %s", name, a.Name, a.Description)

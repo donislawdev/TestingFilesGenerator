@@ -20,6 +20,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
@@ -92,7 +93,8 @@ func At(path string) Store { return Store{path: path} }
 func Open() (Store, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
-		return Store{}, fmt.Errorf("this account has no home folder to keep the permission in: %w", err)
+		return Store{}, fmt.Errorf("this account has no home folder to keep the permission in (%w). "+
+			"Set HOME, or USERPROFILE on Windows, to a folder of yours and try again", err)
 	}
 	return Store{path: filepath.Join(home, folderName, fileName)}, nil
 }
@@ -150,27 +152,165 @@ func parse(content []byte) (Settings, core.Said) {
 	return Settings{Read: d.Read, Act: d.Read && d.Act, Folders: d.Folders}, core.Said{}
 }
 
-// Save writes what is allowed, whole or not at all: whoever reads the file
-// meanwhile finds the old answer or the new one.
-func (s Store) Save(set Settings) error {
-	if s.path == "" {
-		return errors.New("there is no home folder to keep the permission in")
+const (
+	// heldFor is how long the same hold on the file has to be seen before it
+	// counts as left behind by a program that was killed. A change takes a few
+	// milliseconds.
+	heldFor = 3 * time.Second
+	// changesWithin is how long a change waits for its turn altogether.
+	changesWithin = 10 * time.Second
+)
+
+// Change reads what is allowed, hands it to edit and writes what edit answers,
+// while nobody else does the same.
+//
+// Two programs can change the permission at one moment - a terminal and the
+// window - and the later one writes the whole file from what it read before the
+// earlier one wrote. A folder closed or a permission taken back in between
+// would quietly be there again. edit is also given why the file could not be
+// used, when it could not, and an error it answers with changes nothing.
+func (s Store) Change(edit func(set Settings, unusable error) (Settings, error)) (Settings, error) {
+	release, err := s.hold()
+	if err != nil {
+		return Settings{}, s.unwritten(err)
 	}
+	defer release()
+	set, err := edit(s.Load())
+	if err != nil {
+		return Settings{}, err
+	}
+	content, err := written(set)
+	if err != nil {
+		return Settings{}, err
+	}
+	// What a program killed while it wrote left behind would refuse every later
+	// change. While the turn is ours nobody else is writing it.
+	half := core.SiblingPath(s.path, core.WritingMarker)
+	if left, err := os.Lstat(half); err == nil {
+		_ = core.RemoveOwn(half, left)
+	}
+	if err := s.write(content); err != nil {
+		return Settings{}, s.unwritten(err)
+	}
+	return set, nil
+}
+
+// unwritten is a permission that could not be changed.
+func (s Store) unwritten(why error) error {
+	return fmt.Errorf("the permission was not changed, because %s could not be written: %w. "+
+		"Check that you can write to that folder, then try again", core.Shown(s.path), why)
+}
+
+// hold takes the right to change the file, which is a file beside it that one
+// program at a time can create.
+//
+// One that was killed leaves it there. It is told from one at work by watching:
+// the same file, not touched for heldFor. The clock of the file is not compared
+// with ours, since a home folder may sit on a server with a clock of its own.
+func (s Store) hold() (release func(), err error) {
+	if s.path == "" {
+		return nil, errNoHome
+	}
+	if err := os.MkdirAll(filepath.Dir(s.path), 0o700); err != nil {
+		return nil, err
+	}
+	lock := s.path + ".lock"
+	var seen os.FileInfo
+	began := time.Now()
+	for since := began; ; time.Sleep(20 * time.Millisecond) {
+		err := patiently(func() (err error) {
+			release, err = take(lock)
+			return err
+		})
+		if err == nil || !errors.Is(err, fs.ErrExist) || time.Since(began) > changesWithin {
+			return release, err
+		}
+		now, err := os.Lstat(lock)
+		if err != nil || seen == nil || !os.SameFile(seen, now) || !seen.ModTime().Equal(now.ModTime()) {
+			seen, since = now, time.Now()
+		} else if time.Since(since) > heldFor {
+			_ = core.RemoveOwn(lock, seen)
+		}
+	}
+}
+
+// take creates the file that says somebody is changing the permission, and gives
+// what removes it.
+func take(lock string) (release func(), err error) {
+	f, err := core.CreateNew(lock, 0o600)
+	if err != nil {
+		return nil, err
+	}
+	own, err := core.Finish(f, nil)
+	release = func() { _ = core.RemoveOwn(lock, own) }
+	if err != nil {
+		release()
+		return nil, err
+	}
+	return release, nil
+}
+
+// patiently does something again for about a second while the system refuses
+// it. Windows answers "access is denied" for a file another program has open
+// and for one that is being removed, and both are over in a moment. Measured
+// on 2026-12-22 with 8 programs changing one file.
+func patiently(do func() error) error {
+	for range 50 {
+		if err := do(); !errors.Is(err, fs.ErrPermission) {
+			return err
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	return do()
+}
+
+// ErrFull is a list of open folders too long for the file.
+var ErrFull = errors.New("the permission was not changed, because the file that keeps it has no room for another folder. Close one that is open first")
+
+// errNoHome is a store of no account.
+var errNoHome = errors.New("there is no home folder to keep the permission in")
+
+// Save writes what is allowed, whole or not at all: whoever reads the file
+// meanwhile finds the old answer or the new one. A change goes through Change.
+func (s Store) Save(set Settings) error {
+	content, err := written(set)
+	if err != nil {
+		return err
+	}
+	return s.write(content)
+}
+
+// written is the settings as the file holds them.
+func written(set Settings) ([]byte, error) {
 	d := document{Schema: schemaVersion, Read: set.Read, Act: set.Read && set.Act, Folders: slices.Clone(set.Folders)}
 	if d.Folders == nil {
 		d.Folders = []string{}
 	}
 	content, err := json.Marshal(d)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	content = append(content, '\n')
+	if len(content) > longestFile {
+		// It would be written and then refused by every reading of it, which
+		// turns everything off.
+		return nil, ErrFull
+	}
+	return content, nil
+}
+
+func (s Store) write(content []byte) error {
+	if s.path == "" {
+		return errNoHome
+	}
 	if err := os.MkdirAll(filepath.Dir(s.path), 0o700); err != nil {
 		return err
 	}
-	_, err = core.WriteNew(s.path, content, 0o600)
-	if errors.Is(err, fs.ErrExist) {
-		return core.ReplaceFile(s.path, content)
-	}
-	return err
+	return patiently(func() error {
+		_, err := core.WriteNew(s.path, content, 0o600)
+		if errors.Is(err, fs.ErrExist) {
+			return core.ReplaceFile(s.path, content)
+		}
+		return err
+	})
 }

@@ -43,42 +43,37 @@ const settlesWithin = 10 * time.Second
 // Serve answers one assistant app until it closes its end or ctx ends.
 func Serve(ctx context.Context, con Connection) {
 	log := protocol.NewLog(con.Log)
-	life, end := context.WithCancel(context.WithoutCancel(ctx))
-	defer end()
-	s := &session{store: con.Store, log: log, life: life, jobs: newJobs(log)}
+	s := &session{store: con.Store, log: log, jobs: newJobs(log)}
 	log.Say("started, version %s", version.Version)
-	protocol.Serve(ctx, s.host(end), con.In, con.Out, log)
-	end()
+	protocol.Serve(ctx, s.host(), con.In, con.Out, log)
 	settled := make(chan struct{})
 	go func() { s.jobs.wait.Wait(); close(settled) }()
 	select {
 	case <-settled:
 	case <-time.After(settlesWithin):
 	}
-	log.Flush(time.Second)
+	log.End(time.Second)
 }
 
 // session is one connection to one assistant app.
 type session struct {
 	store assistants.Store
 	log   *protocol.Log
-	// life ends when the app is gone, and stops every job with it.
-	life context.Context
-	jobs *jobs
+	jobs  *jobs
 	// plans and runs are what this connection planned and made.
 	plans plans
 	runs  ownRuns
 }
 
 // host is the session as the protocol serves it.
-func (s *session) host(ended func()) protocol.Host {
+func (s *session) host() protocol.Host {
 	offered := tools()
 	host := protocol.Host{
 		Name: assistants.ServerName, Title: "Testing Files Generator", Version: version.Version,
-		Instructions: instructions, Prompts: prompts(), Say: say, Ended: ended,
+		Instructions: instructions, Prompts: prompts(), Say: say, Ended: s.jobs.end,
 		Call: func(ctx context.Context, name string, arguments jsontext.Value, tell protocol.Progress) protocol.Result {
 			i := slices.IndexFunc(offered, func(t offer) bool { return t.Name == name })
-			return s.answer(&call{session: s, ctx: ctx, tool: offered[i], tell: tell}, arguments)
+			return s.answer(ctx, &call{session: s, tool: offered[i], tell: tell}, arguments)
 		},
 	}
 	for _, t := range offered {
@@ -133,7 +128,6 @@ func (s *session) still(l level, given assistants.Settings) bool {
 // call is one call of a tool.
 type call struct {
 	*session
-	ctx  context.Context
 	tool offer
 	set  assistants.Settings
 	tell protocol.Progress
@@ -145,7 +139,7 @@ func (c *call) place(asked string) (string, error) { return folders(c.set.Folder
 // answer runs one call and turns what it came to into what the protocol sends.
 // It is the one place every call goes through, so what the person allows is
 // asked here and nowhere else.
-func (s *session) answer(c *call, arguments jsontext.Value) protocol.Result {
+func (s *session) answer(ctx context.Context, c *call, arguments jsontext.Value) protocol.Result {
 	set, err := s.allowed()
 	switch {
 	case err != nil:
@@ -156,7 +150,7 @@ func (s *session) answer(c *call, arguments jsontext.Value) protocol.Result {
 		return protocol.Result{Refused: mayNotAct}
 	}
 	c.set = set
-	data, err := c.tool.run(c, arguments)
+	data, err := c.tool.run(ctx, c, arguments)
 	if err != nil {
 		return protocol.Result{Refused: sentence(err)}
 	}

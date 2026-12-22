@@ -3,6 +3,7 @@ package mcp
 import (
 	"context"
 	"fmt"
+	"io"
 	"maps"
 	"os"
 	"path/filepath"
@@ -41,7 +42,7 @@ type Recorded struct {
 
 // readManifest reads a page of a manifest. It keeps nothing but the page, so a
 // manifest of a million files costs what one of ten does.
-func readManifest(c *call, in manifestInput) (any, error) {
+func readManifest(ctx context.Context, c *call, in manifestInput) (any, error) {
 	path, err := c.place(in.Manifest)
 	if err != nil {
 		return nil, err
@@ -53,7 +54,7 @@ func readManifest(c *call, in manifestInput) (any, error) {
 	defer func() { _ = opened.Close() }()
 	out := Recorded{Manifest: path, Page: Page{from: in.From}}
 	full := false
-	m, err := manifest.EachIn(c.ctx, opened, path, func(f manifest.File) {
+	m, err := manifest.EachIn(ctx, opened, path, func(f manifest.File) {
 		if in.Target != "" && f.TargetID != in.Target || in.Outcome != "" && f.Expected.Outcome != in.Outcome {
 			return
 		}
@@ -87,7 +88,7 @@ type Compared struct {
 	Differences []string       `json:"differences"`
 }
 
-func verifyFiles(c *call, in verifyInput) (any, error) {
+func verifyFiles(ctx context.Context, c *call, in verifyInput) (any, error) {
 	path, err := c.place(in.Manifest)
 	if err != nil {
 		return nil, err
@@ -101,8 +102,13 @@ func verifyFiles(c *call, in verifyInput) (any, error) {
 			return nil, fmt.Errorf("there is no folder at %s, so nothing was compared. Give the folder the files are in, or leave folder out for the one the manifest is in", core.Shown(dir))
 		}
 	}
-	return c.heavy(c.tool.Name, func(ctx context.Context, _ protocol.Progress) (any, error) {
-		claims, err := claimsOf(ctx, path)
+	return c.heavy(ctx, func(ctx context.Context, _ protocol.Progress) (any, error) {
+		opened, _, err := core.OpenRegular(path)
+		if err != nil {
+			return nil, err
+		}
+		defer func() { _ = opened.Close() }()
+		claims, err := claimsIn(ctx, opened, path)
 		if err != nil {
 			return nil, err
 		}
@@ -124,15 +130,11 @@ func verifyFiles(c *call, in verifyInput) (any, error) {
 	})
 }
 
-// claimsOf reads what a manifest claims under the memory setting of a run. Only
-// a file is read, here and wherever an assistant names one: a pipe in the folder
-// would keep the call waiting for good, and a model does not press Ctrl+C.
-func claimsOf(ctx context.Context, path string) (manifest.Claims, error) {
-	opened, _, err := core.OpenRegular(path)
-	if err != nil {
-		return manifest.Claims{}, err
-	}
-	defer func() { _ = opened.Close() }()
+// claimsIn reads what an open manifest claims, under the memory setting of a run.
+// Whoever opens it takes core.OpenRegular, here and wherever an assistant names
+// a file: a pipe in the folder would keep the call waiting for good, and a model
+// does not press Ctrl+C.
+func claimsIn(ctx context.Context, opened io.Reader, path string) (manifest.Claims, error) {
 	limits := core.Memory{}.On(core.MachineMemory)
 	engine.HandToRuntime(limits)
 	return manifest.ReadClaimsIn(ctx, opened, path, limits.Run)
@@ -162,11 +164,16 @@ type Said struct {
 	Items []string `json:"items"`
 }
 
-func inspectFiles(c *call, in toolInput) (any, error)   { return c.useTool(in, tool.Reads) }
-func runWritingTool(c *call, in toolInput) (any, error) { return c.useTool(in, tool.Writes) }
+func inspectFiles(ctx context.Context, c *call, in toolInput) (any, error) {
+	return c.useTool(ctx, in, tool.Reads)
+}
+
+func runWritingTool(ctx context.Context, c *call, in toolInput) (any, error) {
+	return c.useTool(ctx, in, tool.Writes)
+}
 
 // useTool runs a tool of the registry that has the effect this call may have.
-func (c *call) useTool(in toolInput, effect tool.Effect) (any, error) {
+func (c *call) useTool(ctx context.Context, in toolInput, effect tool.Effect) (any, error) {
 	d, err := tool.Get(in.Tool)
 	if err != nil {
 		return nil, err
@@ -181,7 +188,7 @@ func (c *call) useTool(in toolInput, effect tool.Effect) (any, error) {
 	if err := c.placeInputs(d, in, req); err != nil {
 		return nil, err
 	}
-	return c.heavy(c.tool.Name, func(ctx context.Context, tell protocol.Progress) (any, error) {
+	return c.heavy(ctx, func(ctx context.Context, tell protocol.Progress) (any, error) {
 		result, err := d.Start(ctx, req, func(done, total int64) { tell(float64(done), float64(total), "reading") })
 		if err != nil {
 			return nil, err

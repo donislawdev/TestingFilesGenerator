@@ -43,8 +43,8 @@ func (s *Server) call(ctx context.Context, m message, version string) *Error {
 	}
 	s.calls[m.id] = cancel
 	s.running.Go(func() {
-		// The id stays taken until the answer is written, not only worked out:
-		// until then it is still in use and the call still counts.
+		// The id stays taken until the answer is on its way, not only worked
+		// out: until then it is still in use and the call still counts.
 		defer func() {
 			cancel()
 			s.mu.Lock()
@@ -109,7 +109,7 @@ type reporter struct {
 }
 
 func (s *Server) reporter(p params) *reporter {
-	r := &reporter{send: s.send, most: -1}
+	r := &reporter{send: s.mention, most: -1}
 	if meta, ok := p.meta(); ok {
 		r.token = readID(meta["progressToken"])
 	}
