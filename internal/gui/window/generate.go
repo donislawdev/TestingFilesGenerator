@@ -7,6 +7,7 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/container"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/assistants"
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
@@ -96,6 +97,13 @@ type Host interface {
 	// remembered without writing to anybody's disk. See remembered.go for what
 	// is kept, what is deliberately not, and what it costs.
 	Remembered() Remembered
+
+	// Assistants is where the person's permission for AI assistants is kept.
+	//
+	// Asked of the window rather than opened by the screen, so a stand in
+	// answers with a file of its own and no guard and no picture reads or
+	// writes what the person at this computer allowed.
+	Assistants() assistants.Store
 
 	// OpenFolder asks the desktop to show a directory.
 	//

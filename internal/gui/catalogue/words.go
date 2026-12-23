@@ -98,6 +98,13 @@ func barAfterARun() fyne.CanvasObject {
 			parts.NewButton(parts.Secondary, "Open instructions with a much longer name", func() {}).InTheBar()))
 }
 
+// readWithButton is something to read with a button about it at its right edge.
+func readWithButton(said string) fyne.CanvasObject {
+	return parts.WithButton(parts.Prose(said), parts.NewButton(parts.Secondary, "Copy", func() {
+		// Shown and never pressed: this window only draws the parts.
+	}))
+}
+
 // What a screen is built from besides its fields: the panel a section is,
 // the line between two things, and the bar a run is started from.
 func structure() Entry {
@@ -114,6 +121,9 @@ func structure() Entry {
 		{"a section with a line across it", func() fyne.CanvasObject {
 			rows := twoRows()
 			return parts.Section("Output", rows[0], parts.Divider(), rows[1])
+		}},
+		{"a list of things to read, each with its button", func() fyne.CanvasObject {
+			return parts.Section("Results", readWithButton("a short one"), readWithButton(longText))
 		}},
 		{"the bar a run starts from", func() fyne.CanvasObject {
 			// Composed the way the work screens compose it: the rail at the

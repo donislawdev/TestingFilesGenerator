@@ -4,6 +4,7 @@ import (
 	"maps"
 	"slices"
 	"strconv"
+	"strings"
 	"unicode/utf8"
 
 	"github.com/goccy/go-yaml"
@@ -307,9 +308,16 @@ func bareNumber(value string) any {
 }
 
 // written is a value the way the document carries it: as itself, unless it
-// holds a character nobody reading the file can see.
+// holds a character nobody reading the file can see, or begins with a question
+// mark and a space.
 //
-// Such a value is written in double quotes with that character as an escape,
+// The second is how YAML begins a key, and goccy/go-yaml v1.19.2 writes such a
+// value without quotes and then cannot read it: a purpose of "? why" made a
+// recipe nobody could open. It is the only beginning it misses - measured on
+// 2026-12-22 on every text of up to three characters YAML gives a meaning to
+// (tools/probes/recipequotes).
+//
+// The first is what the rest of this is about. Such a value is written in double quotes with that character as an escape,
 // and everything else in it as it is. Measured on 2026-09-24 (O244), when the
 // preset of unusual file names put a right to left override, a zero width
 // space, a byte order mark and a line separator into a recipe: the library
@@ -321,7 +329,7 @@ func bareNumber(value string) any {
 // A value with nothing of the kind is written exactly as before, so no recipe
 // this tool composed until then moves by a byte.
 func written(value string) any {
-	if !core.HoldsUnseen(value) || !utf8.ValidString(value) {
+	if !core.HoldsUnseen(value) && !strings.HasPrefix(value, "? ") || !utf8.ValidString(value) {
 		return value
 	}
 	return escapedText(value)
@@ -395,19 +403,19 @@ func refuseUnwritable(d Document) error {
 	// target as a sentence, the setting in its slot - so each surface says it
 	// in its own words: the key on the command line, the label of the box in
 	// a window.
-	refuse := func(at string, what core.Said) {
-		p.add(at, what,
-			core.Says("recipe.SettingsAreWrittenDownAsText", "settings are written down as text, and a control character either breaks the text or is dropped without a word"),
-			core.Says("recipe.RemoveItItIsUsuallyA", "remove it - it is usually a stray tab or a line break from pasting"))
-	}
 	check := func(at, value string) {
+		p.notUTF8(at, value, core.Says("recipe.TheSettingIsNotUTF8", "the {setting} is not valid UTF-8 text"))
 		if bad, found := firstControl(value); found {
-			refuse(at, core.Says("recipe.TheSettingHoldsTheCharacter", "the {setting} holds the character %q, which a setting cannot carry", core.A("Bad", bad)))
+			p.holdsControl(at, core.Says("recipe.TheSettingHoldsTheCharacter", "the {setting} holds the character %q, which a setting cannot carry", core.A("Bad", bad)))
 		}
 	}
+	notUTF8In := func(where spot, setting, value string) {
+		p.notUTF8(where.of(setting), value, core.Says("recipe.HasASettingThatIsNotUTF8", "%s has {a} {setting} that is not valid UTF-8 text", core.A("At", where)))
+	}
 	checkIn := func(where spot, setting, value string) {
+		notUTF8In(where, setting, value)
 		if bad, found := firstControl(value); found {
-			refuse(where.of(setting), core.Says("recipe.HoldsTheCharacterWhichCannotBe",
+			p.holdsControl(where.of(setting), core.Says("recipe.HoldsTheCharacterWhichCannotBe",
 				"%s has {a} {setting} holding the character %q, which a setting cannot carry", core.A("At", where), core.A("Bad", bad)))
 		}
 	}
@@ -431,10 +439,11 @@ func refuseUnwritable(d Document) error {
 		checkIn(where, "name", t.Name)
 		checkIn(where, "group", t.Group)
 		checkIn(where, KeyPurpose, t.Purpose)
-		// send-as is not checked, and it is the one typed value that is not. A
-		// control character in it is a name somebody sends on purpose, the
-		// document carries it as an escape inside double quotes, and the
-		// reader takes it back from there.
+		// send-as may hold a control character, and it is the one typed value
+		// that may. It is a name somebody sends on purpose, the document carries
+		// it as an escape inside double quotes, and the reader takes it back
+		// from there.
+		notUTF8In(where, KeySendAs, t.SendAs)
 		checkIn(where, "expected", t.Expected)
 		checkIn(where, "expected.reason", t.ExpectedReason)
 
@@ -453,6 +462,26 @@ func refuseUnwritable(d Document) error {
 	}
 
 	return p.err()
+}
+
+// holdsControl is the refusal of a value with a control character in it.
+func (p *problems) holdsControl(at string, what core.Said) {
+	p.add(at, what,
+		core.Says("recipe.SettingsAreWrittenDownAsText", "settings are written down as text, and a control character either breaks the text or is dropped without a word"),
+		core.Says("recipe.RemoveItItIsUsuallyA", "remove it - it is usually a stray tab or a line break from pasting"))
+}
+
+// notUTF8 refuses a value that is not UTF-8, which Linux allows the name of a
+// folder to be. It was written down as it stood until 2026-12-22, and the
+// refusal came from the reader, asking somebody who had written no file to save
+// it as UTF-8. Found by FuzzComposedRecipe.
+func (p *problems) notUTF8(at, value string, what core.Said) {
+	if utf8.ValidString(value) {
+		return
+	}
+	p.add(at, what,
+		core.Says("recipe.SettingsAreWrittenDownAsUTF8", "settings are written down as UTF-8 text, and this one would come back changed"),
+		core.Says("recipe.TypeItAgainOrRename", "type it again, or rename the file or folder it came from"))
 }
 
 // unwritableDamage asks checkIn about every value of a target's damage list,

@@ -75,6 +75,13 @@
       "description": "Generează fișiere de test în pipeline în loc să comiți binare: workflow GitHub Actions, job GitLab, coduri de ieșire și capcana PowerShell."
     },
     {
+      "key": "mcp",
+      "slug": "server-mcp-pentru-testare",
+      "nav": "Server MCP",
+      "title": "Server MCP pentru testare - fișiere pentru Claude, Copilot, Codex",
+      "description": "Claude, Copilot sau Codex creează pe calculatorul tău fișiere de test reale: PDF, DOCX sau PNG de mărime exactă, ori o rețetă pentru CI. Local și oprit până îl permiți."
+    },
+    {
       "key": "upload-tests",
       "slug": "cazuri-de-test-incarcare-fisiere",
       "nav": "Cazuri de test pentru încărcare",
@@ -410,6 +417,11 @@
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
+      "q": "Poate asistentul meu AI să creeze fișierele de test?",
+      "a": "Da, în Claude, Copilot, Codex, Gemini CLI și alte aplicații care acceptă un server MCP. Este oprit până când îl permiți, lucrează doar în folderele pe care le deschizi și poate scrie o rețetă în locul fișierelor. Are nevoie de o versiune mai nouă decât 0.7.0.",
+      "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
+    },
+    {
       "q": "Ce formate urmează?",
       "a": "7z și mp3. Azi funcționează de la un capăt la altul {{ .Facts.FormatCount }} formate."
     },
@@ -472,6 +484,10 @@
       "guide-window": {
         "title": "Aplicația desktop",
         "text": "Fereastra, ecran cu ecran."
+      },
+      "guide-mcp": {
+        "title": "Asistenți AI (MCP)",
+        "text": "Fiecare unealtă a serverului MCP, ce permiți și configurarea fiecărei aplicații."
       }
     }
   }

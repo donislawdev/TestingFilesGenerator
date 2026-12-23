@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="content-language" content="en">
+<title>MCP Server for Testing - Test Files for Claude, Copilot and Codex</title>
+<meta name="description" content="Let Claude, Copilot or Codex make real test files on your computer: PDF, DOCX or PNG at an exact size, or a recipe for CI. Local, and off until you allow it.">
+<link rel="canonical" href="https://testingfilesgenerator.donislawdev.com/mcp-server-for-testing/">
+<link rel="alternate" hreflang="en" href="https://testingfilesgenerator.donislawdev.com/mcp-server-for-testing/">
+<link rel="alternate" hreflang="ar" href="https://testingfilesgenerator.donislawdev.com/ar/mcp-server-for-testing/">
+<link rel="alternate" hreflang="cs" href="https://testingfilesgenerator.donislawdev.com/cs/mcp-server-pro-testovani/">
+<link rel="alternate" hreflang="de" href="https://testingfilesgenerator.donislawdev.com/de/mcp-server-fuer-tests/">
+<link rel="alternate" hreflang="es" href="https://testingfilesgenerator.donislawdev.com/es/servidor-mcp-para-pruebas/">
+<link rel="alternate" hreflang="fr" href="https://testingfilesgenerator.donislawdev.com/fr/serveur-mcp-pour-les-tests/">
+<link rel="alternate" hreflang="hi" href="https://testingfilesgenerator.donislawdev.com/hi/mcp-server-for-testing/">
+<link rel="alternate" hreflang="id" href="https://testingfilesgenerator.donislawdev.com/id/server-mcp-untuk-pengujian/">
+<link rel="alternate" hreflang="it" href="https://testingfilesgenerator.donislawdev.com/it/server-mcp-per-i-test/">
+<link rel="alternate" hreflang="ja" href="https://testingfilesgenerator.donislawdev.com/ja/mcp-server-for-testing/">
+<link rel="alternate" hreflang="ko" href="https://testingfilesgenerator.donislawdev.com/ko/mcp-server-for-testing/">
+<link rel="alternate" hreflang="nl" href="https://testingfilesgenerator.donislawdev.com/nl/mcp-server-voor-testen/">
+<link rel="alternate" hreflang="pl" href="https://testingfilesgenerator.donislawdev.com/pl/serwer-mcp-do-testow/">
+<link rel="alternate" hreflang="pt-BR" href="https://testingfilesgenerator.donislawdev.com/pt-br/servidor-mcp-para-testes/">
+<link rel="alternate" hreflang="ro" href="https://testingfilesgenerator.donislawdev.com/ro/server-mcp-pentru-testare/">
+<link rel="alternate" hreflang="ru" href="https://testingfilesgenerator.donislawdev.com/ru/mcp-server-for-testing/">
+<link rel="alternate" hreflang="th" href="https://testingfilesgenerator.donislawdev.com/th/mcp-server-for-testing/">
+<link rel="alternate" hreflang="tr" href="https://testingfilesgenerator.donislawdev.com/tr/test-icin-mcp-sunucusu/">
+<link rel="alternate" hreflang="uk" href="https://testingfilesgenerator.donislawdev.com/uk/mcp-server-for-testing/">
+<link rel="alternate" hreflang="vi" href="https://testingfilesgenerator.donislawdev.com/vi/may-chu-mcp-cho-kiem-thu/">
+<link rel="alternate" hreflang="zh-Hans" href="https://testingfilesgenerator.donislawdev.com/zh-hans/mcp-server-for-testing/">
+<link rel="alternate" hreflang="zh-Hant" href="https://testingfilesgenerator.donislawdev.com/zh-hant/mcp-server-for-testing/">
+<link rel="alternate" hreflang="x-default" href="https://testingfilesgenerator.donislawdev.com/mcp-server-for-testing/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Testing Files Generator">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="MCP Server for Testing - Test Files for Claude, Copilot and Codex">
+<meta property="og:description" content="Let Claude, Copilot or Codex make real test files on your computer: PDF, DOCX or PNG at an exact size, or a recipe for CI. Local, and off until you allow it.">
+<meta property="og:url" content="https://testingfilesgenerator.donislawdev.com/mcp-server-for-testing/">
+<meta property="og:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Testing Files Generator - real test files at any exact size, with a manifest saying how your system should react to each one">
+<meta property="og:locale:alternate" content="ar_AR">
+<meta property="og:locale:alternate" content="cs_CZ">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="hi_IN">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="nl_NL">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ro_RO">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="th_TH">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:locale:alternate" content="uk_UA">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MCP Server for Testing - Test Files for Claude, Copilot and Codex">
+<meta name="twitter:description" content="Let Claude, Copilot or Codex make real test files on your computer: PDF, DOCX or PNG at an exact size, or a recipe for CI. Local, and off until you allow it.">
+<meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Testing Files Generator - real test files at any exact size, with a manifest saying how your system should react to each one">
+<meta name="theme-color" content="#131417">
+<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "MCP server",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com\/mcp-server-for-testing\/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/">
+      <img src="/assets/icon.png" width="28" height="28" alt="" loading="lazy">
+      <span>Testing Files Generator</span>
+    </a>
+    <nav class="mainnav" aria-label="Main">
+      <a href="/">Home</a>
+      <a href="/formats/">Formats</a>
+      <a href="/presets/">Presets</a>
+      <a href="/docs/">Documentation</a>
+      <a href="/use-cases/">Use cases</a>
+      <a href="/create-file-exact-size/">Exact size</a>
+      <a href="/faq/">FAQ</a>
+      <a href="/corrupt-test-files/">Corrupt test files</a>
+      <a href="/sample-files/">Sample files</a>
+      <a href="/test-files-in-ci/">Test files in CI</a>
+      <a href="/mcp-server-for-testing/" aria-current="page">MCP server</a>
+    </nav>
+    <details class="langmenu">
+      <summary aria-label="Language: English">
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 4 6 4 9.5s-1.4 6.7-4 9.5c-2.6-2.8-4-6-4-9.5s1.4-6.7 4-9.5z"/></svg>
+        <span>English</span>
+      </summary>
+      <ul class="langlist">
+        <li><a href="/ar/mcp-server-for-testing/" hreflang="ar" lang="ar" rel="alternate">العربية</a></li>
+        <li><a href="/cs/mcp-server-pro-testovani/" hreflang="cs" lang="cs" rel="alternate">Čeština</a></li>
+        <li><a href="/de/mcp-server-fuer-tests/" hreflang="de" lang="de" rel="alternate">Deutsch</a></li>
+        <li><a href="/es/servidor-mcp-para-pruebas/" hreflang="es" lang="es" rel="alternate">Español</a></li>
+        <li><a href="/fr/serveur-mcp-pour-les-tests/" hreflang="fr" lang="fr" rel="alternate">Français</a></li>
+        <li><a href="/hi/mcp-server-for-testing/" hreflang="hi" lang="hi" rel="alternate">हिन्दी</a></li>
+        <li><a href="/id/server-mcp-untuk-pengujian/" hreflang="id" lang="id" rel="alternate">Bahasa Indonesia</a></li>
+        <li><a href="/it/server-mcp-per-i-test/" hreflang="it" lang="it" rel="alternate">Italiano</a></li>
+        <li><a href="/ja/mcp-server-for-testing/" hreflang="ja" lang="ja" rel="alternate">日本語</a></li>
+        <li><a href="/ko/mcp-server-for-testing/" hreflang="ko" lang="ko" rel="alternate">한국어</a></li>
+        <li><a href="/nl/mcp-server-voor-testen/" hreflang="nl" lang="nl" rel="alternate">Nederlands</a></li>
+        <li><a href="/pl/serwer-mcp-do-testow/" hreflang="pl" lang="pl" rel="alternate">Polski</a></li>
+        <li><a href="/pt-br/servidor-mcp-para-testes/" hreflang="pt-BR" lang="pt-BR" rel="alternate">Português (Brasil)</a></li>
+        <li><a href="/ro/server-mcp-pentru-testare/" hreflang="ro" lang="ro" rel="alternate">Română</a></li>
+        <li><a href="/ru/mcp-server-for-testing/" hreflang="ru" lang="ru" rel="alternate">Русский</a></li>
+        <li><a href="/th/mcp-server-for-testing/" hreflang="th" lang="th" rel="alternate">ไทย</a></li>
+        <li><a href="/tr/test-icin-mcp-sunucusu/" hreflang="tr" lang="tr" rel="alternate">Türkçe</a></li>
+        <li><a href="/uk/mcp-server-for-testing/" hreflang="uk" lang="uk" rel="alternate">Українська</a></li>
+        <li><a href="/vi/may-chu-mcp-cho-kiem-thu/" hreflang="vi" lang="vi" rel="alternate">Tiếng Việt</a></li>
+        <li><a href="/zh-hans/mcp-server-for-testing/" hreflang="zh-Hans" lang="zh-Hans" rel="alternate">简体中文</a></li>
+        <li><a href="/zh-hant/mcp-server-for-testing/" hreflang="zh-Hant" lang="zh-Hant" rel="alternate">繁體中文</a></li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+<h1>MCP server for testing: ask your AI assistant for the test files</h1>
+<p class="lead">
+  Connect Testing Files Generator to Claude, Copilot, Codex or Gemini CLI and say which files your test
+  needs. The assistant plans them, then makes real PDFs, pictures, spreadsheets and archives of exactly
+  the size you named, or writes a recipe you run yourself. The files are made on your computer.
+</p>
+
+<div class="note">
+  <p class="note-title">The short answer</p>
+  <p>
+    Make a folder for test files and open it to the assistant with
+    <code>tfg mcp allow act --folder ./test-files</code>. Then <code>tfg mcp config claude-code</code>
+    prints the text that adds the server to your app. Until you do the first step, the assistant can do
+    nothing. You need a version newer than 0.7.0, and <code>tfg version</code> shows yours.
+  </p>
+</div>
+
+<section class="section" id="ask">
+  <p class="eyebrow">What to ask for</p>
+  <h2>Say it in your own words</h2>
+  <ul>
+    <li>
+      <strong>"Make five PDF invoices of 300 KB and one PNG just over our 10 MB limit."</strong> You see
+      the plan first. Then the files are made, with a manifest that says which of them your system
+      should take and which it should turn away.
+    </li>
+    <li>
+      <strong>"Write me a recipe for these files, I will run it in CI."</strong> You get a recipe in
+      YAML and no file is made. The same recipe gives the same bytes on every computer.
+    </li>
+    <li>
+      <strong>"Has anything in this folder changed since we made it?"</strong> Every file is compared
+      with its manifest, and the missing and changed ones are named.
+    </li>
+    <li>
+      <strong>"Write a Postman collection that sends these files to our API."</strong> It works for
+      Bruno, k6, JMeter and curl too. Nothing is sent until you run it.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="recipe">
+  <p class="eyebrow">An example</p>
+  <h2>A recipe from the assistant</h2>
+  <p>
+    This is the recipe the server answers with for the first request above. Save it as
+    <code>upload.yaml</code> and run it, with or without the assistant:
+  </p>
+  <pre><code>version: 1
+targets:
+  - id: invoices
+    format: pdf
+    count: 5
+    size: 300kb
+    expected: accept
+  - id: too_big
+    format: png
+    size: 10485761
+    expected:
+      outcome: reject
+      reason: size_limit
+</code></pre>
+  <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
+  <p>
+    The whole request is checked before anything is written. When a format cannot be that small, the
+    answer says the smallest size it can have, so the assistant corrects the request instead of giving
+    you a wrong file.
+  </p>
+</section>
+
+<section class="section" id="start">
+  <p class="eyebrow">Turn it on</p>
+  <h2>Two steps, and you decide what it may do</h2>
+  <ol class="steps">
+    <li>
+      <h3>Allow it</h3>
+      <p>
+        Make one folder for test files and open it. With <code>read</code> in place of <code>act</code>
+        the assistant can plan and read, and cannot make files:
+      </p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </li>
+    <li>
+      <h3>Add it to your assistant</h3>
+      <p>
+        This prints the text for your app and says where it goes:
+      </p>
+      <pre><code>tfg mcp config claude-code</code></pre>
+      <p>
+        The names it knows:
+        <code>claude-desktop</code>, <code>claude-code</code>, <code>vs-code</code>, <code>codex</code>, <code>gemini-cli</code>, <code>grok-build</code>, <code>kimi-code</code>, <code>qwen-code</code>, <code>other</code>
+      </p>
+    </li>
+  </ol>
+  <p>
+    The desktop window has the same switches under Preferences, AI assistants. To take everything back,
+    run <code>tfg mcp deny</code>.
+  </p>
+</section>
+
+<section class="section" id="safety">
+  <p class="eyebrow">What it may do</p>
+  <h2>Off by default, and only in the folders you open</h2>
+  <ul>
+    <li>
+      <strong>It runs on your computer.</strong> The assistant app starts it there. It opens no port and
+      makes no connection of its own.
+    </li>
+    <li>
+      <strong>It stays in the open folders.</strong> It reads and writes nowhere else, even when a link
+      inside a folder leads out of it.
+    </li>
+    <li>
+      <strong>Your files stay as they are.</strong> It never writes over a file, and it can remove only
+      files it made itself in the same session.
+    </li>
+    <li>
+      <strong>What the assistant reads goes to its maker.</strong> File names, plans and manifests
+      become part of the conversation. Open a folder with test files, not one with customer data.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="next">
+  <p class="eyebrow">Next</p>
+  <h2>Where to go from here</h2>
+  <ul>
+    <li>
+      <a href="/docs/mcp/">The MCP reference</a> lists every tool of the server and the setup of every
+      app.
+    </li>
+    <li>
+      <a href="/file-upload-test-cases/">File upload test cases</a> show which files are worth asking
+      for.
+    </li>
+    <li>
+      <a href="/test-files-in-ci/">Test files in CI</a> shows how to run the recipe in a pipeline.
+    </li>
+  </ul>
+  <div class="cta">
+  <a class="button primary" href="https://github.com/donislawdev/TestingFilesGenerator/releases">Download</a>
+  <a class="button ghost" href="https://github.com/donislawdev/TestingFilesGenerator">View the source</a>
+</div>
+<p class="cta-note">Free and open source, GPL-3.0. Nothing to sign up for. The Windows and macOS downloads are signed and start without a warning.</p>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-col">
+      <p class="footer-brand">Testing Files Generator 0.7.0</p>
+      <p class="muted">Test files for QA, at any exact size, with a manifest that states how your system should react to each one.</p>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Project</p>
+      <ul class="plain">
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator">Source on GitHub</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/releases">Downloads</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/issues">Report a problem</a></li>
+        <li><a href="https://donislawdev.com/support/">Support the project</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Pages</p>
+      <ul class="plain">
+        <li><a href="/">Home</a></li>
+        <li><a href="/formats/">Formats</a></li>
+        <li><a href="/presets/">Presets</a></li>
+        <li><a href="/docs/">Documentation</a></li>
+        <li><a href="/use-cases/">Use cases</a></li>
+        <li><a href="/create-file-exact-size/">Exact size</a></li>
+        <li><a href="/faq/">FAQ</a></li>
+        <li><a href="/corrupt-test-files/">Corrupt test files</a></li>
+        <li><a href="/sample-files/">Sample files</a></li>
+        <li><a href="/test-files-in-ci/">Test files in CI</a></li>
+        <li><a href="/mcp-server-for-testing/">MCP server</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-legal">
+    <p class="muted">Copyright (C) 2026 DonislawDev. Released under the GNU General Public License, version 3. The files you generate are yours - the licence covers the tool, not its output.</p>
+    <p class="muted">This site loads no fonts, no scripts and no trackers from anywhere. It sets no cookies.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="content-language" content="cs">
+<title>MCP server pro testování - testovací soubory pro Claude a Codex</title>
+<meta name="description" content="Claude, Copilot nebo Codex vytvoří na vašem počítači skutečné testovací soubory: PDF, DOCX či PNG přesné velikosti, nebo recept pro CI. Lokálně a jen s vaším svolením.">
+<link rel="canonical" href="https://testingfilesgenerator.donislawdev.com/cs/mcp-server-pro-testovani/">
+<link rel="alternate" hreflang="en" href="https://testingfilesgenerator.donislawdev.com/mcp-server-for-testing/">
+<link rel="alternate" hreflang="ar" href="https://testingfilesgenerator.donislawdev.com/ar/mcp-server-for-testing/">
+<link rel="alternate" hreflang="cs" href="https://testingfilesgenerator.donislawdev.com/cs/mcp-server-pro-testovani/">
+<link rel="alternate" hreflang="de" href="https://testingfilesgenerator.donislawdev.com/de/mcp-server-fuer-tests/">
+<link rel="alternate" hreflang="es" href="https://testingfilesgenerator.donislawdev.com/es/servidor-mcp-para-pruebas/">
+<link rel="alternate" hreflang="fr" href="https://testingfilesgenerator.donislawdev.com/fr/serveur-mcp-pour-les-tests/">
+<link rel="alternate" hreflang="hi" href="https://testingfilesgenerator.donislawdev.com/hi/mcp-server-for-testing/">
+<link rel="alternate" hreflang="id" href="https://testingfilesgenerator.donislawdev.com/id/server-mcp-untuk-pengujian/">
+<link rel="alternate" hreflang="it" href="https://testingfilesgenerator.donislawdev.com/it/server-mcp-per-i-test/">
+<link rel="alternate" hreflang="ja" href="https://testingfilesgenerator.donislawdev.com/ja/mcp-server-for-testing/">
+<link rel="alternate" hreflang="ko" href="https://testingfilesgenerator.donislawdev.com/ko/mcp-server-for-testing/">
+<link rel="alternate" hreflang="nl" href="https://testingfilesgenerator.donislawdev.com/nl/mcp-server-voor-testen/">
+<link rel="alternate" hreflang="pl" href="https://testingfilesgenerator.donislawdev.com/pl/serwer-mcp-do-testow/">
+<link rel="alternate" hreflang="pt-BR" href="https://testingfilesgenerator.donislawdev.com/pt-br/servidor-mcp-para-testes/">
+<link rel="alternate" hreflang="ro" href="https://testingfilesgenerator.donislawdev.com/ro/server-mcp-pentru-testare/">
+<link rel="alternate" hreflang="ru" href="https://testingfilesgenerator.donislawdev.com/ru/mcp-server-for-testing/">
+<link rel="alternate" hreflang="th" href="https://testingfilesgenerator.donislawdev.com/th/mcp-server-for-testing/">
+<link rel="alternate" hreflang="tr" href="https://testingfilesgenerator.donislawdev.com/tr/test-icin-mcp-sunucusu/">
+<link rel="alternate" hreflang="uk" href="https://testingfilesgenerator.donislawdev.com/uk/mcp-server-for-testing/">
+<link rel="alternate" hreflang="vi" href="https://testingfilesgenerator.donislawdev.com/vi/may-chu-mcp-cho-kiem-thu/">
+<link rel="alternate" hreflang="zh-Hans" href="https://testingfilesgenerator.donislawdev.com/zh-hans/mcp-server-for-testing/">
+<link rel="alternate" hreflang="zh-Hant" href="https://testingfilesgenerator.donislawdev.com/zh-hant/mcp-server-for-testing/">
+<link rel="alternate" hreflang="x-default" href="https://testingfilesgenerator.donislawdev.com/mcp-server-for-testing/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Testing Files Generator">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:title" content="MCP server pro testování - testovací soubory pro Claude a Codex">
+<meta property="og:description" content="Claude, Copilot nebo Codex vytvoří na vašem počítači skutečné testovací soubory: PDF, DOCX či PNG přesné velikosti, nebo recept pro CI. Lokálně a jen s vaším svolením.">
+<meta property="og:url" content="https://testingfilesgenerator.donislawdev.com/cs/mcp-server-pro-testovani/">
+<meta property="og:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Testing Files Generator - skutečné testovací soubory v přesné velikosti s manifestem, který říká, jak má váš systém na každý z nich reagovat">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ar_AR">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="hi_IN">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="nl_NL">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ro_RO">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="th_TH">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:locale:alternate" content="uk_UA">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MCP server pro testování - testovací soubory pro Claude a Codex">
+<meta name="twitter:description" content="Claude, Copilot nebo Codex vytvoří na vašem počítači skutečné testovací soubory: PDF, DOCX či PNG přesné velikosti, nebo recept pro CI. Lokálně a jen s vaším svolením.">
+<meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Testing Files Generator - skutečné testovací soubory v přesné velikosti s manifestem, který říká, jak má váš systém na každý z nich reagovat">
+<meta name="theme-color" content="#131417">
+<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Úvod",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com/cs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "MCP server",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com\/cs\/mcp-server-pro-testovani\/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Přejít na obsah</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/cs/">
+      <img src="/assets/icon.png" width="28" height="28" alt="" loading="lazy">
+      <span>Testing Files Generator</span>
+    </a>
+    <nav class="mainnav" aria-label="Hlavní">
+      <a href="/cs/">Úvod</a>
+      <a href="/cs/formaty/">Formáty</a>
+      <a href="/cs/predvolby/">Předvolby</a>
+      <a href="/cs/dokumentace/">Dokumentace</a>
+      <a href="/cs/pripady-pouziti/">Případy použití</a>
+      <a href="/cs/vytvoreni-souboru-presne-velikosti/">Přesná velikost</a>
+      <a href="/cs/faq/">FAQ</a>
+      <a href="/cs/poskozene-testovaci-soubory/">Poškozené soubory</a>
+      <a href="/cs/ukazkove-soubory/">Ukázkové soubory</a>
+      <a href="/cs/testovaci-soubory-v-ci/">Testovací soubory v CI</a>
+      <a href="/cs/mcp-server-pro-testovani/" aria-current="page">MCP server</a>
+    </nav>
+    <details class="langmenu">
+      <summary aria-label="Jazyk: Čeština">
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 4 6 4 9.5s-1.4 6.7-4 9.5c-2.6-2.8-4-6-4-9.5s1.4-6.7 4-9.5z"/></svg>
+        <span>Čeština</span>
+      </summary>
+      <ul class="langlist">
+        <li><a href="/mcp-server-for-testing/" hreflang="en" lang="en" rel="alternate">English</a></li>
+        <li><a href="/ar/mcp-server-for-testing/" hreflang="ar" lang="ar" rel="alternate">العربية</a></li>
+        <li><a href="/de/mcp-server-fuer-tests/" hreflang="de" lang="de" rel="alternate">Deutsch</a></li>
+        <li><a href="/es/servidor-mcp-para-pruebas/" hreflang="es" lang="es" rel="alternate">Español</a></li>
+        <li><a href="/fr/serveur-mcp-pour-les-tests/" hreflang="fr" lang="fr" rel="alternate">Français</a></li>
+        <li><a href="/hi/mcp-server-for-testing/" hreflang="hi" lang="hi" rel="alternate">हिन्दी</a></li>
+        <li><a href="/id/server-mcp-untuk-pengujian/" hreflang="id" lang="id" rel="alternate">Bahasa Indonesia</a></li>
+        <li><a href="/it/server-mcp-per-i-test/" hreflang="it" lang="it" rel="alternate">Italiano</a></li>
+        <li><a href="/ja/mcp-server-for-testing/" hreflang="ja" lang="ja" rel="alternate">日本語</a></li>
+        <li><a href="/ko/mcp-server-for-testing/" hreflang="ko" lang="ko" rel="alternate">한국어</a></li>
+        <li><a href="/nl/mcp-server-voor-testen/" hreflang="nl" lang="nl" rel="alternate">Nederlands</a></li>
+        <li><a href="/pl/serwer-mcp-do-testow/" hreflang="pl" lang="pl" rel="alternate">Polski</a></li>
+        <li><a href="/pt-br/servidor-mcp-para-testes/" hreflang="pt-BR" lang="pt-BR" rel="alternate">Português (Brasil)</a></li>
+        <li><a href="/ro/server-mcp-pentru-testare/" hreflang="ro" lang="ro" rel="alternate">Română</a></li>
+        <li><a href="/ru/mcp-server-for-testing/" hreflang="ru" lang="ru" rel="alternate">Русский</a></li>
+        <li><a href="/th/mcp-server-for-testing/" hreflang="th" lang="th" rel="alternate">ไทย</a></li>
+        <li><a href="/tr/test-icin-mcp-sunucusu/" hreflang="tr" lang="tr" rel="alternate">Türkçe</a></li>
+        <li><a href="/uk/mcp-server-for-testing/" hreflang="uk" lang="uk" rel="alternate">Українська</a></li>
+        <li><a href="/vi/may-chu-mcp-cho-kiem-thu/" hreflang="vi" lang="vi" rel="alternate">Tiếng Việt</a></li>
+        <li><a href="/zh-hans/mcp-server-for-testing/" hreflang="zh-Hans" lang="zh-Hans" rel="alternate">简体中文</a></li>
+        <li><a href="/zh-hant/mcp-server-for-testing/" hreflang="zh-Hant" lang="zh-Hant" rel="alternate">繁體中文</a></li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+<h1>MCP server pro testování: požádejte o testovací soubory AI asistenta</h1>
+<p class="lead">
+  Připojte Testing Files Generator ke Claude, Copilotu, Codexu nebo Gemini CLI a řekněte, jaké soubory
+  váš test potřebuje. Asistent je naplánuje a pak vytvoří skutečná PDF, obrázky, tabulky a archivy
+  přesně té velikosti, kterou uvedete, nebo napíše recept, který spustíte sami. Soubory vznikají na
+  vašem počítači.
+</p>
+
+<div class="note">
+  <p class="note-title">Stručná odpověď</p>
+  <p>
+    Vytvořte složku pro testovací soubory a otevřete ji asistentovi příkazem
+    <code>tfg mcp allow act --folder ./test-files</code>. Potom <code>tfg mcp config claude-code</code>
+    vypíše text, který přidá server do vaší aplikace. Bez prvního kroku asistent nemůže nic. Potřebujete
+    verzi novější než 0.7.0 a <code>tfg version</code> ukáže tu vaši.
+  </p>
+</div>
+
+<section class="section" id="ask">
+  <p class="eyebrow">O co požádat</p>
+  <h2>Řekněte to vlastními slovy</h2>
+  <ul>
+    <li>
+      <strong>"Vytvoř pět PDF faktur po 300 KB a jedno PNG těsně nad naším limitem 10 MB."</strong>
+      Nejdřív uvidíte plán. Potom vzniknou soubory s manifestem, který říká, které z nich má váš systém
+      přijmout a které odmítnout.
+    </li>
+    <li>
+      <strong>"Napiš mi recept na tyhle soubory, spustím ho v CI."</strong> Dostanete recept v YAML a
+      žádný soubor nevznikne. Stejný recept dá na každém počítači stejné bajty.
+    </li>
+    <li>
+      <strong>"Změnilo se něco v této složce od chvíle, kdy jsme ji vytvořili?"</strong> Každý soubor se
+      porovná se svým manifestem a chybějící a změněné se vyjmenují.
+    </li>
+    <li>
+      <strong>"Napiš kolekci pro Postman, která tyhle soubory pošle na naše API."</strong> Funguje to i
+      pro Bruno, k6, JMeter a curl. Nic se neodešle, dokud to nespustíte.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="recipe">
+  <p class="eyebrow">Příklad</p>
+  <h2>Recept od asistenta</h2>
+  <p>
+    Tímto receptem server odpovídá na první prosbu výše. Uložte ho jako <code>upload.yaml</code> a
+    spusťte, s asistentem nebo bez něj:
+  </p>
+  <pre><code>version: 1
+targets:
+  - id: invoices
+    format: pdf
+    count: 5
+    size: 300kb
+    expected: accept
+  - id: too_big
+    format: png
+    size: 10485761
+    expected:
+      outcome: reject
+      reason: size_limit
+</code></pre>
+  <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
+  <p>
+    Celá žádost se zkontroluje dřív, než se cokoli zapíše. Když formát nemůže být tak malý, odpověď
+    uvede jeho nejmenší velikost, takže asistent žádost opraví, místo aby vám dal špatný soubor.
+  </p>
+</section>
+
+<section class="section" id="start">
+  <p class="eyebrow">Zapnutí</p>
+  <h2>Dva kroky a vy rozhodujete, co smí</h2>
+  <ol class="steps">
+    <li>
+      <h3>Povolte ho</h3>
+      <p>
+        Vytvořte jednu složku pro testovací soubory a otevřete ji. S <code>read</code> místo
+        <code>act</code> může asistent plánovat a číst, ale nemůže vytvářet soubory:
+      </p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </li>
+    <li>
+      <h3>Přidejte ho k asistentovi</h3>
+      <p>
+        Tento příkaz vypíše text pro vaši aplikaci a řekne, kam patří:
+      </p>
+      <pre><code>tfg mcp config claude-code</code></pre>
+      <p>
+        Názvy, které zná:
+        <code>claude-desktop</code>, <code>claude-code</code>, <code>vs-code</code>, <code>codex</code>, <code>gemini-cli</code>, <code>grok-build</code>, <code>kimi-code</code>, <code>qwen-code</code>, <code>other</code>
+      </p>
+    </li>
+  </ol>
+  <p>
+    Okno programu (v angličtině) má stejné přepínače v Preferences, AI assistants. Vše vezmete zpět
+    příkazem <code>tfg mcp deny</code>.
+  </p>
+</section>
+
+<section class="section" id="safety">
+  <p class="eyebrow">Co smí</p>
+  <h2>Ve výchozím stavu vypnutý a jen ve složkách, které otevřete</h2>
+  <ul>
+    <li>
+      <strong>Běží na vašem počítači.</strong> Tam ho spouští aplikace asistenta. Neotevírá žádný port a
+      sám se k ničemu nepřipojuje.
+    </li>
+    <li>
+      <strong>Zůstává v otevřených složkách.</strong> Nikde jinde nečte ani nezapisuje, ani když odkaz
+      ve složce vede ven.
+    </li>
+    <li>
+      <strong>Vaše soubory zůstanou, jak jsou.</strong> Nikdy soubor nepřepíše a odstranit může jen ty,
+      které sám vytvořil ve stejné relaci.
+    </li>
+    <li>
+      <strong>Co asistent přečte, jde k jeho výrobci.</strong> Názvy souborů, plány a manifesty se
+      stanou součástí konverzace. Otevřete složku s testovacími soubory, ne s daty zákazníků.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="next">
+  <p class="eyebrow">Dál</p>
+  <h2>Kam jít odtud</h2>
+  <ul>
+    <li>
+      <a href="/docs/mcp/" hreflang="en">Referenční příručka MCP</a> (anglicky) uvádí každý nástroj
+      serveru a nastavení každé aplikace.
+    </li>
+    <li>
+      <a href="/cs/testovaci-pripady-nahravani-souboru/">Testovací případy nahrávání</a> ukazují, o
+      které soubory stojí za to požádat.
+    </li>
+    <li>
+      <a href="/cs/testovaci-soubory-v-ci/">Testovací soubory v CI</a> ukazují, jak recept spustit v
+      pipeline.
+    </li>
+  </ul>
+  <div class="cta">
+  <a class="button primary" href="https://github.com/donislawdev/TestingFilesGenerator/releases">Stáhnout</a>
+  <a class="button ghost" href="https://github.com/donislawdev/TestingFilesGenerator">Zobrazit zdrojový kód</a>
+</div>
+<p class="cta-note">Zdarma a open source, GPL-3.0. Žádná registrace. Stažené soubory pro Windows a macOS jsou podepsané a spustí se bez varování.</p>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-col">
+      <p class="footer-brand">Testing Files Generator 0.7.0</p>
+      <p class="muted">Testovací soubory pro QA v přesné velikosti s manifestem, který říká, jak má váš systém na každý z nich reagovat.</p>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Projekt</p>
+      <ul class="plain">
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator">Zdrojový kód na GitHubu</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/releases">Stažení</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/issues">Nahlásit problém</a></li>
+        <li><a href="https://donislawdev.com/support/">Podpořit projekt</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Stránky</p>
+      <ul class="plain">
+        <li><a href="/cs/">Úvod</a></li>
+        <li><a href="/cs/formaty/">Formáty</a></li>
+        <li><a href="/cs/predvolby/">Předvolby</a></li>
+        <li><a href="/cs/dokumentace/">Dokumentace</a></li>
+        <li><a href="/cs/pripady-pouziti/">Případy použití</a></li>
+        <li><a href="/cs/vytvoreni-souboru-presne-velikosti/">Přesná velikost</a></li>
+        <li><a href="/cs/faq/">FAQ</a></li>
+        <li><a href="/cs/poskozene-testovaci-soubory/">Poškozené soubory</a></li>
+        <li><a href="/cs/ukazkove-soubory/">Ukázkové soubory</a></li>
+        <li><a href="/cs/testovaci-soubory-v-ci/">Testovací soubory v CI</a></li>
+        <li><a href="/cs/mcp-server-pro-testovani/">MCP server</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-legal">
+    <p class="muted">Copyright (C) 2026 DonislawDev. Vydáno pod licencí GNU General Public License, verze 3. Soubory, které vygenerujete, jsou vaše - licence se vztahuje na nástroj, ne na jeho výstup.</p>
+    <p class="muted">Tento web odnikud nenačítá písma, skripty ani sledovače. Nenastavuje cookies.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -757,6 +757,11 @@
     "hash": "sha256-a5ffebf8fd06",
     "other": "Add the text to the file {{.File}} in your home folder. If the file already lists servers, add only the {{.Server}} part to them. Then start {{.App}} again."
   },
+  "assistants.FileFull": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-c82183cdd26d",
+    "other": "the permission was not changed, because the file that keeps it has no room for another folder. Close one that is open first"
+  },
   "assistants.FileNotOurs": {
     "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-0307a1753dcf",
@@ -831,6 +836,16 @@
     "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-c9ae6057094e",
     "other": "it is a whole disk"
+  },
+  "assistants.NoHome": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-e66654250cc7",
+    "other": "this account has no home folder to keep the permission in. Set HOME, or USERPROFILE on Windows, to a folder of yours and try again"
+  },
+  "assistants.NotSaved": {
+    "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.File}}, {{.Cause}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-ef9a58b160f8",
+    "other": "the permission was not changed, because {{.File}} could not be written. Check that you can write to that folder, then try again. The system says: {{.Cause}}"
   },
   "assistants.RunTheLine": {
     "description": "Said by internal/assistants - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.App}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -4629,6 +4644,11 @@
     "hash": "sha256-608858bc635d",
     "other": "{{.At}} has a negative {{.Setting}}"
   },
+  "recipe.HasASettingThatIsNotUTF8": {
+    "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.At}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-a5585ded2425",
+    "other": "{{.At}} has {{.Setting}} that is not valid UTF-8 text"
+  },
   "recipe.HasNoFormat": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.At}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-54e9815fc753",
@@ -4930,6 +4950,11 @@
     "hash": "sha256-01ff946afd1e",
     "other": "settings are written down as text, and a control character either breaks the text or is dropped without a word"
   },
+  "recipe.SettingsAreWrittenDownAsUTF8": {
+    "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-4de6f889b374",
+    "other": "settings are written down as UTF-8 text, and this one would come back changed"
+  },
   "recipe.SettlingItTwiceGivesTwoDifferent": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-eff74d7341c6",
@@ -5010,6 +5035,11 @@
     "hash": "sha256-adf72d87e4db",
     "other": "the {{.Setting}} holds the character {{.Bad}}, which a setting cannot carry"
   },
+  "recipe.TheSettingIsNotUTF8": {
+    "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-dd4613348354",
+    "other": "the {{.Setting}} is not valid UTF-8 text"
+  },
   "recipe.TheSettingOfTheContainerFollows": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-6a5eac5ec73d",
@@ -5079,6 +5109,11 @@
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Name}}, {{.Bytes}}, {{.Limit}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-c0e7fdfe5e2a",
     "other": "{{.Name}} is {{.Bytes}} B and the limit is {{.Limit}} B. A recipe is a document somebody writes, and reading time grows with its size, so an unbounded one is a way to hang a build. Split it into several recipes, or generate the targets with a loop in your own script"
+  },
+  "recipe.TypeItAgainOrRename": {
+    "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-3629ff5fe238",
+    "other": "type it again, or rename the file or folder it came from"
   },
   "recipe.UnitsCountIn1024sSo10mb": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",

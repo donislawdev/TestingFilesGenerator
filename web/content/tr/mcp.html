@@ -1,0 +1,132 @@
+{{ with .Up }}<p class="eyebrow"><a href="{{ .URL }}">{{ .Label }}</a></p>{{ end }}
+<h1>Test için MCP sunucusu: test dosyalarını yapay zekâ asistanınızdan isteyin</h1>
+<p class="lead">
+  Testing Files Generator'ı Claude, Copilot, Codex veya Gemini CLI'ye bağlayın ve testinizin hangi
+  dosyalara ihtiyacı olduğunu söyleyin. Asistan onları planlar, sonra tam söylediğiniz boyutta gerçek
+  PDF'ler, resimler, tablolar ve arşivler oluşturur ya da kendinizin çalıştıracağı bir tarif yazar.
+  Dosyalar sizin bilgisayarınızda oluşturulur.
+</p>
+
+<div class="note">
+  <p class="note-title">Kısa yanıt</p>
+  <p>
+    Test dosyaları için bir klasör oluşturun ve onu <code>tfg mcp allow act --folder ./test-files</code>
+    ile asistana açın. Ardından <code>tfg mcp config claude-code</code>, sunucuyu uygulamanıza ekleyen
+    metni yazdırır. İlk adım olmadan asistan hiçbir şey yapamaz. 0.7.0'dan yeni bir sürüm gerekir,
+    <code>tfg version</code> sizinkini gösterir.
+  </p>
+</div>
+
+<section class="section" id="ask">
+  <p class="eyebrow">Ne isteyebilirsiniz</p>
+  <h2>Kendi sözlerinizle söyleyin</h2>
+  <ul>
+    <li>
+      <strong>"300 KB'lık beş PDF fatura ve 10 MB sınırımızı biraz aşan bir PNG oluştur."</strong> Önce
+      planı görürsünüz. Sonra dosyalar, sisteminizin hangilerini kabul edip hangilerini reddetmesi
+      gerektiğini söyleyen bir manifestle birlikte oluşturulur.
+    </li>
+    <li>
+      <strong>"Bu dosyalar için bana bir tarif yaz, onu CI'da çalıştıracağım."</strong> YAML biçiminde
+      bir tarif alırsınız ve hiçbir dosya oluşturulmaz. Aynı tarif her bilgisayarda aynı baytları verir.
+    </li>
+    <li>
+      <strong>"Bu klasörü oluşturduğumuzdan beri içinde bir şey değişti mi?"</strong> Her dosya
+      manifestiyle karşılaştırılır, eksik ve değişmiş olanlar adıyla söylenir.
+    </li>
+    <li>
+      <strong>"Bu dosyaları API'mize gönderen bir Postman koleksiyonu yaz."</strong> Bruno, k6, JMeter
+      ve curl için de çalışır. Siz çalıştırana kadar hiçbir şey gönderilmez.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="recipe">
+  <p class="eyebrow">Bir örnek</p>
+  <h2>Asistandan bir tarif</h2>
+  <p>
+    Sunucu yukarıdaki ilk isteğe bu tarifle yanıt verir. Onu <code>upload.yaml</code> olarak kaydedin ve
+    asistanla ya da asistansız çalıştırın:
+  </p>
+  <pre><code>{{ .Facts.Docs.Assistants.Recipe }}</code></pre>
+  <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
+  <p>
+    Herhangi bir şey yazılmadan önce isteğin tamamı denetlenir. Bir biçim o kadar küçük olamıyorsa yanıt
+    en küçük boyutunu söyler, böylece asistan size yanlış bir dosya vermek yerine isteği düzeltir.
+  </p>
+</section>
+
+<section class="section" id="start">
+  <p class="eyebrow">Açın</p>
+  <h2>İki adım, ve neye izin verileceğine siz karar verirsiniz</h2>
+  <ol class="steps">
+    <li>
+      <h3>İzin verin</h3>
+      <p>
+        Test dosyaları için bir klasör oluşturun ve açın. <code>act</code> yerine <code>read</code>
+        yazarsanız asistan planlayabilir ve okuyabilir ama dosya oluşturamaz:
+      </p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </li>
+    <li>
+      <h3>Asistanınıza ekleyin</h3>
+      <p>
+        Bu komut uygulamanız için metni yazdırır ve nereye konacağını söyler:
+      </p>
+      <pre><code>tfg mcp config claude-code</code></pre>
+      <p>
+        Bildiği adlar:
+        {{ range $i, $a := .Facts.Docs.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+      </p>
+    </li>
+  </ol>
+  <p>
+    Program penceresinde (İngilizce) aynı anahtarlar Preferences, AI assistants altındadır. Her şeyi
+    geri almak için <code>tfg mcp deny</code> çalıştırın.
+  </p>
+</section>
+
+<section class="section" id="safety">
+  <p class="eyebrow">Neye izni var</p>
+  <h2>Varsayılan olarak kapalı ve yalnızca açtığınız klasörlerde</h2>
+  <ul>
+    <li>
+      <strong>Bilgisayarınızda çalışır.</strong> Onu orada asistan uygulaması başlatır. Port açmaz ve
+      kendiliğinden hiçbir yere bağlanmaz.
+    </li>
+    <li>
+      <strong>Açık klasörlerde kalır.</strong> Bir klasördeki bağlantı dışarı çıksa bile başka hiçbir
+      yerde okumaz ve yazmaz.
+    </li>
+    <li>
+      <strong>Dosyalarınız olduğu gibi kalır.</strong> Hiçbir dosyanın üzerine yazmaz ve yalnızca aynı
+      oturumda kendi oluşturduğu dosyaları kaldırabilir.
+    </li>
+    <li>
+      <strong>Asistanın okudukları onu geliştiren şirkete gider.</strong> Dosya adları, planlar ve
+      manifestler konuşmanın parçası olur. Müşteri verisi olan bir klasörü değil, test dosyaları olan
+      bir klasörü açın.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="next">
+  <p class="eyebrow">Sonraki</p>
+  <h2>Buradan nereye gidilir</h2>
+  <ul>
+    <li>
+      <a href="/docs/mcp/" hreflang="en">MCP başvurusu</a> (İngilizce) sunucunun her aracını ve her
+      uygulamanın kurulumunu listeler.
+    </li>
+    <li>
+      <a href="/tr/dosya-yukleme-test-senaryolari/">Yükleme test senaryoları</a> hangi dosyaları
+      istemeye değdiğini gösterir.
+    </li>
+    <li>
+      <a href="/tr/ci-icinde-test-dosyalari/">CI'da test dosyaları</a> tarifin bir hatta nasıl
+      çalıştırılacağını gösterir.
+    </li>
+  </ul>
+  {{ template "downloadCta" . }}
+</section>

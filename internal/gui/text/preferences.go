@@ -19,7 +19,7 @@ import "github.com/donislawdev/TestingFilesGenerator/internal/core"
 func TabPreferences() string { return say("TabPreferences", "Preferences") }
 
 func SubtitlePreferences() string {
-	return say("SubtitlePreferences", "How this window speaks, how much memory its runs may take, and what it remembers for the next time it opens. Nothing here changes the files it makes.")
+	return say("SubtitlePreferences", "How this window speaks, how much memory its runs may take, what AI assistants may do, and what it remembers for the next time it opens. Nothing here changes the files it makes.")
 }
 
 func SectionLanguage() string { return say("SectionLanguage", "Language") }
@@ -138,7 +138,7 @@ func ButtonForget() string { return say("ButtonForget", "Forget") }
 // PreferencesForgetWhat is beside the button, so it says before the press what
 // the press does and what it leaves alone.
 func PreferencesForgetWhat() string {
-	return say("PreferencesForgetWhat", "Forget clears the four things above. This window then keeps nothing when it closes, and the next one opens the way the first one did.")
+	return say("PreferencesForgetWhat", "Forget clears the four things above. This window then keeps nothing when it closes, and the next one opens the way the first one did. What AI assistants may do stays as it is.")
 }
 
 func PreferencesForgotten() string {

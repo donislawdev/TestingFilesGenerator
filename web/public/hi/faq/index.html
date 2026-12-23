@@ -111,6 +111,7 @@
       <a href="/hi/corrupt-test-files/">खराब फ़ाइलें</a>
       <a href="/hi/sample-files/">सैंपल फ़ाइलें</a>
       <a href="/hi/test-files-in-ci/">CI में टेस्ट फ़ाइलें</a>
+      <a href="/hi/mcp-server-for-testing/">MCP सर्वर</a>
     </nav>
     <details class="langmenu">
       <summary aria-label="भाषा: हिन्दी">
@@ -204,6 +205,14 @@
     </div>
   </details>
   <details class="qa">
+    <summary><h2>क्या मेरा AI सहायक टेस्ट फ़ाइलें बना सकता है?</h2></summary>
+    <div class="qa-body">
+      <p>हाँ, Claude, Copilot, Codex, Gemini CLI और उन दूसरे ऐप में जो MCP सर्वर स्वीकार करते हैं। यह आपकी अनुमति तक बंद रहता है, केवल आपके खोले हुए फ़ोल्डरों में काम करता है, और फ़ाइलों की जगह रेसिपी लिख सकता है। इसके लिए 0.7.0 से नया संस्करण चाहिए।</p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </div>
+  </details>
+  <details class="qa">
     <summary><h2>आगे कौन से फ़ॉर्मैट आ रहे हैं?</h2></summary>
     <div class="qa-body">
       <p>7z और mp3। आज 34 फ़ॉर्मैट शुरू से अंत तक काम करते हैं।</p>
@@ -276,6 +285,11 @@
     },
     {
       "@type": "Question",
+      "name": "क्या मेरा AI सहायक टेस्ट फ़ाइलें बना सकता है?",
+      "acceptedAnswer": { "@type": "Answer", "text": "हाँ, Claude, Copilot, Codex, Gemini CLI और उन दूसरे ऐप में जो MCP सर्वर स्वीकार करते हैं। यह आपकी अनुमति तक बंद रहता है, केवल आपके खोले हुए फ़ोल्डरों में काम करता है, और फ़ाइलों की जगह रेसिपी लिख सकता है। इसके लिए 0.7.0 से नया संस्करण चाहिए।" }
+    },
+    {
+      "@type": "Question",
       "name": "आगे कौन से फ़ॉर्मैट आ रहे हैं?",
       "acceptedAnswer": { "@type": "Answer", "text": "7z और mp3। आज 34 फ़ॉर्मैट शुरू से अंत तक काम करते हैं।" }
     },
@@ -342,6 +356,7 @@
         <li><a href="/hi/corrupt-test-files/">खराब फ़ाइलें</a></li>
         <li><a href="/hi/sample-files/">सैंपल फ़ाइलें</a></li>
         <li><a href="/hi/test-files-in-ci/">CI में टेस्ट फ़ाइलें</a></li>
+        <li><a href="/hi/mcp-server-for-testing/">MCP सर्वर</a></li>
       </ul>
     </div>
   </div>

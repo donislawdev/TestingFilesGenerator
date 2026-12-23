@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="content-language" content="ko">
+<title>테스트용 MCP 서버 - Claude, Copilot, Codex로 테스트 파일 만들기</title>
+<meta name="description" content="Claude, Copilot, Codex가 내 컴퓨터에서 실제 테스트 파일을 만듭니다. 정확한 크기의 PDF, DOCX, PNG 또는 CI용 레시피. 로컬에서 실행되며 허용하기 전에는 꺼져 있습니다.">
+<link rel="canonical" href="https://testingfilesgenerator.donislawdev.com/ko/mcp-server-for-testing/">
+<link rel="alternate" hreflang="en" href="https://testingfilesgenerator.donislawdev.com/mcp-server-for-testing/">
+<link rel="alternate" hreflang="ar" href="https://testingfilesgenerator.donislawdev.com/ar/mcp-server-for-testing/">
+<link rel="alternate" hreflang="cs" href="https://testingfilesgenerator.donislawdev.com/cs/mcp-server-pro-testovani/">
+<link rel="alternate" hreflang="de" href="https://testingfilesgenerator.donislawdev.com/de/mcp-server-fuer-tests/">
+<link rel="alternate" hreflang="es" href="https://testingfilesgenerator.donislawdev.com/es/servidor-mcp-para-pruebas/">
+<link rel="alternate" hreflang="fr" href="https://testingfilesgenerator.donislawdev.com/fr/serveur-mcp-pour-les-tests/">
+<link rel="alternate" hreflang="hi" href="https://testingfilesgenerator.donislawdev.com/hi/mcp-server-for-testing/">
+<link rel="alternate" hreflang="id" href="https://testingfilesgenerator.donislawdev.com/id/server-mcp-untuk-pengujian/">
+<link rel="alternate" hreflang="it" href="https://testingfilesgenerator.donislawdev.com/it/server-mcp-per-i-test/">
+<link rel="alternate" hreflang="ja" href="https://testingfilesgenerator.donislawdev.com/ja/mcp-server-for-testing/">
+<link rel="alternate" hreflang="ko" href="https://testingfilesgenerator.donislawdev.com/ko/mcp-server-for-testing/">
+<link rel="alternate" hreflang="nl" href="https://testingfilesgenerator.donislawdev.com/nl/mcp-server-voor-testen/">
+<link rel="alternate" hreflang="pl" href="https://testingfilesgenerator.donislawdev.com/pl/serwer-mcp-do-testow/">
+<link rel="alternate" hreflang="pt-BR" href="https://testingfilesgenerator.donislawdev.com/pt-br/servidor-mcp-para-testes/">
+<link rel="alternate" hreflang="ro" href="https://testingfilesgenerator.donislawdev.com/ro/server-mcp-pentru-testare/">
+<link rel="alternate" hreflang="ru" href="https://testingfilesgenerator.donislawdev.com/ru/mcp-server-for-testing/">
+<link rel="alternate" hreflang="th" href="https://testingfilesgenerator.donislawdev.com/th/mcp-server-for-testing/">
+<link rel="alternate" hreflang="tr" href="https://testingfilesgenerator.donislawdev.com/tr/test-icin-mcp-sunucusu/">
+<link rel="alternate" hreflang="uk" href="https://testingfilesgenerator.donislawdev.com/uk/mcp-server-for-testing/">
+<link rel="alternate" hreflang="vi" href="https://testingfilesgenerator.donislawdev.com/vi/may-chu-mcp-cho-kiem-thu/">
+<link rel="alternate" hreflang="zh-Hans" href="https://testingfilesgenerator.donislawdev.com/zh-hans/mcp-server-for-testing/">
+<link rel="alternate" hreflang="zh-Hant" href="https://testingfilesgenerator.donislawdev.com/zh-hant/mcp-server-for-testing/">
+<link rel="alternate" hreflang="x-default" href="https://testingfilesgenerator.donislawdev.com/mcp-server-for-testing/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Testing Files Generator">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="테스트용 MCP 서버 - Claude, Copilot, Codex로 테스트 파일 만들기">
+<meta property="og:description" content="Claude, Copilot, Codex가 내 컴퓨터에서 실제 테스트 파일을 만듭니다. 정확한 크기의 PDF, DOCX, PNG 또는 CI용 레시피. 로컬에서 실행되며 허용하기 전에는 꺼져 있습니다.">
+<meta property="og:url" content="https://testingfilesgenerator.donislawdev.com/ko/mcp-server-for-testing/">
+<meta property="og:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Testing Files Generator - 정확한 크기의 실제 테스트 파일과 각 파일에 시스템이 어떻게 반응해야 하는지 알려 주는 매니페스트">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ar_AR">
+<meta property="og:locale:alternate" content="cs_CZ">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="hi_IN">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="nl_NL">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ro_RO">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="th_TH">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:locale:alternate" content="uk_UA">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="테스트용 MCP 서버 - Claude, Copilot, Codex로 테스트 파일 만들기">
+<meta name="twitter:description" content="Claude, Copilot, Codex가 내 컴퓨터에서 실제 테스트 파일을 만듭니다. 정확한 크기의 PDF, DOCX, PNG 또는 CI용 레시피. 로컬에서 실행되며 허용하기 전에는 꺼져 있습니다.">
+<meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Testing Files Generator - 정확한 크기의 실제 테스트 파일과 각 파일에 시스템이 어떻게 반응해야 하는지 알려 주는 매니페스트">
+<meta name="theme-color" content="#131417">
+<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "홈",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com/ko/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "MCP 서버",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com\/ko\/mcp-server-for-testing\/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/ko/">
+      <img src="/assets/icon.png" width="28" height="28" alt="" loading="lazy">
+      <span>Testing Files Generator</span>
+    </a>
+    <nav class="mainnav" aria-label="메인 메뉴">
+      <a href="/ko/">홈</a>
+      <a href="/ko/formats/">형식</a>
+      <a href="/ko/presets/">프리셋</a>
+      <a href="/ko/docs/">문서</a>
+      <a href="/ko/use-cases/">활용 사례</a>
+      <a href="/ko/create-file-exact-size/">정확한 크기</a>
+      <a href="/ko/faq/">FAQ</a>
+      <a href="/ko/corrupt-test-files/">손상 파일</a>
+      <a href="/ko/sample-files/">샘플 파일</a>
+      <a href="/ko/test-files-in-ci/">CI의 테스트 파일</a>
+      <a href="/ko/mcp-server-for-testing/" aria-current="page">MCP 서버</a>
+    </nav>
+    <details class="langmenu">
+      <summary aria-label="언어: 한국어">
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 4 6 4 9.5s-1.4 6.7-4 9.5c-2.6-2.8-4-6-4-9.5s1.4-6.7 4-9.5z"/></svg>
+        <span>한국어</span>
+      </summary>
+      <ul class="langlist">
+        <li><a href="/mcp-server-for-testing/" hreflang="en" lang="en" rel="alternate">English</a></li>
+        <li><a href="/ar/mcp-server-for-testing/" hreflang="ar" lang="ar" rel="alternate">العربية</a></li>
+        <li><a href="/cs/mcp-server-pro-testovani/" hreflang="cs" lang="cs" rel="alternate">Čeština</a></li>
+        <li><a href="/de/mcp-server-fuer-tests/" hreflang="de" lang="de" rel="alternate">Deutsch</a></li>
+        <li><a href="/es/servidor-mcp-para-pruebas/" hreflang="es" lang="es" rel="alternate">Español</a></li>
+        <li><a href="/fr/serveur-mcp-pour-les-tests/" hreflang="fr" lang="fr" rel="alternate">Français</a></li>
+        <li><a href="/hi/mcp-server-for-testing/" hreflang="hi" lang="hi" rel="alternate">हिन्दी</a></li>
+        <li><a href="/id/server-mcp-untuk-pengujian/" hreflang="id" lang="id" rel="alternate">Bahasa Indonesia</a></li>
+        <li><a href="/it/server-mcp-per-i-test/" hreflang="it" lang="it" rel="alternate">Italiano</a></li>
+        <li><a href="/ja/mcp-server-for-testing/" hreflang="ja" lang="ja" rel="alternate">日本語</a></li>
+        <li><a href="/nl/mcp-server-voor-testen/" hreflang="nl" lang="nl" rel="alternate">Nederlands</a></li>
+        <li><a href="/pl/serwer-mcp-do-testow/" hreflang="pl" lang="pl" rel="alternate">Polski</a></li>
+        <li><a href="/pt-br/servidor-mcp-para-testes/" hreflang="pt-BR" lang="pt-BR" rel="alternate">Português (Brasil)</a></li>
+        <li><a href="/ro/server-mcp-pentru-testare/" hreflang="ro" lang="ro" rel="alternate">Română</a></li>
+        <li><a href="/ru/mcp-server-for-testing/" hreflang="ru" lang="ru" rel="alternate">Русский</a></li>
+        <li><a href="/th/mcp-server-for-testing/" hreflang="th" lang="th" rel="alternate">ไทย</a></li>
+        <li><a href="/tr/test-icin-mcp-sunucusu/" hreflang="tr" lang="tr" rel="alternate">Türkçe</a></li>
+        <li><a href="/uk/mcp-server-for-testing/" hreflang="uk" lang="uk" rel="alternate">Українська</a></li>
+        <li><a href="/vi/may-chu-mcp-cho-kiem-thu/" hreflang="vi" lang="vi" rel="alternate">Tiếng Việt</a></li>
+        <li><a href="/zh-hans/mcp-server-for-testing/" hreflang="zh-Hans" lang="zh-Hans" rel="alternate">简体中文</a></li>
+        <li><a href="/zh-hant/mcp-server-for-testing/" hreflang="zh-Hant" lang="zh-Hant" rel="alternate">繁體中文</a></li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+<h1>테스트용 MCP 서버: AI 어시스턴트에게 테스트 파일을 요청하세요</h1>
+<p class="lead">
+  Testing Files Generator를 Claude, Copilot, Codex 또는 Gemini CLI에 연결하고 테스트에 어떤 파일이 필요한지 말하세요. 어시스턴트가 계획을
+  세운 다음, 말한 크기에 정확히 맞는 실제 PDF, 이미지, 스프레드시트, 압축 파일을 만들거나 직접 실행할 레시피를 써 줍니다. 파일은 사용자의 컴퓨터에서 만들어집니다.
+</p>
+
+<div class="note">
+  <p class="note-title">짧은 답</p>
+  <p>
+    테스트 파일용 폴더를 만들고 <code>tfg mcp allow act --folder ./test-files</code>로 어시스턴트에게 여세요. 그다음
+    <code>tfg mcp config claude-code</code>가 앱에 서버를 추가하는 텍스트를 출력합니다. 첫 단계를 하기 전에는 어시스턴트가 아무것도 할 수 없습니다.
+    0.7.0보다 새로운 버전이 필요하며, <code>tfg version</code>이 현재 버전을 알려 줍니다.
+  </p>
+</div>
+
+<section class="section" id="ask">
+  <p class="eyebrow">요청할 수 있는 것</p>
+  <h2>자신의 말로 하세요</h2>
+  <ul>
+    <li>
+      <strong>"300 KB짜리 PDF 송장 다섯 개와 우리 한도 10 MB를 살짝 넘는 PNG 하나를 만들어 줘."</strong> 먼저 계획이 보입니다. 그런 다음 파일이
+      만들어지고, 시스템이 어떤 파일을 받고 어떤 파일을 거부해야 하는지 알려 주는 매니페스트가 함께 생깁니다.
+    </li>
+    <li>
+      <strong>"이 파일들의 레시피를 써 줘. CI에서 실행할게."</strong> YAML 레시피를 받고, 파일은 만들어지지 않습니다. 같은 레시피는 어느 컴퓨터에서나 같은
+      바이트를 냅니다.
+    </li>
+    <li>
+      <strong>"이 폴더를 만든 뒤로 바뀐 게 있어?"</strong> 모든 파일을 매니페스트와 비교해, 없어진 파일과 바뀐 파일의 이름을 알려 줍니다.
+    </li>
+    <li>
+      <strong>"이 파일들을 우리 API로 보내는 Postman 컬렉션을 써 줘."</strong> Bruno, k6, JMeter, curl에도 됩니다. 직접 실행하기 전에는
+      아무것도 전송되지 않습니다.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="recipe">
+  <p class="eyebrow">예시</p>
+  <h2>어시스턴트가 써 준 레시피</h2>
+  <p>
+    위의 첫 번째 요청에 서버는 이 레시피로 답합니다. <code>upload.yaml</code>로 저장하고, 어시스턴트가 있든 없든 실행하세요:
+  </p>
+  <pre><code>version: 1
+targets:
+  - id: invoices
+    format: pdf
+    count: 5
+    size: 300kb
+    expected: accept
+  - id: too_big
+    format: png
+    size: 10485761
+    expected:
+      outcome: reject
+      reason: size_limit
+</code></pre>
+  <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
+  <p>
+    무언가를 쓰기 전에 요청 전체를 검사합니다. 어떤 형식이 그만큼 작아질 수 없으면 답에 가능한 가장 작은 크기가 나오므로, 어시스턴트는 잘못된 파일을 주는 대신 요청을 고칩니다.
+  </p>
+</section>
+
+<section class="section" id="start">
+  <p class="eyebrow">켜기</p>
+  <h2>두 단계, 무엇을 허용할지는 사용자가 정합니다</h2>
+  <ol class="steps">
+    <li>
+      <h3>허용하기</h3>
+      <p>
+        테스트 파일용 폴더를 하나 만들고 여세요. <code>act</code> 대신 <code>read</code>를 쓰면 어시스턴트가 계획하고 읽을 수는 있지만 파일을 만들
+        수는 없습니다:
+      </p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </li>
+    <li>
+      <h3>어시스턴트에 추가하기</h3>
+      <p>
+        이 명령은 사용하는 앱에 맞는 텍스트를 출력하고 어디에 넣는지 알려 줍니다:
+      </p>
+      <pre><code>tfg mcp config claude-code</code></pre>
+      <p>
+        아는 이름:
+        <code>claude-desktop</code>, <code>claude-code</code>, <code>vs-code</code>, <code>codex</code>, <code>gemini-cli</code>, <code>grok-build</code>, <code>kimi-code</code>, <code>qwen-code</code>, <code>other</code>
+      </p>
+    </li>
+  </ol>
+  <p>
+    프로그램 창(영어)에도 Preferences의 AI assistants에 같은 스위치가 있습니다. 모두 거두려면 <code>tfg mcp deny</code>를 실행하세요.
+  </p>
+</section>
+
+<section class="section" id="safety">
+  <p class="eyebrow">할 수 있는 일</p>
+  <h2>기본값은 꺼짐이고, 연 폴더 안에서만 작동합니다</h2>
+  <ul>
+    <li>
+      <strong>사용자의 컴퓨터에서 실행됩니다.</strong> 그곳에서 어시스턴트 앱이 서버를 시작합니다. 포트를 열지 않고 스스로 어디에도 연결하지 않습니다.
+    </li>
+    <li>
+      <strong>연 폴더를 벗어나지 않습니다.</strong> 폴더 안의 링크가 밖을 가리켜도 다른 곳은 읽지도 쓰지도 않습니다.
+    </li>
+    <li>
+      <strong>사용자의 파일은 그대로 남습니다.</strong> 파일을 덮어쓰지 않으며, 같은 세션에서 스스로 만든 파일만 지울 수 있습니다.
+    </li>
+    <li>
+      <strong>어시스턴트가 읽은 내용은 그 제공 회사로 갑니다.</strong> 파일 이름, 계획, 매니페스트는 대화의 일부가 됩니다. 고객 데이터가 있는 폴더가 아니라 테스트
+      파일이 있는 폴더를 여세요.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="next">
+  <p class="eyebrow">다음</p>
+  <h2>여기서 어디로</h2>
+  <ul>
+    <li>
+      <a href="/docs/mcp/" hreflang="en">MCP 참조 문서</a>(영어)에는 서버의 모든 도구와 각 앱의 설정이 있습니다.
+    </li>
+    <li>
+      <a href="/ko/file-upload-test-cases/">업로드 테스트 케이스</a>는 어떤 파일을 요청하면 좋은지 보여 줍니다.
+    </li>
+    <li>
+      <a href="/ko/test-files-in-ci/">CI의 테스트 파일</a>은 파이프라인에서 레시피를 실행하는 방법을 보여 줍니다.
+    </li>
+  </ul>
+  <div class="cta">
+  <a class="button primary" href="https://github.com/donislawdev/TestingFilesGenerator/releases">다운로드</a>
+  <a class="button ghost" href="https://github.com/donislawdev/TestingFilesGenerator">소스 코드 보기</a>
+</div>
+<p class="cta-note">무료 오픈 소스, GPL-3.0. 가입이 필요 없습니다. Windows와 macOS 다운로드는 서명되어 있어 경고 없이 실행됩니다.</p>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-col">
+      <p class="footer-brand">Testing Files Generator 0.7.0</p>
+      <p class="muted">QA를 위한 정확한 크기의 테스트 파일과 각 파일에 시스템이 어떻게 반응해야 하는지 알려 주는 매니페스트.</p>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">프로젝트</p>
+      <ul class="plain">
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator">GitHub의 소스 코드</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/releases">다운로드</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/issues">문제 신고</a></li>
+        <li><a href="https://donislawdev.com/support/">프로젝트 후원</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">페이지</p>
+      <ul class="plain">
+        <li><a href="/ko/">홈</a></li>
+        <li><a href="/ko/formats/">형식</a></li>
+        <li><a href="/ko/presets/">프리셋</a></li>
+        <li><a href="/ko/docs/">문서</a></li>
+        <li><a href="/ko/use-cases/">활용 사례</a></li>
+        <li><a href="/ko/create-file-exact-size/">정확한 크기</a></li>
+        <li><a href="/ko/faq/">FAQ</a></li>
+        <li><a href="/ko/corrupt-test-files/">손상 파일</a></li>
+        <li><a href="/ko/sample-files/">샘플 파일</a></li>
+        <li><a href="/ko/test-files-in-ci/">CI의 테스트 파일</a></li>
+        <li><a href="/ko/mcp-server-for-testing/">MCP 서버</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-legal">
+    <p class="muted">Copyright (C) 2026 DonislawDev. GNU 일반 공중 사용 허가서 버전 3에 따라 배포됩니다. 생성한 파일은 여러분의 것입니다. 라이선스는 도구에 적용되며 도구의 출력물에는 적용되지 않습니다.</p>
+    <p class="muted">이 사이트는 어디에서도 글꼴, 스크립트, 추적기를 불러오지 않습니다. 쿠키도 설정하지 않습니다.</p>
+  </div>
+</footer>
+</body>
+</html>

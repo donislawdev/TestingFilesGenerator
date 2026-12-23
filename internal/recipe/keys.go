@@ -18,13 +18,14 @@ import (
 // contain and the refusal is what makes them visible. What this build does with
 // a key is a different question from whether the key exists.
 func Keys() []string {
-	// collect fills this map through the call below, which the rule does not
-	// follow, so it reads the map as one nothing ever writes to. An empty one
-	// would redden the two guards that read Keys.
-	// nosemgrep: trailofbits.go.iterate-over-empty-map.iterate-over-empty-map
+	return slices.Sorted(maps.Keys(settings()))
+}
+
+// settings is every key a recipe accepts, and whether its value is a list.
+func settings() map[string]bool {
 	seen := map[string]bool{}
 	collect(reflect.TypeOf(rawRecipe{}), "", seen)
-	return slices.Sorted(maps.Keys(seen))
+	return seen
 }
 
 // collect walks one structure, following the nested ones a recipe has.
@@ -46,7 +47,7 @@ func collect(t reflect.Type, prefix string, seen map[string]bool) {
 			continue
 		}
 		name := prefix + tag
-		seen[name] = true
+		seen[name] = f.Type.Kind() == reflect.Slice
 		collect(f.Type, name+".", seen)
 	}
 }

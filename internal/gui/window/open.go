@@ -44,7 +44,7 @@ func Open(h Host) fyne.Size {
 	// The way out is wired below, once everything it stops exists. The screen
 	// is built now, so it is handed a way to reach it rather than the thing.
 	var out *closing
-	prefs := NewPreferences(h, func() { out.leave() }, func() bool { return anyBusy(busyScreens) })
+	prefs := NewPreferences(h, func(again bool) { out.leave(again) }, func() bool { return anyBusy(busyScreens) })
 
 	// Tabs across the top rather than buttons at the foot, reported from use on
 	// 2026-08-11. The way between the screens used to sit in the row of actions
@@ -69,6 +69,7 @@ func Open(h Host) fyne.Size {
 		&parts.Tab{ID: tabPrefs, Text: text.TabPreferences(), Content: prefs.Object()},
 		&parts.Tab{ID: tabAbout, Text: text.TabAbout(), Content: About(h)},
 	)
+	tabbed := parts.Tabbed(tabs)
 
 	// The output directory follows whoever is looking, and that is a fix for a
 	// real confusion rather than a convenience. Each screen used to hold its
@@ -126,6 +127,9 @@ func Open(h Host) fyne.Size {
 			showing = item.ID
 		}
 		looking = item.ID
+		if item.ID == tabPrefs {
+			prefs.ComeBackTo()
+		}
 		// The keyboard follows the person to the screen they moved to. Without
 		// this it stays on a control of the screen they left, which is a Tab
 		// that starts somewhere nobody can see.
@@ -136,7 +140,7 @@ func Open(h Host) fyne.Size {
 	// see closing.go.
 	// One wait for quiet for the whole window, told by every screen, and
 	// stopped with them when the window closes - see tidy.go.
-	out = closeCleanly(h, &closing{screens: []interface{ Stop() }{gen, pre, rec, tools}, busy: busyScreens, working: working,
+	out = closeCleanly(h, &closing{screens: []interface{ Stop() }{gen, pre, rec, tools, prefs}, busy: busyScreens, changes: prefs, working: working, back: backToPreferences(h, tabs, tabbed, prefs),
 		showing: &showing, looking: &looking, quiet: tidyWhenLeftAlone(h, busyScreens, gen.runner, pre.runner, rec.runner)})
 	// Restart now stands down while any screen is making files, and stands up
 	// again when it stops - told rather than asked, so the button is right
@@ -148,7 +152,7 @@ func Open(h Host) fyne.Size {
 	// A folder or a file dropped onto the window goes to the screen being
 	// looked at, as a key does - wired here, among the work a guard waits for,
 	// because the disk is asked about it on a worker. See dropping.go.
-	offerSettling(h, []interface{ Settled() }{gen, pre, rec, tools, out, wireDropping(h, keyed, &looking)})
+	offerSettling(h, []interface{ Settled() }{gen, pre, rec, tools, prefs, out, wireDropping(h, keyed, &looking)})
 	offerHolding(h, []interface{ HoldBeforeFinishing(func()) }{gen, pre, rec, tools})
 
 	wireKeyboard(h, keyed, &looking)
@@ -156,7 +160,6 @@ func Open(h Host) fyne.Size {
 	// The window still opens on the work rather than on the notice, which is
 	// the owner's decision of 2026-08-05 and is now a property of which tab is
 	// first rather than of which screen is installed.
-	tabbed := parts.Tabbed(tabs)
 	h.SetContent(tabbed)
 	// Last, once there is something on the canvas to focus. Quietly: nobody
 	// has pressed a key yet.

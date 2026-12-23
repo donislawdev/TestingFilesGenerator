@@ -75,6 +75,13 @@
       "description": "İkili dosya commit etmek yerine test dosyalarını hat içinde üretin: GitHub Actions iş akışı, GitLab işi, çıkış kodları ve PowerShell tuzağı."
     },
     {
+      "key": "mcp",
+      "slug": "test-icin-mcp-sunucusu",
+      "nav": "MCP sunucusu",
+      "title": "Test için MCP Sunucusu - Claude, Copilot ve Codex test dosyaları",
+      "description": "Claude, Copilot veya Codex bilgisayarınızda gerçek test dosyaları oluşturur: tam boyutta PDF, DOCX ya da PNG veya CI için bir tarif. Yerel ve siz izin verene dek kapalı."
+    },
+    {
       "key": "upload-tests",
       "slug": "dosya-yukleme-test-senaryolari",
       "nav": "Yükleme test senaryoları",
@@ -410,6 +417,11 @@
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
+      "q": "Yapay zekâ asistanım test dosyalarını oluşturabilir mi?",
+      "a": "Evet, Claude, Copilot, Codex, Gemini CLI ve MCP sunucusu kabul eden diğer uygulamalarda. Siz izin verene kadar kapalıdır, yalnızca açtığınız klasörlerde çalışır ve dosyalar yerine bir tarif yazabilir. 0.7.0'dan yeni bir sürüm gerekir.",
+      "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
+    },
+    {
       "q": "Sırada hangi biçimler var?",
       "a": "7z ve mp3. Bugün {{ .Facts.FormatCount }} biçim uçtan uca çalışıyor."
     },
@@ -472,6 +484,10 @@
       "guide-window": {
         "title": "Masaüstü uygulaması",
         "text": "Pencere, ekran ekran."
+      },
+      "guide-mcp": {
+        "title": "Yapay zekâ asistanları (MCP)",
+        "text": "MCP sunucusunun her aracı, neye izin verdiğiniz ve her uygulamanın kurulumu."
       }
     }
   }

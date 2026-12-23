@@ -111,6 +111,7 @@
       <a href="/corrupt-test-files/">Corrupt test files</a>
       <a href="/sample-files/">Sample files</a>
       <a href="/test-files-in-ci/">Test files in CI</a>
+      <a href="/mcp-server-for-testing/">MCP server</a>
     </nav>
     <details class="langmenu">
       <summary aria-label="Language: English">
@@ -204,6 +205,14 @@
     </div>
   </details>
   <details class="qa">
+    <summary><h2>Can my AI assistant make the test files?</h2></summary>
+    <div class="qa-body">
+      <p>Yes, in Claude, Copilot, Codex, Gemini CLI and other apps that take an MCP server. It is off until you allow it, it works only in the folders you open, and it can write a recipe instead of the files. It needs a version newer than 0.7.0.</p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </div>
+  </details>
+  <details class="qa">
     <summary><h2>Which formats are coming next?</h2></summary>
     <div class="qa-body">
       <p>7z and mp3. 34 formats work end to end today.</p>
@@ -276,6 +285,11 @@
     },
     {
       "@type": "Question",
+      "name": "Can my AI assistant make the test files?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes, in Claude, Copilot, Codex, Gemini CLI and other apps that take an MCP server. It is off until you allow it, it works only in the folders you open, and it can write a recipe instead of the files. It needs a version newer than 0.7.0." }
+    },
+    {
+      "@type": "Question",
       "name": "Which formats are coming next?",
       "acceptedAnswer": { "@type": "Answer", "text": "7z and mp3. 34 formats work end to end today." }
     },
@@ -342,6 +356,7 @@
         <li><a href="/corrupt-test-files/">Corrupt test files</a></li>
         <li><a href="/sample-files/">Sample files</a></li>
         <li><a href="/test-files-in-ci/">Test files in CI</a></li>
+        <li><a href="/mcp-server-for-testing/">MCP server</a></li>
       </ul>
     </div>
   </div>

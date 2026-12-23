@@ -75,6 +75,13 @@
       "description": "Testdateien in der Pipeline erzeugen statt einzuchecken: GitHub-Actions-Workflow, GitLab-Job, Exit-Codes, die den Build scheitern lassen, und die PowerShell-Falle."
     },
     {
+      "key": "mcp",
+      "slug": "mcp-server-fuer-tests",
+      "nav": "MCP-Server",
+      "title": "MCP-Server für Tests - Testdateien für Claude, Copilot und Codex",
+      "description": "Claude, Copilot oder Codex erzeugt echte Testdateien auf Ihrem Computer: PDF, DOCX oder PNG in exakter Größe oder ein Rezept für CI. Lokal und nur mit Ihrer Erlaubnis."
+    },
+    {
       "key": "upload-tests",
       "slug": "testfaelle-datei-upload",
       "nav": "Upload-Testfälle",
@@ -410,6 +417,11 @@
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
+      "q": "Kann mein KI-Assistent die Testdateien erzeugen?",
+      "a": "Ja, in Claude, Copilot, Codex, Gemini CLI und anderen Apps, die einen MCP-Server annehmen. Er ist aus, bis du ihn erlaubst, arbeitet nur in den Ordnern, die du öffnest, und kann statt der Dateien ein Rezept schreiben. Nötig ist eine neuere Version als 0.7.0.",
+      "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
+    },
+    {
       "q": "Welche Formate kommen als Nächstes?",
       "a": "7z und mp3. {{ .Facts.FormatCount }} Formate funktionieren heute durchgängig."
     },
@@ -472,6 +484,10 @@
       "guide-window": {
         "title": "Desktop-Anwendung",
         "text": "Das Fenster, Bildschirm für Bildschirm."
+      },
+      "guide-mcp": {
+        "title": "KI-Assistenten (MCP)",
+        "text": "Jedes Werkzeug des MCP-Servers, was Sie erlauben und die Einrichtung jeder App."
       }
     }
   }

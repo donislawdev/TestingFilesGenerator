@@ -75,6 +75,7 @@
       <a href="/corrupt-test-files/">Corrupt test files</a>
       <a href="/sample-files/">Sample files</a>
       <a href="/test-files-in-ci/">Test files in CI</a>
+      <a href="/mcp-server-for-testing/">MCP server</a>
     </nav>
     <details class="langmenu">
       <summary aria-label="Language: English">
@@ -121,6 +122,7 @@
     <li><a href="/docs/format-settings/">Format settings</a></li>
     <li><a href="/docs/test-frameworks/">Test frameworks</a></li>
     <li><a href="/docs/desktop-app/" aria-current="page">Desktop app</a></li>
+    <li><a href="/docs/mcp/">AI assistants (MCP)</a></li>
     <li><a href="/tools/">Tools</a></li>
   </ul>
 </nav>
@@ -170,7 +172,7 @@
   <p>
     Batches of different formats and sizes made together in one run, with one manifest. A batch can be
     duplicated and changed, can carry notes for the manifest, and the whole run can start from a preset,
-    whose files come first.
+    whose files come first. Open recipe fills the screen from a recipe file.
   </p>
   <figure class="shot">
     <img src="/assets/window/several-batches.png" width="1100" height="1300" loading="lazy" alt="The Several batches screen with one batch, the choice to build on a preset, and the output settings">
@@ -193,10 +195,22 @@
 <section class="section" id="preferences">
   <h2>Preferences and About</h2>
   <p>
-    Preferences sets the language of the window, how much memory a run may take, and shows what the
-    window keeps between runs and where. Forget clears what it keeps. Only the window changes language.
-    The files, recipes, manifests and the command line stay in English. About shows the version, how to
-    use the window in three steps, and the licence.
+    Preferences sets the language of the window, how much memory a run may take, what AI assistants may
+    do, and shows what the window keeps between runs and where. Forget clears what it keeps and leaves
+    what you allowed to assistants as it is. Only the window changes language. The files, recipes,
+    manifests and the command line stay in English. About shows the version, how to use the window in
+    three steps, and the licence.
+  </p>
+</section>
+
+<section class="section" id="assistants">
+  <h2>AI assistants</h2>
+  <p>
+    A section of Preferences, in versions newer than 0.7.0. Two switches let an assistant app on your
+    computer plan and read files, and make them. Both are off until you turn them on, and only the folders
+    on the list are open to it. Copy setup puts the text for your app on the clipboard and says where it
+    goes. The app starts <code>tfg</code>, the command line, so that has to be on the computer as well.
+    <a href="/docs/mcp/">AI assistants (MCP)</a> says what an assistant can ask for.
   </p>
 </section>
 
@@ -212,10 +226,9 @@
 </section>
 
 <section class="section" id="limits">
-  <h2>What it does not do yet</h2>
+  <h2>When it does not open</h2>
   <p>
-    The window does not open a recipe file. Recipes are a command line thing for now, and the window
-    builds its batches in the form. If the window does not open at all, see
+    The usual reasons and what to do about each are in
     <a href="/docs/install/#window">when the window does not open</a>.
   </p>
 </section>
@@ -250,6 +263,7 @@
         <li><a href="/corrupt-test-files/">Corrupt test files</a></li>
         <li><a href="/sample-files/">Sample files</a></li>
         <li><a href="/test-files-in-ci/">Test files in CI</a></li>
+        <li><a href="/mcp-server-for-testing/">MCP server</a></li>
       </ul>
     </div>
   </div>

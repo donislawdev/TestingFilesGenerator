@@ -175,8 +175,8 @@ type Facts struct {
 	Tools []string
 
 	// Docs is what the documentation lists: every command tfg --help prints
-	// and its own help, the keys of a recipe, the fields of a manifest and the
-	// recipes of the gallery (reference.go).
+	// and its own help, the keys of a recipe, the fields of a manifest, the
+	// recipes of the gallery and what tfg mcp offers (reference.go).
 	Docs DocsFacts
 
 	// Year is fixed rather than taken from the clock. A footer that rendered

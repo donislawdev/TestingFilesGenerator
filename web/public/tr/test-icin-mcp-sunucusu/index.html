@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="content-language" content="tr">
+<title>Test için MCP Sunucusu - Claude, Copilot ve Codex test dosyaları</title>
+<meta name="description" content="Claude, Copilot veya Codex bilgisayarınızda gerçek test dosyaları oluşturur: tam boyutta PDF, DOCX ya da PNG veya CI için bir tarif. Yerel ve siz izin verene dek kapalı.">
+<link rel="canonical" href="https://testingfilesgenerator.donislawdev.com/tr/test-icin-mcp-sunucusu/">
+<link rel="alternate" hreflang="en" href="https://testingfilesgenerator.donislawdev.com/mcp-server-for-testing/">
+<link rel="alternate" hreflang="ar" href="https://testingfilesgenerator.donislawdev.com/ar/mcp-server-for-testing/">
+<link rel="alternate" hreflang="cs" href="https://testingfilesgenerator.donislawdev.com/cs/mcp-server-pro-testovani/">
+<link rel="alternate" hreflang="de" href="https://testingfilesgenerator.donislawdev.com/de/mcp-server-fuer-tests/">
+<link rel="alternate" hreflang="es" href="https://testingfilesgenerator.donislawdev.com/es/servidor-mcp-para-pruebas/">
+<link rel="alternate" hreflang="fr" href="https://testingfilesgenerator.donislawdev.com/fr/serveur-mcp-pour-les-tests/">
+<link rel="alternate" hreflang="hi" href="https://testingfilesgenerator.donislawdev.com/hi/mcp-server-for-testing/">
+<link rel="alternate" hreflang="id" href="https://testingfilesgenerator.donislawdev.com/id/server-mcp-untuk-pengujian/">
+<link rel="alternate" hreflang="it" href="https://testingfilesgenerator.donislawdev.com/it/server-mcp-per-i-test/">
+<link rel="alternate" hreflang="ja" href="https://testingfilesgenerator.donislawdev.com/ja/mcp-server-for-testing/">
+<link rel="alternate" hreflang="ko" href="https://testingfilesgenerator.donislawdev.com/ko/mcp-server-for-testing/">
+<link rel="alternate" hreflang="nl" href="https://testingfilesgenerator.donislawdev.com/nl/mcp-server-voor-testen/">
+<link rel="alternate" hreflang="pl" href="https://testingfilesgenerator.donislawdev.com/pl/serwer-mcp-do-testow/">
+<link rel="alternate" hreflang="pt-BR" href="https://testingfilesgenerator.donislawdev.com/pt-br/servidor-mcp-para-testes/">
+<link rel="alternate" hreflang="ro" href="https://testingfilesgenerator.donislawdev.com/ro/server-mcp-pentru-testare/">
+<link rel="alternate" hreflang="ru" href="https://testingfilesgenerator.donislawdev.com/ru/mcp-server-for-testing/">
+<link rel="alternate" hreflang="th" href="https://testingfilesgenerator.donislawdev.com/th/mcp-server-for-testing/">
+<link rel="alternate" hreflang="tr" href="https://testingfilesgenerator.donislawdev.com/tr/test-icin-mcp-sunucusu/">
+<link rel="alternate" hreflang="uk" href="https://testingfilesgenerator.donislawdev.com/uk/mcp-server-for-testing/">
+<link rel="alternate" hreflang="vi" href="https://testingfilesgenerator.donislawdev.com/vi/may-chu-mcp-cho-kiem-thu/">
+<link rel="alternate" hreflang="zh-Hans" href="https://testingfilesgenerator.donislawdev.com/zh-hans/mcp-server-for-testing/">
+<link rel="alternate" hreflang="zh-Hant" href="https://testingfilesgenerator.donislawdev.com/zh-hant/mcp-server-for-testing/">
+<link rel="alternate" hreflang="x-default" href="https://testingfilesgenerator.donislawdev.com/mcp-server-for-testing/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Testing Files Generator">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Test için MCP Sunucusu - Claude, Copilot ve Codex test dosyaları">
+<meta property="og:description" content="Claude, Copilot veya Codex bilgisayarınızda gerçek test dosyaları oluşturur: tam boyutta PDF, DOCX ya da PNG veya CI için bir tarif. Yerel ve siz izin verene dek kapalı.">
+<meta property="og:url" content="https://testingfilesgenerator.donislawdev.com/tr/test-icin-mcp-sunucusu/">
+<meta property="og:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Testing Files Generator - tam boyutta gerçek test dosyaları ve sisteminizin her birine nasıl tepki vermesi gerektiğini söyleyen bir manifest">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ar_AR">
+<meta property="og:locale:alternate" content="cs_CZ">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="hi_IN">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="nl_NL">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ro_RO">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="th_TH">
+<meta property="og:locale:alternate" content="uk_UA">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Test için MCP Sunucusu - Claude, Copilot ve Codex test dosyaları">
+<meta name="twitter:description" content="Claude, Copilot veya Codex bilgisayarınızda gerçek test dosyaları oluşturur: tam boyutta PDF, DOCX ya da PNG veya CI için bir tarif. Yerel ve siz izin verene dek kapalı.">
+<meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Testing Files Generator - tam boyutta gerçek test dosyaları ve sisteminizin her birine nasıl tepki vermesi gerektiğini söyleyen bir manifest">
+<meta name="theme-color" content="#131417">
+<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Ana sayfa",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com/tr/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "MCP sunucusu",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com\/tr\/test-icin-mcp-sunucusu\/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/tr/">
+      <img src="/assets/icon.png" width="28" height="28" alt="" loading="lazy">
+      <span>Testing Files Generator</span>
+    </a>
+    <nav class="mainnav" aria-label="Ana">
+      <a href="/tr/">Ana sayfa</a>
+      <a href="/tr/bicimler/">Biçimler</a>
+      <a href="/tr/hazir-ayarlar/">Hazır ayarlar</a>
+      <a href="/tr/dokumantasyon/">Dokümantasyon</a>
+      <a href="/tr/kullanim-senaryolari/">Kullanım senaryoları</a>
+      <a href="/tr/tam-boyutta-dosya-olusturma/">Tam boyut</a>
+      <a href="/tr/sss/">SSS</a>
+      <a href="/tr/bozuk-test-dosyalari/">Bozuk dosyalar</a>
+      <a href="/tr/ornek-dosyalar/">Örnek dosyalar</a>
+      <a href="/tr/ci-icinde-test-dosyalari/">CI&#39;da test dosyaları</a>
+      <a href="/tr/test-icin-mcp-sunucusu/" aria-current="page">MCP sunucusu</a>
+    </nav>
+    <details class="langmenu">
+      <summary aria-label="Dil: Türkçe">
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 4 6 4 9.5s-1.4 6.7-4 9.5c-2.6-2.8-4-6-4-9.5s1.4-6.7 4-9.5z"/></svg>
+        <span>Türkçe</span>
+      </summary>
+      <ul class="langlist">
+        <li><a href="/mcp-server-for-testing/" hreflang="en" lang="en" rel="alternate">English</a></li>
+        <li><a href="/ar/mcp-server-for-testing/" hreflang="ar" lang="ar" rel="alternate">العربية</a></li>
+        <li><a href="/cs/mcp-server-pro-testovani/" hreflang="cs" lang="cs" rel="alternate">Čeština</a></li>
+        <li><a href="/de/mcp-server-fuer-tests/" hreflang="de" lang="de" rel="alternate">Deutsch</a></li>
+        <li><a href="/es/servidor-mcp-para-pruebas/" hreflang="es" lang="es" rel="alternate">Español</a></li>
+        <li><a href="/fr/serveur-mcp-pour-les-tests/" hreflang="fr" lang="fr" rel="alternate">Français</a></li>
+        <li><a href="/hi/mcp-server-for-testing/" hreflang="hi" lang="hi" rel="alternate">हिन्दी</a></li>
+        <li><a href="/id/server-mcp-untuk-pengujian/" hreflang="id" lang="id" rel="alternate">Bahasa Indonesia</a></li>
+        <li><a href="/it/server-mcp-per-i-test/" hreflang="it" lang="it" rel="alternate">Italiano</a></li>
+        <li><a href="/ja/mcp-server-for-testing/" hreflang="ja" lang="ja" rel="alternate">日本語</a></li>
+        <li><a href="/ko/mcp-server-for-testing/" hreflang="ko" lang="ko" rel="alternate">한국어</a></li>
+        <li><a href="/nl/mcp-server-voor-testen/" hreflang="nl" lang="nl" rel="alternate">Nederlands</a></li>
+        <li><a href="/pl/serwer-mcp-do-testow/" hreflang="pl" lang="pl" rel="alternate">Polski</a></li>
+        <li><a href="/pt-br/servidor-mcp-para-testes/" hreflang="pt-BR" lang="pt-BR" rel="alternate">Português (Brasil)</a></li>
+        <li><a href="/ro/server-mcp-pentru-testare/" hreflang="ro" lang="ro" rel="alternate">Română</a></li>
+        <li><a href="/ru/mcp-server-for-testing/" hreflang="ru" lang="ru" rel="alternate">Русский</a></li>
+        <li><a href="/th/mcp-server-for-testing/" hreflang="th" lang="th" rel="alternate">ไทย</a></li>
+        <li><a href="/uk/mcp-server-for-testing/" hreflang="uk" lang="uk" rel="alternate">Українська</a></li>
+        <li><a href="/vi/may-chu-mcp-cho-kiem-thu/" hreflang="vi" lang="vi" rel="alternate">Tiếng Việt</a></li>
+        <li><a href="/zh-hans/mcp-server-for-testing/" hreflang="zh-Hans" lang="zh-Hans" rel="alternate">简体中文</a></li>
+        <li><a href="/zh-hant/mcp-server-for-testing/" hreflang="zh-Hant" lang="zh-Hant" rel="alternate">繁體中文</a></li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+<h1>Test için MCP sunucusu: test dosyalarını yapay zekâ asistanınızdan isteyin</h1>
+<p class="lead">
+  Testing Files Generator'ı Claude, Copilot, Codex veya Gemini CLI'ye bağlayın ve testinizin hangi
+  dosyalara ihtiyacı olduğunu söyleyin. Asistan onları planlar, sonra tam söylediğiniz boyutta gerçek
+  PDF'ler, resimler, tablolar ve arşivler oluşturur ya da kendinizin çalıştıracağı bir tarif yazar.
+  Dosyalar sizin bilgisayarınızda oluşturulur.
+</p>
+
+<div class="note">
+  <p class="note-title">Kısa yanıt</p>
+  <p>
+    Test dosyaları için bir klasör oluşturun ve onu <code>tfg mcp allow act --folder ./test-files</code>
+    ile asistana açın. Ardından <code>tfg mcp config claude-code</code>, sunucuyu uygulamanıza ekleyen
+    metni yazdırır. İlk adım olmadan asistan hiçbir şey yapamaz. 0.7.0'dan yeni bir sürüm gerekir,
+    <code>tfg version</code> sizinkini gösterir.
+  </p>
+</div>
+
+<section class="section" id="ask">
+  <p class="eyebrow">Ne isteyebilirsiniz</p>
+  <h2>Kendi sözlerinizle söyleyin</h2>
+  <ul>
+    <li>
+      <strong>"300 KB'lık beş PDF fatura ve 10 MB sınırımızı biraz aşan bir PNG oluştur."</strong> Önce
+      planı görürsünüz. Sonra dosyalar, sisteminizin hangilerini kabul edip hangilerini reddetmesi
+      gerektiğini söyleyen bir manifestle birlikte oluşturulur.
+    </li>
+    <li>
+      <strong>"Bu dosyalar için bana bir tarif yaz, onu CI'da çalıştıracağım."</strong> YAML biçiminde
+      bir tarif alırsınız ve hiçbir dosya oluşturulmaz. Aynı tarif her bilgisayarda aynı baytları verir.
+    </li>
+    <li>
+      <strong>"Bu klasörü oluşturduğumuzdan beri içinde bir şey değişti mi?"</strong> Her dosya
+      manifestiyle karşılaştırılır, eksik ve değişmiş olanlar adıyla söylenir.
+    </li>
+    <li>
+      <strong>"Bu dosyaları API'mize gönderen bir Postman koleksiyonu yaz."</strong> Bruno, k6, JMeter
+      ve curl için de çalışır. Siz çalıştırana kadar hiçbir şey gönderilmez.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="recipe">
+  <p class="eyebrow">Bir örnek</p>
+  <h2>Asistandan bir tarif</h2>
+  <p>
+    Sunucu yukarıdaki ilk isteğe bu tarifle yanıt verir. Onu <code>upload.yaml</code> olarak kaydedin ve
+    asistanla ya da asistansız çalıştırın:
+  </p>
+  <pre><code>version: 1
+targets:
+  - id: invoices
+    format: pdf
+    count: 5
+    size: 300kb
+    expected: accept
+  - id: too_big
+    format: png
+    size: 10485761
+    expected:
+      outcome: reject
+      reason: size_limit
+</code></pre>
+  <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
+  <p>
+    Herhangi bir şey yazılmadan önce isteğin tamamı denetlenir. Bir biçim o kadar küçük olamıyorsa yanıt
+    en küçük boyutunu söyler, böylece asistan size yanlış bir dosya vermek yerine isteği düzeltir.
+  </p>
+</section>
+
+<section class="section" id="start">
+  <p class="eyebrow">Açın</p>
+  <h2>İki adım, ve neye izin verileceğine siz karar verirsiniz</h2>
+  <ol class="steps">
+    <li>
+      <h3>İzin verin</h3>
+      <p>
+        Test dosyaları için bir klasör oluşturun ve açın. <code>act</code> yerine <code>read</code>
+        yazarsanız asistan planlayabilir ve okuyabilir ama dosya oluşturamaz:
+      </p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </li>
+    <li>
+      <h3>Asistanınıza ekleyin</h3>
+      <p>
+        Bu komut uygulamanız için metni yazdırır ve nereye konacağını söyler:
+      </p>
+      <pre><code>tfg mcp config claude-code</code></pre>
+      <p>
+        Bildiği adlar:
+        <code>claude-desktop</code>, <code>claude-code</code>, <code>vs-code</code>, <code>codex</code>, <code>gemini-cli</code>, <code>grok-build</code>, <code>kimi-code</code>, <code>qwen-code</code>, <code>other</code>
+      </p>
+    </li>
+  </ol>
+  <p>
+    Program penceresinde (İngilizce) aynı anahtarlar Preferences, AI assistants altındadır. Her şeyi
+    geri almak için <code>tfg mcp deny</code> çalıştırın.
+  </p>
+</section>
+
+<section class="section" id="safety">
+  <p class="eyebrow">Neye izni var</p>
+  <h2>Varsayılan olarak kapalı ve yalnızca açtığınız klasörlerde</h2>
+  <ul>
+    <li>
+      <strong>Bilgisayarınızda çalışır.</strong> Onu orada asistan uygulaması başlatır. Port açmaz ve
+      kendiliğinden hiçbir yere bağlanmaz.
+    </li>
+    <li>
+      <strong>Açık klasörlerde kalır.</strong> Bir klasördeki bağlantı dışarı çıksa bile başka hiçbir
+      yerde okumaz ve yazmaz.
+    </li>
+    <li>
+      <strong>Dosyalarınız olduğu gibi kalır.</strong> Hiçbir dosyanın üzerine yazmaz ve yalnızca aynı
+      oturumda kendi oluşturduğu dosyaları kaldırabilir.
+    </li>
+    <li>
+      <strong>Asistanın okudukları onu geliştiren şirkete gider.</strong> Dosya adları, planlar ve
+      manifestler konuşmanın parçası olur. Müşteri verisi olan bir klasörü değil, test dosyaları olan
+      bir klasörü açın.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="next">
+  <p class="eyebrow">Sonraki</p>
+  <h2>Buradan nereye gidilir</h2>
+  <ul>
+    <li>
+      <a href="/docs/mcp/" hreflang="en">MCP başvurusu</a> (İngilizce) sunucunun her aracını ve her
+      uygulamanın kurulumunu listeler.
+    </li>
+    <li>
+      <a href="/tr/dosya-yukleme-test-senaryolari/">Yükleme test senaryoları</a> hangi dosyaları
+      istemeye değdiğini gösterir.
+    </li>
+    <li>
+      <a href="/tr/ci-icinde-test-dosyalari/">CI'da test dosyaları</a> tarifin bir hatta nasıl
+      çalıştırılacağını gösterir.
+    </li>
+  </ul>
+  <div class="cta">
+  <a class="button primary" href="https://github.com/donislawdev/TestingFilesGenerator/releases">İndir</a>
+  <a class="button ghost" href="https://github.com/donislawdev/TestingFilesGenerator">Kaynak kodu görüntüle</a>
+</div>
+<p class="cta-note">Ücretsiz ve açık kaynak, GPL-3.0. Kayıt gerekmez. Windows ve macOS indirmeleri imzalıdır ve uyarı vermeden başlar.</p>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-col">
+      <p class="footer-brand">Testing Files Generator 0.7.0</p>
+      <p class="muted">QA için tam boyutta test dosyaları ve sisteminizin her birine nasıl tepki vermesi gerektiğini söyleyen bir manifest.</p>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Proje</p>
+      <ul class="plain">
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator">GitHub&#39;da kaynak kod</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/releases">İndirmeler</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/issues">Sorun bildir</a></li>
+        <li><a href="https://donislawdev.com/support/">Projeyi destekle</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">Sayfalar</p>
+      <ul class="plain">
+        <li><a href="/tr/">Ana sayfa</a></li>
+        <li><a href="/tr/bicimler/">Biçimler</a></li>
+        <li><a href="/tr/hazir-ayarlar/">Hazır ayarlar</a></li>
+        <li><a href="/tr/dokumantasyon/">Dokümantasyon</a></li>
+        <li><a href="/tr/kullanim-senaryolari/">Kullanım senaryoları</a></li>
+        <li><a href="/tr/tam-boyutta-dosya-olusturma/">Tam boyut</a></li>
+        <li><a href="/tr/sss/">SSS</a></li>
+        <li><a href="/tr/bozuk-test-dosyalari/">Bozuk dosyalar</a></li>
+        <li><a href="/tr/ornek-dosyalar/">Örnek dosyalar</a></li>
+        <li><a href="/tr/ci-icinde-test-dosyalari/">CI&#39;da test dosyaları</a></li>
+        <li><a href="/tr/test-icin-mcp-sunucusu/">MCP sunucusu</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-legal">
+    <p class="muted">Telif (C) 2026 DonislawDev. GNU Genel Kamu Lisansı sürüm 3 altında yayımlanmıştır. Ürettiğiniz dosyalar sizindir - lisans aracı kapsar, çıktısını değil.</p>
+    <p class="muted">Bu site hiçbir yerden yazı tipi, betik veya izleyici yüklemez. Çerez bırakmaz.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -150,7 +150,8 @@ var layer = map[string]int{
 
 	"internal/cli": 5,
 	// The server for AI assistants, a surface like the two around it. The
-	// command line starts it, by the edge named below.
+	// command line starts it, and it writes commands as text the way the window
+	// does. Both edges are in the list below.
 	"internal/mcp":           5,
 	"internal/gui":           5,
 	"internal/gui/parts":     5,

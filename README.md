@@ -108,6 +108,10 @@ needs it finds out it exists.
 - **Use a window or the command line** - the same engine in both. The window
   has the presets, several batches at once and the tools, opens a recipe file,
   and speaks English or Polish.
+- **Ask your AI assistant for the files** - Claude, Copilot, Codex and others
+  can plan and make them, or write you a recipe. Off until you allow it, and
+  only in the folders you open. See
+  [AI assistants](#-ai-assistants-mcp).
 - **Work completely offline** - no account, no cloud, no telemetry, no update
   check. The command line binary has no network stack compiled into it at all.
 - **Cost nothing and stay out of your way** - GPL-3.0, and the files you
@@ -135,6 +139,7 @@ reference is below it.
   - [Formats in detail](#-formats-in-detail)
   - [The manifest](#-the-manifest)
   - [The desktop window](#️-the-desktop-window)
+  - [AI assistants (MCP)](#-ai-assistants-mcp)
   - [Using it in CI](#️-using-it-in-ci)
   - [Questions](#-questions)
   - [Where this is](#-where-this-is)
@@ -425,6 +430,7 @@ tfg preset      build a set of files from a named test question
 tfg formats     list the formats this build supports
 tfg damage      list the ways this build can break a file on purpose
 tfg tool        small things to do with files you already have
+tfg mcp         let an AI assistant plan and make files
 tfg version     print the tool version
 tfg license     print the licence and what it means for generated files
 ```
@@ -978,8 +984,9 @@ Six screens - one batch, presets, several batches at once, tools, preferences,
 and about. It shows what a run would cost before writing anything, reports progress
 while it runs, and can be cancelled part way without leaving a half written file
 behind. The window speaks your system's language when it has it (English and
-Polish today) and English otherwise. Preferences lets you choose another, and
-says what the window keeps between runs.
+Polish today) and English otherwise. Preferences lets you choose another,
+says what the window keeps between runs, and has the switches for
+[AI assistants](#-ai-assistants-mcp).
 
 A folder dropped onto the window becomes the output directory, and on the
 Tools screen a file or a folder dropped onto it goes into the box of the chosen
@@ -1022,6 +1029,47 @@ open is refused with the reasons, and the form stays as it was.
   <img src="web/public/assets/window/several-batches.png" width="49%" alt="The Several batches screen of the window, where each batch has its own format, size and damage, with the Open recipe button at the top">
   <img src="web/public/assets/window/tools.png" width="49%" alt="The Tools screen of the window, where the checksum of a file matches the one it was compared with">
 </p>
+
+## 🤖 AI assistants (MCP)
+
+`tfg mcp` is a local MCP server. Connect it to Claude, Copilot, Codex, Gemini
+CLI or another assistant app and say which files your test needs, such as "five
+PDF invoices of 300 KB and one PNG just over our 10 MB limit". The assistant
+shows you the plan, then makes the files with their manifest, or gives you a
+recipe to run yourself.
+
+Nothing works until you allow it. Make a folder for test files, open it, and
+add the text for your app:
+
+```
+mkdir test-files
+tfg mcp allow act --folder ./test-files
+tfg mcp config claude-code
+```
+
+| command | what it does |
+|---|---|
+| `tfg mcp allow read [--folder <dir>]` | let assistants ask what can be made, plan it, and read files in the folder |
+| `tfg mcp allow act [--folder <dir>]` | let them make files in the folder as well |
+| `tfg mcp config <app>` | print the text that adds the server to an app, and where it goes. Without an app it lists the ones it knows |
+| `tfg mcp status [--json]` | say what is allowed now |
+| `tfg mcp deny [act] [--folder <dir>]` | take it back: everything, only making files, or one folder |
+| `tfg mcp` | the server itself, which the app starts |
+
+The window has the same switches under Preferences, AI assistants.
+
+- **It stays on your computer.** The app starts `tfg` there and talks to it
+  directly. No port is opened and no connection is made.
+- **It works only in the folders you open.** A path or a link that leads out of
+  them is refused, and so is opening your home folder or a whole disk.
+- **It never writes over a file**, and it can remove only files it made itself
+  in the same session, after it has shown the list.
+- **What the assistant reads goes to the company that runs it.** File names,
+  plans and manifests become part of your conversation, so open a folder with
+  test files rather than one with customer data.
+
+[AI assistants on the website](https://testingfilesgenerator.donislawdev.com/docs/mcp/)
+lists every tool of the server and the setup of every app.
 
 ## ⚙️ Using it in CI
 
@@ -1155,6 +1203,10 @@ binary does not even have a network stack compiled into it.
 The window has two links, Donate and GitHub, and pressing one hands its address
 to your browser. Your browser makes that connection, if you ask for it. The
 program never opens one.
+
+If you connect an AI assistant to it, the app of that assistant usually works
+over the internet, and what `tfg mcp` answers goes into your conversation. That
+is off until you allow it.
 
 ### Why is a run over thousands of files slower on Windows?
 

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="content-language" content="hi">
+<title>टेस्टिंग के लिए MCP सर्वर - Claude, Copilot, Codex की टेस्ट फ़ाइलें</title>
+<meta name="description" content="Claude, Copilot या Codex आपके कंप्यूटर पर असली टेस्ट फ़ाइलें बनाता है: सटीक आकार की PDF, DOCX या PNG, या CI के लिए रेसिपी। स्थानीय, और आपकी अनुमति तक बंद।">
+<link rel="canonical" href="https://testingfilesgenerator.donislawdev.com/hi/mcp-server-for-testing/">
+<link rel="alternate" hreflang="en" href="https://testingfilesgenerator.donislawdev.com/mcp-server-for-testing/">
+<link rel="alternate" hreflang="ar" href="https://testingfilesgenerator.donislawdev.com/ar/mcp-server-for-testing/">
+<link rel="alternate" hreflang="cs" href="https://testingfilesgenerator.donislawdev.com/cs/mcp-server-pro-testovani/">
+<link rel="alternate" hreflang="de" href="https://testingfilesgenerator.donislawdev.com/de/mcp-server-fuer-tests/">
+<link rel="alternate" hreflang="es" href="https://testingfilesgenerator.donislawdev.com/es/servidor-mcp-para-pruebas/">
+<link rel="alternate" hreflang="fr" href="https://testingfilesgenerator.donislawdev.com/fr/serveur-mcp-pour-les-tests/">
+<link rel="alternate" hreflang="hi" href="https://testingfilesgenerator.donislawdev.com/hi/mcp-server-for-testing/">
+<link rel="alternate" hreflang="id" href="https://testingfilesgenerator.donislawdev.com/id/server-mcp-untuk-pengujian/">
+<link rel="alternate" hreflang="it" href="https://testingfilesgenerator.donislawdev.com/it/server-mcp-per-i-test/">
+<link rel="alternate" hreflang="ja" href="https://testingfilesgenerator.donislawdev.com/ja/mcp-server-for-testing/">
+<link rel="alternate" hreflang="ko" href="https://testingfilesgenerator.donislawdev.com/ko/mcp-server-for-testing/">
+<link rel="alternate" hreflang="nl" href="https://testingfilesgenerator.donislawdev.com/nl/mcp-server-voor-testen/">
+<link rel="alternate" hreflang="pl" href="https://testingfilesgenerator.donislawdev.com/pl/serwer-mcp-do-testow/">
+<link rel="alternate" hreflang="pt-BR" href="https://testingfilesgenerator.donislawdev.com/pt-br/servidor-mcp-para-testes/">
+<link rel="alternate" hreflang="ro" href="https://testingfilesgenerator.donislawdev.com/ro/server-mcp-pentru-testare/">
+<link rel="alternate" hreflang="ru" href="https://testingfilesgenerator.donislawdev.com/ru/mcp-server-for-testing/">
+<link rel="alternate" hreflang="th" href="https://testingfilesgenerator.donislawdev.com/th/mcp-server-for-testing/">
+<link rel="alternate" hreflang="tr" href="https://testingfilesgenerator.donislawdev.com/tr/test-icin-mcp-sunucusu/">
+<link rel="alternate" hreflang="uk" href="https://testingfilesgenerator.donislawdev.com/uk/mcp-server-for-testing/">
+<link rel="alternate" hreflang="vi" href="https://testingfilesgenerator.donislawdev.com/vi/may-chu-mcp-cho-kiem-thu/">
+<link rel="alternate" hreflang="zh-Hans" href="https://testingfilesgenerator.donislawdev.com/zh-hans/mcp-server-for-testing/">
+<link rel="alternate" hreflang="zh-Hant" href="https://testingfilesgenerator.donislawdev.com/zh-hant/mcp-server-for-testing/">
+<link rel="alternate" hreflang="x-default" href="https://testingfilesgenerator.donislawdev.com/mcp-server-for-testing/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Testing Files Generator">
+<meta property="og:locale" content="hi_IN">
+<meta property="og:title" content="टेस्टिंग के लिए MCP सर्वर - Claude, Copilot, Codex की टेस्ट फ़ाइलें">
+<meta property="og:description" content="Claude, Copilot या Codex आपके कंप्यूटर पर असली टेस्ट फ़ाइलें बनाता है: सटीक आकार की PDF, DOCX या PNG, या CI के लिए रेसिपी। स्थानीय, और आपकी अनुमति तक बंद।">
+<meta property="og:url" content="https://testingfilesgenerator.donislawdev.com/hi/mcp-server-for-testing/">
+<meta property="og:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Testing Files Generator - सटीक आकार की असली टेस्ट फ़ाइलें, और एक मैनिफ़ेस्ट जो बताता है कि आपके सिस्टम को हर फ़ाइल पर क्या प्रतिक्रिया देनी चाहिए">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ar_AR">
+<meta property="og:locale:alternate" content="cs_CZ">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="nl_NL">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="ro_RO">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="th_TH">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:locale:alternate" content="uk_UA">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="टेस्टिंग के लिए MCP सर्वर - Claude, Copilot, Codex की टेस्ट फ़ाइलें">
+<meta name="twitter:description" content="Claude, Copilot या Codex आपके कंप्यूटर पर असली टेस्ट फ़ाइलें बनाता है: सटीक आकार की PDF, DOCX या PNG, या CI के लिए रेसिपी। स्थानीय, और आपकी अनुमति तक बंद।">
+<meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Testing Files Generator - सटीक आकार की असली टेस्ट फ़ाइलें, और एक मैनिफ़ेस्ट जो बताता है कि आपके सिस्टम को हर फ़ाइल पर क्या प्रतिक्रिया देनी चाहिए">
+<meta name="theme-color" content="#131417">
+<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "होम",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com/hi/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "MCP सर्वर",
+      "item": "https:\/\/testingfilesgenerator.donislawdev.com\/hi\/mcp-server-for-testing\/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">सामग्री पर जाएँ</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/hi/">
+      <img src="/assets/icon.png" width="28" height="28" alt="" loading="lazy">
+      <span>Testing Files Generator</span>
+    </a>
+    <nav class="mainnav" aria-label="मुख्य मेनू">
+      <a href="/hi/">होम</a>
+      <a href="/hi/formats/">फ़ॉर्मैट</a>
+      <a href="/hi/presets/">प्रीसेट</a>
+      <a href="/hi/docs/">दस्तावेज़ीकरण</a>
+      <a href="/hi/use-cases/">उपयोग के मामले</a>
+      <a href="/hi/create-file-exact-size/">सटीक आकार</a>
+      <a href="/hi/faq/">FAQ</a>
+      <a href="/hi/corrupt-test-files/">खराब फ़ाइलें</a>
+      <a href="/hi/sample-files/">सैंपल फ़ाइलें</a>
+      <a href="/hi/test-files-in-ci/">CI में टेस्ट फ़ाइलें</a>
+      <a href="/hi/mcp-server-for-testing/" aria-current="page">MCP सर्वर</a>
+    </nav>
+    <details class="langmenu">
+      <summary aria-label="भाषा: हिन्दी">
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 4 6 4 9.5s-1.4 6.7-4 9.5c-2.6-2.8-4-6-4-9.5s1.4-6.7 4-9.5z"/></svg>
+        <span>हिन्दी</span>
+      </summary>
+      <ul class="langlist">
+        <li><a href="/mcp-server-for-testing/" hreflang="en" lang="en" rel="alternate">English</a></li>
+        <li><a href="/ar/mcp-server-for-testing/" hreflang="ar" lang="ar" rel="alternate">العربية</a></li>
+        <li><a href="/cs/mcp-server-pro-testovani/" hreflang="cs" lang="cs" rel="alternate">Čeština</a></li>
+        <li><a href="/de/mcp-server-fuer-tests/" hreflang="de" lang="de" rel="alternate">Deutsch</a></li>
+        <li><a href="/es/servidor-mcp-para-pruebas/" hreflang="es" lang="es" rel="alternate">Español</a></li>
+        <li><a href="/fr/serveur-mcp-pour-les-tests/" hreflang="fr" lang="fr" rel="alternate">Français</a></li>
+        <li><a href="/id/server-mcp-untuk-pengujian/" hreflang="id" lang="id" rel="alternate">Bahasa Indonesia</a></li>
+        <li><a href="/it/server-mcp-per-i-test/" hreflang="it" lang="it" rel="alternate">Italiano</a></li>
+        <li><a href="/ja/mcp-server-for-testing/" hreflang="ja" lang="ja" rel="alternate">日本語</a></li>
+        <li><a href="/ko/mcp-server-for-testing/" hreflang="ko" lang="ko" rel="alternate">한국어</a></li>
+        <li><a href="/nl/mcp-server-voor-testen/" hreflang="nl" lang="nl" rel="alternate">Nederlands</a></li>
+        <li><a href="/pl/serwer-mcp-do-testow/" hreflang="pl" lang="pl" rel="alternate">Polski</a></li>
+        <li><a href="/pt-br/servidor-mcp-para-testes/" hreflang="pt-BR" lang="pt-BR" rel="alternate">Português (Brasil)</a></li>
+        <li><a href="/ro/server-mcp-pentru-testare/" hreflang="ro" lang="ro" rel="alternate">Română</a></li>
+        <li><a href="/ru/mcp-server-for-testing/" hreflang="ru" lang="ru" rel="alternate">Русский</a></li>
+        <li><a href="/th/mcp-server-for-testing/" hreflang="th" lang="th" rel="alternate">ไทย</a></li>
+        <li><a href="/tr/test-icin-mcp-sunucusu/" hreflang="tr" lang="tr" rel="alternate">Türkçe</a></li>
+        <li><a href="/uk/mcp-server-for-testing/" hreflang="uk" lang="uk" rel="alternate">Українська</a></li>
+        <li><a href="/vi/may-chu-mcp-cho-kiem-thu/" hreflang="vi" lang="vi" rel="alternate">Tiếng Việt</a></li>
+        <li><a href="/zh-hans/mcp-server-for-testing/" hreflang="zh-Hans" lang="zh-Hans" rel="alternate">简体中文</a></li>
+        <li><a href="/zh-hant/mcp-server-for-testing/" hreflang="zh-Hant" lang="zh-Hant" rel="alternate">繁體中文</a></li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+<h1>टेस्टिंग के लिए MCP सर्वर: अपने AI सहायक से टेस्ट फ़ाइलें माँगें</h1>
+<p class="lead">
+  Testing Files Generator को Claude, Copilot, Codex या Gemini CLI से जोड़ें और बताएँ कि आपके टेस्ट को
+  कौन-सी फ़ाइलें चाहिए। सहायक पहले योजना बनाता है, फिर ठीक आपके बताए आकार की असली PDF, चित्र, स्प्रेडशीट
+  और आर्काइव बनाता है, या एक रेसिपी लिखता है जिसे आप ख़ुद चलाते हैं। फ़ाइलें आपके कंप्यूटर पर बनती हैं।
+</p>
+
+<div class="note">
+  <p class="note-title">छोटा जवाब</p>
+  <p>
+    टेस्ट फ़ाइलों के लिए एक फ़ोल्डर बनाएँ और <code>tfg mcp allow act --folder ./test-files</code> से उसे
+    सहायक के लिए खोलें। फिर <code>tfg mcp config claude-code</code> वह पाठ दिखाता है जो सर्वर को आपके ऐप
+    में जोड़ता है। पहले कदम के बिना सहायक कुछ नहीं कर सकता। 0.7.0 से नया संस्करण चाहिए, और
+    <code>tfg version</code> आपका संस्करण दिखाता है।
+  </p>
+</div>
+
+<section class="section" id="ask">
+  <p class="eyebrow">क्या माँगें</p>
+  <h2>अपने शब्दों में कहें</h2>
+  <ul>
+    <li>
+      <strong>"300 KB के पाँच PDF इनवॉइस और हमारी 10 MB सीमा से ज़रा बड़ा एक PNG बनाओ।"</strong> पहले आप
+      योजना देखते हैं। फिर फ़ाइलें बनती हैं, साथ में एक मैनिफ़ेस्ट जो बताता है कि आपके सिस्टम को कौन-सी
+      स्वीकार करनी चाहिए और कौन-सी अस्वीकार।
+    </li>
+    <li>
+      <strong>"इन फ़ाइलों की रेसिपी लिख दो, मैं इसे CI में चलाऊँगा।"</strong> आपको YAML में रेसिपी मिलती
+      है और कोई फ़ाइल नहीं बनती। वही रेसिपी हर कंप्यूटर पर वही बाइट देती है।
+    </li>
+    <li>
+      <strong>"इस फ़ोल्डर को बनाने के बाद से क्या इसमें कुछ बदला है?"</strong> हर फ़ाइल की तुलना उसके
+      मैनिफ़ेस्ट से होती है, और गायब तथा बदली हुई फ़ाइलों के नाम बताए जाते हैं।
+    </li>
+    <li>
+      <strong>"एक Postman कलेक्शन लिखो जो ये फ़ाइलें हमारे API को भेजे।"</strong> यह Bruno, k6, JMeter
+      और curl के लिए भी चलता है। जब तक आप इसे नहीं चलाते, कुछ नहीं भेजा जाता।
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="recipe">
+  <p class="eyebrow">एक उदाहरण</p>
+  <h2>सहायक की दी हुई रेसिपी</h2>
+  <p>
+    ऊपर के पहले अनुरोध पर सर्वर इसी रेसिपी से जवाब देता है। इसे <code>upload.yaml</code> नाम से सहेजें
+    और चलाएँ, सहायक के साथ या उसके बिना:
+  </p>
+  <pre><code>version: 1
+targets:
+  - id: invoices
+    format: pdf
+    count: 5
+    size: 300kb
+    expected: accept
+  - id: too_big
+    format: png
+    size: 10485761
+    expected:
+      outcome: reject
+      reason: size_limit
+</code></pre>
+  <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
+  <p>
+    कुछ भी लिखने से पहले पूरे अनुरोध की जाँच होती है। जब कोई फ़ॉर्मैट इतना छोटा नहीं हो सकता, तो जवाब
+    उसका सबसे छोटा आकार बताता है, इसलिए सहायक ग़लत फ़ाइल देने के बजाय अनुरोध सुधारता है।
+  </p>
+</section>
+
+<section class="section" id="start">
+  <p class="eyebrow">चालू करें</p>
+  <h2>दो कदम, और क्या करने देना है यह आप तय करते हैं</h2>
+  <ol class="steps">
+    <li>
+      <h3>अनुमति दें</h3>
+      <p>
+        टेस्ट फ़ाइलों के लिए एक फ़ोल्डर बनाएँ और उसे खोलें। <code>act</code> की जगह <code>read</code>
+        देने पर सहायक योजना बना सकता है और पढ़ सकता है, पर फ़ाइलें नहीं बना सकता:
+      </p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </li>
+    <li>
+      <h3>अपने सहायक में जोड़ें</h3>
+      <p>
+        यह कमांड आपके ऐप के लिए पाठ दिखाता है और बताता है कि उसे कहाँ रखना है:
+      </p>
+      <pre><code>tfg mcp config claude-code</code></pre>
+      <p>
+        जो नाम यह जानता है:
+        <code>claude-desktop</code>, <code>claude-code</code>, <code>vs-code</code>, <code>codex</code>, <code>gemini-cli</code>, <code>grok-build</code>, <code>kimi-code</code>, <code>qwen-code</code>, <code>other</code>
+      </p>
+    </li>
+  </ol>
+  <p>
+    प्रोग्राम की विंडो (अंग्रेज़ी में) में यही स्विच Preferences, AI assistants के नीचे हैं। सब कुछ वापस
+    लेने के लिए <code>tfg mcp deny</code> चलाएँ।
+  </p>
+</section>
+
+<section class="section" id="safety">
+  <p class="eyebrow">यह क्या कर सकता है</p>
+  <h2>डिफ़ॉल्ट रूप से बंद, और केवल उन फ़ोल्डरों में जिन्हें आप खोलते हैं</h2>
+  <ul>
+    <li>
+      <strong>यह आपके कंप्यूटर पर चलता है।</strong> वहाँ इसे सहायक का ऐप शुरू करता है। यह कोई पोर्ट नहीं
+      खोलता और अपने आप किसी से नहीं जुड़ता।
+    </li>
+    <li>
+      <strong>यह खुले फ़ोल्डरों में ही रहता है।</strong> यह और कहीं न पढ़ता है न लिखता है, तब भी नहीं जब
+      फ़ोल्डर के भीतर का कोई लिंक बाहर ले जाता हो।
+    </li>
+    <li>
+      <strong>आपकी फ़ाइलें जैसी हैं वैसी ही रहती हैं।</strong> यह कभी किसी फ़ाइल को अधिलेखित नहीं करता,
+      और केवल वही फ़ाइलें हटा सकता है जो इसने उसी सत्र में ख़ुद बनाई हों।
+    </li>
+    <li>
+      <strong>सहायक जो पढ़ता है, वह उसे बनाने वाली कंपनी तक जाता है।</strong> फ़ाइलों के नाम, योजनाएँ और
+      मैनिफ़ेस्ट बातचीत का हिस्सा बन जाते हैं। टेस्ट फ़ाइलों वाला फ़ोल्डर खोलें, ग्राहकों के डेटा वाला
+      नहीं।
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="next">
+  <p class="eyebrow">आगे</p>
+  <h2>यहाँ से कहाँ जाएँ</h2>
+  <ul>
+    <li>
+      <a href="/docs/mcp/" hreflang="en">MCP संदर्भ</a> (अंग्रेज़ी में) सर्वर का हर टूल और हर ऐप का
+      सेटअप बताता है।
+    </li>
+    <li>
+      <a href="/hi/file-upload-test-cases/">अपलोड टेस्ट केस</a> दिखाते हैं कि कौन-सी फ़ाइलें माँगना काम
+      का है।
+    </li>
+    <li>
+      <a href="/hi/test-files-in-ci/">CI में टेस्ट फ़ाइलें</a> दिखाता है कि रेसिपी को पाइपलाइन में कैसे
+      चलाएँ।
+    </li>
+  </ul>
+  <div class="cta">
+  <a class="button primary" href="https://github.com/donislawdev/TestingFilesGenerator/releases">डाउनलोड करें</a>
+  <a class="button ghost" href="https://github.com/donislawdev/TestingFilesGenerator">सोर्स कोड देखें</a>
+</div>
+<p class="cta-note">मुफ़्त और ओपन सोर्स, GPL-3.0। साइन अप की ज़रूरत नहीं। Windows और macOS के डाउनलोड हस्ताक्षरित हैं और बिना चेतावनी के शुरू होते हैं।</p>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-col">
+      <p class="footer-brand">Testing Files Generator 0.7.0</p>
+      <p class="muted">QA के लिए सटीक आकार की टेस्ट फ़ाइलें, और एक मैनिफ़ेस्ट जो बताता है कि आपके सिस्टम को हर फ़ाइल पर क्या प्रतिक्रिया देनी चाहिए।</p>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">प्रोजेक्ट</p>
+      <ul class="plain">
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator">GitHub पर सोर्स कोड</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/releases">डाउनलोड</a></li>
+        <li><a href="https://github.com/donislawdev/TestingFilesGenerator/issues">समस्या बताएँ</a></li>
+        <li><a href="https://donislawdev.com/support/">प्रोजेक्ट का समर्थन करें</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <p class="footer-head">पेज</p>
+      <ul class="plain">
+        <li><a href="/hi/">होम</a></li>
+        <li><a href="/hi/formats/">फ़ॉर्मैट</a></li>
+        <li><a href="/hi/presets/">प्रीसेट</a></li>
+        <li><a href="/hi/docs/">दस्तावेज़ीकरण</a></li>
+        <li><a href="/hi/use-cases/">उपयोग के मामले</a></li>
+        <li><a href="/hi/create-file-exact-size/">सटीक आकार</a></li>
+        <li><a href="/hi/faq/">FAQ</a></li>
+        <li><a href="/hi/corrupt-test-files/">खराब फ़ाइलें</a></li>
+        <li><a href="/hi/sample-files/">सैंपल फ़ाइलें</a></li>
+        <li><a href="/hi/test-files-in-ci/">CI में टेस्ट फ़ाइलें</a></li>
+        <li><a href="/hi/mcp-server-for-testing/">MCP सर्वर</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-legal">
+    <p class="muted">Copyright (C) 2026 DonislawDev। GNU जनरल पब्लिक लाइसेंस, संस्करण 3 के तहत जारी। आपकी बनाई फ़ाइलें आपकी हैं - लाइसेंस टूल पर लागू होता है, उसके आउटपुट पर नहीं।</p>
+    <p class="muted">यह साइट कहीं से भी फ़ॉन्ट, स्क्रिप्ट या ट्रैकर लोड नहीं करती। यह कोई कुकी नहीं लगाती।</p>
+  </div>
+</footer>
+</body>
+</html>

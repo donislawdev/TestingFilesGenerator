@@ -111,6 +111,7 @@
       <a href="/de/beschaedigte-testdateien/">Beschädigte Dateien</a>
       <a href="/de/beispieldateien/">Beispieldateien</a>
       <a href="/de/testdateien-in-ci/">Testdateien in CI</a>
+      <a href="/de/mcp-server-fuer-tests/">MCP-Server</a>
     </nav>
     <details class="langmenu">
       <summary aria-label="Sprache: Deutsch">
@@ -205,6 +206,14 @@
     </div>
   </details>
   <details class="qa">
+    <summary><h2>Kann mein KI-Assistent die Testdateien erzeugen?</h2></summary>
+    <div class="qa-body">
+      <p>Ja, in Claude, Copilot, Codex, Gemini CLI und anderen Apps, die einen MCP-Server annehmen. Er ist aus, bis du ihn erlaubst, arbeitet nur in den Ordnern, die du öffnest, und kann statt der Dateien ein Rezept schreiben. Nötig ist eine neuere Version als 0.7.0.</p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </div>
+  </details>
+  <details class="qa">
     <summary><h2>Welche Formate kommen als Nächstes?</h2></summary>
     <div class="qa-body">
       <p>7z und mp3. 34 Formate funktionieren heute durchgängig.</p>
@@ -277,6 +286,11 @@
     },
     {
       "@type": "Question",
+      "name": "Kann mein KI-Assistent die Testdateien erzeugen?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Ja, in Claude, Copilot, Codex, Gemini CLI und anderen Apps, die einen MCP-Server annehmen. Er ist aus, bis du ihn erlaubst, arbeitet nur in den Ordnern, die du öffnest, und kann statt der Dateien ein Rezept schreiben. Nötig ist eine neuere Version als 0.7.0." }
+    },
+    {
+      "@type": "Question",
       "name": "Welche Formate kommen als Nächstes?",
       "acceptedAnswer": { "@type": "Answer", "text": "7z und mp3. 34 Formate funktionieren heute durchgängig." }
     },
@@ -344,6 +358,7 @@
         <li><a href="/de/beschaedigte-testdateien/">Beschädigte Dateien</a></li>
         <li><a href="/de/beispieldateien/">Beispieldateien</a></li>
         <li><a href="/de/testdateien-in-ci/">Testdateien in CI</a></li>
+        <li><a href="/de/mcp-server-fuer-tests/">MCP-Server</a></li>
       </ul>
     </div>
   </div>

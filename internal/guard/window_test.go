@@ -2,6 +2,7 @@ package guard
 
 import (
 	"image"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"sync"
@@ -14,6 +15,7 @@ import (
 	"fyne.io/fyne/v2/test"
 	"fyne.io/fyne/v2/widget"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/assistants"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
@@ -124,6 +126,8 @@ type fakeHost struct {
 
 	kept       *keptInMemory
 	remembered window.Remembered
+	// assistants is where this window keeps what AI assistants may do.
+	assistants assistants.Store
 
 	// hold parks the worker just before it reports, so that a guard can read
 	// the screen while a run is going. Nil unless a guard asked for one.
@@ -253,6 +257,7 @@ func newFakeHost(t *testing.T) *fakeHost {
 	// line too and left the function calling itself. Nothing but reading the
 	// result caught it - go vet compiles infinite recursion happily.
 	h := &fakeHost{}
+	h.assistants = assistants.At(filepath.Join(t.TempDir(), "assistants.json"))
 	t.Cleanup(func() { join(h) })
 	return h
 }
@@ -451,6 +456,10 @@ func (h *fakeHost) Remembered() window.Remembered {
 
 // SettingsFolder is a made up folder, so a guard can find it on the screen.
 func (h *fakeHost) SettingsFolder() string { return fakeSettingsFolder }
+
+// Assistants is a permission file of this window alone, in a folder that goes
+// with the guard. Nothing is allowed until a guard writes it.
+func (h *fakeHost) Assistants() assistants.Store { return h.assistants }
 
 // SystemLanguage is what a guard set, English when it set nothing - the
 // answer the toolkit gives a system that says nothing usable.

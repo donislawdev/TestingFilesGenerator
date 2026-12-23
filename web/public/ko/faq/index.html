@@ -111,6 +111,7 @@
       <a href="/ko/corrupt-test-files/">손상 파일</a>
       <a href="/ko/sample-files/">샘플 파일</a>
       <a href="/ko/test-files-in-ci/">CI의 테스트 파일</a>
+      <a href="/ko/mcp-server-for-testing/">MCP 서버</a>
     </nav>
     <details class="langmenu">
       <summary aria-label="언어: 한국어">
@@ -204,6 +205,14 @@
     </div>
   </details>
   <details class="qa">
+    <summary><h2>AI 어시스턴트가 테스트 파일을 만들 수 있나요?</h2></summary>
+    <div class="qa-body">
+      <p>네, Claude, Copilot, Codex, Gemini CLI와 MCP 서버를 받는 다른 앱에서 됩니다. 허용하기 전에는 꺼져 있고, 연 폴더 안에서만 작동하며, 파일 대신 레시피를 쓸 수도 있습니다. 0.7.0보다 새로운 버전이 필요합니다.</p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </div>
+  </details>
+  <details class="qa">
     <summary><h2>다음에는 어떤 형식이 추가되나요?</h2></summary>
     <div class="qa-body">
       <p>7z와 mp3입니다. 현재 34가지 형식이 처음부터 끝까지 동작합니다.</p>
@@ -276,6 +285,11 @@
     },
     {
       "@type": "Question",
+      "name": "AI 어시스턴트가 테스트 파일을 만들 수 있나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "네, Claude, Copilot, Codex, Gemini CLI와 MCP 서버를 받는 다른 앱에서 됩니다. 허용하기 전에는 꺼져 있고, 연 폴더 안에서만 작동하며, 파일 대신 레시피를 쓸 수도 있습니다. 0.7.0보다 새로운 버전이 필요합니다." }
+    },
+    {
+      "@type": "Question",
       "name": "다음에는 어떤 형식이 추가되나요?",
       "acceptedAnswer": { "@type": "Answer", "text": "7z와 mp3입니다. 현재 34가지 형식이 처음부터 끝까지 동작합니다." }
     },
@@ -341,6 +355,7 @@
         <li><a href="/ko/corrupt-test-files/">손상 파일</a></li>
         <li><a href="/ko/sample-files/">샘플 파일</a></li>
         <li><a href="/ko/test-files-in-ci/">CI의 테스트 파일</a></li>
+        <li><a href="/ko/mcp-server-for-testing/">MCP 서버</a></li>
       </ul>
     </div>
   </div>

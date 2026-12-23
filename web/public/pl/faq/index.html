@@ -111,6 +111,7 @@
       <a href="/pl/uszkodzone-pliki-testowe/">Uszkodzone pliki</a>
       <a href="/pl/przykladowe-pliki/">Przykładowe pliki</a>
       <a href="/pl/pliki-testowe-w-ci/">Pliki testowe w CI</a>
+      <a href="/pl/serwer-mcp-do-testow/">Serwer MCP</a>
     </nav>
     <details class="langmenu">
       <summary aria-label="Język: Polski">
@@ -205,6 +206,14 @@
     </div>
   </details>
   <details class="qa">
+    <summary><h2>Czy mój asystent AI może zrobić pliki testowe?</h2></summary>
+    <div class="qa-body">
+      <p>Tak, w Claude, Copilocie, Codexie, Gemini CLI i innych aplikacjach, które przyjmują serwer MCP. Jest wyłączony, dopóki na niego nie pozwolisz, działa tylko w folderach, które otworzysz, i zamiast plików może napisać przepis. Potrzebuje wersji nowszej niż 0.7.0.</p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </div>
+  </details>
+  <details class="qa">
     <summary><h2>Jakie formaty są następne w kolejce?</h2></summary>
     <div class="qa-body">
       <p>7z i mp3. Formatów działających dziś od początku do końca jest 34.</p>
@@ -277,6 +286,11 @@
     },
     {
       "@type": "Question",
+      "name": "Czy mój asystent AI może zrobić pliki testowe?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Tak, w Claude, Copilocie, Codexie, Gemini CLI i innych aplikacjach, które przyjmują serwer MCP. Jest wyłączony, dopóki na niego nie pozwolisz, działa tylko w folderach, które otworzysz, i zamiast plików może napisać przepis. Potrzebuje wersji nowszej niż 0.7.0." }
+    },
+    {
+      "@type": "Question",
       "name": "Jakie formaty są następne w kolejce?",
       "acceptedAnswer": { "@type": "Answer", "text": "7z i mp3. Formatów działających dziś od początku do końca jest 34." }
     },
@@ -343,6 +357,7 @@
         <li><a href="/pl/uszkodzone-pliki-testowe/">Uszkodzone pliki</a></li>
         <li><a href="/pl/przykladowe-pliki/">Przykładowe pliki</a></li>
         <li><a href="/pl/pliki-testowe-w-ci/">Pliki testowe w CI</a></li>
+        <li><a href="/pl/serwer-mcp-do-testow/">Serwer MCP</a></li>
       </ul>
     </div>
   </div>

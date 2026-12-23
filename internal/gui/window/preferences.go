@@ -28,7 +28,7 @@ type Preferences struct {
 	host Host
 	// leave closes the window the way the close button does - runs stopped,
 	// the folder written down - which Window.Close alone does not do.
-	leave func()
+	leave func(again bool)
 	// busy says whether files are being made on any screen.
 	busy func() bool
 
@@ -42,14 +42,16 @@ type Preferences struct {
 	forget    *parts.Button
 	forgotten *parts.QuietText
 
-	// memory is the section that says how much memory a run may take.
-	memory *memoryPreference
+	// memory is the section that says how much memory a run may take, and
+	// assistants the one that says what an AI assistant may do.
+	memory     *memoryPreference
+	assistants *assistantsPreference
 
-	object fyne.CanvasObject
+	object *parts.Scroll
 }
 
 // NewPreferences builds the screen.
-func NewPreferences(h Host, leave func(), busy func() bool) *Preferences {
+func NewPreferences(h Host, leave func(again bool), busy func() bool) *Preferences {
 	p := &Preferences{host: h, leave: leave, busy: busy}
 	p.choices = choicesFor(text.Languages(), h.SystemLanguage())
 
@@ -84,13 +86,40 @@ func NewPreferences(h Host, leave func(), busy func() bool) *Preferences {
 		p.forgotten,
 	)
 	p.memory = newMemoryPreference(h)
-	page := parts.Screen(parts.Titled(text.TabPreferences(), text.SubtitlePreferences()), language, p.memory.object, remembered)
+	p.assistants = newAssistantsPreference(h)
+	page := parts.Screen(parts.Titled(text.TabPreferences(), text.SubtitlePreferences()), language, p.memory.object, p.assistants.object, remembered)
 	p.object = parts.VScroll(page)
 	return p
 }
 
 // Object is the screen, for the tab that holds it.
 func (p *Preferences) Object() fyne.CanvasObject { return p.object }
+
+// ComeBackTo is told when the person moves to this screen. What assistants may
+// do is read again then, because tfg mcp writes it as well.
+func (p *Preferences) ComeBackTo() { p.assistants.lookAgain() }
+
+// Settled waits for what this screen does on a worker.
+func (p *Preferences) Settled() {
+	p.assistants.setup.looking.Wait()
+	p.Stop()
+}
+
+// Saving is whether a change of what assistants may do is still being written,
+// and Stop waits until it is. A window that closed before that would leave the
+// permission on for a person who has just switched it off. NotSaved is whether
+// the change could not be written, which leaves it on just the same.
+func (p *Preferences) Saving() bool   { return p.assistants.changes.saving() }
+func (p *Preferences) Stop()          { p.assistants.changes.writing.Wait() }
+func (p *Preferences) NotSaved() bool { return p.assistants.failed.why != nil }
+
+// KeptOpen is told that the window stayed open because a change was not saved.
+// The section that says why is far down this screen, so the screen moves to it.
+func (p *Preferences) KeptOpen() {
+	p.assistants.failed.keptOpen = true
+	p.assistants.lookAgain()
+	parts.Reveal(p.object, p.assistants.fields.Lookup(settingAssistantRead).Control)
+}
 
 // BusyChanged is told when files start or stop being made on any screen.
 func (p *Preferences) BusyChanged() { p.refresh() }
@@ -122,8 +151,7 @@ func (p *Preferences) restartNow() {
 		p.refresh()
 		return
 	}
-	p.host.RestartWhenClosed()
-	p.leave()
+	p.leave(true)
 }
 
 // forgetNow removes what the window keeps and says it did. The list goes back

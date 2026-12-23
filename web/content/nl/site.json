@@ -75,6 +75,13 @@
       "description": "Genereer testbestanden in de pipeline in plaats van binaire bestanden te committen: GitHub Actions-workflow, GitLab-job, afsluitcodes en de PowerShell-valkuil."
     },
     {
+      "key": "mcp",
+      "slug": "mcp-server-voor-testen",
+      "nav": "MCP-server",
+      "title": "MCP-server voor testen - testbestanden voor Claude en Copilot",
+      "description": "Claude, Copilot of Codex maakt echte testbestanden op je computer: PDF, DOCX of PNG van een exacte grootte, of een recept voor CI. Lokaal en uit tot je het toestaat."
+    },
+    {
       "key": "upload-tests",
       "slug": "testgevallen-bestandsupload",
       "nav": "Testgevallen upload",
@@ -410,6 +417,11 @@
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
+      "q": "Kan mijn AI-assistent de testbestanden maken?",
+      "a": "Ja, in Claude, Copilot, Codex, Gemini CLI en andere apps die een MCP-server accepteren. Hij staat uit tot je hem toestaat, werkt alleen in de mappen die je opent en kan een recept schrijven in plaats van de bestanden. Hij heeft een nieuwere versie dan 0.7.0 nodig.",
+      "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
+    },
+    {
       "q": "Welke formaten komen er nog?",
       "a": "7z en mp3. Vandaag werken {{ .Facts.FormatCount }} formaten van begin tot eind."
     },
@@ -472,6 +484,10 @@
       "guide-window": {
         "title": "Desktopapp",
         "text": "Het venster, scherm voor scherm."
+      },
+      "guide-mcp": {
+        "title": "AI-assistenten (MCP)",
+        "text": "Elk hulpmiddel van de MCP-server, wat je toestaat en de instelling van elke app."
       }
     }
   }

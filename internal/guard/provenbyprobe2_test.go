@@ -204,11 +204,28 @@ var probedPart2 = map[string]string{
 	"TestThePermissionIsGivenAndTakenBackFromTheCommandLine": "it reads the settings after every command, the refused ones included, so a command that does nothing fails too.",
 	"TestTheTextForEveryAssistantAppStartsThisProgram":       "it parses the text the way the app does and compares the program with the one asked for, from a path holding quotes and a control character.",
 	"TestTheServerCommandSaysWhatItIsToAPersonWhoTypesIt":    "red without the check of who is on the other end: the server starts and says nothing.",
-	// The recipe an assistant hands over, 2026-12-22. Broken with tools/break-once.py, the tree untouched.
+	// The recipe an assistant hands over, and the AI assistants section of the
+	// window, 2026-12-22. Broken with tools/break-once.py, the tree untouched.
 	"TestTheRecipeAnAssistantHandsOverMakesTheSameFiles": "broken on 2026-12-22 by leaving a recipe put together from fields " +
 		"out of the answer, and by answering it two bytes short: red both times.",
 	"TestARecipeIsHandedOverWhileNothingMayBeWritten": "broken on 2026-12-22 by sending a recipe back to the assistant that " +
 		"wrote it, and by leaving a long one out without a word: red both times.",
+	"TestTheWindowGivesAndTakesBackWhatAssistantsMayDo": "every press is compared with the file a server reads, and the " +
+		"steps want opposite answers one after another, so a switch that wrote nothing or always the same fails.",
+	"TestTheWindowShowsWhatTheCommandLineAllowed": "its own canary, a file cut in the middle must be one nobody can use - " +
+		"and broken on 2026-12-22 by writing what the screen showed and not what the file says, and by not reading the " +
+		"file again on the way back to the screen: red both times.",
+	"TestAFolderNotToGiveIsRefusedInTheWindow": "its own canary, an ordinary folder is opened by the same press - and " +
+		"broken on 2026-12-22 by opening a folder without asking whether it is one to give, and by not saying that a " +
+		"change was not saved: red both times.",
+	"TestClosingTheWindowWaitsForThePermissionToBeWritten": "its own canary, the file must be unchanged while another program " +
+		"has the turn - and broken on 2026-12-22 by closing without asking whether a change is being written: red.",
+	"TestAChangeThatWasNotSavedKeepsTheWindowOpen": "its own canary, the file must still allow what it allowed - and broken on 2026-12-22 by letting the " +
+		"window go all the same, by asking for the restart before the end, by leaving the screen where it was and by " +
+		"reading the file while the window starts: red each time.",
+	"TestAFlagTypedWithAHiddenCharacterIsShownWithIt": "its own canary, the flag package alone repeats such a flag as it was typed.",
+	"TestTheSetupCopiedInTheWindowStartsTheTfgOfThisComputer": "broken on 2026-12-22 by naming tfg without its path: red " +
+		"at the first app. The last press, with no tfg to find, must leave the clipboard empty.",
 	"TestAnAssistantIsNotKeptWaitingByAPipe": "red on macOS on 2026-12-22 while a pipe given as the folder to compare was " +
 		"answered as one that differs. The wait itself was seen in the program before the fix: no answer within 40 s.",
 	// What the review of the server found, 2026-12-22. Each broken with tools/break-once.py, the tree untouched.
@@ -220,4 +237,8 @@ var probedPart2 = map[string]string{
 	"TestAKitDoesNotFollowALinkOutOfTheFolderOfItsManifest": "a link inside the folder is taken beside the one that leads out, and it was red on 2026-12-22 without the question.",
 	"TestTwoProgramsChangingThePermissionLoseNothing":       "its own canary - two programs that do not take turns lose a folder.",
 	"TestAPermissionLeftHalfChangedCanStillBeChanged":       "broken on 2026-12-22 by never taking over a lock left behind, and by writing a file too long to read: red both times.",
+	"TestATagWhereAListStandsNeverReachesTheDecoder": "broken on 2026-12-23 by asking nothing before the decoder, by not looking under an " +
+		"anchor and by leaving the aliases out: red each time. A tag in front of a real list is asked beside them and is accepted.",
+	"TestTheAssistantPagesShowWhatTheServerOffers": "broken on 2026-12-22 by renaming a tool in the server and not on the " +
+		"page, by a recipe with a key it does not have, and by a row left out of one tool while another has the same: red each time.",
 }

@@ -17,10 +17,10 @@ import (
 
 const mcpUsage = `tfg mcp - let an AI assistant on this computer plan and make test files.
 
-Everything is off until you allow it here. Nothing listens on the network: the
-assistant app starts tfg on this computer and talks to it directly. What tfg
-answers goes on to the company that runs the assistant, so open a folder made
-for test files.
+Everything is off until you allow it here or in the window, under Preferences,
+AI assistants. Nothing listens on the network: the assistant app starts tfg on
+this computer and talks to it directly. What tfg answers goes on to the company
+that runs the assistant, so open a folder made for test files.
 
 Usage:
   tfg mcp allow read [--folder <dir>]   let assistants ask what can be made, plan

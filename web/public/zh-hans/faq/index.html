@@ -111,6 +111,7 @@
       <a href="/zh-hans/corrupt-test-files/">损坏文件</a>
       <a href="/zh-hans/sample-files/">示例文件</a>
       <a href="/zh-hans/test-files-in-ci/">CI 中的测试文件</a>
+      <a href="/zh-hans/mcp-server-for-testing/">MCP 服务器</a>
     </nav>
     <details class="langmenu">
       <summary aria-label="语言: 简体中文">
@@ -203,6 +204,14 @@
     </div>
   </details>
   <details class="qa">
+    <summary><h2>我的 AI 助手能生成测试文件吗？</h2></summary>
+    <div class="qa-body">
+      <p>能，在 Claude、Copilot、Codex、Gemini CLI 以及其他支持 MCP 服务器的应用里都可以。在你允许之前它是关闭的，只在你开放的文件夹里工作，也可以不生成文件而是写一份配方。需要比 0.7.0 更新的版本。</p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </div>
+  </details>
+  <details class="qa">
     <summary><h2>接下来会支持哪些格式？</h2></summary>
     <div class="qa-body">
       <p>7z 和 mp3。目前有 34 种格式可以端到端使用。</p>
@@ -275,6 +284,11 @@
     },
     {
       "@type": "Question",
+      "name": "我的 AI 助手能生成测试文件吗？",
+      "acceptedAnswer": { "@type": "Answer", "text": "能，在 Claude、Copilot、Codex、Gemini CLI 以及其他支持 MCP 服务器的应用里都可以。在你允许之前它是关闭的，只在你开放的文件夹里工作，也可以不生成文件而是写一份配方。需要比 0.7.0 更新的版本。" }
+    },
+    {
+      "@type": "Question",
       "name": "接下来会支持哪些格式？",
       "acceptedAnswer": { "@type": "Answer", "text": "7z 和 mp3。目前有 34 种格式可以端到端使用。" }
     },
@@ -340,6 +354,7 @@
         <li><a href="/zh-hans/corrupt-test-files/">损坏文件</a></li>
         <li><a href="/zh-hans/sample-files/">示例文件</a></li>
         <li><a href="/zh-hans/test-files-in-ci/">CI 中的测试文件</a></li>
+        <li><a href="/zh-hans/mcp-server-for-testing/">MCP 服务器</a></li>
       </ul>
     </div>
   </div>

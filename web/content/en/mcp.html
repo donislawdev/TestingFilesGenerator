@@ -1,0 +1,130 @@
+{{ with .Up }}<p class="eyebrow"><a href="{{ .URL }}">{{ .Label }}</a></p>{{ end }}
+<h1>MCP server for testing: ask your AI assistant for the test files</h1>
+<p class="lead">
+  Connect Testing Files Generator to Claude, Copilot, Codex or Gemini CLI and say which files your test
+  needs. The assistant plans them, then makes real PDFs, pictures, spreadsheets and archives of exactly
+  the size you named, or writes a recipe you run yourself. The files are made on your computer.
+</p>
+
+<div class="note">
+  <p class="note-title">The short answer</p>
+  <p>
+    Make a folder for test files and open it to the assistant with
+    <code>tfg mcp allow act --folder ./test-files</code>. Then <code>tfg mcp config claude-code</code>
+    prints the text that adds the server to your app. Until you do the first step, the assistant can do
+    nothing. You need a version newer than 0.7.0, and <code>tfg version</code> shows yours.
+  </p>
+</div>
+
+<section class="section" id="ask">
+  <p class="eyebrow">What to ask for</p>
+  <h2>Say it in your own words</h2>
+  <ul>
+    <li>
+      <strong>"Make five PDF invoices of 300 KB and one PNG just over our 10 MB limit."</strong> You see
+      the plan first. Then the files are made, with a manifest that says which of them your system
+      should take and which it should turn away.
+    </li>
+    <li>
+      <strong>"Write me a recipe for these files, I will run it in CI."</strong> You get a recipe in
+      YAML and no file is made. The same recipe gives the same bytes on every computer.
+    </li>
+    <li>
+      <strong>"Has anything in this folder changed since we made it?"</strong> Every file is compared
+      with its manifest, and the missing and changed ones are named.
+    </li>
+    <li>
+      <strong>"Write a Postman collection that sends these files to our API."</strong> It works for
+      Bruno, k6, JMeter and curl too. Nothing is sent until you run it.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="recipe">
+  <p class="eyebrow">An example</p>
+  <h2>A recipe from the assistant</h2>
+  <p>
+    This is the recipe the server answers with for the first request above. Save it as
+    <code>upload.yaml</code> and run it, with or without the assistant:
+  </p>
+  <pre><code>{{ .Facts.Docs.Assistants.Recipe }}</code></pre>
+  <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
+  <p>
+    The whole request is checked before anything is written. When a format cannot be that small, the
+    answer says the smallest size it can have, so the assistant corrects the request instead of giving
+    you a wrong file.
+  </p>
+</section>
+
+<section class="section" id="start">
+  <p class="eyebrow">Turn it on</p>
+  <h2>Two steps, and you decide what it may do</h2>
+  <ol class="steps">
+    <li>
+      <h3>Allow it</h3>
+      <p>
+        Make one folder for test files and open it. With <code>read</code> in place of <code>act</code>
+        the assistant can plan and read, and cannot make files:
+      </p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </li>
+    <li>
+      <h3>Add it to your assistant</h3>
+      <p>
+        This prints the text for your app and says where it goes:
+      </p>
+      <pre><code>tfg mcp config claude-code</code></pre>
+      <p>
+        The names it knows:
+        {{ range $i, $a := .Facts.Docs.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+      </p>
+    </li>
+  </ol>
+  <p>
+    The desktop window has the same switches under Preferences, AI assistants. To take everything back,
+    run <code>tfg mcp deny</code>.
+  </p>
+</section>
+
+<section class="section" id="safety">
+  <p class="eyebrow">What it may do</p>
+  <h2>Off by default, and only in the folders you open</h2>
+  <ul>
+    <li>
+      <strong>It runs on your computer.</strong> The assistant app starts it there. It opens no port and
+      makes no connection of its own.
+    </li>
+    <li>
+      <strong>It stays in the open folders.</strong> It reads and writes nowhere else, even when a link
+      inside a folder leads out of it.
+    </li>
+    <li>
+      <strong>Your files stay as they are.</strong> It never writes over a file, and it can remove only
+      files it made itself in the same session.
+    </li>
+    <li>
+      <strong>What the assistant reads goes to its maker.</strong> File names, plans and manifests
+      become part of the conversation. Open a folder with test files, not one with customer data.
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="next">
+  <p class="eyebrow">Next</p>
+  <h2>Where to go from here</h2>
+  <ul>
+    <li>
+      <a href="/docs/mcp/">The MCP reference</a> lists every tool of the server and the setup of every
+      app.
+    </li>
+    <li>
+      <a href="/file-upload-test-cases/">File upload test cases</a> show which files are worth asking
+      for.
+    </li>
+    <li>
+      <a href="/test-files-in-ci/">Test files in CI</a> shows how to run the recipe in a pipeline.
+    </li>
+  </ul>
+  {{ template "downloadCta" . }}
+</section>

@@ -111,6 +111,7 @@
       <a href="/ro/fisiere-de-test-corupte/">Fișiere corupte</a>
       <a href="/ro/fisiere-de-exemplu/">Fișiere de exemplu</a>
       <a href="/ro/fisiere-de-test-in-ci/">Fișiere de test în CI</a>
+      <a href="/ro/server-mcp-pentru-testare/">Server MCP</a>
     </nav>
     <details class="langmenu">
       <summary aria-label="Limba: Română">
@@ -205,6 +206,14 @@
     </div>
   </details>
   <details class="qa">
+    <summary><h2>Poate asistentul meu AI să creeze fișierele de test?</h2></summary>
+    <div class="qa-body">
+      <p>Da, în Claude, Copilot, Codex, Gemini CLI și alte aplicații care acceptă un server MCP. Este oprit până când îl permiți, lucrează doar în folderele pe care le deschizi și poate scrie o rețetă în locul fișierelor. Are nevoie de o versiune mai nouă decât 0.7.0.</p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </div>
+  </details>
+  <details class="qa">
     <summary><h2>Ce formate urmează?</h2></summary>
     <div class="qa-body">
       <p>7z și mp3. Azi funcționează de la un capăt la altul 34 formate.</p>
@@ -277,6 +286,11 @@
     },
     {
       "@type": "Question",
+      "name": "Poate asistentul meu AI să creeze fișierele de test?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Da, în Claude, Copilot, Codex, Gemini CLI și alte aplicații care acceptă un server MCP. Este oprit până când îl permiți, lucrează doar în folderele pe care le deschizi și poate scrie o rețetă în locul fișierelor. Are nevoie de o versiune mai nouă decât 0.7.0." }
+    },
+    {
+      "@type": "Question",
       "name": "Ce formate urmează?",
       "acceptedAnswer": { "@type": "Answer", "text": "7z și mp3. Azi funcționează de la un capăt la altul 34 formate." }
     },
@@ -344,6 +358,7 @@
         <li><a href="/ro/fisiere-de-test-corupte/">Fișiere corupte</a></li>
         <li><a href="/ro/fisiere-de-exemplu/">Fișiere de exemplu</a></li>
         <li><a href="/ro/fisiere-de-test-in-ci/">Fișiere de test în CI</a></li>
+        <li><a href="/ro/server-mcp-pentru-testare/">Server MCP</a></li>
       </ul>
     </div>
   </div>

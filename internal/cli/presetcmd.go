@@ -134,7 +134,7 @@ Flags:
 	if extra := fs.Args(); len(extra) > 0 {
 		fmt.Fprintf(errOut, "tfg: preset list takes no name and %q came after it. "+
 			"Run \"tfg preset list\" for all of them, or \"tfg preset show %s\" for one.\n",
-			extra[0], extra[0])
+			extra[0], core.Shown(extra[0]))
 		return ExitUsage
 	}
 

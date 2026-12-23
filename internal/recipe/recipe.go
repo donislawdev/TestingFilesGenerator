@@ -243,6 +243,12 @@ func decode(src []byte, name string) (rawRecipe, error) {
 		return raw, err
 	}
 
+	// Asked before the decoder, because the decoder crashes on it and that
+	// crash cannot be caught on every computer - see listtags.go.
+	if said := tagWithoutAList(recipeBody(doc)); said != "" {
+		return raw, &SyntaxError{Name: name, Detail: said}
+	}
+
 	// Strict decoding turns an unknown key into an error. A typo in
 	// "siez: 10mb" accepted in silence gives a file of the default size and an
 	// hour spent wondering why the test passes when it should not.
@@ -261,6 +267,11 @@ func decode(src []byte, name string) (rawRecipe, error) {
 // user was a Go stack trace on standard error and exit code 2, which the frozen
 // table says means a usage error - an ending nothing downstream can tell apart
 // from a mistyped flag.
+//
+// That shape no longer gets this far (listtags.go), and no other is known to
+// crash it. This is for the one nobody has met yet, and it holds everywhere but
+// on Windows with the processors listtags.go speaks of - which is why the fuzz
+// target of the reader fails when this sentence is what it was answered with.
 //
 // Scoped to this one call rather than to the whole of Parse. A crash in our own
 // validation should still arrive as a crash, not be quietly relabelled as a

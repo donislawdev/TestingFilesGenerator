@@ -75,6 +75,13 @@
       "description": "Genera archivos de prueba en el pipeline en vez de subir binarios: workflow de GitHub Actions, job de GitLab, códigos de salida y la trampa de PowerShell."
     },
     {
+      "key": "mcp",
+      "slug": "servidor-mcp-para-pruebas",
+      "nav": "Servidor MCP",
+      "title": "Servidor MCP para pruebas - archivos para Claude, Copilot y Codex",
+      "description": "Claude, Copilot o Codex crea archivos de prueba reales en tu equipo: PDF, DOCX o PNG de tamaño exacto, o una receta para CI. Local y apagado hasta que lo permitas."
+    },
+    {
       "key": "upload-tests",
       "slug": "casos-de-prueba-de-subida-de-archivos",
       "nav": "Casos de prueba de subida",
@@ -410,6 +417,11 @@
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
+      "q": "¿Puede mi asistente de IA crear los archivos de prueba?",
+      "a": "Sí, en Claude, Copilot, Codex, Gemini CLI y otras aplicaciones que aceptan un servidor MCP. Está apagado hasta que lo permitas, funciona solo en las carpetas que abres y puede escribir una receta en lugar de los archivos. Necesita una versión posterior a la 0.7.0.",
+      "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
+    },
+    {
       "q": "¿Qué formatos vienen después?",
       "a": "7z y mp3. Hoy funcionan de principio a fin {{ .Facts.FormatCount }} formatos."
     },
@@ -472,6 +484,10 @@
       "guide-window": {
         "title": "Aplicación de escritorio",
         "text": "La ventana, pantalla por pantalla."
+      },
+      "guide-mcp": {
+        "title": "Asistentes de IA (MCP)",
+        "text": "Todas las herramientas del servidor MCP, lo que permites y la configuración de cada aplicación."
       }
     }
   }

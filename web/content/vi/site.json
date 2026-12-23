@@ -75,6 +75,13 @@
       "description": "Tạo tệp kiểm thử trong pipeline thay vì commit tệp nhị phân: workflow GitHub Actions, job GitLab, mã thoát và cái bẫy của PowerShell."
     },
     {
+      "key": "mcp",
+      "slug": "may-chu-mcp-cho-kiem-thu",
+      "nav": "Máy chủ MCP",
+      "title": "Máy chủ MCP cho kiểm thử - tệp cho Claude, Copilot và Codex",
+      "description": "Claude, Copilot hoặc Codex tạo tệp kiểm thử thật trên máy của bạn: PDF, DOCX hay PNG đúng kích thước, hoặc một công thức cho CI. Chạy cục bộ và tắt cho đến khi bạn cho phép."
+    },
+    {
       "key": "upload-tests",
       "slug": "truong-hop-kiem-thu-tai-len",
       "nav": "Kiểm thử tải lên",
@@ -410,6 +417,11 @@
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
+      "q": "Trợ lý AI của tôi có tạo được tệp kiểm thử không?",
+      "a": "Có, trong Claude, Copilot, Codex, Gemini CLI và các ứng dụng khác nhận máy chủ MCP. Nó tắt cho đến khi bạn cho phép, chỉ làm việc trong các thư mục bạn mở, và có thể viết công thức thay cho các tệp. Cần phiên bản mới hơn 0.7.0.",
+      "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
+    },
+    {
       "q": "Những định dạng nào sắp có?",
       "a": "7z và mp3. Hôm nay có {{ .Facts.FormatCount }} định dạng hoạt động trọn vẹn từ đầu đến cuối."
     },
@@ -472,6 +484,10 @@
       "guide-window": {
         "title": "Ứng dụng máy tính",
         "text": "Cửa sổ chương trình, từng màn hình một."
+      },
+      "guide-mcp": {
+        "title": "Trợ lý AI (MCP)",
+        "text": "Mọi công cụ của máy chủ MCP, những gì bạn cho phép và cách thiết lập từng ứng dụng."
       }
     }
   }

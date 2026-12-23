@@ -89,6 +89,61 @@
     "hash": "sha256-8bdb09577154",
     "other": "{{.What}}, default by {{.Setting}}: {{.Each}}"
   },
+  "AssistantCopied": {
+    "description": "Shown in the window. Carries one value, {{.How}}, which has to stay spelled exactly that way.",
+    "hash": "sha256-f754e4366776",
+    "other": "Copied. {{.How}}"
+  },
+  "AssistantOther": {
+    "description": "Shown in the window.",
+    "hash": "sha256-40753837514b",
+    "other": "Another app"
+  },
+  "AssistantWithoutTfg": {
+    "description": "Shown in the window.",
+    "hash": "sha256-8edf4b609dad",
+    "other": "tfg was not found on this computer, so nothing was copied. Assistant apps start tfg, the command line of this program. Install it, or put the folder it is in on PATH, and press Copy setup again."
+  },
+  "AssistantsKeptOpen": {
+    "description": "Shown in the window.",
+    "hash": "sha256-a173b38cf519",
+    "other": "The window did not close, because your last change was not saved. Close it again to leave without it."
+  },
+  "AssistantsMayAct": {
+    "description": "Shown in the window.",
+    "hash": "sha256-e1d2df4f72c4",
+    "other": "Assistants can plan, and read and make files in the open folders."
+  },
+  "AssistantsMayRead": {
+    "description": "Shown in the window.",
+    "hash": "sha256-13c3da77e651",
+    "other": "Assistants can plan, and read files in the open folders."
+  },
+  "AssistantsNoFolder": {
+    "description": "Shown in the window.",
+    "hash": "sha256-1b195c0ab28a",
+    "other": "Assistants can plan. They cannot read or make files until you add a folder."
+  },
+  "AssistantsNoFolders": {
+    "description": "Shown in the window.",
+    "hash": "sha256-bd3ce633497f",
+    "other": "None yet."
+  },
+  "AssistantsOff": {
+    "description": "Shown in the window.",
+    "hash": "sha256-a61029ea4f15",
+    "other": "Assistants are allowed nothing. Let them plan first, then you can let them make files."
+  },
+  "AssistantsSaving": {
+    "description": "Shown in the window.",
+    "hash": "sha256-dc85af8f2b1d",
+    "other": "Saving..."
+  },
+  "AssistantsScope": {
+    "description": "Shown in the window.",
+    "hash": "sha256-a799fb14b314",
+    "other": "An assistant app on this computer, such as Claude Desktop, Codex or VS Code, can plan test files with this program and make them for you. Everything is off until you turn it on here, and only the folders in the list are open to it. It never writes over a file and can remove only files it made itself. What it reads goes on to the company that runs the assistant, so add a folder made for test files."
+  },
   "BatchHeading": {
     "description": "Shown in the window. Carries one value, {{.Number}}, which has to stay spelled exactly that way.",
     "hash": "sha256-f26edb187ab1",
@@ -114,6 +169,11 @@
     "hash": "sha256-4b12027a5240",
     "other": "Add files inside"
   },
+  "ButtonAddFolder": {
+    "description": "The words on a button.",
+    "hash": "sha256-5bbfc5a69b25",
+    "other": "Add folder"
+  },
   "ButtonCancel": {
     "description": "The words on a button.",
     "hash": "sha256-19766ed6ccb2",
@@ -138,6 +198,11 @@
     "description": "The words on a button.",
     "hash": "sha256-9a01feecae67",
     "other": "Copy command"
+  },
+  "ButtonCopySetup": {
+    "description": "The words on a button.",
+    "hash": "sha256-2b6ffbb89e07",
+    "other": "Copy setup"
   },
   "ButtonDonate": {
     "description": "The words on a button.",
@@ -213,6 +278,11 @@
     "description": "The words on a button.",
     "hash": "sha256-75624d774524",
     "other": "Stop choosing"
+  },
+  "ButtonTakeOffList": {
+    "description": "The words on a button.",
+    "hash": "sha256-7b4c6a5c87e5",
+    "other": "Take off the list"
   },
   "ButtonUndo": {
     "description": "The words on a button.",
@@ -479,6 +549,26 @@
     "description": "Shown in the window. Carries these values, each of which has to stay spelled exactly that way: {{.Box}}, {{.Name}}.",
     "hash": "sha256-826478495ba2",
     "other": "{{.Box}} takes a folder. {{.Name}} is a file."
+  },
+  "FieldAssistantApp": {
+    "description": "The name above a box somebody fills in.",
+    "hash": "sha256-c2ff583a47e2",
+    "other": "Assistant app"
+  },
+  "FieldAssistantsAct": {
+    "description": "The name above a box somebody fills in.",
+    "hash": "sha256-d3e483fd39aa",
+    "other": "Let assistants make files"
+  },
+  "FieldAssistantsFolders": {
+    "description": "The name above a box somebody fills in.",
+    "hash": "sha256-34deaeb5fd4d",
+    "other": "Folders open to assistants"
+  },
+  "FieldAssistantsRead": {
+    "description": "The name above a box somebody fills in.",
+    "hash": "sha256-5bd394fd1d78",
+    "other": "Let assistants plan and read files"
   },
   "FieldBasePreset": {
     "description": "The name above a box somebody fills in.",
@@ -944,8 +1034,8 @@
   },
   "PreferencesForgetWhat": {
     "description": "Shown on the Preferences screen.",
-    "hash": "sha256-8145d3c07952",
-    "other": "Forget clears the four things above. This window then keeps nothing when it closes, and the next one opens the way the first one did."
+    "hash": "sha256-87f08a6badf5",
+    "other": "Forget clears the four things above. This window then keeps nothing when it closes, and the next one opens the way the first one did. What AI assistants may do stays as it is."
   },
   "PreferencesForgotten": {
     "description": "Shown on the Preferences screen.",
@@ -1120,6 +1210,11 @@
     "description": "Shown in the window.",
     "hash": "sha256-ea0d93e1274a",
     "other": "Smallest makes each picture as small as it can be at its width and height, so the files come out at different sizes. It can be chosen once both are set in the format's settings."
+  },
+  "SectionAssistants": {
+    "description": "The heading over a group of fields.",
+    "hash": "sha256-5475efeafe96",
+    "other": "AI assistants"
   },
   "SectionBase": {
     "description": "The heading over a group of fields.",
@@ -1313,8 +1408,8 @@
   },
   "SubtitlePreferences": {
     "description": "The sentence under the heading at the top of a screen, saying what the screen is for.",
-    "hash": "sha256-3cd0e133cd77",
-    "other": "How this window speaks, how much memory its runs may take, and what it remembers for the next time it opens. Nothing here changes the files it makes."
+    "hash": "sha256-2d6f750ebed4",
+    "other": "How this window speaks, how much memory its runs may take, what AI assistants may do, and what it remembers for the next time it opens. Nothing here changes the files it makes."
   },
   "SubtitlePreset": {
     "description": "The sentence under the heading at the top of a screen, saying what the screen is for.",

@@ -132,6 +132,7 @@ func LayoutOnly() []Reason {
 		{"Grid", "lays a section's fields in columns, each taking the columns its value needs - drawn under Section"},
 		{"Wide", "marks something that takes a whole row of a Grid"},
 		{"ButtonRow", "buttons side by side, one gap of the scale apart and centred - drawn under Section"},
+		{"WithButton", "something to read with a button about it at the right edge - drawn under Section"},
 		{"VScroll", "the area every screen and this catalogue scroll up and down in - see Scroll under Not drawn"},
 	}
 }

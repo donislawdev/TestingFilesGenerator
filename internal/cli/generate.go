@@ -132,9 +132,9 @@ func generate(ctx context.Context, args []string, out, errOut io.Writer) int {
 	// without its preset deserves a sentence saying where the flag went, and
 	// underneath twenty lines of flag list is where that sentence is not read.
 	var complaint bytes.Buffer
-	fs.SetOutput(&complaint)
+	fs.SetOutput(inSight{&complaint})
 	err := fs.Parse(rest)
-	fs.SetOutput(errOut)
+	fs.SetOutput(inSight{errOut})
 	if err != nil {
 		if !explainUndefinedFlag(fs.FlagSet, rest, errOut) {
 			_, _ = errOut.Write(complaint.Bytes())
@@ -168,7 +168,7 @@ func generate(ctx context.Context, args []string, out, errOut io.Writer) int {
 		// there is a way to have both, and it is to turn one into the other.
 		fmt.Fprintf(errOut,
 			"tfg: %s and --preset %s each say what to produce, so only one of them can be given. Run \"tfg preset eject %s\" to turn the preset into a recipe file you can edit and combine yourself.\n",
-			recipePath, g.presetID, g.presetID)
+			core.Shown(recipePath), core.Shown(g.presetID), core.Shown(g.presetID))
 		return ExitUsage
 	case recipePath != "":
 		targets, code = targetsFromRecipe(recipePath, &g, given, &opt, errOut)
@@ -187,7 +187,7 @@ func generate(ctx context.Context, args []string, out, errOut io.Writer) int {
 // targetsFromRecipe reads the recipe and settles what the flags override.
 func targetsFromRecipe(path string, g *generateOpts, given map[string]bool, opt *engine.Options, errOut io.Writer) ([]engine.Target, int) {
 	if err := mustBeFile(path, "recipe.yaml", "generate"); err != nil {
-		fmt.Fprintf(errOut, "tfg: %s\n", err)
+		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
 		return nil, ExitUsage
 	}
 	read, hash, code := loadRecipe(path, errOut)
@@ -200,7 +200,7 @@ func targetsFromRecipe(path string, g *generateOpts, given map[string]bool, opt 
 	if bad := describingFlagsGiven(given); len(bad) > 0 {
 		fmt.Fprintf(errOut,
 			"tfg: %s describe a single target and this run comes from %s. Edit the recipe, or drop the recipe and pass the flags on their own.\n",
-			strings.Join(bad, ", "), path)
+			strings.Join(bad, ", "), core.Shown(path))
 		return nil, ExitUsage
 	}
 

@@ -75,6 +75,13 @@
       "description": "Generate test files in the pipeline instead of committing binaries: a GitHub Actions workflow, a GitLab job, exit codes that fail the build and the PowerShell catch."
     },
     {
+      "key": "mcp",
+      "slug": "mcp-server-for-testing",
+      "nav": "MCP server",
+      "title": "MCP Server for Testing - Test Files for Claude, Copilot and Codex",
+      "description": "Let Claude, Copilot or Codex make real test files on your computer: PDF, DOCX or PNG at an exact size, or a recipe for CI. Local, and off until you allow it."
+    },
+    {
       "key": "upload-tests",
       "slug": "file-upload-test-cases",
       "nav": "File upload test cases",
@@ -160,6 +167,15 @@
       "nav": "Desktop app",
       "title": "Desktop App - Generate Test Files Without the Command Line",
       "description": "The window of Testing Files Generator screen by screen: one batch, presets, several batches, tools and preferences, with what each of them does.",
+      "parent": "docs",
+      "untranslated": true
+    },
+    {
+      "key": "guide-mcp",
+      "slug": "docs/mcp",
+      "nav": "AI assistants (MCP)",
+      "title": "MCP Server Reference - Every Tool, Permission and App Setup",
+      "description": "Every tool of the tfg MCP server and what it takes, what each permission allows, and the setup text for Claude, Copilot, Codex, Gemini CLI and other apps.",
       "parent": "docs",
       "untranslated": true
     },
@@ -479,6 +495,11 @@
       "q": "Can I generate a file that is deliberately broken?",
       "a": "Yes. Add --damage zero-head and the file comes out at exactly the size you asked for with its first bytes overwritten by zeros, so a reader turns it away, and the manifest says your system should reject it. The page about corrupt test files has the details.",
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
+    },
+    {
+      "q": "Can my AI assistant make the test files?",
+      "a": "Yes, in Claude, Copilot, Codex, Gemini CLI and other apps that take an MCP server. It is off until you allow it, it works only in the folders you open, and it can write a recipe instead of the files. It needs a version newer than 0.7.0.",
+      "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
       "q": "Which formats are coming next?",

@@ -1,0 +1,6 @@
+go test fuzz v1
+string("")
+string("\xc8")
+string("")
+string("")
+string("")

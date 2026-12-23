@@ -132,7 +132,7 @@ func factsFromTheProgram(t *testing.T) site.Facts {
 		Tools:     toolsTheProgramHas(),
 		Presets:   presets,
 		Docs: site.DocsFacts{Commands: docs, RecipeKeys: recipeKeyTexts(), Outcomes: recipe.Outcomes(),
-			Reasons: recipe.Reasons(), ManifestFields: manifestFieldsOf(), Recipes: recipes},
+			Reasons: recipe.Reasons(), ManifestFields: manifestFieldsOf(), Recipes: recipes, Assistants: assistantFacts(t)},
 		Downloads: declaredDownloads(),
 		// Fixed on purpose. See the comment on the field.
 		Year: 2026,

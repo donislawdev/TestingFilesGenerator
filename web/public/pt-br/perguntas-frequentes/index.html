@@ -111,6 +111,7 @@
       <a href="/pt-br/arquivos-de-teste-corrompidos/">Arquivos corrompidos</a>
       <a href="/pt-br/arquivos-de-exemplo/">Arquivos de exemplo</a>
       <a href="/pt-br/arquivos-de-teste-no-ci/">Arquivos de teste no CI</a>
+      <a href="/pt-br/servidor-mcp-para-testes/">Servidor MCP</a>
     </nav>
     <details class="langmenu">
       <summary aria-label="Idioma: Português (Brasil)">
@@ -205,6 +206,14 @@
     </div>
   </details>
   <details class="qa">
+    <summary><h2>Meu assistente de IA pode criar os arquivos de teste?</h2></summary>
+    <div class="qa-body">
+      <p>Sim, no Claude, Copilot, Codex, Gemini CLI e em outros aplicativos que aceitam um servidor MCP. Ele fica desligado até você permitir, funciona só nas pastas que você abre e pode escrever uma receita em vez dos arquivos. É preciso uma versão mais nova que a 0.7.0.</p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </div>
+  </details>
+  <details class="qa">
     <summary><h2>Quais formatos vêm a seguir?</h2></summary>
     <div class="qa-body">
       <p>7z e mp3. Hoje 34 formatos funcionam de ponta a ponta.</p>
@@ -277,6 +286,11 @@
     },
     {
       "@type": "Question",
+      "name": "Meu assistente de IA pode criar os arquivos de teste?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Sim, no Claude, Copilot, Codex, Gemini CLI e em outros aplicativos que aceitam um servidor MCP. Ele fica desligado até você permitir, funciona só nas pastas que você abre e pode escrever uma receita em vez dos arquivos. É preciso uma versão mais nova que a 0.7.0." }
+    },
+    {
+      "@type": "Question",
       "name": "Quais formatos vêm a seguir?",
       "acceptedAnswer": { "@type": "Answer", "text": "7z e mp3. Hoje 34 formatos funcionam de ponta a ponta." }
     },
@@ -344,6 +358,7 @@
         <li><a href="/pt-br/arquivos-de-teste-corrompidos/">Arquivos corrompidos</a></li>
         <li><a href="/pt-br/arquivos-de-exemplo/">Arquivos de exemplo</a></li>
         <li><a href="/pt-br/arquivos-de-teste-no-ci/">Arquivos de teste no CI</a></li>
+        <li><a href="/pt-br/servidor-mcp-para-testes/">Servidor MCP</a></li>
       </ul>
     </div>
   </div>

@@ -14,7 +14,6 @@ package assistants
 import (
 	"encoding/json/v2"
 	"errors"
-	"fmt"
 	"io"
 	"io/fs"
 	"os"
@@ -93,8 +92,7 @@ func At(path string) Store { return Store{path: path} }
 func Open() (Store, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
-		return Store{}, fmt.Errorf("this account has no home folder to keep the permission in (%w). "+
-			"Set HOME, or USERPROFILE on Windows, to a folder of yours and try again", err)
+		return Store{}, errNoHome
 	}
 	return Store{path: filepath.Join(home, folderName, fileName)}, nil
 }
@@ -197,8 +195,12 @@ func (s Store) Change(edit func(set Settings, unusable error) (Settings, error))
 
 // unwritten is a permission that could not be changed.
 func (s Store) unwritten(why error) error {
-	return fmt.Errorf("the permission was not changed, because %s could not be written: %w. "+
-		"Check that you can write to that folder, then try again", core.Shown(s.path), why)
+	if s.path == "" {
+		return errNoHome
+	}
+	return core.Refuse(core.Says("assistants.NotSaved",
+		"the permission was not changed, because %s could not be written. Check that you can write to that folder, then try again. The system says: %w",
+		core.A("File", core.Shown(s.path)), core.A("Cause", why)))
 }
 
 // hold takes the right to change the file, which is a file beside it that one
@@ -265,10 +267,12 @@ func patiently(do func() error) error {
 }
 
 // ErrFull is a list of open folders too long for the file.
-var ErrFull = errors.New("the permission was not changed, because the file that keeps it has no room for another folder. Close one that is open first")
+var ErrFull = core.Refuse(core.Says("assistants.FileFull",
+	"the permission was not changed, because the file that keeps it has no room for another folder. Close one that is open first"))
 
 // errNoHome is a store of no account.
-var errNoHome = errors.New("there is no home folder to keep the permission in")
+var errNoHome = core.Refuse(core.Says("assistants.NoHome",
+	"this account has no home folder to keep the permission in. Set HOME, or USERPROFILE on Windows, to a folder of yours and try again"))
 
 // Save writes what is allowed, whole or not at all: whoever reads the file
 // meanwhile finds the old answer or the new one. A change goes through Change.

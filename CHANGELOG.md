@@ -31,6 +31,10 @@ because it turns other people's test suites red.
   and makes no connection. What it answers goes to the company that runs the
   assistant, so open a folder made for test files.
 
+- **AI assistants in the window.** Preferences has a section with the same two
+  switches and the list of open folders. Copy setup puts the text for your app
+  on the clipboard and says where it goes.
+
 - **`tfg tool list --json` says whether a tool writes.** Each tool has an
   `effect`, `reads` or `writes`.
 
@@ -77,6 +81,12 @@ because it turns other people's test suites red.
 
 ### Fixed
 
+- **A recipe with a stray `!` no longer stops the program on Windows.** A YAML
+  tag where a list belongs, such as `targets: !`, crashed the YAML library.
+  Most computers answered with a refusal, and on Windows with some processors
+  the whole program stopped. It is refused everywhere now, and the message
+  names the line.
+
 - **A damage chosen in the window reaches the files.** In 0.7.0 the *Several
   batches* and *Presets* screens wrote every file whole and said nothing about
   it. A batch with a damage chosen came out undamaged, and so did the seven
@@ -90,6 +100,17 @@ because it turns other people's test suites red.
   refuses such a manifest, as `tfg verify` and `tfg cleanup` do. Links that
   stay inside the folder work as before on Linux and macOS. On Windows a
   symbolic link inside works too, and a junction is refused.
+
+- **A recipe opens again when a text in it starts with a question mark and a
+  space.** A purpose such as `? check the limit` was written into the saved
+  recipe without quotes, and neither the window nor `tfg validate` could read
+  the file. If you have such a recipe, put that text in quotes.
+
+- **A hidden character in a flag or in the path of a recipe is shown.** A
+  flag copied from a page can hold a character nobody sees. The answer was
+  that `-yes` is not defined, above a help text listing `-yes`. The path of a
+  recipe with such a character looked like another path. The character is
+  written as `\u200b` now, as the other commands do.
 
 - **The README no longer tells you to run `go install`.** Go has refused that
   command for this program since 0.4.0, because the source carries its own

@@ -111,6 +111,7 @@
       <a href="/ar/corrupt-test-files/">ملفات تالفة</a>
       <a href="/ar/sample-files/">ملفات نموذجية</a>
       <a href="/ar/test-files-in-ci/">ملفات الاختبار في CI</a>
+      <a href="/ar/mcp-server-for-testing/">خادم MCP</a>
     </nav>
     <details class="langmenu">
       <summary aria-label="اللغة: العربية">
@@ -204,6 +205,14 @@
     </div>
   </details>
   <details class="qa">
+    <summary><h2>هل يستطيع مساعد الذكاء الاصطناعي لديّ إنشاء ملفات الاختبار؟</h2></summary>
+    <div class="qa-body">
+      <p>نعم، في Claude وCopilot وCodex وGemini CLI وغيرها من التطبيقات التي تقبل خادم MCP. هو معطّل إلى أن تسمح به، ويعمل فقط في المجلدات التي تفتحها، ويستطيع أن يكتب وصفة بدل الملفات. يحتاج إلى إصدار أحدث من 0.7.0.</p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </div>
+  </details>
+  <details class="qa">
     <summary><h2>ما الصيغ القادمة؟</h2></summary>
     <div class="qa-body">
       <p>7z وmp3. تعمل اليوم 34 صيغة من البداية إلى النهاية.</p>
@@ -276,6 +285,11 @@
     },
     {
       "@type": "Question",
+      "name": "هل يستطيع مساعد الذكاء الاصطناعي لديّ إنشاء ملفات الاختبار؟",
+      "acceptedAnswer": { "@type": "Answer", "text": "نعم، في Claude وCopilot وCodex وGemini CLI وغيرها من التطبيقات التي تقبل خادم MCP. هو معطّل إلى أن تسمح به، ويعمل فقط في المجلدات التي تفتحها، ويستطيع أن يكتب وصفة بدل الملفات. يحتاج إلى إصدار أحدث من 0.7.0." }
+    },
+    {
+      "@type": "Question",
       "name": "ما الصيغ القادمة؟",
       "acceptedAnswer": { "@type": "Answer", "text": "7z وmp3. تعمل اليوم 34 صيغة من البداية إلى النهاية." }
     },
@@ -342,6 +356,7 @@
         <li><a href="/ar/corrupt-test-files/">ملفات تالفة</a></li>
         <li><a href="/ar/sample-files/">ملفات نموذجية</a></li>
         <li><a href="/ar/test-files-in-ci/">ملفات الاختبار في CI</a></li>
+        <li><a href="/ar/mcp-server-for-testing/">خادم MCP</a></li>
       </ul>
     </div>
   </div>

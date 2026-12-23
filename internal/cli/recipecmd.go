@@ -296,20 +296,20 @@ Flags:
 		if settled {
 			return ExitOK
 		}
-		fmt.Fprintf(errOut, "tfg: %s is not in its settled shape. Run \"tfg recipe fmt -w %s\".\n", path, path)
+		fmt.Fprintf(errOut, "tfg: %s is not in its settled shape. Run \"tfg recipe fmt -w %s\".\n", core.Shown(path), core.Shown(path))
 		return ExitRecipe
 	}
 
 	if *write {
 		if settled {
-			fmt.Fprintf(errOut, "%s was already settled and was not touched.\n", path)
+			fmt.Fprintf(errOut, "%s was already settled and was not touched.\n", core.Shown(path))
 			return ExitOK
 		}
 		if err := core.ReplaceFile(path, canon); err != nil {
-			fmt.Fprintf(errOut, "tfg: cannot write %s: %s\n", path, describeError(err))
+			fmt.Fprintf(errOut, "tfg: cannot write %s: %s\n", core.Shown(path), describeError(err))
 			return ExitIO
 		}
-		fmt.Fprintf(errOut, "%s rewritten.\n", path)
+		fmt.Fprintf(errOut, "%s rewritten.\n", core.Shown(path))
 		return ExitOK
 	}
 
@@ -331,5 +331,5 @@ func recipeReadFailure(path string, err error) (string, int) {
 	if errors.As(err, &refusal) {
 		return err.Error(), classify(err)
 	}
-	return fmt.Sprintf("cannot read the recipe %s: %s", path, describeError(err)), ExitIO
+	return fmt.Sprintf("cannot read the recipe %s: %s", core.Shown(path), describeError(err)), ExitIO
 }

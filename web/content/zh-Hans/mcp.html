@@ -1,0 +1,113 @@
+{{ with .Up }}<p class="eyebrow"><a href="{{ .URL }}">{{ .Label }}</a></p>{{ end }}
+<h1>用于测试的 MCP 服务器：向 AI 助手要测试文件</h1>
+<p class="lead">
+  把 Testing Files Generator 接到 Claude、Copilot、Codex 或 Gemini CLI，说出你的测试需要哪些文件。助手会先做计划，然后按你给出的大小精确生成真实的
+  PDF、图片、电子表格和压缩包，或者写一份由你自己运行的配方。文件都在你的电脑上生成。
+</p>
+
+<div class="note">
+  <p class="note-title">简短回答</p>
+  <p>
+    新建一个放测试文件的文件夹，用 <code>tfg mcp allow act --folder ./test-files</code> 把它开放给助手。然后
+    <code>tfg mcp config claude-code</code> 会打印出把服务器加进你的应用所需的文本。没做第一步之前，助手什么都做不了。需要比 0.7.0
+    更新的版本，<code>tfg version</code> 会显示你的版本。
+  </p>
+</div>
+
+<section class="section" id="ask">
+  <p class="eyebrow">可以要什么</p>
+  <h2>用你自己的话说</h2>
+  <ul>
+    <li>
+      <strong>"生成五张 300 KB 的 PDF 发票，再来一张刚好超过我们 10 MB 限制的
+      PNG。"</strong>你会先看到计划。然后文件生成，并附带一份清单，说明哪些应该被你的系统接受，哪些应该被拒绝。
+    </li>
+    <li>
+      <strong>"给这些文件写一份配方，我要在 CI 里运行。"</strong>你会得到一份 YAML 配方，不会生成任何文件。同一份配方在每台电脑上都给出相同的字节。
+    </li>
+    <li>
+      <strong>"这个文件夹从我们生成之后有什么变化吗？"</strong>每个文件都会和它的清单比对，缺失的和改动过的会逐个列出名字。
+    </li>
+    <li>
+      <strong>"写一个 Postman 集合，把这些文件发送到我们的 API。"</strong>Bruno、k6、JMeter 和 curl 也可以。在你运行之前，什么都不会发送。
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="recipe">
+  <p class="eyebrow">示例</p>
+  <h2>助手写的配方</h2>
+  <p>
+    对上面的第一个请求，服务器返回的就是这份配方。把它保存为 <code>upload.yaml</code> 再运行，用不用助手都行：
+  </p>
+  <pre><code>{{ .Facts.Docs.Assistants.Recipe }}</code></pre>
+  <pre><code>tfg generate upload.yaml --out ./test-files</code></pre>
+  <p>
+    在写入任何内容之前，整个请求都会先检查一遍。如果某种格式做不到那么小，回答会给出它的最小大小，助手就会改正请求，而不是给你一个错误的文件。
+  </p>
+</section>
+
+<section class="section" id="start">
+  <p class="eyebrow">开启</p>
+  <h2>两步，能做什么由你决定</h2>
+  <ol class="steps">
+    <li>
+      <h3>允许它</h3>
+      <p>
+        新建一个放测试文件的文件夹并开放它。把 <code>act</code> 换成 <code>read</code>，助手就只能做计划和读取，不能生成文件：
+      </p>
+      <pre><code>mkdir test-files
+tfg mcp allow act --folder ./test-files</code></pre>
+    </li>
+    <li>
+      <h3>加到你的助手里</h3>
+      <p>
+        这条命令会打印适合你的应用的文本，并说明放在哪里：
+      </p>
+      <pre><code>tfg mcp config claude-code</code></pre>
+      <p>
+        它认识的名字：
+        {{ range $i, $a := .Facts.Docs.Assistants.Apps }}{{ if $i }}, {{ end }}<code>{{ $a.ID }}</code>{{ end }}
+      </p>
+    </li>
+  </ol>
+  <p>
+    程序窗口（英文）里也有同样的开关，在 Preferences 的 AI assistants 下。要全部收回，运行 <code>tfg mcp deny</code>。
+  </p>
+</section>
+
+<section class="section" id="safety">
+  <p class="eyebrow">它能做什么</p>
+  <h2>默认关闭，而且只在你开放的文件夹里工作</h2>
+  <ul>
+    <li>
+      <strong>它在你的电脑上运行。</strong>由助手应用在本机启动。它不打开端口，自己也不连接任何地方。
+    </li>
+    <li>
+      <strong>它不会离开开放的文件夹。</strong>即使文件夹里的链接指向外面，它也不会在别处读取或写入。
+    </li>
+    <li>
+      <strong>你的文件保持原样。</strong>它从不覆盖文件，只能删除它自己在同一个会话里生成的文件。
+    </li>
+    <li>
+      <strong>助手读到的内容会发送给它的开发商。</strong>文件名、计划和清单都会成为对话的一部分。请开放装测试文件的文件夹，不要开放有客户数据的文件夹。
+    </li>
+  </ul>
+</section>
+
+<section class="section" id="next">
+  <p class="eyebrow">接下来</p>
+  <h2>从这里去哪里</h2>
+  <ul>
+    <li>
+      <a href="/docs/mcp/" hreflang="en">MCP 参考</a>（英文）列出服务器的每个工具和每个应用的设置方法。
+    </li>
+    <li>
+      <a href="/zh-hans/file-upload-test-cases/">上传测试用例</a>告诉你值得要哪些文件。
+    </li>
+    <li>
+      <a href="/zh-hans/test-files-in-ci/">CI 中的测试文件</a>说明如何在流水线里运行配方。
+    </li>
+  </ul>
+  {{ template "downloadCta" . }}
+</section>
