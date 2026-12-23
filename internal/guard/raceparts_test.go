@@ -72,28 +72,44 @@ func guardTestNames(t *testing.T) []string {
 	return names
 }
 
-// raceJob reads what the race job states: its parts and its timeout in seconds.
-func raceJob(t *testing.T) (parts int, timeout float64) {
+// raceJob reads what the weekly race job states: over how many shares its
+// machines lay the guards out, and how long one share may take in seconds.
+func raceJob(t *testing.T) (shares int, timeout float64) {
 	t.Helper()
-	// The race job's block alone: the test job and coverage have parts too.
 	ci, ok := ciJobs(readFile(t, filepath.Join(repoRoot(t), ".github", "workflows", "ci.yml")))["race"]
 	if !ok {
 		t.Fatal("ci.yml has no job called race, so its parts cannot be read")
 	}
-	matrix := regexp.MustCompile(`(?m)^\s+part: \[([0-9, ]+)\]$`).FindAllStringSubmatch(ci, -1)
-	if len(matrix) != 1 {
-		t.Fatalf("the race job of ci.yml states its parts %d times, and this reads exactly one strategy.matrix.part", len(matrix))
+	matrix := regexp.MustCompile(`'\[([0-9, ]+)\]'\) \}\}$`).FindStringSubmatch(findLine(ci, "        part: "))
+	if matrix == nil {
+		t.Fatal("the race job of ci.yml does not state its weekly parts last in strategy.matrix.part")
 	}
-	parts = len(strings.Split(matrix[0][1], ","))
-	limit := regexp.MustCompile(`\./internal/guard/ -count=1 -race -timeout ([0-9]+)m `).FindAllStringSubmatch(ci, -1)
-	if len(limit) != 1 {
-		t.Fatalf("ci.yml runs the guards under the race detector with a stated timeout %d times, and this reads exactly one", len(limit))
+	run := regexp.MustCompile(`race_parts\.py run --race --timeout ([0-9]+)m --part "\$PART" --parts "\$PARTS" `).FindAllStringSubmatch(ci, -1)
+	if len(run) != 1 {
+		t.Fatalf("the race job runs the guards under the race detector with a stated timeout %d times, and this reads exactly one", len(run))
 	}
-	minutes, err := strconv.Atoi(limit[0][1])
+	minutes, err := strconv.Atoi(run[0][1])
 	if err != nil {
-		t.Fatalf("ci.yml states the guard timeout as %q, which is not a number of minutes: %v", limit[0][1], err)
+		t.Fatalf("ci.yml states the guard timeout as %q, which is not a number of minutes: %v", run[0][1], err)
 	}
-	return parts, float64(minutes * 60)
+	perMachine := regexp.MustCompile(`shares = args\.parts \* args\.processes \* ([0-9]+)`).FindStringSubmatch(readFile(t, racePartsScript(t)))
+	processes := regexp.MustCompile(`"--processes", type=int, default=([0-9]+)`).FindStringSubmatch(readFile(t, racePartsScript(t)))
+	if perMachine == nil || processes == nil {
+		t.Fatal("race_parts.py does not state how many shares and processes a machine takes the way this reads them")
+	}
+	each, _ := strconv.Atoi(perMachine[1])
+	beside, _ := strconv.Atoi(processes[1])
+	return len(strings.Split(matrix[1], ",")) * each * beside, float64(minutes * 60)
+}
+
+// findLine is the first line of text that starts with prefix.
+func findLine(text, prefix string) string {
+	for _, line := range strings.Split(text, "\n") {
+		if strings.HasPrefix(line, prefix) {
+			return line
+		}
+	}
+	return ""
 }
 
 // writeLines writes lines to a new file and returns its path.
@@ -150,39 +166,37 @@ func TestEveryGuardRunsInExactlyOneRacePart(t *testing.T) {
 	}
 }
 
-// The parts weigh about the same by the weights, and the heaviest leaves room
-// inside its timeout.
+// The heaviest share leaves room inside its timeout.
 //
 // The weights are the longest time each test took, so this is the layout where
-// the machine is slowest. A part a tenth over the mean is uneven enough to
-// matter, and a part past 85% of its timeout is one slower processor from red.
+// the machine is slowest. A share past half of its timeout is too close: three
+// run beside one another on a machine, and each is slower for it.
 func TestTheRacePartsWeighAboutTheSame(t *testing.T) {
 	python := pythonForGate(t)
 	names := guardTestNames(t)
-	parts, timeout := raceJob(t)
+	shares, timeout := raceJob(t)
 	unlisted, weights := readRaceWeights(t, raceWeights(t))
-	load := make([]float64, parts)
-	total := 0.0
-	for part, mine := range splitInto(t, python, writeLines(t, "names.txt", names...), raceWeights(t), parts) {
-		for _, name := range mine {
+	weigh := func(tests []string) (load float64) {
+		for _, name := range tests {
 			w, ok := weights[name]
 			if !ok {
 				w = unlisted
 			}
-			load[part] += w
-			total += w
+			load += w
 		}
+		return load
 	}
-	mean := total / float64(parts)
-	for part, l := range load {
-		if l > 1.1*mean {
-			t.Errorf("part %d of %d weighs %.0f s against a mean of %.0f s (all parts: %.0f).\n"+
-				"The heavy guards are no longer laid out by weight, and the heaviest part is the one the timeout ends.",
-				part, parts, l, mean, load)
+	if weigh(names) <= 0.5*timeout {
+		t.Fatalf("all the guards in one share weigh %.0f s and would fit, so this check cannot tell a share that is too heavy", weigh(names))
+	}
+	for share, mine := range splitInto(t, python, writeLines(t, "names.txt", names...), raceWeights(t), shares) {
+		load := weigh(mine)
+		if len(mine) == 0 {
+			t.Errorf("share %d of %d holds no test, so there are more shares than the guards fill", share, shares)
 		}
-		if l > 0.85*timeout {
-			t.Errorf("part %d of %d weighs %.0f s, past 85%% of its %.0f s timeout.\n"+
-				"Add a part to strategy.matrix.part in ci.yml rather than raising the timeout.", part, parts, l, timeout)
+		if load > 0.5*timeout {
+			t.Errorf("share %d of %d weighs %.0f s, past half of its %.0f s timeout.\n"+
+				"Add a part to strategy.matrix.part in ci.yml rather than raising the timeout.", share, shares, load, timeout)
 		}
 	}
 }
@@ -283,44 +297,85 @@ func TestARaceTestMissingFromTheWeightsFailsItsPartWhenItRunsLong(t *testing.T) 
 	}
 }
 
-// The race job lays its parts out with the script, asks about unlisted tests
-// after its tests ran, and runs when either file changes.
-//
-// The job runs only on a push that touches one of its watched files, so a pull
-// request changing nothing but the weights would merge them unrun.
-func TestTheRaceJobLaysItsPartsOutByTheWeights(t *testing.T) {
-	ci := readFile(t, filepath.Join(repoRoot(t), ".github", "workflows", "ci.yml"))
-	watched := regexp.MustCompile(`(?m)^\s+watched='([^']*)'$`).FindAllStringSubmatch(ci, -1)
-	if len(watched) != 1 {
-		t.Fatalf("ci.yml sets the race job's watched files %d times, and this reads exactly one", len(watched))
+// TestARunOfTheGuardsFailsWhenATestFailsOrNeverRuns drives the part of the
+// script that runs a share, with a program of a few lines in place of the test
+// binary. The first share has to pass, so the refusals are not the script
+// refusing everything.
+func TestARunOfTheGuardsFailsWhenATestFailsOrNeverRuns(t *testing.T) {
+	python := pythonForGate(t)
+	driver := writeLines(t, "driver.py",
+		"import pathlib, sys, tempfile",
+		"sys.path.insert(0, sys.argv[1])",
+		"import race_parts",
+		"race_parts.WORK = race_parts.PACKAGE = pathlib.Path(tempfile.mkdtemp(dir=sys.argv[2]))",
+		"def share(said, code):",
+		"    program = race_parts.WORK / 'program.py'",
+		"    program.write_text('print(%r); raise SystemExit(%d)' % (said, code))",
+		"    real = race_parts.subprocess.run",
+		"    race_parts.subprocess.run = lambda command, **kw: real([sys.executable, str(program.resolve())], **kw)",
+		"    wrong = race_parts.run_share(program, 0, ['TestOne', 'TestTwo'], '1m', False)",
+		"    race_parts.subprocess.run = real",
+		"    return wrong",
+		`ran = "=== RUN   TestOne\n=== RUN   TestTwo\n=== RUN   TestTwo/sub\n"`,
+		`for said, code in ((ran, 0), (ran + "--- FAIL: TestTwo (0.1s)", 1), ("=== RUN   TestOne", 0), (ran, 2), ("=== RUN   TestOne\n=== RUN   TestOne/TestTwo", 0)):`,
+		"    print('ANSWER', bool(share(said, code)))")
+	out, err := exec.Command(python, "-B", driver, filepath.Dir(racePartsScript(t)), t.TempDir()).CombinedOutput()
+	if err != nil {
+		t.Fatalf("driving race_parts.py: %v\n%s", err, out)
 	}
-	files := strings.Fields(watched[0][1])
-	for _, want := range []string{".github/race-weights", ".github/scripts/race_parts.py", ".github/scripts/guard_part.sh", "internal/guard/guardpart_test.go"} {
-		if !slices.Contains(files, want) {
-			t.Errorf("the race job does not run when %s changes, so a change to how its parts are laid out merges unrun", want)
+	var wrong []string
+	for _, line := range strings.Split(string(out), "\n") {
+		if answer, ok := strings.CutPrefix(strings.TrimSpace(line), "ANSWER "); ok {
+			wrong = append(wrong, answer)
 		}
 	}
-	// The split itself lives in guard_part.sh, which every job split into
-	// parts calls (O361), so it is asked for there, once.
-	script := readFile(t, filepath.Join(repoRoot(t), ".github", "scripts", "guard_part.sh"))
-	split := `.github/scripts/race_parts.py split names.txt .github/race-weights "$part" "$parts" | tr -d '\r' > mine.txt`
-	if n := strings.Count(script, split); n != 1 {
-		t.Errorf("guard_part.sh holds %d copies of\n  %s\nand the parts need exactly one", n, split)
+	if want := []string{"False", "True", "True", "True", "True"}; !slices.Equal(wrong, want) {
+		t.Errorf("a share that passed, one with a red test, one that never started a test, one that died and one whose subtest has the name of the missing test were called wrong %v, and it is %v:\n%s", wrong, want, out)
 	}
-	race := ciJobs(ci)["race"]
-	pick := `bash .github/scripts/guard_part.sh pick "$PART" "$PARTS" "$LISTED" -race`
-	ran := `bash .github/scripts/guard_part.sh ran part.log`
-	unlisted := `python3 .github/scripts/race_parts.py unlisted .github/race-weights part.log`
-	for _, line := range []string{pick, ran, unlisted} {
-		if n := strings.Count(race, line); n != 1 {
-			t.Errorf("the race job holds %d copies of\n  %s\nand needs exactly one", n, line)
+}
+
+// TestAChangeOfAPackageRunsItsGuardsUnderTheRaceDetector asks the script which
+// guards it picks for a change of a package. The one named for the MCP server
+// is the guard that found a data race nothing else saw, and its file reaches
+// the server through a helper in another file, so reading imports alone left
+// it out. The last case is the canary: a budget of nothing picks one test.
+func TestAChangeOfAPackageRunsItsGuardsUnderTheRaceDetector(t *testing.T) {
+	python := pythonForGate(t)
+	names := writeLines(t, "names.txt", guardTestNames(t)...)
+	driver := writeLines(t, "driver.py",
+		"import sys",
+		"sys.path.insert(0, sys.argv[1])",
+		"import race_parts",
+		"names = open(sys.argv[2], encoding='utf-8').read().split()",
+		"unlisted, weights = race_parts.read_weights(race_parts.WEIGHTS)",
+		"print(*race_parts.near_tests(names, unlisted, weights, [sys.argv[3]], float(sys.argv[4])), sep=chr(10))")
+	pick := func(folder, budget string) []string {
+		cmd := exec.Command(python, "-B", driver, filepath.Dir(racePartsScript(t)), names, folder, budget)
+		cmd.Dir = repoRoot(t)
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("asking race_parts.py about %s: %v\n%s", folder, err, out)
+		}
+		return strings.Fields(string(out))
+	}
+	stated := regexp.MustCompile(`"--budget", type=float, default=([0-9]+)`).FindStringSubmatch(readFile(t, racePartsScript(t)))
+	if stated == nil {
+		t.Fatal("race_parts.py does not state the budget of --near the way this reads it")
+	}
+	budget := stated[1]
+	for _, c := range []struct{ folder, budget, guard string }{
+		{"internal/mcp", budget, "TestAFolderClosedIsClosedForWorkInHandAsWell"},
+		{"internal/mcp/protocol", budget, "TestAFolderClosedIsClosedForWorkInHandAsWell"},
+		{"internal/engine", budget, "TestAPlanIsTheSameHoweverManyFilesArePlannedAtOnce"},
+		{"cmd/tfg", budget, "TestAFolderClosedIsClosedForWorkInHandAsWell"},
+		// Two calls away, through a helper that lives beside tests.
+		{"internal/gui/window", budget, "TestAPreviewOffersTheWayOut"},
+	} {
+		if !slices.Contains(pick(c.folder, c.budget), c.guard) {
+			t.Errorf("a change of %s does not run %s under the race detector", c.folder, c.guard)
 		}
 	}
-	if strings.Contains(ci, "| cksum)") {
-		t.Error("ci.yml still lays the race parts out by the checksum of each name alone")
-	}
-	tee, after := strings.Index(race, "| tee part.log"), strings.Index(race, unlisted)
-	if tee < 0 || after < tee {
-		t.Error("the race job asks about unlisted tests before the part's log is written, so it reads nothing")
+	if few := pick("internal/mcp", "0"); slices.Contains(few, "TestAFolderClosedIsClosedForWorkInHandAsWell") {
+		t.Errorf("a budget of nothing still picks the guard asked about, so the cases above prove nothing: %v", few)
 	}
 }

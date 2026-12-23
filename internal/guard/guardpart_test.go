@@ -18,14 +18,12 @@ import (
 // TestMain lets a job of ci.yml run the part of the guards it was handed in a
 // file, rather than on its command line.
 //
-// Why a file. The guards are split over the parts of three jobs - the tests on
-// each system, coverage and the race detector - because one process of them
-// took 995 to 1080 s of an eighteen minute limit on Windows and macOS
-// (2026-11-18, O361). A part is a list of test names. The race job hands its
-// list to go test as one -run pattern, and on Linux that is fine. Half of this
-// package is about 34 000 characters of names, and Windows hands a program at
-// most 32 767 characters of command line, so the same pattern cannot reach a
-// test binary there. A file can.
+// Why a file. race_parts.py run gives each of several processes a share of the
+// guards, because one process of them took 995 to 1080 s of an eighteen minute
+// limit on Windows and macOS (2026-11-18, O361). A share is a list of test
+// names. Half of this package is about 34 000 characters of names, and Windows
+// hands a program at most 32 767 characters of command line, so a -run pattern
+// cannot carry them there. A file can.
 //
 // The file is taken only when nobody asked for tests by name or for the list.
 // Several guards run this binary again with -test.run, to have one test run in
@@ -40,8 +38,8 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
-// guardPartVariable names the file of test names one part runs. ci.yml sets
-// it, and this is the one place in Go that reads it.
+// guardPartVariable names the file of test names one part runs. race_parts.py
+// sets it, and this is the one place in Go that reads it.
 const guardPartVariable = "TFG_GUARD_PART"
 
 // guardName is a name go test -list prints for this package, and nothing else:
@@ -122,40 +120,25 @@ func TestAPartRunsTheTestsItIsHandedAndNoOther(t *testing.T) {
 	}
 }
 
-// TestTheLogOfAPartIsAFileGitIgnores asks git whether it ignores the log each
-// job of ci.yml that runs a part of the guards writes their output into.
+// TestTheLogOfAPartIsAFileGitIgnores asks git whether it ignores the folder
+// race_parts.py run writes into: the test binary and the log of each process.
 //
 // The guards read every file git could commit, the untracked ones as well, so
 // a log in the working tree is read by them while it grows. On Windows the
 // tests print paths in the runner's profile, and the guard against private
-// content failed on the log of its own part (2026-11-18). Linux and macOS keep
-// their temporary directories outside any home, so one system of three shows
-// it, and only in a part where that guard runs after a test printed a path.
+// content failed on the log of its own part (2026-11-18).
 func TestTheLogOfAPartIsAFileGitIgnores(t *testing.T) {
 	root := repoRoot(t)
 	// The check has to be able to say no, for a file nobody tracks either.
 	if gitIgnores(t, root, "a-log-no-rule-ignores.txt") {
 		t.Fatal("git says it ignores a-log-no-rule-ignores.txt, so this check cannot tell an ignored log from another")
 	}
-	data, err := os.ReadFile(filepath.Join(root, ".github", "workflows", "ci.yml"))
-	if err != nil {
-		t.Fatal(err)
+	folder := regexp.MustCompile(`(?m)^WORK = pathlib\.Path\("([^"]+)"\)$`).FindStringSubmatch(readFile(t, racePartsScript(t)))
+	if folder == nil {
+		t.Fatal("race_parts.py names no WORK folder, so this check cannot tell where the logs of the guards go")
 	}
-	// One line of shell to a command: coverage carries its pipe to tee on
-	// the line after the package.
-	text := strings.ReplaceAll(strings.ReplaceAll(string(data), "\r\n", "\n"), "\\\n", " ")
-	tee := regexp.MustCompile(`\./internal/guard/ [^\n]*\| tee (\S+)`)
-	jobs := ciJobs(text)
-	for _, job := range []string{"test", "race", "coverage"} {
-		logs := tee.FindAllStringSubmatch(jobs[job], -1)
-		if len(logs) == 0 {
-			t.Errorf("the %s job of ci.yml writes no log of the guards with tee, and it runs a part of them: this check reached nothing there", job)
-		}
-		for _, log := range logs {
-			if !gitIgnores(t, root, log[1]) {
-				t.Errorf("the %s job writes the output of its part of the guards to %s, and git does not ignore it. The guards read it while it grows, and on Windows it carries paths in the runner's profile. Ignore it in .gitignore", job, log[1])
-			}
-		}
+	if !gitIgnores(t, root, folder[1]+"/log-0.txt") {
+		t.Errorf("race_parts.py writes the logs of the guards to %s, and git does not ignore it. The guards read them while they grow, and on Windows they carry paths in the runner's profile. Ignore it in .gitignore", folder[1])
 	}
 }
 

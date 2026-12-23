@@ -71,12 +71,12 @@ coverage.out
 coverage.html
 /covdata/
 
-# The log of a part of the guards in ci.yml (go test -v | tee part.log). The
-# guards read every file git could commit, untracked ones as well, and this one
-# grows while they run with the paths the tests print. On Windows those lie in
-# the runner's profile, and the guard against private content read them there.
-# TestTheLogOfAPartIsAFileGitIgnores holds this line to the log ci.yml writes.
-/part.log
+# What race_parts.py run writes in ci.yml: the test binary and the log of each
+# process. The guards read every file git could commit, untracked ones as well,
+# and a log grows while they run with the paths the tests print. On Windows
+# those lie in the runner's profile, and the guard against private content read
+# them there. TestTheLogOfAPartIsAFileGitIgnores holds this line to the script.
+/guard-parts/
 
 # ---------------------------------------------------------------------------
 # Editors and operating systems

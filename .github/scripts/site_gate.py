@@ -69,12 +69,12 @@ def read_jobs(path):
     return jobs
 
 
-def judge(jobs, head, tip):
+def judge(jobs, head, tip, say=print):
     """The reasons the site does not go out, none when it does."""
     reasons, verdicts = [], 0
     for name, conclusion, labels in jobs:
         if on_macos(name, labels):
-            print("left out, on macOS: %s (%s)" % (name, conclusion))
+            say("left out, on macOS: %s (%s)" % (name, conclusion))
             continue
         if conclusion not in PASSED:
             reasons.append("%s concluded %s" % (name, conclusion))

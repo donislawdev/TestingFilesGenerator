@@ -296,7 +296,7 @@ func TestALongManifestIsReadAPageAtATime(t *testing.T) {
 // itself start one now and then.
 func TestTheServerGivesBackWhatItTook(t *testing.T) {
 	const servers = 10
-	before := runtime.NumGoroutine()
+	before := settledGoroutines(t)
 	stays := func(within time.Duration) int {
 		deadline := time.Now().Add(within)
 		for runtime.NumGoroutine() >= before+servers && time.Now().Before(deadline) {
@@ -312,7 +312,10 @@ func TestTheServerGivesBackWhatItTook(t *testing.T) {
 	if left := stays(10 * time.Second); left >= servers {
 		t.Errorf("%d goroutines are left after %d servers ended", left, servers)
 	}
-	// The canary: one left behind by each server is seen.
+	// The canary: one left behind by each server is seen. Counted anew, because
+	// one that was ending when the test began is gone by now, and nine were
+	// seen of ten (macOS, 2026-12-23).
+	before = settledGoroutines(t)
 	held := make(chan struct{})
 	defer close(held)
 	for range servers {
@@ -321,6 +324,27 @@ func TestTheServerGivesBackWhatItTook(t *testing.T) {
 	if left := stays(100 * time.Millisecond); left < servers {
 		t.Errorf("%d goroutines were left on purpose and %d are seen", servers, left)
 	}
+}
+
+// settledGoroutines waits until as many are running as a moment ago, five
+// times in a row, and says how many. What the tests before left behind ends in
+// that time.
+func settledGoroutines(t *testing.T) int {
+	t.Helper()
+	last, same := runtime.NumGoroutine(), 0
+	for deadline := time.Now().Add(10 * time.Second); same < 5; {
+		if time.Now().After(deadline) {
+			t.Fatalf("the number of goroutines does not stand still, %d the last time", last)
+		}
+		time.Sleep(20 * time.Millisecond)
+		now := runtime.NumGoroutine()
+		if now == last {
+			same++
+		} else {
+			last, same = now, 0
+		}
+	}
+	return last
 }
 
 // FuzzAssistantMessage sends one line of anything and then asks a plain

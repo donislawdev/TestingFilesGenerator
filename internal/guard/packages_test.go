@@ -8,6 +8,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -68,6 +69,31 @@ func moduleRoot() (string, error) {
 // every guard reading packages(), silently.
 var nestedModules []string
 
+// ownTree reads a folder without asking whether it lies in GOROOT or GOPATH.
+// go/build asks that by resolving every link on the way to each of them, again
+// for each folder, and no answer of it is used here. On Windows that was 3.4 of
+// the 5 seconds a guard here took (2026-12-23).
+var ownTree = func() build.Context {
+	c := build.Default
+	c.GOROOT, c.GOPATH = "", ""
+	return c
+}()
+
+// goFolder reads the package in a folder, or answers nil when it holds none
+// for this system. A folder without a Go file is not read as a package: six in
+// seven are pages of the site.
+func goFolder(dir string) *build.Package {
+	entries, err := os.ReadDir(dir)
+	if err != nil || !slices.ContainsFunc(entries, func(e fs.DirEntry) bool { return strings.HasSuffix(e.Name(), ".go") }) {
+		return nil
+	}
+	bp, err := ownTree.ImportDir(dir, 0)
+	if err != nil {
+		return nil
+	}
+	return bp
+}
+
 // packages lists every package of this module.
 //
 // It fails when it finds none. A walk that quietly matches nothing is the
@@ -120,12 +146,8 @@ func packages(t *testing.T) []pkg {
 			}
 		}
 
-		bp, err := build.ImportDir(p, 0)
-		if err != nil {
-			// No Go files here. Not an error for us. The //nolint that used to
-			// sit on this line was removed on 2026-08-27: nolintlint reported it
-			// as unused, so it had been silencing nothing for as long as it was
-			// there and read as if it were.
+		bp := goFolder(p)
+		if bp == nil {
 			return nil
 		}
 
@@ -170,7 +192,7 @@ func packages(t *testing.T) []pkg {
 // ones, tests included.
 func rawImports(t *testing.T, p pkg) []string {
 	t.Helper()
-	bp, err := build.ImportDir(p.dir, 0)
+	bp, err := ownTree.ImportDir(p.dir, 0)
 	if err != nil {
 		t.Fatalf("reading %s: %v", p.rel, err)
 	}

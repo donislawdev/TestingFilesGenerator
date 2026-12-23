@@ -93,6 +93,11 @@ func TestTheReleaseChecksTheTreeAndTheChangelogFirst(t *testing.T) {
 		t.Error("nothing asks whether CI passed on the commit being released.\n" +
 			"This workflow builds and publishes and runs none of the linters, scanners or gates.")
 	}
+	// The whole of it. A push runs the jobs its change needs, so its success
+	// says nothing about macOS or most of the race detector.
+	if !strings.Contains(release, `[.[] | select(.event == "workflow_dispatch" or .event == "schedule")][0].conclusion`) {
+		t.Error("the release takes any run of CI on the commit for all of it, and a push runs only what its change needs")
+	}
 	if !strings.Contains(release, "grep -q \"^## \\[${version}\\]\" CHANGELOG.md") {
 		t.Error("nothing checks that the changelog has a section for the version being released")
 	}

@@ -87,15 +87,21 @@ jobs:
         # 🔴 Asked BY NAME rather than as "were all the checks green". A query
         # for every check answers about whatever happened to report, so a
         # workflow that never ran reads exactly like one that passed.
+        #
+        # And the WHOLE of CI: a push runs the jobs its change needs, without
+        # macOS and most of the race detector. Only the weekly run and one
+        # started by hand run everything, so only those count here.
         run: |
           set -euo pipefail
           verdict="$(gh run list --workflow=CI --commit="${GITHUB_SHA}" \
-            --limit 1 --json conclusion --jq '.[0].conclusion // "never ran"')"
-          echo "CI on ${GITHUB_SHA}: ${verdict}"
+            --limit 50 --json conclusion,event \
+            --jq '[.[] | select(.event == "workflow_dispatch" or .event == "schedule")][0].conclusion // "never ran"')"
+          echo "the whole of CI on ${GITHUB_SHA}: ${verdict:-still running}"
           if [ "$verdict" != "success" ]; then
-            echo "The CI workflow on this commit says: ${verdict}."
-            echo "A release is built from a commit CI has passed, so push the commit,"
-            echo "wait for CI, and tag it only then."
+            echo "A release is built from a commit the whole of CI has passed, and a push"
+            echo "runs only the jobs its change needs. Start all of it on main with"
+            echo "  gh workflow run ci.yml --ref main"
+            echo "wait for it, and run this workflow again."
             exit 1
           fi
 

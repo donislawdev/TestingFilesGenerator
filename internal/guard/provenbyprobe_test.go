@@ -155,18 +155,26 @@ var probedPart1 = map[string]string{
 		"and broken by hand on 2026-11-18 by a TestMain that ignores the file: red after 90 s, the child ran the whole package " +
 		"from its first test. Broken by hand again that day by a TestMain that reads a relative path from the package's " +
 		"directory, as every part of the first run of the parts did: red, mine.txt cannot be read.",
-	"TestAVerdictPassesOnlyWhenEveryPartRanAndPassed": "a table of runs, the first of which has to pass, so the refusals " +
-		"are not the script refusing everything.",
+	"TestAChangeRunsTheJobsItNeeds": "a table of changes, each with the jobs it runs and by that the ones it does not, so " +
+		"neither a yes to everything nor a no to everything passes.",
+	"TestTheRaceDetectorIsRunForEveryFileThatDeclaresConcurrency": "a canary of its own - a file that declares no " +
+		"concurrency has to leave the detector out.",
+	"TestTheRacePartsWeighAboutTheSame": "a canary of its own - all the guards in one share have to weigh too much.",
+	"TestAJobIsLeftOutOnlyWhenItIsToldTo": "a canary of its own - a job skipped when there is no answer has to be found " +
+		"wrong - and it asks that it read ten jobs or more.",
+	"TestMainIsTestedAgainUnlessAPullRequestPassedWithTheSameFiles": "a table of merges, the first of which needs no second " +
+		"run, and each of the rest is that one with one thing changed.",
+	"TestAChangeOfAPackageRunsItsGuardsUnderTheRaceDetector": "a canary of its own - a budget of nothing has to leave out " +
+		"the guard the cases ask about.",
+	"TestARunOfTheGuardsFailsWhenATestFailsOrNeverRuns": "a table of shares, the first of which has to pass, so the " +
+		"refusals are not the script refusing everything.",
 	"TestTheSiteWaitsForEveryJobOfCIButTheOnesOnMacOS": "a table of runs, the first two of which have to pass. Broken " +
 		"by hand on 2026-11-24 by reading every job as one on macOS: red on both.",
 	"TestTheLogOfAPartIsAFileGitIgnores": "a canary of its own - a name no rule ignores has to be found not ignored - " +
-		"and it asks that it reached the log of the test, race and coverage jobs. Broken by hand on 2026-11-18 by taking " +
-		"/part.log out of .gitignore: red in all three jobs.",
+		"and it asks that it found the folder the script writes to.",
 	"TestAJobOnMacOSUsesOnlyWhatItsBashHas": "a table of canaries of its own - each construct in a job on macOS, in a " +
 		"script it names and in a local action it uses has to be found, the same on Linux and a comment have not to be - " +
-		"and it asks that it reached the test job of ci.yml and the script that job hands its part to.",
-	"TestAVerdictOfPartsRunsWhateverThePartsDid": "a canary of its own - the test job's verdict read with if: success() " +
-		"has to be found wrong.",
+		"and it asks that it reached the test job of ci.yml and a script of the release.",
 	"TestEveryValueASettingTakesIsMarked": "a canary of its own - a choice with a default, none of them marked, has " +
 		"to give three faults - and it asks that it read 150 settings or more. Broken by hand on 2026-11-18 by a default " +
 		"left bare in Allowed: red.",

@@ -77,9 +77,10 @@ func TestAJobOnMacOSUsesOnlyWhatItsBashHas(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The test job of ci.yml runs on macOS and hands its part to a script,
-	// so a reading that missed either would be green over nothing.
-	for _, want := range []string{"ci.yml test", ".github/scripts/guard_part.sh"} {
+	// The test job of ci.yml runs on macOS, and the release makes the
+	// application bundle there with a script, so a reading that missed either
+	// would be green over nothing.
+	for _, want := range []string{"ci.yml test", ".github/scripts/make_app_bundle.sh"} {
 		if !slices.Contains(reached, want) {
 			t.Fatalf("the check did not reach %s, and it runs on macOS. It reached %q", want, reached)
 		}
