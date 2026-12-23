@@ -76,11 +76,24 @@ var policyRefusals = map[[2]string][]string{
 	{damage.Truncate, "txt"}: {},
 	// The text files made of whole entries: a cut leaves a last line that does
 	// not end, and in subtitles sometimes a last entry with no line after it.
-	{damage.Truncate, "env"}:   {"the last line does not end"},
-	{damage.Truncate, "ini"}:   {"the last line does not end"},
-	{damage.Truncate, "srt"}:   {"the last line does not end", "does not end with an empty line"},
-	{damage.Truncate, "vcf"}:   {"the last line does not end"},
-	{damage.Truncate, "fastq"}: {"the last line does not end"},
+	{damage.Truncate, "env"}:     {"the last line does not end"},
+	{damage.Truncate, "ini"}:     {"the last line does not end"},
+	{damage.Truncate, "srt"}:     {"the last line does not end", "does not end with an empty line"},
+	{damage.Truncate, "vcf"}:     {"the last line does not end"},
+	{damage.Truncate, "fastq"}:   {"the last line does not end"},
+	{damage.Truncate, "mt940"}:   {"the last line does not end"},
+	{damage.Truncate, "elixir0"}: {"the last line does not end"},
+	// A cut anywhere but in the empty lines at the end breaks a record or takes
+	// the ones the file ends with.
+	{damage.Truncate, "nacha"}: {"and does not end with", "after the last record of the file there is"},
+	// The junk is letters no statement and no order has. Every byte is one in the
+	// character sets that have a letter for each.
+	{damage.AppendJunk, "mt940"}:   {"not valid ascii", "not valid utf-8", "not valid windows-1250", "the last line does not end"},
+	{damage.AppendJunk, "elixir0"}: {"not valid ascii", "not valid utf-8", "not valid windows-1250", "the last line does not end"},
+	// The first statement and the first order have lost their first bytes, and
+	// the readers measured go on without them.
+	{damage.ZeroHead, "mt940"}:   {"begins with", "the last line does not end"},
+	{damage.ZeroHead, "elixir0"}: {"order 1 is", "the last line does not end"},
 	// UTF-16 only, as in txt below.
 	{damage.AppendJunk, "ini"}: {"not valid utf-16"},
 	{damage.AppendJunk, "srt"}: {"the last line does not end"},

@@ -41,14 +41,11 @@ const (
 
 // The encodings on offer.
 //
-// Single byte encodings are deliberately absent, and that is a measurement
-// rather than an omission. The filler vocabulary of every text format here is
-// ASCII, so a file written as latin-1 comes out byte for byte identical to the
-// same file written as UTF-8 - compared with cmp on 2026-09-07. Offering one
-// would be offering a setting that changes nothing, which this project treats
-// as a refusal rather than as a choice. They become real the day the content
-// stops being English, and that is a different change with its own golden
-// bytes.
+// Single byte encodings are deliberately absent from this setting. The filler
+// vocabulary of the formats that take it is ASCII, so a file written as
+// latin-1 comes out byte for byte identical to the same file written as UTF-8 -
+// compared with cmp on 2026-09-07. Offering one would be offering a setting
+// that changes nothing. A format whose text is Polish takes SettingPage.
 const (
 	UTF8    = "utf-8"
 	UTF16LE = "utf-16le"
@@ -64,6 +61,9 @@ type Codec struct {
 	// big is the byte order of a wide encoding, and means nothing without it.
 	big bool
 	bom bool
+	// page is the bytes of the Polish letters in a set of one byte a character,
+	// and empty in the encodings of Unicode.
+	page string
 }
 
 // Default is what a recipe that says nothing gets, and it has to stay the
@@ -197,6 +197,9 @@ func (c Codec) fits(fileBytes int64) (next int64, ok bool) {
 // Append adds UTF-8 text to dst in this encoding. It takes whole characters,
 // for a format that builds a piece of text and has to know what it costs.
 func (c Codec) Append(dst, text []byte) []byte {
+	if c.page != "" {
+		return appendPage(dst, c.page, text)
+	}
 	if !c.wide {
 		return append(dst, text...)
 	}
@@ -297,6 +300,11 @@ var axes = map[string]format.Property{
 		Name: SettingBOM, Kind: format.PropertyBool,
 		Default: "false",
 		Detail:  "Whether the file opens with a byte order mark. A reader that has to guess the encoding needs one, and a reader that does not expect it shows it as stray characters at the start of the file.",
+	},
+	SettingPage: {
+		Name: SettingPage, Kind: format.PropertyChoice,
+		Choices: []string{ASCII, CP852, Latin2, UTF8, Windows1250}, Default: ASCII,
+		Detail: "Which character set the Polish letters are written in. Every bank picks its own, and a program that takes one for another shows wrong letters. ascii writes the letters without their accents.",
 	},
 }
 

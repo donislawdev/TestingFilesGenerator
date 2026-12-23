@@ -105,6 +105,11 @@ var appendPolicy = []PolicyCase{
 		Why: stillText},
 	{Format: "srt", When: inUTF16,
 		Why: stillText},
+	// Measured 2026-12-23 (docs/TEXT-FORMATS-2026-12-23.md section 9): four
+	// readers of statements gave back every transaction, and Python's csv gave
+	// back every order and the junk as rows of its own.
+	{Format: "mt940", Why: "Programs read a statement up to the line with a hyphen that ends it, and most skip what follows the last one."},
+	{Format: "elixir0", Why: "A program that takes the orders line by line has read every one before it meets the junk, while others refuse the whole file."},
 	// Measured 2026-11-11 on the OpenTelemetry Collector 0.165.0, in all three
 	// layouts and through both of its receivers: 200 over HTTP, and the file
 	// receiver read every batch (docs/OTLP-2026-11-10.md section 12.3).

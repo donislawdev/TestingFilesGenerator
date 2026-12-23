@@ -69,6 +69,27 @@ jobs:
           fi
           git checkout --quiet --detach HEAD^1
 
+      # The list of semgrep is not scanned, by the owner's decision of 2026-12-23.
+      # What that gives up: nobody is told when a known vulnerability is
+      # published against semgrep or a package it installs.
+      #
+      # semgrep pins what it needs to exact or narrow versions (mcp==1.29.0,
+      # wcmatch~=8.3), so there is seldom a version to raise. Of the nine
+      # advisories GitHub raised for the list between 2026-10-15 and 2026-12-22,
+      # seven had none, and each was held back by hand for four weeks at a time.
+      # An alert nobody can act on teaches people not to read the next one, and
+      # the next one may be about what this project ships. semgrep itself runs in
+      # one job that has no secret and may only read the repository, and pip
+      # installs nothing there whose hash is not in the list.
+      #
+      # Taken out of the checkout, because the scanner has no other way to leave
+      # out one file: --x-exclude takes directories only (measured the same day
+      # on v2.7.1), and a configuration covers every list beside it. Not rm -f, so
+      # a list that is renamed stops the run instead of coming back unseen. The
+      # dependency review still reads what a pull request adds to the list.
+      - name: leave out what semgrep installs
+        run: rm .github/requirements-semgrep.txt
+
       # The scanner exits 1 when it finds something and with another code when
       # it cannot scan at all, and the step cannot tell the two apart. The
       # results file can, and the check further down reads it.
@@ -96,6 +117,10 @@ jobs:
         env:
           MERGE: ${{ github.sha }}
         run: git checkout --quiet --force --detach "$MERGE"
+
+      # The checkout above brought it back.
+      - name: leave out what semgrep installs
+        run: rm .github/requirements-semgrep.txt
 
       - name: scan the merge of this pull request
         id: new

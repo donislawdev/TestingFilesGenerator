@@ -246,6 +246,12 @@ var probedPart2 = map[string]string{
 		"gone, and a whole file the checker is told was ordered with other line endings.",
 	"TestEveryTextFileOfWholeEntriesSurvivesItsReferenceTool": "its own canaries - an .env file with one host changed by " +
 		"hand, and the pitfalls each of the other readers has to refuse.",
+	"TestTheVulnerabilityScanLeavesOutTheListOfSemgrepAndNothingElse": "its own canary, a workflow whose second scan lost the step and one that " +
+		"takes out a second file.",
+	"TestTheCodePagesWriteWhatTheirTablesSay": "its own canary, two character sets that differ in six letters and have to be told apart.",
+	"TestAFileOfLimitedEntriesIsMadeAtEverySize": "broken on 2026-12-23 by letting the rest of a file be shorter than an entry, and by " +
+		"never giving the identifier the bytes no text can take: red both times.",
+	"TestANACHAFileIsMadeAtEverySizeAndNamesTheWholeOnes": "its own canary, a note about a file that does end with empty lines.",
 	"TestTheAssistantPagesShowWhatTheServerOffers": "broken on 2026-12-22 by renaming a tool in the server and not on the " +
 		"page, by a recipe with a key it does not have, and by a row left out of one tool while another has the same: red each time.",
 }

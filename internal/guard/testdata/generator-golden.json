@@ -979,6 +979,36 @@
       "bytes": 8192,
       "sha256": "04549a8f8ad7aa51bfd5b7caa7ee57104feb6de62c63e52cb6f5618aa6432074",
       "measured_on": "2026-12-23"
+    },
+    "elixir0_8kib": {
+      "bytes": 8192,
+      "sha256": "bf3737ce57586b5dd70675e84c0485c0661d60515242ea6faf334353610d4673",
+      "measured_on": "2026-12-23"
+    },
+    "elixir0_8kib_settings": {
+      "bytes": 8192,
+      "sha256": "8238dfcbc156cb9fd713a0680990332eab92731f4a55cdb57c77834df988f8ab",
+      "measured_on": "2026-12-23"
+    },
+    "mt940_8kib": {
+      "bytes": 8192,
+      "sha256": "581cf7a6c77db1c05910383a1310f4883d4616720a4d2503929b92ae86b4cc0c",
+      "measured_on": "2026-12-23"
+    },
+    "mt940_8kib_settings": {
+      "bytes": 8192,
+      "sha256": "befc2752469e6793e3f2b7cf5bdb85f2ed66a1b1b599a2a040105ca35352a3e2",
+      "measured_on": "2026-12-23"
+    },
+    "nacha_8kib": {
+      "bytes": 8192,
+      "sha256": "6431285b7dfb46f969b795cf96961c8b3284dce5c93af2d2d72a3e248e1d5b00",
+      "measured_on": "2026-12-23"
+    },
+    "nacha_8kib_settings": {
+      "bytes": 8192,
+      "sha256": "341b7986b1bf21a7b2545ac2477e7576237515e2359d143a67ae86031a820bf5",
+      "measured_on": "2026-12-23"
     }
   },
   "remeasured": [

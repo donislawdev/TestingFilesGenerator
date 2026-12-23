@@ -115,6 +115,23 @@ func asExitError(err error, target **exec.ExitError) bool {
 }
 
 var checkers = map[string]Checker{
+	// The command of moov-io/ach, the library a bank would read the file with.
+	// It adds up every batch and the file, and says what it found.
+	"achcli": {
+		Name: "achcli",
+		find: inPath("achcli"),
+		args: func(p string) []string { return []string{"-validate-totals", "-summary", p} },
+		accept: func(stdout, stderr string, code int) error {
+			if code != 0 {
+				return fmt.Errorf("achcli refused the file: %s", strings.TrimSpace(stderr))
+			}
+			if !strings.Contains(stdout, `"batchCount":`) || strings.Contains(stdout, `"batchCount":0`) {
+				return fmt.Errorf("achcli found no batch in the file: %s", strings.TrimSpace(stdout))
+			}
+			return nil
+		},
+	},
+
 	"ffprobe": {
 		Name: "ffprobe",
 		find: inPath("ffprobe"),
@@ -290,6 +307,8 @@ var checkers = map[string]Checker{
 	"python-icalendar":    pythonTool("python-icalendar", pythonICalendarScript),
 	"python-vobject":      pythonTool("python-vobject", pythonVobjectScript),
 	"python-biopython":    pythonTool("python-biopython", pythonBiopythonScript),
+	"python-mt940":        pythonTool("python-mt940", pythonStatementsScript),
+	"python-stdnum":       pythonTool("python-stdnum", pythonOrdersScript),
 
 	// tomllib, which has been in the standard library since Python 3.11 - so
 	// unlike every other entry here, this one cannot be missing from a machine

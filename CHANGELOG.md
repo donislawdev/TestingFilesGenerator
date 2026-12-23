@@ -31,6 +31,18 @@ because it turns other people's test suites red.
   value, PHP the last and Python refuses the file. `tfg formats ini` names
   each pitfall and says who reads it differently.
 
+- **Three formats of bank files: `mt940`, `elixir0` and `nacha`.** Account
+  statements, Polish payment orders and US payments, with balances, totals and
+  check digits that add up, and accounts in banks that do not exist.
+  `tfg generate --format mt940 --size 1mb --set details=tilde --set
+  code_page=cp852` writes a statement the way PKO BP does. NACHA records end
+  on a fixed grid, so most sizes end with empty lines, and the run names the
+  nearest sizes without them.
+
+- **`pitfall` works in the bank files too.** A wrong total, a date that does
+  not exist, a transaction taken back. One entry is wrong and the rest is
+  right.
+
 - **AI assistants can ask for test files: `tfg mcp`.** A local MCP server for
   Claude, Copilot, Codex, Gemini CLI and other assistant apps. You say which
   files your test needs, and the assistant plans them, makes them with their

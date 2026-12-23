@@ -378,7 +378,8 @@
     "printable ASCII, up to 32 characters, or 127 with aes-256": "ASCII imprimabil, până la 32 de caractere, sau 127 cu aes-256",
     "any text": "orice text",
     "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`": "o dată precum `2024-02-29` sau `2024-02-29T13:45:00+02:00`, sau `none`",
-    "a moment in UTC such as `2026-08-01T12:00:00Z`": "un moment în UTC precum `2026-08-01T12:00:00Z`"
+    "a moment in UTC such as `2026-08-01T12:00:00Z`": "un moment în UTC precum `2026-08-01T12:00:00Z`",
+    "a day such as `2027-01-04`": "o zi precum `2027-01-04`"
   },
   "faq": [
     {

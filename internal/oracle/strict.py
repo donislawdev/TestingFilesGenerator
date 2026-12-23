@@ -35,6 +35,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from strictchecks.archives import check_targz, check_zip  # noqa: E402
+from strictchecks.bank import check_mt940  # noqa: E402
 from strictchecks.bodies import check_json_base64, check_multipart  # noqa: E402
 from strictchecks.cards import check_ics, check_vcf  # noqa: E402
 from strictchecks.carried import PICTURES  # noqa: E402
@@ -43,6 +44,8 @@ from strictchecks.film import check_mp4, check_wav, check_webm  # noqa: E402
 from strictchecks.geojson import check_geojson  # noqa: E402
 from strictchecks.mail import check_eml  # noqa: E402
 from strictchecks.markup import check_xml  # noqa: E402
+from strictchecks.ach import check_nacha  # noqa: E402
+from strictchecks.orders import check_elixir0  # noqa: E402
 from strictchecks.office import check_docx, check_pptx, check_xlsx  # noqa: E402
 from strictchecks.otlp import check_otlp  # noqa: E402
 from strictchecks.page import check_html  # noqa: E402
@@ -59,14 +62,16 @@ CHECKS = {**PICTURES, "wav": check_wav, "webm": check_webm, "mp4": check_mp4, "p
           "xml": check_xml, "html": check_html, "txt": check_txt, "md": check_md, "geojson": check_geojson,
           "eml": check_eml, "rtf": check_rtf, "otlp": check_otlp, "multipart": check_multipart,
           "json-base64": check_json_base64, "env": check_env, "ini": check_ini, "srt": check_srt, "ics": check_ics,
-          "vcf": check_vcf, "fastq": check_fastq}
+          "vcf": check_vcf, "fastq": check_fastq, "mt940": check_mt940, "elixir0": check_elixir0,
+          "nacha": check_nacha}
 
 
 # Checks that take the shape of the file as well as its bytes. Everything else
 # is handed the bytes alone, so adding a setting to one check cannot change how
 # any other one is called.
 TAKES_SETTINGS = {"csv", "txt", "md", "json", "xml", "html", "geojson", "eml", "rtf", "otlp", "multipart", "json-base64",
-                  "env", "ini", "srt", "ics", "vcf", "fastq"}
+                  "env", "ini", "srt", "ics", "vcf", "fastq", "mt940",
+                  "elixir0", "nacha"}
 
 
 def run_check(kind, body, settings):

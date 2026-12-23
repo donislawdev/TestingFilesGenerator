@@ -293,6 +293,13 @@ func endingOutcome(desc format.Descriptor, usual bool) (outcome, reason string) 
 	return "unspecified", "content_malformed"
 }
 
+// endingsOf is the line endings a format can be written with. nacha can be
+// written with none at all, which is one long line rather than an ending to ask
+// a reader about.
+func endingsOf(p format.Property) []string {
+	return slices.DeleteFunc(slices.Clone(p.Choices), func(name string) bool { return endingNames[name] == "" })
+}
+
 // lineEndingCells is the other half, and it is a separate half rather than a
 // second axis of the first.
 //
@@ -305,7 +312,7 @@ func lineEndingCells() []textFile {
 	var out []textFile
 	for _, desc := range carrying(lineEndingSetting) {
 		ending, _ := declared(desc, lineEndingSetting)
-		for _, name := range ending.Choices {
+		for _, name := range endingsOf(ending) {
 			outcome, reason := endingOutcome(desc, name == ending.Default)
 			out = append(out, textFile{
 				desc:     desc,

@@ -124,8 +124,8 @@ SKIPPED_ECOSYSTEMS = frozenset({"actions"})
 # went from one line to every package a clean install brings on 2026-10-14, so
 # that vulnerability scanners read what CI really installs, and that put 65 new
 # names in front of this gate - four of them with a licence GitHub leaves empty
-# or describes with an identifier of its own. Vulnerabilities in this file are
-# still checked, by the dependency review action and by OSV-Scanner.
+# or describes with an identifier of its own. Vulnerabilities in what a
+# pull request adds to it are still checked, by the dependency review action.
 #
 # requirements-pypi.txt joined it on 2026-11-09 (#226): pytest, uv and what they
 # bring, which ci.yml and pypi.yml install on a runner to test the Python

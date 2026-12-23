@@ -862,6 +862,16 @@
     "hash": "sha256-bed39f5c0c28",
     "other": "a {{.Width}}x{{.Height}} picture at quality {{.Quality}} codes to {{.Coded}} B, and the file always carries a padding box, which costs {{.Box}} B even when it holds nothing"
   },
+  "bankdata.ItTakesADay": {
+    "description": "Said by internal/format/bankdata - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-d335b11e69b0",
+    "other": "it takes a day of the calendar from 2000-01-01 to 2099-12-31"
+  },
+  "bankdata.WriteADay": {
+    "description": "Said by internal/format/bankdata - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-6dde82cf2240",
+    "other": "Write the year, the month and the day, such as 2027-01-04."
+  },
   "checksum.AChecksumDigitsLongIsNot": {
     "description": "Said by internal/tool/checksum - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Digits}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-0dcdc03bd2f7",
@@ -1490,6 +1500,16 @@
     "hash": "sha256-45316182b77a",
     "one": "{{.Count}} paragraph",
     "other": "{{.Count}} paragraphs"
+  },
+  "elixir0.BanksUseCodePages": {
+    "description": "Said by internal/format/elixir0 - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-5a04382d36ae",
+    "other": "banks read payment orders in character sets of one byte a letter"
+  },
+  "elixir0.HoldsWholeOrders": {
+    "description": "Said by internal/format/elixir0 - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-da8a04d6d214",
+    "other": "a file holds whole orders, and the smallest one needs that much"
   },
   "eml.AMessageHoldsItsHeaderLines": {
     "description": "Said by internal/format/eml - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -2853,6 +2873,11 @@
     "hash": "sha256-90dde87dda4b",
     "other": "a format takes only the settings it declares, and one it does not know would be dropped on the way"
   },
+  "format.UseCodePage": {
+    "description": "Said by internal/format/mt940 - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-1fd786100174",
+    "other": "Use the code_page setting."
+  },
   "format.UseIniTxtOrXML": {
     "description": "Said by internal/format/entryfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-b8aa05ecea44",
@@ -3279,6 +3304,16 @@
     "hash": "sha256-0c2a2c450da2",
     "other": "a film of {{.Duration}} at {{.FPS}} frames a second with a key frame every {{.Interval}} and a new {{.Width}}x{{.Height}} picture every {{.Change}} takes {{.Bytes}} B, and the file always carries a padding box, which costs {{.Free}} B even when it holds nothing"
   },
+  "mt940.BanksUseCodePages": {
+    "description": "Said by internal/format/mt940 - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-183f4de0cafd",
+    "other": "banks write statements in character sets of one byte a letter"
+  },
+  "mt940.HoldsAWholeStatement": {
+    "description": "Said by internal/format/mt940 - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-ff2cde71a412",
+    "other": "a file holds a whole statement with a transaction in it, and that needs that much"
+  },
   "multipart.ABodyHoldsItsFilesAndFrame": {
     "description": "Said by internal/format/multipart - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-45d668af0f8e",
@@ -3358,6 +3393,36 @@
     "description": "Said by internal/format/multipart - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Bytes}}, {{.Name}}, {{.Got}}, {{.Asked}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-db05ee48e44e",
     "other": "The body is {{.Bytes}} B, so its last file, {{.Name}}, is {{.Got}} B rather than the {{.Asked}} B asked for. The other files keep their sizes."
+  },
+  "nacha.AskForBOrLess": {
+    "description": "Said by internal/format/nacha - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-1eb2d904628b",
+    "other": "Ask for {{.Most}} B or less."
+  },
+  "nacha.AskForLessOrLargerBatches": {
+    "description": "Said by internal/format/nacha - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-8587773e30d7",
+    "other": "Ask for {{.Most}} B or less, or raise batch_entries."
+  },
+  "nacha.CountsInSixDigits": {
+    "description": "Said by internal/format/nacha - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-b77c68eb7668",
+    "other": "the end of the file counts its blocks and its batches in six digits each"
+  },
+  "nacha.EmptyLinesBeforeDamage": {
+    "description": "Said by internal/format/nacha - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Rest}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-bde703c3efa4",
+    "other": "The records of a NACHA file end on a fixed grid, so before it was damaged this file ended with {{.Rest}} B of empty lines."
+  },
+  "nacha.EmptyLinesFillTheRest": {
+    "description": "Said by internal/format/nacha - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Rest}}, {{.Below}}, {{.Above}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-cbd17325c836",
+    "other": "The records of a NACHA file end on a fixed grid, so the last {{.Rest}} B of this file are empty lines. Ask for {{.Below}} B or {{.Above}} B for a file without them."
+  },
+  "nacha.HoldsWholeBlocks": {
+    "description": "Said by internal/format/nacha - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-f9aef3393e8c",
+    "other": "a file holds at least one payment, with a record at each end of its batch and of the file"
   },
   "otlp.AFileHoldsWholeRecords": {
     "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -5384,6 +5449,11 @@
     "description": "Said by internal/format/srt - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-b930da3d2829",
     "other": "A file of this size holds so many subtitles that the last ones may start past 99 hours, which some players read as another time."
+  },
+  "textenc.HasToBeCodePage": {
+    "description": "Said by internal/format/textenc - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-087dbe312957",
+    "other": "it has to be one of the character sets the setting lists"
   },
   "textenc.HasToBeEncoding": {
     "description": "Said by internal/format/textenc - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.UTF8}}, {{.UTF16LE}}, {{.UTF16BE}}, written the way the program writes them - keep each spelled exactly that way.",

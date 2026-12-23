@@ -7,6 +7,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/archive"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/picture"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/textenc"
 )
 
 // Setting names. Public names under rule 10, so each is spelled once.
@@ -51,8 +52,8 @@ const (
 // The values of charset, spelled the way the charset parameter spells them.
 const (
 	CharsetUTF8        = "utf-8"
-	CharsetLatin2      = "iso-8859-2"
-	CharsetWindows1250 = "windows-1250"
+	CharsetLatin2      = textenc.Latin2
+	CharsetWindows1250 = textenc.Windows1250
 )
 
 // The values of headers.

@@ -22,11 +22,12 @@ def lines_of(data, settings, fallback):
     """The lines of the file, after its encoding, its byte order mark and the
     ending of every line are checked against the settings."""
     name = settings.get("encoding", "utf-8")
-    mark = BOMS[name]
+    # A set of one byte a character has no mark, and one of UTF-8 has no place in it.
+    mark = BOMS.get(name, BOMS["utf-8"])
     if (settings.get("bom", "false") == "true") != data.startswith(mark):
         fail(f"a byte order mark was {'ordered' if settings.get('bom') == 'true' else 'not ordered'} and the file begins {data[:4]!r}")
     try:
-        text = data.removeprefix(mark).decode(CODECS[name])
+        text = data.removeprefix(mark).decode(CODECS.get(name, name))
     except UnicodeDecodeError as exc:
         fail(f"not valid {name}: {exc}")
     eol = {"lf": "\n", "crlf": "\r\n"}[settings.get("line_ending", fallback)]

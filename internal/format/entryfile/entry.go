@@ -10,6 +10,7 @@
 package entryfile
 
 import (
+	"bytes"
 	// D11 promises the same bytes from the same seed, so a deliberate,
 	// reproducible generator is the product rather than a weakness. Nothing
 	// here ever makes a secret.
@@ -128,12 +129,15 @@ func Again(spell func(string) string, values ...string) Piece {
 	return Made(core.Longest(spelled), func(dst []byte, d *Draw) []byte { return append(dst, spelled[d.kept]...) })
 }
 
+// zeros is as many as any number here is filled up with.
+var zeros = bytes.Repeat([]byte("0"), 32)
+
 // Padded is a number with zeros in front of it up to this many digits.
 func Padded(dst []byte, n int64, digits int) []byte {
 	start := len(dst)
 	dst = strconv.AppendInt(dst, n, 10)
-	for len(dst)-start < digits {
-		dst = slices.Insert(dst, start, '0')
+	if short := digits - (len(dst) - start); short > 0 {
+		dst = slices.Insert(dst, start, zeros[:short]...)
 	}
 	return dst
 }

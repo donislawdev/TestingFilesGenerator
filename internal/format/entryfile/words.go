@@ -15,6 +15,9 @@ var words = []string{
 	"supplier", "support", "ticket", "transfer", "vendor", "weekly",
 }
 
+// Words is that vocabulary, for a format that fills its last entry itself.
+func Words() []string { return words }
+
 // texts is what a person reads in an entry, in the letters asked for. No text
 // holds a comma, a semicolon, a colon, a quote or a backslash, because each of
 // those means something in at least one of the formats.

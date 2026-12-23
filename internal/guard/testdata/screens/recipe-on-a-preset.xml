@@ -718,7 +718,7 @@
 														<container size="788x16">
 															<widget pos="-6,-6" size="800x28" type="*widget.Label">
 																<widget size="800x28" type="*widget.RichText">
-																	<text pos="6,6" size="420x16">43 files · 10.0 MB (10 529 571 B) · 40 formats · will go to /tfg/out</text>
+																	<text pos="6,6" size="421x16">46 files · 10.0 MB (10 530 961 B) · 43 formats · will go to /tfg/out</text>
 																</widget>
 															</widget>
 														</container>

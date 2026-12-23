@@ -103,6 +103,11 @@ func StrictKnows(formatID string) bool {
 		// before it starts and a line of 300 octets without a word
 		// (docs/TEXT-FORMATS-2026-12-23.md section 2.2).
 		"env", "ini", "srt", "ics", "vcf", "fastq",
+		// The files of banks, from the day they arrived (2026-12-23). No reader
+		// of the four measured asks whether the balances of statements add up
+		// over a file, payment orders have no public reader at all, and the one of
+		// ACH files does not ask whether the last block is full.
+		"mt940", "elixir0", "nacha",
 		// The first film, from the day it arrived (2026-10-06). The decoder
 		// says whether the frames that are there play, and only the container
 		// says whether they are all there.

@@ -378,7 +378,8 @@
     "printable ASCII, up to 32 characters, or 127 with aes-256": "可列印 ASCII 字元，最多 32 個，使用 aes-256 時最多 127 個",
     "any text": "任意文字",
     "a date such as `2024-02-29` or `2024-02-29T13:45:00+02:00`, or `none`": "形如 `2024-02-29` 或 `2024-02-29T13:45:00+02:00` 的日期，或 `none`",
-    "a moment in UTC such as `2026-08-01T12:00:00Z`": "形如 `2026-08-01T12:00:00Z` 的 UTC 時刻"
+    "a moment in UTC such as `2026-08-01T12:00:00Z`": "形如 `2026-08-01T12:00:00Z` 的 UTC 時刻",
+    "a day such as `2027-01-04`": "形如 `2027-01-04` 的日期"
   },
   "faq": [
     {
