@@ -333,3 +333,47 @@ func TestARunOfTheGuardsFailsWhenATestFailsOrNeverRuns(t *testing.T) {
 		t.Errorf("a share that passed, one with a red test, one that never started a test, one that died and one whose subtest has the name of the missing test were called wrong %v, and it is %v:\n%s", wrong, want, out)
 	}
 }
+
+// TestAChangeOfAPackageRunsItsGuardsUnderTheRaceDetector asks the script which
+// guards it picks for a change of a package. The one named for the MCP server
+// is the guard that found a data race nothing else saw, and its file reaches
+// the server through a helper in another file, so reading imports alone left
+// it out. The last case is the canary: a budget of nothing picks one test.
+func TestAChangeOfAPackageRunsItsGuardsUnderTheRaceDetector(t *testing.T) {
+	python := pythonForGate(t)
+	names := writeLines(t, "names.txt", guardTestNames(t)...)
+	driver := writeLines(t, "driver.py",
+		"import sys",
+		"sys.path.insert(0, sys.argv[1])",
+		"import race_parts",
+		"names = open(sys.argv[2], encoding='utf-8').read().split()",
+		"unlisted, weights = race_parts.read_weights(race_parts.WEIGHTS)",
+		"print(*race_parts.near_tests(names, unlisted, weights, [sys.argv[3]], float(sys.argv[4])), sep=chr(10))")
+	pick := func(folder, budget string) []string {
+		cmd := exec.Command(python, "-B", driver, filepath.Dir(racePartsScript(t)), names, folder, budget)
+		cmd.Dir = repoRoot(t)
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("asking race_parts.py about %s: %v\n%s", folder, err, out)
+		}
+		return strings.Fields(string(out))
+	}
+	stated := regexp.MustCompile(`"--budget", type=float, default=([0-9]+)`).FindStringSubmatch(readFile(t, racePartsScript(t)))
+	if stated == nil {
+		t.Fatal("race_parts.py does not state the budget of --near the way this reads it")
+	}
+	budget := stated[1]
+	for _, c := range []struct{ folder, budget, guard string }{
+		{"internal/mcp", budget, "TestAFolderClosedIsClosedForWorkInHandAsWell"},
+		{"internal/mcp/protocol", budget, "TestAFolderClosedIsClosedForWorkInHandAsWell"},
+		{"internal/engine", budget, "TestAPlanIsTheSameHoweverManyFilesArePlannedAtOnce"},
+		{"cmd/tfg", budget, "TestAFolderClosedIsClosedForWorkInHandAsWell"},
+	} {
+		if !slices.Contains(pick(c.folder, c.budget), c.guard) {
+			t.Errorf("a change of %s does not run %s under the race detector", c.folder, c.guard)
+		}
+	}
+	if few := pick("internal/mcp", "0"); slices.Contains(few, "TestAFolderClosedIsClosedForWorkInHandAsWell") {
+		t.Errorf("a budget of nothing still picks the guard asked about, so the cases above prove nothing: %v", few)
+	}
+}

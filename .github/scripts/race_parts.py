@@ -65,6 +65,7 @@ TOP = re.compile(r"^--- (?:PASS|FAIL|SKIP): (\S+) \(([0-9]+(?:\.[0-9]+)?)s\)$")
 STARTED = re.compile(r"^=== RUN   ([^/\s]+)\s*$", re.MULTILINE)
 FAILED = re.compile(r"^--- FAIL: (\S+)", re.MULTILINE)
 DECLARED = re.compile(r"^func ((?:Test|Fuzz|Example)\w*)\(", re.MULTILINE)
+HELPER = re.compile(r"^func ([a-z]\w*)\(", re.MULTILINE)
 
 
 def refuse(message):
@@ -168,18 +169,30 @@ def check_unlisted(weights_path, log_path):
                "as if they were light:\n%s\nAdd each line above to %s." % (UNLISTED_CEILING, lines, weights_path))
 
 
+def guards_using(folder, texts):
+    """The tests of the guard files that use a package. A file that imports it
+    and holds no test is there for other files to call, so theirs count too."""
+    wanted = '"%s/%s"' % (MODULE, folder)
+    using = {path for path, text in texts.items() if wanted in text}
+    helpers = [name for path in using if not DECLARED.search(texts[path]) for name in HELPER.findall(texts[path])]
+    if helpers:
+        called = re.compile(r"\b(?:%s)\(" % "|".join(helpers))
+        using |= {path for path, text in texts.items() if called.search(text)}
+    return {name for path in using for name in DECLARED.findall(texts[path])}
+
+
 def near_tests(names, unlisted, weights, folders, budget):
-    """The tests of the guard files that use one of these packages, the
-    lightest first, as many as fit in budget seconds of weight."""
-    wanted = ['"%s/%s' % (MODULE, folder) + '"' for folder in folders]
+    """The tests that use one of these packages, the lightest first, as many as
+    fit in budget seconds of weight. A package no guard uses is asked about by
+    the folder above it, and cmd/tfg, which nothing can import, by them all."""
+    texts = {path: path.read_text(encoding="utf-8") for path in sorted(pathlib.Path(PACKAGE).glob("*_test.go"))}
     close = set()
-    for path in sorted(pathlib.Path(PACKAGE).glob("*_test.go")):
-        text = path.read_text(encoding="utf-8")
-        if folders == ["all"] or any(w in text for w in wanted):
-            close.update(DECLARED.findall(text))
-    close &= set(names)
-    if not close:
-        refuse("no guard uses %s, so the race detector would run nothing." % " ".join(folders))
+    for folder in folders:
+        found = set()
+        while folder.count("/") and not found:
+            found = guards_using(folder, texts) & set(names)
+            folder = folder.rsplit("/", 1)[0]
+        close |= found or set(names)
     chosen, spent = [], 0.0
     for name in sorted(close, key=lambda n: (weights.get(n, unlisted), n)):
         spent += weights.get(name, unlisted)
@@ -238,8 +251,11 @@ def run_guards(argv):
     ap.add_argument("--race", action="store_true")
     ap.add_argument("--cover", action="store_true")
     ap.add_argument("--near", default="", help="only the guards that use these folders, or all")
-    ap.add_argument("--budget", type=float, default=900, help="seconds of weight --near may take")
+    ap.add_argument("--budget", type=float, default=1800, help="seconds of weight --near may take")
     args = ap.parse_args(argv)
+    # The tests print names in every script there is, and the console of a
+    # Windows runner is not UTF-8, so printing their log would end this one.
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if args.processes < 1 or not 0 <= args.part < args.parts:
         refuse("part %d of %d with %d processes does not exist." % (args.part, args.parts, args.processes))
     WORK.mkdir(exist_ok=True)

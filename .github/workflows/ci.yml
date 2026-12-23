@@ -363,13 +363,14 @@ jobs:
         shell: bash
 
       - name: the guards
-        # Eighteen minutes a process, under the job's own ceiling, so a stuck
-        # test fails by name rather than as a killed job without a word.
+        # Ten minutes a process, three rounds of which take about as long, so a
+        # stuck test fails by name under the job's own ceiling rather than as a
+        # killed job without a word.
         #
         # Linux counts what the guards run. The guards live in a package of
         # their own, and Go credits coverage to the package under test alone
         # unless it is told otherwise, which --cover does.
-        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} .github/scripts/race_parts.py run --timeout 18m ${{ runner.os == 'Linux' && '--cover' || '' }}
+        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} .github/scripts/race_parts.py run --timeout 10m ${{ runner.os == 'Linux' && '--cover' || '' }}
         shell: bash
 
       - name: the other packages
@@ -1133,10 +1134,11 @@ jobs:
   race:
     name: race detector (part ${{ matrix.part }})
     # Weekly and by hand it runs every guard, on three machines. On a pull
-    # request it is one machine and about ten minutes: concurrency in this tree
+    # request it is one machine and a quarter of an hour: concurrency in this tree
     # is confined to the files declared in internal/guard/concurrency_test.go,
-    # and a change to one of them runs the guards that use its package, the
-    # lightest first. Every guard on every such change was 94 minutes on six
+    # and a change to one of them runs the guards that use its package. That is
+    # all of them for ten of the twelve packages, and the lightest of them for
+    # the formats. Every guard on every such change was 94 minutes on six
     # machines, more than half of the whole run, and in 46 red runs it had
     # found one thing nothing else did - a guard of the very package that had
     # changed (2026-12-23).

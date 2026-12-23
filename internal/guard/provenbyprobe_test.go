@@ -164,6 +164,8 @@ var probedPart1 = map[string]string{
 		"wrong - and it asks that it read ten jobs or more.",
 	"TestMainIsTestedAgainUnlessAPullRequestPassedWithTheSameFiles": "a table of merges, the first of which needs no second " +
 		"run, and each of the rest is that one with one thing changed.",
+	"TestAChangeOfAPackageRunsItsGuardsUnderTheRaceDetector": "a canary of its own - a budget of nothing has to leave out " +
+		"the guard the cases ask about.",
 	"TestARunOfTheGuardsFailsWhenATestFailsOrNeverRuns": "a table of shares, the first of which has to pass, so the " +
 		"refusals are not the script refusing everything.",
 	"TestTheSiteWaitsForEveryJobOfCIButTheOnesOnMacOS": "a table of runs, the first two of which have to pass. Broken " +
