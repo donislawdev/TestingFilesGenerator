@@ -280,7 +280,7 @@ var sameLayerAllowed = map[string][]string{
 	"internal/format/pdf":   {"internal/format", "internal/format/archive", "internal/format/imagelabel", "internal/format/placeholder"},
 	"internal/format/zip":   {"internal/format", "internal/format/imagelabel", "internal/format/archive"},
 	"internal/format/targz": {"internal/format", "internal/format/archive"},
-	"internal/format/eml":   {"internal/format", "internal/format/archive", "internal/format/picture"},
+	"internal/format/eml":   {"internal/format", "internal/format/archive", "internal/format/picture", "internal/format/textenc"},
 	"internal/format/rtf":   {"internal/format", "internal/format/picture"},
 	// The two request bodies plan their files through archive's axes, and
 	// import txt only so it registers first (see minimumBytes in each).

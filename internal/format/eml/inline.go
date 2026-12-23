@@ -7,6 +7,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/picture"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/textenc"
 )
 
 // Pictures in the text: real files of a picture format, carried beside the
@@ -124,7 +125,7 @@ func imageLines(s settings, pictures []child) string {
 	for _, c := range pictures {
 		line := `<img src="cid:` + c.cid + `">`
 		if s.encoding == QuotedPrintable {
-			line = quotedPrintable(line, s.textEOL())
+			line = textenc.QuotedPrintable(line, 0, s.textEOL())
 		}
 		b.WriteString(line + s.textEOL())
 	}

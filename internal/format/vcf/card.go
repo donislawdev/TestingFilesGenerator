@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/entryfile"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/textenc"
 )
 
 // style is how this file writes a contact.
@@ -53,26 +54,9 @@ func plain(text string) bool {
 	return strings.IndexFunc(text, func(r rune) bool { return r > '~' }) < 0
 }
 
-// quoted is a line of quoted-printable. No line is longer than 76 characters
-// and no letter of the text is cut in two.
+// quoted is a line of quoted-printable.
 func quoted(name, value, eol string) string {
-	var b strings.Builder
-	b.WriteString(name)
-	column := len(name)
-	for i := range len(value) {
-		c := value[i]
-		letter := string(rune(c))
-		if c > '~' || c == '=' {
-			letter = fmt.Sprintf("=%02X", c)
-		}
-		if column+len(letter) > entryfile.FoldedLine {
-			b.WriteString("=" + eol)
-			column = 0
-		}
-		b.WriteString(letter)
-		column += len(letter)
-	}
-	return b.String() + eol
+	return name + textenc.QuotedPrintable(value, len(name), eol) + eol
 }
 
 // card is one contact.

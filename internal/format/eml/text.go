@@ -3,9 +3,9 @@ package eml
 import (
 	"encoding/base64"
 	"fmt"
-	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/textenc"
 )
 
 // The text of a message is where the padding goes, decided on 2026-10-07 after
@@ -129,36 +129,9 @@ func (s settings) htmlInternationalLine() string {
 // with the text's line ending.
 func (s settings) textLine(line string) string {
 	if s.encoding == QuotedPrintable {
-		line = quotedPrintable(line, s.eol)
+		line = textenc.QuotedPrintable(line, 0, s.eol)
 	}
 	return line + s.textEOL()
-}
-
-// quotedPrintable is text in quoted-printable (RFC 2045 section 6.7): every
-// byte outside printable ASCII, and the equals sign, as =XX, no line longer
-// than 76 characters - soft line breaks where a line would be - and no space
-// at the end of a line.
-//
-// Written here for the reason encodedWords is: the bytes it gives have to be
-// these bytes on every Go version.
-func quotedPrintable(text, eol string) string {
-	const hex = "0123456789ABCDEF"
-	var b strings.Builder
-	col := 0
-	for i := 0; i < len(text); i++ {
-		c := text[i]
-		token := string(c)
-		if c == '=' || c < ' ' || c > '~' || (c == ' ' && i == len(text)-1) {
-			token = "=" + string(hex[c>>4]) + string(hex[c&15])
-		}
-		if col+len(token) > 75 {
-			b.WriteString("=" + eol)
-			col = 0
-		}
-		b.WriteString(token)
-		col += len(token)
-	}
-	return b.String()
 }
 
 // fill writes exactly n bytes of words in lines of at most lineWidth, each

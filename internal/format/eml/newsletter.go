@@ -1,6 +1,10 @@
 package eml
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/textenc"
+)
 
 // A newsletter is the text in the frame a mailing list sends it in, and the
 // header lines by which a mail system tells bulk mail apart (owner's decision
@@ -140,7 +144,7 @@ func frameLines(s settings, lines ...string) string {
 // quoted-printable reads.
 func frameLine(s settings, line string) string {
 	if s.encoding == QuotedPrintable {
-		return quotedPrintable(line, s.eol)
+		return textenc.QuotedPrintable(line, 0, s.eol)
 	}
 	return line
 }
