@@ -34,9 +34,9 @@ import (
 // And the same branch swung from 479 s to past 600 s between two runs, so the
 // margin was smaller than the fleet's own variance.
 //
-// Whole tree runs are asked, and runs of the guard package without -run, which
-// is how the parts of the test job, coverage and the race detector run theirs
-// (O361). A targeted -run walks a handful of tests and
+// Whole tree runs are asked, and runs of the script that runs the guards in
+// several processes (race_parts.py run), which is how the test job and the race
+// detector run theirs. A targeted -run walks a handful of tests and
 // a fuzz step carries -fuzztime, which is its own budget - demanding a flag
 // there would be noise, and a guard that cries wolf gets skipped.
 func TestEveryWholeTreeTestRunStatesItsOwnTimeout(t *testing.T) {
@@ -45,18 +45,20 @@ func TestEveryWholeTreeTestRunStatesItsOwnTimeout(t *testing.T) {
 		t.Fatal("no run step was read out of the workflows - this guard would pass against any of them")
 	}
 
-	asked := 0
+	asked, ofGuards := 0, 0
 	for _, step := range steps {
 		command := strings.Join(strings.Fields(step.run), " ")
-		wholeTree := strings.Contains(command, "./...")
-		// A part of a job split into parts runs the guard package with its
-		// tests handed over in a file, not by -run (O361), and that is most of
-		// the tree's time.
-		aPart := strings.Contains(command, "./internal/guard/ ") && !strings.Contains(command, "-run ")
-		if !strings.Contains(command, "go test ") || !(wholeTree || aPart) {
+		wholeTree := strings.Contains(command, "go test ") && strings.Contains(command, "./...")
+		// The guards are most of the tree's time, and the script that runs
+		// them hands its --timeout to each process.
+		guards := strings.Contains(command, "race_parts.py run ")
+		if !wholeTree && !guards {
 			continue
 		}
 		asked++
+		if guards {
+			ofGuards++
+		}
 		if strings.Contains(command, "-timeout ") {
 			continue
 		}
@@ -69,10 +71,10 @@ func TestEveryWholeTreeTestRunStatesItsOwnTimeout(t *testing.T) {
 	// The scan has to have found the runs it is judging. Renaming a key, or a
 	// folded block this stops parsing, would otherwise leave it green while
 	// reading nothing - the same failure it exists to catch.
-	if asked < 3 {
-		t.Errorf("only %d whole tree test runs were found across the workflows, and there are at least "+
-			"three - the parts of the test job, coverage and the release. Either they moved or the way this "+
-			"reads them stopped working", asked)
+	if asked < 3 || ofGuards < 2 {
+		t.Errorf("%d whole tree test runs were found across the workflows, %d of them of the guards, and there "+
+			"are at least three and two - the tests, the race detector and the release. Either they moved or the "+
+			"way this reads them stopped working", asked, ofGuards)
 	}
 }
 

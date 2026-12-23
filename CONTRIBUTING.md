@@ -134,7 +134,7 @@ whose test suites depend on it.
 - CI has to be green. It builds and tests on Windows and Linux, scans for known
   vulnerabilities, and runs the other checks your change needs, so a job marked
   as skipped is not a problem. macOS and the full race detector run every
-  Sunday, and by hand on a branch. So does the `mutation` workflow.
+  week, and by hand on a branch. So does the `mutation` workflow.
 - The commit message and the pull request are public and permanent. Do not put
   anything in them you would not show a stranger.
 - Pull requests are merged by the maintainer, as a squash.
