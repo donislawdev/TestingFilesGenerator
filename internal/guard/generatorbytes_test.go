@@ -410,7 +410,7 @@ func goldenCases() map[string]engine.Target {
 		// have to agree to the byte.
 		"targz_past_the_comment_limit": {ID: "g", Format: "targz", Sizes: engine.Uniform(1, 262144), Label: true},
 	}
-	for _, more := range []map[string]engine.Target{mapGoldenCases(), mailGoldenCases(), bodyGoldenCases(), pageGoldenCases(), rtfGoldenCases(), cutLabelGoldenCases(), telemetryGoldenCases(), placeholderGoldenCases(), pdfGoldenCases()} {
+	for _, more := range []map[string]engine.Target{mapGoldenCases(), mailGoldenCases(), bodyGoldenCases(), pageGoldenCases(), rtfGoldenCases(), cutLabelGoldenCases(), telemetryGoldenCases(), placeholderGoldenCases(), pdfGoldenCases(), entryGoldenCases()} {
 		for name, target := range more {
 			cases[name] = target
 		}
@@ -441,6 +441,32 @@ func placeholderGoldenCases() map[string]engine.Target {
 			Properties: placeholderEverySetting()},
 		"svg_placeholder_smallest": {ID: "g", Format: "svg", Sizes: engine.Uniform(1, 0), Smallest: true, Label: true,
 			Properties: map[string]string{"content": "placeholder"}},
+	}
+}
+
+// entryGoldenCases is the text files made of whole entries, each at its
+// defaults and with every setting that changes the shape of an entry moved at
+// once.
+func entryGoldenCases() map[string]engine.Target {
+	return map[string]engine.Target{
+		"env_8kib": {ID: "g", Format: "env", Sizes: engine.Uniform(1, 8192), Label: true},
+		"env_8kib_settings": {ID: "g", Format: "env", Sizes: engine.Uniform(1, 8192), Label: false,
+			Properties: map[string]string{"quote_style": "single", "export": "true", "letters": "international", "line_ending": "crlf", "bom": "true", "pitfall": "variable"}},
+		"ini_8kib": {ID: "g", Format: "ini", Sizes: engine.Uniform(1, 8192), Label: true},
+		"ini_8kib_settings": {ID: "g", Format: "ini", Sizes: engine.Uniform(1, 8192), Label: false,
+			Properties: map[string]string{"assignment": "colon", "comments": "hash", "letters": "international", "line_ending": "crlf", "encoding": "utf-16le", "bom": "true", "pitfall": "percent-sign"}},
+		"srt_8kib": {ID: "g", Format: "srt", Sizes: engine.Uniform(1, 8192), Label: true},
+		"srt_8kib_settings": {ID: "g", Format: "srt", Sizes: engine.Uniform(1, 8192), Label: false,
+			Properties: map[string]string{"cue_lines": "3", "tags": "basic", "letters": "international", "line_ending": "lf", "encoding": "utf-16be", "bom": "true", "pitfall": "overlap"}},
+		"ics_8kib": {ID: "g", Format: "ics", Sizes: engine.Uniform(1, 8192), Label: true},
+		"ics_8kib_settings": {ID: "g", Format: "ics", Sizes: engine.Uniform(1, 8192), Label: false,
+			Properties: map[string]string{"times": "zone", "recurrence": "weekly", "attendees": "3", "alarm": "true", "letters": "international", "line_ending": "lf", "pitfall": "long-line"}},
+		"vcf_8kib": {ID: "g", Format: "vcf", Sizes: engine.Uniform(1, 8192), Label: true},
+		"vcf_8kib_settings": {ID: "g", Format: "vcf", Sizes: engine.Uniform(1, 8192), Label: false,
+			Properties: map[string]string{"version": "2.1", "phones": "3", "photo": "true", "letters": "international", "line_ending": "lf", "pitfall": "mixed-versions"}},
+		"fastq_8kib": {ID: "g", Format: "fastq", Sizes: engine.Uniform(1, 8192), Label: true},
+		"fastq_8kib_settings": {ID: "g", Format: "fastq", Sizes: engine.Uniform(1, 8192), Label: false,
+			Properties: map[string]string{"read_length": "75", "layout": "interleaved", "quality_scores": "phred64", "read_names": "nanopore", "trimmed": "true", "unknown_bases": "5", "line_ending": "crlf", "pitfall": "many-lines"}},
 	}
 }
 

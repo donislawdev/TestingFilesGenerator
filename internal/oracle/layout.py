@@ -753,8 +753,8 @@ def layout_json_base64(data):
             [PADDING, quote + 1, spaces], [END, quote + 1 + spaces, 1]]
 
 
-TEXT = ("csv", "eml", "geojson", "html", "json", "log", "md", "otlp", "rtf",
-        "svg", "toml", "txt", "xml", "yaml")
+TEXT = ("csv", "eml", "env", "fastq", "geojson", "html", "ics", "ini", "json", "log",
+        "md", "otlp", "rtf", "srt", "svg", "toml", "txt", "vcf", "xml", "yaml")
 
 LAYOUTS = {"png": layout_png, "wav": layout_wav, "bmp": layout_bmp, "tiff": layout_tiff, "ico": layout_ico, "gif": layout_gif, "jpg": layout_jpg, "webp": layout_webp, "avif": layout_avif, "jxl": layout_jxl, "mp4": layout_mp4, "webm": layout_webm, "pdf": layout_pdf, "zip": layout_zip, "docx": layout_zip, "xlsx": layout_zip, "pptx": layout_zip}
 LAYOUTS.update({kind: layout_text for kind in TEXT})

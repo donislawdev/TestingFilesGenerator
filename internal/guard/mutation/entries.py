@@ -238,10 +238,10 @@ MUTATIONS = [
         "TestOurOwnGeneratorsHaveNotDrifted",
     ),
     (
-        "the smallest Office file is worked out for one label state instead of both",
+        "the smallest Office file is worked out with the full line of filler",
         "internal/format/opc/document.go",
-        "for _, label := range []string{\"\", format.Request{}.LabelText(id)} {",
-        "for _, label := range []string{\"\"} {",
+        "Measure(parts(Lead{Tight: true}))",
+        "Measure(parts(Lead{}))",
         "TestSizeBelowTheMinimumIsRefused",
     ),
     (

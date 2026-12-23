@@ -91,6 +91,11 @@ func nameFault(target, name, ext string) string {
 		"bidi_override": 0x202E, "zero_width": 0x200B, "no_break_space": 0xA0,
 		"homoglyph": 0x430, "line_separator": 0x2028, "emoji_zwj": 0x200D,
 	}
+	if ext == ".env" {
+		// The files of this format are called .env by their extension alone, so
+		// the name read as settings is the other one applications look for.
+		exact["dotenv"] = ".env.local"
+	}
 	stem := strings.TrimSuffix(name, ext)
 	switch {
 	case exact[target] != "":

@@ -45,6 +45,22 @@ targets:
     group: minimal
     purpose: "The smallest valid Email message file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
     expected: accept
+  - id: minimal_env
+    format: env
+    count: 1
+    size: 402
+    name: minimal.env
+    group: minimal
+    purpose: "The smallest valid Environment variables file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
+    expected: accept
+  - id: minimal_fastq
+    format: fastq
+    count: 1
+    size: 369
+    name: minimal.fastq
+    group: minimal
+    purpose: "The smallest valid FASTQ sequencing reads file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
+    expected: accept
   - id: minimal_geojson
     format: geojson
     count: 1
@@ -76,6 +92,22 @@ targets:
     name: minimal.ico
     group: minimal
     purpose: "The smallest valid Windows Icon file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
+    expected: accept
+  - id: minimal_ics
+    format: ics
+    count: 1
+    size: 341
+    name: minimal.ics
+    group: minimal
+    purpose: "The smallest valid iCalendar file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
+    expected: accept
+  - id: minimal_ini
+    format: ini
+    count: 1
+    size: 197
+    name: minimal.ini
+    group: minimal
+    purpose: "The smallest valid INI configuration file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
     expected: accept
   - id: minimal_jpg
     format: jpg
@@ -181,6 +213,14 @@ targets:
     group: minimal
     purpose: "The smallest valid Rich Text Format file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
     expected: accept
+  - id: minimal_srt
+    format: srt
+    count: 1
+    size: 74
+    name: minimal.srt
+    group: minimal
+    purpose: "The smallest valid SubRip subtitles file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
+    expected: accept
   - id: minimal_svg
     format: svg
     count: 1
@@ -220,6 +260,14 @@ targets:
     name: minimal.txt
     group: minimal
     purpose: "The smallest valid Plain text file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
+    expected: accept
+  - id: minimal_vcf
+    format: vcf
+    count: 1
+    size: 421
+    name: minimal.vcf
+    group: minimal
+    purpose: "The smallest valid vCard contacts file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
     expected: accept
   - id: minimal_wav
     format: wav

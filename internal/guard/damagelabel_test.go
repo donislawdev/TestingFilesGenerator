@@ -152,6 +152,10 @@ func TestADamagedFileStatesItsSizeOnDiskAndItsDamage(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		if f.ID == "ics" || f.ID == "vcf" {
+			// A line over 75 octets is broken, and every reader joins it.
+			got = bytes.ReplaceAll(got, []byte("\r\n "), nil)
+		}
 		why := ""
 		if text {
 			why = statesItsDamage(got, f.ID, size, chain, brokenSeed)

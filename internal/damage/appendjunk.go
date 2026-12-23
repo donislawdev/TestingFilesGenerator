@@ -96,6 +96,10 @@ var appendPolicy = []PolicyCase{
 		Why: "In UTF-16 most random bytes are valid characters, so the file can still be valid text."},
 	{Format: "md", When: map[string][]string{"encoding": {"utf-16be", "utf-16le"}},
 		Why: "In UTF-16 most random bytes are valid characters, so the document can still be valid text."},
+	{Format: "ini", When: map[string][]string{"encoding": {"utf-16be", "utf-16le"}},
+		Why: "In UTF-16 most random bytes are valid characters, so the file can still be valid text."},
+	{Format: "srt", When: map[string][]string{"encoding": {"utf-16be", "utf-16le"}},
+		Why: "In UTF-16 most random bytes are valid characters, so the file can still be valid text."},
 	// Measured 2026-11-11 on the OpenTelemetry Collector 0.165.0, in all three
 	// layouts and through both of its receivers: 200 over HTTP, and the file
 	// receiver read every batch (docs/OTLP-2026-11-10.md section 12.3).

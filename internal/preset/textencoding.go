@@ -3,6 +3,7 @@ package preset
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -96,14 +97,9 @@ func (f textFile) draft(size int64) recipe.TargetDraft {
 // settings that make it what it is - so a format or an encoding the registry
 // gains later is described rather than left blank.
 func (f textFile) purpose() string {
-	name := f.desc.Name
+	name := aFile(f.desc)
 	if ending, ok := f.props[lineEndingSetting]; ok {
-		if ending == "crlf" {
-			return fmt.Sprintf("A %s file whose lines end in CR LF, the way Windows and Excel write them. "+
-				"Your reader should take it - one that splits lines on LF alone keeps a carriage return at the end of every line.", name)
-		}
-		return fmt.Sprintf("A %s file whose lines end in %s. Your reader should take it - "+
-			"both endings are legal, and a reader that expects the other one sees a single long line or an empty one after each.", name, strings.ToUpper(ending))
+		return f.endingPurpose(name, ending)
 	}
 	encoding := strings.ToUpper(f.props[textenc.Setting])
 	mark := ""
@@ -114,14 +110,49 @@ func (f textFile) purpose() string {
 		mark = " with no byte order mark"
 	}
 	if f.props[textenc.Setting] == textenc.UTF8 && f.props[textenc.SettingBOM] == "true" {
-		return fmt.Sprintf("A %s file in UTF-8%s. Your reader should take it - the mark is legal, "+
+		return fmt.Sprintf("%s in UTF-8%s. Your reader should take it - the mark is legal, "+
 			"and one shown as three stray characters, or carried into the first field of an import, is a fault.", name, mark)
 	}
 	if f.props[textenc.Setting] == textenc.UTF8 {
-		return fmt.Sprintf("A %s file in UTF-8%s. Your reader should take it and show every character right.", name, mark)
+		return fmt.Sprintf("%s in UTF-8%s. Your reader should take it and show every character right.", name, mark)
 	}
-	return fmt.Sprintf("A %s file in %s%s, two bytes for every character. "+
+	return fmt.Sprintf("%s in %s%s, two bytes for every character. "+
 		"Whether your reader takes UTF-16 at all is its own policy - check that it reads the text right or refuses it clearly, and never shows it as one character in three.", name, encoding, mark)
+}
+
+// endingPurpose is purpose for the line ending half.
+func (f textFile) endingPurpose(name, ending string) string {
+	own, _ := declared(f.desc, lineEndingSetting)
+	switch {
+	case f.expected != "accept":
+		return fmt.Sprintf("%s whose lines end in %s, while this format uses %s. "+
+			"Some readers refuse it and some read it wrong - check that yours reads every line right or refuses the file clearly.",
+			name, endingNames[ending], endingNames[own.Default])
+	case !slices.Contains(eitherEnding, f.desc.ID):
+		return fmt.Sprintf("%s whose lines end in %s, the ending this format uses. Your reader should take it.", name, endingNames[ending])
+	case ending == "crlf":
+		return fmt.Sprintf("%s whose lines end in CR LF, the way Windows and Excel write them. "+
+			"Your reader should take it - one that splits lines on LF alone keeps a carriage return at the end of every line.", name)
+	default:
+		return fmt.Sprintf("%s whose lines end in %s. Your reader should take it - "+
+			"both endings are legal, and a reader that expects the other one sees a single long line or an empty one after each.", name, endingNames[ending])
+	}
+}
+
+// endingNames are the two line endings as a sentence says them.
+var endingNames = map[string]string{"crlf": "CR LF", "lf": "LF"}
+
+// eitherEnding are the formats whose readers take both line endings, so the
+// set says accept for both. Of any other format only the ending it writes by
+// itself is stated: RFC 5545 and RFC 6350 ask for CR LF, and a shell that reads
+// an .env file with CR LF keeps a carriage return in every value (measured
+// 2026-12-23). A format added later is left open until somebody measures it,
+// which is what MF5 asks for.
+var eitherEnding = []string{"csv", "ini", "log", "srt"}
+
+// aFile is one file of a format as the opening of a sentence.
+func aFile(desc format.Descriptor) string {
+	return "A" + core.ArticleFor(desc.Name)[1:] + " " + desc.Name + " file"
 }
 
 // carrying is every format in this build that declares all of these settings.
@@ -252,27 +283,36 @@ func reasonFor(encoding string) string {
 	return "encoding_invalid"
 }
 
+// endingOutcome is what a reader should do with a line ending, and the reason
+// when that is its own policy: every reader takes the usual ending of a format,
+// and the other one only where both are in everyday use.
+func endingOutcome(desc format.Descriptor, usual bool) (outcome, reason string) {
+	if usual || slices.Contains(eitherEnding, desc.ID) {
+		return "accept", ""
+	}
+	return "unspecified", "content_malformed"
+}
+
 // lineEndingCells is the other half, and it is a separate half rather than a
 // second axis of the first.
 //
-// No format in this build carries both settings, measured 2026-09-22 against
-// the registry: an encoding belongs to md, txt and xml, a line ending to csv
-// and log. The set says so out loud, because "where is the UTF-16 CSV" is the
-// first question somebody reading it asks.
+// ini and srt carry both settings and are asked about each alone: a reader
+// takes the two apart one after the other, so their product is more files and
+// no more answers. The set says out loud when a build has no format with both,
+// because "where is the UTF-16 CSV" is the first question somebody reading it
+// asks.
 func lineEndingCells() []textFile {
 	var out []textFile
 	for _, desc := range carrying(lineEndingSetting) {
 		ending, _ := declared(desc, lineEndingSetting)
 		for _, name := range ending.Choices {
+			outcome, reason := endingOutcome(desc, name == ending.Default)
 			out = append(out, textFile{
-				desc:  desc,
-				group: lineEndingGroup,
-				props: map[string]string{lineEndingSetting: name},
-				label: name,
-				// Both endings are legal in both formats and a reader that
-				// handles one has no excuse for the other, so this half of the
-				// set is stated rather than left open.
-				expected: "accept",
+				desc:     desc,
+				group:    lineEndingGroup,
+				props:    map[string]string{lineEndingSetting: name},
+				label:    name,
+				expected: outcome, reason: reason,
 			})
 		}
 	}

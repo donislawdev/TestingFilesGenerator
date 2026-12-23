@@ -129,20 +129,12 @@ func WritePlan(ctx context.Context, w io.Writer, id string, p format.Plan) error
 }
 
 // Smallest is the smallest file a format can make, out of the parts of its
-// smallest content with a label and without one.
-//
-// Both are measured and the smaller wins, because which one it is differs. In a
-// Word document the label is an extra paragraph, so the labelled file is the
-// larger. In a workbook and in a deck it stands in place of a line, which gets
-// the same room when there is none - see Lead.Tight.
-func Smallest(id string, parts func(Lead) []Part) int64 {
-	smallest := int64(1) << 62
-	for _, lead := range []Lead{{Tight: true}, {Label: format.Request{}.LabelText(id)}} {
-		shape, err := Measure(parts(lead))
-		if err != nil {
-			continue
-		}
-		smallest = min(smallest, shape.Bare)
+// smallest content. The one without a label is measured, because a label takes
+// at least the room it leaves - see Lead.Tight.
+func Smallest(parts func(Lead) []Part) int64 {
+	shape, err := Measure(parts(Lead{Tight: true}))
+	if err != nil {
+		return int64(1) << 62
 	}
-	return smallest
+	return shape.Bare
 }

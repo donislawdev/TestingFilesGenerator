@@ -95,6 +95,15 @@ var truncatePolicy = []PolicyCase{
 	{Format: "log", Why: "A log cut short ends part way through an entry, which most readers keep or skip."},
 	{Format: "yaml", Why: "A YAML document cut short can still be valid YAML with fewer or shorter values."},
 	{Format: "toml", Why: "A TOML document cut short can still be valid TOML, for example when the cut falls between two lines or inside a number."},
+	// Measured 2026-12-23 (docs/TEXT-FORMATS-2026-12-23.md section 9): four
+	// subtitle readers, two of .env files and two of INI files gave back every
+	// whole entry before the cut. Biopython and vobject refused theirs, but a
+	// cut that falls between two entries leaves a file with nothing wrong.
+	{Format: "env", Why: "An .env file cut short still holds whole lines, and programs read those without a word."},
+	{Format: "ini", Why: "An INI file cut short can still be valid, with fewer sections or a shorter last value."},
+	{Format: "srt", Why: "A subtitle file cut short still holds whole subtitles, and most players show those."},
+	{Format: "vcf", Why: "The cut can fall between two contacts, and a program that reads them one by one keeps those before it."},
+	{Format: "fastq", Why: "The cut can fall between two reads, and a program that takes them one by one keeps those before it."},
 	{Format: "html", Why: "HTML readers are required to finish a page that is cut short."},
 	// One layout only, measured 2026-11-11 on the OpenTelemetry Collector
 	// 0.165.0 (docs/OTLP-2026-11-10.md section 12.3): its file receiver read

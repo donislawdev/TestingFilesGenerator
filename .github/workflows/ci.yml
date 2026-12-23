@@ -1636,6 +1636,10 @@ jobs:
           ogrinfo --version
           python -c "import shapely; print('shapely', shapely.__version__, 'GEOS', shapely.geos_version_string)"
 
+          # The text files made of whole entries are read with a package each,
+          # from the same list. Imported here for the reason above.
+          python -c "import Bio, dotenv, icalendar, pysubs2, vobject; print('biopython', Bio.__version__, 'icalendar', icalendar.__version__, 'pysubs2', pysubs2.VERSION)"
+
           # Mail is read by mailparser beside Python's email package - the
           # parser much of the mail handling written in Node uses, and the one
           # that refuses a message of more than 1000 MIME entities

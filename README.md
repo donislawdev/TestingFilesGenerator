@@ -23,7 +23,7 @@
 
 **Testing Files Generator** is a tool for QA engineers and developers who need real
 files to test against - an upload form, a parser, anything that takes a file and
-has an opinion about it. You pick one of its 34 formats and the size you want,
+has an opinion about it. You pick one of its 40 formats and the size you want,
 and you get **exactly that**: ask for a 10 MB PDF and you get a PDF that a reader
 will open, at 10 MB to the byte. Every run also leaves a manifest saying **what
 your system should do with each file**, which is the part other generators leave
@@ -38,10 +38,10 @@ needs it finds out it exists.
 
 - **Hit an exact size, to the byte** - ask for 10485761 bytes and get exactly
   that, never a silently rounded file.
-- **Write 34 real formats** - documents, pictures, text, archives, mail,
-  telemetry, sound, video and the bodies of upload requests. A generated PNG
-  opens in an image viewer, a DOCX opens in Word, a ZIP extracts. Not padded
-  zeros with an extension.
+- **Write 40 real formats** - documents, pictures, text, archives, mail,
+  calendars, subtitles, telemetry, sound, video and the bodies of upload
+  requests. A generated PNG opens in an image viewer, a DOCX opens in Word, a
+  ZIP extracts. Not padded zeros with an extension.
 - **Take settings per format** - image dimensions, JPEG quality, spreadsheet
   rows and columns, what goes inside an archive.
 - **Make the PDFs people send** - scanned pages, forms, links, attached files,
@@ -300,9 +300,12 @@ owns it, at the exact size you asked for:
 | 📄 **Documents** | `pdf`, `docx` (Word), `xlsx` (Excel), `pptx` (PowerPoint), `rtf` (Rich Text Format) |
 | 🖼️ **Images** | `png`, `jpg`, `bmp`, `gif`, `ico`, `svg`, `tiff`, `webp`, `avif`, `jxl` |
 | 📝 **Text and markup** | `txt`, `md`, `csv`, `json`, `xml`, `html`, `log` |
-| ⚙️ **Configuration** | `yaml`, `toml` |
+| ⚙️ **Configuration** | `yaml`, `toml`, `ini`, `env` (the variables of a `.env` file) |
 | 🗺️ **Maps** | `geojson` (RFC 7946) |
 | ✉️ **Mail** | `eml` (RFC 5322 with MIME, real files attached) |
+| 📅 **Calendars and contacts** | `ics` (iCalendar events and tasks), `vcf` (vCard 2.1, 3.0 and 4.0) |
+| 💬 **Subtitles** | `srt` |
+| 🧬 **Sequencing reads** | `fastq` |
 | 📡 **Telemetry** | `otlp` (OpenTelemetry traces, logs and metrics as OTLP JSON) |
 | 📤 **Request bodies** | `multipart` (a form upload with real files inside, as a browser sends it), `json-base64` (one real file in base64 inside JSON) - the file is the whole body of the request, so its size is the size a server's limit counts |
 | 🗜️ **Archives** | `zip`, `targz` (`.tar.gz`) |
@@ -900,6 +903,12 @@ recipe. `tfg formats <id>` prints the allowed range or list for each:
 | `eml` | `body`, `layout`, `text_encoding`, `charset`, `headers`, `recipients`, `line_endings`, `attachments`, `attachment_format`, `attachment_size`, `filename_style`, `message_depth`, `inline`, `inline_format`, `inline_size` |
 | `svg` | `width`, `height`, `content`, `text`, `background`, `foreground`, `guides` |
 | `html` | `structure`, `nesting`, `characters`, `elements`, `links`, `bom`, `formatting`, `styles`, `inline`, `inline_format`, `inline_size` |
+| `ini` | `assignment`, `comments`, `letters`, `line_ending`, `encoding`, `bom`, `pitfall` |
+| `env` | `quote_style`, `export`, `letters`, `line_ending`, `bom`, `pitfall` |
+| `ics` | `component`, `times`, `recurrence`, `attendees`, `alarm`, `letters`, `line_ending`, `pitfall` |
+| `vcf` | `version`, `phones`, `photo`, `letters`, `line_ending`, `pitfall` |
+| `srt` | `cue_lines`, `tags`, `letters`, `line_ending`, `encoding`, `bom`, `pitfall` |
+| `fastq` | `read_length`, `layout`, `quality_scores`, `read_names`, `trimmed`, `unknown_bases`, `line_ending`, `pitfall` |
 | `yaml`, `toml` | none in this build - the document is a fixed shape, and a size is the only thing to ask for |
 
 ```

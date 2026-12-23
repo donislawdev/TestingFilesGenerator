@@ -36,7 +36,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from strictchecks.archives import check_targz, check_zip  # noqa: E402
 from strictchecks.bodies import check_json_base64, check_multipart  # noqa: E402
+from strictchecks.cards import check_ics, check_vcf  # noqa: E402
 from strictchecks.carried import PICTURES  # noqa: E402
+from strictchecks.entries import check_env, check_fastq, check_ini, check_srt  # noqa: E402
 from strictchecks.film import check_mp4, check_wav, check_webm  # noqa: E402
 from strictchecks.geojson import check_geojson  # noqa: E402
 from strictchecks.mail import check_eml  # noqa: E402
@@ -56,13 +58,15 @@ CHECKS = {**PICTURES, "wav": check_wav, "webm": check_webm, "mp4": check_mp4, "p
           "log": check_log, "csv": check_csv, "json": check_json, "yaml": check_yaml, "toml": check_toml,
           "xml": check_xml, "html": check_html, "txt": check_txt, "md": check_md, "geojson": check_geojson,
           "eml": check_eml, "rtf": check_rtf, "otlp": check_otlp, "multipart": check_multipart,
-          "json-base64": check_json_base64}
+          "json-base64": check_json_base64, "env": check_env, "ini": check_ini, "srt": check_srt, "ics": check_ics,
+          "vcf": check_vcf, "fastq": check_fastq}
 
 
 # Checks that take the shape of the file as well as its bytes. Everything else
 # is handed the bytes alone, so adding a setting to one check cannot change how
 # any other one is called.
-TAKES_SETTINGS = {"csv", "txt", "md", "json", "xml", "html", "geojson", "eml", "rtf", "otlp", "multipart", "json-base64"}
+TAKES_SETTINGS = {"csv", "txt", "md", "json", "xml", "html", "geojson", "eml", "rtf", "otlp", "multipart", "json-base64",
+                  "env", "ini", "srt", "ics", "vcf", "fastq"}
 
 
 def run_check(kind, body, settings):

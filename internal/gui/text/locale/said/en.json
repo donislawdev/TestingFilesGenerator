@@ -2037,6 +2037,31 @@
     "hash": "sha256-b802ab9f53ca",
     "other": "the manifest"
   },
+  "envfile.HoldsWholeServices": {
+    "description": "Said by internal/format/envfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-fb5c74e39080",
+    "other": "a file holds the variables of whole services, and those of one service need that much"
+  },
+  "envfile.ReadersTakeUTF8": {
+    "description": "Said by internal/format/envfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-139a8e211be6",
+    "other": "the programs that read an .env file read it as UTF-8 and ask for no other encoding"
+  },
+  "envfile.UseIniOrTxt": {
+    "description": "Said by internal/format/envfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-383d6a4a083c",
+    "other": "Use ini or txt for a file in another encoding."
+  },
+  "fastq.HoldsWholeReads": {
+    "description": "Said by internal/format/fastq - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Length}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-1215ad2f9cd1",
+    "other": "a file holds whole reads, and with read_length {{.Length}} one of them needs that much"
+  },
+  "fastq.IsASCII": {
+    "description": "Said by internal/format/fastq - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-da9faa5cc641",
+    "other": "a FASTQ file is plain ASCII, because one character stands for one base"
+  },
   "format.AAlreadyNeedsThatMuchBefore": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Opts}}, {{.Carrying}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-c48d23d9a134",
@@ -2745,8 +2770,8 @@
   },
   "format.TheLabelCommentNeedsBAnd": {
     "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Length}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-e2a47de40153",
-    "other": "The label comment needs {{.Length}} B and this file has no room for it beside a whole record. Its name and the manifest still identify it."
+    "hash": "sha256-f19dcc5c222e",
+    "other": "The label needs {{.Length}} B and this file has no room for it beside a whole record. Its name and the manifest still identify it."
   },
   "format.TheLabelLineNeedsBAnd": {
     "description": "Said by internal/format/logfile - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Length}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -2832,6 +2857,11 @@
     "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-90dde87dda4b",
     "other": "a format takes only the settings it declares, and one it does not know would be dropped on the way"
+  },
+  "format.UseIniTxtOrXML": {
+    "description": "Said by internal/format/vcf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-b8aa05ecea44",
+    "other": "Use ini, txt or xml for a file in another encoding."
   },
   "format.UseOneOf": {
     "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Known}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -3028,10 +3058,25 @@
     "hash": "sha256-a6669f6abe6b",
     "other": "Use one of: {{.Formats}}."
   },
+  "ics.HoldsWholeEvents": {
+    "description": "Said by internal/format/ics - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-1ba10dbc8341",
+    "other": "a calendar holds whole events, and one of them with these settings needs that much"
+  },
+  "ics.IsUTF8ByIts": {
+    "description": "Said by internal/format/ics - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-2ec91abf43fc",
+    "other": "a calendar is UTF-8 by its own specification, RFC 5545"
+  },
   "imagelabel.ThePictureIsPxTallAnd": {
     "description": "Said by internal/format/imagelabel - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Height}}, {{.Needs}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-238ba2886f79",
     "other": "The picture is {{.Height}} px tall and the label needs {{.Needs}} px, so its text is cut off and this file carries no readable label. Its name and the manifest still identify it."
+  },
+  "inifile.HoldsWholeSections": {
+    "description": "Said by internal/format/inifile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-f546136eee0f",
+    "other": "a file holds whole sections, and one of them needs that much"
   },
   "json.HasToBeStyle": {
     "description": "Said by internal/format/jsonfile - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Indented}}, {{.Minified}}, {{.RecordPerLine}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -5335,6 +5380,11 @@
     "hash": "sha256-a6669f6abe6b",
     "other": "Use one of: {{.Formats}}."
   },
+  "srt.HoldsWholeCues": {
+    "description": "Said by internal/format/srt - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-fab4dcbfe4b5",
+    "other": "a file holds whole subtitles, and one of them needs that much"
+  },
   "textenc.HasToBeEncoding": {
     "description": "Said by internal/format/textenc - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.UTF8}}, {{.UTF16LE}}, {{.UTF16BE}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-cf8214cf1fa6",
@@ -5379,6 +5429,16 @@
     "description": "Said by internal/tool - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Known}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-a53588601259",
     "other": "use one of: {{.Known}}"
+  },
+  "vcf.HoldsWholeContacts": {
+    "description": "Said by internal/format/vcf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-3871d729082d",
+    "other": "a file holds whole contacts, and one of them with these settings needs that much"
+  },
+  "vcf.IsUTF8": {
+    "description": "Said by internal/format/vcf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-1844ec2ea5cc",
+    "other": "a vCard is UTF-8, and version 2.1 writes other letters as quoted-printable"
   },
   "video.AskForBOrMoreFilmPictures": {
     "description": "Said by internal/format/video - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Floor}}, written the way the program writes them - keep each spelled exactly that way.",

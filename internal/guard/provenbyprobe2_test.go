@@ -242,6 +242,10 @@ var probedPart2 = map[string]string{
 	"TestTurningTheLabelOffNeverNeedsABiggerFile": "its own canary, a planted format that grows without its label - and red on " +
 		"2026-12-22 before the fix, for pptx and xlsx and for nothing else.",
 	"TestEveryPresetCanBeMadeWithoutLabels": "red on 2026-12-22 before the fix, for empty-and-minimal and tabular-import.",
+	"TestEveryTextFileOfWholeEntriesIsMadeTheWayItWasOrdered": "its own canaries in every format - a file with its last byte " +
+		"gone, and a whole file the checker is told was ordered with other line endings.",
+	"TestEveryTextFileOfWholeEntriesSurvivesItsReferenceTool": "its own canaries - an .env file with one host changed by " +
+		"hand, and the pitfalls each of the other readers has to refuse.",
 	"TestTheAssistantPagesShowWhatTheServerOffers": "broken on 2026-12-22 by renaming a tool in the server and not on the " +
 		"page, by a recipe with a key it does not have, and by a row left out of one tool while another has the same: red each time.",
 }

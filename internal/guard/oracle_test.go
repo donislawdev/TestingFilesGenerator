@@ -167,6 +167,10 @@ var structurallyChecked = map[string]bool{
 	// beside YAML accepts a duplicate key, and field order is something a
 	// parser throws away before anybody could ask about it.
 	"yaml": true, "toml": true,
+	// Since 2026-12-23, from their first day: the readers beside these take an
+	// entry out of order, a number missing from the count and a calendar with
+	// no UID (docs/TEXT-FORMATS-2026-12-23.md section 2.2).
+	"env": true, "ini": true, "srt": true, "ics": true, "vcf": true, "fastq": true,
 	// Since 2026-10-06, and here the structural check is half the witness:
 	// libaom plays a film cut off after its first frames without a word about
 	// the rest, and only reading the container sees the frames that are not
