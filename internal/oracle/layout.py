@@ -61,6 +61,8 @@ def layout_nacha(data):
         end += 2
     elif data[94:95] == b"\n":
         end += 1
+    # A file that is to be cut stops inside a record, with no line end after it.
+    end = min(end, len(data))
     return [[CONTENT, 0, end], [PADDING, end, len(data) - end]]
 
 

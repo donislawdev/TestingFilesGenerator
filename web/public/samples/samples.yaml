@@ -39,6 +39,12 @@ targets:
     name: sample.docx
     group: formats
     expected: accept
+  - id: sample_elixir0
+    format: elixir0
+    size: 1mb
+    name: sample.pli
+    group: formats
+    expected: accept
   - id: sample_eml
     format: eml
     size: 1mb
@@ -137,6 +143,12 @@ targets:
     name: sample.mp4
     group: formats
     expected: accept
+  - id: sample_mt940
+    format: mt940
+    size: 1mb
+    name: sample.sta
+    group: formats
+    expected: accept
   - id: sample_multipart
     format: multipart
     size: 1mb
@@ -145,6 +157,13 @@ targets:
     expected: accept
     properties:
       file_format: jpg
+  - id: sample_nacha
+    format: nacha
+    # Whole blocks of ten records, so no empty lines at the end.
+    size: 1048320
+    name: sample.ach
+    group: formats
+    expected: accept
   - id: sample_otlp
     format: otlp
     size: 1mb

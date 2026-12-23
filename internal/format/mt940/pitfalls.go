@@ -91,7 +91,7 @@ func (t trouble) turnover() int64 {
 func (b *book) spoiled(dst []byte) []byte {
 	title := []byte("faktura za abonament")
 	if b.trouble.long {
-		title = core.AppendFiller(nil, bankdata.Words, int64(b.longest()), nil)
+		title = core.AppendFiller(nil, bankdata.Words, int64(longest(b.Of(Details))), nil)
 	}
 	balance := b.balance(b.trouble.taken()-b.trouble.lost) - b.trouble.turnover()
 	n, statement, part, opens := int64(0), int64(0), int64(1), "F"

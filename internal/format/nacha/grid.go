@@ -114,6 +114,17 @@ func (g grid) fit(size int64) int64 {
 	return payments
 }
 
+// payments is how many payments a file of this size has. One that will be cut
+// (format.Request.CutAt) has as many as two more blocks take: its last record
+// then stands behind every byte that stays, so a cut never falls in the empty
+// lines and never leaves a whole file. The bytes behind it are not written.
+func (g grid) payments(size int64, cut bool) int64 {
+	if cut {
+		size += 2 * blocking * g.line
+	}
+	return g.fit(size)
+}
+
 // above is the smallest size over that of this many payments which a file has
 // with nothing after it.
 func (g grid) above(payments int64) int64 {

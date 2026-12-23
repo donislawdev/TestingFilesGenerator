@@ -115,6 +115,8 @@ type memo struct {
 	seed     uint64
 	settings map[string]string
 	label    string
+	// cut is whether a damage will cut the file.
+	cut bool
 }
 
 func (g generator) Plan(r format.Request) (format.Plan, error) {
@@ -137,12 +139,12 @@ func (g generator) Plan(r format.Request) (format.Plan, error) {
 	}
 	label = format.LabelComment(&p, label, cost, r.Bytes-bare.smallest())
 	laid := newGrid(v, len(label))
-	entries := laid.fit(r.Bytes)
+	entries := laid.payments(r.Bytes, r.CutAt > 0)
 	maps.Copy(p.Properties, map[string]any{"encoding": entryfile.ASCII, "entries": entries, "batches": laid.batches(entries)})
 	if rest := r.Bytes - laid.size(entries); rest > 0 {
 		p.Notes = append(p.Notes, format.Note{Code: "empty_lines_at_the_end", Detail: emptyLines(r, rest, laid.size(entries), laid.above(entries))})
 	}
-	p.Memo = memo{seed: r.Seed, settings: r.Properties, label: label}
+	p.Memo = memo{seed: r.Seed, settings: r.Properties, label: label, cut: r.CutAt > 0}
 	return p, nil
 }
 
@@ -158,6 +160,22 @@ func emptyLines(r format.Request, rest, below, above int64) core.Said {
 	return core.Says("nacha.EmptyLinesFillTheRest",
 		"The records of a NACHA file end on a fixed grid, so the last %d B of this file are empty lines. Ask for %d B or %d B for a file without them.",
 		core.A("Rest", rest), core.A("Below", below), core.A("Above", above))
+}
+
+// upTo passes on the first bytes it is given and takes the rest without a word:
+// the records of a file that will be cut go on past its size.
+type upTo struct {
+	w    io.Writer
+	left int64
+}
+
+func (u *upTo) Write(b []byte) (int, error) {
+	n, err := u.w.Write(b[:min(int64(len(b)), u.left)])
+	u.left -= int64(n)
+	if err != nil {
+		return n, err
+	}
+	return len(b), nil
 }
 
 // chunk is how much of a file is built before it is written.
@@ -177,10 +195,11 @@ func (g generator) Write(ctx context.Context, w io.Writer, p format.Plan) error 
 		return err
 	}
 	laid := newGrid(v, len(m.label))
-	entries := laid.fit(p.Bytes)
-	records := laid.size(entries)
+	entries := laid.payments(p.Bytes, m.cut)
+	records := min(laid.size(entries), p.Bytes)
 	format.Mark(w, format.RoleContent, 0, records)
 	format.Mark(w, format.RolePadding, records, p.Bytes-records)
+	w = &upTo{w: w, left: p.Bytes}
 	f := newFile(v, m.seed, day, m.label, laid)
 	buf := f.open(make([]byte, 0, chunk+1024))
 	for n := int64(1); n <= entries; n++ {

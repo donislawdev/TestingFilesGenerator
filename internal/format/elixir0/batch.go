@@ -267,7 +267,7 @@ func (b *batch) records(label string) core.Record {
 }
 
 // size is what an order with this much text and this amount takes in the file.
-func (b *batch) size(text int64, amount int64) int64 {
+func (b *batch) size(text, amount int64) int64 {
 	o := b.free(1, core.AppendFiller(nil, bankdata.Words, text, nil))
 	o.amount = amount
 	return int64(len(b.codec.Append(nil, b.write(nil, o))))

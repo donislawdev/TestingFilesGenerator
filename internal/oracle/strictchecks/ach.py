@@ -9,6 +9,7 @@ file is the one its settings ordered, so that is asked here, record by record
 import datetime
 import re
 
+from strictchecks.entries import only_the_pitfall
 from strictchecks.verdict import fail, ok
 
 WIDTH, BLOCK = 94, 10
@@ -183,7 +184,8 @@ def blocked(records, filling, rest, eol, odd):
 
 def check_nacha(data, settings=None):
     """An ACH file."""
-    file = File(settings or {})
+    settings = settings or {}
+    file = File(settings)
     eol = ENDINGS[file.ordered("line_ending", "crlf")]
     try:
         text = data.decode("ascii")
@@ -200,7 +202,5 @@ def check_nacha(data, settings=None):
             file.after_payment()
         {"5": file.opens_batch, "6": file.pays, "8": file.closes_batch}.get(record[0], fail)(record)
     file.closes(records[-1], -(-len(records) // BLOCK))
-    pitfall = file.ordered("pitfall", "none")
-    if file.odd != ([] if pitfall == "none" else [pitfall]):
-        fail(f"the pitfall is {pitfall} and the file has {file.odd}")
+    only_the_pitfall(settings, file.odd)
     ok(f"{file.payments} payments in {file.batches} batches")

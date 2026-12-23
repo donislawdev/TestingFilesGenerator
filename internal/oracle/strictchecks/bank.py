@@ -9,7 +9,7 @@ file with a pitfall holds that one and no other surprise.
 import datetime
 import re
 
-from strictchecks.entries import lines_of
+from strictchecks.entries import lines_of, only_the_pitfall
 from strictchecks.verdict import fail, ok
 
 BANK = "50000005"
@@ -242,6 +242,21 @@ def plain(text, what):
     return found[1], found[5], found[3]
 
 
+def letters_ok(lines, page, expected):
+    """Polish letters stand in a file whose code page has them, and in no other."""
+    foreign = any(ord(c) > 126 for line in lines for c in line)
+    if foreign != expected:
+        fail(f"code_page is {page} and the file {'has' if foreign else 'has no'} Polish letters")
+
+
+def sizes_ok(sizes, each, pitfall):
+    """Every statement holds as many transactions as ordered, but the first
+    ones when they carry the pitfall, and the last."""
+    taken = {"none": 0, "no-transactions": 1, "split-statement": 2, "overdrawn": 2}.get(pitfall, 1)
+    if any(n != each for n in sizes[taken:-1]) or sizes[-1] < 1:
+        fail(f"the statements hold {sizes[:20]} transactions and {each} were ordered")
+
+
 def check_mt940(data, settings=None):
     """The statements of an account, one a day, whose balances run on."""
     settings = settings or {}
@@ -265,13 +280,7 @@ def check_mt940(data, settings=None):
         account = own
         sizes.append(read.number - before)
         index, page = (index, page + 1) if goes_on else (index + 1, 1)
-    expected = [] if pitfall == "none" else [pitfall]
-    if read.odd != expected:
-        fail(f"the pitfall is {pitfall} and the file holds {read.odd}")
-    taken = {"no-transactions": 1, "split-statement": 2, "overdrawn": 2}.get(pitfall, len(expected))
-    if any(n != read.each for n in sizes[taken:-1]) or sizes[-1] < 1:
-        fail(f"the statements hold {sizes[:20]} transactions and {read.each} were ordered")
-    foreign = any(ord(c) > 126 for line in lines for c in line)
-    if foreign != (page_name != "ascii" and read.parties > 0):
-        fail(f"code_page is {page_name} and the file {'has' if foreign else 'has no'} Polish letters")
+    only_the_pitfall(settings, read.odd)
+    sizes_ok(sizes, read.each, pitfall)
+    letters_ok(lines, page_name, page_name != "ascii" and read.parties > 0)
     ok(f"{len(statements)} statements, {read.number} transactions, the balances run on")

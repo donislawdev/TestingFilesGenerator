@@ -28,8 +28,8 @@ const (
 )
 
 // longest is the longest title field 86 has room for.
-func (b *book) longest() int {
-	if _, numbered := markers[b.Of(Details)]; numbered {
+func longest(details string) int {
+	if _, numbered := markers[details]; numbered {
 		return len(titleParts) * partWidth
 	}
 	return longText
@@ -76,7 +76,7 @@ func (b *book) sentence(dst []byte, t transaction) []byte {
 // of ING.
 func (b *book) words(dst []byte, t transaction) []byte {
 	if p := t.party; p != nil {
-		dst = b.invoice(joined(dst, "/EREF/"), t)
+		dst = invoice(joined(dst, "/EREF/"), b.seed, t.number)
 		dst = joined(dst, "//CNTP/PL", p.Account, "/", bankdata.BIC, "/", p.Name, "/", p.Town, "/")
 	}
 	return append(append(joined(dst, "/REMI/USTD//"), t.title...), '/')
@@ -131,7 +131,9 @@ func lineEnd(text []byte) int {
 		}
 		last = at
 		// A letter of two bytes is one character of the line.
-		for at++; at < len(text) && text[at]&0xC0 == 0x80; at++ {
+		at++
+		for at < len(text) && text[at]&0xC0 == 0x80 {
+			at++
 		}
 	}
 	if at < len(text) && startsField(text[at]) && !startsField(text[last]) {

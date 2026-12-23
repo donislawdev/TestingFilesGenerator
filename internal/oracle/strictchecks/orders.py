@@ -10,8 +10,8 @@ one, in its first order, and no other surprise.
 import datetime
 import re
 
-from strictchecks.bank import BANK, account_ok
-from strictchecks.entries import lines_of
+from strictchecks.bank import BANK, account_ok, letters_ok
+from strictchecks.entries import lines_of, only_the_pitfall
 from strictchecks.verdict import fail, ok
 
 ORDER = re.compile(r'(?P<kind>\d{3}),(?P<date>\d{8}),(?P<amount>\d+(?:,\d\d)?),(?P<bank>\d{8}),0,"(?P<own>\d{26})","(?P<account>\d{26})",'
@@ -91,6 +91,28 @@ def pays(order, odd):
         fail(f"{what} names the banks {order['bank']} and {order['other']}")
 
 
+def order_ok(n, line, day, month):
+    """One order: which kind it is, who sends it, and what is wrong with it."""
+    order = ORDER.fullmatch(line)
+    if not order or int(order["number"]) != n:
+        fail(f"order {n} is {line[:200]!r}")
+    odd = []
+    day_of(order, day, odd)
+    pays(order, odd)
+    if '"' in order["name"]:
+        odd.append("quote-in-name")
+    four_lines(order["name"], f"who is paid by order {n}", odd)
+    title = four_lines(order["title"], f"the title of order {n}", odd)
+    name = NAMES.get((order["kind"], order["purpose"]))
+    if name is None:
+        fail(f"order {n} is of the kind {order['kind']}, {order['purpose']}")
+    if n > 1 and odd:
+        fail(f"order {n} has {odd}")
+    if not odd:
+        titled(name, order, title, month)
+    return name, (order["own"], order["sender"]), odd
+
+
 def check_elixir0(data, settings=None):
     """Payment orders, one a line."""
     settings = settings or {}
@@ -99,33 +121,13 @@ def check_elixir0(data, settings=None):
     day = datetime.date.fromisoformat(settings.get("payment_date", "2027-01-04"))
     month = day.replace(day=1) - datetime.timedelta(1)
     numbers_ok()
-    seen, senders = [], set()
-    pitfall = settings.get("pitfall", "none")
-    expected = [] if pitfall == "none" else [pitfall]
-    found = []
+    seen, senders, found = [], set(), []
     for n, line in enumerate(lines, 1):
-        order = ORDER.fullmatch(line)
-        if not order or int(order["number"]) != n:
-            fail(f"order {n} is {line[:200]!r}")
-        odd = []
-        day_of(order, day, odd)
-        pays(order, odd)
-        if '"' in order["name"]:
-            odd.append("quote-in-name")
-        senders.add((order["own"], order["sender"]))
-        four_lines(order["name"], f"who is paid by order {n}", odd)
-        title = four_lines(order["title"], f"the title of order {n}", odd)
-        name = NAMES.get((order["kind"], order["purpose"]))
-        if name is None:
-            fail(f"order {n} is of the kind {order['kind']}, {order['purpose']}")
-        if n > 1 and odd:
-            fail(f"order {n} has {odd}")
-        found += odd
-        if not odd:
-            titled(name, order, title, month)
+        name, sender, odd = order_ok(n, line, day, month)
         seen.append(name)
-    if found != expected:
-        fail(f"the pitfall is {pitfall} and the first order has {found}")
+        senders.add(sender)
+        found += odd
+    only_the_pitfall(settings, found)
     if len(senders) != 1:
         fail(f"the orders come from {len(senders)} accounts")
     account_ok(senders.pop()[0], "the sender")
@@ -133,7 +135,5 @@ def check_elixir0(data, settings=None):
     wanted = set(ONE) if ordered == "mixed" else {ordered, "transfer"}
     if set(seen) != wanted or seen[-1] != "transfer":
         fail(f"orders is {ordered} and the file holds {sorted(set(seen))}, the last one {seen[-1]}")
-    foreign = any(ord(c) > 126 for line in lines for c in line)
-    if foreign != (page != "ascii"):
-        fail(f"code_page is {page} and the file {'has' if foreign else 'has no'} Polish letters")
+    letters_ok(lines, page, page != "ascii")
     ok(f"{len(lines)} orders")

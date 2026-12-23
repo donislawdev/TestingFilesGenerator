@@ -102,7 +102,7 @@ var respelled = map[string]string{
 	"reject":            "Statuses that refuse",
 	"rotate":            "Rotation",
 	"sample":            "File size",
-	"sec_code":          "Kind of payment",
+	"sec_code":          "Payment class (SEC)",
 	"spread":            "Distances from the limit",
 	"statement_entries": "Transactions per statement",
 	"tags":              "Styling",

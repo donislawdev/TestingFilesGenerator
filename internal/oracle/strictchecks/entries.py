@@ -320,3 +320,10 @@ def check_fastq(data, settings=None):
     if total > 20000 and share <= 50 and len(unused - {"#", "B"}) > 0:
         fail(f"no base of {total} has the quality {sorted(unused)}")
     ok(f"{n} reads, {total} bases")
+
+
+def only_the_pitfall(settings, found):
+    """The mistakes a file holds are the one it was ordered with, or none."""
+    pitfall = settings.get("pitfall", "none")
+    if found != ([] if pitfall == "none" else [pitfall]):
+        fail(f"the pitfall is {pitfall} and the file holds {found}")

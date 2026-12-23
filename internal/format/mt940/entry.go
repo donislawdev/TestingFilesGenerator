@@ -105,7 +105,7 @@ func (b *book) write(dst []byte, t transaction) []byte {
 	if t.party == nil {
 		dst = append(dst, "NONREF"...)
 	} else {
-		dst = b.invoice(dst, t)
+		dst = invoice(dst, b.seed, t.number)
 	}
 	dst = append(entryfile.Padded(append(dst, "//"...), t.number, reference+t.longer), b.eol...)
 	if b.Of(Details) == Text {
@@ -119,8 +119,8 @@ func (b *book) write(dst []byte, t transaction) []byte {
 }
 
 // invoice is the reference the other side put on a transaction.
-func (b *book) invoice(dst []byte, t transaction) []byte {
-	return entryfile.Padded(append(dst, "FV"...), core.Drawn(b.seed, t.number, drawInvoice, 1_000_000), 6)
+func invoice(dst []byte, seed uint64, number int64) []byte {
+	return entryfile.Padded(append(dst, "FV"...), core.Drawn(seed, number, drawInvoice, 1_000_000), 6)
 }
 
 // widest is an amount with as many digits as any between two balances has.

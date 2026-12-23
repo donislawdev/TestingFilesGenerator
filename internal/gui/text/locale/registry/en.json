@@ -5001,8 +5001,8 @@
   },
   "Label.sec_code": {
     "description": "The name beside the box of a setting a recipe writes as sec_code.",
-    "hash": "sha256-f2f3cd5a0237",
-    "other": "Kind of payment"
+    "hash": "sha256-cb73986f41ad",
+    "other": "Payment class (SEC)"
   },
   "Label.signal": {
     "description": "The name beside the box of a setting a recipe writes as signal.",

@@ -107,11 +107,9 @@ var truncatePolicy = []PolicyCase{
 	// Measured the same day: two of four statement readers gave back every
 	// transaction before the cut and two asked for the closing balance. Python's
 	// csv refused the orders for a quote left open, which a cut between two
-	// orders does not leave. achcli read a NACHA file whose cut fell in the empty
-	// lines after its last record, and refused every other one.
+	// orders does not leave.
 	{Format: "mt940", Why: "Some programs give back the transactions before the cut, while others ask for the closing balance that is gone."},
 	{Format: "elixir0", Why: "The cut can fall between two orders, and what is left is a valid file with fewer payments."},
-	{Format: "nacha", Why: "The cut can fall in the empty lines after the last record, and then every payment is still there."},
 	{Format: "html", Why: "HTML readers are required to finish a page that is cut short."},
 	// One layout only, measured 2026-11-11 on the OpenTelemetry Collector
 	// 0.165.0 (docs/OTLP-2026-11-10.md section 12.3): its file receiver read
