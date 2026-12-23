@@ -41,6 +41,8 @@ class File:
         self.payments = self.batches = 0
         self.whole = dict.fromkeys(("records", "hash", "debit", "credit"), 0)
         self.batch = None
+        self.sizes = []
+        self.titled = False
         self.label = ""
         self.day = datetime.date.fromisoformat(settings.get("payment_date", "2027-01-04"))
 
@@ -93,6 +95,8 @@ class File:
         self.batch["records"] += 1
         self.batch["payments"] += 1
         self.titled = found["titled"] == "1"
+        if not self.titled and self.ordered("addenda", "false") == "true":
+            fail(f"payment {n} has no title and every one was ordered with a title")
 
     def titles(self, record):
         """The title after a payment that says it has one."""
@@ -128,7 +132,7 @@ class File:
     def closes_batch(self, record):
         """The last record of a batch."""
         found = BATCH_END.fullmatch(record)
-        if not found or found["way"] != CLASSES[self.ordered("direction", "credits")] or found["bank"] != self.bank:
+        if self.batch is None or not found or found["way"] != CLASSES[self.ordered("direction", "credits")] or found["bank"] != self.bank:
             fail(f"batch {self.batches} ends {record!r}")
         if int(found["number"]) != self.batches:
             self.odd.append("wrong-batch-number")
@@ -137,7 +141,7 @@ class File:
         self.sums(found, self.batch, f"batch {self.batches}")
         for name in self.whole:
             self.whole[name] += self.batch[name]
-        self.sizes = [*getattr(self, "sizes", []), self.batch["payments"]]
+        self.sizes.append(self.batch["payments"])
         self.batch = None
 
     def closes(self, record, blocks):
@@ -147,7 +151,7 @@ class File:
             fail(f"the file of {self.batches} batches and {blocks} blocks ends {record!r}")
         self.sums(found, self.whole, "the file")
         full = int(self.ordered("batch_entries", "100"))
-        if any(n != full for n in self.sizes[:-1]) or not 1 <= self.sizes[-1] <= full:
+        if not self.sizes or any(n != full for n in self.sizes[:-1]) or not 1 <= self.sizes[-1] <= full:
             fail(f"a batch holds {full} payments and the file has batches of {self.sizes[:20]}")
 
 

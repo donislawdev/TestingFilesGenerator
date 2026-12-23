@@ -249,9 +249,12 @@ var probedPart2 = map[string]string{
 	"TestTheVulnerabilityScanLeavesOutTheListOfSemgrepAndNothingElse": "its own canary, a workflow whose second scan lost the step and one that " +
 		"takes out a second file.",
 	"TestTheCodePagesWriteWhatTheirTablesSay": "its own canary, two character sets that differ in six letters and have to be told apart.",
-	"TestAFileOfLimitedEntriesIsMadeAtEverySize": "broken on 2026-12-23 by letting the rest of a file be shorter than an entry, and by " +
+	"TestAFileOfLimitedEntriesIsMadeAtEverySize": "its own canary, a file with its last byte gone. Broken on 2026-12-23 by letting the rest of a file be shorter than an entry, and by " +
 		"never giving the identifier the bytes no text can take: red both times.",
-	"TestANACHAFileIsMadeAtEverySizeAndNamesTheWholeOnes": "its own canary, a note about a file that does end with empty lines.",
+	"TestANACHAFileIsMadeAtEverySizeAndNamesTheWholeOnes": "its own canary, a file said to end with one byte more of empty lines than it does. Red on 2026-12-23 " +
+		"before the largest file was counted from its payments.",
+	"TestAnEncodingSampleTooLargeForAFormatNamesTheMostItTakes": "red on 2026-12-23 before the fix, when the refusal asked for a larger sample.",
+	"TestTheBankCheckersAnswerForABrokenFile":                   "its own canary, a setting no checker knows. Red on 2026-12-23 before the checkers were fixed.",
 	"TestTheAssistantPagesShowWhatTheServerOffers": "broken on 2026-12-22 by renaming a tool in the server and not on the " +
 		"page, by a recipe with a key it does not have, and by a row left out of one tool while another has the same: red each time.",
 }

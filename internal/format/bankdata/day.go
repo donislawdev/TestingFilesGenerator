@@ -20,7 +20,7 @@ func DateSetting() format.Property {
 		Name: PaymentDate, Kind: format.PropertyText,
 		Shape:   "a day such as `2027-01-04`",
 		Default: firstPaymentDate,
-		Detail:  "The day the bank is asked to pay on. Banks refuse a day that has passed, so set it to today or later when you import the file.",
+		Detail:  "The day the bank is asked to pay on, from 2000-01-01 to 2099-12-31. Banks refuse a day that has passed, so set it to today or later when you import the file.",
 	}
 }
 

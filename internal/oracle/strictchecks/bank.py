@@ -43,7 +43,7 @@ def fields_of(lines):
         tag = re.match(r":(\d\d[A-Z]?):", line)
         if tag:
             fields.append((tag[1], [line[tag.end():]]))
-        elif fields:
+        elif fields and line:
             fields[-1][1].append(line)
         else:
             fail(f"a statement begins with {line[:40]!r}")
@@ -123,7 +123,7 @@ class Reader:
         self.number += 1
         what = f"transaction {self.number}"
         added, found = self.entry(line61[0], day)
-        if line86[-1] == ":nr 12/2026":
+        if line86[1:] and line86[-1] == ":nr 12/2026":
             self.odd.append("colon-line")
             line86 = line86[:-1]
         kind, title, party = self.described(line86, what)
@@ -166,6 +166,8 @@ class Reader:
         """One statement: its tags in order, its account and its balances."""
         what, day = f"statement {index + 1}", FIRST_DAY + datetime.timedelta(index % TEN_YEARS)
         tags = [tag for tag, _ in fields]
+        if len(tags) < 5:
+            fail(f"{what} has only the fields {tags}")
         ends = 2 if tags[-1] == "64" else 1
         kinds = {("60F", "62F"): "", ("60F", "62M"): "split-statement", ("60M", "62F"): "last"}
         kind = kinds.get((tags[3], tags[-ends]))
@@ -216,10 +218,12 @@ def numbered(text, mark, what):
             fail(f"{what} has two parts {number}")
         else:
             found[number] = value
+    if not title or "00" not in found:
+        fail(f"{what} has no title or no name: {text[:120]!r}")
     if any(len(x) != 27 for x in title[:-1]) or len(title[-1]) > 27:
         fail(f"{what} has a title in parts of {[len(x) for x in title]}")
     party = found.get("31")
-    if party is not None and (found["30"], found["38"]) != (party[2:10], "PL" + party):
+    if party is not None and (found.get("30"), found.get("38")) != (party[2:10], "PL" + party):
         fail(f"{what} has three accounts: {found}")
     if set(found) - {"00", "10", "30", "31", "32", "33", "38"}:
         fail(f"{what} has the parts {sorted(found)}")

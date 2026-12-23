@@ -130,9 +130,13 @@ const widest = mostBalance - leastBalance - 1
 // have, whichever way its money goes and however many digits it has.
 func (b *book) span() (fewest, most int64) {
 	most = 1 << 62
+	var written, coded []byte
 	size := func(t transaction, title int) int64 {
-		t.title = core.AppendFiller(nil, bankdata.Words, int64(title), nil)
-		return int64(len(b.codec.Append(nil, b.write(nil, t))))
+		b.title = core.AppendFiller(b.title[:0], bankdata.Words, int64(title), nil)
+		t.title = b.title
+		written = b.write(written[:0], t)
+		coded = b.codec.Append(coded[:0], written)
+		return int64(len(coded))
 	}
 	for _, amount := range []int64{1, widest, -1, -widest} {
 		t := transaction{number: b.first(), day: firstDay, amount: amount, kind: interest}

@@ -62,13 +62,19 @@ type batch struct {
 }
 
 func newBatch(v entryfile.Values, seed uint64, codec textenc.Codec, day time.Time) *batch {
-	b := &batch{Values: v, seed: seed, codec: codec, eol: v.EOL(), day: day, sender: bankdata.Owner(seed), others: bankdata.Parties()}
+	b := &batch{Values: v, seed: seed, codec: codec, eol: v.EOL(), day: day, sender: bankdata.Owner(seed), others: bankdata.Parties(), to: addresses}
 	b.from = address(b.sender)
-	for _, p := range b.others {
-		b.to = append(b.to, address(p))
-	}
 	return b
 }
+
+// addresses is the lines of everybody on the other side, made once like them.
+var addresses = func() []lines {
+	var out []lines
+	for _, p := range bankdata.Parties() {
+		out = append(out, address(p))
+	}
+	return out
+}()
 
 func address(p bankdata.Party) lines {
 	return lines{[]byte(p.Name), nil, []byte(p.Street), []byte(p.Town)}

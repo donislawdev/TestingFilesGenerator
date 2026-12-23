@@ -76,6 +76,10 @@ type book struct {
 	// title and detail are room for the text of one transaction, kept so that
 	// a file of millions does not ask for memory with each.
 	title, detail []byte
+	// account is the number of the account the statements are of, and tenth
+	// which ten years of them it is for.
+	account string
+	tenth   int64
 }
 
 func newBook(v entryfile.Values, seed uint64, codec textenc.Codec) *book {
@@ -116,9 +120,12 @@ var envelopes = map[string]struct{ open, close string }{
 // a statement and M for one between two pages.
 func (b *book) open(dst []byte, statement, part, balance int64, kind string) []byte {
 	at := day(statement)
-	dst = append(append(append(dst, b.opens...), ":20:ST"...), at.Format(date)...)
+	if tenth := statement / tenYears; tenth != b.tenth || b.account == "" {
+		b.tenth, b.account = tenth, bankdata.Account(b.seed, tenth)
+	}
+	dst = at.AppendFormat(append(append(dst, b.opens...), ":20:ST"...), date)
 	dst = append(entryfile.Padded(append(dst, '/'), part, 5), b.eol...)
-	dst = append(append(append(dst, ":25:PL"...), bankdata.Account(b.seed, statement/tenYears)...), b.eol...)
+	dst = append(append(append(dst, ":25:PL"...), b.account...), b.eol...)
 	dst = strconv.AppendInt(append(dst, ":28C:"...), int64(at.YearDay()), 10)
 	dst = append(strconv.AppendInt(append(dst, '/'), part, 10), b.eol...)
 	return b.held(append(append(dst, ":60"...), kind...), at, balance)

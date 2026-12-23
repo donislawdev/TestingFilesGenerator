@@ -400,18 +400,34 @@ func appendUnseen(out []string, seen map[string]bool, more []string) []string {
 // its twenty files still looks like a set, and the four that are missing are
 // whichever ones the reader was weakest at. The floor named is the highest of
 // them, because raising the sample to the first one would only produce the next
-// refusal.
+// refusal. A ceiling is the lowest one, for the same reason.
 func roomEnough(files []textFile, size int64) error {
-	var floor int64
-	var tallest textFile
+	var floor, ceiling int64
+	var tallest, shortest textFile
 	for _, f := range files {
 		r := format.Request{Label: true, Properties: f.props}
 		r.Bytes = size
-		if _, err := f.desc.Plan(r); err == nil {
+		_, err := f.desc.Plan(r)
+		if err == nil {
+			continue
+		}
+		var above *format.AboveMaximumError
+		if errors.As(err, &above) {
+			if ceiling == 0 || above.Maximum < ceiling {
+				ceiling, shortest = above.Maximum, f
+			}
 			continue
 		}
 		if need := format.SmallestRemembered(f.desc, r); need > floor {
 			floor, tallest = need, f
+		}
+	}
+	if ceiling > 0 {
+		return &ImpossibleError{
+			Preset:  encodingID,
+			Setting: sampleParam,
+			Detail:  core.Says("preset.WrittenAsCannotBeLargerThan", "%s written as %s cannot be larger than %d B, and every file of this set is the same size", core.A("ID", strings.ToUpper(shortest.desc.ID)), core.A("Label", shortest.label), core.A("Ceiling", ceiling)),
+			Hint:    core.Says("preset.UseASettingOfAtMost", "Use a {setting} of %d B or less.", core.A("Most", ceiling)),
 		}
 	}
 	if floor == 0 {

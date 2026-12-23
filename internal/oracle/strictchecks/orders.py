@@ -46,6 +46,8 @@ def four_lines(text, what, odd):
 def titled(name, order, title, month):
     """What the title of a payment of this kind has to say."""
     what, whole = f"order {order['number']}, {name}", "".join(title)
+    if name != "transfer" and len(title) != 4:
+        fail(f"{what} has a title of {len(title)} lines")
     if name == "split-payment":
         vat = int(order["amount"]) * 23 // 123
         shape = rf"/VAT/{vat // 100},{vat % 100:02}/IDC/1111111111/INV/FV/\d{{6}}/TXT/[a-z ]{{1,33}}"
@@ -108,7 +110,7 @@ def order_ok(n, line, day, month):
         fail(f"order {n} is of the kind {order['kind']}, {order['purpose']}")
     if n > 1 and odd:
         fail(f"order {n} has {odd}")
-    if not odd:
+    if "comma-in-amount" not in odd:
         titled(name, order, title, month)
     return name, (order["own"], order["sender"]), odd
 

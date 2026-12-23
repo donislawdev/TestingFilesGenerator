@@ -2411,8 +2411,8 @@
   },
   "Detail.format/elixir0.payment_date": {
     "description": "The sentence under the payment_date setting of the elixir0 format, after what it takes.",
-    "hash": "sha256-dee447184704",
-    "other": "The day the bank is asked to pay on. Banks refuse a day that has passed, so set it to today or later when you import the file."
+    "hash": "sha256-e5209e4059b9",
+    "other": "The day the bank is asked to pay on, from 2000-01-01 to 2099-12-31. Banks refuse a day that has passed, so set it to today or later when you import the file."
   },
   "Detail.format/elixir0.pitfall": {
     "description": "The sentence under the pitfall setting of the elixir0 format, after what it takes.",
@@ -3031,8 +3031,8 @@
   },
   "Detail.format/nacha.direction": {
     "description": "The sentence under the direction setting of the nacha format, after what it takes.",
-    "hash": "sha256-a08f44b85ad4",
-    "other": "Which way the money goes. credits pay the people in the file, debits take money from them, and mixed has both in every batch."
+    "hash": "sha256-fe022140cc56",
+    "other": "Which way the money goes. credits pay the people in the file, debits take money from them, and mixed picks one of the two for each payment, so a batch can hold both."
   },
   "Detail.format/nacha.line_ending": {
     "description": "The sentence under the line_ending setting of the nacha format, after what it takes.",
@@ -3041,8 +3041,8 @@
   },
   "Detail.format/nacha.payment_date": {
     "description": "The sentence under the payment_date setting of the nacha format, after what it takes.",
-    "hash": "sha256-dee447184704",
-    "other": "The day the bank is asked to pay on. Banks refuse a day that has passed, so set it to today or later when you import the file."
+    "hash": "sha256-e5209e4059b9",
+    "other": "The day the bank is asked to pay on, from 2000-01-01 to 2099-12-31. Banks refuse a day that has passed, so set it to today or later when you import the file."
   },
   "Detail.format/nacha.pitfall": {
     "description": "The sentence under the pitfall setting of the nacha format, after what it takes.",

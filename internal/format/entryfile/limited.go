@@ -52,7 +52,9 @@ type Closing struct {
 type limited struct {
 	Limited
 	next int64
-	text []byte
+	// text is an entry as it is written, and coded the same in the encoding of
+	// the file. Both are kept, because a closing entry is measured many times.
+	text, coded []byte
 }
 
 // Records is these entries for the loop that fills a file.
@@ -69,7 +71,10 @@ func (l *limited) end() int64 {
 }
 
 // size is what the text at hand takes in the file.
-func (l *limited) size() int64 { return int64(len(l.Codec.Append(nil, l.text))) }
+func (l *limited) size() int64 {
+	l.coded = l.Codec.Append(l.coded[:0], l.text)
+	return int64(len(l.coded))
+}
 
 func (l *limited) Append(dst []byte, rng *rand.Rand) []byte {
 	l.text = l.Limited.Append(l.text[:0], l.next, rng)

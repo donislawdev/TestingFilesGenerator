@@ -880,6 +880,7 @@
   "preset.WithFormatNamesWhichThisBuild": { "hash": "sha256-d497cb42a8d9", "other": "with.format wskazuje {{.ID}}, którego ta wersja nie ma" },
   "preset.WithNamesWhichThePresetDoes": { "hash": "sha256-751e28920004", "other": "with wskazuje {{.Name}}, którego preset {{.Preset}} nie przyjmuje" },
   "preset.WouldBeBAndTheSmallest": { "hash": "sha256-1879f6cbbc78", "other": "{{.ID}} miałby {{.Bytes}} B, a najmniejszy plik {{.ID2}}, jaki tworzy ta wersja, ma {{.Floor}} B" },
+  "preset.WrittenAsCannotBeLargerThan": { "hash": "sha256-432b10c7679b", "other": "{{.ID}} zapisany jako {{.Label}} nie może mieć więcej niż {{.Ceiling}} B, a każdy plik tego zestawu ma ten sam rozmiar" },
   "preset.WrittenAsCannotBeSmallerThan": { "hash": "sha256-7691ec217cc8", "other": "{{.ID}} zapisany jako {{.Label}} nie może mieć mniej niż {{.Floor}} B, a każdy plik tego zestawu ma ten sam rozmiar" },
   "recipe.ABoundaryAlreadyDecidesTheSizes": { "hash": "sha256-b6aeb28edc93", "other": "limit testowany już wyznacza rozmiary, więc pole {{.Setting}} obok niego znaczy naraz dwie różne rzeczy" },
   "recipe.ABoundarySetIsExactlyThree": { "hash": "sha256-562f950f5d71", "other": "zestaw graniczny to dokładnie trzy pliki, jeden poniżej limitu, jeden na limicie i jeden powyżej" },

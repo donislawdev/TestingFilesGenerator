@@ -37,6 +37,9 @@ type grid struct {
 	blocked bool
 	// missing is the bytes the last record is short of.
 	missing int64
+	// most is the most payments whose batches and blocks the end of a file has
+	// the digits to count.
+	most int64
 }
 
 // newGrid is the grid of a file whose label has this many characters.
@@ -53,7 +56,19 @@ func newGrid(v entryfile.Values, label int) grid {
 	if v.Has(trimmed) {
 		g.missing = blanks
 	}
+	g.most = g.counted()
 	return g
+}
+
+func (g grid) counted() int64 {
+	payments := int64(sort.Search(mostCounted*blocking, func(n int) bool {
+		more := int64(n) + 1
+		return g.batches(more) > mostCounted || blocks(g.records(more)) > mostCounted
+	}))
+	for !g.takes(payments) {
+		payments--
+	}
+	return payments
 }
 
 // eol is what ends every record.
@@ -108,6 +123,8 @@ func (g grid) smallest() int64 { return g.size(g.next(g.least)) }
 // the smallest one.
 func (g grid) fit(size int64) int64 {
 	payments := int64(sort.Search(int(size/g.line)+1, func(n int) bool { return g.size(int64(n)) > size })) - 1
+	// One more payment can take a batch too many in a block that was half empty.
+	payments = min(payments, g.most)
 	for !g.takes(payments) {
 		payments--
 	}
@@ -136,10 +153,7 @@ func (g grid) above(payments int64) int64 {
 }
 
 // largest is the largest file whose blocks and batches the format can count.
-func (g grid) largest() int64 {
-	records := min(mostCounted*blocking, 2+mostCounted*(2+g.batch*g.each))
-	return records/blocking*blocking*g.line - g.missing
-}
+func (g grid) largest() int64 { return g.size(g.most) }
 
 // refuse is the refusal of a size no file of this grid has.
 func (g grid) refuse(size int64) error {
@@ -159,7 +173,7 @@ func (g grid) refuse(size int64) error {
 		Reason: core.Says("nacha.CountsInSixDigits", "the end of the file counts its blocks and its batches in six digits each"),
 		Hint:   core.Says("nacha.AskForBOrLess", "Ask for %d B or less.", core.A("Most", most)),
 	}
-	if most < mostCounted*blocking*g.line-g.missing {
+	if g.batches(g.most+1) > mostCounted {
 		refused.Hint = core.Says("nacha.AskForLessOrLargerBatches", "Ask for %d B or less, or raise batch_entries.", core.A("Most", most))
 	}
 	return refused

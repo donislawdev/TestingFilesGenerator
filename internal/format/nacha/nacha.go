@@ -91,7 +91,7 @@ func properties() []format.Property {
 		{
 			Name: Direction, Kind: format.PropertyChoice,
 			Choices: []string{Credits, Debits, Mixed}, Default: Credits,
-			Detail: "Which way the money goes. credits pay the people in the file, debits take money from them, and mixed has both in every batch.",
+			Detail: "Which way the money goes. credits pay the people in the file, debits take money from them, and mixed picks one of the two for each payment, so a batch can hold both.",
 		},
 		{
 			Name: Addenda, Kind: format.PropertyBool, Default: "false",
@@ -128,9 +128,6 @@ func (g generator) Plan(r format.Request) (format.Plan, error) {
 		return format.Plan{}, err
 	}
 	bare := newGrid(v, 0)
-	if err := bare.refuse(r.Bytes); err != nil {
-		return format.Plan{}, err
-	}
 	p := format.Plan{Bytes: r.Bytes, Exact: true, Determinism: format.DeterminismByte, Properties: v.Facts()}
 	label, cost := "", int64(0)
 	if r.Label {
@@ -139,6 +136,9 @@ func (g generator) Plan(r format.Request) (format.Plan, error) {
 	}
 	label = format.LabelComment(&p, label, cost, r.Bytes-bare.smallest())
 	laid := newGrid(v, len(label))
+	if err := laid.refuse(r.Bytes); err != nil {
+		return format.Plan{}, err
+	}
 	entries := laid.payments(r.Bytes, r.CutAt > 0)
 	maps.Copy(p.Properties, map[string]any{"encoding": entryfile.ASCII, "entries": entries, "batches": laid.batches(entries)})
 	if rest := r.Bytes - laid.size(entries); rest > 0 {

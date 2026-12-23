@@ -30,20 +30,18 @@ const BIC = "EXAMPLP0"
 // them takes the account, and the bank in it does not exist, so no money sent
 // there reaches anybody.
 func Account(seed uint64, n int64) string {
-	own := strconv.FormatInt(1_0000_0000_0000_0000+core.Drawn(seed, n, account, 1_0000_0000_0000_0000), 10)[1:]
-	return checked(Bank + own)
-}
-
-// checked puts the check digits in front of the rest of an account.
-func checked(rest string) string {
-	// PL is 2521 where letters are numbers, and it goes behind the account with
-	// two zeros in place of the check digits (ISO 13616).
-	left := 0
-	for _, c := range rest + "252100" {
-		left = (left*10 + int(c-'0')) % 97
+	// The bank, sixteen digits of its own and what PL is where letters are
+	// numbers, with two zeros in place of the check digits (ISO 13616). Built
+	// in one piece, because a large file asks for many.
+	number := append(make([]byte, 0, 40), Bank...)
+	number = strconv.AppendInt(number, 1_0000_0000_0000_0000+core.Drawn(seed, n, account, 1_0000_0000_0000_0000), 10)
+	number = append(append(number[:len(Bank)], number[len(Bank)+1:]...), "252100"...)
+	left := int64(0)
+	for _, c := range number {
+		left = (left*10 + int64(c-'0')) % 97
 	}
-	digits := strconv.Itoa(100 + 98 - left)
-	return digits[1:] + rest
+	whole := strconv.AppendInt(make([]byte, 0, 40), 100+98-left, 10)
+	return string(append(whole[1:], number[:len(number)-6]...))
 }
 
 // Spoiled is an account whose check digits are wrong by one.
@@ -62,7 +60,12 @@ func Owner(seed uint64) Party {
 }
 
 // Parties is everybody there is on the other side, always in the same order.
-func Parties() []Party {
+// They are the same for every file, so they are made once and only read.
+func Parties() []Party { return everybody }
+
+var everybody = parties()
+
+func parties() []Party {
 	out := make([]Party, len(names))
 	for i, name := range names {
 		out[i] = Party{

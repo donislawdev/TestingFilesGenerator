@@ -4424,6 +4424,11 @@
     "hash": "sha256-1879f6cbbc78",
     "other": "{{.ID}} would be {{.Bytes}} B and the smallest {{.ID2}} this build makes is {{.Floor}} B"
   },
+  "preset.WrittenAsCannotBeLargerThan": {
+    "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.ID}}, {{.Label}}, {{.Ceiling}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-432b10c7679b",
+    "other": "{{.ID}} written as {{.Label}} cannot be larger than {{.Ceiling}} B, and every file of this set is the same size"
+  },
   "preset.WrittenAsCannotBeSmallerThan": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.ID}}, {{.Label}}, {{.Floor}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-7691ec217cc8",
