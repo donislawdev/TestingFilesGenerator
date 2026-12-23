@@ -224,6 +224,21 @@
     "hash": "sha256-a396244643b5",
     "other": "sha512"
   },
+  "Choice.assignment.colon": {
+    "description": "One entry of the assignment list, as the list shows it. A recipe and the command line write colon, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-c0e62ac685e0",
+    "other": "colon and a space"
+  },
+  "Choice.assignment.equals": {
+    "description": "One entry of the assignment list, as the list shows it. A recipe and the command line write equals, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-6afd1bf313ab",
+    "other": "equals sign"
+  },
+  "Choice.assignment.spaced": {
+    "description": "One entry of the assignment list, as the list shows it. A recipe and the command line write spaced, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-faa316bbe788",
+    "other": "equals sign with spaces"
+  },
   "Choice.auth.bearer": {
     "description": "One entry of the auth list, as the list shows it. A recipe and the command line write bearer, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-0063f0d11476",
@@ -333,6 +348,26 @@
     "description": "One entry of the charset list, as the list shows it. A recipe and the command line write windows-1250, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-5cfde86a4658",
     "other": "windows-1250"
+  },
+  "Choice.comments.hash": {
+    "description": "One entry of the comments list, as the list shows it. A recipe and the command line write hash, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-42920d9444f8",
+    "other": "hash sign"
+  },
+  "Choice.comments.semicolon": {
+    "description": "One entry of the comments list, as the list shows it. A recipe and the command line write semicolon, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-1e69fcfadd9d",
+    "other": "semicolon"
+  },
+  "Choice.component.event": {
+    "description": "One entry of the component list, as the list shows it. A recipe and the command line write event, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-b8e1f80bd70a",
+    "other": "event"
+  },
+  "Choice.component.todo": {
+    "description": "One entry of the component list, as the list shows it. A recipe and the command line write todo, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-0ebb429fa86d",
+    "other": "task"
   },
   "Choice.compression.best": {
     "description": "One entry of the compression list, as the list shows it. A recipe and the command line write best, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -829,6 +864,16 @@
     "hash": "sha256-13033c0419d0",
     "other": "eml"
   },
+  "Choice.format.env": {
+    "description": "One entry of the format list, as the list shows it. A recipe and the command line write env, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-b77349bf1fa9",
+    "other": "env"
+  },
+  "Choice.format.fastq": {
+    "description": "One entry of the format list, as the list shows it. A recipe and the command line write fastq, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-db95d33cd468",
+    "other": "fastq"
+  },
   "Choice.format.geojson": {
     "description": "One entry of the format list, as the list shows it. A recipe and the command line write geojson, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-64bce794becb",
@@ -848,6 +893,16 @@
     "description": "One entry of the format list, as the list shows it. A recipe and the command line write ico, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-c51052ef06b6",
     "other": "ico"
+  },
+  "Choice.format.ics": {
+    "description": "One entry of the format list, as the list shows it. A recipe and the command line write ics, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-c5468c574aa3",
+    "other": "ics"
+  },
+  "Choice.format.ini": {
+    "description": "One entry of the format list, as the list shows it. A recipe and the command line write ini, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-57b64c521238",
+    "other": "ini"
   },
   "Choice.format.jpg": {
     "description": "One entry of the format list, as the list shows it. A recipe and the command line write jpg, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -914,6 +969,11 @@
     "hash": "sha256-b97d62f2e9e5",
     "other": "rtf"
   },
+  "Choice.format.srt": {
+    "description": "One entry of the format list, as the list shows it. A recipe and the command line write srt, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-3763ca091d9c",
+    "other": "srt"
+  },
   "Choice.format.svg": {
     "description": "One entry of the format list, as the list shows it. A recipe and the command line write svg, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-acdb1373d176",
@@ -938,6 +998,11 @@
     "description": "One entry of the format list, as the list shows it. A recipe and the command line write txt, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-486b9a6fc855",
     "other": "txt"
+  },
+  "Choice.format.vcf": {
+    "description": "One entry of the format list, as the list shows it. A recipe and the command line write vcf, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-29eeaaf74d30",
+    "other": "vcf"
   },
   "Choice.format.wav": {
     "description": "One entry of the format list, as the list shows it. A recipe and the command line write wav, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -1189,6 +1254,11 @@
     "hash": "sha256-982d9e3eb996",
     "other": "text"
   },
+  "Choice.layout.interleaved": {
+    "description": "One entry of the layout list, as the list shows it. A recipe and the command line write interleaved, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-223a11398d3c",
+    "other": "interleaved pairs"
+  },
   "Choice.layout.newsletter": {
     "description": "One entry of the layout list, as the list shows it. A recipe and the command line write newsletter, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-dd6f465f6810",
@@ -1198,6 +1268,21 @@
     "description": "One entry of the layout list, as the list shows it. A recipe and the command line write simple, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-a7a39b72f297",
     "other": "simple"
+  },
+  "Choice.layout.single": {
+    "description": "One entry of the layout list, as the list shows it. A recipe and the command line write single, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-e3449d0d11dd",
+    "other": "single reads"
+  },
+  "Choice.letters.ascii": {
+    "description": "One entry of the letters list, as the list shows it. A recipe and the command line write ascii, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-c543ece81605",
+    "other": "ascii"
+  },
+  "Choice.letters.international": {
+    "description": "One entry of the letters list, as the list shows it. A recipe and the command line write international, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-1e3bb894756f",
+    "other": "international"
   },
   "Choice.level_mix.debug": {
     "description": "One entry of the level_mix list, as the list shows it. A recipe and the command line write debug, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -1424,10 +1509,215 @@
     "hash": "sha256-128df13c1e54",
     "other": "hex"
   },
+  "Choice.pitfall.at-sign-quality": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write at-sign-quality, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-4ea16311db64",
+    "other": "quality that starts with @"
+  },
+  "Choice.pitfall.bare-comma": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write bare-comma, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-87c7eabc7234",
+    "other": "comma not escaped"
+  },
+  "Choice.pitfall.comment-after-value": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write comment-after-value, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-447d69971e63",
+    "other": "comment after value"
+  },
+  "Choice.pitfall.continued-value": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write continued-value, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-e9f44fb1ff20",
+    "other": "value on two lines"
+  },
+  "Choice.pitfall.dot-in-time": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write dot-in-time, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-12315435eae4",
+    "other": "dot in the times"
+  },
+  "Choice.pitfall.duplicate-key": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write duplicate-key, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-a665bec96a72",
+    "other": "same key twice"
+  },
+  "Choice.pitfall.duplicate-names": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write duplicate-names, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-a7fd4c25197b",
+    "other": "two reads with one name"
+  },
+  "Choice.pitfall.duplicate-section": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write duplicate-section, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-d6ea836b121c",
+    "other": "same section twice"
+  },
+  "Choice.pitfall.empty-cue": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write empty-cue, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-017b52dbdad3",
+    "other": "subtitle without text"
+  },
+  "Choice.pitfall.empty-line": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write empty-line, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-15dc468f1c0f",
+    "other": "empty line inside a subtitle"
+  },
+  "Choice.pitfall.empty-read": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write empty-read, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-c8b63f1727e5",
+    "other": "read without bases"
+  },
+  "Choice.pitfall.end-before-start": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write end-before-start, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-661dceb505d0",
+    "other": "end before the start"
+  },
+  "Choice.pitfall.escaped-line-break": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write escaped-line-break, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-1bb1909f7700",
+    "other": "line break written as \\n"
+  },
+  "Choice.pitfall.key-before-section": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write key-before-section, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-d7e0eaff5d9a",
+    "other": "key before section"
+  },
+  "Choice.pitfall.key-only": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write key-only, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-ec2f6bdf2335",
+    "other": "key without a value"
+  },
+  "Choice.pitfall.letter-case": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write letter-case, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-25d6aa097c87",
+    "other": "names apart by case only"
+  },
+  "Choice.pitfall.long-line": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write long-line, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-39442058d78a",
+    "other": "line of 300 characters"
+  },
+  "Choice.pitfall.lowercase-bases": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write lowercase-bases, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-f81946497e4c",
+    "other": "bases in small letters"
+  },
+  "Choice.pitfall.many-lines": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write many-lines, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-f1877ddb917f",
+    "other": "bases on two lines"
+  },
+  "Choice.pitfall.mixed-versions": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write mixed-versions, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-d57cd3781a32",
+    "other": "two versions in one file"
+  },
+  "Choice.pitfall.no-dtstamp": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write no-dtstamp, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-b7c0414725e3",
+    "other": "no DTSTAMP"
+  },
+  "Choice.pitfall.no-fn": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write no-fn, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-d454c2ba8497",
+    "other": "no FN"
+  },
+  "Choice.pitfall.no-n": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write no-n, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-7fe06063f10e",
+    "other": "no N"
+  },
+  "Choice.pitfall.no-numbers": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write no-numbers, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-918f5623ca13",
+    "other": "subtitles without numbers"
+  },
+  "Choice.pitfall.no-uid": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write no-uid, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-111c51b05919",
+    "other": "no UID"
+  },
+  "Choice.pitfall.none": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-140bedbf9c3f",
+    "other": "none"
+  },
+  "Choice.pitfall.other-name-after-plus": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write other-name-after-plus, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-c822a9ad6e6c",
+    "other": "another name after the plus"
+  },
+  "Choice.pitfall.overlap": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write overlap, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-fd9a01a7a787",
+    "other": "subtitles that overlap"
+  },
+  "Choice.pitfall.past-99-hours": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write past-99-hours, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-ca21b1c5adf9",
+    "other": "times past 99 hours"
+  },
+  "Choice.pitfall.percent-sign": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write percent-sign, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-f911b06e20fb",
+    "other": "percent sign in a value"
+  },
+  "Choice.pitfall.quality-length": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write quality-length, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-05b49abf74b4",
+    "other": "quality one too short"
+  },
+  "Choice.pitfall.repeated-uid": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write repeated-uid, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-b0381f514216",
+    "other": "two entries with one UID"
+  },
+  "Choice.pitfall.spaces-around-equals": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write spaces-around-equals, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-c0c46c4f239e",
+    "other": "spaces around equals"
+  },
+  "Choice.pitfall.two-lines": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write two-lines, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-e9f44fb1ff20",
+    "other": "value on two lines"
+  },
+  "Choice.pitfall.unknown-zone": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write unknown-zone, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-92a2b96718e7",
+    "other": "unknown time zone"
+  },
+  "Choice.pitfall.unquoted-spaces": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write unquoted-spaces, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-8503fcdbbf6b",
+    "other": "spaces without quotes"
+  },
+  "Choice.pitfall.variable": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write variable, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-858a13746f31",
+    "other": "variable inside a value"
+  },
+  "Choice.quality_scores.binned": {
+    "description": "One entry of the quality_scores list, as the list shows it. A recipe and the command line write binned, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-4570ba91f430",
+    "other": "four values"
+  },
+  "Choice.quality_scores.full": {
+    "description": "One entry of the quality_scores list, as the list shows it. A recipe and the command line write full, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-7ff5269fb78f",
+    "other": "2 to 41"
+  },
+  "Choice.quality_scores.phred64": {
+    "description": "One entry of the quality_scores list, as the list shows it. A recipe and the command line write phred64, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-0faa79a3e596",
+    "other": "Phred+64"
+  },
   "Choice.quote_style.all": {
     "description": "One entry of the quote_style list, as the list shows it. A recipe and the command line write all, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-5ef5ef0364b6",
     "other": "all"
+  },
+  "Choice.quote_style.double": {
+    "description": "One entry of the quote_style list, as the list shows it. A recipe and the command line write double, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-2ce06a9e7f8c",
+    "other": "double"
   },
   "Choice.quote_style.minimal": {
     "description": "One entry of the quote_style list, as the list shows it. A recipe and the command line write minimal, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -1438,6 +1728,51 @@
     "description": "One entry of the quote_style list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-140bedbf9c3f",
     "other": "none"
+  },
+  "Choice.quote_style.single": {
+    "description": "One entry of the quote_style list, as the list shows it. A recipe and the command line write single, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-947f187506f7",
+    "other": "single"
+  },
+  "Choice.read_names.illumina": {
+    "description": "One entry of the read_names list, as the list shows it. A recipe and the command line write illumina, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-8d1c776d2281",
+    "other": "Illumina"
+  },
+  "Choice.read_names.nanopore": {
+    "description": "One entry of the read_names list, as the list shows it. A recipe and the command line write nanopore, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-087eba539337",
+    "other": "Nanopore"
+  },
+  "Choice.read_names.sra": {
+    "description": "One entry of the read_names list, as the list shows it. A recipe and the command line write sra, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-156d9d189ab9",
+    "other": "Sequence Read Archive"
+  },
+  "Choice.recurrence.daily": {
+    "description": "One entry of the recurrence list, as the list shows it. A recipe and the command line write daily, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-6f31304cdfd0",
+    "other": "daily"
+  },
+  "Choice.recurrence.monthly": {
+    "description": "One entry of the recurrence list, as the list shows it. A recipe and the command line write monthly, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-9169e3ca73ee",
+    "other": "monthly"
+  },
+  "Choice.recurrence.none": {
+    "description": "One entry of the recurrence list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-140bedbf9c3f",
+    "other": "none"
+  },
+  "Choice.recurrence.weekly": {
+    "description": "One entry of the recurrence list, as the list shows it. A recipe and the command line write weekly, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-8850eced986e",
+    "other": "weekly"
+  },
+  "Choice.recurrence.yearly": {
+    "description": "One entry of the recurrence list, as the list shows it. A recipe and the command line write yearly, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-bd3038078d1b",
+    "other": "yearly"
   },
   "Choice.rotate.0": {
     "description": "One entry of the rotate list, as the list shows it. A recipe and the command line write 0, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -1539,6 +1874,21 @@
     "hash": "sha256-140bedbf9c3f",
     "other": "none"
   },
+  "Choice.tags.basic": {
+    "description": "One entry of the tags list, as the list shows it. A recipe and the command line write basic, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-75695f7540e8",
+    "other": "styles and colour"
+  },
+  "Choice.tags.none": {
+    "description": "One entry of the tags list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-140bedbf9c3f",
+    "other": "none"
+  },
+  "Choice.tags.position": {
+    "description": "One entry of the tags list, as the list shows it. A recipe and the command line write position, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-65c198810ca9",
+    "other": "position on the screen"
+  },
   "Choice.target.bruno": {
     "description": "One entry of the target list, as the list shows it. A recipe and the command line write bruno, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-2f2781e5ab48",
@@ -1624,6 +1974,26 @@
     "hash": "sha256-2ee32f5ece03",
     "other": "out of order"
   },
+  "Choice.times.date": {
+    "description": "One entry of the times list, as the list shows it. A recipe and the command line write date, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-e53477591167",
+    "other": "whole days"
+  },
+  "Choice.times.floating": {
+    "description": "One entry of the times list, as the list shows it. A recipe and the command line write floating, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-31d387d12c9a",
+    "other": "no time zone"
+  },
+  "Choice.times.utc": {
+    "description": "One entry of the times list, as the list shows it. A recipe and the command line write utc, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-7e5f76c94a63",
+    "other": "UTC"
+  },
+  "Choice.times.zone": {
+    "description": "One entry of the times list, as the list shows it. A recipe and the command line write zone, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-4b772ed0d26e",
+    "other": "Europe/Warsaw"
+  },
   "Choice.timestamps.advancing": {
     "description": "One entry of the timestamps list, as the list shows it. A recipe and the command line write advancing, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-3656fa4d5539",
@@ -1648,6 +2018,21 @@
     "description": "One entry of the unlocated list, as the list shows it. A recipe and the command line write some, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-a6b46dd0d1ae",
     "other": "some"
+  },
+  "Choice.version.2.1": {
+    "description": "One entry of the version list, as the list shows it. A recipe and the command line write 2.1, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-ad78cfa0ead3",
+    "other": "2.1"
+  },
+  "Choice.version.3.0": {
+    "description": "One entry of the version list, as the list shows it. A recipe and the command line write 3.0, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-a416ea84421f",
+    "other": "3.0"
+  },
+  "Choice.version.4.0": {
+    "description": "One entry of the version list, as the list shows it. A recipe and the command line write 4.0, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-fbd04e1aae9c",
+    "other": "4.0"
   },
   "Choice.winding.reversed": {
     "description": "One entry of the winding list, as the list shows it. A recipe and the command line write reversed, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -1804,6 +2189,76 @@
     "hash": "sha256-3893e44f3c25",
     "other": "How the text is written. 7bit keeps it to plain ASCII. quoted-printable, 8bit and base64 add a line in Polish, and in Japanese when the charset is utf-8, because that is what they are for. quoted-printable spells those letters as =C5=BC, 8bit writes them as they are, and base64 writes the whole text in base64. To reach every size base64 ends the text with empty lines, and with crlf an odd size gives the Message-ID one more digit."
   },
+  "Detail.format/env.bom": {
+    "description": "The sentence under the bom setting of the env format, after what it takes.",
+    "hash": "sha256-a2d6a88583d6",
+    "other": "Whether the file opens with a byte order mark. A reader that has to guess the encoding needs one, and a reader that does not expect it shows it as stray characters at the start of the file."
+  },
+  "Detail.format/env.export": {
+    "description": "The sentence under the export setting of the env format, after what it takes.",
+    "hash": "sha256-4f9203bd72e8",
+    "other": "Whether every line starts with export, so a shell passes the variables on. docker run refuses such a file."
+  },
+  "Detail.format/env.letters": {
+    "description": "The sentence under the letters setting of the env format, after what it takes.",
+    "hash": "sha256-bbabf0077c20",
+    "other": "Which letters the names of the owners are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
+  },
+  "Detail.format/env.line_ending": {
+    "description": "The sentence under the line_ending setting of the env format, after what it takes.",
+    "hash": "sha256-6568e747b6d0",
+    "other": "How each line ends. Choose crlf for a file saved on Windows. A shell then keeps a carriage return at the end of every value."
+  },
+  "Detail.format/env.pitfall": {
+    "description": "The sentence under the pitfall setting of the env format, after what it takes.",
+    "hash": "sha256-51f84ee39fee",
+    "other": "One thing readers of .env files disagree about, in variables named PITFALL at the start of the file. A shell refuses spaces without quotes and spaces around equals. docker run refuses spaces around equals and keeps only the first line of a value on two lines. Node.js cuts a bare value at # and leaves the ${...} of a variable inside a value as it is."
+  },
+  "Detail.format/env.quote_style": {
+    "description": "The sentence under the quote_style setting of the env format, after what it takes.",
+    "hash": "sha256-ae9b2dd15818",
+    "other": "Which values stand in quotes. With minimal only a value with a space in it does. With none the words are joined by hyphens and nothing is quoted, the only style docker run reads like the others, because it keeps the quotes as part of the value."
+  },
+  "Detail.format/fastq.layout": {
+    "description": "The sentence under the layout setting of the fastq format, after what it takes.",
+    "hash": "sha256-4c5546c1f06f",
+    "other": "Whether the reads stand alone or in pairs. Interleaved pairs are the two ends of one fragment, written one after the other in the same file."
+  },
+  "Detail.format/fastq.line_ending": {
+    "description": "The sentence under the line_ending setting of the fastq format, after what it takes.",
+    "hash": "sha256-da036de0ecdd",
+    "other": "How each line ends. Every sequencer writes lf. Choose crlf for a file that went through a Windows editor, which some programs read with a stray character after every read."
+  },
+  "Detail.format/fastq.pitfall": {
+    "description": "The sentence under the pitfall setting of the fastq format, after what it takes.",
+    "hash": "sha256-de25a781cf83",
+    "other": "One thing readers of FASTQ disagree about, in the first reads of the file. Every reader refuses a quality one too short, and Biopython also refuses another name after the plus. A quality that starts with @ opens with the sign a name starts with, bases on two lines break a read in the middle, and bases in small letters are acgt instead of ACGT."
+  },
+  "Detail.format/fastq.quality_scores": {
+    "description": "The sentence under the quality_scores setting of the fastq format, after what it takes.",
+    "hash": "sha256-1d1cb19184a3",
+    "other": "How the quality of every base is written. The four values are what new Illumina machines write, and 2 to 41 uses every value between the two. Phred+64 is the scale of machines before 2011, and a program that takes it for the usual one reads every base as nearly perfect."
+  },
+  "Detail.format/fastq.read_length": {
+    "description": "The sentence under the read_length setting of the fastq format, after what it takes.",
+    "hash": "sha256-b0d782fd5a06",
+    "other": "How many bases every read has. Illumina machines give 50 to 300, and long reads of 10000 or more come from nanopores. One read has to fit in the file, so a long one needs a large file."
+  },
+  "Detail.format/fastq.read_names": {
+    "description": "The sentence under the read_names setting of the fastq format, after what it takes.",
+    "hash": "sha256-15a6f3d48172",
+    "other": "How the reads are named - as an Illumina machine names them, as the Sequence Read Archive does, or as a nanopore does."
+  },
+  "Detail.format/fastq.trimmed": {
+    "description": "The sentence under the trimmed setting of the fastq format, after what it takes.",
+    "hash": "sha256-dc5ca9a2ac99",
+    "other": "Whether the reads have different lengths, from half of read_length up to all of it, as after cutting off poor ends."
+  },
+  "Detail.format/fastq.unknown_bases": {
+    "description": "The sentence under the unknown_bases setting of the fastq format, after what it takes.",
+    "hash": "sha256-1fb23d95dc24",
+    "other": "How many bases in a hundred the machine could not name. They are written as N with the lowest quality."
+  },
   "Detail.format/geojson.altitude": {
     "description": "The sentence under the altitude setting of the geojson format, after what it takes.",
     "hash": "sha256-702be3958a4b",
@@ -1943,6 +2398,81 @@
     "description": "The sentence under the width setting of the ico format, after what it takes.",
     "hash": "sha256-1e8b4b7bc765",
     "other": "How wide the icon is. Left out, the largest standard icon size that fits is used."
+  },
+  "Detail.format/ics.alarm": {
+    "description": "The sentence under the alarm setting of the ics format, after what it takes.",
+    "hash": "sha256-c91e74fabfbb",
+    "other": "Whether every event has a reminder 15 minutes before it."
+  },
+  "Detail.format/ics.attendees": {
+    "description": "The sentence under the attendees setting of the ics format, after what it takes.",
+    "hash": "sha256-d5e7bdf66c3a",
+    "other": "How many people are invited to every event. With one or more the event names an organizer as well, and some calendars then show it as an invitation. The addresses are at example.com."
+  },
+  "Detail.format/ics.component": {
+    "description": "The sentence under the component setting of the ics format, after what it takes.",
+    "hash": "sha256-12c1961d2616",
+    "other": "What the calendar holds. An event is a meeting with a start and an end, and a task has a due time. Google Calendar imports events and leaves tasks out."
+  },
+  "Detail.format/ics.letters": {
+    "description": "The sentence under the letters setting of the ics format, after what it takes.",
+    "hash": "sha256-ddd6a37b883a",
+    "other": "Which letters the titles and the places are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
+  },
+  "Detail.format/ics.line_ending": {
+    "description": "The sentence under the line_ending setting of the ics format, after what it takes.",
+    "hash": "sha256-f57e4f243a17",
+    "other": "How each line ends. The standard says crlf. Many programs read lf as well, and a strict one refuses it."
+  },
+  "Detail.format/ics.pitfall": {
+    "description": "The sentence under the pitfall setting of the ics format, after what it takes.",
+    "hash": "sha256-e03e2ef787a6",
+    "other": "One thing calendars disagree about, in an event of its own at the start of the file. No UID and no DTSTAMP leave out a line the standard requires, two entries with one UID share an identifier, and an unknown time zone is one nobody defined. A comma not escaped comes with a semicolon written the same way, and a line of 300 characters is not folded."
+  },
+  "Detail.format/ics.recurrence": {
+    "description": "The sentence under the recurrence setting of the ics format, after what it takes.",
+    "hash": "sha256-4b1a9df2b5ef",
+    "other": "Whether every event repeats, ten times in all, and how often. The file holds the rule once and a calendar shows ten events."
+  },
+  "Detail.format/ics.times": {
+    "description": "The sentence under the times setting of the ics format, after what it takes.",
+    "hash": "sha256-7c32877d33da",
+    "other": "How the times are written. Europe/Warsaw carries its rules for summer and winter, no time zone is the same hour everywhere, and whole days have no hour at all. A program that ignores the difference shows the event at another hour."
+  },
+  "Detail.format/ini.assignment": {
+    "description": "The sentence under the assignment setting of the ini format, after what it takes.",
+    "hash": "sha256-d795534de18d",
+    "other": "What stands between a key and its value. An equals sign with spaces has one on both sides. Python reads a colon and a space as well, and Windows and PHP find no value on such a line."
+  },
+  "Detail.format/ini.bom": {
+    "description": "The sentence under the bom setting of the ini format, after what it takes.",
+    "hash": "sha256-a2d6a88583d6",
+    "other": "Whether the file opens with a byte order mark. A reader that has to guess the encoding needs one, and a reader that does not expect it shows it as stray characters at the start of the file."
+  },
+  "Detail.format/ini.comments": {
+    "description": "The sentence under the comments setting of the ini format, after what it takes.",
+    "hash": "sha256-2746662250ff",
+    "other": "What the comment above every section starts with. Windows programs write a semicolon and Unix ones often a hash sign."
+  },
+  "Detail.format/ini.encoding": {
+    "description": "The sentence under the encoding setting of the ini format, after what it takes.",
+    "hash": "sha256-9b6f8a3338ec",
+    "other": "Which encoding the characters are written in. UTF-16 stores two bytes per character, so a file in it always has an even number of bytes and an odd size is refused."
+  },
+  "Detail.format/ini.letters": {
+    "description": "The sentence under the letters setting of the ini format, after what it takes.",
+    "hash": "sha256-bbabf0077c20",
+    "other": "Which letters the names of the owners are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
+  },
+  "Detail.format/ini.line_ending": {
+    "description": "The sentence under the line_ending setting of the ini format, after what it takes.",
+    "hash": "sha256-8b61786bf86a",
+    "other": "How each line ends. Choose crlf for a file saved by a Windows program."
+  },
+  "Detail.format/ini.pitfall": {
+    "description": "The sentence under the pitfall setting of the ini format, after what it takes.",
+    "hash": "sha256-02b932cd0a7a",
+    "other": "One thing readers of .ini files disagree about, in a section named pitfall at the start of the file. Of a duplicate key Windows takes the first and PHP the last, and Python refuses the file. Python also refuses a key before section, and fails on a percent sign in a value when it reads it. Names apart by case only are two keys that Windows and Python take for one."
   },
   "Detail.format/jpg.background": {
     "description": "The sentence under the background setting of the jpg format, after what it takes.",
@@ -2484,6 +3014,41 @@
     "hash": "sha256-3daac818c4c7",
     "other": "How the letters outside ASCII are written, which changes nothing while the characters are ascii. unicode writes each one as a number with a question mark after it for a reader that does not know numbers. Unicode and code page also puts the letter in the code page of its font after the number, two bytes for Japanese, the way Word writes it. Code page writes only the code page bytes, and the emoji still as numbers, since no code page holds them. literal writes the question mark as a plain character. LibreOffice, Tika and the RichEdit control of Windows read all four. pandoc shows code page text in the wrong letters. pandoc before 3.13 also drops the character after every letter written literal, and pandoc 3.1 and 3.7 drop the emoji in all four. striprtf returns an emoji as two halves, which Python refuses to write as UTF-8."
   },
+  "Detail.format/srt.bom": {
+    "description": "The sentence under the bom setting of the srt format, after what it takes.",
+    "hash": "sha256-a2d6a88583d6",
+    "other": "Whether the file opens with a byte order mark. A reader that has to guess the encoding needs one, and a reader that does not expect it shows it as stray characters at the start of the file."
+  },
+  "Detail.format/srt.cue_lines": {
+    "description": "The sentence under the cue_lines setting of the srt format, after what it takes.",
+    "hash": "sha256-e69da50298e3",
+    "other": "How many lines of text every subtitle has. Two is what subtitlers keep to, and a player draws more of them over the picture."
+  },
+  "Detail.format/srt.encoding": {
+    "description": "The sentence under the encoding setting of the srt format, after what it takes.",
+    "hash": "sha256-9b6f8a3338ec",
+    "other": "Which encoding the characters are written in. UTF-16 stores two bytes per character, so a file in it always has an even number of bytes and an odd size is refused."
+  },
+  "Detail.format/srt.letters": {
+    "description": "The sentence under the letters setting of the srt format, after what it takes.",
+    "hash": "sha256-1d090622878b",
+    "other": "Which letters the subtitles are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
+  },
+  "Detail.format/srt.line_ending": {
+    "description": "The sentence under the line_ending setting of the srt format, after what it takes.",
+    "hash": "sha256-98192d31e13d",
+    "other": "How each line ends. SubRip is a Windows program and writes crlf, and other programs often write lf."
+  },
+  "Detail.format/srt.pitfall": {
+    "description": "The sentence under the pitfall setting of the srt format, after what it takes.",
+    "hash": "sha256-0fa7098df91e",
+    "other": "One thing readers of subtitles disagree about, in the first subtitles of the file. Subtitles without numbers have none in the whole file, which ffmpeg refuses, and times past 99 hours start the whole file at the hundredth hour. At an empty line inside a subtitle some readers end it, and ffmpeg leaves out a subtitle without text."
+  },
+  "Detail.format/srt.tags": {
+    "description": "The sentence under the tags setting of the srt format, after what it takes.",
+    "hash": "sha256-7dc4fc01afc8",
+    "other": "Which markup the first line of every subtitle carries. Styles and colour are italics, bold, underline and a colour in turn, and position on the screen puts the subtitle at a place of the picture with {\\an8}. A player that does not know the markup shows it as text."
+  },
   "Detail.format/svg.background": {
     "description": "The sentence under the background setting of the svg format, after what it takes.",
     "hash": "sha256-d8261f6d9243",
@@ -2578,6 +3143,36 @@
     "description": "The sentence under the encoding setting of the txt format, after what it takes.",
     "hash": "sha256-9b6f8a3338ec",
     "other": "Which encoding the characters are written in. UTF-16 stores two bytes per character, so a file in it always has an even number of bytes and an odd size is refused."
+  },
+  "Detail.format/vcf.letters": {
+    "description": "The sentence under the letters setting of the vcf format, after what it takes.",
+    "hash": "sha256-36d93857ba46",
+    "other": "Which letters the names, the towns and the job titles are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
+  },
+  "Detail.format/vcf.line_ending": {
+    "description": "The sentence under the line_ending setting of the vcf format, after what it takes.",
+    "hash": "sha256-be73f957e4db",
+    "other": "How each line ends. The standard says crlf. Most programs read lf as well."
+  },
+  "Detail.format/vcf.phones": {
+    "description": "The sentence under the phones setting of the vcf format, after what it takes.",
+    "hash": "sha256-b856b97d3eec",
+    "other": "How many phone numbers every contact has - a mobile, a work and a home one in turn. An address book with three fields for them has to do something with the fourth."
+  },
+  "Detail.format/vcf.photo": {
+    "description": "The sentence under the photo setting of the vcf format, after what it takes.",
+    "hash": "sha256-e1d09265f6ec",
+    "other": "Whether every contact has a small picture inside the file, a PNG of 16 by 16 pixels in base64."
+  },
+  "Detail.format/vcf.pitfall": {
+    "description": "The sentence under the pitfall setting of the vcf format, after what it takes.",
+    "hash": "sha256-121b86c0108a",
+    "other": "One thing address books disagree about, in a contact of its own at the start of the file. No FN and no N leave out a name the standard requires, and with two versions in one file that contact is written in another version than the rest. A comma not escaped comes with a semicolon written the same way, and a line of 300 characters is not folded."
+  },
+  "Detail.format/vcf.version": {
+    "description": "The sentence under the version setting of the vcf format, after what it takes.",
+    "hash": "sha256-94b9e19dfd9b",
+    "other": "Which version of vCard every contact is written in. Phones and mail programs export 3.0, old phones 2.1, and many programs still refuse 4.0 or lose part of it."
   },
   "Detail.format/wav.bit_depth": {
     "description": "The sentence under the bit_depth setting of the wav format, after what it takes.",
@@ -2909,6 +3504,16 @@
     "hash": "sha256-eb653a6eee22",
     "other": "Email message"
   },
+  "Format.env": {
+    "description": "What the env format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
+    "hash": "sha256-aac7246f5e97",
+    "other": "Environment variables"
+  },
+  "Format.fastq": {
+    "description": "What the fastq format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
+    "hash": "sha256-f81ec313bbf9",
+    "other": "FASTQ sequencing reads"
+  },
   "Format.geojson": {
     "description": "What the geojson format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
     "hash": "sha256-84fe8f7f1c87",
@@ -2928,6 +3533,16 @@
     "description": "What the ico format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
     "hash": "sha256-a4da38db8c6a",
     "other": "Windows Icon"
+  },
+  "Format.ics": {
+    "description": "What the ics format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
+    "hash": "sha256-adc768bf1dd6",
+    "other": "iCalendar"
+  },
+  "Format.ini": {
+    "description": "What the ini format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
+    "hash": "sha256-2f0b4bad68fb",
+    "other": "INI configuration"
   },
   "Format.jpg": {
     "description": "What the jpg format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
@@ -2994,6 +3609,11 @@
     "hash": "sha256-57bbafd25bb0",
     "other": "Rich Text Format"
   },
+  "Format.srt": {
+    "description": "What the srt format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
+    "hash": "sha256-85d6e875430b",
+    "other": "SubRip subtitles"
+  },
   "Format.svg": {
     "description": "What the svg format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
     "hash": "sha256-ccd66e031e79",
@@ -3018,6 +3638,11 @@
     "description": "What the txt format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
     "hash": "sha256-cf4166250b80",
     "other": "Plain text"
+  },
+  "Format.vcf": {
+    "description": "What the vcf format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
+    "hash": "sha256-baac574cccf0",
+    "other": "vCard contacts"
   },
   "Format.wav": {
     "description": "What the wav format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
@@ -3234,6 +3859,11 @@
     "hash": "sha256-b470f1a74d5b",
     "other": "Statuses that accept"
   },
+  "Label.alarm": {
+    "description": "The name beside the box of a setting a recipe writes as alarm.",
+    "hash": "sha256-f3b679573579",
+    "other": "Alarm"
+  },
   "Label.algorithm": {
     "description": "The name beside the box of a setting a recipe writes as algorithm.",
     "hash": "sha256-d704d8af25be",
@@ -3259,6 +3889,11 @@
     "hash": "sha256-66f4804ee23d",
     "other": "Archive"
   },
+  "Label.assignment": {
+    "description": "The name beside the box of a setting a recipe writes as assignment.",
+    "hash": "sha256-436f1592b229",
+    "other": "Between key and value"
+  },
   "Label.attachment_format": {
     "description": "The name beside the box of a setting a recipe writes as attachment_format.",
     "hash": "sha256-29f25b6c026f",
@@ -3273,6 +3908,11 @@
     "description": "The name beside the box of a setting a recipe writes as attachments.",
     "hash": "sha256-634de1147750",
     "other": "Attachments"
+  },
+  "Label.attendees": {
+    "description": "The name beside the box of a setting a recipe writes as attendees.",
+    "hash": "sha256-7958ec78c686",
+    "other": "Invited people"
   },
   "Label.auth": {
     "description": "The name beside the box of a setting a recipe writes as auth.",
@@ -3369,6 +4009,16 @@
     "hash": "sha256-53aade77cd69",
     "other": "Columns"
   },
+  "Label.comments": {
+    "description": "The name beside the box of a setting a recipe writes as comments.",
+    "hash": "sha256-355f79f29d7d",
+    "other": "Comments"
+  },
+  "Label.component": {
+    "description": "The name beside the box of a setting a recipe writes as component.",
+    "hash": "sha256-0b19130c7e47",
+    "other": "Kind of entry"
+  },
   "Label.compression": {
     "description": "The name beside the box of a setting a recipe writes as compression.",
     "hash": "sha256-278b1b2a9c84",
@@ -3388,6 +4038,11 @@
     "description": "The name beside the box of a setting a recipe writes as creator.",
     "hash": "sha256-88447b83090c",
     "other": "Creator"
+  },
+  "Label.cue_lines": {
+    "description": "The name beside the box of a setting a recipe writes as cue_lines.",
+    "hash": "sha256-1c972655d51a",
+    "other": "Lines per subtitle"
   },
   "Label.delimiter": {
     "description": "The name beside the box of a setting a recipe writes as delimiter.",
@@ -3483,6 +4138,11 @@
     "description": "The name beside the box of a setting a recipe writes as expected.",
     "hash": "sha256-d23e9f8e2ce8",
     "other": "Expected checksum"
+  },
+  "Label.export": {
+    "description": "The name beside the box of a setting a recipe writes as export.",
+    "hash": "sha256-b76399e53e62",
+    "other": "Start lines with export"
   },
   "Label.far-over": {
     "description": "The name beside the box of a setting a recipe writes as far-over.",
@@ -3669,6 +4329,11 @@
     "hash": "sha256-a511909161e1",
     "other": "Layout"
   },
+  "Label.letters": {
+    "description": "The name beside the box of a setting a recipe writes as letters.",
+    "hash": "sha256-0b438c8abb4d",
+    "other": "Letters"
+  },
   "Label.level_mix": {
     "description": "The name beside the box of a setting a recipe writes as level_mix.",
     "hash": "sha256-cc4f6ea7c7fc",
@@ -3799,10 +4464,25 @@
     "hash": "sha256-abccc78cc93c",
     "other": "Permissions"
   },
+  "Label.phones": {
+    "description": "The name beside the box of a setting a recipe writes as phones.",
+    "hash": "sha256-ece6e50a3c38",
+    "other": "Phone numbers"
+  },
+  "Label.photo": {
+    "description": "The name beside the box of a setting a recipe writes as photo.",
+    "hash": "sha256-d84eebada93e",
+    "other": "Photo"
+  },
   "Label.picture_data": {
     "description": "The name beside the box of a setting a recipe writes as picture_data.",
     "hash": "sha256-b13e9c47f34a",
     "other": "Picture data"
+  },
+  "Label.pitfall": {
+    "description": "The name beside the box of a setting a recipe writes as pitfall.",
+    "hash": "sha256-f6342d8d1462",
+    "other": "Pitfall"
   },
   "Label.precision": {
     "description": "The name beside the box of a setting a recipe writes as precision.",
@@ -3819,6 +4499,11 @@
     "hash": "sha256-1b2c08a8733d",
     "other": "Quality"
   },
+  "Label.quality_scores": {
+    "description": "The name beside the box of a setting a recipe writes as quality_scores.",
+    "hash": "sha256-f109d1423ea2",
+    "other": "Quality scores"
+  },
   "Label.quote_style": {
     "description": "The name beside the box of a setting a recipe writes as quote_style.",
     "hash": "sha256-8c8c9f41e450",
@@ -3829,10 +4514,25 @@
     "hash": "sha256-45b63ffd01af",
     "other": "Rate"
   },
+  "Label.read_length": {
+    "description": "The name beside the box of a setting a recipe writes as read_length.",
+    "hash": "sha256-34f2aeb5bea8",
+    "other": "Bases per read"
+  },
+  "Label.read_names": {
+    "description": "The name beside the box of a setting a recipe writes as read_names.",
+    "hash": "sha256-34385e6dd64a",
+    "other": "Read names"
+  },
   "Label.recipients": {
     "description": "The name beside the box of a setting a recipe writes as recipients.",
     "hash": "sha256-1e8568a82c26",
     "other": "Recipients"
+  },
+  "Label.recurrence": {
+    "description": "The name beside the box of a setting a recipe writes as recurrence.",
+    "hash": "sha256-92ee0233f013",
+    "other": "Repeats"
   },
   "Label.reject": {
     "description": "The name beside the box of a setting a recipe writes as reject.",
@@ -3909,6 +4609,11 @@
     "hash": "sha256-68971283841a",
     "other": "Subject"
   },
+  "Label.tags": {
+    "description": "The name beside the box of a setting a recipe writes as tags.",
+    "hash": "sha256-92409c652256",
+    "other": "Styling"
+  },
   "Label.target": {
     "description": "The name beside the box of a setting a recipe writes as target.",
     "hash": "sha256-0a6d10406c26",
@@ -3934,6 +4639,11 @@
     "hash": "sha256-88f72f946cf6",
     "other": "Time order"
   },
+  "Label.times": {
+    "description": "The name beside the box of a setting a recipe writes as times.",
+    "hash": "sha256-b7dce58a9276",
+    "other": "Dates and times"
+  },
   "Label.timestamps": {
     "description": "The name beside the box of a setting a recipe writes as timestamps.",
     "hash": "sha256-755f099dbf49",
@@ -3949,10 +4659,20 @@
     "hash": "sha256-07b45d3adabb",
     "other": "Trace context"
   },
+  "Label.trimmed": {
+    "description": "The name beside the box of a setting a recipe writes as trimmed.",
+    "hash": "sha256-8db00f6e2e00",
+    "other": "Uneven read lengths"
+  },
   "Label.type_field": {
     "description": "The name beside the box of a setting a recipe writes as type_field.",
     "hash": "sha256-d6a9ef5df367",
     "other": "Type field"
+  },
+  "Label.unknown_bases": {
+    "description": "The name beside the box of a setting a recipe writes as unknown_bases.",
+    "hash": "sha256-47312a61a6ef",
+    "other": "Unknown bases in 100"
   },
   "Label.unlocated": {
     "description": "The name beside the box of a setting a recipe writes as unlocated.",
@@ -3968,6 +4688,11 @@
     "description": "The name beside the box of a setting a recipe writes as url.",
     "hash": "sha256-56ef8f20955f",
     "other": "Address"
+  },
+  "Label.version": {
+    "description": "The name beside the box of a setting a recipe writes as version.",
+    "hash": "sha256-dd167905de0d",
+    "other": "Version"
   },
   "Label.vertices": {
     "description": "The name beside the box of a setting a recipe writes as vertices.",

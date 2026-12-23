@@ -164,7 +164,7 @@ func TestNoRefusalEverShowsASlotToAPerson(t *testing.T) {
 // TestEveryNameARefusalCanBeGivenTakesTheArticleThisRuleGivesIt holds the
 // article rule to the names it is actually used with.
 //
-// core.articleFor answers from the first written letter, which is not the whole
+// core.ArticleFor answers from the first written letter, which is not the whole
 // of English - "an hour" and "a university" both break it. That is safe only
 // while every name either surface can put after a slot obeys it, and those
 // names are ours: the recipe keys are a closed list and so are the labels above
@@ -213,7 +213,7 @@ func TestEveryNameARefusalCanBeGivenTakesTheArticleThisRuleGivesIt(t *testing.T)
 		article, listed := want[name]
 		if !listed {
 			t.Errorf("%s is named %q and no article is written down for it.\n"+
-				"Add it to this guard, reading the sentence out loud first - the rule in core.articleFor\n"+
+				"Add it to this guard, reading the sentence out loud first - the rule in core.ArticleFor\n"+
 				"answers from the first letter and cannot be trusted to know about a name like \"hour\".",
 				source, name)
 			return

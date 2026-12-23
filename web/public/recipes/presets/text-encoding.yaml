@@ -5,6 +5,80 @@
 
 version: 1
 targets:
+  - id: encoding_ini_utf-16be
+    format: ini
+    count: 1
+    size: 4096
+    name: utf-16be.ini
+    group: encoding
+    purpose: "An INI configuration file in UTF-16BE with no byte order mark, two bytes for every character. Whether your reader takes UTF-16 at all is its own policy - check that it reads the text right or refuses it clearly, and never shows it as one character in three."
+    expected:
+      outcome: unspecified
+      reason: encoding_invalid
+    properties:
+      bom: "false"
+      encoding: utf-16be
+  - id: encoding_ini_utf-16be_bom
+    format: ini
+    count: 1
+    size: 4096
+    name: utf-16be_bom.ini
+    group: encoding
+    purpose: "An INI configuration file in UTF-16BE that starts with a byte order mark, two bytes for every character. Whether your reader takes UTF-16 at all is its own policy - check that it reads the text right or refuses it clearly, and never shows it as one character in three."
+    expected:
+      outcome: unspecified
+      reason: encoding_invalid
+    properties:
+      bom: "true"
+      encoding: utf-16be
+  - id: encoding_ini_utf-16le
+    format: ini
+    count: 1
+    size: 4096
+    name: utf-16le.ini
+    group: encoding
+    purpose: "An INI configuration file in UTF-16LE with no byte order mark, two bytes for every character. Whether your reader takes UTF-16 at all is its own policy - check that it reads the text right or refuses it clearly, and never shows it as one character in three."
+    expected:
+      outcome: unspecified
+      reason: encoding_invalid
+    properties:
+      bom: "false"
+      encoding: utf-16le
+  - id: encoding_ini_utf-16le_bom
+    format: ini
+    count: 1
+    size: 4096
+    name: utf-16le_bom.ini
+    group: encoding
+    purpose: "An INI configuration file in UTF-16LE that starts with a byte order mark, two bytes for every character. Whether your reader takes UTF-16 at all is its own policy - check that it reads the text right or refuses it clearly, and never shows it as one character in three."
+    expected:
+      outcome: unspecified
+      reason: encoding_invalid
+    properties:
+      bom: "true"
+      encoding: utf-16le
+  - id: encoding_ini_utf-8
+    format: ini
+    count: 1
+    size: 4096
+    name: utf-8.ini
+    group: encoding
+    purpose: An INI configuration file in UTF-8 with no byte order mark. Your reader should take it and show every character right.
+    expected: accept
+    properties:
+      bom: "false"
+      encoding: utf-8
+  - id: encoding_ini_utf-8_bom
+    format: ini
+    count: 1
+    size: 4096
+    name: utf-8_bom.ini
+    group: encoding
+    purpose: "An INI configuration file in UTF-8 that starts with a byte order mark. Your reader should take it - the mark is legal, and one shown as three stray characters, or carried into the first field of an import, is a fault."
+    expected: accept
+    properties:
+      bom: "true"
+      encoding: utf-8
   - id: encoding_md_utf-16be
     format: md
     count: 1
@@ -75,6 +149,80 @@ targets:
     name: utf-8_bom.md
     group: encoding
     purpose: "A Markdown file in UTF-8 that starts with a byte order mark. Your reader should take it - the mark is legal, and one shown as three stray characters, or carried into the first field of an import, is a fault."
+    expected: accept
+    properties:
+      bom: "true"
+      encoding: utf-8
+  - id: encoding_srt_utf-16be
+    format: srt
+    count: 1
+    size: 4096
+    name: utf-16be.srt
+    group: encoding
+    purpose: "A SubRip subtitles file in UTF-16BE with no byte order mark, two bytes for every character. Whether your reader takes UTF-16 at all is its own policy - check that it reads the text right or refuses it clearly, and never shows it as one character in three."
+    expected:
+      outcome: unspecified
+      reason: encoding_invalid
+    properties:
+      bom: "false"
+      encoding: utf-16be
+  - id: encoding_srt_utf-16be_bom
+    format: srt
+    count: 1
+    size: 4096
+    name: utf-16be_bom.srt
+    group: encoding
+    purpose: "A SubRip subtitles file in UTF-16BE that starts with a byte order mark, two bytes for every character. Whether your reader takes UTF-16 at all is its own policy - check that it reads the text right or refuses it clearly, and never shows it as one character in three."
+    expected:
+      outcome: unspecified
+      reason: encoding_invalid
+    properties:
+      bom: "true"
+      encoding: utf-16be
+  - id: encoding_srt_utf-16le
+    format: srt
+    count: 1
+    size: 4096
+    name: utf-16le.srt
+    group: encoding
+    purpose: "A SubRip subtitles file in UTF-16LE with no byte order mark, two bytes for every character. Whether your reader takes UTF-16 at all is its own policy - check that it reads the text right or refuses it clearly, and never shows it as one character in three."
+    expected:
+      outcome: unspecified
+      reason: encoding_invalid
+    properties:
+      bom: "false"
+      encoding: utf-16le
+  - id: encoding_srt_utf-16le_bom
+    format: srt
+    count: 1
+    size: 4096
+    name: utf-16le_bom.srt
+    group: encoding
+    purpose: "A SubRip subtitles file in UTF-16LE that starts with a byte order mark, two bytes for every character. Whether your reader takes UTF-16 at all is its own policy - check that it reads the text right or refuses it clearly, and never shows it as one character in three."
+    expected:
+      outcome: unspecified
+      reason: encoding_invalid
+    properties:
+      bom: "true"
+      encoding: utf-16le
+  - id: encoding_srt_utf-8
+    format: srt
+    count: 1
+    size: 4096
+    name: utf-8.srt
+    group: encoding
+    purpose: A SubRip subtitles file in UTF-8 with no byte order mark. Your reader should take it and show every character right.
+    expected: accept
+    properties:
+      bom: "false"
+      encoding: utf-8
+  - id: encoding_srt_utf-8_bom
+    format: srt
+    count: 1
+    size: 4096
+    name: utf-8_bom.srt
+    group: encoding
+    purpose: "A SubRip subtitles file in UTF-8 that starts with a byte order mark. Your reader should take it - the mark is legal, and one shown as three stray characters, or carried into the first field of an import, is a fault."
     expected: accept
     properties:
       bom: "true"
@@ -159,7 +307,7 @@ targets:
     size: 4096
     name: utf-16be_bom.xml
     group: encoding
-    purpose: "A Extensible Markup Language file in UTF-16BE that starts with a byte order mark, two bytes for every character. Whether your reader takes UTF-16 at all is its own policy - check that it reads the text right or refuses it clearly, and never shows it as one character in three."
+    purpose: "An Extensible Markup Language file in UTF-16BE that starts with a byte order mark, two bytes for every character. Whether your reader takes UTF-16 at all is its own policy - check that it reads the text right or refuses it clearly, and never shows it as one character in three."
     expected:
       outcome: unspecified
       reason: encoding_invalid
@@ -172,7 +320,7 @@ targets:
     size: 4096
     name: utf-16le_bom.xml
     group: encoding
-    purpose: "A Extensible Markup Language file in UTF-16LE that starts with a byte order mark, two bytes for every character. Whether your reader takes UTF-16 at all is its own policy - check that it reads the text right or refuses it clearly, and never shows it as one character in three."
+    purpose: "An Extensible Markup Language file in UTF-16LE that starts with a byte order mark, two bytes for every character. Whether your reader takes UTF-16 at all is its own policy - check that it reads the text right or refuses it clearly, and never shows it as one character in three."
     expected:
       outcome: unspecified
       reason: encoding_invalid
@@ -185,7 +333,7 @@ targets:
     size: 4096
     name: utf-8.xml
     group: encoding
-    purpose: A Extensible Markup Language file in UTF-8 with no byte order mark. Your reader should take it and show every character right.
+    purpose: An Extensible Markup Language file in UTF-8 with no byte order mark. Your reader should take it and show every character right.
     expected: accept
     properties:
       bom: "false"
@@ -196,7 +344,7 @@ targets:
     size: 4096
     name: utf-8_bom.xml
     group: encoding
-    purpose: "A Extensible Markup Language file in UTF-8 that starts with a byte order mark. Your reader should take it - the mark is legal, and one shown as three stray characters, or carried into the first field of an import, is a fault."
+    purpose: "An Extensible Markup Language file in UTF-8 that starts with a byte order mark. Your reader should take it - the mark is legal, and one shown as three stray characters, or carried into the first field of an import, is a fault."
     expected: accept
     properties:
       bom: "true"
@@ -221,6 +369,92 @@ targets:
     expected: accept
     properties:
       line_ending: lf
+  - id: line_endings_env_crlf
+    format: env
+    count: 1
+    size: 4096
+    name: crlf.env
+    group: line-endings
+    purpose: "An Environment variables file whose lines end in CR LF, while this format uses LF. Some readers refuse it and some read it wrong - check that yours reads every line right or refuses the file clearly."
+    expected:
+      outcome: unspecified
+      reason: content_malformed
+    properties:
+      line_ending: crlf
+  - id: line_endings_env_lf
+    format: env
+    count: 1
+    size: 4096
+    name: lf.env
+    group: line-endings
+    purpose: An Environment variables file whose lines end in LF, the ending this format uses. Your reader should take it.
+    expected: accept
+    properties:
+      line_ending: lf
+  - id: line_endings_fastq_crlf
+    format: fastq
+    count: 1
+    size: 4096
+    name: crlf.fastq
+    group: line-endings
+    purpose: "A FASTQ sequencing reads file whose lines end in CR LF, while this format uses LF. Some readers refuse it and some read it wrong - check that yours reads every line right or refuses the file clearly."
+    expected:
+      outcome: unspecified
+      reason: content_malformed
+    properties:
+      line_ending: crlf
+  - id: line_endings_fastq_lf
+    format: fastq
+    count: 1
+    size: 4096
+    name: lf.fastq
+    group: line-endings
+    purpose: A FASTQ sequencing reads file whose lines end in LF, the ending this format uses. Your reader should take it.
+    expected: accept
+    properties:
+      line_ending: lf
+  - id: line_endings_ics_crlf
+    format: ics
+    count: 1
+    size: 4096
+    name: crlf.ics
+    group: line-endings
+    purpose: An iCalendar file whose lines end in CR LF, the ending this format uses. Your reader should take it.
+    expected: accept
+    properties:
+      line_ending: crlf
+  - id: line_endings_ics_lf
+    format: ics
+    count: 1
+    size: 4096
+    name: lf.ics
+    group: line-endings
+    purpose: "An iCalendar file whose lines end in LF, while this format uses CR LF. Some readers refuse it and some read it wrong - check that yours reads every line right or refuses the file clearly."
+    expected:
+      outcome: unspecified
+      reason: content_malformed
+    properties:
+      line_ending: lf
+  - id: line_endings_ini_crlf
+    format: ini
+    count: 1
+    size: 4096
+    name: crlf.ini
+    group: line-endings
+    purpose: "An INI configuration file whose lines end in CR LF, the way Windows and Excel write them. Your reader should take it - one that splits lines on LF alone keeps a carriage return at the end of every line."
+    expected: accept
+    properties:
+      line_ending: crlf
+  - id: line_endings_ini_lf
+    format: ini
+    count: 1
+    size: 4096
+    name: lf.ini
+    group: line-endings
+    purpose: "An INI configuration file whose lines end in LF. Your reader should take it - both endings are legal, and a reader that expects the other one sees a single long line or an empty one after each."
+    expected: accept
+    properties:
+      line_ending: lf
   - id: line_endings_log_crlf
     format: log
     count: 1
@@ -239,5 +473,47 @@ targets:
     group: line-endings
     purpose: "A Server and application log file whose lines end in LF. Your reader should take it - both endings are legal, and a reader that expects the other one sees a single long line or an empty one after each."
     expected: accept
+    properties:
+      line_ending: lf
+  - id: line_endings_srt_crlf
+    format: srt
+    count: 1
+    size: 4096
+    name: crlf.srt
+    group: line-endings
+    purpose: "A SubRip subtitles file whose lines end in CR LF, the way Windows and Excel write them. Your reader should take it - one that splits lines on LF alone keeps a carriage return at the end of every line."
+    expected: accept
+    properties:
+      line_ending: crlf
+  - id: line_endings_srt_lf
+    format: srt
+    count: 1
+    size: 4096
+    name: lf.srt
+    group: line-endings
+    purpose: "A SubRip subtitles file whose lines end in LF. Your reader should take it - both endings are legal, and a reader that expects the other one sees a single long line or an empty one after each."
+    expected: accept
+    properties:
+      line_ending: lf
+  - id: line_endings_vcf_crlf
+    format: vcf
+    count: 1
+    size: 4096
+    name: crlf.vcf
+    group: line-endings
+    purpose: A vCard contacts file whose lines end in CR LF, the ending this format uses. Your reader should take it.
+    expected: accept
+    properties:
+      line_ending: crlf
+  - id: line_endings_vcf_lf
+    format: vcf
+    count: 1
+    size: 4096
+    name: lf.vcf
+    group: line-endings
+    purpose: "A vCard contacts file whose lines end in LF, while this format uses CR LF. Some readers refuse it and some read it wrong - check that yours reads every line right or refuses the file clearly."
+    expected:
+      outcome: unspecified
+      reason: content_malformed
     properties:
       line_ending: lf

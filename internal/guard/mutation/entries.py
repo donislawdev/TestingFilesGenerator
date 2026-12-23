@@ -238,10 +238,10 @@ MUTATIONS = [
         "TestOurOwnGeneratorsHaveNotDrifted",
     ),
     (
-        "the smallest Office file is worked out for one label state instead of both",
+        "the smallest Office file is worked out with the full line of filler",
         "internal/format/opc/document.go",
-        "for _, label := range []string{\"\", format.Request{}.LabelText(id)} {",
-        "for _, label := range []string{\"\"} {",
+        "Measure(parts(Lead{Tight: true}))",
+        "Measure(parts(Lead{}))",
         "TestSizeBelowTheMinimumIsRefused",
     ),
     (
@@ -5774,8 +5774,8 @@ MUTATIONS = [
     (
         "a policy case is narrowed by a setting the format does not have",
         "internal/damage/appendjunk.go",
-        "{Format: \"txt\", When: map[string][]string{\"encoding\":",
-        "{Format: \"txt\", When: map[string][]string{\"encodings\":",
+        "var inUTF16 = map[string][]string{\"encoding\":",
+        "var inUTF16 = map[string][]string{\"encodings\":",
         "TestEveryPolicyCaseNamesAFormatAndSettingsThatExist",
     ),
     (

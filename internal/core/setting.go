@@ -51,12 +51,12 @@ func InTheWordsOf(message, name string) string {
 		return message
 	}
 	return strings.NewReplacer(
-		ArticleSlot, articleFor(name),
+		ArticleSlot, ArticleFor(name),
 		SettingSlot, name,
 	).Replace(message)
 }
 
-// articleFor is "a" or "an" in front of one name.
+// ArticleFor is "a" or "an" in front of one name.
 //
 // The rule is the written letter rather than the sound, which is not the whole
 // of English - "an hour" and "a university" both break it. It is right for
@@ -64,7 +64,7 @@ func InTheWordsOf(message, name string) string {
 // anybody's input: the recipe keys are a closed list and so are the labels.
 // TestEveryNameARefusalCanBeGivenTakesTheArticleThisRuleGivesIt walks both
 // lists and would fail on the first name that needs the other answer.
-func articleFor(name string) string {
+func ArticleFor(name string) string {
 	if name == "" {
 		return ""
 	}

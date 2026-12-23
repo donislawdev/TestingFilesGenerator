@@ -16,14 +16,37 @@ import (
 type Document struct {
 	// ID is the format, and Name how a refusal spells it.
 	ID, Name string
-	Parts    []Part
+	// Label is what the file says about itself, and empty when it says nothing.
+	Label string
+	// Parts is the content behind its lead.
+	Parts func(Lead) []Part
 	// Properties is what the manifest says about the content.
 	Properties map[string]any
-	// Labelled says the parts carry the label.
-	Labelled bool
 	// TooSmall is why no file of this content is under bare bytes, and what to
 	// ask for instead.
 	TooSmall func(bare int64) (reason, hint core.Said)
+}
+
+// Lead is what stands where a document of this package puts its label.
+type Lead struct {
+	// Label is the label, and empty when the file carries none.
+	Label string
+	// Tight leaves a line of filler no more room than a label gets. A file
+	// without a label is laid out this way under the size its full line needs,
+	// because a deck and a workbook put the label in place of that line, and
+	// turning the label off would otherwise refuse a size the file had with it.
+	Tight bool
+}
+
+// Over is the lead in place of line, which is what stands there without it.
+func (l Lead) Over(line string) string {
+	switch {
+	case l.Label != "":
+		return Text(FixedLabel(l.Label))
+	case l.Tight:
+		return Fixed(line, LabelWidth)
+	}
+	return line
 }
 
 // planned is the file a plan carries to the writer, and the format it is of.
@@ -34,19 +57,19 @@ type planned struct {
 
 // Plan is the plan of one file.
 func (d Document) Plan(r format.Request) (format.Plan, error) {
-	shape, err := Measure(d.Parts)
+	parts, shape, err := d.laidOut(r.Bytes)
 	if err != nil {
 		return format.Plan{}, err
 	}
-	pkg, err := SettleForACut(d.Parts, shape, r.Bytes, r.CutAt)
+	pkg, err := SettleForACut(parts, shape, r.Bytes, r.CutAt)
 	if err != nil {
 		return format.Plan{}, d.refusal(err, r.Bytes, shape)
 	}
 	pkg.Seed = r.Seed
 
-	d.Properties["parts"] = len(d.Parts)
+	d.Properties["parts"] = len(parts)
 	d.Properties["padding_part"] = FillerName
-	d.Properties[format.PropertyLabelEmbedded] = d.Labelled
+	d.Properties[format.PropertyLabelEmbedded] = d.Label != ""
 	return format.Plan{
 		Bytes:       r.Bytes,
 		Exact:       true,
@@ -54,6 +77,18 @@ func (d Document) Plan(r format.Request) (format.Plan, error) {
 		Properties:  d.Properties,
 		Memo:        planned{id: d.ID, pkg: pkg},
 	}, nil
+}
+
+// laidOut is the parts of a file of want bytes, and what they come to.
+func (d Document) laidOut(want int64) ([]Part, Shape, error) {
+	parts := d.Parts(Lead{Label: d.Label})
+	shape, err := Measure(parts)
+	if err != nil || d.Label != "" || want >= shape.Bare {
+		return parts, shape, err
+	}
+	parts = d.Parts(Lead{Tight: true})
+	shape, err = Measure(parts)
+	return parts, shape, err
 }
 
 // refusal turns the packager's arithmetic into the four part message D6 asks
@@ -94,20 +129,12 @@ func WritePlan(ctx context.Context, w io.Writer, id string, p format.Plan) error
 }
 
 // Smallest is the smallest file a format can make, out of the parts of its
-// smallest content with a label and without one.
-//
-// Both are measured and the smaller wins, because which one it is differs. In a
-// Word document the label is an extra paragraph, so the labelled file is the
-// larger. In a workbook and in a deck it replaces the filler text of the first
-// cell or slide, so there the labelled file is the smaller.
-func Smallest(id string, parts func(label string) []Part) int64 {
-	smallest := int64(1) << 62
-	for _, label := range []string{"", format.Request{}.LabelText(id)} {
-		shape, err := Measure(parts(label))
-		if err != nil {
-			continue
-		}
-		smallest = min(smallest, shape.Bare)
+// smallest content. The one without a label is measured, because a label takes
+// at least the room it leaves - see Lead.Tight.
+func Smallest(parts func(Lead) []Part) int64 {
+	shape, err := Measure(parts(Lead{Tight: true}))
+	if err != nil {
+		return int64(1) << 62
 	}
-	return smallest
+	return shape.Bare
 }

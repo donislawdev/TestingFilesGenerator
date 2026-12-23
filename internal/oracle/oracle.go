@@ -282,6 +282,15 @@ var checkers = map[string]Checker{
 		accept: expectOK("the Python YAML parser"),
 	},
 
+	// The text files made of whole entries, each read with a package its
+	// format is commonly read with (textscripts.go).
+	"python-dotenv":       pythonTool("python-dotenv", pythonDotenvScript),
+	"python-configparser": pythonTool("python-configparser", pythonConfigparserScript),
+	"python-pysubs2":      pythonTool("python-pysubs2", pythonSubtitlesScript),
+	"python-icalendar":    pythonTool("python-icalendar", pythonICalendarScript),
+	"python-vobject":      pythonTool("python-vobject", pythonVobjectScript),
+	"python-biopython":    pythonTool("python-biopython", pythonBiopythonScript),
+
 	// tomllib, which has been in the standard library since Python 3.11 - so
 	// unlike every other entry here, this one cannot be missing from a machine
 	// that has Python at all.

@@ -16,6 +16,21 @@ because it turns other people's test suites red.
 
 ### Added
 
+- **Six formats made of whole entries: `env`, `ini`, `srt`, `ics`, `vcf` and
+  `fastq`.** Settings files, subtitles, calendars, contacts and sequencing
+  reads, at the exact size you ask for and with the last entry never cut in
+  half. `tfg generate --format ics --size 1mb --set times=zone` writes a
+  calendar with a time zone of its own. `tfg formats ics` lists what else you
+  can set, and `letters=international` writes names and titles in Polish,
+  Greek, Russian and Japanese letters.
+
+- **`pitfall` puts one thing readers disagree about into such a file.** A
+  duplicate key in an `.ini`, two events with one UID, a subtitle that ends
+  before it starts, a line nobody folded. `tfg generate --format ini --size
+  4kb --set pitfall=duplicate-key` writes a file where Windows takes the first
+  value, PHP the last and Python refuses the file. `tfg formats ini` names
+  each pitfall and says who reads it differently.
+
 - **AI assistants can ask for test files: `tfg mcp`.** A local MCP server for
   Claude, Copilot, Codex, Gemini CLI and other assistant apps. You say which
   files your test needs, and the assistant plans them, makes them with their
@@ -65,6 +80,13 @@ because it turns other people's test suites red.
 
 ### Changed
 
+- **`empty-and-minimal` and `text-encoding` hold the new formats too.** Both
+  presets take every format that fits their question, so their recipes are
+  longer and a run of them records a different `recipe_hash`. Every file they
+  wrote before keeps its bytes, and the files after a new one take the next
+  `id`. `text-encoding` says `unspecified` for a line ending that is not the
+  usual one of its format, such as LF in a calendar.
+
 - **The limit boxes of `server-limits` say the default of the stack you
   chose.** In the window an empty request, file or file count limit now reads
   `default: 1mb` for nginx and `default: 8mb` once you choose PHP, or
@@ -86,6 +108,12 @@ because it turns other people's test suites red.
   Most computers answered with a refusal, and on Windows with some processors
   the whole program stopped. It is refused everywhere now, and the message
   names the line.
+
+- **The presets `empty-and-minimal` and `tabular-import` work with `--clean`.**
+  Both were refused every time, because a PPTX and an XLSX without a label
+  needed 32 B more than the same file with one. Turning the label off no
+  longer raises the smallest size of any format. Files that could be made
+  before keep their bytes.
 
 - **A damage chosen in the window reaches the files.** In 0.7.0 the *Several
   batches* and *Presets* screens wrote every file whole and said nothing about

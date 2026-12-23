@@ -58,7 +58,7 @@ func init() {
 		Fidelity:    format.FidelityFull,
 		Determinism: format.DeterminismByte,
 
-		MinBytes: opc.Smallest("pptx", func(label string) []opc.Part { return parts(1, 0, label) }),
+		MinBytes: opc.Smallest(func(lead opc.Lead) []opc.Part { return parts(1, 0, lead) }),
 
 		Padding: format.PaddingChannel{
 			Name:     "an extra part inside the package, with the archive comment for the last few bytes",
@@ -94,10 +94,10 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 	}
 
 	return opc.Document{
-		ID:       "pptx",
-		Name:     "PPTX",
-		Parts:    parts(slides, r.Seed, label),
-		Labelled: label != "",
+		ID:    "pptx",
+		Name:  "PPTX",
+		Label: label,
+		Parts: func(lead opc.Lead) []opc.Part { return parts(slides, r.Seed, lead) },
 		Properties: map[string]any{
 			"slides": slides,
 		},
@@ -112,7 +112,7 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 	return opc.WritePlan(ctx, w, "pptx", p)
 }
 
-func parts(slides int, seed uint64, label string) []opc.Part {
+func parts(slides int, seed uint64, lead opc.Lead) []opc.Part {
 	rng := core.NewRand(seed)
 
 	overrides := [][2]string{
@@ -154,8 +154,8 @@ func parts(slides int, seed uint64, label string) []opc.Part {
 
 	for i := 1; i <= slides; i++ {
 		text := opc.Line(rng, 6)
-		if i == 1 && label != "" {
-			text = opc.Text(opc.FixedLabel(label))
+		if i == 1 {
+			text = lead.Over(text)
 		}
 		out = append(out,
 			opc.Part{

@@ -74,6 +74,22 @@ var policyRefusals = map[[2]string][]string{
 		// between a CR and its LF, and that reason came first.
 		"does not open with its boundary or has no closing one"},
 	{damage.Truncate, "txt"}: {},
+	// The text files made of whole entries: a cut leaves a last line that does
+	// not end, and in subtitles sometimes a last entry with no line after it.
+	{damage.Truncate, "env"}:   {"the last line does not end"},
+	{damage.Truncate, "ini"}:   {"the last line does not end"},
+	{damage.Truncate, "srt"}:   {"the last line does not end", "does not end with an empty line"},
+	{damage.Truncate, "vcf"}:   {"the last line does not end"},
+	{damage.Truncate, "fastq"}: {"the last line does not end"},
+	// UTF-16 only, as in txt below.
+	{damage.AppendJunk, "ini"}: {"not valid utf-16"},
+	{damage.AppendJunk, "srt"}: {"the last line does not end"},
+	// The head holds the label, the mark or the entry of the pitfall, and the
+	// readers measured go on after it (docs/TEXT-FORMATS-2026-12-23.md
+	// section 9). A head as long as the file leaves nothing but zeros.
+	{damage.ZeroHead, "env"}: {"service 1, line", "a byte order mark was ordered", "was ordered and the file begins", "the last line does not end"},
+	{damage.ZeroHead, "ini"}: {"section 1, line", "a byte order mark was ordered", "was ordered and the file begins", "the last line does not end"},
+	{damage.ZeroHead, "srt"}: {"subtitle 1 is numbered", "a byte order mark was ordered", "the times of subtitle 1", "the last line does not end"},
 	// Bytes past the format's own end, which its rules forbid and readers skip.
 	{damage.AppendJunk, "png"}:   {"declares"},
 	{damage.AppendJunk, "gif"}:   {"the trailer is at"},

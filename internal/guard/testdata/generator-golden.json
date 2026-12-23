@@ -919,6 +919,66 @@
       "bytes": 182,
       "sha256": "e9356dfebcf4c3d70c3abfd66a66b313f0741e5ed163f68271ef1ab0d554c431",
       "measured_on": "2026-12-16"
+    },
+    "env_8kib": {
+      "bytes": 8192,
+      "sha256": "c7a40510e93d88a905c556cb2acacec20baddcc1d2b155e905962bad9f24ea22",
+      "measured_on": "2026-12-23"
+    },
+    "env_8kib_settings": {
+      "bytes": 8192,
+      "sha256": "1afbfdc7e1fa9ac66f17f82f9a08e7e38fb4ba3c0464c272b05706410367fa80",
+      "measured_on": "2026-12-23"
+    },
+    "fastq_8kib": {
+      "bytes": 8192,
+      "sha256": "0863b9756d47acd6dd73733c30c81fc0282053876588fa679a63d347eb935174",
+      "measured_on": "2026-12-23"
+    },
+    "fastq_8kib_settings": {
+      "bytes": 8192,
+      "sha256": "e21929db7887880b646952e6aeeba2ed139466cd472e01d33058905948e30f65",
+      "measured_on": "2026-12-23"
+    },
+    "ics_8kib": {
+      "bytes": 8192,
+      "sha256": "daf3bc884d1cec074e42fb334f949d5fd37000fac3eae7e710f890f37742aaf9",
+      "measured_on": "2026-12-23"
+    },
+    "ics_8kib_settings": {
+      "bytes": 8192,
+      "sha256": "3beae39a2012e04719dc659db4635df38ac705b5b94ef18b9a913f50ebe27f11",
+      "measured_on": "2026-12-23"
+    },
+    "ini_8kib": {
+      "bytes": 8192,
+      "sha256": "04973987e612d171dda5328b637a1276722550685d32c06efa08d7b007d3ca78",
+      "measured_on": "2026-12-23"
+    },
+    "ini_8kib_settings": {
+      "bytes": 8192,
+      "sha256": "403bea94704044b5265209f040b7212eb5b320ec82c3103a4c97102ae78c0b33",
+      "measured_on": "2026-12-23"
+    },
+    "srt_8kib": {
+      "bytes": 8192,
+      "sha256": "a51b9f720ff6e15495e3be84be234c2b84d13f0924eb98b2287f216b52e6cf0a",
+      "measured_on": "2026-12-23"
+    },
+    "srt_8kib_settings": {
+      "bytes": 8192,
+      "sha256": "aad4ab21b32e0625cdde918e7cf8a56886d8cd647167922d3903b3775a12eb0d",
+      "measured_on": "2026-12-23"
+    },
+    "vcf_8kib": {
+      "bytes": 8192,
+      "sha256": "c4176f17ddf223ca5d2c2fd3285c1c21a8585a219ee1d150a387756f76ac796d",
+      "measured_on": "2026-12-23"
+    },
+    "vcf_8kib_settings": {
+      "bytes": 8192,
+      "sha256": "04549a8f8ad7aa51bfd5b7caa7ee57104feb6de62c63e52cb6f5618aa6432074",
+      "measured_on": "2026-12-23"
     }
   },
   "remeasured": [

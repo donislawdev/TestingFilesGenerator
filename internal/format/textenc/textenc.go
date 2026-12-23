@@ -194,6 +194,19 @@ func (c Codec) fits(fileBytes int64) (next int64, ok bool) {
 	return fileBytes + 1, false
 }
 
+// Append adds UTF-8 text to dst in this encoding. It takes whole characters,
+// for a format that builds a piece of text and has to know what it costs.
+func (c Codec) Append(dst, text []byte) []byte {
+	if !c.wide {
+		return append(dst, text...)
+	}
+	for len(text) > 0 {
+		r, size := utf8.DecodeRune(text)
+		dst, text = appendRune(dst, r, c.big), text[size:]
+	}
+	return dst
+}
+
 // Writer wraps a writer so that UTF-8 written to it comes out in this
 // encoding.
 //

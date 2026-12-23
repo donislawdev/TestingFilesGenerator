@@ -98,6 +98,11 @@ func StrictKnows(formatID string) bool {
 		// duplicate key that every other implementation refuses, and neither a
 		// parser nor a hash would report a field that moved.
 		"yaml", "toml",
+		// The text files made of whole entries, from their first day: the
+		// readers beside them take a calendar with no UID, an event that ends
+		// before it starts and a line of 300 octets without a word
+		// (docs/TEXT-FORMATS-2026-12-23.md section 2.2).
+		"env", "ini", "srt", "ics", "vcf", "fastq",
 		// The first film, from the day it arrived (2026-10-06). The decoder
 		// says whether the frames that are there play, and only the container
 		// says whether they are all there.

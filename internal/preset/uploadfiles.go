@@ -26,8 +26,8 @@ func (s uploadSet) farOverFiles() []setFile {
 		name:     s.limitText + "_far_over_" + times + desc.Extension,
 		size:     s.limit * s.farOver,
 		expected: "reject", reason: "size_limit",
-		purpose: fmt.Sprintf("A %s file %d times the limit of %s. Your form should turn it away before it has read the whole of it - "+
-			"one that reads the body into memory first shows it here.", desc.Name, s.farOver, s.limitText),
+		purpose: fmt.Sprintf("%s %d times the limit of %s. Your form should turn it away before it has read the whole of it - "+
+			"one that reads the body into memory first shows it here.", aFile(desc), s.farOver, s.limitText),
 	}}
 }
 

@@ -4,6 +4,60 @@
 #
 #    pip-compile --generate-hashes --no-emit-index-url --no-index --output-file=requirements-oracle.txt --strip-extras requirements-oracle.in
 #
+biopython==1.89 \
+    --hash=sha256:047d1232ba00d0b9675ce3d7b94d15d10f7dee5d04cf064ba3691eddfde00c98 \
+    --hash=sha256:07d11d1a03021bac618a8c09b00f2b0c956577c17dbfabce81b1280fa170eb16 \
+    --hash=sha256:0bfaabb64dbb0bf811622be7dca573ca68e52e21854274b1fa67b8b93b9cc16b \
+    --hash=sha256:241d39be79f3913d114e450a2e5284bab6b3f0a3181dfb797c5d6e265adfa5c9 \
+    --hash=sha256:399914bf256ae0818756290568fafda95f9f14f55aa2be98fe571fb4f195144b \
+    --hash=sha256:3a9291037248abffa0d06289d4418911c812732e1f6dd470105d94cf94f6d3f1 \
+    --hash=sha256:3b99dba38d2a8f5dea1a444867ec65c1cbed092e002689830bb917a71874c5c9 \
+    --hash=sha256:400933fbdf3d61b83d1d0c047f691c958670c8d680cb4924645fe0b45793ef08 \
+    --hash=sha256:439c6047ad72e1f9d66931c5e01be5f2500ffcbb9f70210b597d4e67b041004b \
+    --hash=sha256:4c9644cd92e47b71693c532d645273936d06fa50cdacbcea94d4a75256677e84 \
+    --hash=sha256:52678915ceec00735c85c10fe58fb594eaa3b4411aff40101336dd725301c438 \
+    --hash=sha256:53a8122d3a4da185105d794709337df1c98bf66d04266a45a9873a3276ff5be6 \
+    --hash=sha256:5cdcbdb5c5b5534744ef8b377da02084c9fab13f432f8b1cbc48ad50c6e192d7 \
+    --hash=sha256:5f8ba5418048afa94d7a15d123048561df46d0233bceb861f9625f0ddcd21c3c \
+    --hash=sha256:61b025f4d0db4c3aec29d6f19bbd6bb003ca11344838a3e8ba409cf53fe486e4 \
+    --hash=sha256:71e5b9535e4bb514220bc9188426ef7e3d1c4b41bda68d3beb55ad0923c69d19 \
+    --hash=sha256:79382750cbbdf7d551db23918dc3549d402818f49d09664db14c7e15ca334964 \
+    --hash=sha256:8a703c17e37d65df06ffbf8d14d098d8d3d7f5a9b071f974eae4f1541b74eee8 \
+    --hash=sha256:8cf277f655b498c6864f3b7d2a9003f135aa15ceb5231f6a2cbbeb41dd8a15e9 \
+    --hash=sha256:8d4784c6e15529e8b56623395ec2cc3b0cd2300f54f3d14a30e5bd8134b190cb \
+    --hash=sha256:8fe7e9189cb443fe9d9b412b336ce82276a9a52c81ec3acd95798f3600ba04d2 \
+    --hash=sha256:96cc17fa4ab0d181e8036b373ffa5d638f5e5a936a6da49e200dc8dc21ea16a1 \
+    --hash=sha256:9db8d8e4e8662f1f607ed7d1dc8194f6c58a2cd03297ddb99e8e3a5b90468027 \
+    --hash=sha256:9ed140ef2163b5d0ef098b570f7fe859a7cb37c934b38755fcc6596cf1dd898f \
+    --hash=sha256:a8f514a5040a82ded2a646642bedc4856aebf0b665e31118c7ea25c1008c7db6 \
+    --hash=sha256:a90c84bd408f3847b3a3ad472b434ea93cb68fe1636aebe1768f8d3560702065 \
+    --hash=sha256:ab602a686a2c705245ffd0a77460cfe85a3f0e3820f34f79cd0f0acd61382ba3 \
+    --hash=sha256:bb1b8f6f660f141a6edc2d03d6949454d67d5445caac68df721ae3c8c49bf26d \
+    --hash=sha256:bdd1946390a0f8a56967e0c2e5a8f12c3a233a003772c42adebca24caae4c4a0 \
+    --hash=sha256:bdde664d174bf659681f9f6ba58f24887f929ca3cabeebbbb568ece99b67c8ba \
+    --hash=sha256:c38d6d45db70cdb17d289477d841367bd92ad7d5e41d2008c97b7edf619b2d5d \
+    --hash=sha256:c3d739dcc243699e44c135469258da2f64d7df2334cabb27de61602ce22eb023 \
+    --hash=sha256:c5085675d49eebb45e6c3a76e4e8ad26d6188260b5927e158d2157bd3a7e276f \
+    --hash=sha256:c78122b26f6e6863f2f239efd14c0e387a28f78f5638a3d831f41b02e6a6ba58 \
+    --hash=sha256:cbc76b49c29965be7ebf7575da7207e247340e45290caa22314b1b7c300dd533 \
+    --hash=sha256:cc5581321cc98283184ee30e6c3435de711e18a62fd68320df06d7f9a9369db2 \
+    --hash=sha256:cdceddb4de0e4b62af2d3ebae5a15450e0b96c4e77dec59dc82182dd4b38f46c \
+    --hash=sha256:cdf97e0628140c51fdc1020fee04a20baf243d6574c90547bb7938676a3f1a91 \
+    --hash=sha256:cf82563f88edef1107727294e1b0568507dfdc9562f0d51c52ee5ebdad7b60e5 \
+    --hash=sha256:d13a43c729750ebb601c4632ef886df38bcd29a1ca9d2e43814180957e054da9 \
+    --hash=sha256:d1cbe2136e14cab678ae89d4765893dd155a0250dc3bb0b42dda5a3214182820 \
+    --hash=sha256:d494dde902a6ed9dad85a6efff1046bf21d1572dff6248c55170f51136286baf \
+    --hash=sha256:d72cebe2976ecc71c2bc837e12f5c90fd6b0dc99168319a5e6b41796b8d5278d \
+    --hash=sha256:e6be79cf15aa757f3875ffdde5f912b9a81a197b82af94a9f331398561f915d1 \
+    --hash=sha256:e9dcb23dcb890b817a1f952b865f670d68427835cedabff23172a20f147ef4da \
+    --hash=sha256:f0751b9fe47a4996115a5babe2b338c41576164ee228ed1b28ad362a74702f86 \
+    --hash=sha256:f1783d4292b12d2b122342e18c0eee21b1713de27a7551aeedd64c1e0a81b7c9 \
+    --hash=sha256:f2daf98b8f333258211de93c5708bdb94d607cb9ecebd70ee68aec81553fb53c
+    # via -r requirements-oracle.in
+icalendar==7.3.3 \
+    --hash=sha256:816a74360ad679c93d2c1db00a44d30cef490f4c3d8d62e4d0e40bd5d1cd5082 \
+    --hash=sha256:8bc797aab033668a20228951b8106f01cdc5f4ceb44f48df9f3a303c5ad4a278
+    # via -r requirements-oracle.in
 numpy==2.5.5 \
     --hash=sha256:08f1b9abf1707fa89c125aaa17e78389c063fb20ce37a141b47821e996f4a1db \
     --hash=sha256:095113ee2ceab6a9501b184eff5ea806973d3a63d74a8cbc15e4911e754da9c1 \
@@ -71,7 +125,9 @@ numpy==2.5.5 \
     --hash=sha256:f82a7567c590ff266f8c18fd527a0662edde074de11be256541a656e274f2b05 \
     --hash=sha256:fd47c92e0d1e53f9498b1a30305072434fbae6b5a305cbcab514f959e9ce0fab \
     --hash=sha256:ff5c1ab54a637c0adcdbb69ad10e5c4f1c4dedba69c0d1de383249b70c36908f
-    # via shapely
+    # via
+    #   biopython
+    #   shapely
 pillow==13.0.0 \
     --hash=sha256:02464da86f561f410e13b061ec37c3068a9cb557a095494157742d07b3c24a27 \
     --hash=sha256:04a63720f79e22fd54d897c233a68314c50ca0603360f54ce2bd5db8f0f43782 \
@@ -157,6 +213,24 @@ pillow==13.0.0 \
     --hash=sha256:ff3fe9eb621fbb9db4c4be33ab946f6bac5f98ab50ca8d3260503653656c961b \
     --hash=sha256:ffea6b2986a797c84b6d1d27d4f43e0b83c73fc16281a930891cd237cf0d08fe
     # via -r requirements-oracle.in
+pysubs2==1.9.1 \
+    --hash=sha256:4210ebedc54e8272e741fc5888a1721f74056bbd91b7aac7cc90b6559cd055b4 \
+    --hash=sha256:7c2956780d50e543d261f57417bed067249272e939da10dbd449a2446b9993af
+    # via -r requirements-oracle.in
+python-dateutil==4.0.0 \
+    --hash=sha256:a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c \
+    --hash=sha256:d7295ff14fdc0f92f662100bfb6c551d160ca090f2939f1ec5b9794265c03f06
+    # via
+    #   icalendar
+    #   vobject
+python-dotenv==1.2.4 \
+    --hash=sha256:42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc \
+    --hash=sha256:f0d53e69935a851c0dcc78f3ab7aaccd8cabef0b92382b576b824212902873c0
+    # via -r requirements-oracle.in
+pytz==2026.6 \
+    --hash=sha256:3b0fc2727707663d6e517936f444fd8a8b240f1fc32f4bf7ee03274245945284 \
+    --hash=sha256:7fed3fee8fd6bd4a2b7b75a8d56021d0624127bf69bd5691f115db929ac570b3
+    # via vobject
 shapely==2.2.0 \
     --hash=sha256:000c0ce2a3ba49427e6288b7add9de5d8525d4e65d6ebc8840103040d4d57b86 \
     --hash=sha256:0a63e6b68ec785ef3aae3935c4aa9fb8edccced94e23c79d5d85276442c60859 \
@@ -222,4 +296,19 @@ shapely==2.2.0 \
     --hash=sha256:f8cd733a66a2a10f461a70dde9fad7b2b62c6a48c7a66cea57ee6f1cd9f2bd2f \
     --hash=sha256:fdb599ec540cea5b635ac47bf24fca4cdfd1c39730ffc0b6cf0d2666b0dd9a33 \
     --hash=sha256:ff9e87b534edf35af65758fafb31ad3b797354cba9323899e263f450c69a2ff2
+    # via -r requirements-oracle.in
+six==1.17.0 \
+    --hash=sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 \
+    --hash=sha256:ff70335d468e7eb6ec65b95b99d3a2836546063f63acc5171de367e834932a81
+    # via vobject
+tzdata==2026.6 \
+    --hash=sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec \
+    --hash=sha256:85d2cd9c09f81f0bb29db27759fc83af4f1e620efb814f8c5bf8b4cc4feece6d
+    # via
+    #   icalendar
+    #   python-dateutil
+    #   vobject
+vobject==0.9.13 \
+    --hash=sha256:63cf3d8ff8b8b59ade359006009e9de40b8bc8cc622b2187f4f08e0909b7ddde \
+    --hash=sha256:e8b94c3bd3e77ba8cf8f4f3cd98528be88602910e7370345fb70517b73620008
     # via -r requirements-oracle.in

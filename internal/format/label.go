@@ -88,7 +88,7 @@ func LabelComment(p *Plan, line string, cost, room int64) string {
 	if line != "" {
 		p.Notes = append(p.Notes, Note{
 			Code:   "label_omitted",
-			Detail: core.Says("format.TheLabelCommentNeedsBAnd", "The label comment needs %d B and this file has no room for it beside a whole record. Its name and the manifest still identify it.", core.A("Length", cost)),
+			Detail: core.Says("format.TheLabelCommentNeedsBAnd", "The label needs %d B and this file has no room for it beside a whole record. Its name and the manifest still identify it.", core.A("Length", cost)),
 		})
 	}
 	return ""

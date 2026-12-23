@@ -393,7 +393,7 @@
 														<container size="788x16">
 															<widget pos="-6,-6" size="800x28" type="*widget.Label">
 																<widget size="800x28" type="*widget.RichText">
-																	<text pos="6,6" size="393x16">36 files · 41.0 KB (42 007 B) · 34 formats · will go to /tfg/out</text>
+																	<text pos="6,6" size="391x16">42 files · 42.8 KB (43 811 B) · 40 formats · will go to /tfg/out</text>
 																</widget>
 															</widget>
 														</container>

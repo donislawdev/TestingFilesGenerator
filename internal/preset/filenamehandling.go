@@ -158,7 +158,8 @@ var nameCases = []nameCase{
 	{id: "web_config", group: "special-names", stem: "web.config", extension: noExtension,
 		purpose: "A file called web.config. On an IIS server that serves the upload directory it changes how the server behaves, whatever the file holds."},
 	{id: "dotenv", group: "special-names", stem: ".env", extension: noExtension,
-		purpose: "A file called .env, the name applications read their settings and secrets from. It checks that an upload cannot land where it would be read as configuration."},
+		purpose: "A file called .env, the name applications read their settings and secrets from. It checks that an upload cannot land where it would be read as configuration.",
+		taken:   otherName{stem: ".env.local", purpose: "A file called .env.local, the second name many applications read their settings and secrets from. It checks that an upload cannot land where it would be read as configuration."}},
 	{id: "ds_store", group: "special-names", stem: ".DS_Store", extension: noExtension,
 		purpose: "A file called .DS_Store, which macOS writes into folders. Systems often hide or skip it, and it checks that the file is treated the way you mean."},
 	{id: "desktop_ini", group: "special-names", stem: "desktop.ini", extension: noExtension,
@@ -209,6 +210,10 @@ type nameCase struct {
 	// purpose is what the instructions beside the manifest say about the
 	// file - what the name is and what it catches.
 	purpose string
+	// taken stands in for the name and the purpose where the extension of the
+	// format is stem: only_extension has that name already, and two files of
+	// one name are a run that cannot be made.
+	taken otherName
 }
 
 // extensionRule is what follows the stem.
@@ -225,6 +230,17 @@ const (
 	// letters, the dots left as they are.
 	fullwidthExtension
 )
+
+// otherName is a name and the sentence that goes with it.
+type otherName struct{ stem, purpose string }
+
+// in is the case as a set of files with the extension ext holds it.
+func (c nameCase) in(ext string) nameCase {
+	if c.taken.stem != "" && c.stem == ext {
+		c.stem, c.purpose = c.taken.stem, c.taken.purpose
+	}
+	return c
+}
 
 // name is the file name for a format whose extension is ext.
 func (c nameCase) name(desc format.Descriptor) (string, error) {
@@ -304,6 +320,7 @@ func expandFileNames(args Args) ([]byte, error) {
 
 	files := make([]setFile, 0, len(nameCases))
 	for _, c := range nameCases {
+		c = c.in(desc.Extension)
 		name, err := c.name(desc)
 		if err != nil {
 			return nil, err

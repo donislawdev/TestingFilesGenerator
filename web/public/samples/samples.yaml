@@ -45,6 +45,18 @@ targets:
     name: sample.eml
     group: formats
     expected: accept
+  - id: sample_env
+    format: env
+    size: 1mb
+    name: sample.env
+    group: formats
+    expected: accept
+  - id: sample_fastq
+    format: fastq
+    size: 1mb
+    name: sample.fastq
+    group: formats
+    expected: accept
   - id: sample_geojson
     format: geojson
     size: 1mb
@@ -67,6 +79,18 @@ targets:
     format: ico
     size: 1mb
     name: sample.ico
+    group: formats
+    expected: accept
+  - id: sample_ics
+    format: ics
+    size: 1mb
+    name: sample.ics
+    group: formats
+    expected: accept
+  - id: sample_ini
+    format: ini
+    size: 1mb
+    name: sample.ini
     group: formats
     expected: accept
   - id: sample_jpg
@@ -151,6 +175,12 @@ targets:
     name: sample.rtf
     group: formats
     expected: accept
+  - id: sample_srt
+    format: srt
+    size: 1mb
+    name: sample.srt
+    group: formats
+    expected: accept
   - id: sample_svg
     format: svg
     size: 1mb
@@ -179,6 +209,12 @@ targets:
     format: txt
     size: 1mb
     name: sample.txt
+    group: formats
+    expected: accept
+  - id: sample_vcf
+    format: vcf
+    size: 1mb
+    name: sample.vcf
     group: formats
     expected: accept
   - id: sample_wav

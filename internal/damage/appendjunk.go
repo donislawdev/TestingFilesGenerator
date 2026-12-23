@@ -62,6 +62,11 @@ func init() {
 	})
 }
 
+// What the text formats that can be written in UTF-16 say about it.
+var inUTF16 = map[string][]string{"encoding": {"utf-16be", "utf-16le"}}
+
+const stillText = "In UTF-16 most random bytes are valid characters, so the file can still be valid text."
+
 // appendPolicy is where bytes after the end of a file leave its fate to the
 // reader.
 //
@@ -92,10 +97,14 @@ var appendPolicy = []PolicyCase{
 	// break after its closing boundary, so the junk lands there (measured
 	// 2026-12-16: Python's email read the one part whole).
 	{Format: "multipart", Why: "A multipart body ends at its closing boundary, and the standard tells a server to ignore what follows it, though a strict parser may refuse the request."},
-	{Format: "txt", When: map[string][]string{"encoding": {"utf-16be", "utf-16le"}},
-		Why: "In UTF-16 most random bytes are valid characters, so the file can still be valid text."},
-	{Format: "md", When: map[string][]string{"encoding": {"utf-16be", "utf-16le"}},
+	{Format: "txt", When: inUTF16,
+		Why: stillText},
+	{Format: "md", When: inUTF16,
 		Why: "In UTF-16 most random bytes are valid characters, so the document can still be valid text."},
+	{Format: "ini", When: inUTF16,
+		Why: stillText},
+	{Format: "srt", When: inUTF16,
+		Why: stillText},
 	// Measured 2026-11-11 on the OpenTelemetry Collector 0.165.0, in all three
 	// layouts and through both of its receivers: 200 over HTTP, and the file
 	// receiver read every batch (docs/OTLP-2026-11-10.md section 12.3).
