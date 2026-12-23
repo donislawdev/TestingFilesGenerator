@@ -185,6 +185,12 @@ var allowedURLs = map[string]string{
 	// in the sentence under the setting (docs/PDF-PR1-2026-12-14.md).
 	"internal/format/pdf/links.go|https://example.com/":      "a link written into a document, on a domain kept for examples",
 	"internal/format/pdf/properties.go|https://example.com/": "the address the sentence under the links setting names, on a domain kept for examples",
+	// The page of a person in a contact file and the value an .env variable is
+	// put together from, both written INTO the file on a domain RFC 2606 keeps
+	// for examples and never followed by this program
+	// (docs/TEXT-FORMATS-2026-12-23.md).
+	"internal/format/vcf/card.go|https://example.com/people/":      "a link written into a contact, on a domain kept for examples",
+	"internal/format/envfile/pitfalls.go|https://${PITFALL_HOST}/": "a value written into a file, whose host is a variable of that file set to example.com",
 	// The kinds of link the list of an RTF document goes through, every one on
 	// a domain RFC 2606 keeps for examples (docs/RTF-2-2026-10-15.md 2.5).
 	"internal/format/rtf/links.go|https://example.com/path/page.html?a=1&b=2#part": "a link written into a document, on a domain kept for examples",
