@@ -62,10 +62,11 @@ UNLISTED_CEILING = 60.0
 # which ended the script with a traceback instead of passing the line by.
 TOP = re.compile(r"^--- (?:PASS|FAIL|SKIP): (\S+) \(([0-9]+(?:\.[0-9]+)?)s\)$")
 
-STARTED = re.compile(r"^=== RUN   ([^/\s]+)\s*$", re.MULTILINE)
+STARTED = re.compile(r"^=== RUN {3}([^/\s]+)\s*$", re.MULTILINE)
 FAILED = re.compile(r"^--- FAIL: (\S+)", re.MULTILINE)
 DECLARED = re.compile(r"^func ((?:Test|Fuzz|Example)\w*)\(", re.MULTILINE)
-HELPER = re.compile(r"^func ([a-z]\w*)\(", re.MULTILINE)
+FUNCTION = re.compile(r"^(?=func )", re.MULTILINE)
+CALLED = re.compile(r"\b([A-Za-z_]\w*)\(")
 
 
 def refuse(message):
@@ -169,37 +170,60 @@ def check_unlisted(weights_path, log_path):
                "as if they were light:\n%s\nAdd each line above to %s." % (UNLISTED_CEILING, lines, weights_path))
 
 
+def functions(texts):
+    """Every function of the guards that is not a method, with its text."""
+    out = {}
+    for text in texts:
+        for piece in FUNCTION.split(text)[1:]:
+            name = re.match(r"func (\w+)\(", piece)
+            if name:
+                out[name[1]] = out.get(name[1], "") + piece
+    return out
+
+
 def guards_using(folder, texts):
-    """The tests of the guard files that use a package. A file that imports it
-    and holds no test is there for other files to call, so theirs count too."""
-    wanted = '"%s/%s"' % (MODULE, folder)
-    using = {path for path, text in texts.items() if wanted in text}
-    helpers = [name for path in using if not DECLARED.search(texts[path]) for name in HELPER.findall(texts[path])]
-    if helpers:
-        called = re.compile(r"\b(?:%s)\(" % "|".join(helpers))
-        using |= {path for path, text in texts.items() if called.search(text)}
-    return {name for path in using for name in DECLARED.findall(texts[path])}
+    """The tests that use a package: the ones of a file that imports it, and
+    the ones of other files that reach it through a helper, however many calls
+    away. Returned apart, because the first are surer to be about it."""
+    imported = re.compile(r'^\s*(?:import\s+)?(?:(\w+)\s+)?"%s/%s"' % (re.escape(MODULE), re.escape(folder)), re.MULTILINE)
+    direct, reached = set(), set()
+    for text in texts:
+        at = imported.search(text)
+        if at:
+            direct.update(DECLARED.findall(text))
+            uses = re.compile(r"\b%s\." % (at[1] or folder.rsplit("/", 1)[1]))
+            reached.update(name for name, body in functions([text]).items() if uses.search(body))
+    calls = {name: set(CALLED.findall(body)) for name, body in functions(texts).items()}
+    grew = True
+    while grew:
+        more = {name for name, called in calls.items() if name not in reached and called & reached}
+        reached |= more
+        grew = bool(more)
+    return direct, {name for name in reached if re.match(r"Test|Fuzz|Example", name)} - direct
 
 
 def near_tests(names, unlisted, weights, folders, budget):
-    """The tests that use one of these packages, the lightest first, as many as
-    fit in budget seconds of weight. A package no guard uses is asked about by
-    the folder above it, and cmd/tfg, which nothing can import, by them all."""
-    texts = {path: path.read_text(encoding="utf-8") for path in sorted(pathlib.Path(PACKAGE).glob("*_test.go"))}
-    close = set()
+    """The tests that use one of these packages, as many as fit in budget
+    seconds of weight: the ones that import it before the ones that reach it
+    through a helper, and the lightest first. A package no guard uses is asked
+    about by the folder above it, and cmd/tfg, which nothing can import, by
+    them all."""
+    texts = [path.read_text(encoding="utf-8") for path in sorted(pathlib.Path(PACKAGE).glob("*_test.go"))]
+    direct, further = set(), set()
     for folder in folders:
-        found = set()
-        while folder.count("/") and not found:
-            found = guards_using(folder, texts) & set(names)
+        found = (set(), set())
+        while folder.count("/") and not any(found):
+            found = [tests & set(names) for tests in guards_using(folder, texts)]
             folder = folder.rsplit("/", 1)[0]
-        close |= found or set(names)
+        direct |= found[0] if any(found) else set(names)
+        further |= found[1]
     chosen, spent = [], 0.0
-    for name in sorted(close, key=lambda n: (weights.get(n, unlisted), n)):
-        spent += weights.get(name, unlisted)
-        if spent > budget and chosen:
-            break
-        chosen.append(name)
-    print("near %s: %d of %d tests, the rest wait for the weekly run" % (" ".join(folders), len(chosen), len(close)))
+    for name in sorted(direct | further, key=lambda n: (n not in direct, weights.get(n, unlisted), n)):
+        cost = weights.get(name, unlisted)
+        if spent + cost <= budget or not chosen:
+            chosen.append(name)
+            spent += cost
+    print("near %s: %d of %d tests, the rest wait for the weekly run" % (" ".join(folders), len(chosen), len(direct | further)))
     return chosen
 
 

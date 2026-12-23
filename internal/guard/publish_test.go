@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -121,8 +122,12 @@ func TestAWriterSpinningOnTheNameNeverLosesItsFile(t *testing.T) {
 	dir := t.TempDir()
 	nameOf := func(i int64) string { return filepath.Join(dir, fmt.Sprintf("f%04d.txt", i)) }
 
-	var current atomic.Int64
+	// seen is the last name the other writer has read. A name is given to the
+	// file only once the other writer is after it too: without that, on a
+	// machine with other work, all the names were gone before it ran at all.
+	var current, seen atomic.Int64
 	current.Store(-1)
+	seen.Store(-1)
 	took := make([]atomic.Bool, names)
 	stop := make(chan struct{})
 	var wg sync.WaitGroup
@@ -137,10 +142,13 @@ func TestAWriterSpinningOnTheNameNeverLosesItsFile(t *testing.T) {
 			}
 			i := current.Load()
 			if i < 0 {
+				runtime.Gosched()
 				continue
 			}
+			seen.Store(i)
 			f, err := os.OpenFile(nameOf(i), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
 			if err != nil {
+				runtime.Gosched()
 				continue
 			}
 			_, _ = f.WriteString("THEIRS")
@@ -153,6 +161,9 @@ func TestAWriterSpinningOnTheNameNeverLosesItsFile(t *testing.T) {
 		tmp := nameOf(i) + ".tfg-writing"
 		writeOrFail(t, tmp, []byte("OURS"))
 		current.Store(i)
+		for seen.Load() != i {
+			runtime.Gosched()
+		}
 		if err := core.Publish(tmp, nameOf(i)); err != nil {
 			_ = os.Remove(tmp)
 		}

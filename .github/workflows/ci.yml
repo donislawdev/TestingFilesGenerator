@@ -51,7 +51,6 @@ jobs:
     permissions:
       contents: read
       actions: read
-      pull-requests: read
     outputs:
       go: ${{ steps.look.outputs.go }}
       modules: ${{ steps.look.outputs.modules }}
@@ -85,6 +84,18 @@ jobs:
           AFTER: ${{ github.sha }}
         run: python3 .github/scripts/touched.py event >> "$GITHUB_OUTPUT"
 
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        # The name is the message: which files this run tests, on which main.
+        # Main looks for it once the pull request is merged. The file is there
+        # because an artifact has to hold one.
+        if: github.event_name == 'pull_request'
+        with:
+          name: ${{ steps.look.outputs.mark }}
+          path: go.mod
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+
   carried:
     name: test on the pull request, file for file
     # Main holds the very files a pull request passed with, so no test runs
@@ -117,7 +128,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         exclude:
-          - os: ${{ (needs.touched.outputs.weekly == 'true' || needs.touched.outputs.macos == 'true') && 'none' || 'macos-latest' }}
+          - os: ${{ needs.touched.outputs.weekly == 'false' && needs.touched.outputs.macos == 'false' && 'macos-latest' || 'none' }}
     runs-on: ${{ matrix.os }}
     env:
       # The engine, the command line and the tests build without CGO on every
@@ -1503,7 +1514,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         exclude:
-          - os: ${{ needs.touched.outputs.weekly == 'true' && 'none' || 'macos-latest' }}
+          - os: ${{ needs.touched.outputs.weekly == 'false' && 'macos-latest' || 'none' }}
     runs-on: ${{ matrix.os }}
     env:
       CGO_ENABLED: "0"

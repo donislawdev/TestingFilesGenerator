@@ -59,7 +59,13 @@ func TestAChangeRunsTheJobsItNeeds(t *testing.T) {
 		{"internal/oracle/strictchecks/ach.py", []string{"formats"}},
 		{"internal/guard/oracle_test.go", []string{"go", "formats"}},
 		{"internal/guard/onerun_test.go", []string{"go"}},
+		{"staticcheck.conf", []string{"go"}},
+		{"internal/guard/macosbash_test.go", []string{"go"}},
+		{"internal/guard/wheel_darwin_test.go", []string{"go", "macos"}},
+		{"internal/core/publish_darwin.go", []string{"go", "formats", "macos"}},
 		{"go.sum", []string{"go", "modules", "formats"}},
+		{"go.mod", []string{"go", "modules", "formats", "race"}},
+		{".github/race-weights", []string{"race"}},
 		{"packaging/chocolatey/gui.nuspec", []string{"packages"}},
 		{".github/scripts/build_msi.py", []string{"packages"}},
 		{"python/testing-files-generator/README.md", []string{"wrappers"}},
@@ -120,13 +126,23 @@ func TestAJobIsLeftOutOnlyWhenItIsToldTo(t *testing.T) {
 		answers = append(answers, m[1])
 	}
 	printed := touchedAnswer(t, pythonForGate(t), "README.md")
+	printed["mark"] = "printed for a pull request alone"
+	if m := regexp.MustCompile(`(?m)^          name: \$\{\{ steps\.look\.outputs\.mark \}\}$`); !m.MatchString(jobs["touched"]) {
+		t.Error("the job touched does not keep the mark of a pull request as the name of an artifact, so main never finds one and is always tested again")
+	}
 	for name := range printed {
-		if !slices.Contains(answers, name) {
+		if name != "mark" && !slices.Contains(answers, name) {
 			t.Errorf("touched.py answers %s and ci.yml does not hand it on", name)
 		}
 	}
-	if len(answers) != len(printed) || len(answers) < 5 {
+	if len(answers) != len(printed)-1 || len(answers) < 5 {
 		t.Errorf("ci.yml hands on %v and touched.py answers %d names", answers, len(printed))
+	}
+	// A machine is left out of a matrix the same way: only by the word false.
+	for id, block := range jobs {
+		if id != "fuzz" && strings.Contains(block, "== 'true'") {
+			t.Errorf("the job %s of ci.yml asks whether an answer is 'true', so without an answer it does less. Ask for 'false'", id)
+		}
 	}
 	told := map[string]string{"fuzz": "weekly == 'true'", "carried": "tests == 'false'"}
 	asked := 0
@@ -162,73 +178,90 @@ import copy, sys
 sys.path.insert(0, sys.argv[1])
 import touched
 
-R, AFTER, HEAD = "o/r", "a" * 40, "b" * 40
+R, AFTER = "o/r", "a" * 40
+MARKS = "repos/o/r/actions/artifacts?per_page=100&name=tested-same-on-base"
+RUN, JOBS = "repos/o/r/actions/runs/7", "repos/o/r/actions/runs/7/jobs?filter=latest&per_page=100"
 GOOD = {
     "tree": "same",
+    "base": "base",
     "files": ["README.md"],
-    "repos/o/r/commits/%s/pulls" % AFTER: [{"merged_at": "x", "merge_commit_sha": AFTER, "head": {"sha": HEAD, "repo": {"full_name": R}}}],
-    "repos/o/r/compare/base...%s" % HEAD: {"behind_by": 0},
-    "repos/o/r/git/commits/%s" % HEAD: {"tree": {"sha": "same"}},
-    "repos/o/r/actions/workflows/ci.yml/runs?event=pull_request&head_sha=%s" % HEAD: {"workflow_runs": [
-        {"run_number": 1, "id": 6, "status": "completed"}, {"run_number": 2, "id": 7, "status": "completed"}]},
-    "repos/o/r/actions/runs/7/jobs?filter=latest&per_page=100": {"total_count": 3, "jobs": [
+    MARKS: {"artifacts": [{"workflow_run": {"id": 6}}, {"workflow_run": {"id": 7}}]},
+    RUN: {"id": 7, "event": "pull_request", "path": ".github/workflows/ci.yml", "status": "completed", "head_repository": {"full_name": R}},
+    JOBS: {"total_count": 3, "jobs": [
         {"name": "test on ubuntu-latest", "conclusion": "success", "labels": ["ubuntu-latest"]},
         {"name": "test on macos-latest", "conclusion": "cancelled", "labels": ["macos-latest"]},
         {"name": "linters", "conclusion": "skipped", "labels": []}]},
 }
-PULLS, COMPARE, TREE, RUNS, JOBS = list(GOOD)[2:]
 
 def ask(change):
     world = copy.deepcopy(GOOD)
     change(world)
-    touched.api = world.__getitem__
+    touched.api = lambda path: world.get(path, {"artifacts": []})
     touched.run = lambda *command: world["tree"] + "\n"
     touched.say = lambda message: None
-    return touched.why_main_is_tested_again(R, "base", AFTER, world["files"])
+    return touched.why_main_is_tested_again(R, world["base"], AFTER, world["files"])
 
-def put(key, value):
-    return lambda w: w.__setitem__(key, value)
+def put(where, key, value):
+    return lambda w: (w[where] if where else w).__setitem__(key, value)
 
 cases = {
     "the same files": lambda w: None,
-    "other files": put("tree", "other"),
-    "modules changed": put("files", ["go.sum"]),
-    "modules of a copy changed": put("files", ["third_party/go-gl-gl/go.mod"]),
-    "no pull request": put(PULLS, []),
-    "a fork": lambda w: w[PULLS][0]["head"]["repo"].__setitem__("full_name", "x/r"),
-    "a deleted fork": lambda w: w[PULLS][0]["head"].__setitem__("repo", None),
-    "main moved on": put(COMPARE, {"behind_by": 1}),
-    "no run": put(RUNS, {"workflow_runs": []}),
-    "the newest run is not finished": lambda w: w[RUNS]["workflow_runs"][1].__setitem__("status", "queued"),
+    "other files": put(None, "tree", "other"),
+    "the same files on another main": put(None, "base", "moved"),
+    "modules changed": put(None, "files", ["go.sum"]),
+    "modules of a copy changed": put(None, "files", ["third_party/go-gl-gl/go.mod"]),
+    "a mark of another workflow": put(RUN, "path", ".github/workflows/x.yml"),
+    "a mark of a run by hand": put(RUN, "event", "workflow_dispatch"),
+    "a fork": put(RUN, "head_repository", {"full_name": "x/r"}),
+    "a deleted fork": put(RUN, "head_repository", None),
+    "a run that is not finished": put(RUN, "status", "queued"),
     "a red job": lambda w: w[JOBS]["jobs"][2].__setitem__("conclusion", "failure"),
     "a cancelled Linux test": lambda w: w[JOBS]["jobs"][0].__setitem__("conclusion", "cancelled"),
-    "more jobs than a page": lambda w: w[JOBS].__setitem__("total_count", 101),
+    "more jobs than a page": put(JOBS, "total_count", 101),
 }
 for name, change in cases.items():
     print("%s\t%s" % (name, ask(change)))
+
+diffs = {
+    "import +": '+\t"net/http"\n',
+    "import -": '-\tfyneapp "fyne.io/fyne/v2/app"\n',
+    "import alone": '+import _ "embed"\n',
+    "text": '+\tfmt.Println("net/http")\n+\t"a line of a list",\n-// "net"\n',
+}
+for name, diff in diffs.items():
+    touched.run = lambda *command: diff
+    print("%s\t%s" % (name, touched.changes_an_import("a", "b")))
+print("modules\t%s %s" % (touched.kinds_of(["internal/cli/run.go"], True)["modules"], touched.kinds_of(["internal/cli/run.go"])["modules"]))
 `
 
 // TestMainIsTestedAgainUnlessAPullRequestPassedWithTheSameFiles asks about a
 // merge that needs no second run, and about the same merge with one thing
-// changed, each of which does.
+// changed, each of which does. The last lines ask which changes of Go code can
+// link something new, and so need the jobs that look into the binaries.
 func TestMainIsTestedAgainUnlessAPullRequestPassedWithTheSameFiles(t *testing.T) {
 	python := pythonForGate(t)
 	driver := filepath.Join(t.TempDir(), "driver.py")
 	if err := os.WriteFile(driver, []byte(mainAgain), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	out, err := exec.Command(python, "-B", driver, filepath.Join(repoRoot(t), ".github", "scripts")).CombinedOutput()
+	cmd := exec.Command(python, "-B", driver, filepath.Join(repoRoot(t), ".github", "scripts"))
+	var errOut strings.Builder
+	cmd.Stderr = &errOut
+	out, err := cmd.Output()
 	if err != nil {
-		t.Fatalf("asking touched.py about merges: %v\n%s", err, out)
+		t.Fatalf("asking touched.py about merges: %v\n%s", err, errOut.String())
 	}
 	lines := strings.Split(strings.TrimSpace(strings.ReplaceAll(string(out), "\r\n", "\n")), "\n")
-	if len(lines) != 13 {
-		t.Fatalf("%d merges were answered, and there are 13:\n%s", len(lines), out)
+	if len(lines) != 18 {
+		t.Fatalf("%d questions were answered, and there are 18:\n%s", len(lines), out)
 	}
-	for _, line := range lines {
+	for _, line := range lines[:13] {
 		name, why, _ := strings.Cut(line, "\t")
 		if again := why != "None"; again == (name == "the same files") {
 			t.Errorf("a merge with %s: main tested again is %v (%s)", name, again, why)
 		}
+	}
+	if got, want := strings.Join(lines[13:], ", "), "import +\tTrue, import -\tTrue, import alone\tTrue, text\tFalse, modules\ttrue false"; got != want {
+		t.Errorf("changes of imports were read as %q, and they are %q", got, want)
 	}
 }

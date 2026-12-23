@@ -368,6 +368,8 @@ func TestAChangeOfAPackageRunsItsGuardsUnderTheRaceDetector(t *testing.T) {
 		{"internal/mcp/protocol", budget, "TestAFolderClosedIsClosedForWorkInHandAsWell"},
 		{"internal/engine", budget, "TestAPlanIsTheSameHoweverManyFilesArePlannedAtOnce"},
 		{"cmd/tfg", budget, "TestAFolderClosedIsClosedForWorkInHandAsWell"},
+		// Two calls away, through a helper that lives beside tests.
+		{"internal/gui/window", budget, "TestAPreviewOffersTheWayOut"},
 	} {
 		if !slices.Contains(pick(c.folder, c.budget), c.guard) {
 			t.Errorf("a change of %s does not run %s under the race detector", c.folder, c.guard)
