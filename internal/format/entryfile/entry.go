@@ -86,6 +86,12 @@ func Number() Piece {
 	return Made(maxNumberDigits, func(dst []byte, d *Draw) []byte { return strconv.AppendInt(dst, d.Number, 10) })
 }
 
+// PaddedNumber is the entry's number with zeros in front of it, for an
+// identifier whose length is part of what it is.
+func PaddedNumber(digits int) Piece {
+	return Made(max(digits, maxNumberDigits), func(dst []byte, d *Draw) []byte { return Padded(dst, d.Number, digits) })
+}
+
 // OneOf is one of these values, drawn for the entry.
 func OneOf(values ...string) Piece {
 	return Made(core.Longest(values), func(dst []byte, d *Draw) []byte {

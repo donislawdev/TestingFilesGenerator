@@ -30,6 +30,8 @@ type Layout struct {
 	Why core.Said
 	// Properties are what the manifest records about the file.
 	Properties map[string]any
+	// Notes are what a person has to be told about it.
+	Notes []format.Note
 }
 
 // parts is a layout with the label settled.
@@ -73,7 +75,7 @@ func (l Layout) Plan(r format.Request) (format.Plan, error) {
 			Hint:   core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", least)),
 		}
 	}
-	p := format.Plan{Bytes: r.Bytes, Exact: true, Determinism: format.DeterminismByte, Properties: l.Properties}
+	p := format.Plan{Bytes: r.Bytes, Exact: true, Determinism: format.DeterminismByte, Properties: l.Properties, Notes: l.Notes}
 	label, cost := "", int64(0)
 	if r.Label {
 		label = r.LabelText(l.ID)

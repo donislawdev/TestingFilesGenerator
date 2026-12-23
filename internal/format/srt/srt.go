@@ -99,7 +99,7 @@ func layout(v entryfile.Values, r format.Request) (entryfile.Layout, error) {
 		return entryfile.Layout{}, err
 	}
 	first := pitfalls[v.Of(entryfile.Pitfall)]
-	s := style{Values: v, clock: newClock(r.Bytes, v.Has("past-99-hours"))}
+	s := style{Values: v, clock: newClock(r.Bytes, int64(len(first)), v.Has("past-99-hours"))}
 	return entryfile.Layout{
 		ID: id, Name: "SRT", Codec: codec,
 		Head:       func(string) string { return s.head(first) },
@@ -107,7 +107,20 @@ func layout(v entryfile.Values, r format.Request) (entryfile.Layout, error) {
 		Entry:      s.cue,
 		Why:        core.Says("srt.HoldsWholeCues", "a file holds whole subtitles, and one of them needs that much"),
 		Properties: v.Facts(),
+		Notes:      s.notes(),
 	}, nil
+}
+
+// notes is what a person has to know about a file too large for its subtitles
+// to be shown within ninety nine hours.
+func (s style) notes() []format.Note {
+	if !s.clock.late || s.Has("past-99-hours") {
+		return nil
+	}
+	return []format.Note{{
+		Code:   "times_past_99_hours",
+		Detail: core.Says("srt.TimesPast99Hours", "A file of this size holds so many subtitles that the last ones may start past 99 hours, which some players read as another time."),
+	}}
 }
 
 // style is how this file writes a cue.

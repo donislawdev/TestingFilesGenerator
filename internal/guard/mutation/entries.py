@@ -5774,8 +5774,8 @@ MUTATIONS = [
     (
         "a policy case is narrowed by a setting the format does not have",
         "internal/damage/appendjunk.go",
-        "{Format: \"txt\", When: map[string][]string{\"encoding\":",
-        "{Format: \"txt\", When: map[string][]string{\"encodings\":",
+        "var inUTF16 = map[string][]string{\"encoding\":",
+        "var inUTF16 = map[string][]string{\"encodings\":",
         "TestEveryPolicyCaseNamesAFormatAndSettingsThatExist",
     ),
     (

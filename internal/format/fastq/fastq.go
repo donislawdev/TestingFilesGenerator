@@ -45,19 +45,15 @@ const maxReadLength = 1_000_000
 
 func init() {
 	entryfile.Register(format.Descriptor{
-		ID:         id,
-		Name:       "FASTQ sequencing reads",
-		Extension:  ".fastq",
-		MediaType:  "text/plain", // nothing is registered for it, and it is plain ASCII
-		Padding:    format.PaddingChannel{Name: "the description of the last read"},
-		Label:      format.LabelInternal,
-		Oracle:     "python-biopython",
-		Properties: properties(),
-		Unsupported: []format.UnsupportedSetting{{
-			Name:    textenc.Setting,
-			Why:     core.Says("fastq.IsASCII", "a FASTQ file is plain ASCII, because one character stands for one base"),
-			Instead: core.Says("format.UseIniTxtOrXML", "Use ini, txt or xml for a file in another encoding."),
-		}},
+		ID:          id,
+		Name:        "FASTQ sequencing reads",
+		Extension:   ".fastq",
+		MediaType:   "text/plain", // nothing is registered for it, and it is plain ASCII
+		Padding:     format.PaddingChannel{Name: "the description of the last read"},
+		Label:       format.LabelInternal,
+		Oracle:      "python-biopython",
+		Properties:  properties(),
+		Unsupported: entryfile.OneEncoding(core.Says("fastq.IsASCII", "a FASTQ file is plain ASCII, because one character stands for one base")),
 	}, layout)
 }
 

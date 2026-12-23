@@ -65,7 +65,12 @@ func drawnTogether(d format.Descriptor, rng *rand.Rand) map[string]string {
 
 func entryFile(t *testing.T, d format.Descriptor, size int64, seed uint64, props map[string]string, label bool) []byte {
 	t.Helper()
-	p, err := d.Plan(format.Request{Bytes: size, Seed: seed, Label: label, Properties: props})
+	r := format.Request{Bytes: size, Seed: seed, Label: label, Properties: props}
+	if label && seed%4 == 3 {
+		// The longest label there is, longer than a line of two of these formats.
+		r.Damage = "zero-head:bytes=64+append-junk:bytes=16+truncate:percent=25"
+	}
+	p, err := d.Plan(r)
 	if err != nil {
 		t.Fatalf("%s with %v refused %d B: %v", d.ID, props, size, err)
 	}
@@ -147,8 +152,11 @@ func judgeEntryFiles(t *testing.T, d format.Descriptor, cases []map[string]strin
 		t.Skip("the structural check needs python")
 	}
 	for i, a := range answers {
-		canary := i < 2
-		if (a.Verdict == oracle.StrictOK) == canary {
+		want := oracle.StrictOK
+		if i < 2 {
+			want = oracle.StrictFail
+		}
+		if a.Verdict != want {
 			t.Errorf("%s in %s with %v: %s %s", d.ID, filepath.Base(asked[i].Path), asked[i].Settings, a.Verdict, a.Reason)
 		}
 	}

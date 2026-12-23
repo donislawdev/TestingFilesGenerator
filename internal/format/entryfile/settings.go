@@ -5,7 +5,9 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/textenc"
 )
 
 // Settings several of these formats take. Public names, so each is spelled
@@ -58,6 +60,16 @@ func PitfallSetting[V any](detail string, known map[string]V) format.Property {
 		Choices: append([]string{NoPitfall}, slices.Sorted(maps.Keys(known))...), Default: NoPitfall,
 		Detail: detail,
 	}
+}
+
+// OneEncoding is a format that is written in UTF-8 or ASCII and nothing else.
+// why is where that comes from.
+func OneEncoding(why core.Said) []format.UnsupportedSetting {
+	return []format.UnsupportedSetting{{
+		Name:    textenc.Setting,
+		Why:     why,
+		Instead: core.Says("format.UseIniTxtOrXML", "Use ini, txt or xml for a file in another encoding."),
+	}}
 }
 
 // Values is the settings a file is made with, the ones nobody stated at their

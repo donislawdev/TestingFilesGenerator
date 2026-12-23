@@ -35,19 +35,15 @@ const (
 
 func init() {
 	entryfile.Register(format.Descriptor{
-		ID:         id,
-		Name:       "Environment variables",
-		Extension:  ".env",
-		MediaType:  "text/plain", // nothing is registered for it, and it is plain text
-		Padding:    format.PaddingChannel{Name: "the value of the last NOTE variable"},
-		Label:      format.LabelInternal,
-		Oracle:     "python-dotenv",
-		Properties: properties(),
-		Unsupported: []format.UnsupportedSetting{{
-			Name:    textenc.Setting,
-			Why:     core.Says("envfile.ReadersTakeUTF8", "the programs that read an .env file read it as UTF-8 and ask for no other encoding"),
-			Instead: core.Says("envfile.UseIniOrTxt", "Use ini or txt for a file in another encoding."),
-		}},
+		ID:          id,
+		Name:        "Environment variables",
+		Extension:   ".env",
+		MediaType:   "text/plain", // nothing is registered for it, and it is plain text
+		Padding:     format.PaddingChannel{Name: "the value of the last NOTE variable"},
+		Label:       format.LabelInternal,
+		Oracle:      "python-dotenv",
+		Properties:  properties(),
+		Unsupported: entryfile.OneEncoding(core.Says("envfile.ReadersTakeUTF8", "the programs that read an .env file read it as UTF-8 and ask for no other encoding")),
 	}, layout)
 }
 

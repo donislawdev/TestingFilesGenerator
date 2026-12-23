@@ -2047,11 +2047,6 @@
     "hash": "sha256-139a8e211be6",
     "other": "the programs that read an .env file read it as UTF-8 and ask for no other encoding"
   },
-  "envfile.UseIniOrTxt": {
-    "description": "Said by internal/format/envfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-383d6a4a083c",
-    "other": "Use ini or txt for a file in another encoding."
-  },
   "fastq.HoldsWholeReads": {
     "description": "Said by internal/format/fastq - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Length}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-1215ad2f9cd1",
@@ -2859,7 +2854,7 @@
     "other": "a format takes only the settings it declares, and one it does not know would be dropped on the way"
   },
   "format.UseIniTxtOrXML": {
-    "description": "Said by internal/format/vcf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "description": "Said by internal/format/entryfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-b8aa05ecea44",
     "other": "Use ini, txt or xml for a file in another encoding."
   },
@@ -5384,6 +5379,11 @@
     "description": "Said by internal/format/srt - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-fab4dcbfe4b5",
     "other": "a file holds whole subtitles, and one of them needs that much"
+  },
+  "srt.TimesPast99Hours": {
+    "description": "Said by internal/format/srt - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-b930da3d2829",
+    "other": "A file of this size holds so many subtitles that the last ones may start past 99 hours, which some players read as another time."
   },
   "textenc.HasToBeEncoding": {
     "description": "Said by internal/format/textenc - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.UTF8}}, {{.UTF16LE}}, {{.UTF16BE}}, written the way the program writes them - keep each spelled exactly that way.",

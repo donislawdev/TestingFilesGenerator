@@ -36,7 +36,9 @@ func (s style) folding() entryfile.Fold {
 // letters outside ASCII.
 func (s style) property(name, value string) string {
 	switch {
-	case s.old() && !plain(value):
+	case s.old() && (!plain(value) || len(name)+1+len(value) > s.fold.Width):
+		// Version 2.1 goes on with a line only in this encoding, whatever
+		// letters are in it.
 		return quoted(name+";CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:", value, s.EOL())
 	case len(name)+1+len(value) <= s.fold.Width:
 		// One string rather than two: a card names thirty texts, and every
@@ -99,7 +101,7 @@ func (s style) card(label string) entryfile.Entry {
 		entryfile.Text(s.mail()), entryfile.Number(), entryfile.Text("@example.com"+eol),
 		s.oneOf("ADR", addresses(entryfile.Towns(s.Of(entryfile.Letters)))),
 		entryfile.Text(s.picture()+"URL:https://example.com/people/"), entryfile.Number(), entryfile.Text(eol),
-		entryfile.Text("REV:20260801T120000Z"+eol+"UID:"+s.uid()), number12(), entryfile.Text(eol),
+		entryfile.Text("REV:20260801T120000Z"+eol+"UID:"+s.uid()), entryfile.PaddedNumber(12), entryfile.Text(eol),
 	)
 	note := "NOTE:"
 	if s.old() {
@@ -171,10 +173,6 @@ func (s style) mail() string {
 func (s style) uid() string {
 	h := fmt.Sprintf("%016x", s.seed)
 	return "urn:uuid:" + h[:8] + "-" + h[8:12] + "-4" + h[12:15] + "-8" + h[15:] + "00-"
-}
-
-func number12() entryfile.Piece {
-	return entryfile.Made(19, func(dst []byte, d *entryfile.Draw) []byte { return entryfile.Padded(dst, d.Number, 12) })
 }
 
 // portrait is a PNG of 16 by 16 pixels, two colours in quarters. Bytes rather

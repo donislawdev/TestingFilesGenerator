@@ -50,7 +50,7 @@ func (s style) name(end int) []entryfile.Piece {
 		h := fmt.Sprintf("%016x", s.seed)
 		id := "@" + h[:8] + "-" + h[8:12] + "-4" + h[12:15] + "-8" + h[15:] + fmt.Sprintf("%02d-", end)
 		return []entryfile.Piece{
-			entryfile.Text(id), padded(),
+			entryfile.Text(id), entryfile.PaddedNumber(12),
 			entryfile.Text(" runid=" + h + " ch="), channel(), entryfile.Text(" read="), entryfile.Number(),
 		}
 	default:
@@ -64,13 +64,9 @@ func channel() entryfile.Piece {
 	return entryfile.Made(4, func(dst []byte, d *entryfile.Draw) []byte { return strconv.AppendInt(dst, 1000+d.Number*7%9000, 10) })
 }
 
-func padded() entryfile.Piece {
-	return entryfile.Made(19, func(dst []byte, d *entryfile.Draw) []byte { return entryfile.Padded(dst, d.Number, 12) })
-}
-
 // scale is the characters a quality is written with: what an unknown base gets,
-// and sixteen a known one is drawn from. The good ones repeat, because most
-// bases of a real run are good.
+// and those a known one is drawn from, sixteen or sixty four of them. The good
+// ones repeat, because most bases of a real run are good.
 type scale struct {
 	unknown byte
 	known   string
@@ -78,7 +74,7 @@ type scale struct {
 
 var scales = map[string]scale{
 	binned:  {'#', "FFFFFFFFFFFF:::,"},
-	full:    {'#', "JIIHHGGFFEDB@<7-"},
+	full:    {'#', "#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJ" + "FGHIJFGHIJFGHIJFGHIJHIJJ"},
 	phred64: {'B', "hhhggggffedca^XP"},
 }
 
@@ -119,7 +115,7 @@ func bases(dst []byte, rng *rand.Rand, length, unknown int) []byte {
 func qualities(dst []byte, rng *rand.Rand, start, length int, marks scale) []byte {
 	dst, scores := random(dst, rng, length)
 	for i, drawn := range scores {
-		scores[i] = marks.known[drawn&15]
+		scores[i] = marks.known[int(drawn)&(len(marks.known)-1)]
 		if dst[start+i] == 'N' {
 			scores[i] = marks.unknown
 		}

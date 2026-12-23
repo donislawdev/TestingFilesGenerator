@@ -28,8 +28,8 @@ because it turns other people's test suites red.
   duplicate key in an `.ini`, two events with one UID, a subtitle that ends
   before it starts, a line nobody folded. `tfg generate --format ini --size
   4kb --set pitfall=duplicate-key` writes a file where Windows takes the first
-  value, PHP the last and Python refuses the file. `tfg formats` names each
-  pitfall and says who reads it differently.
+  value, PHP the last and Python refuses the file. `tfg formats ini` names
+  each pitfall and says who reads it differently.
 
 - **AI assistants can ask for test files: `tfg mcp`.** A local MCP server for
   Claude, Copilot, Codex, Gemini CLI and other assistant apps. You say which

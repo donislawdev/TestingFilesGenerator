@@ -37,19 +37,15 @@ const maxPhones = 1000
 
 func init() {
 	entryfile.Register(format.Descriptor{
-		ID:         id,
-		Name:       "vCard contacts",
-		Extension:  ".vcf",
-		MediaType:  "text/vcard", // IANA, RFC 6350
-		Padding:    format.PaddingChannel{Name: "the note of the last contact"},
-		Label:      format.LabelInternal,
-		Oracle:     "python-vobject",
-		Properties: properties(),
-		Unsupported: []format.UnsupportedSetting{{
-			Name:    textenc.Setting,
-			Why:     core.Says("vcf.IsUTF8", "a vCard is UTF-8, and version 2.1 writes other letters as quoted-printable"),
-			Instead: core.Says("format.UseIniTxtOrXML", "Use ini, txt or xml for a file in another encoding."),
-		}},
+		ID:          id,
+		Name:        "vCard contacts",
+		Extension:   ".vcf",
+		MediaType:   "text/vcard", // IANA, RFC 6350
+		Padding:     format.PaddingChannel{Name: "the note of the last contact"},
+		Label:       format.LabelInternal,
+		Oracle:      "python-vobject",
+		Properties:  properties(),
+		Unsupported: entryfile.OneEncoding(core.Says("vcf.IsUTF8", "a vCard is UTF-8, and version 2.1 writes other letters as quoted-printable")),
 	}, layout)
 }
 

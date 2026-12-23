@@ -93,9 +93,9 @@ var zeroHeadPolicy = []PolicyCase{
 	// .env file python-dotenv and Node.js lost the first line at most. Windows
 	// read every section of an INI file and Python refused it. pysrt and
 	// pysubs2 dropped the first subtitle, ffmpeg and srt refused the file.
-	{Format: "env", Why: "Programs read an .env file line by line, so only the first line is lost."},
+	{Format: "env", Why: "Programs read an .env file line by line, so they lose the zeroed lines and read the others."},
 	{Format: "ini", Why: "Windows skips a line it cannot read and gives back the rest, and Python refuses the file."},
-	{Format: "srt", Why: "Some players drop the first subtitle and show the rest, and others refuse the file."},
+	{Format: "srt", Why: "Some players drop the zeroed subtitles and show the rest, while others refuse the file."},
 }
 
 // headBytes is how many bytes this run zeroes.

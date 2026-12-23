@@ -120,15 +120,16 @@ def check_env(data, settings=None):
     ok(f"{n} services, {len(names)} variables")
 
 
+INI_SECTION = "[pitfall]"
 INI_PITFALLS = {
-    "comment-after-value": ["[pitfall]", "color=blue ; a comment", "size=large # a comment"],
-    "continued-value": ["[pitfall]", "text=first line", "  second line"],
-    "duplicate-key": ["[pitfall]", "key=first", "key=second"],
-    "duplicate-section": ["[pitfall]", "first=1", "[pitfall]", "second=2"],
-    "key-before-section": ["key=value", "[pitfall]", "other=value"],
-    "key-only": ["[pitfall]", "key", "other=value"],
-    "letter-case": ["[pitfall]", "Name=first", "name=second"],
-    "percent-sign": ["[pitfall]", "share=50%", "folder=%(home)s/data"],
+    "comment-after-value": [INI_SECTION, "color=blue ; a comment", "size=large # a comment"],
+    "continued-value": [INI_SECTION, "text=first line", "  second line"],
+    "duplicate-key": [INI_SECTION, "key=first", "key=second"],
+    "duplicate-section": [INI_SECTION, "first=1", INI_SECTION, "second=2"],
+    "key-before-section": ["key=value", INI_SECTION, "other=value"],
+    "key-only": [INI_SECTION, "key", "other=value"],
+    "letter-case": [INI_SECTION, "Name=first", "name=second"],
+    "percent-sign": [INI_SECTION, "share=50%", "folder=%(home)s/data"],
 }
 
 
@@ -156,16 +157,43 @@ def check_ini(data, settings=None):
     ok(f"{n} sections")
 
 
-STAMP = r"(\d{2,}):([0-5]\d):([0-5]\d)[,.](\d{3})"
-SRT_PITFALLS = {"dot-in-time": 1, "empty-cue": 1, "empty-line": 1, "end-before-start": 1, "overlap": 2}
+# The subtitles of each pitfall: when each is shown, in milliseconds, and its
+# lines.
+SRT_PITFALLS = {
+    "dot-in-time": [(0, 3000, ["The times of this subtitle have a dot"])],
+    "empty-cue": [(0, 3000, [""])],
+    "empty-line": [(0, 3000, ["First line", "", "Third line"])],
+    "end-before-start": [(3000, 1000, ["This subtitle ends before it starts"])],
+    "overlap": [(0, 7000, ["This subtitle is still shown"]), (4000, 7000, ["when this one starts"])],
+}
 
 
-def srt_times(line, n):
-    m = re.fullmatch(f"{STAMP} --> {STAMP}", line)
+def srt_times(line, n, mark=","):
+    stamp = rf"(\d{{2,}}):([0-5]\d):([0-5]\d){re.escape(mark)}(\d{{3}})"
+    m = re.fullmatch(f"{stamp} --> {stamp}", line)
     if not m:
         fail(f"the times of subtitle {n} are {line[:60]!r}")
     v = [int(x) for x in m.groups()]
     return [((v[i] * 60 + v[i + 1]) * 60 + v[i + 2]) * 1000 + v[i + 3] for i in (0, 4)]
+
+
+def srt_cue(lines, at, n, numbered=True, inside=0):
+    """Subtitle n, which begins at line at: its times, its text and where the
+    next one begins. inside is how many empty lines its text holds."""
+    end = at
+    for _ in range(inside + 1):
+        try:
+            end = lines.index("", end) + 1
+        except ValueError:
+            fail(f"subtitle {n} does not end with an empty line")
+    cue = lines[at:end - 1]
+    if numbered:
+        if cue[:1] != [str(n)]:
+            fail(f"subtitle {n} is numbered {cue[:1]}")
+        cue = cue[1:]
+    if not cue:
+        fail(f"subtitle {n} has no times")
+    return cue[0], cue[1:], end
 
 
 def srt_text(text, n, settings, labelled):
@@ -182,26 +210,16 @@ def srt_text(text, n, settings, labelled):
 
 
 def srt_trouble(lines, pitfall):
-    """What the first subtitles have to be with each pitfall. Returns the rest."""
-    count = SRT_PITFALLS.get(pitfall, 0)
-    first, rest = [], lines
-    for k in range(count):
-        if rest[0] != str(k + 1):
-            fail(f"subtitle {k + 1} is numbered {rest[0]!r}")
-        size = 6 if pitfall == "empty-line" else 4
-        first.append((rest[1], rest[2:size - 1]))
-        rest = rest[size:]
-    if pitfall == "dot-in-time" and not re.search(r"\.\d{3} --> .*\.\d{3}", first[0][0]):
-        fail("dot-in-time has no dot in its times")
-    if pitfall == "empty-cue" and first[0][1] != [""]:
-        fail(f"empty-cue has the text {first[0][1]!r}")
-    if pitfall == "empty-line" and first[0][1][1] != "":
-        fail(f"empty-line has the text {first[0][1]!r}")
-    if pitfall == "end-before-start" and not srt_times(first[0][0], 1)[1] < srt_times(first[0][0], 1)[0]:
-        fail("end-before-start ends after it starts")
-    if pitfall == "overlap" and not srt_times(first[0][0], 1)[1] > srt_times(first[1][0], 2)[0]:
-        fail("overlap has two subtitles that do not overlap")
-    return count, rest
+    """The first subtitles, which are the pitfall that was ordered. Returns how
+    many they are, the line after them and when the last of them ends."""
+    at = shown = n = 0
+    for start, stop, text in SRT_PITFALLS.get(pitfall, []):
+        n += 1
+        times, said, at = srt_cue(lines, at, n, inside=text.count(""))
+        if said != text or srt_times(times, n, "." if pitfall == "dot-in-time" else ",") != [start, stop]:
+            fail(f"{pitfall} was ordered and subtitle {n} is {times!r} {said!r}")
+        shown = max(shown, start, stop)
+    return n, at, shown
 
 
 def check_srt(data, settings=None):
@@ -210,41 +228,34 @@ def check_srt(data, settings=None):
     lines = lines_of(data, settings, "crlf")
     letters_agree(lines, settings)
     pitfall = settings.get("pitfall", "none")
-    n, lines = srt_trouble(lines, pitfall)
-    opened, shown, at = n, 0, 0
+    n, at, shown = srt_trouble(lines, pitfall)
+    opened = n
     while at < len(lines):
         n += 1
-        try:
-            end = lines.index("", at)
-        except ValueError:
-            fail(f"subtitle {n} does not end with an empty line")
-        cue, at = lines[at:end], end + 1
-        if pitfall != "no-numbers":
-            if cue[0] != str(n):
-                fail(f"subtitle {n} is numbered {cue[0]!r}")
-            cue = cue[1:]
-        start, stop = srt_times(cue[0], n)
+        times, text, at = srt_cue(lines, at, n, pitfall != "no-numbers")
+        start, stop = srt_times(times, n)
         if not shown <= start < stop:
             fail(f"subtitle {n} is shown from {start} to {stop} ms, after one that ended at {shown}")
         if (start >= 100 * 3600 * 1000) != (pitfall == "past-99-hours"):
             fail(f"subtitle {n} starts at {start} ms with pitfall {pitfall}")
         shown = stop
-        srt_text(cue[1:], n, settings, n == opened + 1 and len(cue) > 1 and cue[1].startswith("tfg - srt - "))
+        srt_text(text, n, settings, n == opened + 1 and text[:1] != [] and text[0].startswith("tfg - srt - "))
     if n == opened:
         fail("the file holds no subtitle of its own")
     ok(f"{n} subtitles, the last ends at {shown} ms")
 
 
+FASTQ_FIRST = "@PITFALL:1"
 FASTQ_PITFALLS = {
-    "at-sign-quality": ["@PITFALL:1", "ACGTACGT", "+", "@FFFFFFF"],
-    "duplicate-names": ["@PITFALL:1", "ACGTACGT", "+", "FFFFFFFF", "@PITFALL:1", "TTGGCCAA", "+", "FFFFFFFF"],
-    "empty-read": ["@PITFALL:1", "", "+", ""],
-    "lowercase-bases": ["@PITFALL:1", "acgtACGT", "+", "FFFFFFFF"],
-    "many-lines": ["@PITFALL:1", "ACGTACGT", "TTGGCCAA", "+", "FFFFFFFF", "FFFFFFFF"],
-    "other-name-after-plus": ["@PITFALL:1", "ACGTACGT", "+PITFALL:2", "FFFFFFFF"],
-    "quality-length": ["@PITFALL:1", "ACGTACGT", "+", "FFFFFFF"],
+    "at-sign-quality": [FASTQ_FIRST, "ACGTACGT", "+", "@FFFFFFF"],
+    "duplicate-names": [FASTQ_FIRST, "ACGTACGT", "+", "FFFFFFFF", FASTQ_FIRST, "TTGGCCAA", "+", "FFFFFFFF"],
+    "empty-read": [FASTQ_FIRST, "", "+", ""],
+    "lowercase-bases": [FASTQ_FIRST, "acgtACGT", "+", "FFFFFFFF"],
+    "many-lines": [FASTQ_FIRST, "ACGTACGT", "TTGGCCAA", "+", "FFFFFFFF", "FFFFFFFF"],
+    "other-name-after-plus": [FASTQ_FIRST, "ACGTACGT", "+PITFALL:2", "FFFFFFFF"],
+    "quality-length": [FASTQ_FIRST, "ACGTACGT", "+", "FFFFFFF"],
 }
-FASTQ_MARKS = {"binned": "#,:F", "full": "#7-<@BDEFGHIJ", "phred64": "BPX^acdefgh"}
+FASTQ_MARKS = {"binned": "#,:F", "full": "".join(chr(33 + q) for q in range(2, 42)), "phred64": "BPX^acdefgh"}
 
 
 def fastq_name(settings, n, end):
@@ -254,6 +265,30 @@ def fastq_name(settings, n, end):
         "sra": rf"(@SRR0000001\.{n})\.{end} {n}",
         "nanopore": rf"(@[0-9a-f]{{8}}-[0-9a-f]{{4}}-4[0-9a-f]{{3}}-8[0-9a-f]){end:02d}-\d{{12,}} runid=[0-9a-f]{{16}} ch=\d+ read={n}",
     }[settings.get("read_names", "illumina")]
+
+
+def fastq_length(settings):
+    """The fewest and the most bases a read may have."""
+    longest = int(settings.get("read_length", "150"))
+    return (longest + 1) // 2 if settings.get("trimmed") == "true" else longest, longest
+
+
+def fastq_read(read, n, end, settings):
+    """One read of four lines. Returns how many of its bases are unknown."""
+    name, bases, plus, quality = read
+    shortest, longest = fastq_length(settings)
+    scores = settings.get("quality_scores", "binned")
+    marks = set(FASTQ_MARKS[scores])
+    if not re.fullmatch(fastq_name(settings, n, end) + "(?: .*)?", name):
+        fail(f"read {n} is named {name[:90]!r}")
+    if not shortest <= len(bases) <= longest or len(quality) != len(bases) or plus != "+":
+        fail(f"read {n} has {len(bases)} bases and {len(quality)} qualities, and read_length is {longest}")
+    if set(bases) - set("ACGTN") or set(quality) - marks:
+        fail(f"read {n} holds {sorted(set(bases) - set('ACGTN'))} among its bases and {sorted(set(quality) - marks)} among its qualities")
+    lowest = min(marks) if scores != "phred64" else "B"
+    if any(b == "N" and q != lowest for b, q in zip(bases, quality)):
+        fail(f"read {n} has an unknown base that is not of the lowest quality")
+    return bases.count("N")
 
 
 def check_fastq(data, settings=None):
@@ -267,28 +302,20 @@ def check_fastq(data, settings=None):
         lines = pitfall_first(lines, FASTQ_PITFALLS[pitfall], pitfall)
         n = 2 if pitfall == "duplicate-names" else 1
     ends = 2 if settings.get("layout") == "interleaved" else 1
-    longest = int(settings.get("read_length", "150"))
-    shortest = (longest + 1) // 2 if settings.get("trimmed") == "true" else longest
-    marks = set(FASTQ_MARKS[settings.get("quality_scores", "binned")])
     if not lines or len(lines) % (4 * ends):
         fail(f"{len(lines)} lines are not whole reads of {4 * ends}")
     unknown = total = 0
+    seen = set()
     for at in range(0, len(lines), 4):
         end = at // 4 % ends + 1
         n += end == 1
-        name, bases, plus, quality = lines[at:at + 4]
-        if not re.fullmatch(fastq_name(settings, n, end) + "(?: .*)?", name):
-            fail(f"read {n} is named {name[:90]!r}")
-        if not shortest <= len(bases) <= longest or len(quality) != len(bases) or plus != "+":
-            fail(f"read {n} has {len(bases)} bases and {len(quality)} qualities, and read_length is {longest}")
-        if set(bases) - set("ACGTN") or set(quality) - marks:
-            fail(f"read {n} holds {sorted(set(bases) - set('ACGTN'))} among its bases and {sorted(set(quality) - marks)} among its qualities")
-        lowest = min(marks) if settings.get("quality_scores") != "phred64" else "B"
-        if "N" in bases and any(b == "N" and q != lowest for b, q in zip(bases, quality)):
-            fail(f"read {n} has an unknown base that is not of the lowest quality")
-        unknown += bases.count("N")
-        total += len(bases)
+        unknown += fastq_read(lines[at:at + 4], n, end, settings)
+        total += len(lines[at + 1])
+        seen.update(lines[at + 3])
     share = int(settings.get("unknown_bases", "0"))
     if (share == 0 and unknown) or (share == 100 and unknown != total) or (total > 20000 and abs(100 * unknown / total - share) > 5):
         fail(f"{unknown} of {total} bases are unknown and unknown_bases is {share}")
+    unused = set(FASTQ_MARKS[settings.get("quality_scores", "binned")]) - seen
+    if total > 20000 and share <= 50 and len(unused - {"#", "B"}) > 0:
+        fail(f"no base of {total} has the quality {sorted(unused)}")
     ok(f"{n} reads, {total} bases")

@@ -39,19 +39,15 @@ const (
 
 func init() {
 	entryfile.Register(format.Descriptor{
-		ID:         id,
-		Name:       "iCalendar",
-		Extension:  ".ics",
-		MediaType:  "text/calendar", // IANA, RFC 5545
-		Padding:    format.PaddingChannel{Name: "the description of the last event"},
-		Label:      format.LabelVisible,
-		Oracle:     "python-icalendar",
-		Properties: properties(),
-		Unsupported: []format.UnsupportedSetting{{
-			Name:    textenc.Setting,
-			Why:     core.Says("ics.IsUTF8ByIts", "a calendar is UTF-8 by its own specification, RFC 5545"),
-			Instead: core.Says("format.UseIniTxtOrXML", "Use ini, txt or xml for a file in another encoding."),
-		}},
+		ID:          id,
+		Name:        "iCalendar",
+		Extension:   ".ics",
+		MediaType:   "text/calendar", // IANA, RFC 5545
+		Padding:     format.PaddingChannel{Name: "the description of the last event"},
+		Label:       format.LabelVisible,
+		Oracle:      "python-icalendar",
+		Properties:  properties(),
+		Unsupported: entryfile.OneEncoding(core.Says("ics.IsUTF8ByIts", "a calendar is UTF-8 by its own specification, RFC 5545")),
 	}, layout)
 }
 
