@@ -140,3 +140,11 @@ func (v Values) Facts() map[string]any {
 	}
 	return facts
 }
+
+// NoEncoding is the refusal of the encoding setting by a format that takes
+// code_page instead, for this reason.
+func NoEncoding(why core.Said) []format.UnsupportedSetting {
+	return []format.UnsupportedSetting{{
+		Name: textenc.Setting, Why: why, Instead: core.Says("format.UseCodePage", "Use the code_page setting."),
+	}}
+}

@@ -8,6 +8,7 @@
 package bankdata
 
 import (
+	"slices"
 	"strconv"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
@@ -35,7 +36,7 @@ func Account(seed uint64, n int64) string {
 	// in one piece, because a large file asks for many.
 	number := append(make([]byte, 0, 40), Bank...)
 	number = strconv.AppendInt(number, 1_0000_0000_0000_0000+core.Drawn(seed, n, account, 1_0000_0000_0000_0000), 10)
-	number = append(append(number[:len(Bank)], number[len(Bank)+1:]...), "252100"...)
+	number = append(slices.Delete(number, len(Bank), len(Bank)+1), "252100"...)
 	left := int64(0)
 	for _, c := range number {
 		left = (left*10 + int64(c-'0')) % 97

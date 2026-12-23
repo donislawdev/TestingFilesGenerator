@@ -33,19 +33,15 @@ const (
 
 func init() {
 	entryfile.Register(format.Descriptor{
-		ID:         id,
-		Name:       "Elixir-0 payment orders",
-		Extension:  ".pli",
-		MediaType:  "text/plain", // nothing is registered for it, and it is plain text
-		Padding:    format.PaddingChannel{Name: "the title and the address of the last orders"},
-		Label:      format.LabelInternal,
-		Oracle:     "python-stdnum",
-		Properties: properties(),
-		Unsupported: []format.UnsupportedSetting{{
-			Name:    textenc.Setting,
-			Why:     core.Says("elixir0.BanksUseCodePages", "banks read payment orders in character sets of one byte a letter"),
-			Instead: core.Says("format.UseCodePage", "Use the code_page setting."),
-		}},
+		ID:          id,
+		Name:        "Elixir-0 payment orders",
+		Extension:   ".pli",
+		MediaType:   "text/plain", // nothing is registered for it, and it is plain text
+		Padding:     format.PaddingChannel{Name: "the title and the address of the last orders"},
+		Label:       format.LabelInternal,
+		Oracle:      "python-stdnum",
+		Properties:  properties(),
+		Unsupported: entryfile.NoEncoding(core.Says("elixir0.BanksUseCodePages", "banks read payment orders in character sets of one byte a letter")),
 	}, layout)
 }
 
