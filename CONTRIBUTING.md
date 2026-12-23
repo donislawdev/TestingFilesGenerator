@@ -131,9 +131,10 @@ whose test suites depend on it.
   to `main` directly, including by the maintainer.
 - Keep it to one subject. A pull request that fixes a bug and tidies three
   unrelated files is one that cannot be reviewed or reverted cleanly.
-- CI has to be green. It builds and tests on Windows, Linux and macOS, runs the
-  linters, and checks the dependency and supply chain gates. The `mutation`
-  workflow is not part of it: it runs every Sunday, and by hand on a branch.
+- CI has to be green. It builds and tests on Windows and Linux, scans for known
+  vulnerabilities, and runs the other checks your change needs, so a job marked
+  as skipped is not a problem. macOS and the full race detector run every
+  Sunday, and by hand on a branch. So does the `mutation` workflow.
 - The commit message and the pull request are public and permanent. Do not put
   anything in them you would not show a stranger.
 - Pull requests are merged by the maintainer, as a squash.

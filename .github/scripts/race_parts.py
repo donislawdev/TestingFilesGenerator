@@ -2,7 +2,8 @@
 
     race_parts.py split NAMES WEIGHTS PART PARTS > mine.txt
     race_parts.py unlisted WEIGHTS LOG
-    race_parts.py verdict WHAT JOBS
+    race_parts.py run --timeout 18m [--processes 3] [--cover] [--race]
+                      [--part I --parts N] [--near FOLDERS --budget SECONDS]
 
 split prints the names of NAMES (one per line, as go test -list gives them)
 that part PART of PARTS runs. The tests WEIGHTS names are laid out by their
@@ -15,19 +16,40 @@ unlisted reads the log of a part (go test -v) and fails when a test WEIGHTS
 does not name took UNLISTED_CEILING seconds or more. Such a test is laid out as
 if it were light, and the parts stop being even without anything saying so.
 
-verdict reads the jobs of a workflow run and fails unless every part of WHAT
-ran and passed. The checks main's rules require are those verdicts, because a
-part carries its number in its name and the rules name jobs.
+run is what the jobs of ci.yml call. It compiles the guards once, lays them out
+the same way and runs them in several processes at a time on one machine: a
+runner has four processors, and one process of the guards kept it 35 to 42%
+busy (2026-12-23), so two machines did what one can. It fails when a test
+fails, when a test it handed out never started, and when there was none to run.
+With --near it runs only the guards that use the folders named, the lightest
+first, as many as the budget holds. The weekly run takes all of them.
 
 They fail closed, with a sentence that names what to change: a weight for a
 test the binary does not list (renamed or removed), a line that is not a
 weight, a name given twice, no "unlisted" line, or a part outside the parts.
 """
 
+import argparse
+import concurrent.futures
 import math
+import os
+import pathlib
 import re
+import subprocess
 import sys
+import threading
+import time
 import zlib
+
+PACKAGE = "internal/guard"
+MODULE = "github.com/donislawdev/TestingFilesGenerator"
+WEIGHTS = ".github/race-weights"
+
+# Everything run writes goes here, and git ignores it: the guards read every
+# file git could commit, and their own logs carry paths of the machine.
+WORK = pathlib.Path("guard-parts")
+
+PRINTING = threading.Lock()
 
 # The weights list every test that took 10 s or more on the slowest processor
 # measured, so an unlisted test is under 10 s there, and no test measured took
@@ -40,8 +62,9 @@ UNLISTED_CEILING = 60.0
 # which ended the script with a traceback instead of passing the line by.
 TOP = re.compile(r"^--- (?:PASS|FAIL|SKIP): (\S+) \(([0-9]+(?:\.[0-9]+)?)s\)$")
 
-# A job of a part as ci.yml names it: "guards on windows-latest (part 1 of 2)".
-PART_NAME = re.compile(r"^(.+) \(part ([0-9]+) of ([0-9]+)\)$")
+STARTED = re.compile(r"^=== RUN   ([^/\s]+)\s*$", re.MULTILINE)
+FAILED = re.compile(r"^--- FAIL: (\S+)", re.MULTILINE)
+DECLARED = re.compile(r"^func ((?:Test|Fuzz|Example)\w*)\(", re.MULTILINE)
 
 
 def refuse(message):
@@ -145,41 +168,104 @@ def check_unlisted(weights_path, log_path):
                "as if they were light:\n%s\nAdd each line above to %s." % (UNLISTED_CEILING, lines, weights_path))
 
 
-def verdict(what, jobs_path):
-    """Fail unless every part of WHAT ran in this workflow and passed.
+def near_tests(names, unlisted, weights, folders, budget):
+    """The tests of the guard files that use one of these packages, the
+    lightest first, as many as fit in budget seconds of weight."""
+    wanted = ['"%s/%s' % (MODULE, folder) + '"' for folder in folders]
+    close = set()
+    for path in sorted(pathlib.Path(PACKAGE).glob("*_test.go")):
+        text = path.read_text(encoding="utf-8")
+        if folders == ["all"] or any(w in text for w in wanted):
+            close.update(DECLARED.findall(text))
+    close &= set(names)
+    if not close:
+        refuse("no guard uses %s, so the race detector would run nothing." % " ".join(folders))
+    chosen, spent = [], 0.0
+    for name in sorted(close, key=lambda n: (weights.get(n, unlisted), n)):
+        spent += weights.get(name, unlisted)
+        if spent > budget and chosen:
+            break
+        chosen.append(name)
+    print("near %s: %d of %d tests, the rest wait for the weekly run" % (" ".join(folders), len(chosen), len(close)))
+    return chosen
 
-    JOBS is the jobs of the run, a name and a conclusion to a line with a tab
-    between, as the verdict jobs of ci.yml ask the API for them. A part is a
-    job named WHAT (part I of N). Every N has to agree, every I below N has to
-    be there once, and every one has to have succeeded - a part that never ran
-    is as red as one that failed, because its tests ran nowhere.
-    """
-    found, counts = {}, set()
-    for line in read_lines(jobs_path, "list of jobs"):
-        name, _, conclusion = line.partition("\t")
-        named = PART_NAME.match(name.strip())
-        if not named or named.group(1) != what:
-            continue
-        part, parts = int(named.group(2)), int(named.group(3))
-        if part in found:
-            refuse("two jobs of this run are part %d of %s." % (part, what))
-        found[part] = conclusion.strip()
-        counts.add(parts)
-    if not found:
-        refuse("no job of this run is a part of %s, so nothing says its tests passed." % what)
-    if len(counts) != 1:
-        refuse("the parts of %s disagree about how many there are: %s." % (what, ", ".join(sorted(str(n) for n in counts))))
-    parts = counts.pop()
-    failed = False
-    for part in range(parts):
-        conclusion = found.get(part, "")
-        print("part %d of %d of %s: %s" % (part, parts, what, conclusion or "did not run in this workflow"))
-        failed = failed or conclusion != "success"
-    for part in sorted(p for p in found if p >= parts):
-        print("part %d of %s is past its %d parts, so the matrix and the number in the name disagree" % (part, what, parts))
-        failed = True
-    if failed:
-        sys.exit(1)
+
+def build(tags, race, cover):
+    """Compile the guards once and return the binary and the tests it lists."""
+    flags = ["-race"] if race else []
+    if cover:
+        flags += ["-covermode=atomic", "-coverpkg=./internal/...,./cmd/..."]
+    exe = WORK.resolve() / ("guard.test.exe" if os.name == "nt" else "guard.test")
+    subprocess.run(["go", "test", "-c", "-tags", tags, *flags, "-o", str(exe), "./" + PACKAGE + "/"], check=True)
+    listed = subprocess.run([str(exe), "-test.list", ".*"], cwd=PACKAGE, check=True, capture_output=True, text=True, encoding="utf-8")
+    names = [line for line in listed.stdout.split() if re.match(r"(Test|Fuzz|Example)", line)]
+    if not names:
+        refuse("the test binary listed no test. What it printed: " + listed.stdout)
+    return exe, names
+
+
+def run_share(exe, number, mine, timeout, cover):
+    """Run these tests in a process of their own. Returns what went wrong."""
+    listed, log = WORK / ("tests-%d.txt" % number), WORK / ("log-%d.txt" % number)
+    listed.write_text("\n".join(mine) + "\n", encoding="utf-8")
+    command = [str(exe), "-test.v", "-test.paniconexit0", "-test.timeout", timeout]
+    if cover:
+        command += ["-test.coverprofile", str((WORK / ("coverage-%d.out" % number)).resolve())]
+    began = time.monotonic()
+    with open(log, "wb") as out:
+        code = subprocess.run(command, cwd=PACKAGE, stdout=out, stderr=subprocess.STDOUT,
+                              env={**os.environ, "TFG_GUARD_PART": str(listed.resolve())}).returncode
+    text = log.read_text(encoding="utf-8", errors="replace")
+    wrong = ["%s failed" % name for name in FAILED.findall(text)]
+    missing = sorted(set(mine) - set(STARTED.findall(text)))
+    if missing:
+        wrong.append("%d tests were given to share %d and never started: %s" % (len(missing), number, " ".join(missing[:20])))
+    if code != 0 and not wrong:
+        wrong.append("share %d exited %d and no test in it says why, see its log above" % (number, code))
+    with PRINTING:
+        print(text)
+        print("share %d: %d tests, %.0f s, exit %d" % (number, len(mine), time.monotonic() - began, code), flush=True)
+    return wrong
+
+
+def run_guards(argv):
+    """Build the guards once and run them on this machine, several processes at a time."""
+    ap = argparse.ArgumentParser(prog="race_parts.py run")
+    ap.add_argument("--timeout", required=True, help="how long one process may take, as go test writes it")
+    ap.add_argument("--processes", type=int, default=3)
+    ap.add_argument("--part", type=int, default=0)
+    ap.add_argument("--parts", type=int, default=1)
+    ap.add_argument("--race", action="store_true")
+    ap.add_argument("--cover", action="store_true")
+    ap.add_argument("--near", default="", help="only the guards that use these folders, or all")
+    ap.add_argument("--budget", type=float, default=900, help="seconds of weight --near may take")
+    args = ap.parse_args(argv)
+    if args.processes < 1 or not 0 <= args.part < args.parts:
+        refuse("part %d of %d with %d processes does not exist." % (args.part, args.parts, args.processes))
+    WORK.mkdir(exist_ok=True)
+    tags = pathlib.Path(".github/build-tags").read_text(encoding="utf-8").strip()
+    exe, names = build(tags, args.race, args.cover)
+    unlisted, weights = read_weights(WEIGHTS)
+    lay_out(set(names), unlisted, weights, 1)
+    if args.near:
+        names = near_tests(names, unlisted, weights, args.near.split(), args.budget)
+        weights = {name: w for name, w in weights.items() if name in names}
+    # Three shares to a process, so the process that is done first takes the
+    # next one and nothing waits for the slowest third of the tests.
+    shares = args.parts * args.processes * 3
+    part_of, _ = lay_out(set(names), unlisted, weights, shares)
+    mine = {n: [name for name in names if part_of[name] == n] for n in range(args.part, shares, args.parts)}
+    mine = {n: tests for n, tests in mine.items() if tests}
+    if not mine:
+        refuse("part %d of %d was given no test. Use fewer parts." % (args.part, args.parts))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.processes) as pool:
+        wrong = [w for found in pool.map(lambda n: run_share(exe, n, mine[n], args.timeout, args.cover), mine) for w in found]
+    print("%d of %d tests ran in %d shares" % (sum(map(len, mine.values())), len(names), len(mine)))
+    if wrong:
+        refuse("\n".join(wrong))
+    if args.race:
+        for n in mine:
+            check_unlisted(WEIGHTS, WORK / ("log-%d.txt" % n))
 
 
 def main():
@@ -188,11 +274,11 @@ def main():
         split(*args[1:])
     elif len(args) == 3 and args[0] == "unlisted":
         check_unlisted(*args[1:])
-    elif len(args) == 3 and args[0] == "verdict":
-        verdict(*args[1:])
+    elif args and args[0] == "run":
+        run_guards(args[1:])
     else:
         refuse("usage: race_parts.py split NAMES WEIGHTS PART PARTS | race_parts.py unlisted WEIGHTS LOG"
-               " | race_parts.py verdict WHAT JOBS")
+               " | race_parts.py run --timeout 18m ...")
 
 
 if __name__ == "__main__":

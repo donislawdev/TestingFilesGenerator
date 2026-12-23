@@ -6,6 +6,7 @@ import (
 	"go/parser"
 	"go/token"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -415,72 +416,24 @@ func onlyCancellation(s *ast.SelectStmt) bool {
 }
 
 // TestTheRaceDetectorIsRunForEveryFileThatDeclaresConcurrency ties the map
-// above to the list in .github/workflows/ci.yml that decides whether the race
-// detector job runs at all.
+// above to the list in .github/scripts/touched.py that decides whether a pull
+// request runs the race detector, and over which package.
 //
-// Why there are two lists. The detector does not run on every push - it was
-// measured at 10m31s on 2026-08-20 and given its own job with its own trigger.
-// That trigger is a literal list of file names inside the workflow, and it is a
-// second copy of the map above.
-//
-// The workflow used to claim the two could not drift, on the reasoning that a
-// file growing a goroutine reddens the map guard before it gets that far. That
-// is true only while the file is MISSING from the map. Adding it - which is
-// exactly what the map guard's own message tells somebody to do - turns that
-// guard green and leaves this question to nobody. So the list could fall behind
-// precisely when it mattered: concurrency living in a file the detector is
-// never run for, with the job reporting "skipped" and looking like a decision.
-//
-// Found on 2026-09-05 while adding internal/audit/parallel.go, by walking into
-// it. This is the mechanism rather than the warning.
-//
-// A file watched but not declared is fine and is not reported. go.mod is
-// exactly that: a toolchain or dependency change can alter what the detector
-// sees without one of our own lines moving.
+// There are two lists because the map is Go and the question is asked before
+// anything is compiled. Adding a file to the map alone would leave it green
+// here and the detector skipped for that file, which reads like a decision
+// rather than a gap.
 func TestTheRaceDetectorIsRunForEveryFileThatDeclaresConcurrency(t *testing.T) {
-	path := filepath.Join(repoRoot(t), ".github", "workflows", "ci.yml")
-	body, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatalf("read %s: %v", path, err)
-	}
-
-	// Asserted rather than assumed. A guard that quietly finds nothing to
-	// compare is green about a question it never asked - and this whole test
-	// exists because a claim about drift went unchecked.
-	const marker = "watched='"
-	start := strings.Index(string(body), marker)
-	if start < 0 {
-		t.Fatalf("%s no longer sets %s, so nothing states which files the race detector runs for",
-			path, strings.TrimSuffix(marker, "='"))
-	}
-	rest := string(body)[start+len(marker):]
-	end := strings.Index(rest, "'")
-	if end < 0 {
-		t.Fatalf("the %s list in %s is never closed", strings.TrimSuffix(marker, "='"), path)
-	}
-	watched := strings.Fields(rest[:end])
-	if len(watched) == 0 {
-		t.Fatalf("the race detector trigger in %s watches nothing at all", path)
-	}
-
-	listed := make(map[string]bool, len(watched))
-	for _, f := range watched {
-		listed[f] = true
-	}
-
-	var missing []string
+	python := pythonForGate(t)
 	for file := range mayBeConcurrent {
-		if !listed[file] {
-			missing = append(missing, file)
+		answer := touchedAnswer(t, python, file)
+		if answer["race"] != "true" || answer["near"] != path.Dir(file) {
+			t.Errorf("%s declares concurrency, and a change of it answers race=%s near=%q.\n"+
+				"The detector is the only thing in this project that sees a data race. Add the file to CONCURRENT in .github/scripts/touched.py.",
+				file, answer["race"], answer["near"])
 		}
 	}
-	sort.Strings(missing)
-
-	if len(missing) > 0 {
-		t.Errorf("%d file(s) declare concurrency and the race detector is not run for them:\n  %s\n\n"+
-			"The detector is the only thing in this project that sees a data race. A file that may run\n"+
-			"beside itself and is not on the trigger list gets a job that reports \"skipped\", which reads\n"+
-			"like a decision rather than a gap. Add it to the watched list in %s.",
-			len(missing), strings.Join(missing, "\n  "), path)
+	if answer := touchedAnswer(t, python, "internal/format/png/png.go"); answer["race"] != "false" {
+		t.Error("a file that declares no concurrency runs the race detector too, so the check above proves nothing")
 	}
 }

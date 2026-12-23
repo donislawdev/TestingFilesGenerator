@@ -54,12 +54,17 @@ func TestTheSuiteRunsOncePerChange(t *testing.T) {
 			"fork would go unchecked, and the contexts the branch ruleset requires " +
 			"would never report, so nothing could be merged.")
 	}
+	// A push that replaces another ends its run. Only on a pull request: the
+	// group of any other run is its own, so nothing ends a run on main.
+	if !strings.Contains(head, "group: ci-${{ github.event.pull_request.number || github.run_id }}\n  cancel-in-progress: true") {
+		t.Error("ci.yml does not end the run of code a new push to a pull request has replaced, " +
+			"or it can end one on main. An account has 20 jobs at a time for all of its repositories.")
+	}
 }
 
 // The race detector is asked about the right pair of commits.
 //
-// It runs when one of the three files concurrency lives in has changed, decided
-// on 2026-08-20 after it measured 10m31s against about a minute for the rest.
+// It runs when a file concurrency lives in has changed, decided on 2026-08-20.
 // The comparison used `github.event.before`, which belongs to a push and is
 // empty on a pull request - so from the day this project started taking pull
 // requests, every one of them answered "touched" and the detector was back to

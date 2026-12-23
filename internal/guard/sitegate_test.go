@@ -70,6 +70,12 @@ func TestTheSiteWaitsForEveryJobOfCIButTheOnesOnMacOS(t *testing.T) {
 		{"no verdict outside macOS", []string{
 			"guards on ubuntu-latest (part 0 of 2)\tsuccess\tubuntu-latest",
 			"test on macos-latest\tsuccess\tubuntu-latest"}, head, hold},
+		{"a pull request already passed with the files", []string{
+			"test on the pull request, file for file\tsuccess\tubuntu-latest",
+			"test on ${{ matrix.os }}\tskipped\t", "linters\tskipped\t"}, head, publish},
+		{"every job was skipped", []string{
+			"test on the pull request, file for file\tskipped\t",
+			"test on ${{ matrix.os }}\tskipped\t", "linters\tskipped\t"}, head, hold},
 		{"main has moved past the commit", green, "2222222", hold},
 		{"no job at all", nil, head, 2},
 		{"a line without a conclusion", []string{"linters"}, head, 2},
