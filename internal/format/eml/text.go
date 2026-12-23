@@ -34,38 +34,13 @@ const (
 	international = polish + " " + japanese
 )
 
-// singleByte is how ISO-8859-2 and Windows-1250 write the letters of the
-// Polish line, checked against Python's codecs on 2026-10-13
-// (docs/EML-2-2026-10-13.md section 7) rather than written from memory. Every
-// other character of the line is ASCII.
-var singleByte = map[string]map[rune]byte{
-	CharsetLatin2: {
-		'ą': 0xb1, 'ć': 0xe6, 'ę': 0xea, 'ł': 0xb3, 'ń': 0xf1, 'ó': 0xf3, 'ś': 0xb6, 'ź': 0xbc, 'ż': 0xbf,
-	},
-	CharsetWindows1250: {
-		'ą': 0xb9, 'ć': 0xe6, 'ę': 0xea, 'ł': 0xb3, 'ń': 0xf1, 'ó': 0xf3, 'ś': 0x9c, 'ź': 0x9f, 'ż': 0xbf,
-	},
-}
-
 // encodedLine is the international line in the character set the text is
 // written in.
 func (s settings) encodedLine() string {
-	table, ok := singleByte[s.charset]
-	if !ok {
-		return international
+	if textenc.HasPage(s.charset) {
+		return textenc.InPage(s.charset, polish)
 	}
-	out := make([]byte, 0, len(polish))
-	for _, r := range polish {
-		b, known := table[r]
-		if r < 0x80 {
-			b, known = byte(r), true
-		}
-		if !known {
-			panic(fmt.Sprintf("eml: %q has no byte in %s", r, s.charset))
-		}
-		out = append(out, b)
-	}
-	return string(out)
+	return international
 }
 
 // words are lower case and plain, so no line of the text can begin with
@@ -119,7 +94,7 @@ func (s settings) htmlInternationalLine() string {
 	// the line 83 characters, past the 78 RFC 5322 asks for, and 8bit has no
 	// soft line break to keep it under (measured by the structural checker).
 	// A line break inside a paragraph is white space, as the space it replaces.
-	if _, single := singleByte[s.charset]; single {
+	if textenc.HasPage(s.charset) {
 		return s.textLine(`<p><span lang="pl">` + s.encodedLine() + `</span></p>`)
 	}
 	return s.textLine(`<p><span lang="pl">`+polish+`</span>`) + s.textLine(`<span lang="ja">`+japanese+`</span></p>`)

@@ -369,6 +369,28 @@ targets:
     expected: accept
     properties:
       line_ending: lf
+  - id: line_endings_elixir0_crlf
+    format: elixir0
+    count: 1
+    size: 4096
+    name: crlf.pli
+    group: line-endings
+    purpose: An Elixir-0 payment orders file whose lines end in CR LF, the ending this format uses. Your reader should take it.
+    expected: accept
+    properties:
+      line_ending: crlf
+  - id: line_endings_elixir0_lf
+    format: elixir0
+    count: 1
+    size: 4096
+    name: lf.pli
+    group: line-endings
+    purpose: "An Elixir-0 payment orders file whose lines end in LF, while this format uses CR LF. Some readers refuse it and some read it wrong - check that yours reads every line right or refuses the file clearly."
+    expected:
+      outcome: unspecified
+      reason: content_malformed
+    properties:
+      line_ending: lf
   - id: line_endings_env_crlf
     format: env
     count: 1
@@ -473,6 +495,50 @@ targets:
     group: line-endings
     purpose: "A Server and application log file whose lines end in LF. Your reader should take it - both endings are legal, and a reader that expects the other one sees a single long line or an empty one after each."
     expected: accept
+    properties:
+      line_ending: lf
+  - id: line_endings_mt940_crlf
+    format: mt940
+    count: 1
+    size: 4096
+    name: crlf.sta
+    group: line-endings
+    purpose: A MT940 bank statement file whose lines end in CR LF, the ending this format uses. Your reader should take it.
+    expected: accept
+    properties:
+      line_ending: crlf
+  - id: line_endings_mt940_lf
+    format: mt940
+    count: 1
+    size: 4096
+    name: lf.sta
+    group: line-endings
+    purpose: "A MT940 bank statement file whose lines end in LF, while this format uses CR LF. Some readers refuse it and some read it wrong - check that yours reads every line right or refuses the file clearly."
+    expected:
+      outcome: unspecified
+      reason: content_malformed
+    properties:
+      line_ending: lf
+  - id: line_endings_nacha_crlf
+    format: nacha
+    count: 1
+    size: 4096
+    name: crlf.ach
+    group: line-endings
+    purpose: A NACHA ACH payment file file whose lines end in CR LF, the ending this format uses. Your reader should take it.
+    expected: accept
+    properties:
+      line_ending: crlf
+  - id: line_endings_nacha_lf
+    format: nacha
+    count: 1
+    size: 4096
+    name: lf.ach
+    group: line-endings
+    purpose: "A NACHA ACH payment file file whose lines end in LF, while this format uses CR LF. Some readers refuse it and some read it wrong - check that yours reads every line right or refuses the file clearly."
+    expected:
+      outcome: unspecified
+      reason: content_malformed
     properties:
       line_ending: lf
   - id: line_endings_srt_crlf

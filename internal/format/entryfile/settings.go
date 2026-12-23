@@ -79,13 +79,13 @@ type Values struct {
 	stated   map[string]string
 }
 
-// read reads the settings of a request.
+// Read reads the settings of a request.
 //
 // A value outside the declaration has already been refused by the registry.
 // The check stays here because a guard calls Plan directly, and a generator
 // that trusts its input is one registry change away from writing a file nobody
 // ordered.
-func read(id string, props map[string]string, declared []format.Property) (Values, error) {
+func Read(id string, props map[string]string, declared []format.Property) (Values, error) {
 	v := Values{declared: declared, stated: make(map[string]string, len(declared))}
 	for _, p := range declared {
 		value, err := format.ValueOf(id, props, p)
@@ -125,6 +125,9 @@ func (v Values) EOL() string {
 func (v Values) Facts() map[string]any {
 	facts := make(map[string]any, len(v.declared)+1)
 	facts["encoding"] = "utf-8"
+	if page := v.Of(textenc.SettingPage); page != "" {
+		facts["encoding"] = page
+	}
 	for _, p := range v.declared {
 		switch p.Kind {
 		case format.PropertyInt:
@@ -136,4 +139,12 @@ func (v Values) Facts() map[string]any {
 		}
 	}
 	return facts
+}
+
+// NoEncoding is the refusal of the encoding setting by a format that takes
+// code_page instead, for this reason.
+func NoEncoding(why core.Said) []format.UnsupportedSetting {
+	return []format.UnsupportedSetting{{
+		Name: textenc.Setting, Why: why, Instead: core.Says("format.UseCodePage", "Use the code_page setting."),
+	}}
 }

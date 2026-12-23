@@ -5,98 +5,9 @@
 # The rule is to raise what can be raised - pull request #181 fixed thirty
 # findings rather than listing them here. An entry belongs here only when no
 # version anybody can install has the fix.
-
-# mcp 1.29.0, in requirements-semgrep.txt for the scanner and nothing else.
 #
-# Every semgrep release, 1.181.0 of 2026-10-14 included, asks for mcp==1.29.0
-# exactly, so no set pip can install holds the fixed 1.30.0. Dependabot's own
-# security update said the same on 2026-10-15: latest resolvable 1.29.0, lowest
-# fixed 1.30.0.
-#
-# The advisory is about an MCP server over Streamable HTTP keeping its sessions
-# without bound. The job runs `semgrep scan` and nothing else, which starts no
-# server and listens nowhere, on a runner that lives for one scan.
-#
-# When semgrep moves to a fixed mcp, Dependabot brings that release as a pull
-# request against requirements-semgrep.in, and this entry has nothing left to
-# hide - remove it then. If that has not happened by the date below, the weekly
-# scan goes red again, which is the reminder.
-#
-# The reminder came on 2026-11-16, and semgrep 1.185.0 of 2026-11-10, the
-# newest on PyPI that day, still asked for mcp==1.29.0. Every date in this
-# file moved four weeks on. It came again on 2026-12-14, and semgrep 1.189.0
-# of 2026-12-09, the newest on PyPI on 2026-12-15, still asks for mcp==1.29.0
-# and wcmatch~=8.3, so every date moved four weeks on once more.
-[[IgnoredVulns]]
-id = "GHSA-84m7-p3x7-pcfv"
-ignoreUntil = 2027-01-11
-reason = "semgrep pins mcp==1.29.0 in every release, and the advisory is about an MCP HTTP server, which semgrep scan never starts"
-
-# Three more advisories against mcp 1.29.0, published 2026-11-02, all fixed in
-# the same 1.30.0 as the first entry above.
-#
-# semgrep 1.183.0 of 2026-10-29, the newest, still asks for mcp==1.29.0, so no
-# set pip can install holds the fix. Nor can mcp be left out of the install:
-# semgrep's command line imports mcp.server.auth.settings when it starts, and
-# without the package `semgrep --version` itself fails (measured 2026-11-03 in
-# python:3.14-slim with this directory's requirements).
-#
-# Two are about the MCP client - its HTTP transports following a redirect to
-# another host with the request's headers and body, and its fetching of $ref
-# addresses a server names in an output schema. The third is about an MCP
-# server accepting a bearer token issued for a different resource server. The
-# job runs `semgrep scan` and nothing else, which starts neither a client nor
-# a server, on a runner that lives for one scan.
-#
-# The same date as the entries above: all of them wait on a semgrep that moves
-# its pin, and all of them come back on one reminder.
-[[IgnoredVulns]]
-id = "GHSA-5h93-6whr-6q8j"
-ignoreUntil = 2027-01-11
-reason = "semgrep pins mcp==1.29.0 in every release, and the advisory is about the MCP client following cross-origin redirects, which semgrep scan never starts"
-
-[[IgnoredVulns]]
-id = "GHSA-rwrf-2pqf-9j8j"
-ignoreUntil = 2027-01-11
-reason = "semgrep pins mcp==1.29.0 in every release, and the advisory is about the MCP client fetching server-chosen $ref addresses, which semgrep scan never starts"
-
-[[IgnoredVulns]]
-id = "GHSA-w4fh-qvv9-3v23"
-ignoreUntil = 2027-01-11
-reason = "semgrep pins mcp==1.29.0 in every release, and the advisory is about an MCP server checking bearer tokens, which semgrep scan never starts"
-
-# Two more, published 2026-11-20 and read 2026-11-24. semgrep 1.186.0, the
-# newest that day, still asks for mcp==1.29.0 and for wcmatch~=8.3, so no set
-# pip can install holds either fix (mcp 1.30.0, wcmatch 11.2).
-#
-# The mcp one is about an MCP client over HTTP sending its OAuth credentials
-# to an authorization server the MCP server names. semgrep scan starts no MCP
-# client and holds no OAuth credentials.
-#
-# The wcmatch one is a slow match: a pattern with several stars takes minutes
-# to reject a crafted name of 255 bytes. semgrep matches its include and
-# exclude patterns against the paths of the tree it scans, so the only names
-# it sees are the files of the change under review. The most a crafted name
-# can do is slow the scan of the change that adds it, and the job's
-# timeout-minutes of 15 ends that. The job holds no secret.
-[[IgnoredVulns]]
-id = "GHSA-qx49-fqc8-xw99"
-ignoreUntil = 2027-01-11
-reason = "semgrep pins mcp==1.29.0 in every release, and the advisory is about an MCP client sending OAuth credentials, which semgrep scan never starts"
-
-[[IgnoredVulns]]
-id = "GHSA-53pm-wgxf-c6qf"
-ignoreUntil = 2027-01-11
-reason = "semgrep asks for wcmatch~=8.3 and the fix is in 11.2. The advisory is a slow match of crafted file names, and semgrep scan only matches the paths of the tree it scans, under a 15 minute job timeout"
-
-# The same slow match for patterns with several `**`, published and read on
-# 2026-12-22. The fix is in wcmatch 13.0.0, and semgrep 1.190.0, the newest that
-# day, still asks for wcmatch~=8.3. What a crafted name can do is what stands
-# above: slow the scan of the change that adds it, for 15 minutes at most.
-[[IgnoredVulns]]
-id = "GHSA-5fhc-4v76-7q52"
-ignoreUntil = 2027-01-11
-reason = "semgrep asks for wcmatch~=8.3 and the fix is in 13.0.0. The advisory is a slow match of crafted file names, and semgrep scan only matches the paths of the tree it scans, under a 15 minute job timeout"
+# What semgrep installs is not scanned at all. The workflows take its list out
+# first and say why (.github/workflows/osv-pull-request.yml).
 
 # Pillow 13.0.0, in requirements-oracle.txt for reading back the pictures tfg
 # made. Published and read 2026-12-22: every version up to 13.0.0 is affected
@@ -112,5 +23,5 @@ reason = "semgrep asks for wcmatch~=8.3 and the fix is in 13.0.0. The advisory i
 # out with it.
 [[IgnoredVulns]]
 id = "GHSA-rr9w-vmjp-9cg9"
-ignoreUntil = 2027-01-11
+effectiveUntil = 2027-01-11
 reason = "no release of Pillow has the fix before 13.1.0, and the advisory is about ImageMath, which nothing here calls"

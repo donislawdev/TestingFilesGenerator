@@ -4803,9 +4803,9 @@ MUTATIONS = [
     ),
     (
         "windows-1250 writes the s with an acute the way iso-8859-2 does",
-        "internal/format/eml/text.go",
-        "'ś': 0x9c",
-        "'ś': 0xb6",
+        "internal/format/textenc/pages.go",
+        "\\xa5\\xb9\\xc6\\xe6\\xca\\xea\\xa3\\xb3\\xd1\\xf1\\xd3\\xf3\\x8c\\x9c\\x8f\\x9f\\xaf\\xbf",
+        "\\xa5\\xb9\\xc6\\xe6\\xca\\xea\\xa3\\xb3\\xd1\\xf1\\xd3\\xf3\\x8c\\xb6\\x8f\\x9f\\xaf\\xbf",
         "TestTheCharsetsWriteTheLettersTheyDifferIn",
     ),
     (

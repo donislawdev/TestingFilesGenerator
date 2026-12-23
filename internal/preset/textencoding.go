@@ -293,6 +293,13 @@ func endingOutcome(desc format.Descriptor, usual bool) (outcome, reason string) 
 	return "unspecified", "content_malformed"
 }
 
+// endingsOf is the line endings a format can be written with. nacha can be
+// written with none at all, which is one long line rather than an ending to ask
+// a reader about.
+func endingsOf(p format.Property) []string {
+	return slices.DeleteFunc(slices.Clone(p.Choices), func(name string) bool { return endingNames[name] == "" })
+}
+
 // lineEndingCells is the other half, and it is a separate half rather than a
 // second axis of the first.
 //
@@ -305,7 +312,7 @@ func lineEndingCells() []textFile {
 	var out []textFile
 	for _, desc := range carrying(lineEndingSetting) {
 		ending, _ := declared(desc, lineEndingSetting)
-		for _, name := range ending.Choices {
+		for _, name := range endingsOf(ending) {
 			outcome, reason := endingOutcome(desc, name == ending.Default)
 			out = append(out, textFile{
 				desc:     desc,
@@ -393,18 +400,25 @@ func appendUnseen(out []string, seen map[string]bool, more []string) []string {
 // its twenty files still looks like a set, and the four that are missing are
 // whichever ones the reader was weakest at. The floor named is the highest of
 // them, because raising the sample to the first one would only produce the next
-// refusal.
+// refusal. A ceiling is the lowest one, for the same reason.
 func roomEnough(files []textFile, size int64) error {
-	var floor int64
-	var tallest textFile
+	var floor, ceiling int64
+	var tallest, shortest textFile
 	for _, f := range files {
-		r := format.Request{Label: true, Properties: f.props}
-		r.Bytes = size
-		if _, err := f.desc.Plan(r); err == nil {
-			continue
+		least, most := outOfReach(f, size)
+		if least > floor {
+			floor, tallest = least, f
 		}
-		if need := format.SmallestRemembered(f.desc, r); need > floor {
-			floor, tallest = need, f
+		if most > 0 && (ceiling == 0 || most < ceiling) {
+			ceiling, shortest = most, f
+		}
+	}
+	if ceiling > 0 {
+		return &ImpossibleError{
+			Preset:  encodingID,
+			Setting: sampleParam,
+			Detail:  core.Says("preset.WrittenAsCannotBeLargerThan", "%s written as %s cannot be larger than %d B, and every file of this set is the same size", core.A("ID", strings.ToUpper(shortest.desc.ID)), core.A("Label", shortest.label), core.A("Ceiling", ceiling)),
+			Hint:    core.Says("preset.UseASettingOfAtMost", "Use a {setting} of %d B or less.", core.A("Most", ceiling)),
 		}
 	}
 	if floor == 0 {
@@ -416,6 +430,21 @@ func roomEnough(files []textFile, size int64) error {
 		Detail:  core.Says("preset.WrittenAsCannotBeSmallerThan", "%s written as %s cannot be smaller than %d B, and every file of this set is the same size", core.A("ID", strings.ToUpper(tallest.desc.ID)), core.A("Label", tallest.label), core.A("Floor", floor)),
 		Hint:    core.Says("preset.SetTheSettingToBOr2", "Set the {setting} to %d B or more.", core.A("Floor", floor)),
 	}
+}
+
+// outOfReach is the smallest size a file takes when this one is too small for
+// it, or the largest when it is too large. Both are 0 when the size will do.
+func outOfReach(f textFile, size int64) (least, most int64) {
+	r := format.Request{Bytes: size, Label: true, Properties: f.props}
+	_, err := f.desc.Plan(r)
+	if err == nil {
+		return 0, 0
+	}
+	var above *format.AboveMaximumError
+	if errors.As(err, &above) {
+		return 0, above.Maximum
+	}
+	return format.SmallestRemembered(f.desc, r), 0
 }
 
 // saidAboutTheEncodingSet names what the set does not hold.

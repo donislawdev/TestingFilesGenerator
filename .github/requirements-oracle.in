@@ -7,7 +7,9 @@
 # same interpreter. Neither is linked into either binary, and go.mod never sees
 # them. The rest read the text files made of whole entries, a package each
 # (docs/TEXT-FORMATS-2026-12-23.md section 2): python-dotenv .env files, pysubs2
-# subtitles, icalendar calendars, vobject contacts and Biopython reads.
+# subtitles, icalendar calendars, vobject contacts and Biopython reads, mt-940
+# bank statements and python-stdnum the account and tax numbers of payment
+# orders.
 #
 # The first two were installed with no version until 2026-12-21, so a release of either
 # could turn a build red on a commit that changed nothing, and nobody would have
@@ -19,6 +21,8 @@
 # python-dotenv BSD-3-Clause, pysubs2 MIT, icalendar BSD-2-Clause, vobject
 # Apache-2.0, Biopython its own licence agreement, a permissive one. They bring
 # python-dateutil BSD-3-Clause, tzdata Apache-2.0, pytz MIT and six MIT.
+# The same day, from the licence files in the packages: mt-940 BSD-3-Clause,
+# python-stdnum LGPL-2.1-or-later.
 #
 # requirements-oracle.txt next to this file is compiled from it by pip-compile,
 # the same way requirements-semgrep.txt is, so Dependabot proposes a set pip can
@@ -29,8 +33,10 @@
 #   docker run --rm -v "$PWD/.github:/w" -w /w python:3.14-slim sh -c "pip install -q pip==26.1.1 pip-tools==7.5.3 && pip-compile --generate-hashes --strip-extras --no-emit-index-url --output-file=requirements-oracle.txt requirements-oracle.in"
 biopython==1.89
 icalendar==7.3.3
+mt-940==5.1.3
 pillow==13.0.0
 pysubs2==1.9.1
 python-dotenv==1.2.4
+python-stdnum==2.2
 shapely==2.2.0
 vobject==0.9.13

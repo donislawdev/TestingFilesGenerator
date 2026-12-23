@@ -445,7 +445,7 @@ func TestAnSVGDrawingCarriesRealShapes(t *testing.T) {
 // completeness has to run FROM THE SOURCE towards the list. Walking the entries
 // already written down cannot, by construction, find what is missing from them.
 var textFormats = []string{"txt", "md", "log", "csv", "json", "xml", "html", "svg", "yaml", "toml", "geojson", "eml", "rtf", "otlp", "json-base64",
-	"env", "ini", "srt", "ics", "vcf", "fastq"}
+	"env", "ini", "srt", "ics", "vcf", "fastq", "mt940", "elixir0", "nacha"}
 
 var binaryFormats = []string{"avif", "bmp", "docx", "gif", "ico", "jpg", "jxl", "mp4", "multipart", "pdf", "png", "pptx", "targz", "tiff", "wav", "webm", "webp", "xlsx", "zip"}
 

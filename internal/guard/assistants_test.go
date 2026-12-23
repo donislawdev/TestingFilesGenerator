@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -314,10 +315,17 @@ func TestTwoProgramsChangingThePermissionLoseNothing(t *testing.T) {
 		all.Go(func() {
 			for i := range each {
 				folder := filepath.Join(base, fmt.Sprintf("%d-%d", p, i))
-				if _, err := store.Change(func(set assistants.Settings, unusable error) (assistants.Settings, error) {
+				open := func(set assistants.Settings, unusable error) (assistants.Settings, error) {
 					set.Read = true
 					return set.With(folder), unusable
-				}); err != nil {
+				}
+				_, err := store.Change(open)
+				// On a busy machine one program can wait its whole time for a
+				// turn. It is told so and asks again, which loses nothing.
+				for tries := 1; tries < 5 && errors.Is(err, fs.ErrExist); tries++ {
+					_, err = store.Change(open)
+				}
+				if err != nil {
 					t.Errorf("%s: %v", folder, err)
 				}
 			}

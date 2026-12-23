@@ -20,7 +20,7 @@ import (
 
 // entryFormats are the text files made of whole entries, which share one
 // mechanism (internal/format/entryfile) and so share these guards.
-var entryFormats = []string{"env", "ini", "srt", "ics", "vcf", "fastq"}
+var entryFormats = []string{"env", "ini", "srt", "ics", "vcf", "fastq", "mt940", "elixir0", "nacha"}
 
 // everyValue is one map for every value of every setting a format declares,
 // read from the registry, so a setting added tomorrow is asked about without a
@@ -41,6 +41,9 @@ func settingValues(p format.Property) []string {
 		return []string{"false", "true"}
 	case format.PropertyInt:
 		return []string{strconv.FormatInt(p.Min, 10), strconv.FormatInt(p.Max, 10)}
+	case format.PropertyText:
+		// The one text these formats take is a day. The last one is a leap day.
+		return []string{"2000-01-01", "2099-12-31", "2028-02-29"}
 	default:
 		return p.Choices
 	}
@@ -88,12 +91,21 @@ func entryFile(t *testing.T, d format.Descriptor, size int64, seed uint64, props
 // from its own refusal of one byte less than anything.
 func smallestEntry(t *testing.T, d format.Descriptor, props map[string]string) int64 {
 	t.Helper()
-	_, err := d.Plan(format.Request{Bytes: 4, Properties: props})
-	var small *format.BelowMinimumError
-	if !errors.As(err, &small) {
-		t.Fatalf("%s with %v answered 4 B with %v rather than with its smallest size", d.ID, props, err)
+	least := int64(0)
+	// The size a refusal names is the one the next run is given, so it has to
+	// be the same whatever the file is filled with.
+	for seed := range uint64(60) {
+		_, err := d.Plan(format.Request{Bytes: 4, Seed: seed, Properties: props})
+		var small *format.BelowMinimumError
+		if !errors.As(err, &small) {
+			t.Fatalf("%s with %v answered 4 B with %v rather than with its smallest size", d.ID, props, err)
+		}
+		if seed > 0 && small.Minimum != least {
+			t.Fatalf("%s with %v needs %d B with one seed and %d B with another", d.ID, props, least, small.Minimum)
+		}
+		least = small.Minimum
 	}
-	return small.Minimum
+	return least
 }
 
 // Every setting makes the file it says it makes, at the smallest size, just
@@ -121,11 +133,11 @@ func judgeEntryFiles(t *testing.T, d format.Descriptor, cases []map[string]strin
 	t.Helper()
 	dir := t.TempDir()
 	// The canaries, read before anything else: a file with its last byte gone,
-	// and a whole one the checker is told was ordered with other line endings.
+	// and a whole one the checker is told was ordered otherwise.
 	whole := entryFile(t, d, smallestEntry(t, d, nil)+2000, 1, nil, true)
 	asked := []oracle.StrictRequest{
 		{Format: d.ID, Path: filepath.Join(dir, "cut")},
-		{Format: d.ID, Path: filepath.Join(dir, "other"), Settings: map[string]string{"line_ending": otherLineEnding(t, d)}},
+		{Format: d.ID, Path: filepath.Join(dir, "other"), Settings: otherThanMade(t, d)},
 	}
 	for i, body := range [][]byte{whole[:len(whole)-1], whole} {
 		if err := os.WriteFile(asked[i].Path, body, 0o600); err != nil {
@@ -163,16 +175,16 @@ func judgeEntryFiles(t *testing.T, d format.Descriptor, cases []map[string]strin
 	t.Logf("%d files judged", len(answers))
 }
 
-// otherLineEnding is the line ending this format does not write by itself.
-func otherLineEnding(t *testing.T, d format.Descriptor) string {
+// otherThanMade is a line ending this format does not write by itself.
+func otherThanMade(t *testing.T, d format.Descriptor) map[string]string {
 	t.Helper()
 	for _, p := range d.Properties {
 		if p.Name == "line_ending" {
-			return p.Choices[(slices.Index(p.Choices, p.Default)+1)%len(p.Choices)]
+			return map[string]string{p.Name: p.Choices[(slices.Index(p.Choices, p.Default)+1)%len(p.Choices)]}
 		}
 	}
 	t.Fatalf("%s has no line_ending", d.ID)
-	return ""
+	return nil
 }
 
 // refusedBy is the pitfalls the reference tool of a format refuses. They are
@@ -184,6 +196,10 @@ var refusedBy = map[string][]string{
 	"ics":   {"end-before-start", "no-dtstamp", "no-uid", "repeated-uid"},
 	"vcf":   {"no-fn"},
 	"fastq": {"empty-read", "other-name-after-plus", "quality-length"},
+	"mt940": {"dot-in-amount", "missing-statement"},
+	// Every one of them, because no bank should pay any.
+	"nacha":   {"wrong-batch-number", "wrong-check-digit", "wrong-hash", "wrong-total"},
+	"elixir0": {"comma-in-amount", "impossible-date", "long-title", "quote-in-name", "wrong-check-digits", "zero-amount"},
 }
 
 // spoiledEnvIsRefused is the canary of the one format whose reader refuses no

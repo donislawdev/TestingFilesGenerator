@@ -26,6 +26,9 @@ type Layout struct {
 	Taken int64
 	// Entry is what one entry looks like.
 	Entry func(label string) Entry
+	// Records is the entries of a format that writes them itself, in place of
+	// Entry and Taken. See Limited.
+	Records func(label string) core.Record
 	// Why is the reason a file cannot be smaller than one entry.
 	Why core.Said
 	// Properties are what the manifest records about the file.
@@ -34,20 +37,29 @@ type Layout struct {
 	Notes []format.Note
 }
 
-// parts is a layout with the label settled.
+// parts is a layout with the label settled, as bytes of the file.
 type parts struct {
-	head  string
-	entry Entry
+	head, tail []byte
+	records    core.Record
 }
 
 func (l Layout) with(label string) parts {
-	return parts{head: l.Head(label), entry: l.Entry(label)}
+	p := parts{
+		head: l.Codec.Append(l.Codec.Preamble(), []byte(l.Head(label))),
+		tail: l.Codec.Append(nil, []byte(l.Tail)),
+	}
+	if l.Records != nil {
+		p.records = l.Records(label)
+		return p
+	}
+	first := l.Taken + 1
+	p.records = &entries{entry: l.Entry(label), codec: l.Codec, first: first, next: first}
+	return p
 }
 
 // smallest is the smallest file of these parts.
-func (l Layout) smallest(p parts) int64 {
-	source := int64(len(p.head)+len(l.Tail)) + p.entry.shortest()
-	return int64(len(l.Codec.Preamble())) + l.Codec.Cost(source)
+func (p parts) smallest() int64 {
+	return int64(len(p.head)+len(p.tail)) + p.records.Shortest()
 }
 
 // memo is what writing needs to lay the same file out again. The layout is not
@@ -66,8 +78,7 @@ func (l Layout) Plan(r format.Request) (format.Plan, error) {
 	if err := l.Codec.Check(l.Name, r.Bytes); err != nil {
 		return format.Plan{}, err
 	}
-	bare := l.with("")
-	least := l.smallest(bare)
+	least := l.with("").smallest()
 	if r.Bytes < least {
 		return format.Plan{}, &format.BelowMinimumError{
 			Format: l.Name, Requested: r.Bytes, Minimum: least,
@@ -79,7 +90,7 @@ func (l Layout) Plan(r format.Request) (format.Plan, error) {
 	label, cost := "", int64(0)
 	if r.Label {
 		label = r.LabelText(l.ID)
-		cost = l.smallest(l.with(label)) - least
+		cost = l.with(label).smallest() - least
 	}
 	p.Memo = memo{
 		id: l.ID, seed: r.Seed, settings: r.Properties,
@@ -100,7 +111,7 @@ func Register(d format.Descriptor, of func(v Values, r format.Request) (Layout, 
 	if err != nil {
 		panic(fmt.Sprintf("%s: the defaults make no file: %v", d.ID, err))
 	}
-	d.MinBytes = defaults.smallest(defaults.with(""))
+	d.MinBytes = defaults.with("").smallest()
 	d.Fidelity = format.FidelityFull
 	d.Determinism = format.DeterminismByte
 	d.Padding.Where = format.PlacementEnd
@@ -117,7 +128,7 @@ type generator struct {
 
 // layout is the file a request asks for.
 func (g generator) layout(r format.Request) (Layout, error) {
-	v, err := read(g.id, r.Properties, g.settings)
+	v, err := Read(g.id, r.Properties, g.settings)
 	if err != nil {
 		return Layout{}, err
 	}
@@ -141,16 +152,13 @@ func (g generator) Write(ctx context.Context, w io.Writer, p format.Plan) error 
 	if err != nil {
 		return err
 	}
-	laid, codec := l.with(m.label), l.Codec
-	head := codec.Append(codec.Preamble(), []byte(laid.head))
-	tail := codec.Append(nil, []byte(l.Tail))
-	if err := core.WriteAll(w, head); err != nil {
+	laid := l.with(m.label)
+	if err := core.WriteAll(w, laid.head); err != nil {
 		return err
 	}
-	first := l.Taken + 1
-	all := &entries{entry: laid.entry, codec: codec, first: first, next: first}
-	if err := core.FillRecords(ctx, w, core.NewRand(m.seed), p.Bytes-int64(len(head)+len(tail)), all); err != nil {
+	owed := p.Bytes - int64(len(laid.head)+len(laid.tail))
+	if err := core.FillRecords(ctx, w, core.NewRand(m.seed), owed, laid.records); err != nil {
 		return err
 	}
-	return core.WriteAll(w, tail)
+	return core.WriteAll(w, laid.tail)
 }

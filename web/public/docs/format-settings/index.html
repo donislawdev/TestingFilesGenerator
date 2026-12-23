@@ -151,7 +151,7 @@
     themselves, with the smallest file of each, is on <a href="/formats/">Formats</a>.
   </p>
   <p>
-    <a href="#avif"><code>avif</code></a> <a href="#bmp"><code>bmp</code></a> <a href="#csv"><code>csv</code></a> <a href="#docx"><code>docx</code></a> <a href="#eml"><code>eml</code></a> <a href="#env"><code>env</code></a> <a href="#fastq"><code>fastq</code></a> <a href="#geojson"><code>geojson</code></a> <a href="#gif"><code>gif</code></a> <a href="#html"><code>html</code></a> <a href="#ico"><code>ico</code></a> <a href="#ics"><code>ics</code></a> <a href="#ini"><code>ini</code></a> <a href="#jpg"><code>jpg</code></a> <a href="#json"><code>json</code></a> <a href="#json-base64"><code>json-base64</code></a> <a href="#jxl"><code>jxl</code></a> <a href="#log"><code>log</code></a> <a href="#md"><code>md</code></a> <a href="#mp4"><code>mp4</code></a> <a href="#multipart"><code>multipart</code></a> <a href="#otlp"><code>otlp</code></a> <a href="#pdf"><code>pdf</code></a> <a href="#png"><code>png</code></a> <a href="#pptx"><code>pptx</code></a> <a href="#rtf"><code>rtf</code></a> <a href="#srt"><code>srt</code></a> <a href="#svg"><code>svg</code></a> <a href="#targz"><code>targz</code></a> <a href="#tiff"><code>tiff</code></a> <a href="#txt"><code>txt</code></a> <a href="#vcf"><code>vcf</code></a> <a href="#wav"><code>wav</code></a> <a href="#webm"><code>webm</code></a> <a href="#webp"><code>webp</code></a> <a href="#xlsx"><code>xlsx</code></a> <a href="#xml"><code>xml</code></a> <a href="#zip"><code>zip</code></a>
+    <a href="#avif"><code>avif</code></a> <a href="#bmp"><code>bmp</code></a> <a href="#csv"><code>csv</code></a> <a href="#docx"><code>docx</code></a> <a href="#elixir0"><code>elixir0</code></a> <a href="#eml"><code>eml</code></a> <a href="#env"><code>env</code></a> <a href="#fastq"><code>fastq</code></a> <a href="#geojson"><code>geojson</code></a> <a href="#gif"><code>gif</code></a> <a href="#html"><code>html</code></a> <a href="#ico"><code>ico</code></a> <a href="#ics"><code>ics</code></a> <a href="#ini"><code>ini</code></a> <a href="#jpg"><code>jpg</code></a> <a href="#json"><code>json</code></a> <a href="#json-base64"><code>json-base64</code></a> <a href="#jxl"><code>jxl</code></a> <a href="#log"><code>log</code></a> <a href="#md"><code>md</code></a> <a href="#mp4"><code>mp4</code></a> <a href="#mt940"><code>mt940</code></a> <a href="#multipart"><code>multipart</code></a> <a href="#nacha"><code>nacha</code></a> <a href="#otlp"><code>otlp</code></a> <a href="#pdf"><code>pdf</code></a> <a href="#png"><code>png</code></a> <a href="#pptx"><code>pptx</code></a> <a href="#rtf"><code>rtf</code></a> <a href="#srt"><code>srt</code></a> <a href="#svg"><code>svg</code></a> <a href="#targz"><code>targz</code></a> <a href="#tiff"><code>tiff</code></a> <a href="#txt"><code>txt</code></a> <a href="#vcf"><code>vcf</code></a> <a href="#wav"><code>wav</code></a> <a href="#webm"><code>webm</code></a> <a href="#webp"><code>webp</code></a> <a href="#xlsx"><code>xlsx</code></a> <a href="#xml"><code>xml</code></a> <a href="#zip"><code>zip</code></a>
   </p>
 </section>
 
@@ -259,6 +259,47 @@
         <td>1 - 50000 paragraphs</td>
         <td><code>1</code></td>
         <td>How many paragraphs of text the document holds. The rest of the size you asked for is carried by a part of the package that is not shown.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="elixir0">
+  <h2><code>elixir0</code> Elixir-0 payment orders</h2>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Setting</th><th>Accepts</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>orders</code></td>
+        <td><code>mixed</code>, <code>social-insurance</code>, <code>split-payment</code>, <code>tax</code>, <code>transfer</code></td>
+        <td><code>transfer</code></td>
+        <td>What the orders pay. An ordinary transfer is a plain payment, a split payment has its VAT stated apart, tax goes to a tax office and social insurance (ZUS) to the Polish social insurance office, and mixed has all four. The last orders of the file are ordinary whatever you pick, because their titles fill the file to its size.</td>
+      </tr>
+      <tr>
+        <td><code>payment_date</code></td>
+        <td>a day such as <code>2027-01-04</code></td>
+        <td><code>2027-01-04</code></td>
+        <td>The day the bank is asked to pay on, from 2000-01-01 to 2099-12-31. Banks refuse a day that has passed, so set it to today or later when you import the file.</td>
+      </tr>
+      <tr>
+        <td><code>line_ending</code></td>
+        <td><code>crlf</code>, <code>lf</code></td>
+        <td><code>crlf</code></td>
+        <td>How each line ends. The banks ask for crlf. lf shows whether an import takes a file saved on Linux or macOS.</td>
+      </tr>
+      <tr>
+        <td><code>code_page</code></td>
+        <td><code>ascii</code>, <code>cp852</code>, <code>iso-8859-2</code>, <code>utf-8</code>, <code>windows-1250</code></td>
+        <td><code>ascii</code></td>
+        <td>Which character set the Polish letters are written in. Every bank picks its own, and a program that takes one for another shows wrong letters. ascii writes the letters without their accents.</td>
+      </tr>
+      <tr>
+        <td><code>pitfall</code></td>
+        <td><code>comma-in-amount</code>, <code>impossible-date</code>, <code>long-title</code>, <code>none</code>, <code>quote-in-name</code>, <code>wrong-check-digits</code>, <code>zero-amount</code></td>
+        <td><code>none</code></td>
+        <td>One order no bank should pay, at the start of the file. Everything after it is right.</td>
       </tr>
     </tbody>
   </table>
@@ -1077,6 +1118,59 @@
   </div>
 </section>
 
+<section class="section" id="mt940">
+  <h2><code>mt940</code> MT940 bank statement</h2>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Setting</th><th>Accepts</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>details</code></td>
+        <td><code>caret</code>, <code>code-words</code>, <code>less-than</code>, <code>question-mark</code>, <code>text</code>, <code>tilde</code></td>
+        <td><code>question-mark</code></td>
+        <td>How field 86 lays out who paid, the account and the title. Every bank does it its own way: numbered parts after a question mark, a tilde, a less-than sign or a caret, words such as /REMI/ between slashes, or plain text.</td>
+      </tr>
+      <tr>
+        <td><code>envelope</code></td>
+        <td><code>control-characters</code>, <code>none</code>, <code>swift</code></td>
+        <td><code>none</code></td>
+        <td>What stands around every statement. Most banks put nothing there. The SWIFT blocks in braces come with files taken straight from the network, and control characters 1 and 3 with files made for a printer.</td>
+      </tr>
+      <tr>
+        <td><code>currency</code></td>
+        <td><code>eur</code>, <code>jpy</code>, <code>kwd</code>, <code>pln</code>, <code>usd</code></td>
+        <td><code>pln</code></td>
+        <td>The currency of the account. A yen has no smaller part, so its amounts end with a bare comma, and a Kuwaiti dinar has three digits after it.</td>
+      </tr>
+      <tr>
+        <td><code>statement_entries</code></td>
+        <td>1 - 100000</td>
+        <td><code>20</code></td>
+        <td>How many transactions one statement holds. There is one statement a day, so a large file covers years. The last statement of the file may hold a few more.</td>
+      </tr>
+      <tr>
+        <td><code>line_ending</code></td>
+        <td><code>crlf</code>, <code>lf</code></td>
+        <td><code>crlf</code></td>
+        <td>How each line ends. SWIFT writes crlf. Some banks send lf.</td>
+      </tr>
+      <tr>
+        <td><code>code_page</code></td>
+        <td><code>ascii</code>, <code>cp852</code>, <code>iso-8859-2</code>, <code>utf-8</code>, <code>windows-1250</code></td>
+        <td><code>ascii</code></td>
+        <td>Which character set the Polish letters are written in. Every bank picks its own, and a program that takes one for another shows wrong letters. ascii writes the letters without their accents.</td>
+      </tr>
+      <tr>
+        <td><code>pitfall</code></td>
+        <td><code>colon-line</code>, <code>dot-in-amount</code>, <code>long-description</code>, <code>missing-statement</code>, <code>no-transactions</code>, <code>none</code>, <code>overdrawn</code>, <code>reversal</code>, <code>split-statement</code>, <code>wrong-closing-balance</code>, <code>year-change</code></td>
+        <td><code>none</code></td>
+        <td>One thing programs that read statements stumble over, in statements of its own at the start of the file. The rest of the file is what they all take the same way.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
 <section class="section" id="multipart">
   <h2><code>multipart</code> Form upload body</h2>
   <div class="tablewrap">
@@ -1124,6 +1218,59 @@
         <td><code>content</code>, <code>extension</code>, <code>none</code>, <code>octet-stream</code></td>
         <td><code>extension</code></td>
         <td>The Content-Type line of each file&#39;s part. From the file name takes the type from the end of the name, the way a browser does, so a PDF sent as photo.jpg goes as image/jpeg. From the file format gives the type of what the file really is. application/octet-stream gives that type to every file. none leaves the line out, and RFC 7578 then reads the part as text/plain.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="nacha">
+  <h2><code>nacha</code> NACHA ACH payment file</h2>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Setting</th><th>Accepts</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>sec_code</code></td>
+        <td><code>ccd</code>, <code>ppd</code>, <code>web</code></td>
+        <td><code>ppd</code></td>
+        <td>What kind of payments the batches hold. ppd is payments with people, such as wages, ccd is payments between companies and web is payments agreed on the internet.</td>
+      </tr>
+      <tr>
+        <td><code>direction</code></td>
+        <td><code>credits</code>, <code>debits</code>, <code>mixed</code></td>
+        <td><code>credits</code></td>
+        <td>Which way the money goes. credits pay the people in the file, debits take money from them, and mixed picks one of the two for each payment, so a batch can hold both.</td>
+      </tr>
+      <tr>
+        <td><code>addenda</code></td>
+        <td><code>true</code> or <code>false</code></td>
+        <td><code>false</code></td>
+        <td>Writes a record with the title of the payment after each one. The label takes such a record in the first payments even when this is off.</td>
+      </tr>
+      <tr>
+        <td><code>batch_entries</code></td>
+        <td>1 - 100000</td>
+        <td><code>100</code></td>
+        <td>How many payments a full batch holds. The last batch holds what is left.</td>
+      </tr>
+      <tr>
+        <td><code>payment_date</code></td>
+        <td>a day such as <code>2027-01-04</code></td>
+        <td><code>2027-01-04</code></td>
+        <td>The day the bank is asked to pay on, from 2000-01-01 to 2099-12-31. Banks refuse a day that has passed, so set it to today or later when you import the file.</td>
+      </tr>
+      <tr>
+        <td><code>line_ending</code></td>
+        <td><code>crlf</code>, <code>lf</code>, <code>none</code></td>
+        <td><code>crlf</code></td>
+        <td>How each line ends. Banks take crlf and lf. none writes the whole file as one line, the way a mainframe does.</td>
+      </tr>
+      <tr>
+        <td><code>pitfall</code></td>
+        <td><code>no-block-padding</code>, <code>none</code>, <code>trimmed-record</code>, <code>wrong-batch-number</code>, <code>wrong-check-digit</code>, <code>wrong-hash</code>, <code>wrong-total</code></td>
+        <td><code>none</code></td>
+        <td>One mistake in the file, and everything else in it is right. The wrong numbers should be refused. A file with no rows of nines at the end and one with spaces cut from line ends break the rules as well, and a lenient program still reads them.</td>
       </tr>
     </tbody>
   </table>

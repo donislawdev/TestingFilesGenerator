@@ -467,6 +467,15 @@ func entryGoldenCases() map[string]engine.Target {
 		"fastq_8kib": {ID: "g", Format: "fastq", Sizes: engine.Uniform(1, 8192), Label: true},
 		"fastq_8kib_settings": {ID: "g", Format: "fastq", Sizes: engine.Uniform(1, 8192), Label: false,
 			Properties: map[string]string{"read_length": "75", "layout": "interleaved", "quality_scores": "phred64", "read_names": "nanopore", "trimmed": "true", "unknown_bases": "5", "line_ending": "crlf", "pitfall": "many-lines"}},
+		"mt940_8kib": {ID: "g", Format: "mt940", Sizes: engine.Uniform(1, 8192), Label: true},
+		"mt940_8kib_settings": {ID: "g", Format: "mt940", Sizes: engine.Uniform(1, 8192), Label: false,
+			Properties: map[string]string{"details": "code-words", "envelope": "swift", "currency": "kwd", "statement_entries": "7", "line_ending": "lf", "code_page": "windows-1250", "pitfall": "split-statement"}},
+		"elixir0_8kib": {ID: "g", Format: "elixir0", Sizes: engine.Uniform(1, 8192), Label: true},
+		"elixir0_8kib_settings": {ID: "g", Format: "elixir0", Sizes: engine.Uniform(1, 8192), Label: false,
+			Properties: map[string]string{"orders": "mixed", "payment_date": "2028-02-29", "line_ending": "lf", "code_page": "cp852", "pitfall": "quote-in-name"}},
+		"nacha_8kib": {ID: "g", Format: "nacha", Sizes: engine.Uniform(1, 8192), Label: true},
+		"nacha_8kib_settings": {ID: "g", Format: "nacha", Sizes: engine.Uniform(1, 8192), Label: false,
+			Properties: map[string]string{"sec_code": "web", "direction": "mixed", "addenda": "true", "batch_entries": "6", "payment_date": "2028-02-29", "line_ending": "lf", "pitfall": "trimmed-record"}},
 	}
 }
 

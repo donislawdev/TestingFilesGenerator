@@ -59,6 +59,25 @@ var named = map[string]map[string]string{
 		"test":       "test pattern",
 		"tone":       "steady tone",
 	},
+	"currency": {
+		"eur": "EUR",
+		"jpy": "JPY",
+		"kwd": "KWD",
+		"pln": "PLN",
+		"usd": "USD",
+	},
+	// mt940: what marks the parts of field 86, and what stands around a
+	// statement.
+	"details": {
+		"code-words":    "code words",
+		"less-than":     "less-than sign",
+		"question-mark": "question mark",
+		"text":          "plain text",
+	},
+	"envelope": {
+		"control-characters": "control characters",
+		"swift":              "SWIFT blocks",
+	},
 	// json-base64: a data URL is what RFC 2397 and every browser call it.
 	"file_encoding": {
 		"data-uri": "data URL",
@@ -104,6 +123,11 @@ var named = map[string]map[string]string{
 	"metric_kind": {
 		"exponential-histogram": "exponential histogram",
 	},
+	"orders": {
+		"social-insurance": "social insurance (ZUS)",
+		"split-payment":    "split payment",
+		"transfer":         "ordinary transfer",
+	},
 	// multipart: where the type on each part's Content-Type line comes from,
 	// and the one value that is the type itself, spelled out.
 	"part_type": {
@@ -116,13 +140,15 @@ var named = map[string]map[string]string{
 		"no-edit":  "no editing",
 		"no-print": "no printing",
 	},
-	// What one of the text files made of whole entries holds that readers of
-	// its format disagree about.
+	// What a file holds that readers of its format disagree about or refuse.
 	"pitfall": {
 		"at-sign-quality":       "quality that starts with @",
 		"bare-comma":            "comma not escaped",
+		"colon-line":            "title line that starts with a colon",
+		"comma-in-amount":       "comma in an amount",
 		"comment-after-value":   "comment after value",
 		"continued-value":       "value on two lines",
+		"dot-in-amount":         "dot in an amount",
 		"dot-in-time":           "dot in the times",
 		"duplicate-key":         "same key twice",
 		"duplicate-names":       "two reads with one name",
@@ -132,29 +158,48 @@ var named = map[string]map[string]string{
 		"empty-read":            "read without bases",
 		"end-before-start":      "end before the start",
 		"escaped-line-break":    "line break written as \\n",
+		"impossible-date":       "date that does not exist",
 		"key-before-section":    "key before section",
 		"key-only":              "key without a value",
 		"letter-case":           "names apart by case only",
+		"long-description":      "description over six lines",
 		"long-line":             "line of 300 characters",
+		"long-title":            "title too long",
 		"lowercase-bases":       "bases in small letters",
 		"many-lines":            "bases on two lines",
+		"missing-statement":     "statement left out",
 		"mixed-versions":        "two versions in one file",
+		"no-block-padding":      "no rows of nines at the end",
 		"no-dtstamp":            "no DTSTAMP",
 		"no-fn":                 "no FN",
 		"no-n":                  "no N",
 		"no-numbers":            "subtitles without numbers",
+		"no-transactions":       "statement without transactions",
 		"no-uid":                "no UID",
 		"other-name-after-plus": "another name after the plus",
+		"overdrawn":             "balance below zero",
 		"overlap":               "subtitles that overlap",
 		"past-99-hours":         "times past 99 hours",
 		"percent-sign":          "percent sign in a value",
 		"quality-length":        "quality one too short",
+		"quote-in-name":         "quotation mark in a name",
 		"repeated-uid":          "two entries with one UID",
+		"reversal":              "transaction taken back",
 		"spaces-around-equals":  "spaces around equals",
+		"split-statement":       "one day in two statements",
+		"trimmed-record":        "spaces cut from line ends",
 		"two-lines":             "value on two lines",
 		"unknown-zone":          "unknown time zone",
 		"unquoted-spaces":       "spaces without quotes",
 		"variable":              "variable inside a value",
+		"wrong-batch-number":    "wrong batch number",
+		"wrong-check-digit":     "wrong check digit",
+		"wrong-check-digits":    "wrong check digits",
+		"wrong-closing-balance": "wrong closing balance",
+		"wrong-hash":            "wrong entry hash",
+		"wrong-total":           "wrong total",
+		"year-change":           "entry date in another year",
+		"zero-amount":           "amount of nothing",
 	},
 	"quality_scores": {
 		"binned":  "four values",
@@ -171,6 +216,11 @@ var named = map[string]map[string]string{
 		"90":  "90 degrees",
 		"180": "180 degrees",
 		"270": "270 degrees",
+	},
+	"sec_code": {
+		"ccd": "CCD",
+		"ppd": "PPD",
+		"web": "WEB",
 	},
 	"status_mix": {
 		"client-errors": "client errors",

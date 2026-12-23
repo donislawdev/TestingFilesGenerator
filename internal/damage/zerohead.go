@@ -95,6 +95,10 @@ var zeroHeadPolicy = []PolicyCase{
 	// pysubs2 dropped the first subtitle, ffmpeg and srt refused the file.
 	{Format: "env", Why: "Programs read an .env file line by line, so they lose the zeroed lines and read the others."},
 	{Format: "ini", Why: "Windows skips a line it cannot read and gives back the rest, and Python refuses the file."},
+	// Measured the same day on four readers of statements: one gave back every
+	// transaction, one all but the first statement, and two refused the file.
+	{Format: "mt940", Why: "Some programs drop the first statement or the number at its start and read the rest, while others refuse the file."},
+	{Format: "elixir0", Why: "A program that takes the orders line by line loses the first one and reads the others, while others refuse the whole file."},
 	{Format: "srt", Why: "Some players drop the zeroed subtitles and show the rest, while others refuse the file."},
 }
 

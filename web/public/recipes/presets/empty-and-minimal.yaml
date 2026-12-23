@@ -37,6 +37,14 @@ targets:
     group: minimal
     purpose: "The smallest valid Word (Office Open XML) file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
     expected: accept
+  - id: minimal_elixir0
+    format: elixir0
+    count: 1
+    size: 205
+    name: minimal.pli
+    group: minimal
+    purpose: "The smallest valid Elixir-0 payment orders file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
+    expected: accept
   - id: minimal_eml
     format: eml
     count: 1
@@ -165,6 +173,14 @@ targets:
     group: minimal
     purpose: "The smallest valid MP4 video file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
     expected: accept
+  - id: minimal_mt940
+    format: mt940
+    count: 1
+    size: 225
+    name: minimal.sta
+    group: minimal
+    purpose: "The smallest valid MT940 bank statement file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
+    expected: accept
   - id: minimal_multipart
     format: multipart
     count: 1
@@ -172,6 +188,14 @@ targets:
     name: minimal.multipart
     group: minimal
     purpose: "The smallest valid Form upload body file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
+    expected: accept
+  - id: minimal_nacha
+    format: nacha
+    count: 1
+    size: 960
+    name: minimal.ach
+    group: minimal
+    purpose: "The smallest valid NACHA ACH payment file file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
     expected: accept
   - id: minimal_otlp
     format: otlp

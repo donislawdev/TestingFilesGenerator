@@ -26,6 +26,7 @@ import struct
 import sys
 import zlib
 
+
 STRUCTURE, CONTENT, PADDING, END = "structure", "content", "padding", "end"
 
 
@@ -50,6 +51,19 @@ def layout_text(data):
     """A text is its words. The label, the records and the padding note of
     the last record are all words a reader hands back."""
     return [[CONTENT, 0, len(data)]]
+
+
+def layout_nacha(data):
+    """Records of ninety four characters, and the empty lines after the last
+    one. A file written as one line has no line end after a record."""
+    end = len(data.rstrip(b"\r\n"))
+    if data[94:96] == b"\r\n":
+        end += 2
+    elif data[94:95] == b"\n":
+        end += 1
+    # A file that is to be cut stops inside a record, with no line end after it.
+    end = min(end, len(data))
+    return [[CONTENT, 0, end], [PADDING, end, len(data) - end]]
 
 
 PNG_ROLES = {b"IHDR": STRUCTURE, b"IDAT": CONTENT, b"tfGp": PADDING, b"IEND": END}
@@ -753,12 +767,13 @@ def layout_json_base64(data):
             [PADDING, quote + 1, spaces], [END, quote + 1 + spaces, 1]]
 
 
-TEXT = ("csv", "eml", "env", "fastq", "geojson", "html", "ics", "ini", "json", "log",
-        "md", "otlp", "rtf", "srt", "svg", "toml", "txt", "vcf", "xml", "yaml")
+TEXT = ("csv", "elixir0", "eml", "env", "fastq", "geojson", "html", "ics", "ini", "json", "log",
+        "md", "mt940", "otlp", "rtf", "srt", "svg", "toml", "txt", "vcf", "xml", "yaml")
 
 LAYOUTS = {"png": layout_png, "wav": layout_wav, "bmp": layout_bmp, "tiff": layout_tiff, "ico": layout_ico, "gif": layout_gif, "jpg": layout_jpg, "webp": layout_webp, "avif": layout_avif, "jxl": layout_jxl, "mp4": layout_mp4, "webm": layout_webm, "pdf": layout_pdf, "zip": layout_zip, "docx": layout_zip, "xlsx": layout_zip, "pptx": layout_zip}
 LAYOUTS.update({kind: layout_text for kind in TEXT})
 LAYOUTS["targz"] = layout_targz
+LAYOUTS["nacha"] = layout_nacha
 LAYOUTS["multipart"] = layout_multipart
 LAYOUTS["json-base64"] = layout_json_base64
 
