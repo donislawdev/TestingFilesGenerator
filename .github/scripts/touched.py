@@ -101,12 +101,13 @@ KINDS = {
         r"|^internal/(cli|commandline|manifest|recipe|fromrecipe)/"),
     # The guards about macOS read scripts and run anywhere. Only the ones built
     # for it need the machine.
-    "macos": re.compile(r"^(?!internal/guard/).*(darwin|macos|make_app_bundle)|_darwin(_test)?\.go$", re.IGNORECASE),
+    "macos": re.compile(r"(?:^(?!internal/guard/).*(?:darwin|macos|make_app_bundle))|(?:_darwin(?:_test)?\.go$)", re.IGNORECASE),
 }
 
-# A line of Go that is an import and nothing else, taken out or put in. It can
-# link a package the binaries did not carry with go.mod left as it was.
-IMPORT = re.compile(r'^[+-]\s*(?:import\s+)?(?:[\w.]+\s+)?"[\w./~-]+"\s*$', re.MULTILINE)
+# A line of Go that is an import and nothing else but a comment, taken out or
+# put in. It can link a package the binaries did not carry with go.mod left as
+# it was.
+IMPORT = re.compile(r'^[+-]\s*(?:import\s+)?(?:[\w.]+\s+)?"[\w./~-]+"\s*(?:/[/*].*)?$', re.MULTILINE)
 
 # The caches of the Go jobs are keyed by these. Main has to run once after a
 # change to one, or no later pull request finds a cache to start from.
@@ -134,6 +135,14 @@ def files_about(kind, files):
     return sorted(f for f in files if KINDS[kind].search(f) or (kind == "formats" and reads_with_a_reference_tool(f)))
 
 
+def near_which(files, machinery):
+    """The folders whose guards the race detector runs, or all of them."""
+    near = sorted({f.rsplit("/", 1)[0] for f in files if f in CONCURRENT})
+    if not near and (machinery or any(RACE_TOO.search(f) for f in files)):
+        return ["all"]
+    return near
+
+
 def kinds_of(files, imports=False):
     """What the jobs are told about a change of these files. imports says that
     an import changed in one of them."""
@@ -145,9 +154,7 @@ def kinds_of(files, imports=False):
             hits = hits or ["an import"]
         answer[kind] = "true" if hits else "false"
         say("%-9s %s" % (kind, "%d files, %s first" % (len(hits), hits[0]) if hits else "nothing"))
-    near = sorted({f.rsplit("/", 1)[0] for f in files if f in CONCURRENT})
-    if not near and (machinery or any(RACE_TOO.search(f) for f in files)):
-        near = ["all"]
+    near = near_which(files, machinery)
     answer["race"] = "true" if near else "false"
     answer["near"] = " ".join(near)
     say("race      %s" % (answer["near"] or "nothing"))
