@@ -2874,7 +2874,7 @@
     "other": "a format takes only the settings it declares, and one it does not know would be dropped on the way"
   },
   "format.UseCodePage": {
-    "description": "Said by internal/format/mt940 - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "description": "Said by internal/format/entryfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-1fd786100174",
     "other": "Use the code_page setting."
   },

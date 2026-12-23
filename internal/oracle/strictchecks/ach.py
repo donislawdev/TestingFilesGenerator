@@ -155,15 +155,21 @@ class File:
             fail(f"a batch holds {full} payments and the file has batches of {self.sizes[:20]}")
 
 
+def file_end_width(text, at, odd):
+    """How wide the last record of the file is: 55 when its empty end was cut off."""
+    if text[at + 55:at + 56] not in ("\r", "\n", "", "9"):
+        return WIDTH
+    odd.append("trimmed-record")
+    return 55
+
+
 def records_of(text, eol, odd):
     """The records, how many of them fill the last block, and what is after."""
     records, at, filling = [], 0, 0
     while at < len(text) and text[at] not in "\r\n":
         wide = WIDTH
         if text[at] == "9" and not filling:
-            wide = 55 if text[at + 55:at + 56] in ("\r", "\n", "", "9") else WIDTH
-            if wide == 55:
-                odd.append("trimmed-record")
+            wide = file_end_width(text, at, odd)
             filling = len(records) + 1
         record = text[at:at + wide]
         at += wide + len(eol)

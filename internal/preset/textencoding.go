@@ -405,21 +405,12 @@ func roomEnough(files []textFile, size int64) error {
 	var floor, ceiling int64
 	var tallest, shortest textFile
 	for _, f := range files {
-		r := format.Request{Label: true, Properties: f.props}
-		r.Bytes = size
-		_, err := f.desc.Plan(r)
-		if err == nil {
-			continue
+		least, most := outOfReach(f, size)
+		if least > floor {
+			floor, tallest = least, f
 		}
-		var above *format.AboveMaximumError
-		if errors.As(err, &above) {
-			if ceiling == 0 || above.Maximum < ceiling {
-				ceiling, shortest = above.Maximum, f
-			}
-			continue
-		}
-		if need := format.SmallestRemembered(f.desc, r); need > floor {
-			floor, tallest = need, f
+		if most > 0 && (ceiling == 0 || most < ceiling) {
+			ceiling, shortest = most, f
 		}
 	}
 	if ceiling > 0 {
@@ -439,6 +430,21 @@ func roomEnough(files []textFile, size int64) error {
 		Detail:  core.Says("preset.WrittenAsCannotBeSmallerThan", "%s written as %s cannot be smaller than %d B, and every file of this set is the same size", core.A("ID", strings.ToUpper(tallest.desc.ID)), core.A("Label", tallest.label), core.A("Floor", floor)),
 		Hint:    core.Says("preset.SetTheSettingToBOr2", "Set the {setting} to %d B or more.", core.A("Floor", floor)),
 	}
+}
+
+// outOfReach is the smallest size a file takes when this one is too small for
+// it, or the largest when it is too large. Both are 0 when the size will do.
+func outOfReach(f textFile, size int64) (least, most int64) {
+	r := format.Request{Bytes: size, Label: true, Properties: f.props}
+	_, err := f.desc.Plan(r)
+	if err == nil {
+		return 0, 0
+	}
+	var above *format.AboveMaximumError
+	if errors.As(err, &above) {
+		return 0, above.Maximum
+	}
+	return format.SmallestRemembered(f.desc, r), 0
 }
 
 // saidAboutTheEncodingSet names what the set does not hold.

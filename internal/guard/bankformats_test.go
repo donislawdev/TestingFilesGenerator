@@ -142,7 +142,7 @@ func TestANACHAFileIsMadeAtEverySizeAndNamesTheWholeOnes(t *testing.T) {
 	if why := emptyLinesAreNamed(t, d, over, 1); why != "" {
 		t.Fatal(why)
 	}
-	if why := emptyLinesAreNamed(t, d, over, 2); why == "" {
+	if emptyLinesAreNamed(t, d, over, 2) == "" {
 		t.Fatal("a file with one byte of empty lines was taken for one with two")
 	}
 	for _, props := range gridCases {
