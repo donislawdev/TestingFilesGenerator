@@ -154,6 +154,7 @@ const (
 // registry in one place.
 var fileKinds = map[string]fileKind{
 	"bmp":         kindPicture,
+	"dicom":       kindPicture,
 	"gif":         kindPicture,
 	"ico":         kindPicture,
 	"jpg":         kindPicture,
@@ -190,6 +191,8 @@ var fileKinds = map[string]fileKind{
 	"mt940":       kindWords,
 	"nacha":       kindWords,
 	"otlp":        kindWords,
+	"parquet":     kindWords,
+	"ps1":         kindWords,
 	"srt":         kindWords,
 	"toml":        kindWords,
 	"txt":         kindWords,

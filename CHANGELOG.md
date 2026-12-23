@@ -39,9 +39,33 @@ because it turns other people's test suites red.
   on a fixed grid, so most sizes end with empty lines, and the run names the
   nearest sizes without them.
 
-- **`pitfall` works in the bank files too.** A wrong total, a date that does
-  not exist, a transaction taken back. One entry is wrong and the rest is
-  right.
+- **Data tables: `parquet`.** Real columns, compression and statistics at the
+  exact size you ask for. `tfg generate --format parquet --size 10mb --set
+  timestamp_type=int96` stores dates the way old Spark and Impala do, and
+  `tfg formats parquet` lists the rest.
+
+- **PowerShell scripts: `ps1`.** They read their own text, count it and print
+  the result, so running one changes nothing on the computer. `tfg generate
+  --format ps1 --size 20kb --set interaction=enter` writes a script that waits
+  for the Enter key. Other settings choose the exit code, how long the script
+  runs, which streams it writes to and what it requires, to test tools that run
+  scripts and filters that should stop them.
+
+- **Medical images: `dicom`.** CT, MR, X-ray, ultrasound films and pictures of
+  a screen, plain or compressed without loss, with a patient who does not
+  exist. `tfg generate --format dicom --size 500kb --count 20 --set study=head`
+  writes twenty slices of one examination. `patient=removed` leaves the
+  personal data out, and `pitfall` breaks one thing that archives and viewers
+  trip over.
+
+- **`pitfall` works in the bank files and in `parquet` too.** A wrong total, a
+  date that does not exist, a transaction taken back, two columns with one
+  name. The bank files put it where one entry is wrong and the rest is right.
+
+- **`tfg damage --json` can carry `damage_settings`.** It stands beside
+  `settings` in `policy_dependent` and says for which values of the damage
+  itself readers disagree. So far one entry has it: `zero-head` with `bytes`
+  4 on a `parquet` file.
 
 - **AI assistants can ask for test files: `tfg mcp`.** A local MCP server for
   Claude, Copilot, Codex, Gemini CLI and other assistant apps. You say which

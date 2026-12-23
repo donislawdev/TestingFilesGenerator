@@ -17,6 +17,8 @@ type Stored struct {
 	ID string
 	// Around is everything in the file that is neither pixels nor padding.
 	Around int64
+	// Pixel is how many bytes a pixel takes, before a row is rounded up.
+	Pixel int
 	// Row is how many bytes a row this wide takes.
 	Row func(width int) int64
 	// Longest is the longest side the format can describe.
@@ -50,7 +52,7 @@ func (s Stored) square(room int64) int {
 	if room < s.Row(smallest) {
 		return smallest
 	}
-	side := min(max(int(core.Isqrt(uint64(room/Samples))), smallest), s.Longest)
+	side := min(max(int(core.Isqrt(uint64(room/int64(s.Pixel)))), smallest), s.Longest)
 	for side > smallest && s.Row(side) > room {
 		side--
 	}
@@ -66,7 +68,7 @@ func (s Stored) tallest(room int64, width int) int {
 // widest is the widest picture of this height that fits in room, one pixel at
 // least. The walk down undoes what Row rounds up.
 func (s Stored) widest(room int64, height int) int {
-	width := int(min(max(room/(int64(height)*Samples), smallest), int64(s.Longest)))
+	width := int(min(max(room/(int64(height)*int64(s.Pixel)), smallest), int64(s.Longest)))
 	for width > smallest && s.Bytes(width, height) > room {
 		width--
 	}

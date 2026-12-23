@@ -320,7 +320,7 @@ func TestAppendedJunkIsTheWholeFileAndThenTheSameBytesEveryTime(t *testing.T) {
 	// The junk is the damage's own draw for this file, and nothing else.
 	fileSeed := core.FileSeed(core.TargetSeed(lengthSeed, "same"), 0)
 	var tail bytes.Buffer
-	w, streams, err := chain.Open(&tail, junk, fileSeed)
+	w, streams, err := chain.Open(&tail, damage.File{Bytes: junk, Seed: fileSeed})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -309,6 +309,8 @@ var checkers = map[string]Checker{
 	"python-biopython":    pythonTool("python-biopython", pythonBiopythonScript),
 	"python-mt940":        pythonTool("python-mt940", pythonStatementsScript),
 	"python-stdnum":       pythonTool("python-stdnum", pythonOrdersScript),
+	"python-parquet":      pythonTool("python-parquet", pythonParquetScript),
+	"python-dicom":        pythonTool("python-dicom", pythonDicomScript),
 
 	// tomllib, which has been in the standard library since Python 3.11 - so
 	// unlike every other entry here, this one cannot be missing from a machine
@@ -386,6 +388,9 @@ var checkers = map[string]Checker{
 	// The two request bodies. See bodyscripts.go.
 	"python-email-form":  pythonEmailForm,
 	"python-json-base64": pythonJSONBase64,
+
+	// PowerShell itself. See powershell.go.
+	"powershell": powershell,
 
 	// pandoc's RTF reader. See rtfscripts.go.
 	"pandoc-rtf": pandocRTF,

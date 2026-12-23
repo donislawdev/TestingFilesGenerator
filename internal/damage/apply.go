@@ -273,25 +273,25 @@ func (c Chain) Cut(size int64) (int, int64, bool) {
 	return at, kept, found
 }
 
-// Open builds the chain as one writer for a file of size bytes on disk, with
-// the first damage of the list outermost so that the bytes meet them in the
-// order written. seed is the file's own seed, and each damage is handed one
+// Open builds the chain as one writer for the file f, which has Bytes on disk,
+// with the first damage of the list outermost so that the bytes meet them in
+// the order written. The seed is the file's own, and each damage is handed one
 // derived from it and its place in the list.
 //
 // Returns the streams as well, because whether each one changed anything is a
 // question asked per damage rather than once at the end - two damages can
 // cancel out, and a chain whose second member was idle would otherwise pass.
-func (c Chain) Open(out io.Writer, size int64, seed uint64) (io.Writer, []Stream, error) {
+func (c Chain) Open(out io.Writer, f File) (io.Writer, []Stream, error) {
 	steps, err := c.steps()
 	if err != nil {
 		return nil, nil, err
 	}
-	outs, _, _ := lengths(steps, size)
+	outs, _, _ := lengths(steps, f.Bytes)
 	w := out
 	streams := make([]Stream, len(steps))
 	// Built back to front so that the first entry ends up outermost.
 	for i := len(steps) - 1; i >= 0; i-- {
-		s, err := steps[i].d.Open(steps[i].values, File{Seed: core.DamageSeed(seed, i), Bytes: outs[i]}, w)
+		s, err := steps[i].d.Open(steps[i].values, File{Seed: core.DamageSeed(f.Seed, i), Bytes: outs[i], Blank: f.Blank}, w)
 		if err != nil {
 			return nil, nil, err
 		}

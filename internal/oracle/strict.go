@@ -108,6 +108,16 @@ func StrictKnows(formatID string) bool {
 		// over a file, payment orders have no public reader at all, and the one of
 		// ACH files does not ask whether the last block is full.
 		"mt940", "elixir0", "nacha",
+		// Four readers take a table whose statistics or number of rows are
+		// wrong, and answer questions about it wrongly (2026-12-23).
+		"parquet",
+		// Two readers of four pass over an identifier that is missing or given
+		// twice, and none asks whether the patient and the picture are the ones
+		// ordered (2026-12-23).
+		"dicom",
+		// PowerShell runs a script with a line too many as gladly as one
+		// without, and here every line is held to a list (2026-12-23).
+		"ps1",
 		// The first film, from the day it arrived (2026-10-06). The decoder
 		// says whether the frames that are there play, and only the container
 		// says whether they are all there.

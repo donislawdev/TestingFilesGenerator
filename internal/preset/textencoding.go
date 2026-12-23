@@ -148,7 +148,7 @@ var endingNames = map[string]string{"crlf": "CR LF", "lf": "LF"}
 // an .env file with CR LF keeps a carriage return in every value (measured
 // 2026-12-23). A format added later is left open until somebody measures it,
 // which is what MF5 asks for.
-var eitherEnding = []string{"csv", "ini", "log", "srt"}
+var eitherEnding = []string{"csv", "ini", "log", "ps1", "srt"}
 
 // aFile is one file of a format as the opening of a sentence.
 func aFile(desc format.Descriptor) string {

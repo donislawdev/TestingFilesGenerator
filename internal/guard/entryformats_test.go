@@ -5,7 +5,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"maps"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
@@ -20,7 +19,7 @@ import (
 
 // entryFormats are the text files made of whole entries, which share one
 // mechanism (internal/format/entryfile) and so share these guards.
-var entryFormats = []string{"env", "ini", "srt", "ics", "vcf", "fastq", "mt940", "elixir0", "nacha"}
+var entryFormats = []string{"env", "ini", "srt", "ics", "vcf", "fastq", "mt940", "elixir0", "nacha", "ps1"}
 
 // everyValue is one map for every value of every setting a format declares,
 // read from the registry, so a setting added tomorrow is asked about without a
@@ -29,7 +28,14 @@ func everyValue(d format.Descriptor) []map[string]string {
 	out := []map[string]string{{}}
 	for _, p := range d.Properties {
 		for _, v := range settingValues(p) {
-			out = append(out, map[string]string{p.Name: v})
+			props := map[string]string{p.Name: v}
+			// A setting that changes something only beside another value is
+			// asked about beside that one.
+			for _, needs := range p.OnlyWhen.Any {
+				props[needs[0].Setting] = needs[0].Values[0]
+				break
+			}
+			out = append(out, props)
 		}
 	}
 	return out
@@ -131,6 +137,21 @@ func TestEveryTextFileOfWholeEntriesIsMadeTheWayItWasOrdered(t *testing.T) {
 
 func judgeEntryFiles(t *testing.T, d format.Descriptor, cases []map[string]string) {
 	t.Helper()
+	judgeFiles(t, d, cases, func(i int, props map[string]string) [][]byte {
+		var out [][]byte
+		least := smallestEntry(t, d, props)
+		// Two apart, because UTF-16 has no file of an odd size.
+		for j, size := range []int64{least, least + 2, least + 94, least + 20000} {
+			out = append(out, entryFile(t, d, size, uint64(i*10+j), props, j%2 == 1))
+		}
+		return out
+	})
+}
+
+// judgeFiles has the structural check read the files made of each of these
+// settings, beside two it has to refuse.
+func judgeFiles(t *testing.T, d format.Descriptor, cases []map[string]string, made func(i int, props map[string]string) [][]byte) {
+	t.Helper()
 	dir := t.TempDir()
 	// The canaries, read before anything else: a file with its last byte gone,
 	// and a whole one the checker is told was ordered otherwise.
@@ -145,11 +166,8 @@ func judgeEntryFiles(t *testing.T, d format.Descriptor, cases []map[string]strin
 		}
 	}
 	for i, props := range cases {
-		least := smallestEntry(t, d, props)
-		// Two apart, because UTF-16 has no file of an odd size.
-		for j, size := range []int64{least, least + 2, least + 94, least + 20000} {
+		for j, body := range made(i, props) {
 			path := filepath.Join(dir, fmt.Sprintf("%d_%d", i, j))
-			body := entryFile(t, d, size, uint64(i*10+j), props, j%2 == 1)
 			if err := os.WriteFile(path, body, 0o600); err != nil {
 				t.Fatal(err)
 			}
@@ -175,15 +193,16 @@ func judgeEntryFiles(t *testing.T, d format.Descriptor, cases []map[string]strin
 	t.Logf("%d files judged", len(answers))
 }
 
-// otherThanMade is a line ending this format does not write by itself.
+// otherThanMade is a line ending this format does not write by itself, or a
+// compression for the one that has no lines.
 func otherThanMade(t *testing.T, d format.Descriptor) map[string]string {
 	t.Helper()
 	for _, p := range d.Properties {
-		if p.Name == "line_ending" {
+		if p.Name == "line_ending" || p.Name == "compression" || p.Name == "modality" {
 			return map[string]string{p.Name: p.Choices[(slices.Index(p.Choices, p.Default)+1)%len(p.Choices)]}
 		}
 	}
-	t.Fatalf("%s has no line_ending", d.ID)
+	t.Fatalf("%s has no line_ending, no compression and no modality", d.ID)
 	return nil
 }
 
@@ -198,6 +217,9 @@ var refusedBy = map[string][]string{
 	"fastq": {"empty-read", "other-name-after-plus", "quality-length"},
 	"mt940": {"dot-in-amount", "missing-statement"},
 	// Every one of them, because no bank should pay any.
+	"parquet": {"duplicate-column", "invalid-utf8", "text-as-bytes", "wrong-row-count", "wrong-statistics"},
+	"ps1":     {"throws", "unclosed-brace", "unknown-command"},
+	"dicom":   {"no-preamble", "short-pixels", "wrong-syntax"},
 	"nacha":   {"wrong-batch-number", "wrong-check-digit", "wrong-hash", "wrong-total"},
 	"elixir0": {"comma-in-amount", "impossible-date", "long-title", "quote-in-name", "wrong-check-digits", "zero-amount"},
 }
@@ -225,60 +247,57 @@ func spoiledEnvIsRefused(t *testing.T, dir string) {
 // the pitfalls it is known to refuse.
 //
 // Named to match ReferenceTool, because that is the one job in CI with these
-// readers installed. Anywhere else it skips, and says so.
+// readers installed. Anywhere else a format whose reader is missing skips, and
+// says so.
 func TestEveryTextFileOfWholeEntriesSurvivesItsReferenceTool(t *testing.T) {
-	dir := t.TempDir()
-	type job struct {
-		id    string
-		tool  oracle.Checker
-		props map[string]string
-		path  string
-	}
-	var jobs []job
-	for _, id := range entryFormats {
-		d, err := format.Get(id)
-		if err != nil {
-			t.Fatal(err)
-		}
-		tool := mustOracle(t, d)
-		for i, props := range everyValue(d) {
-			path := filepath.Join(dir, id+strconv.Itoa(i))
-			body := entryFile(t, d, smallestEntry(t, d, props)+4000, uint64(i), props, true)
-			if err := os.WriteFile(path, body, 0o600); err != nil {
+	spoiledEnvIsRefused(t, t.TempDir())
+	// Shared by all formats, because each reader is a program to start.
+	gate := make(chan struct{}, 6)
+	for _, id := range append(slices.Clone(entryFormats), "parquet") {
+		t.Run(id, func(t *testing.T) {
+			t.Parallel()
+			d, err := format.Get(id)
+			if err != nil {
 				t.Fatal(err)
 			}
-			jobs = append(jobs, job{id, tool, props, path})
-		}
+			readBackByItsTool(t, d, gate)
+		})
 	}
-	spoiledEnvIsRefused(t, dir)
+}
+
+func readBackByItsTool(t *testing.T, d format.Descriptor, gate chan struct{}) {
+	t.Helper()
+	dir, tool, cases := t.TempDir(), mustOracle(t, d), everyValue(d)
+	read := make([]oracle.Result, len(cases))
 	var wait sync.WaitGroup
-	gate := make(chan struct{}, 6)
-	read := make([]oracle.Result, len(jobs))
-	for i, j := range jobs {
+	for i, props := range cases {
+		path := filepath.Join(dir, d.ID+strconv.Itoa(i)+d.Extension)
+		body := entryFile(t, d, smallestEntry(t, d, props)+4000, uint64(i), props, true)
+		if err := os.WriteFile(path, body, 0o600); err != nil {
+			t.Fatal(err)
+		}
 		wait.Go(func() {
 			gate <- struct{}{}
-			read[i] = j.tool.Check(j.path)
+			read[i] = tool.Check(path)
 			<-gate
 		})
 	}
 	wait.Wait()
-	refused := map[string][]string{}
-	for i, j := range jobs {
+	var refused []string
+	for i, props := range cases {
 		if !read[i].Available {
-			t.Skipf("%s is not installed, so nothing read a %s - a skip, not a pass", read[i].Tool, j.id)
+			t.Skipf("%s is not installed, so nothing read a %s - a skip, not a pass", read[i].Tool, d.ID)
 		}
-		pitfall := j.props["pitfall"]
-		switch expected := slices.Contains(refusedBy[j.id], pitfall); {
+		pitfall := props["pitfall"]
+		switch expected := slices.Contains(refusedBy[d.ID], pitfall); {
 		case read[i].Err != nil && !expected:
-			t.Errorf("%s with %v: %v", j.id, j.props, read[i].Err)
+			t.Errorf("%s with %v: %v", d.ID, props, read[i].Err)
 		case read[i].Err != nil:
-			refused[j.id] = append(refused[j.id], pitfall)
+			refused = append(refused, pitfall)
 		}
 	}
-	for id, want := range refusedBy {
-		if !slices.Equal(refused[id], want) {
-			t.Errorf("the reader of %s refuses the pitfalls %v and is known to refuse %v", id, refused[id], want)
-		}
+	if !slices.Equal(refused, refusedBy[d.ID]) {
+		t.Errorf("the reader of %s refuses the pitfalls %v and is known to refuse %v", d.ID, refused, refusedBy[d.ID])
 	}
-	t.Logf("%d files read, pitfalls refused: %v", len(jobs), slices.Sorted(maps.Keys(refused)))
+	t.Logf("%d files read, pitfalls refused: %v", len(cases), refused)
 }

@@ -50,14 +50,17 @@ type Policy struct {
 	// Settings narrows the entry to files whose setting holds one of these
 	// values. Absent when it covers every file of the format.
 	Settings map[string][]string `json:"settings,omitempty"`
-	Reason   string              `json:"reason"`
+	// DamageSettings narrows it the same way to some values of the damage's
+	// own settings. Absent when it holds whatever they are.
+	DamageSettings map[string][]string `json:"damage_settings,omitempty"`
+	Reason         string              `json:"reason"`
 }
 
 // DamageOf is one damage as a script sees it.
 func DamageOf(d damage.Descriptor) Damage {
 	policy := make([]Policy, 0, len(d.Policy))
 	for _, c := range d.Policy {
-		policy = append(policy, Policy{Format: c.Format, Settings: c.When, Reason: c.Why})
+		policy = append(policy, Policy{Format: c.Format, Settings: c.When, DamageSettings: c.With, Reason: c.Why})
 	}
 	return Damage{
 		ID: d.ID, Detail: d.Detail,

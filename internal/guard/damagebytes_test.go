@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 )
 
 // The byte layer of damage, asked directly.
@@ -38,7 +39,7 @@ func TestZeroHeadZeroesTheBytesItSaysAndNoOthers(t *testing.T) {
 				ID:     damage.ZeroHead,
 				Values: damage.Values{damage.SettingBytes: strconv.Itoa(head)},
 			}}
-			w, streams, err := chain.Open(&out, size, 1)
+			w, streams, err := chain.Open(&out, damage.File{Bytes: size, Seed: 1})
 			if err != nil {
 				t.Fatalf("opening the chain: %v", err)
 			}
@@ -72,6 +73,37 @@ func TestZeroHeadZeroesTheBytesItSaysAndNoOthers(t *testing.T) {
 	}
 }
 
+// A file that starts with zeros nobody reads loses what comes after them. Over
+// them the damage would change nothing, and the run would end without a file.
+func TestAZeroedHeadIsCountedAfterABlankStart(t *testing.T) {
+	const blank, head = 128, 8
+	source := append(make([]byte, blank), bytes.Repeat([]byte{0xA5}, 40)...)
+	var out bytes.Buffer
+	chain := damage.Chain{{ID: damage.ZeroHead, Values: damage.Values{damage.SettingBytes: strconv.Itoa(head)}}}
+	w, streams, err := chain.Open(&out, damage.File{Bytes: int64(len(source)), Seed: 1, Blank: blank})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Write(source); err != nil {
+		t.Fatal(err)
+	}
+	want := append(make([]byte, blank+head), source[blank+head:]...)
+	if !bytes.Equal(out.Bytes(), want) || !streams[0].Touched() {
+		t.Errorf("the file is %x, touched %v, and should be %x", out.Bytes(), streams[0].Touched(), want)
+	}
+	// Both answers of a format are asked for, or the one above says nothing
+	// about the files the program makes.
+	for id, want := range map[string]int64{"dicom": blank, "png": 0} {
+		d, err := format.Get(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := format.BlankStart(d); got != want {
+			t.Errorf("a %s file starts with %d blank bytes, and the format says %d", id, want, got)
+		}
+	}
+}
+
 // A damage that changed nothing says so.
 //
 // This is the half the whole feature stands on. A file whose head is already
@@ -84,7 +116,7 @@ func TestADamageThatMovedNothingSaysSo(t *testing.T) {
 
 	var out bytes.Buffer
 	chain := damage.Chain{{ID: damage.ZeroHead}}
-	w, streams, err := chain.Open(&out, int64(len(source)), 1)
+	w, streams, err := chain.Open(&out, damage.File{Bytes: int64(len(source)), Seed: 1})
 	if err != nil {
 		t.Fatalf("opening the chain: %v", err)
 	}
@@ -153,7 +185,7 @@ func TestAChainAppliesItsDamagesInTheOrderItListsThem(t *testing.T) {
 		{ID: damage.ZeroHead, Values: damage.Values{damage.SettingBytes: "4"}},
 		{ID: damage.ZeroHead, Values: damage.Values{damage.SettingBytes: "16"}},
 	}
-	w, streams, err := chain.Open(&out, int64(len(source)), 1)
+	w, streams, err := chain.Open(&out, damage.File{Bytes: int64(len(source)), Seed: 1})
 	if err != nil {
 		t.Fatalf("opening the chain: %v", err)
 	}
@@ -200,7 +232,7 @@ func TestACutKeepsItsBytesAndStopsTheGenerator(t *testing.T) {
 	}
 	var out bytes.Buffer
 	chain := damage.Chain{{ID: damage.Truncate}}
-	w, streams, err := chain.Open(&out, 30, 1)
+	w, streams, err := chain.Open(&out, damage.File{Bytes: 30, Seed: 1})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -231,7 +263,7 @@ func TestJunkComesAfterTheFileAndOnlyThere(t *testing.T) {
 	var out bytes.Buffer
 	chain := damage.Chain{{ID: damage.AppendJunk, Values: damage.Values{damage.SettingBytes: "100"}}}
 	size := int64(len(source) + 100)
-	w, streams, err := chain.Open(&out, size, 7)
+	w, streams, err := chain.Open(&out, damage.File{Bytes: size, Seed: 7})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -253,7 +285,7 @@ func TestJunkComesAfterTheFileAndOnlyThere(t *testing.T) {
 	// The same seed gives the same junk, a different one different junk.
 	again := func(seed uint64) []byte {
 		var b bytes.Buffer
-		w, s, err := chain.Open(&b, size, seed)
+		w, s, err := chain.Open(&b, damage.File{Bytes: size, Seed: seed})
 		if err != nil {
 			t.Fatal(err)
 		}

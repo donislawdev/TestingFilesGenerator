@@ -4,6 +4,7 @@ package cli
 import (
 	"fmt"
 	"io"
+	"maps"
 	"slices"
 	"strings"
 
@@ -19,25 +20,23 @@ import (
 func policyFormats(d damage.Descriptor) string {
 	names := make([]string, 0, len(d.Policy))
 	for _, c := range d.Policy {
-		names = append(names, c.Format+settingsNarrowing(c.When))
+		names = append(names, c.Format+narrowing(c))
 	}
 	return strings.Join(names, ", ")
 }
 
-// settingsNarrowing is " (encoding utf-16be or utf-16le)" for a case narrowed
-// to some values of a setting, and nothing for one that covers the format.
-func settingsNarrowing(when map[string][]string) string {
-	if len(when) == 0 {
+// narrowing is " (encoding utf-16be or utf-16le)" for a case narrowed to some
+// values of a setting, of the format or of the damage, and nothing for one that
+// covers the format.
+func narrowing(c damage.PolicyCase) string {
+	var parts []string
+	for _, held := range []map[string][]string{c.When, c.With} {
+		for _, name := range slices.Sorted(maps.Keys(held)) {
+			parts = append(parts, name+" "+strings.Join(held[name], " or "))
+		}
+	}
+	if len(parts) == 0 {
 		return ""
-	}
-	names := make([]string, 0, len(when))
-	for name := range when {
-		names = append(names, name)
-	}
-	slices.Sort(names)
-	parts := make([]string, 0, len(names))
-	for _, name := range names {
-		parts = append(parts, name+" "+strings.Join(when[name], " or "))
 	}
 	return " (" + strings.Join(parts, ", ") + ")"
 }
@@ -82,7 +81,7 @@ func describeOneDamage(d damage.Descriptor, out io.Writer) {
 	}
 	fmt.Fprint(out, "\nThe manifest expects the damaged file to be rejected, except in these formats,\nwhere it says the outcome depends on your system:\n")
 	for _, c := range d.Policy {
-		fmt.Fprintf(out, "  %s\n      %s\n", c.Format+settingsNarrowing(c.When), c.Why)
+		fmt.Fprintf(out, "  %s\n      %s\n", c.Format+narrowing(c), c.Why)
 	}
 }
 

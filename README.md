@@ -23,7 +23,7 @@
 
 **Testing Files Generator** is a tool for QA engineers and developers who need real
 files to test against - an upload form, a parser, anything that takes a file and
-has an opinion about it. You pick one of its 43 formats and the size you want,
+has an opinion about it. You pick one of its 46 formats and the size you want,
 and you get **exactly that**: ask for a 10 MB PDF and you get a PDF that a reader
 will open, at 10 MB to the byte. Every run also leaves a manifest saying **what
 your system should do with each file**, which is the part other generators leave
@@ -38,9 +38,9 @@ needs it finds out it exists.
 
 - **Hit an exact size, to the byte** - ask for 10485761 bytes and get exactly
   that, never a silently rounded file.
-- **Write 43 real formats** - documents, pictures, text, archives, mail,
-  calendars, subtitles, bank files, telemetry, sound, video and
-  the bodies of upload requests. A generated PNG opens in an image viewer, a DOCX opens in Word, a
+- **Write 46 real formats** - documents, pictures, medical images, text,
+  scripts, archives, mail, calendars, subtitles, bank files, data tables,
+  telemetry, sound, video and the bodies of upload requests. A generated PNG opens in an image viewer, a DOCX opens in Word, a
   ZIP extracts. Not padded zeros with an extension.
 - **Take settings per format** - image dimensions, JPEG quality, spreadsheet
   rows and columns, what goes inside an archive.
@@ -299,13 +299,16 @@ owns it, at the exact size you asked for:
 |---|---|
 | 📄 **Documents** | `pdf`, `docx` (Word), `xlsx` (Excel), `pptx` (PowerPoint), `rtf` (Rich Text Format) |
 | 🖼️ **Images** | `png`, `jpg`, `bmp`, `gif`, `ico`, `svg`, `tiff`, `webp`, `avif`, `jxl` |
+| 🩻 **Medical images** | `dicom` (CT, MR, X-ray, ultrasound and pictures of a screen) - the patient in every file is made up |
 | 📝 **Text and markup** | `txt`, `md`, `csv`, `json`, `xml`, `html`, `log` |
 | ⚙️ **Configuration** | `yaml`, `toml`, `ini`, `env` (the variables of a `.env` file) |
+| 📜 **Scripts** | `ps1` (PowerShell) - every script only reads its own text and prints it, so it is safe to run |
 | 🗺️ **Maps** | `geojson` (RFC 7946) |
 | ✉️ **Mail** | `eml` (RFC 5322 with MIME, real files attached) |
 | 📅 **Calendars and contacts** | `ics` (iCalendar events and tasks), `vcf` (vCard 2.1, 3.0 and 4.0) |
 | 💬 **Subtitles** | `srt` |
 | 🏦 **Bank files** | `mt940` (SWIFT MT940 account statements), `elixir0` (Polish Elixir-0 payment orders), `nacha` (US ACH payments) - every bank in them is made up, and its number still passes the check programs make |
+| 📊 **Data tables** | `parquet` (Apache Parquet) |
 | 🧬 **Sequencing reads** | `fastq` |
 | 📡 **Telemetry** | `otlp` (OpenTelemetry traces, logs and metrics as OTLP JSON) |
 | 📤 **Request bodies** | `multipart` (a form upload with real files inside, as a browser sends it), `json-base64` (one real file in base64 inside JSON) - the file is the whole body of the request, so its size is the size a server's limit counts |
@@ -646,7 +649,10 @@ still text, and most viewers skip bytes after the end of a PNG - it says the out
 is `unspecified` and depends on your system, offers both answers in
 `policy_options`, and says why in `detail`. `tfg damage <id>` lists those formats,
 and `tfg damage --json` carries them as `policy_dependent`. An entry with
-`settings` holds only for files made with those values.
+`settings` holds only for files made with those values, and one with
+`damage_settings` only for those values of the damage itself: programs do not
+look at the first four bytes of a Parquet file, so `zero-head:bytes=4` depends
+on your system and more zeros are always refused.
 
 Use them with `tfg generate --damage <id>`, repeatable and applied in the order
 given, or with the `damage` key of a target in a recipe:
@@ -914,6 +920,9 @@ recipe. `tfg formats <id>` prints the allowed range or list for each:
 | `mt940` | `details`, `envelope`, `currency`, `statement_entries`, `line_ending`, `code_page`, `pitfall` |
 | `elixir0` | `orders`, `payment_date`, `line_ending`, `code_page`, `pitfall` |
 | `nacha` | `sec_code`, `direction`, `addenda`, `batch_entries`, `payment_date`, `line_ending`, `pitfall` |
+| `parquet` | `compression`, `group_rows`, `nulls`, `timestamp_type`, `dictionary`, `letters`, `pitfall` |
+| `ps1` | `interaction`, `exit_code`, `run_seconds`, `streams`, `requires`, `letters`, `line_ending`, `encoding`, `bom`, `pitfall` |
+| `dicom` | `modality`, `transfer_syntax`, `width`, `height`, `frames`, `study`, `patient`, `letters`, `pitfall` |
 | `yaml`, `toml` | none in this build - the document is a fixed shape, and a size is the only thing to ask for |
 
 ```

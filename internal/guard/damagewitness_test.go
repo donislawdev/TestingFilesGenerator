@@ -83,14 +83,22 @@ var policyRefusals = map[[2]string][]string{
 	{damage.Truncate, "fastq"}:   {"the last line does not end"},
 	{damage.Truncate, "mt940"}:   {"the last line does not end"},
 	{damage.Truncate, "elixir0"}: {"the last line does not end"},
+	{damage.Truncate, "ps1"}:     {"the last line does not end", "the end of the script, line"},
 	// The junk is letters no statement and no order has. Every byte is one in the
 	// character sets that have a letter for each.
 	{damage.AppendJunk, "mt940"}:   {"not valid ascii", "not valid utf-8", "not valid windows-1250", "the last line does not end"},
 	{damage.AppendJunk, "elixir0"}: {"not valid ascii", "not valid utf-8", "not valid windows-1250", "the last line does not end"},
-	// The first statement and the first order have lost their first bytes, and
-	// the readers measured go on without them.
+	// The first statement, the first order and the mark of a table have lost
+	// their first bytes, and the readers measured go on without them.
 	{damage.ZeroHead, "mt940"}:   {"begins with", "the last line does not end"},
 	{damage.ZeroHead, "elixir0"}: {"order 1 is", "the last line does not end"},
+	{damage.ZeroHead, "parquet"}: {"the file does not begin and end with PAR1"},
+	// The junk and the zeros in a script PowerShell runs up to them or from the
+	// line after them.
+	{damage.AppendJunk, "ps1"}: {"not valid utf-8", "not valid utf-16"},
+	{damage.ZeroHead, "ps1"}:   {"the start of the script, line", "a byte order mark was ordered", "the last line does not end"},
+	// Bytes after the last attribute there can be, which pydicom and dcmtk skip.
+	{damage.AppendJunk, "dicom"}: {"stand after the padding"},
 	// UTF-16 only, as in txt below.
 	{damage.AppendJunk, "ini"}: {"not valid utf-16"},
 	{damage.AppendJunk, "srt"}: {"the last line does not end"},

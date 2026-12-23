@@ -26,6 +26,8 @@ import struct
 import sys
 import zlib
 
+from strictchecks.dicom import SYNTAXES, UNKNOWN, Attributes, words
+from strictchecks.parquet import Thrift
 
 STRUCTURE, CONTENT, PADDING, END = "structure", "content", "padding", "end"
 
@@ -64,6 +66,45 @@ def layout_nacha(data):
     # A file that is to be cut stops inside a record, with no line end after it.
     end = min(end, len(data))
     return [[CONTENT, 0, end], [PADDING, end, len(data) - end]]
+
+
+def layout_parquet(data):
+    """The mark, the pages, and the end of the file, whose length stands before
+    the last mark. The pages end where the last group does, which says where it
+    begins and how long it is."""
+    if data[:4] != b"PAR1" or data[-4:] != b"PAR1":
+        raise NoMap("no PAR1 at both ends")
+    foot = len(data) - 8 - int.from_bytes(data[-8:-4], "little")
+    last = Thrift(data, foot).fields()[4][-1]
+    pages = last[5] + last[6]
+    return [[STRUCTURE, 0, 4], [CONTENT, 4, pages - 4], [PADDING, pages, foot - pages], [END, foot, len(data) - foot]]
+
+
+def layout_dicom(data):
+    """Everything in front of the pixels - the empty list of offsets of
+    compressed ones with it - the pixels, and the attribute that is padding."""
+    if data[128:132] != b"DICM":
+        raise NoMap("no DICM at byte 128")
+    meta = Attributes(data, 140, "<", True)
+    end, syntax = 144 + meta.number("I"), None
+    while meta.at < end:
+        tag, _, length = meta.header()
+        value = meta.value(tag, length)
+        if tag == 0x00020010:
+            syntax = next(s for s in SYNTAXES.values() if s[0] == words(value))
+    rest = Attributes(data, end, syntax[1], syntax[2])
+    while rest.at < len(data):
+        tag, _, length = rest.header()
+        if tag != 0x7FE00010:
+            rest.value(tag, length)
+            continue
+        start = rest.at + (8 if length == UNKNOWN else 0)
+        if length == UNKNOWN:
+            rest.frames()
+        else:
+            rest.value(tag, length)
+        return [[STRUCTURE, 0, start], [CONTENT, start, rest.at - start], [PADDING, rest.at, len(data) - rest.at]]
+    raise NoMap("no pixels")
 
 
 PNG_ROLES = {b"IHDR": STRUCTURE, b"IDAT": CONTENT, b"tfGp": PADDING, b"IEND": END}
@@ -768,12 +809,14 @@ def layout_json_base64(data):
 
 
 TEXT = ("csv", "elixir0", "eml", "env", "fastq", "geojson", "html", "ics", "ini", "json", "log",
-        "md", "mt940", "otlp", "rtf", "srt", "svg", "toml", "txt", "vcf", "xml", "yaml")
+        "md", "mt940", "otlp", "ps1", "rtf", "srt", "svg", "toml", "txt", "vcf", "xml", "yaml")
 
 LAYOUTS = {"png": layout_png, "wav": layout_wav, "bmp": layout_bmp, "tiff": layout_tiff, "ico": layout_ico, "gif": layout_gif, "jpg": layout_jpg, "webp": layout_webp, "avif": layout_avif, "jxl": layout_jxl, "mp4": layout_mp4, "webm": layout_webm, "pdf": layout_pdf, "zip": layout_zip, "docx": layout_zip, "xlsx": layout_zip, "pptx": layout_zip}
 LAYOUTS.update({kind: layout_text for kind in TEXT})
 LAYOUTS["targz"] = layout_targz
 LAYOUTS["nacha"] = layout_nacha
+LAYOUTS["parquet"] = layout_parquet
+LAYOUTS["dicom"] = layout_dicom
 LAYOUTS["multipart"] = layout_multipart
 LAYOUTS["json-base64"] = layout_json_base64
 

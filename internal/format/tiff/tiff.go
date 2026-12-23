@@ -159,7 +159,7 @@ type memo struct {
 // stored is the arithmetic of a TIFF. Its rows are not rounded up to anything,
 // which is the one place this format is simpler than BMP.
 var stored = pixels.Stored{
-	ID: "tiff", Around: overhead, Longest: maxDimension,
+	ID: "tiff", Around: overhead, Pixel: samplesPerPixel, Longest: maxDimension,
 	Row: func(width int) int64 { return int64(width) * samplesPerPixel },
 }
 

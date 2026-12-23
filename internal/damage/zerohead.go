@@ -58,7 +58,8 @@ func init() {
 				Min: smallestHead, Max: largestHead, Unit: "bytes",
 				Default: strconv.Itoa(defaultHead),
 				Detail: "How many bytes at the start are zeroed. " +
-					"Below four, some formats come out with damage no reader complains about.",
+					"Below four, some formats come out with damage no reader complains about. " +
+					"A DICOM file starts with 128 bytes no reader looks at, so there they are counted after those.",
 			},
 		},
 		Floor:          func(v Values) int64 { return int64(headBytes(v)) },
@@ -69,8 +70,8 @@ func init() {
 		// the two formats read a line at a time, where the reader meets the
 		// damage on one line and carries on with the next.
 		Policy: zeroHeadPolicy,
-		Open: func(v Values, _ File, out io.Writer) (Stream, error) {
-			return &zeroHead{out: out, left: headBytes(v)}, nil
+		Open: func(v Values, f File, out io.Writer) (Stream, error) {
+			return &zeroHead{out: out, left: headBytes(v) + int(f.Blank)}, nil
 		},
 	})
 }
@@ -99,7 +100,15 @@ var zeroHeadPolicy = []PolicyCase{
 	// transaction, one all but the first statement, and two refused the file.
 	{Format: "mt940", Why: "Some programs drop the first statement or the number at its start and read the rest, while others refuse the file."},
 	{Format: "elixir0", Why: "A program that takes the orders line by line loses the first one and reads the others, while others refuse the whole file."},
+	// pyarrow, duckdb, polars and fastparquet read a table whose first four
+	// bytes were zeros without a word, and refused one with six.
+	{Format: "parquet", With: map[string][]string{SettingBytes: {"4"}},
+		Why: "Programs find a table from the end of its file, and most never look at the four bytes it starts with."},
 	{Format: "srt", Why: "Some players drop the zeroed subtitles and show the rest, while others refuse the file."},
+	// Measured the same day in Windows PowerShell 5.1 and PowerShell 7.7
+	// (docs/PS1-2026-12-23.md): one error for the first line, every other line
+	// run, exit code 0.
+	{Format: "ps1", Why: "PowerShell reports an error for the first line and runs the others, unless the zeros reach the orders the script reads."},
 }
 
 // headBytes is how many bytes this run zeroes.

@@ -38,6 +38,7 @@ var contextRoots = map[string]string{
 	"internal/format/eml/eml.go generator.Plan":               "the Generator interface's Plan for callers without a context - the engine asks PlanContext",
 	"internal/format/multipart/multipart.go generator.Plan":   "the Generator interface's Plan for callers without a context - the engine asks PlanContext",
 	"internal/format/jsonbase64/jsonbase64.go generator.Plan": "the Generator interface's Plan for callers without a context - the engine asks PlanContext",
+	"internal/format/dicom/write.go generator.Plan":           "the Generator interface's Plan for callers without a context - the engine asks PlanContext",
 	"internal/format/htmlfile/html.go generator.Plan":         "the Generator interface's Plan for callers without a context - the engine asks PlanContext",
 	"internal/format/pdf/pdf.go generator.Plan":               "the Generator interface's Plan for callers without a context - the engine asks PlanContext",
 	"internal/format/rtf/rtf.go generator.Plan":               "the Generator interface's Plan for callers without a context - the engine asks PlanContext",

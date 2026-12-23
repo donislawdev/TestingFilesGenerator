@@ -232,9 +232,10 @@ func TestTheMachineReadableDamageListCarriesTheWholeDeclaration(t *testing.T) {
 		// A pointer, so a key that is missing is told apart from an empty
 		// list: the key is promised for every damage.
 		PolicyDependent *[]struct {
-			Format   string              `json:"format"`
-			Settings map[string][]string `json:"settings"`
-			Reason   string              `json:"reason"`
+			Format         string              `json:"format"`
+			Settings       map[string][]string `json:"settings"`
+			DamageSettings map[string][]string `json:"damage_settings"`
+			Reason         string              `json:"reason"`
 		} `json:"policy_dependent"`
 	}
 	if err := json.Unmarshal([]byte(stdout), &entries); err != nil {
@@ -272,7 +273,8 @@ func TestTheMachineReadableDamageListCarriesTheWholeDeclaration(t *testing.T) {
 				e.ID, len(d.Policy), len(got))
 		} else {
 			for i, c := range d.Policy {
-				if got[i].Format != c.Format || got[i].Reason != c.Why || !maps.EqualFunc(got[i].Settings, c.When, slices.Equal) {
+				if got[i].Format != c.Format || got[i].Reason != c.Why || !maps.EqualFunc(got[i].Settings, c.When, slices.Equal) ||
+					!maps.EqualFunc(got[i].DamageSettings, c.With, slices.Equal) {
 					t.Errorf("%s: policy case %d arrives as %+v and the declaration is %+v", e.ID, i, got[i], c)
 				}
 				policies++
@@ -395,8 +397,10 @@ func TestTheDamageCommandSaysInWordsWhereTheOutcomeDependsOnTheReader(t *testing
 // format, and every value of a setting the case is narrowed to.
 func policyWords(c damage.PolicyCase) []string {
 	words := []string{c.Format}
-	for _, values := range c.When {
-		words = append(words, values...)
+	for _, narrowed := range []map[string][]string{c.When, c.With} {
+		for name, values := range narrowed {
+			words = append(words, name+" "+strings.Join(values, " or "))
+		}
 	}
 	return words
 }
