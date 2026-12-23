@@ -20,6 +20,7 @@ A PDF of exactly 1 MiB and one byte is a real PDF, so a server that looks inside
 - [Reference](#reference)
 - [When something goes wrong](#when-something-goes-wrong)
 - [The tfg program](#the-tfg-program)
+- [AI assistants (MCP)](#ai-assistants-mcp)
 - [Licences](#licences)
 
 ## What it is
@@ -469,6 +470,36 @@ To use a tfg installed another way, set `TFG_BINARY` to its path, or pass `binar
 On a system with no wheel of its own, such as an Intel Mac, run the tests in a Linux container, where pip installs the wheel for Linux. A Python made for Intel running under Rosetta on a Mac with Apple silicon is told to use a Python made for Apple silicon.
 
 tfg also writes sets from the command line on its own, has a desktop window, and installs in other ways. All of that is in [the tfg README](https://github.com/donislawdev/TestingFilesGenerator).
+
+## AI assistants (MCP)
+
+An AI assistant can make the files for you. Say which files your test needs, such as "five PDF invoices of 300 KB and one PNG just over our 10 MB limit", and it shows you the plan, then makes the files with their manifest or gives you a recipe to run yourself.
+
+The app of your assistant starts tfg on your computer and talks to it directly. No port is opened and no connection is made. In an app that keeps its servers in a JSON file, such as Claude Desktop or Cursor, add this. It needs [uv](https://docs.astral.sh/uv/) and nothing else installed:
+
+```json
+{
+  "mcpServers": {
+    "testing-files-generator": {
+      "command": "uvx",
+      "args": ["testing-files-generator", "mcp"]
+    }
+  }
+}
+```
+
+Nothing works until you allow it. Make a folder for test files and open it to assistants:
+
+```bash
+mkdir test-files
+uvx testing-files-generator mcp allow act --folder ./test-files
+```
+
+`allow read` in place of `allow act` lets the assistant plan and read, and make nothing. `uvx testing-files-generator mcp status` says what is allowed now, and `uvx testing-files-generator mcp deny` takes it all back. What the assistant reads goes to the company that runs it, so open a folder with test files rather than one with customer data.
+
+[AI assistants on the tfg website](https://testingfilesgenerator.donislawdev.com/docs/mcp/) has the setup of each app and every tool of the server.
+
+<!-- mcp-name: io.github.donislawdev/testing-files-generator -->
 
 ## Licences
 

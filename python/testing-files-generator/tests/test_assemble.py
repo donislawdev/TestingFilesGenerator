@@ -131,7 +131,9 @@ def test_a_wheel_holds_the_code_the_binary_with_its_execute_bit_and_both_licence
     wheel = linux[f"{info}/WHEEL"][1].decode()
     assert "Root-Is-Purelib: false" in wheel and "Tag: py3-none-musllinux_1_2_x86_64" in wheel
     points = linux[f"{info}/entry_points.txt"][1].decode()
-    assert "tfg = testing_files_generator.__main__:main" in points
+    assert "\ntfg = testing_files_generator.__main__:main" in points
+    # What uvx looks for when it is given the name of the package and no more.
+    assert "\ntesting-files-generator = testing_files_generator.__main__:main" in points
     assert "[pytest11]\ntesting_files_generator = testing_files_generator.pytest_plugin" in points
 
 

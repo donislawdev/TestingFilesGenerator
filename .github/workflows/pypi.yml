@@ -32,6 +32,7 @@ on:
     paths:
       - "python/**"
       - "testdata/wrappers/**"
+      - "server.json"
       - ".github/requirements-pypi.txt"
       - ".github/workflows/pypi.yml"
       - ".github/actions/release-archives/**"
@@ -302,3 +303,72 @@ jobs:
           verify-metadata: true
           skip-existing: true
           print-hash: true
+
+  registry:
+    # The official MCP Registry is where assistant apps look for servers. The
+    # entry says how to start tfg mcp from the package just published, so it
+    # comes after PyPI and is not made for a rehearsal. The registry takes it
+    # from this repository's own OIDC token, for names that start with
+    # io.github.donislawdev, so no secret is kept anywhere.
+    name: listed in the MCP Registry
+    needs: [which, publish]
+    if: needs.which.outputs.index == 'pypi'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TAG: ${{ needs.which.outputs.tag }}
+      VERSION: ${{ needs.which.outputs.version }}
+      # The two change together. The digest was written here once the signature
+      # of the file had been checked against the registry's own release
+      # workflow: cosign verify-blob with the .sigstore.json beside it.
+      # docs/MCP-REGISTRY-2026-12-23.md has the whole command.
+      MCP_PUBLISHER_VERSION: v1.8.41
+      MCP_PUBLISHER_SHA256: 19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.which.outputs.tag }}
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: the entry of this release
+        id: entry
+        # A release tagged before the server existed has no entry to send, and
+        # its packages can still be published again by hand.
+        run: |
+          set -euo pipefail
+          if [ ! -f server.json ]; then
+            echo "::notice::the tree of $TAG has no server.json, so the MCP Registry gets nothing"
+            echo "send=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python python/testing-files-generator/release/registry.py "$VERSION" server.json "$RUNNER_TEMP/server.json"
+          echo "send=true" >> "$GITHUB_OUTPUT"
+
+      - name: the registry's own publisher
+        if: steps.entry.outputs.send == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          archive=mcp-publisher_linux_amd64.tar.gz
+          gh release download "$MCP_PUBLISHER_VERSION" --repo modelcontextprotocol/registry --pattern "$archive" --dir "$RUNNER_TEMP"
+          echo "$MCP_PUBLISHER_SHA256  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" mcp-publisher
+
+      # The registry asks PyPI for the package, which can take a few minutes to
+      # show it, and the publisher asks again for up to four of them. A run
+      # started again passes when the registry already has this very entry.
+      - name: published to the registry
+        if: steps.entry.outputs.send == 'true'
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/mcp-publisher" validate "$RUNNER_TEMP/server.json"
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish --skip-existing "$RUNNER_TEMP/server.json"

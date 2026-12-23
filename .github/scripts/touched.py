@@ -97,7 +97,7 @@ KINDS = {
         r"(?!(assistants|cli|commandline|guard|gui|legal|mcp|shellquote|site|version)/)"),
     "packages": re.compile(r"^packaging/|^\.github/scripts/build_(packages|msi)\.py$"),
     "wrappers": re.compile(
-        r"^(python|npm|examples)/|^testdata/wrappers/|^\.github/requirements-pypi|^cmd/tfg/"
+        r"^(python|npm|examples)/|^server\.json$|^testdata/wrappers/|^\.github/requirements-pypi|^cmd/tfg/"
         r"|^internal/(cli|commandline|manifest|recipe|fromrecipe)/"),
     # The guards about macOS read scripts and run anywhere. Only the ones built
     # for it need the machine.

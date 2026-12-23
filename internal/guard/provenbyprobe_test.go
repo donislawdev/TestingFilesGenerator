@@ -558,6 +558,11 @@ var probedPart1 = map[string]string{
 	"TestTheObservationsAreNumberedOnceEach": "checked 2026-08-02 two ways: one number used twice, and a number cut out of the middle leaving a hole. " +
 		"Both went red. Written the same day the rule it guards was broken - two rows were appended reusing 25 and 26, and nothing noticed.",
 
+	"TestTheRegistryEntryStartsTheServerOfThisRelease": "carries its own canaries: seven entries nobody could start or the registry " +
+		"would refuse, each made by one edit of the real files, and every one has to be turned away by name.",
+
+	"TestTheRegistryIsToldOnlyAfterPyPI": "carries its own canaries: the job of pypi.yml changed four ways, each of which has to be called a fault.",
+
 	"TestTheWindowBinaryDoesNotImportOpenGLAtLoadTime": "broken by hand on 2026-09-17 and put back byte for byte: the one line of the patched " +
 		"Windows lookup in third_party/go-gl-gl/v2.1/gl/procaddr.go turned back into a direct call of wglGetProcAddress. " +
 		"Red, naming opengl32.dll among the fifteen libraries the binary imported - resolved through the -lopengl32 the windowing " +

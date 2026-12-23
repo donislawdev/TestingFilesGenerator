@@ -20,7 +20,7 @@ type folders []string
 // errNoFolder is every request about the disk while no folder is open.
 var errNoFolder = errors.New("no folder is open to assistants, so nothing on the disk can be read or written. " +
 	"Ask the person to open one with: tfg mcp allow read --folder <dir>, or with: tfg mcp allow act --folder <dir> to have files made in it as well. They can also do it in the window, under Preferences, AI assistants. " +
-	"plan_files, list_catalog and describe work without a folder")
+	"plan_files, list_catalog and describe work without a folder." + withUvx)
 
 // place is where a path from an assistant is on the disk, or why it may not go
 // there.

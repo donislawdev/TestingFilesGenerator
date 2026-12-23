@@ -51,6 +51,12 @@ because it turns other people's test suites red.
   allow it: `tfg mcp allow act --folder ./test-files`, then `tfg mcp config
   claude-code` prints the text that adds it to the app.
 
+- **AI assistants can start tfg with `uvx testing-files-generator mcp`.** With
+  uv on your computer there is nothing to install first. From this release on
+  tfg is also listed in the official MCP Registry, where assistant apps look for
+  servers. The entry starts the same program as every other way to install it,
+  without the window.
+
 - **What an assistant may do has limits you set.** It works only in the folders
   you open, never writes over a file, and can remove only files it made itself
   in the same session. `allow read` lets it plan and read without making

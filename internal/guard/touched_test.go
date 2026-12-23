@@ -69,6 +69,7 @@ func TestAChangeRunsTheJobsItNeeds(t *testing.T) {
 		{"packaging/chocolatey/gui.nuspec", []string{"packages"}},
 		{".github/scripts/build_msi.py", []string{"packages"}},
 		{"python/testing-files-generator/README.md", []string{"wrappers"}},
+		{"server.json", []string{"wrappers"}},
 		{".github/scripts/sign_macos.sh", []string{"macos"}},
 		{".github/workflows/ci.yml", []string{"go", "modules", "formats", "packages", "wrappers", "race"}},
 		{".github/scripts/touched.py", []string{"go", "modules", "formats", "packages", "wrappers", "race"}},

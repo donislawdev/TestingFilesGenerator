@@ -10,7 +10,8 @@ testing-files-generator from the wheels alone, and then checks that:
 
 - the system is the one it was told to try, so a runner that moved to
   another architecture does not try one wheel and report on another,
-- tfg answers with the version of the release, and the installed binary is
+- tfg answers with the version of the release, and so does the command named
+  after the package, the one uvx runs, and the installed binary is
   byte for byte the one in the release's archive,
 - on macOS the app the binary runs in is still signed,
 - a whole set is written through file_set, every file the size it should be,
@@ -104,8 +105,12 @@ def main(dist: str, version: str, binaries: str, system: str, installer: str) ->
     if here != system:
         fail(f"this runner is {here}, and it was to try {system}. Give {system} a runner of its own system.")
 
-    tfg = str(bin_dir / ("tfg.exe" if os.name == "nt" else "tfg"))
-    said = run(tfg, "version").strip()
+    suffix = ".exe" if os.name == "nt" else ""
+    said = run(str(bin_dir / f"tfg{suffix}"), "version").strip()
+    named = run(str(bin_dir / f"testing-files-generator{suffix}"), "version").strip()
+    if named != said:
+        fail(f"testing-files-generator version says {named}, and tfg version says {said}. They have to be one "
+             "program, because an assistant app starts the first and a person types the second.")
     if said != version:
         fail(f"tfg version says {said}, and the release is {version}, so the wheel carries another release's "
              "binary. Nothing is published. Look at the archives of the release before running this again.")

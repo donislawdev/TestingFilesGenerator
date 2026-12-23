@@ -33,6 +33,10 @@ Changelog = "https://github.com/donislawdev/TestingFilesGenerator/blob/main/CHAN
 
 [project.scripts]
 tfg = "testing_files_generator.__main__:main"
+# The same program under the name of the package, because uvx and pipx run the
+# command a package is called by. An assistant app that takes the server from
+# the MCP Registry starts it as uvx testing-files-generator mcp.
+testing-files-generator = "testing_files_generator.__main__:main"
 
 [project.entry-points.pytest11]
 testing_files_generator = "testing_files_generator.pytest_plugin"
