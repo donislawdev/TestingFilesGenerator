@@ -377,7 +377,7 @@ func nameAndBox(t *testing.T, screen fyne.CanvasObject, label string) (name, box
 }
 
 // objectBox is where one object this test already holds ended up.
-func objectBox(screen fyne.CanvasObject, target fyne.CanvasObject) (band, bool) {
+func objectBox(screen, target fyne.CanvasObject) (band, bool) {
 	found := band{}
 	ok := false
 	atAbsolute(screen, func(o fyne.CanvasObject, at fyne.Position) {

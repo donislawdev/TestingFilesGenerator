@@ -119,7 +119,7 @@ func TestTheCommandLineHoldsTheWholeRunToItsMemorySetting(t *testing.T) {
 	if n := collections("off"); n != 0 {
 		t.Fatalf("with the collector off and --memory off, %d collections ran anyway, so a collection here does not say a limit was handed", n)
 	}
-	if n := collections("48mb"); n == 0 {
+	if collections("48mb") == 0 {
 		t.Errorf("a run of 20 000 files under --memory 48mb with the collector off never collected. " +
 			"The setting did not reach the runtime, so it held the plan and nothing else")
 	}

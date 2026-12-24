@@ -289,12 +289,12 @@ func TestVerifyDoesNotFollowALinkOutOfTheDirectory(t *testing.T) {
 // inside the directory once the links have been followed".
 func TestADirectoryReachedThroughALinkStillWorks(t *testing.T) {
 	root := t.TempDir()
-	real := filepath.Join(root, "real")
-	if err := os.MkdirAll(real, 0o755); err != nil {
+	target := filepath.Join(root, "real")
+	if err := os.MkdirAll(target, 0o755); err != nil {
 		t.Fatalf("making the directory: %v", err)
 	}
 	linked := filepath.Join(root, "linked")
-	plantLink(t, real, linked)
+	plantLink(t, target, linked)
 	requireNewNamesThroughLink(t, linked)
 
 	// Generate through the link, then verify and clean up through it. Every
@@ -312,7 +312,7 @@ func TestADirectoryReachedThroughALinkStillWorks(t *testing.T) {
 	if code, _, errOut := run(t, "cleanup", mf, "--yes"); code != cli.ExitOK {
 		t.Errorf("cleanup through a linked directory gave %d:\n%s", code, errOut)
 	}
-	left, err := os.ReadDir(real)
+	left, err := os.ReadDir(target)
 	if err != nil {
 		t.Fatalf("reading the real directory: %v", err)
 	}

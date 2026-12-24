@@ -143,14 +143,14 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 		return format.Plan{}, err
 	}
 
-	min := opt.shape.shortest(opt)
-	if r.Bytes < min {
+	least := opt.shape.shortest(opt)
+	if r.Bytes < least {
 		return format.Plan{}, &format.BelowMinimumError{
 			Format:    "LOG",
 			Requested: r.Bytes,
-			Minimum:   min,
+			Minimum:   least,
 			Reason:    core.Says("format.ALogHoldsWholeEntriesAnd", "a log holds whole entries and one entry in the %s shape needs that much", core.A("ID", opt.shape.id)),
-			Hint:      core.Says("format.AskForBOrMoreOr4", "Ask for %d B or more, or choose a shorter entry_format.", core.A("Min", min)),
+			Hint:      core.Says("format.AskForBOrMoreOr4", "Ask for %d B or more, or choose a shorter entry_format.", core.A("Min", least)),
 		}
 	}
 
@@ -193,7 +193,7 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 		line := opt.shape.label(r.LabelText("log"), opt)
 		// It has to leave room for at least one whole entry, or the file would
 		// be a label and nothing else.
-		if int64(len(line))+min <= r.Bytes {
+		if int64(len(line))+least <= r.Bytes {
 			m.labelLine = line
 		} else {
 			p.Notes = append(p.Notes, format.Note{

@@ -181,7 +181,7 @@ func TestARefusalAboutADamageSettingMarksTheBoxOfThatBatch(t *testing.T) {
 	setBox(t, screen.Fields(), recipe.TargetAddress(2, setting), pastTheEnd(t, damage.Truncate, damage.SettingMissing))
 	pressNamed(t, body, text.ButtonPreview())
 	join(host)
-	if saying := saidBy(t, screen.Fields(), recipe.TargetAddress(2, setting)); saying == "" {
+	if saidBy(t, screen.Fields(), recipe.TargetAddress(2, setting)) == "" {
 		t.Errorf("nothing is marked at the damage setting of the second batch.\n%s", allSaid(screen.Fields()))
 	}
 	if saying := saidBy(t, screen.Fields(), recipe.TargetAddress(1, recipe.KeyID)); saying != "" {

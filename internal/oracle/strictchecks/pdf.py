@@ -5,30 +5,10 @@ import re
 from strictchecks.verdict import fail, ok
 
 
-def check_pdf(data):
-    if not data.startswith(b"%PDF-"):
-        fail("the file does not start with a PDF header")
-    if b"%%EOF" not in data[-64:]:
-        fail("the end of file marker is not near the end")
-
-    idx = data.rfind(b"startxref")
-    if idx < 0:
-        fail("there is no startxref keyword")
-    tail = data[idx + len(b"startxref"):].strip().split()[0]
-    try:
-        offset = int(tail)
-    except ValueError:
-        fail(f"startxref is followed by {tail!r} rather than a number")
-
-    if offset >= len(data):
-        fail(f"startxref points at {offset} and the file is {len(data)} B")
-    if data[offset:offset + 4] != b"xref":
-        near = data[max(0, offset - 8):offset + 12]
-        fail(f"startxref points at {offset}, where the file holds {near!r} rather than the xref table")
-
-    # Every offset in the table has to land on the object it claims.
-    body = data[offset:]
-    lines = body.split(b"\n")
+def pdf_objects(data, xref_at):
+    """Where every object starts, out of a table whose every offset lands on
+    the object it claims."""
+    lines = data[xref_at:].split(b"\n")
     if len(lines) < 2:
         fail("the xref table has no entries")
     try:
@@ -51,6 +31,31 @@ def check_pdf(data):
             fail(f"the xref table sends object {i} to offset {obj_at}, "
                  f"where the file holds {data[obj_at:obj_at + 16]!r}")
         objects[i] = obj_at
+    return objects
+
+
+def check_pdf(data):
+    if not data.startswith(b"%PDF-"):
+        fail("the file does not start with a PDF header")
+    if b"%%EOF" not in data[-64:]:
+        fail("the end of file marker is not near the end")
+
+    idx = data.rfind(b"startxref")
+    if idx < 0:
+        fail("there is no startxref keyword")
+    tail = data[idx + len(b"startxref"):].strip().split()[0]
+    try:
+        offset = int(tail)
+    except ValueError:
+        fail(f"startxref is followed by {tail!r} rather than a number")
+
+    if offset >= len(data):
+        fail(f"startxref points at {offset} and the file is {len(data)} B")
+    if data[offset:offset + 4] != b"xref":
+        near = data[max(0, offset - 8):offset + 12]
+        fail(f"startxref points at {offset}, where the file holds {near!r} rather than the xref table")
+
+    objects = pdf_objects(data, offset)
     streams = pdf_stream_lengths(data, objects, offset)
     pdf_page_tree(data, objects, offset)
     ok(f"{len(objects)} object offsets all land on their object, {streams} streams end where they say, "

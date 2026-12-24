@@ -242,9 +242,9 @@ type overhang struct{ by float32 }
 func (o overhang) MinSize(objects []fyne.CanvasObject) fyne.Size {
 	size := fyne.NewSize(0, 0)
 	for _, child := range objects {
-		min := child.MinSize()
-		size.Width = fyne.Max(size.Width, min.Width-o.by)
-		size.Height = fyne.Max(size.Height, min.Height)
+		least := child.MinSize()
+		size.Width = fyne.Max(size.Width, least.Width-o.by)
+		size.Height = fyne.Max(size.Height, least.Height)
 	}
 	return size
 }

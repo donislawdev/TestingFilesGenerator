@@ -139,14 +139,15 @@ def ics_blocks(lines, block):
             if value == block:
                 entries.append([])
         elif name == "END":
-            if not stack or stack.pop() != value:
+            if stack[-1:] != [value]:
                 fail(f"END:{value} closes something else")
-        elif stack[-1:] == [block]:
+            stack.pop()
+        elif not stack:
+            fail(f"{line[:60]!r} stands outside the calendar")
+        elif stack[-1] == block:
             entries[-1].append((name, params, value))
         elif len(stack) == 1:
             head.append(name)
-        elif not stack:
-            fail(f"{line[:60]!r} stands outside the calendar")
     if stack or lines[0] != "BEGIN:VCALENDAR" or lines[-1] != "END:VCALENDAR":
         fail(f"the calendar is not closed, {stack} is still open")
     return head, entries

@@ -119,7 +119,7 @@ func labelContaining(o fyne.CanvasObject, want string) *widget.Label {
 }
 
 // holds says whether one object is anywhere inside another.
-func holds(parent fyne.CanvasObject, wanted fyne.CanvasObject) bool {
+func holds(parent, wanted fyne.CanvasObject) bool {
 	found := false
 	walk(parent, func(obj fyne.CanvasObject) {
 		if obj == wanted {

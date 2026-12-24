@@ -364,7 +364,7 @@ func TestADropWhileWorkOwnsTheScreenChangesNothing(t *testing.T) {
 	})
 	join(host)
 	host.drop(t, folder, folder)
-	if said := sayingUnder(t, content, text.FieldOutputDir()); said == "" {
+	if sayingUnder(t, content, text.FieldOutputDir()) == "" {
 		t.Error("the same drop with the screen idle said nothing, so the silence during the preview proves nothing")
 	}
 }

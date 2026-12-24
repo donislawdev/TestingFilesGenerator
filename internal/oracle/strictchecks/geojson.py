@@ -117,17 +117,25 @@ def geo_crosses(run):
     return any(abs(float(a[0]) - float(b[0])) > 180 for a, b in zip(run, run[1:]))
 
 
+def geo_unwrapped(xs):
+    """Longitudes of one shape without the jumps the antimeridian puts in them."""
+    out = xs[:1]
+    for x in xs[1:]:
+        while x - out[-1] > 180:
+            x -= 360
+        while x - out[-1] < -180:
+            x += 360
+        out.append(x)
+    return out
+
+
 def geo_ring(ring, settings, hole=False):
     """A ring: closed, wound the ordered way - and a hole the other way round."""
     if ring[0] != ring[-1]:
         fail(f"{'a hole' if hole else 'an outline'} does not end where it starts")
     xs = [float(p[0]) for p in ring]
     if settings["antimeridian"]:
-        for i in range(1, len(xs)):
-            while xs[i] - xs[i - 1] > 180:
-                xs[i] -= 360
-            while xs[i] - xs[i - 1] < -180:
-                xs[i] += 360
+        xs = geo_unwrapped(xs)
     ys = [float(p[1]) for p in ring]
     area = sum(xs[i] * ys[i + 1] - xs[i + 1] * ys[i] for i in range(len(ring) - 1)) / 2
     if (area > 0) != ((settings["winding"] == "rfc7946") != hole):
@@ -198,9 +206,29 @@ def geo_feature(number, feat, settings, kinds):
     return True, (lo, hi)
 
 
+def geo_run(number, piece, run, hole, first, settings):
+    """One run of positions, a ring, a line or a point: its count, places,
+    edges, crossing and winding."""
+    n = settings["vertices"]
+    count = GEOJSON_HOLE_POSITIONS if hole else {"Point": 1, "LineString": n, "Polygon": n + 1}[piece]
+    if len(run) != count:
+        fail(f"feature {number}: a {'hole' if hole else piece + ' piece'} has {len(run)} positions "
+             f"and {count} were ordered")
+    for pos in run:
+        geo_position(pos, settings["precision"], 3 if settings["altitude"] else 2)
+    geo_edges(number, run, first, settings["precision"])
+    # A hole crosses the antimeridian when it happens to lie across it,
+    # so only lines and outlines answer for the setting.
+    if piece != "Point" and not hole and geo_crosses(run) != settings["antimeridian"]:
+        fail(f"feature {number}: a {piece} {'crosses' if geo_crosses(run) else 'does not cross'} "
+             f"the antimeridian and antimeridian={str(settings['antimeridian']).lower()} was ordered")
+    if piece == "Polygon":
+        geo_ring(run, settings, hole)
+
+
 def geo_shape(number, geom, settings):
-    """The pieces of a geometry: their counts, places, edges, crossing and winding."""
-    dims, n, holes = (3 if settings["altitude"] else 2), settings["vertices"], settings["holes"]
+    """The pieces of a geometry, each run of positions in them the way it was ordered."""
+    holes = settings["holes"]
     first = geo_anchor(geom, settings)
     for piece, coords in geo_pieces(geom):
         runs = {"Point": [[coords]], "LineString": [coords], "Polygon": coords}[piece]
@@ -209,21 +237,7 @@ def geo_shape(number, geom, settings):
         if piece == "Polygon" and len(runs) != 1 + holes:
             fail(f"feature {number}: a polygon has {len(runs)} rings and holes={holes} makes it {1 + holes}")
         for i, run in enumerate(runs):
-            hole = piece == "Polygon" and i > 0
-            count = GEOJSON_HOLE_POSITIONS if hole else {"Point": 1, "LineString": n, "Polygon": n + 1}[piece]
-            if len(run) != count:
-                fail(f"feature {number}: a {'hole' if hole else piece + ' piece'} has {len(run)} positions "
-                     f"and {count} were ordered")
-            for pos in run:
-                geo_position(pos, settings["precision"], dims)
-            geo_edges(number, run, first, settings["precision"])
-            # A hole crosses the antimeridian when it happens to lie across it,
-            # so only lines and outlines answer for the setting.
-            if piece != "Point" and not hole and geo_crosses(run) != settings["antimeridian"]:
-                fail(f"feature {number}: a {piece} {'crosses' if geo_crosses(run) else 'does not cross'} "
-                     f"the antimeridian and antimeridian={str(settings['antimeridian']).lower()} was ordered")
-            if piece == "Polygon":
-                geo_ring(run, settings, hole)
+            geo_run(number, piece, run, piece == "Polygon" and i > 0, first, settings)
 
 
 def geo_steps(n):

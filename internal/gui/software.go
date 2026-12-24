@@ -197,7 +197,7 @@ func executableDir() (string, error) {
 // why is what Try answered. loaded is what this process found when it
 // loaded the renderer: nil when it loaded, the error when it did not, and
 // nil as well in a first process that never tried.
-func RendererSentence(why error, loaded error) string {
+func RendererSentence(why, loaded error) string {
 	var beside notBeside
 	var unreadable notReadable
 	var failed startFailed

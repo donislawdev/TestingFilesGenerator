@@ -300,7 +300,9 @@ func TestARaceTestMissingFromTheWeightsFailsItsPartWhenItRunsLong(t *testing.T) 
 // TestARunOfTheGuardsFailsWhenATestFailsOrNeverRuns drives the part of the
 // script that runs a share, with a program of a few lines in place of the test
 // binary. The first share has to pass, so the refusals are not the script
-// refusing everything.
+// refusing everything. In the last two the program panics in the first test it
+// is given: the other test has to run and be named as well, and a program that
+// ran out of time is not started again.
 func TestARunOfTheGuardsFailsWhenATestFailsOrNeverRuns(t *testing.T) {
 	python := pythonForGate(t)
 	driver := writeLines(t, "driver.py",
@@ -318,7 +320,18 @@ func TestARunOfTheGuardsFailsWhenATestFailsOrNeverRuns(t *testing.T) {
 		"    return wrong",
 		`ran = "=== RUN   TestOne\n=== RUN   TestTwo\n=== RUN   TestTwo/sub\n"`,
 		`for said, code in ((ran, 0), (ran + "--- FAIL: TestTwo (0.1s)", 1), ("=== RUN   TestOne", 0), (ran, 2), ("=== RUN   TestOne\n=== RUN   TestOne/TestTwo", 0)):`,
-		"    print('ANSWER', bool(share(said, code)))")
+		"    print('ANSWER', bool(share(said, code)))",
+		"def panics(why):",
+		"    program, starts = race_parts.WORK / 'panics.py', []",
+		`    lines = ["import os", "first = open(os.environ['TFG_GUARD_PART']).read().split()[0]", "print('=== RUN   ' + first)"]`,
+		"    program.write_text(chr(10).join(lines + ['print(%s)' % why, 'raise SystemExit(2)']))",
+		"    real = race_parts.subprocess.run",
+		"    race_parts.subprocess.run = lambda command, **kw: starts.append(1) or real([sys.executable, str(program.resolve())], **kw)",
+		"    wrong = race_parts.run_share(program, 0, ['TestOne', 'TestTwo'], '1m', False)",
+		"    race_parts.subprocess.run = real",
+		"    return len(starts), wrong",
+		`print('ANSWER', panics("'--- FAIL: ' + first + ' (0.00s)'") == (2, ['TestOne failed', 'TestTwo failed']))`,
+		`print('ANSWER', panics("'panic: test timed out after 1m0s'")[0] == 1)`)
 	out, err := exec.Command(python, "-B", driver, filepath.Dir(racePartsScript(t)), t.TempDir()).CombinedOutput()
 	if err != nil {
 		t.Fatalf("driving race_parts.py: %v\n%s", err, out)
@@ -329,8 +342,8 @@ func TestARunOfTheGuardsFailsWhenATestFailsOrNeverRuns(t *testing.T) {
 			wrong = append(wrong, answer)
 		}
 	}
-	if want := []string{"False", "True", "True", "True", "True"}; !slices.Equal(wrong, want) {
-		t.Errorf("a share that passed, one with a red test, one that never started a test, one that died and one whose subtest has the name of the missing test were called wrong %v, and it is %v:\n%s", wrong, want, out)
+	if want := []string{"False", "True", "True", "True", "True", "True", "True"}; !slices.Equal(wrong, want) {
+		t.Errorf("a share that passed, one with a red test, one that never started a test, one that died and one whose subtest has the name of the missing test were called wrong, then the test after a panic was run and a share out of time was not run again: %v, and it is %v:\n%s", wrong, want, out)
 	}
 }
 

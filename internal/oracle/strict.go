@@ -34,13 +34,14 @@ import (
 // happily agree with a file that used the wrong one, which is the question a
 // guard has to answer instead.
 func Strict(formatID, path string, settings ...string) Result {
+	const strictTool = "strict structural check"
 	python, ok := inPath("python")()
 	if !ok {
-		return Result{Available: false, Tool: "strict structural check"}
+		return Result{Available: false, Tool: strictTool}
 	}
 	script, ok := strictScriptPath()
 	if !ok {
-		return Result{Available: false, Tool: "strict structural check"}
+		return Result{Available: false, Tool: strictTool}
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
@@ -56,7 +57,7 @@ func Strict(formatID, path string, settings ...string) Result {
 	_ = cmd.Run()
 
 	text := strings.TrimSpace(out.String())
-	res := Result{Available: true, Tool: "strict structural check", Output: text}
+	res := Result{Available: true, Tool: strictTool, Output: text}
 	switch {
 	case strings.HasPrefix(text, "OK"):
 	case strings.HasPrefix(text, "FAIL"):

@@ -52,8 +52,8 @@ import (
 func TestALinkInsideTheDirectoryPointingBackInsideItIsNotAnEscape(t *testing.T) {
 	root := t.TempDir()
 	actual := filepath.Join(root, "actual")
-	real := filepath.Join(actual, "real")
-	if err := os.MkdirAll(real, 0o755); err != nil {
+	inner := filepath.Join(actual, "real")
+	if err := os.MkdirAll(inner, 0o755); err != nil {
 		t.Fatalf("making the directories: %v", err)
 	}
 	out := filepath.Join(root, "out")
@@ -73,7 +73,7 @@ func TestALinkInsideTheDirectoryPointingBackInsideItIsNotAnEscape(t *testing.T) 
 	// What is under test is the path verify is handed, and that is still the
 	// link.
 	named := filepath.Join(actual, "f.txt")
-	target := filepath.Join(real, "f.txt")
+	target := filepath.Join(inner, "f.txt")
 	if err := os.Rename(named, target); err != nil {
 		t.Fatalf("moving the file: %v", err)
 	}

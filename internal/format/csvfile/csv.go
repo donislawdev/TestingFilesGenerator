@@ -152,14 +152,14 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 		return format.Plan{}, err
 	}
 
-	min := minimumBytes(d)
-	if r.Bytes < min {
+	least := minimumBytes(d)
+	if r.Bytes < least {
 		return format.Plan{}, &format.BelowMinimumError{
 			Format:    "CSV",
 			Requested: r.Bytes,
-			Minimum:   min,
+			Minimum:   least,
 			Reason:    reasonForMinimum(d),
-			Hint:      core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", min)),
+			Hint:      core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", least)),
 		}
 	}
 

@@ -69,15 +69,15 @@ func TestANameTheHostCannotStoreIsRefusedBeforeAnythingIsWritten(t *testing.T) {
 			// before it starts has nothing to record and taking the manifest
 			// name would leave an earlier run's files with nothing to remove
 			// them by.
-			real := t.TempDir()
+			outDir := t.TempDir()
 			code, _, errOut = run(t,
 				"generate", "--format", "txt", "--size", "200",
-				"--name", bad.name, "--out", real)
+				"--name", bad.name, "--out", outDir)
 			if code != cli.ExitRecipe {
 				t.Errorf("the run with %q ended with %d rather than %d, so the fault is being found while writing rather than while planning.\nWhat it said:\n%s",
 					bad.name, code, cli.ExitRecipe, errOut)
 			}
-			left, err := os.ReadDir(real)
+			left, err := os.ReadDir(outDir)
 			if err != nil {
 				t.Fatalf("reading the output directory: %v", err)
 			}

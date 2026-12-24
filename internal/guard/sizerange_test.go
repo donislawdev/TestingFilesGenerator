@@ -379,8 +379,8 @@ targets:
 			path := writeRecipe(t, dir, c.src)
 
 			var out, errOut bytes.Buffer
-			if code := cli.Run(context.Background(),
-				[]string{"validate", path, "--json"}, &out, &errOut); code == cli.ExitOK {
+			if cli.Run(context.Background(),
+				[]string{"validate", path, "--json"}, &out, &errOut) == cli.ExitOK {
 				t.Fatalf("this recipe was meant to be refused and validate was happy with it:\n%s",
 					out.String())
 			}

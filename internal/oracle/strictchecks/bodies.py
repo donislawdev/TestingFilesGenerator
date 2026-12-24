@@ -75,6 +75,15 @@ def check_multipart(data, settings=None):
     ok(f"{len(parts)} parts, {held} B in them, boundary {len(boundary)} characters")
 
 
+NO_FILE_CHOSEN = "is the part of a form with no file chosen and names a file"
+
+
+FILENAME = b'; filename="'
+
+
+FILENAME_STAR = b"; filename*=UTF-8''"
+
+
 def multipart_disposition(number, line, field, style, empty):
     """The Content-Disposition line of a part, with the field and the file's
     name where filename_style puts it."""
@@ -87,28 +96,15 @@ def multipart_disposition(number, line, field, style, empty):
             fail(f"part {number} names its file and filename_style none was ordered")
         return
     if style == "rfc5987":
-        star = rest[len(b"; filename*=UTF-8''"):]
-        if not rest.startswith(b"; filename*=UTF-8''") or not is_ext_value(star):
-            fail(f"part {number} does not write its name as filename* alone: {rest[:80]!r}")
-        if empty and star:
-            fail(f"part {number} is the part of a form with no file chosen and names a file")
-        return
-    if not rest.startswith(b'; filename="'):
+        names = multipart_star_alone(number, rest)
+    elif not rest.startswith(FILENAME):
         fail(f"part {number} does not write filename: {rest[:80]!r}")
-    if style == "both":
-        name, sep, star = rest[len(b'; filename="'):].partition(b"\"; filename*=UTF-8''")
-        if not sep or not is_ext_value(star) or any(c >= 0x80 for c in name):
-            fail(f"part {number} does not write filename in ASCII and filename* beside it: {rest[:80]!r}")
-        if empty and (name or star):
-            fail(f"part {number} is the part of a form with no file chosen and names a file")
-        return
-    if not rest.endswith(b'"'):
-        fail(f"part {number} does not close the name's quotes: {rest[:80]!r}")
-    name = rest[len(b'; filename="'):-1]
-    if style == "browser" and (b'"' in name or b"\r" in name or b"\n" in name):
-        fail(f"part {number} writes a quote or a line break in its name where a browser writes %22, %0D or %0A")
-    if empty and name:
-        fail(f"part {number} is the part of a form with no file chosen and names a file")
+    elif style == "both":
+        names = multipart_both_names(number, rest)
+    else:
+        names = multipart_quoted_name(number, rest, style)
+    if empty and names:
+        fail(f"part {number} {NO_FILE_CHOSEN}")
 
 
 def multipart_type(number, lines, style):
@@ -133,23 +129,36 @@ STANDARD_BASE64 = re.compile(r"(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-
 URL_BASE64 = re.compile(r"[A-Za-z0-9_-]*")
 
 
-def check_json_base64(data, settings=None):
-    """A JSON body carrying one file in base64, made the way it was ordered.
+def multipart_star_alone(number, rest):
+    """The name written as filename* and nothing else."""
+    star = rest[len(FILENAME_STAR):]
+    if not rest.startswith(FILENAME_STAR) or not is_ext_value(star):
+        fail(f"part {number} does not write its name as filename* alone: {rest[:80]!r}")
+    return star
 
-    Measured 2026-12-16 (docs/API-TESTING-2026-12-16.md sections 11.17 and
-    11.19): four of the decoders tested read one encoding as another and hand
-    back other bytes without an error, in six cases over two files - which of
-    them errs instead depends on the file - so a body that decodes somewhere
-    proves little.
-    What only this layer asks: the keys ordered and in their order, the file's
-    text in exactly the alphabet, padding and lines the encoding says, white
-    space only before the closing brace, and nothing after it.
-    """
-    import base64
+
+def multipart_both_names(number, rest):
+    """The name written as filename and as filename* beside it."""
+    name, sep, star = rest[len(FILENAME):].partition(b'"' + FILENAME_STAR)
+    if not sep or not is_ext_value(star) or any(c >= 0x80 for c in name):
+        fail(f"part {number} does not write filename in ASCII and filename* beside it: {rest[:80]!r}")
+    return name + star
+
+
+def multipart_quoted_name(number, rest, style):
+    """The name written as filename, in quotes."""
+    if not rest.endswith(b'"'):
+        fail(f"part {number} does not close the name's quotes: {rest[:80]!r}")
+    name = rest[len(FILENAME):-1]
+    if style == "browser" and (b'"' in name or b"\r" in name or b"\n" in name):
+        fail(f"part {number} writes a quote or a line break in its name where a browser writes %22, %0D or %0A")
+    return name
+
+
+def json_base64_document(data, s):
+    """The object the body holds and its keys, each carrying text."""
     import json
 
-    given = settings or {}
-    s = {k: given.get(k, v) for k, v in JSON_BASE64_DEFAULTS}
     if not data.startswith(b'{"'):
         fail("the body does not open with an object and a key")
     quote = data.rfind(b'"')
@@ -165,26 +174,55 @@ def check_json_base64(data, settings=None):
     for key in keys:
         if not isinstance(doc[key], str):
             fail(f"{key} carries {type(doc[key]).__name__} where text was ordered")
-    value = doc[s["field"]]
-    media = doc.get(s["type_field"]) if s["type_field"] != "none" else None
-    encoding = s["file_encoding"]
+    return doc, keys
+
+
+def data_uri_file(value, media):
+    """The file of a data URL, after the head that names its type."""
+    head = "data:" + (media or "") + ";base64,"
+    if media is None:
+        head = value.partition(",")[0] + ","
+    if not value.startswith(head) or not head.startswith("data:") or not head.endswith(";base64,"):
+        fail(f"the file does not open with a data URL head of its type: {value[:60]!r}")
+    return value[len(head):]
+
+
+def mime_joined(value):
+    """The lines of a MIME body put together, each as long as MIME writes it."""
+    lines = value.split("\r\n")
+    if any(len(line) != 76 for line in lines[:-1]) or len(lines[-1]) > 76:
+        fail("the MIME lines are not 76 characters each, the last one at most")
+    return "".join(lines)
+
+
+def check_json_base64(data, settings=None):
+    """A JSON body carrying one file in base64, made the way it was ordered.
+
+    Measured 2026-12-16 (docs/API-TESTING-2026-12-16.md sections 11.17 and
+    11.19): four of the decoders tested read one encoding as another and hand
+    back other bytes without an error, in six cases over two files - which of
+    them errs instead depends on the file - so a body that decodes somewhere
+    proves little.
+    What only this layer asks: the keys ordered and in their order, the file's
+    text in exactly the alphabet, padding and lines the encoding says, white
+    space only before the closing brace, and nothing after it.
+    """
+    import base64
+
+    given = settings or {}
+    s = {k: given.get(k, v) for k, v in JSON_BASE64_DEFAULTS}
+    doc, keys = json_base64_document(data, s)
+    value, encoding = doc[s["field"]], s["file_encoding"]
     if encoding == "data-uri":
-        head = "data:" + (media or "") + ";base64,"
-        if media is None:
-            head = value.partition(",")[0] + ","
-        if not value.startswith(head) or not head.startswith("data:") or not head.endswith(";base64,"):
-            fail(f"the file does not open with a data URL head of its type: {value[:60]!r}")
-        value = value[len(head):]
+        value = data_uri_file(value, doc.get(s["type_field"]) if s["type_field"] != "none" else None)
     if encoding == "mime":
-        lines = value.split("\r\n")
-        if any(len(line) != 76 for line in lines[:-1]) or len(lines[-1]) > 76:
-            fail("the MIME lines are not 76 characters each, the last one at most")
-        value = "".join(lines)
+        value = mime_joined(value)
     if encoding == "base64url":
         if not URL_BASE64.fullmatch(value) or len(value) % 4 == 1:
             fail("the file is not base64url with the = left out")
-        base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
-    elif not STANDARD_BASE64.fullmatch(value):
-        fail(f"the file is not {encoding} in the standard alphabet with its = at the end")
-    held = len(base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))) if encoding == "base64url" else len(base64.b64decode(value))
+        held = len(base64.urlsafe_b64decode(value + "=" * (-len(value) % 4)))
+    else:
+        if not STANDARD_BASE64.fullmatch(value):
+            fail(f"the file is not {encoding} in the standard alphabet with its = at the end")
+        held = len(base64.b64decode(value))
     ok(f"{held} B of file in {encoding} under {len(keys)} keys")

@@ -192,7 +192,7 @@ func TestARecipeComposedFromTypedTextSurvivesAnythingTypedIntoIt(t *testing.T) {
 			// A control character has to be refused, because neither of the
 			// other two answers is acceptable: the library breaks the document
 			// on a carriage return and drops a tab without a word.
-			if control := strings.ContainsFunc(h.text, isControl); control {
+			if strings.ContainsFunc(h.text, isControl) {
 				if err == nil {
 					t.Fatalf("this text holds a control character and composing accepted it.\n"+
 						"Text: %q\nDocument:\n%s", h.text, src)

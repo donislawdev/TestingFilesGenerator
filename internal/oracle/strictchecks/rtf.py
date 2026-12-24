@@ -135,7 +135,7 @@ def rtf_fonts(data):
         fail("no font table, which the header of every document has to carry")
     fonts = {}
     for entry in data[start + len("{" + RTF_BS + "fonttbl"):end + 1].split("}")[:-1]:
-        m = re.fullmatch(r"\{\\f([0-9]+)([^{};]*);", entry)
+        m = re.fullmatch(r"\{\\f([0-9]++)([^{};]*+);", entry)
         if not m:
             fail(f"a font table entry the generator never writes: {entry[:60]!r}")
         num, rest = m.group(1), m.group(2)
@@ -146,11 +146,12 @@ def rtf_fonts(data):
     return fonts
 
 
-def rtf_read(data, settings):
-    """Walk the document once: the groups balance and close at the last byte,
-    every word is one the settings ask for, every \\u is followed by the
-    fallback text_encoding says, and no line end joins two words. Returns the
-    body paragraphs as text and the deepest group."""
+# The words that open a destination, whose text is not the body.
+RTF_HIDING = {"fonttbl", "info", "header", "footer", "footnote", "pntext", "pn", "fldinst", "atnid", "atnauthor", "v"}
+
+
+def rtf_allowed(settings):
+    """The words these settings write."""
     allowed = set(RTF_WORDS)
     if settings.get("characters") == "international":
         allowed |= RTF_WORDS_INTERNATIONAL
@@ -158,119 +159,148 @@ def rtf_read(data, settings):
         allowed |= RTF_WORDS_EVERY
     if settings.get("links", "0") != "0":
         allowed |= RTF_LINK_WORDS
-    fonts = rtf_fonts(data)
-    toks = list(rtf_tokens(data))
-    stack, state, depth, deepest = [], RtfState(), 0, 0
-    paras, cur, pending = [], [], []
-    last, eol = None, False
-    k = 0
-    while k < len(toks):
-        t = toks[k]
-        k += 1
-        if t[0] == "{":
-            stack.append(state.copy())
-            depth += 1
-            deepest = max(deepest, depth)
-            if k < len(toks) and toks[k] == ("sym", "*"):
-                state.hidden = True
-        elif t[0] == "}":
-            if depth == 0:
-                fail("a closing brace with no group open")
-            rtf_flush(pending, fonts, state, cur)
-            state = stack.pop()
-            depth -= 1
-            if depth == 0 and k != len(toks):
-                fail(f"{len(toks) - k} token(s) after the brace that closes the document")
-        elif t[0] == "eol":
-            eol = True
-            continue
-        elif t[0] == "word":
-            rtf_flush(pending, fonts, state, cur)
-            name, param = t[1], t[2]
-            if name not in allowed:
-                fail(f"\\{name}, which these settings never write")
-            if name in ("fonttbl", "info", "header", "footer", "footnote", "pntext", "pn", "fldinst", "atnid",
-                        "atnauthor", "v"):
-                state.hidden = True
-            elif name == "f":
-                if param not in fonts:
-                    fail(f"\\f{param} names a font the table does not declare")
-                state.font = param
-            elif name == "uc":
-                state.uc = param
-            elif name == "u":
-                k = rtf_fallback(toks, k, param, fonts, state, settings, cur)
-            elif name == "par" and not state.hidden:
-                paras.append("".join(cur))
-                cur.clear()
-            elif name in RTF_NAMED and not state.hidden:
-                cur.append(RTF_NAMED[name])
-        elif t[0] == "hex":
-            # Only codepage writes a letter as its bytes alone. The other three
-            # write a byte only as the fallback after a number, which the \u
-            # branch has already taken.
-            if settings.get("text_encoding", "unicode") != "codepage":
-                fail(f"a code page byte {t[1]:#04x} outside the fallback of a \\u, which {settings.get('text_encoding', 'unicode')} never writes")
-            pending.append(t[1])
-        else:
-            if eol and last is not None and last[0] == "text" and last[1] != " " and t[0] == "text":
+    return allowed
+
+
+class RtfReader:
+    """One walk through the document, and what each token does to it: the
+    groups open, the text of the paragraph so far, and the code page bytes
+    still to be read as letters."""
+
+    def __init__(self, data, settings):
+        self.encoding = settings.get("text_encoding", "unicode")
+        self.allowed, self.fonts = rtf_allowed(settings), rtf_fonts(data)
+        self.toks, self.at = list(rtf_tokens(data)), 0
+        self.stack, self.state, self.deepest = [], RtfState(), 0
+        self.paras, self.cur, self.pending = [], [], []
+
+    def read(self):
+        take = {"{": self.opens, "}": self.closes, "word": self.word, "hex": self.byte}
+        last, eol = None, False
+        while self.at < len(self.toks):
+            t = self.toks[self.at]
+            self.at += 1
+            if t[0] == "eol":
+                eol = True
+                continue
+            if eol and t[0] == "text" and last is not None and last[0] == "text" and last[1] != " ":
                 fail(f"a line end between {last[1]!r} and {t[1]!r}, which joins two words in every reader")
-            rtf_flush(pending, fonts, state, cur)
-            if not state.hidden:
-                cur.append(chr(0xA0) if t == ("sym", "~") else t[1])
-        last, eol = t, False
-    if depth != 0:
-        fail(f"{depth} group(s) still open at the end of the document - five readers measured, three refuse it")
-    paras.append("".join(cur))
-    return paras, deepest
+            take.get(t[0], self.character)(t)
+            last, eol = t, False
+        if self.stack:
+            fail(f"{len(self.stack)} group(s) still open at the end of the document - five readers measured, three refuse it")
+        self.paras.append("".join(self.cur))
+        return self.paras, self.deepest
 
+    def opens(self, _):
+        self.stack.append(self.state.copy())
+        self.deepest = max(self.deepest, len(self.stack))
+        if self.toks[self.at:self.at + 1] == [("sym", "*")]:
+            self.state.hidden = True
 
-def rtf_flush(pending, fonts, state, cur):
-    """Decode the code page bytes gathered so far in the font's code page."""
-    if not pending:
-        return
-    raw = bytes(pending)
-    pending.clear()
-    try:
-        s = raw.decode(fonts[state.font])
-    except UnicodeDecodeError:
-        fail(f"the bytes {raw.hex()} are not text in {fonts[state.font]}, the code page of font {state.font}")
-    if not state.hidden:
-        cur.append(s)
+    def closes(self, _):
+        if not self.stack:
+            fail("a closing brace with no group open")
+        self.flush()
+        self.state = self.stack.pop()
+        if not self.stack and self.at != len(self.toks):
+            fail(f"{len(self.toks) - self.at} token(s) after the brace that closes the document")
 
+    def word(self, t):
+        self.flush()
+        _, name, param = t
+        if name not in self.allowed:
+            fail(f"\\{name}, which these settings never write")
+        if name in RTF_HIDING:
+            self.state.hidden = True
+        elif name == "f":
+            if param not in self.fonts:
+                fail(f"\\f{param} names a font the table does not declare")
+            self.state.font = param
+        elif name == "uc":
+            self.state.uc = param
+        elif name == "u":
+            self.number(param)
+        elif self.state.hidden:
+            return
+        elif name == "par":
+            self.paras.append("".join(self.cur))
+            self.cur.clear()
+        elif name in RTF_NAMED:
+            self.cur.append(RTF_NAMED[name])
 
-def rtf_fallback(toks, k, unit, fonts, state, settings, cur):
-    """A \\u and the uc characters after it: what they have to be under the
-    text_encoding the file was ordered in. Returns where the next token is."""
-    unit = unit + 65536 if unit < 0 else unit
-    back = toks[k:k + state.uc]
-    if len(back) < state.uc or any(b[0] not in ("hex", "text") for b in back):
-        fail(f"\\u{unit} is followed by {back} rather than {state.uc} fallback character(s)")
-    k += state.uc
-    enc = settings.get("text_encoding", "unicode")
-    if 0xD800 <= unit < 0xDC00:
-        nxt = toks[k] if k < len(toks) else None
-        if nxt is None or nxt[0] != "word" or nxt[1] != "u" or not 0xDC00 <= (nxt[2] + 65536 if nxt[2] < 0 else nxt[2]) < 0xE000:
+    def byte(self, t):
+        # Only codepage writes a letter as its bytes alone. The other three
+        # write a byte only as the fallback after a number, which number() has
+        # already taken.
+        if self.encoding != "codepage":
+            fail(f"a code page byte {t[1]:#04x} outside the fallback of a \\u, which {self.encoding} never writes")
+        self.pending.append(t[1])
+
+    def character(self, t):
+        self.flush()
+        if not self.state.hidden:
+            self.cur.append(chr(0xA0) if t == ("sym", "~") else t[1])
+
+    def flush(self):
+        """Decode the code page bytes gathered so far in the font's code page."""
+        if not self.pending:
+            return
+        raw, page = bytes(self.pending), self.fonts[self.state.font]
+        self.pending.clear()
+        try:
+            s = raw.decode(page)
+        except UnicodeDecodeError:
+            fail(f"the bytes {raw.hex()} are not text in {page}, the code page of font {self.state.font}")
+        if not self.state.hidden:
+            self.cur.append(s)
+
+    def number(self, unit):
+        """A \\u and the uc characters after it: what they have to be under the
+        text_encoding the file was ordered in."""
+        unit = unit + 65536 if unit < 0 else unit
+        back = self.toks[self.at:self.at + self.state.uc]
+        if len(back) < self.state.uc or any(b[0] not in ("hex", "text") for b in back):
+            fail(f"\\u{unit} is followed by {back} rather than {self.state.uc} fallback character(s)")
+        self.at += self.state.uc
+        if 0xD800 <= unit < 0xDC00 and not self.second_half_next():
             fail(f"the first half of a surrogate pair, {unit:#06x}, is not followed by the second")
-    if enc == "literal":
-        if back != [("text", "?")]:
-            fail(f"literal writes a question mark after \\u{unit}, and found {back}")
-    elif enc == "unicode" or 0xD800 <= unit < 0xE000:
-        if back != [("hex", 0x3F)]:
-            fail(f"{enc} writes \\'3f after \\u{unit}, and found {back}")
-    else:
-        rtf_page_fallback(unit, back, fonts[state.font], enc)
-    if state.hidden:
-        return k
-    # The second half of a pair joins the first into the code point the two
-    # stand for. Kept apart they compare unequal to the emoji, which is the
-    # mistake striprtf makes (section 6.1 c).
-    if 0xDC00 <= unit < 0xE000 and cur and 0xD800 <= ord(cur[-1][-1]) < 0xDC00:
-        high = ord(cur[-1][-1])
-        cur[-1] = cur[-1][:-1] + chr(0x10000 + ((high - 0xD800) << 10) + (unit - 0xDC00))
-    else:
-        cur.append(chr(unit))
-    return k
+        if self.encoding == "literal":
+            if back != [("text", "?")]:
+                fail(f"literal writes a question mark after \\u{unit}, and found {back}")
+        elif self.encoding == "unicode" or 0xD800 <= unit < 0xE000:
+            if back != [("hex", 0x3F)]:
+                fail(f"{self.encoding} writes \\'3f after \\u{unit}, and found {back}")
+        else:
+            rtf_page_fallback(unit, back, self.fonts[self.state.font], self.encoding)
+        if not self.state.hidden:
+            self.letter(unit)
+
+    def second_half_next(self):
+        """Whether the next token is the second half of a surrogate pair."""
+        nxt = self.toks[self.at:self.at + 1]
+        if not nxt or nxt[0][:2] != ("word", "u"):
+            return False
+        unit = nxt[0][2]
+        return 0xDC00 <= (unit + 65536 if unit < 0 else unit) < 0xE000
+
+    def letter(self, unit):
+        # The second half of a pair joins the first into the code point the two
+        # stand for. Kept apart they compare unequal to the emoji, which is the
+        # mistake striprtf makes (section 6.1 c).
+        if 0xDC00 <= unit < 0xE000 and self.cur and 0xD800 <= ord(self.cur[-1][-1]) < 0xDC00:
+            high = ord(self.cur[-1][-1])
+            self.cur[-1] = self.cur[-1][:-1] + chr(0x10000 + ((high - 0xD800) << 10) + (unit - 0xDC00))
+        else:
+            self.cur.append(chr(unit))
+
+
+def rtf_read(data, settings):
+    """Walk the document once: the groups balance and close at the last byte,
+    every word is one the settings ask for, every \\u is followed by the
+    fallback text_encoding says, and no line end joins two words. Returns the
+    body paragraphs as text and the deepest group."""
+    return RtfReader(data, settings).read()
 
 
 def rtf_page_fallback(unit, back, page, enc):
@@ -321,9 +351,26 @@ RTF_CATALOGUE_LINK = "{" + RTF_BS + "field{" + RTF_BS + "*" + RTF_BS + 'fldinst 
 
 # The picture formats RTF names, the word that names each and its extension.
 RTF_BLIPS = {"png": ("pngblip", ".png"), "jpg": ("jpegblip", ".jpg")}
-RTF_PICT = re.compile(rb"\{\\pict\\([a-z]+)\\picw([0-9]{1,5})\\pich([0-9]{1,5})\\picwgoal([0-9]{1,5})\\pichgoal([0-9]{1,5})(?:\\bin([0-9]{1,19}) )?")
+RTF_PICT = re.compile(rb"\{\\pict\\([a-z]+)\\picw(\d{1,5})\\pich(\d{1,5})\\picwgoal(\d{1,5})\\pichgoal(\d{1,5})(?:\\bin(\d{1,19}) )?")
 RTF_HEX_LINE = re.compile(rb"\r\n([0-9a-f]{1,128})")
-RTF_PICTURE_NAME = re.compile(rb"(?:^|[\n{])inline_([0-9]{4,5})(\.[a-z]+) $")
+RTF_PICTURE_NAME = re.compile(rb"(?:^|[\n{])inline_(\d{4,5})(\.[a-z]+) $")
+
+
+def rtf_picture_data(data, start, size, n):
+    """The bytes of picture n, and where they end: as many as \\bin names, or
+    as many as its hex lines hold when there is no \\bin."""
+    if size is not None:
+        raw = data[start:start + size]
+        if len(raw) != size:
+            fail(f"picture {n} says {size} B follow its \\bin, and the document ends {len(raw)} B later")
+        return raw, start + size
+    lines, k = [], start
+    while (line := RTF_HEX_LINE.match(data, k)) is not None:
+        lines.append(line.group(1))
+        k = line.end()
+    if not lines or any(len(x) != 128 for x in lines[:-1]) or len(lines[-1]) % 2:
+        fail(f"picture {n} is not hex in lines of 128 digits, each after a line end: {data[start:start + 40]!r}")
+    return bytes.fromhex(b"".join(lines).decode("ascii")), k
 
 
 def rtf_cut_pictures(data):
@@ -338,34 +385,18 @@ def rtf_cut_pictures(data):
     binary picture are never taken for the start of another."""
     out, pictures, i = [], [], 0
     start = b"{" + RTF_BS.encode() + b"pict"
-    while True:
-        j = data.find(start, i)
-        if j < 0:
-            break
+    while (j := data.find(start, i)) >= 0:
         n = len(pictures) + 1
         m = RTF_PICT.match(data, j)
         if not m:
             fail(f"picture {n} starts in a way the generator never writes: {data[j:j + 90]!r}")
-        k = m.end()
-        if m.group(6) is not None:
-            size = int(m.group(6))
-            raw = data[k:k + size]
-            if len(raw) != size:
-                fail(f"picture {n} says {size} B follow its \\bin, and the document ends {len(raw)} B later")
-            k += size
-        else:
-            lines = []
-            while (line := RTF_HEX_LINE.match(data, k)) is not None:
-                lines.append(line.group(1))
-                k = line.end()
-            if not lines or any(len(x) != 128 for x in lines[:-1]) or len(lines[-1]) % 2:
-                fail(f"picture {n} is not hex in lines of 128 digits, each after a line end: {data[m.end():m.end() + 40]!r}")
-            raw = bytes.fromhex(b"".join(lines).decode("ascii"))
+        binary = m.group(6) is not None
+        raw, k = rtf_picture_data(data, m.end(), int(m.group(6)) if binary else None, n)
         if data[k:k + 1] != b"}":
             fail(f"after the data of picture {n} stands {data[k:k + 16]!r}, not the brace that closes it")
         name = RTF_PICTURE_NAME.search(data[max(0, j - 24):j])
         pictures.append({"blip": m.group(1).decode(), "w": int(m.group(2)), "h": int(m.group(3)),
-                         "gw": int(m.group(4)), "gh": int(m.group(5)), "binary": m.group(6) is not None,
+                         "gw": int(m.group(4)), "gh": int(m.group(5)), "binary": binary,
                          "raw": raw, "name": name and (int(name.group(1)), name.group(2).decode())})
         out.append(data[i:j])
         i = k + 1
@@ -390,6 +421,23 @@ def rtf_pixels(kind, raw):
     fail("a jpg picture without a frame header to say its size")
 
 
+def rtf_picture(n, p, kind, data, size):
+    """One picture as it was ordered: its name and format, how it is written,
+    its length, a file its own check accepts, and its size on the page."""
+    blip, ext = RTF_BLIPS[kind]
+    if p["name"] != (n, ext) or p["blip"] != blip:
+        fail(f"picture {n} is named {p['name']} with \\{p['blip']}, and inline_{n:04d}{ext} with \\{blip} was ordered")
+    if p["binary"] != (data == "binary"):
+        fail(f"picture {n} is written {'binary' if p['binary'] else 'in hex'}, and picture_data={data} was ordered")
+    if len(p["raw"]) != size:
+        fail(f"picture {n} is {len(p['raw'])} B, and inline_size={size} B was ordered")
+    picture_verdict(kind, n, p["raw"])
+    w, h = rtf_pixels(kind, p["raw"])
+    gw, gh = (w * 15, h * 15) if w * 15 <= 8640 else (8640, h * 8640 // w)
+    if (p["w"], p["h"], p["gw"], p["gh"]) != (w, h, gw, gh):
+        fail(f"picture {n} says {p['w']}x{p['h']} pixels and {p['gw']}x{p['gh']} twips, and the file is {w}x{h}, which is {gw}x{gh}")
+
+
 def rtf_pictures(pictures, settings):
     """The pictures inline ordered, TOLD rather than counted and believed:
     as many as were asked, numbered in order, each of the format and size
@@ -408,19 +456,8 @@ def rtf_pictures(pictures, settings):
     size = inline_size(settings.get("inline_size", "8kb"))
     if len(pictures) != int(count):
         fail(f"inline={count} was ordered and the document carries {len(pictures)} pictures")
-    blip, ext = RTF_BLIPS[kind]
     for n, p in enumerate(pictures, start=1):
-        if p["name"] != (n, ext) or p["blip"] != blip:
-            fail(f"picture {n} is named {p['name']} with \\{p['blip']}, and inline_{n:04d}{ext} with \\{blip} was ordered")
-        if p["binary"] != (data == "binary"):
-            fail(f"picture {n} is written {'binary' if p['binary'] else 'in hex'}, and picture_data={data} was ordered")
-        if len(p["raw"]) != size:
-            fail(f"picture {n} is {len(p['raw'])} B, and inline_size={size} B was ordered")
-        picture_verdict(kind, n, p["raw"])
-        w, h = rtf_pixels(kind, p["raw"])
-        gw, gh = (w * 15, h * 15) if w * 15 <= 8640 else (8640, h * 8640 // w)
-        if (p["w"], p["h"], p["gw"], p["gh"]) != (w, h, gw, gh):
-            fail(f"picture {n} says {p['w']}x{p['h']} pixels and {p['gw']}x{p['gh']} twips, and the file is {w}x{h}, which is {gw}x{gh}")
+        rtf_picture(n, p, kind, data, size)
 
 
 def rtf_links(text, settings):

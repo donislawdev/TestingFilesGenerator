@@ -105,13 +105,13 @@ func (z *zipScan) list() ([]span, error) {
 func (z *zipScan) header(e zipEntry) uint64 {
 	end := z.end
 	if e.at > end.listAt || end.listAt-e.at < lenLocal {
-		return z.broken(e, core.Says("archivescan.NotWhereListed", "it does not start where the list of contents says"))
+		return z.notWhereListed(e)
 	}
 	// One read for the header and a name as long as the listed one, which is
 	// what it nearly always is - a second only when it is not.
 	head := make([]byte, min(uint64(lenLocal+len(e.name)), end.listAt-e.at))
 	if _, err := z.r.ReadAt(head, int64(e.at)); err != nil || le32(head) != sigLocal {
-		return z.broken(e, core.Says("archivescan.NotWhereListed", "it does not start where the list of contents says"))
+		return z.notWhereListed(e)
 	}
 	nameLen, extraLen := uint64(le16(head[26:])), uint64(le16(head[28:]))
 	data := e.at + lenLocal + nameLen + extraLen
@@ -122,7 +122,7 @@ func (z *zipScan) header(e zipEntry) uint64 {
 	if uint64(len(local)) != nameLen {
 		local = make([]byte, nameLen)
 		if _, err := z.r.ReadAt(local, int64(e.at+lenLocal)); err != nil {
-			return z.broken(e, core.Says("archivescan.NotWhereListed", "it does not start where the list of contents says"))
+			return z.notWhereListed(e)
 		}
 	}
 	if !bytes.Equal(local, []byte(e.name)) {
@@ -130,6 +130,11 @@ func (z *zipScan) header(e zipEntry) uint64 {
 			core.A("Listed", core.Shown(e.name)), core.A("Local", core.Shown(string(local)))))
 	}
 	return data
+}
+
+// notWhereListed is an entry whose header is not at the place the list gives.
+func (z *zipScan) notWhereListed(e zipEntry) uint64 {
+	return z.broken(e, core.Says("archivescan.NotWhereListed", "it does not start where the list of contents says"))
 }
 
 // broken notes an entry that is not what the list says, and hands back the

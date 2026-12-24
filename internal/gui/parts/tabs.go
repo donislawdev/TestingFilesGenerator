@@ -148,10 +148,10 @@ func (r *tabsRenderer) Layout(size fyne.Size) {
 	x := float32(0)
 	row := fyne.Max(0, size.Height-TabIndicator)
 	for _, word := range r.strip.words {
-		min := word.MinSize()
+		least := word.MinSize()
 		word.Move(fyne.NewPos(x, 0))
-		word.Resize(fyne.NewSize(min.Width, row))
-		x += min.Width + GapTabs
+		word.Resize(fyne.NewSize(least.Width, row))
+		x += least.Width + GapTabs
 	}
 	r.placeIndicator(size)
 }
@@ -170,12 +170,12 @@ func (r *tabsRenderer) placeIndicator(size fyne.Size) {
 func (r *tabsRenderer) MinSize() fyne.Size {
 	size := fyne.NewSize(0, TabIndicator)
 	for i, word := range r.strip.words {
-		min := word.MinSize()
+		least := word.MinSize()
 		if i > 0 {
 			size.Width += GapTabs
 		}
-		size.Width += min.Width
-		size.Height = fyne.Max(size.Height, min.Height+TabIndicator)
+		size.Width += least.Width
+		size.Height = fyne.Max(size.Height, least.Height+TabIndicator)
 	}
 	return size
 }

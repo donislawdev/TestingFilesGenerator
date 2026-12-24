@@ -11,6 +11,23 @@ def check_zip(data):
     ok(f"{entries} entries, comment {comment_len} B")
 
 
+def zip_local(data, name, local, packed, cd_at):
+    """The local header the central directory sends an entry to: it is there,
+    it names the same entry, and its data ends before the directory starts."""
+    if local + 30 > cd_at or data[local:local + 4] != b"PK\x03\x04":
+        fail(f"the central directory sends {name!r} to offset {local}, "
+             f"where there is no local file header")
+    local_name_len, local_extra_len = struct.unpack("<HH", data[local + 26:local + 30])
+    local_name = data[local + 30:local + 30 + local_name_len]
+    if local_name != name:
+        fail(f"the local header at {local} names {local_name!r} "
+             f"and the central directory names {name!r}")
+    data_end = local + 30 + local_name_len + local_extra_len + packed
+    if data_end > cd_at:
+        fail(f"the data of {name!r} runs from {local} to {data_end}, "
+             f"past the start of the central directory at {cd_at}")
+
+
 def zip_structure(data):
     """The archive as the specification lays it out, walked from its end.
 
@@ -50,19 +67,7 @@ def zip_structure(data):
         pos += 46 + name_len + extra_len + note_len
         if pos > end:
             fail(f"central directory entry {number} of {entries} runs past the end record at {end}")
-
-        if local + 30 > cd_at or data[local:local + 4] != b"PK\x03\x04":
-            fail(f"the central directory sends {name!r} to offset {local}, "
-                 f"where there is no local file header")
-        local_name_len, local_extra_len = struct.unpack("<HH", data[local + 26:local + 30])
-        local_name = data[local + 30:local + 30 + local_name_len]
-        if local_name != name:
-            fail(f"the local header at {local} names {local_name!r} "
-                 f"and the central directory names {name!r}")
-        data_end = local + 30 + local_name_len + local_extra_len + packed
-        if data_end > cd_at:
-            fail(f"the data of {name!r} runs from {local} to {data_end}, "
-                 f"past the start of the central directory at {cd_at}")
+        zip_local(data, name, local, packed, cd_at)
 
     if pos != end:
         fail(f"the {entries} central directory entries end at {pos} and the end record is at {end}")

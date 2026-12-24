@@ -162,7 +162,7 @@ func refusalOpensTheBoxItIsAbout(t *testing.T, host *fakeHost, body fyne.CanvasO
 	// The value really is in the box. A guard whose typing missed would press
 	// Preview on an answerable form, see no refusal and report a fold that never
 	// had anything to open.
-	if got := boxText(t, fields, setting); got == "" {
+	if boxText(t, fields, setting) == "" {
 		t.Fatalf("nothing was typed into %q, so there is no refusal to cause", setting)
 	}
 	if !buriedFields(body, fields)[setting] {
@@ -179,7 +179,7 @@ func refusalOpensTheBoxItIsAbout(t *testing.T, host *fakeHost, body fyne.CanvasO
 	}
 	// And the refusal really is about that box, or the screen opened a section
 	// for some other reason and this guard is reading a coincidence.
-	if said := fields.Lookup(setting).Saying(); said == "" {
+	if fields.Lookup(setting).Saying() == "" {
 		t.Errorf("the section holding %q was opened and the box says nothing, so the refusal "+
 			"this guard thinks it caused was about something else. Marked: %v", setting, fields.Marked())
 	}

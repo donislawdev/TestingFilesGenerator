@@ -76,9 +76,9 @@ type OpenList struct {
 }
 
 // NewOpenList builds the list. take is called with the value somebody settled
-// on, and close when they left without settling on one.
-func NewOpenList(options []string, chosen string, take func(string, bool), close func(bool)) *OpenList {
-	l := &OpenList{active: -1, take: take, close: close,
+// on, and leave when they left without settling on one.
+func NewOpenList(options []string, chosen string, take func(string, bool), leave func(bool)) *OpenList {
+	l := &OpenList{active: -1, take: take, close: leave,
 		listContents: listContents{options: options, chosen: chosen, view: newRowView()}}
 	l.entries = arrange(options, labels{}, "")
 	l.ExtendBaseWidget(l)

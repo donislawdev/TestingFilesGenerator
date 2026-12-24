@@ -32,7 +32,7 @@ import (
 func TestEveryPictureOfTheSizesSetIsTheSizeItIsNamed(t *testing.T) {
 	// The canary: a picture whose name says another size has to be told
 	// apart, or the loop below could pass by comparing nothing with nothing.
-	if misnamed := sizeDisagrees("100x100.jpg", 98, 98); misnamed == "" {
+	if sizeDisagrees("100x100.jpg", 98, 98) == "" {
 		t.Fatal("canary: a picture of 98 x 98 named 100x100 was not caught, so this guard cannot fail")
 	}
 	if fine := sizeDisagrees("98x98.jpg", 98, 98); fine != "" {

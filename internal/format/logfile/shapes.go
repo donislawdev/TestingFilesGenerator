@@ -312,7 +312,7 @@ func shortestJSONLine(o options) int64 {
 
 // appendMessage writes the sentence the message shapes end with, stretched to
 // reach a length when one was asked for.
-func appendMessage(dst []byte, st *state, want int64, base int64) []byte {
+func appendMessage(dst []byte, st *state, want, base int64) []byte {
 	if want < 0 {
 		dst = core.AppendFiller(dst, messageWords, int64(16+st.rng.IntN(48)), nil)
 	} else {

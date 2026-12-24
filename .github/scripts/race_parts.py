@@ -21,6 +21,7 @@ the same way and runs them in several processes at a time on one machine: a
 runner has four processors, and one process of the guards kept it 35 to 42%
 busy (2026-12-23), so two machines did what one can. It fails when a test
 fails, when a test it handed out never started, and when there was none to run.
+A panic ends a process early, and the tests it kept from starting run in another.
 With --near it runs only the guards that use the folders named, the lightest
 first, as many as the budget holds. The weekly run takes all of them.
 
@@ -51,6 +52,10 @@ WORK = pathlib.Path("guard-parts")
 
 PRINTING = threading.Lock()
 
+# How many processes one share may take when a panic keeps ending them. A share
+# with a panic in it after this many has more wrong with it than one run tells.
+PROCESSES_PER_SHARE = 4
+
 # The weights list every test that took 10 s or more on the slowest processor
 # measured, so an unlisted test is under 10 s there, and no test measured took
 # more than 2.7 times as long on one processor as on another. Six times the
@@ -64,6 +69,7 @@ TOP = re.compile(r"^--- (?:PASS|FAIL|SKIP): (\S+) \(([0-9]+(?:\.[0-9]+)?)s\)$")
 
 STARTED = re.compile(r"^=== RUN {3}([^/\s]+)\s*$", re.MULTILINE)
 FAILED = re.compile(r"^--- FAIL: (\S+)", re.MULTILINE)
+TIMED_OUT = "panic: test timed out after "
 DECLARED = re.compile(r"^func ((?:Test|Fuzz|Example)\w*)\(", re.MULTILINE)
 FUNCTION = re.compile(r"^(?=func )", re.MULTILINE)
 CALLED = re.compile(r"\b([A-Za-z_]\w*)\(")
@@ -241,27 +247,46 @@ def build(tags, race, cover):
     return exe, names
 
 
-def run_share(exe, number, mine, timeout, cover):
-    """Run these tests in a process of their own. Returns what went wrong."""
+def run_process(exe, number, mine, timeout, cover):
+    """Run these tests in one process. Returns what it printed and its exit code."""
     listed, log = WORK / ("tests-%d.txt" % number), WORK / ("log-%d.txt" % number)
     listed.write_text("\n".join(mine) + "\n", encoding="utf-8")
     command = [str(exe), "-test.v", "-test.paniconexit0", "-test.timeout", timeout]
     if cover:
         command += ["-test.coverprofile", str((WORK / ("coverage-%d.out" % number)).resolve())]
-    began = time.monotonic()
     with open(log, "wb") as out:
         code = subprocess.run(command, cwd=PACKAGE, stdout=out, stderr=subprocess.STDOUT,
                               env={**os.environ, "TFG_GUARD_PART": str(listed.resolve())}).returncode
-    text = log.read_text(encoding="utf-8", errors="replace")
-    wrong = ["%s failed" % name for name in FAILED.findall(text)]
-    missing = sorted(set(mine) - set(STARTED.findall(text)))
-    if missing:
-        wrong.append("%d tests were given to share %d and never started: %s" % (len(missing), number, " ".join(missing[:20])))
-    if code != 0 and not wrong:
-        wrong.append("share %d exited %d and no test in it says why, see its log above" % (number, code))
-    with PRINTING:
-        print(text)
-        print("share %d: %d tests, %.0f s, exit %d" % (number, len(mine), time.monotonic() - began, code), flush=True)
+    return log.read_text(encoding="utf-8", errors="replace"), code
+
+
+def run_share(exe, number, mine, timeout, cover):
+    """Run these tests in a process of their own. Returns what went wrong.
+
+    A panic ends the process, and the tests after it never start. Another
+    process runs those, so one red run names every red test of the share and
+    not only the first. The share stays failed whatever they say.
+    """
+    wrong, left = [], mine
+    for _ in range(PROCESSES_PER_SHARE):
+        began = time.monotonic()
+        given = left
+        text, code = run_process(exe, number, given, timeout, cover)
+        with PRINTING:
+            print(text)
+            print("share %d: %d tests, %.0f s, exit %d" % (number, len(given), time.monotonic() - began, code), flush=True)
+        failed, started = FAILED.findall(text), STARTED.findall(text)
+        wrong += ["%s failed" % name for name in failed]
+        if code != 0 and not failed:
+            wrong.append("share %d exited %d and no test in it says why, see its log above. The last test to start was %s"
+                         % (number, code, started[-1] if started else "none"))
+        left = [name for name in given if name not in set(started)]
+        # A process that ran out of time would take as long again, and one that
+        # started nothing would start nothing the next time either.
+        if code == 0 or not left or len(left) == len(given) or TIMED_OUT in text:
+            break
+    if left:
+        wrong.append("%d tests were given to share %d and never started: %s" % (len(left), number, " ".join(sorted(left)[:20])))
     return wrong
 
 

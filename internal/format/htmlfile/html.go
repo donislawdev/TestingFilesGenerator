@@ -93,9 +93,9 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 	if err != nil {
 		return format.Plan{}, err
 	}
-	min := fixed + pictureBytes
-	if r.Bytes < min {
-		return format.Plan{}, belowMinimum(s, r.Bytes, min)
+	least := fixed + pictureBytes
+	if r.Bytes < least {
+		return format.Plan{}, belowMinimum(s, r.Bytes, least)
 	}
 
 	// A fragment has no doctype, and saying it has one would be the manifest
@@ -136,7 +136,7 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 	m := memo{seed: r.Seed, head: s.prologue(), settings: s, pictures: pictures, pictureBytes: pictureBytes}
 	if r.Label {
 		var note *format.Note
-		m.head, m.labelLine, note = labelledHead(s, r, min)
+		m.head, m.labelLine, note = labelledHead(s, r, least)
 		if note != nil {
 			p.Notes = append(p.Notes, *note)
 		}
@@ -152,7 +152,7 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 }
 
 // belowMinimum is the refusal of a size too small for these settings.
-func belowMinimum(s settings, requested, min int64) error {
+func belowMinimum(s settings, requested, least int64) error {
 	reason := core.Says("html.MinimumPage", "a page holds a head, a body and whole blocks, and one of each needs that much")
 	switch {
 	case s.pictures.Count > 0:
@@ -171,9 +171,9 @@ func belowMinimum(s settings, requested, min int64) error {
 	return &format.BelowMinimumError{
 		Format:    "HTML",
 		Requested: requested,
-		Minimum:   min,
+		Minimum:   least,
 		Reason:    reason,
-		Hint:      core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", min)),
+		Hint:      core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", least)),
 	}
 }
 
@@ -184,7 +184,7 @@ func belowMinimum(s settings, requested, min int64) error {
 // Split out of Plan when that function reached the crowding threshold. The line
 // is what a part does rather than how long it is: this answers "does the label
 // fit and what does it cost", and Plan answers "is this request askable at all".
-func labelledHead(s settings, r format.Request, min int64) (head, heading string, note *format.Note) {
+func labelledHead(s settings, r format.Request, least int64) (head, heading string, note *format.Note) {
 	label := r.LabelText("html")
 	m := s.spelling()
 	heading = m[labelOpen] + label + m[labelClose]
@@ -203,7 +203,7 @@ func labelledHead(s settings, r format.Request, min int64) (head, heading string
 		head = strings.Replace(plain, placeholderTitle, "<title>"+label+"</title>", 1)
 		extra = int64(len(head) - len(plain))
 	}
-	if extra+int64(len(heading))+min <= r.Bytes {
+	if extra+int64(len(heading))+least <= r.Bytes {
 		return head, heading, nil
 	}
 	return plain, "", &format.Note{

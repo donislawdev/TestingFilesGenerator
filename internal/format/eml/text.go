@@ -69,11 +69,11 @@ func (s settings) declared() string {
 // internationalLine is the line in Polish and Japanese the way the text is
 // encoded, or nothing for 7bit. In base64 it is the text before encoding,
 // which the part encodes with the rest.
-func (s settings) internationalLine(open, close string) string {
+func (s settings) internationalLine(open, end string) string {
 	if !s.international() {
 		return ""
 	}
-	return s.textLine(open + s.encodedLine() + close)
+	return s.textLine(open + s.encodedLine() + end)
 }
 
 // htmlInternationalLine is the line as the HTML part writes it. A newsletter's

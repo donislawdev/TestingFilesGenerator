@@ -102,6 +102,29 @@ def gif_blocks(data, pos):
         pos += size
 
 
+def gif_table(packed):
+    """How many bytes a colour table takes, by the flags that announce it."""
+    return 3 * (1 << ((packed & 0x07) + 1)) if packed & 0x80 else 0
+
+
+def gif_extension(data, pos):
+    """Where an extension ends, and how many bytes of comment it carries."""
+    if pos >= len(data):
+        fail("an extension has no label")
+    end = gif_blocks(data, pos + 1)
+    return end, end - pos - 2 if data[pos] == 0xFE else 0
+
+
+def gif_image(data, pos):
+    """Where an image ends."""
+    if pos + 9 > len(data):
+        fail("an image descriptor runs past the end of the file")
+    pos += 9 + gif_table(data[pos + 8])
+    if pos >= len(data):
+        fail("an image has no code size")
+    return gif_blocks(data, pos + 1)
+
+
 def check_gif(data):
     if data[:6] not in (b"GIF87a", b"GIF89a"):
         fail("the signature is not a GIF signature")
@@ -109,13 +132,10 @@ def check_gif(data):
         fail(f"the file is {len(data)} B and the screen descriptor alone needs 13 B")
 
     width, height, packed = struct.unpack("<HHB", data[6:11])
-    pos = 13
-    table = 0
-    if packed & 0x80:
-        table = 3 * (1 << ((packed & 0x07) + 1))
-        pos += table
-        if pos > len(data):
-            fail(f"the colour table of {table} B runs past the end of the file")
+    table = gif_table(packed)
+    pos = 13 + table
+    if pos > len(data):
+        fail(f"the colour table of {table} B runs past the end of the file")
 
     images, extensions, comment = 0, 0, 0
     while True:
@@ -126,32 +146,14 @@ def check_gif(data):
         if marker == 0x3B:
             break
         if marker == 0x21:
-            if pos >= len(data):
-                fail("an extension has no label")
-            label = data[pos]
-            pos += 1
-            if label == 0xFE:
-                start = pos
-                pos = gif_blocks(data, pos)
-                comment += pos - start - 1
-            else:
-                pos = gif_blocks(data, pos)
+            pos, carried = gif_extension(data, pos)
+            comment += carried
             extensions += 1
-            continue
-        if marker == 0x2C:
-            if pos + 9 > len(data):
-                fail("an image descriptor runs past the end of the file")
-            local = data[pos + 8]
-            pos += 9
-            if local & 0x80:
-                pos += 3 * (1 << ((local & 0x07) + 1))
-            if pos >= len(data):
-                fail("an image has no code size")
-            pos += 1
-            pos = gif_blocks(data, pos)
+        elif marker == 0x2C:
+            pos = gif_image(data, pos)
             images += 1
-            continue
-        fail(f"the byte {marker:#04x} at offset {pos - 1} is not a block marker")
+        else:
+            fail(f"the byte {marker:#04x} at offset {pos - 1} is not a block marker")
 
     # A tolerant reader stops at the trailer and never looks further. Bytes
     # after it are outside the data stream, so a file carrying them is not the
@@ -227,6 +229,73 @@ def inside_icon(index, blob, want_w, want_h):
     return f"{depth} bit bitmap"
 
 
+def jpg_segment(data, pos):
+    """Where the segment at this offset ends, by the length it declares."""
+    if pos + 4 > len(data):
+        fail(f"the segment at offset {pos} has no room for its length")
+    length = struct.unpack(">H", data[pos + 2:pos + 4])[0]
+    if length < 2:
+        fail(f"the segment at offset {pos} declares a length of {length}, and the field counts itself")
+    end = pos + 2 + length
+    if end > len(data):
+        fail(f"the segment at offset {pos} declares {length} B and the file ends after {len(data) - pos - 2}")
+    return end
+
+
+def jpg_scan_end(data, scan):
+    """Where the entropy coded data ends. It has no length of its own. It ends
+    at the first marker that is neither a stuffed FF00 nor a restart."""
+    while scan + 1 < len(data):
+        if data[scan] != 0xFF:
+            scan += 1
+            continue
+        nxt = data[scan + 1]
+        if nxt != 0x00 and not 0xD0 <= nxt <= 0xD7 and nxt != 0xFF:
+            return scan
+        scan += 1 if nxt == 0xFF else 2
+    return fail("the scan runs to the end of the file without a closing marker")
+
+
+class JpgSegments:
+    """The segments of a JPEG, walked one after another from the start of
+    image marker, and what they add up to."""
+
+    def __init__(self, data):
+        self.data, self.pos = data, 2
+        self.segments = self.comments = self.comment_bytes = self.scans = 0
+        self.width = self.height = None
+
+    def walk(self):
+        """Every segment up to the end of image marker, or the end of the file."""
+        while self.pos + 1 < len(self.data):
+            if self.data[self.pos] != 0xFF:
+                fail(f"a marker was expected at offset {self.pos} and the file holds {self.data[self.pos]:#04x}")
+            marker = self.data[self.pos + 1]
+            if marker == 0xD8:
+                fail(f"a second start of image marker at offset {self.pos}")
+            if marker == 0xD9:
+                self.pos += 2
+                return
+            if marker == 0x01 or 0xD0 <= marker <= 0xD7:
+                # Markers that carry no payload at all.
+                self.pos += 2
+            else:
+                self.segment(marker)
+
+    def segment(self, marker):
+        at, end = self.pos, jpg_segment(self.data, self.pos)
+        self.segments += 1
+        if marker == 0xFE:
+            self.comments += 1
+            self.comment_bytes += end - at - 4
+        if marker in (0xC0, 0xC1, 0xC2, 0xC3) and end - at >= 9:
+            self.height, self.width = struct.unpack(">HH", self.data[at + 5:at + 9])
+        self.pos = end
+        if marker == 0xDA:
+            self.scans += 1
+            self.pos = jpg_scan_end(self.data, end)
+
+
 def check_jpg(data):
     """JPEG walked segment by segment, against the specification.
 
@@ -246,71 +315,20 @@ def check_jpg(data):
     if data[-2:] != b"\xFF\xD9":
         fail("the file does not end with the end of image marker")
 
-    pos, segments, comments, comment_bytes = 2, 0, 0, 0
-    scans, width, height = 0, None, None
-
-    while pos + 1 < len(data):
-        if data[pos] != 0xFF:
-            fail(f"a marker was expected at offset {pos} and the file holds {data[pos]:#04x}")
-        marker = data[pos + 1]
-
-        if marker == 0xD8:
-            fail(f"a second start of image marker at offset {pos}")
-        if marker == 0xD9:
-            pos += 2
-            break
-        if marker == 0x01 or 0xD0 <= marker <= 0xD7:
-            # Markers that carry no payload at all.
-            pos += 2
-            continue
-
-        if pos + 4 > len(data):
-            fail(f"the segment at offset {pos} has no room for its length")
-        length = struct.unpack(">H", data[pos + 2:pos + 4])[0]
-        if length < 2:
-            fail(f"the segment at offset {pos} declares a length of {length}, and the field counts itself")
-        end = pos + 2 + length
-        if end > len(data):
-            fail(f"the segment at offset {pos} declares {length} B and the file ends after {len(data) - pos - 2}")
-
-        segments += 1
-        if marker == 0xFE:
-            comments += 1
-            comment_bytes += length - 2
-        if marker in (0xC0, 0xC1, 0xC2, 0xC3) and length >= 7:
-            height, width = struct.unpack(">HH", data[pos + 5:pos + 9])
-
-        pos = end
-
-        if marker == 0xDA:
-            scans += 1
-            # The entropy coded data has no length of its own. It ends at the
-            # first marker that is neither a stuffed FF00 nor a restart.
-            scan = pos
-            while scan + 1 < len(data):
-                if data[scan] != 0xFF:
-                    scan += 1
-                    continue
-                nxt = data[scan + 1]
-                if nxt == 0x00 or 0xD0 <= nxt <= 0xD7 or nxt == 0xFF:
-                    scan += 2 if nxt != 0xFF else 1
-                    continue
-                break
-            if scan + 1 >= len(data):
-                fail("the scan runs to the end of the file without a closing marker")
-            pos = scan
-
-    if pos != len(data):
-        fail(f"the end of image marker is at {pos} and {len(data) - pos} B follow it")
-    if scans < 1:
+    found = JpgSegments(data)
+    found.walk()
+    if found.pos != len(data):
+        fail(f"the end of image marker is at {found.pos} and {len(data) - found.pos} B follow it")
+    if found.scans < 1:
         fail("there is no scan, so the file carries no image data")
-    if width is None:
+    if found.width is None:
         fail("there is no frame header, so nothing says how large the picture is")
-    ok(f"{width}x{height}, {segments} segments, {scans} scan(s), "
-       f"{comments} comment(s) carrying {comment_bytes} B")
+    ok(f"{found.width}x{found.height}, {found.segments} segments, {found.scans} scan(s), "
+       f"{found.comments} comment(s) carrying {found.comment_bytes} B")
 
 
-def check_tiff(data):
+def tiff_directory_at(data):
+    """Where the directory starts, by the header of the file."""
     # This layer earns more at TIFF than anywhere else, and that is measured
     # rather than assumed. On 2026-08-29 six deliberately broken files went
     # through five readers: a StripByteCounts announcing half the pixel data
@@ -334,60 +352,107 @@ def check_tiff(data):
         fail(f"the directory starts on byte {ifd_at}, and TIFF 6.0 starts it on a word boundary")
     if ifd_at + 2 > len(data):
         fail(f"the directory is said to start at {ifd_at} and the file ends at {len(data)}")
+    return ifd_at
 
-    count = struct.unpack("<H", data[ifd_at:ifd_at + 2])[0]
-    if count < 1:
-        fail("the directory holds no entries")
-    end = ifd_at + 2 + 12 * count + 4
-    if end > len(data):
-        fail(f"a directory of {count} entries runs to {end} and the file ends at {len(data)}")
 
-    sizes = {1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1}
-    tags, previous, values_end = {}, -1, end
-    for i in range(count):
-        at = ifd_at + 2 + 12 * i
-        tag, kind, n = struct.unpack("<HHI", data[at:at + 8])
-        raw = data[at + 8:at + 12]
-        # The specification requires ascending tag order and readers rely on
-        # it. Nothing that merely decodes the picture would notice.
-        if tag <= previous:
-            fail(f"entry {i} has tag {tag} after tag {previous}, and a directory is in ascending order")
-        previous = tag
-        width = sizes.get(kind)
-        if width is None:
-            fail(f"entry {i} declares data type {kind}, which is not one this generator writes")
-        total = width * n
-        if total > 4:
-            off = struct.unpack("<I", raw)[0]
-            if off % 2:
-                fail(f"the value of tag {tag} starts on byte {off}, and TIFF 6.0 starts it on a word boundary")
-            if off + total > len(data):
-                fail(f"the value of tag {tag} runs to {off + total} and the file ends at {len(data)}")
-            value = data[off:off + total]
-            values_end = max(values_end, off + total)
-        else:
-            value = raw[:total]
-        tags[tag] = (kind, n, value)
+# How many bytes a value of each data type this generator writes takes.
+TIFF_TYPES = {1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1}
 
-    nxt = struct.unpack("<I", data[ifd_at + 2 + 12 * count:end])[0]
-    if nxt != 0:
-        fail(f"the directory points at another one at {nxt}, and this generator writes a single page")
 
-    def one(tag, name):
-        if tag not in tags:
+def tiff_value(data, i, tag, kind, n, raw):
+    """The bytes of entry number i, and where they end when they stand outside
+    the entry."""
+    if kind not in TIFF_TYPES:
+        fail(f"entry {i} declares data type {kind}, which is not one this generator writes")
+    total = TIFF_TYPES[kind] * n
+    if total <= 4:
+        return raw[:total], 0
+    off = struct.unpack("<I", raw)[0]
+    if off % 2:
+        fail(f"the value of tag {tag} starts on byte {off}, and TIFF 6.0 starts it on a word boundary")
+    if off + total > len(data):
+        fail(f"the value of tag {tag} runs to {off + total} and the file ends at {len(data)}")
+    return data[off:off + total], off + total
+
+
+class TiffDirectory:
+    """The one directory of the file: its entries by their tags, and where the
+    last of what it holds ends."""
+
+    def __init__(self, data, at):
+        self.at, self.tags = at, {}
+        self.count = struct.unpack("<H", data[at:at + 2])[0]
+        if self.count < 1:
+            fail("the directory holds no entries")
+        self.end = at + 2 + 12 * self.count + 4
+        if self.end > len(data):
+            fail(f"a directory of {self.count} entries runs to {self.end} and the file ends at {len(data)}")
+        self.values_end, previous = self.end, -1
+        for i in range(self.count):
+            entry = at + 2 + 12 * i
+            tag, kind, n = struct.unpack("<HHI", data[entry:entry + 8])
+            # The specification requires ascending tag order and readers rely on
+            # it. Nothing that merely decodes the picture would notice.
+            if tag <= previous:
+                fail(f"entry {i} has tag {tag} after tag {previous}, and a directory is in ascending order")
+            previous = tag
+            value, ends = tiff_value(data, i, tag, kind, n, data[entry + 8:entry + 12])
+            self.values_end = max(self.values_end, ends)
+            self.tags[tag] = (kind, n, value)
+        nxt = struct.unpack("<I", data[self.end - 4:self.end])[0]
+        if nxt != 0:
+            fail(f"the directory points at another one at {nxt}, and this generator writes a single page")
+
+    def one(self, tag, name):
+        if tag not in self.tags:
             fail(f"the directory has no {name}")
-        kind, n, value = tags[tag]
+        kind, n, value = self.tags[tag]
         if n != 1:
             fail(f"{name} has {n} values and it should have one")
         return struct.unpack("<H", value)[0] if kind == 3 else struct.unpack("<I", value)[0]
 
-    width = one(256, "ImageWidth")
-    height = one(257, "ImageLength")
-    compression = one(259, "Compression")
-    photometric = one(262, "PhotometricInterpretation")
-    offset = one(273, "StripOffsets")
-    samples = one(277, "SamplesPerPixel")
-    counts = one(279, "StripByteCounts")
+
+def tiff_depth(directory, samples):
+    """Every sample is eight bits, and the directory says so for each."""
+    if 258 not in directory.tags:
+        fail("the directory has no BitsPerSample")
+    bits = directory.tags[258][2]
+    if len(bits) != samples * 2:
+        fail(f"BitsPerSample carries {len(bits)} B for {samples} samples")
+    for i in range(samples):
+        depth = struct.unpack("<H", bits[i * 2:i * 2 + 2])[0]
+        if depth != 8:
+            fail(f"sample {i} is {depth} bits and this generator writes eight")
+
+
+def tiff_layout(size, directory, offset, counts):
+    """Which of the two layouts the file is in, in words.
+
+    A file nothing cuts has its padding in front of the pixels and the
+    directory right behind them, so the pixels end where the directory begins.
+    A file a damage will cut has the directory and its values right behind the
+    header, and the padding split around the pixels
+    (internal/format/tiff/cut.go). Anything else is a file this generator does
+    not write."""
+    if directory.at == 8:
+        if offset < directory.values_end:
+            fail(f"the pixels start at {offset}, inside the directory and its values, which run to {directory.values_end}")
+        return (f"the directory first, {offset - directory.values_end} B in front of the pixels and "
+                f"{size - offset - counts} B behind them")
+    if offset + counts != directory.at:
+        fail(f"the pixels end at {offset + counts} and the directory begins at {directory.at}")
+    return f"gap {offset - 8} B"
+
+
+def check_tiff(data):
+    directory = TiffDirectory(data, tiff_directory_at(data))
+    width = directory.one(256, "ImageWidth")
+    height = directory.one(257, "ImageLength")
+    compression = directory.one(259, "Compression")
+    photometric = directory.one(262, "PhotometricInterpretation")
+    offset = directory.one(273, "StripOffsets")
+    samples = directory.one(277, "SamplesPerPixel")
+    counts = directory.one(279, "StripByteCounts")
 
     if width < 1 or height < 1:
         fail(f"the picture is {width}x{height}")
@@ -397,16 +462,7 @@ def check_tiff(data):
         fail(f"the directory declares photometric {photometric} and this generator writes RGB")
     if samples != 3:
         fail(f"the directory declares {samples} samples per pixel and this generator writes three")
-
-    if 258 not in tags:
-        fail("the directory has no BitsPerSample")
-    bits = tags[258][2]
-    if len(bits) != samples * 2:
-        fail(f"BitsPerSample carries {len(bits)} B for {samples} samples")
-    for i in range(samples):
-        depth = struct.unpack("<H", bits[i * 2:i * 2 + 2])[0]
-        if depth != 8:
-            fail(f"sample {i} is {depth} bits and this generator writes eight")
+    tiff_depth(directory, samples)
 
     # The defect four readers of five let through: the directory saying the
     # pixels are one length while the geometry says another.
@@ -417,24 +473,55 @@ def check_tiff(data):
         fail(f"the pixels are said to start at {offset}, inside the header")
     if offset + counts > len(data):
         fail(f"the pixels run to {offset + counts} and the file ends at {len(data)}")
-    # The generator writes one of two layouts. A file nothing cuts has its
-    # padding in front of the pixels and the directory right behind them, so
-    # the pixels end where the directory begins. A file a damage will cut has
-    # the directory and its values right behind the header, and the padding
-    # split around the pixels (internal/format/tiff/cut.go). Anything else is a
-    # file this generator does not write.
-    if ifd_at == 8:
-        if offset < values_end:
-            fail(f"the pixels start at {offset}, inside the directory and its values, which run to {values_end}")
-        layout = (f"the directory first, {offset - values_end} B in front of the pixels and "
-                  f"{len(data) - offset - counts} B behind them")
-    elif offset + counts == ifd_at:
-        layout = f"gap {offset - 8} B"
-    else:
-        fail(f"the pixels end at {offset + counts} and the directory begins at {ifd_at}")
+    layout = tiff_layout(len(data), directory, offset, counts)
 
     ok(f"{width}x{height}, {samples * 8} bit, uncompressed, {layout}, "
-       f"{count} entries in one directory, byte counts agree with the geometry")
+       f"{directory.count} entries in one directory, byte counts agree with the geometry")
+
+
+def webp_chunks(data, payload_end):
+    """Every chunk of the payload, as (tag, where its bytes start, how many)."""
+    pos, chunks = 12, []
+    while pos + 8 <= payload_end:
+        tag = data[pos:pos + 4]
+        size = struct.unpack("<I", data[pos + 4:pos + 8])[0]
+        end = pos + 8 + size
+        if end > payload_end:
+            fail(f"the chunk {tag.decode('latin1')!r} says {size} B and only "
+                 f"{payload_end - pos - 8} B are left")
+        chunks.append((tag, pos + 8, size))
+        pos = end + (size & 1)
+    if pos != payload_end:
+        fail(f"the chunks end at {pos} and the payload ends at {payload_end}")
+    return chunks
+
+
+def webp_picture(data, at, size):
+    """The width and the height the header of the lossless stream gives."""
+    # The signature byte and the four that carry the picture's size come
+    # first. A chunk shorter than that has no header to read, and reading it
+    # anyway would take the next chunk's bytes, or none, for it.
+    if size < 5:
+        fail(f"the VP8L chunk carries {size} B and its header alone is 5 B")
+    if data[at] != 0x2F:
+        fail("the lossless stream does not start with its signature byte")
+    bits = struct.unpack("<I", data[at + 1:at + 5])[0]
+    return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+
+
+def webp_canvas(data, chunks, seen, width, height):
+    """The VP8X chunk of the extended format: first, once, and saying nothing
+    but the size of the picture."""
+    if chunks[0][0] != b"VP8X" or seen.count("VP8X") != 1:
+        fail(f"the chunks are {seen}, and the VP8X chunk stands first and once")
+    _, at, size = chunks[0]
+    if size != 10:
+        fail(f"the VP8X chunk is {size} B and it carries 10")
+    if data[at:at + 4] != bytes(4):
+        fail("the VP8X chunk claims a colour profile, alpha, metadata or animation the file does not carry")
+    canvas = (int.from_bytes(data[at + 4:at + 7], "little") + 1, int.from_bytes(data[at + 7:at + 10], "little") + 1)
+    if canvas != (width, height):
+        fail(f"the VP8X canvas is {canvas[0]}x{canvas[1]} and the picture is {width}x{height}")
 
 
 def check_webp(data):
@@ -457,34 +544,13 @@ def check_webp(data):
         fail(f"{trailing} B sit after the RIFF payload, and only the odd byte belongs there - "
              "the bulk of the padding belongs in a chunk")
 
-    pos, chunks = 12, []
-    while pos + 8 <= payload_end:
-        tag = data[pos:pos + 4]
-        size = struct.unpack("<I", data[pos + 4:pos + 8])[0]
-        end = pos + 8 + size
-        if end > payload_end:
-            fail(f"the chunk {tag.decode('latin1')!r} says {size} B and only "
-                 f"{payload_end - pos - 8} B are left")
-        chunks.append((tag, pos + 8, size))
-        pos = end + (size & 1)
-
-    if pos != payload_end:
-        fail(f"the chunks end at {pos} and the payload ends at {payload_end}")
+    chunks = webp_chunks(data, payload_end)
     tags = [t for t, _, _ in chunks]
     seen = [t.decode("latin1") for t in tags]
     if tags.count(b"VP8L") != 1 or b"VP8 " in tags:
         fail(f"the file carries the chunks {seen}, and a still lossless WebP has one VP8L chunk")
     picture = tags.index(b"VP8L")
-    _, at, size = chunks[picture]
-    # The signature byte and the four that carry the picture's size come
-    # first. A chunk shorter than that has no header to read, and reading it
-    # anyway would take the next chunk's bytes, or none, for it.
-    if size < 5:
-        fail(f"the VP8L chunk carries {size} B and its header alone is 5 B")
-    if data[at] != 0x2F:
-        fail("the lossless stream does not start with its signature byte")
-    bits = struct.unpack("<I", data[at + 1:at + 5])[0]
-    width, height = (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+    width, height = webp_picture(data, *chunks[picture][1:])
 
     # RFC 9649 has the simple format carry the VP8L chunk and nothing in front
     # of it (section 2.6), and lets unknown chunks of the extended one, which
@@ -494,16 +560,7 @@ def check_webp(data):
     # decoders of ten refuse a chunk in front of the picture without the VP8X
     # (docs/TRUNCATE-2026-11-11.md section 15.3).
     if b"VP8X" in tags:
-        if tags.index(b"VP8X") != 0 or tags.count(b"VP8X") != 1:
-            fail(f"the chunks are {seen}, and the VP8X chunk stands first and once")
-        _, at, size = chunks[0]
-        if size != 10:
-            fail(f"the VP8X chunk is {size} B and it carries 10")
-        if data[at:at + 4] != bytes(4):
-            fail("the VP8X chunk claims a colour profile, alpha, metadata or animation the file does not carry")
-        canvas = (int.from_bytes(data[at + 4:at + 7], "little") + 1, int.from_bytes(data[at + 7:at + 10], "little") + 1)
-        if canvas != (width, height):
-            fail(f"the VP8X canvas is {canvas[0]}x{canvas[1]} and the picture is {width}x{height}")
+        webp_canvas(data, chunks, seen, width, height)
         form, private = "extended", len(tags) - 2
     else:
         if picture != 0:

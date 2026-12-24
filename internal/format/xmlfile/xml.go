@@ -135,14 +135,14 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 	if err != nil {
 		return format.Plan{}, err
 	}
-	min := minimumFor(codec)
-	if r.Bytes < min {
+	least := minimumFor(codec)
+	if r.Bytes < least {
 		return format.Plan{}, &format.BelowMinimumError{
 			Format:    "XML",
 			Requested: r.Bytes,
-			Minimum:   min,
+			Minimum:   least,
 			Reason:    core.Says("format.ADocumentHoldsADeclarationA", "a document holds a declaration, a root element and whole records, and one of each needs that much"),
-			Hint:      core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", min)),
+			Hint:      core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", least)),
 		}
 	}
 	// Half of all sizes are unreachable in UTF-16, and a refusal has to name
@@ -173,7 +173,7 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 	if r.Label {
 		line = "<!-- " + r.LabelText("xml") + " -->\n"
 	}
-	m.comment = format.LabelComment(&p, line, codec.Cost(int64(len(line))), r.Bytes-min)
+	m.comment = format.LabelComment(&p, line, codec.Cost(int64(len(line))), r.Bytes-least)
 	p.Memo = m
 	return p, nil
 }

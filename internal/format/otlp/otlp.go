@@ -97,13 +97,13 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 	if err != nil {
 		return format.Plan{}, err
 	}
-	if min := minimumBytes(s); r.Bytes < min {
+	if least := minimumBytes(s); r.Bytes < least {
 		return format.Plan{}, &format.BelowMinimumError{
 			Format:    "OTLP",
 			Requested: r.Bytes,
-			Minimum:   min,
+			Minimum:   least,
 			Reason:    core.Says("otlp.AFileHoldsWholeRecords", "a file holds whole records, and the longest one these settings can write needs that much"),
-			Hint:      core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", min)),
+			Hint:      core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", least)),
 		}
 	}
 	if err := s.endsInTime(r.Bytes); err != nil {

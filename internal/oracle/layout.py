@@ -293,23 +293,45 @@ def layout_pdf(data):
 ZIP_FILLERS = (b"tfg-padding.bin", b"tfg/padding.bin", b"tfg-padding-end.bin", b"tfg/padding-end.bin")
 
 
+def zip_end(data):
+    """Where the end of central directory record starts, found from the end."""
+    for at in range(len(data) - 22, -1, -1):
+        if data[at:at + 4] == b"PK\x05\x06" and at + 22 + struct.unpack("<H", data[at + 20:at + 22])[0] == len(data):
+            return at
+    raise NoMap("no end of central directory record")
+
+
+def zip_directory(data, eocd):
+    """How many entries the archive has and where their directory starts."""
+    count, _, directory = struct.unpack("<HII", data[eocd + 10:eocd + 20])
+    if directory != 0xFFFFFFFF and count != 0xFFFF:
+        return count, directory
+    locator = eocd - 20
+    if data[locator:locator + 4] != b"PK\x06\x07":
+        raise NoMap("a ZIP64 directory with no locator")
+    record = struct.unpack("<Q", data[locator + 8:locator + 16])[0]
+    count, _, directory = struct.unpack("<QQQ", data[record + 32:record + 56])
+    return count, directory
+
+
+def zip64_offset(sizes, field):
+    """The offset a ZIP64 extra field gives. It holds the sizes it replaces
+    first, then the offset."""
+    skip = 8 * sum(1 for s in sizes if s == 0xFFFFFFFF)
+    i, offset = 0, 0xFFFFFFFF
+    while i + 4 <= len(field):
+        kind, length = struct.unpack("<HH", field[i:i + 4])
+        if kind == 1:
+            offset = struct.unpack("<Q", field[i + 4 + skip:i + 12 + skip])[0]
+        i += 4 + length
+    return offset
+
+
 def zip_entries(data):
     """The end of central directory record, where the directory starts, and
     each entry the directory lists as (local header offset, name)."""
-    eocd = -1
-    for at in range(len(data) - 22, -1, -1):
-        if data[at:at + 4] == b"PK\x05\x06" and at + 22 + struct.unpack("<H", data[at + 20:at + 22])[0] == len(data):
-            eocd = at
-            break
-    if eocd < 0:
-        raise NoMap("no end of central directory record")
-    count, size, directory = struct.unpack("<HII", data[eocd + 10:eocd + 20])
-    if directory == 0xFFFFFFFF or count == 0xFFFF:
-        locator = eocd - 20
-        if data[locator:locator + 4] != b"PK\x06\x07":
-            raise NoMap("a ZIP64 directory with no locator")
-        record = struct.unpack("<Q", data[locator + 8:locator + 16])[0]
-        count, size, directory = struct.unpack("<QQQ", data[record + 32:record + 56])
+    eocd = zip_end(data)
+    count, directory = zip_directory(data, eocd)
     entries, pos = [], directory
     for _ in range(count):
         if data[pos:pos + 4] != b"PK\x01\x02":
@@ -318,17 +340,7 @@ def zip_entries(data):
         offset = struct.unpack("<I", data[pos + 42:pos + 46])[0]
         name = data[pos + 46:pos + 46 + n]
         if offset == 0xFFFFFFFF:
-            # The ZIP64 extra field holds the sizes it replaces first, then
-            # the offset.
-            field = data[pos + 46 + n:pos + 46 + n + extra]
-            sizes = struct.unpack("<II", data[pos + 20:pos + 28])
-            skip = 8 * sum(1 for s in sizes if s == 0xFFFFFFFF)
-            i = 0
-            while i + 4 <= len(field):
-                kind, length = struct.unpack("<HH", field[i:i + 4])
-                if kind == 1:
-                    offset = struct.unpack("<Q", field[i + 4 + skip:i + 12 + skip])[0]
-                i += 4 + length
+            offset = zip64_offset(struct.unpack("<II", data[pos + 20:pos + 28]), data[pos + 46 + n:pos + 46 + n + extra])
         entries.append((offset, name))
         pos += 46 + n + extra + note
     return eocd, directory, sorted(entries)
@@ -498,6 +510,16 @@ def inflated_length(bits, literals, distances):
         bits.skip(DISTANCE_EXTRA[distance])
 
 
+def stored_block(data, at):
+    """Where the bytes of the stored block at this bit start, and how many
+    there are."""
+    i = (at + 7) >> 3
+    n, check = struct.unpack("<HH", data[i:i + 4])
+    if n ^ check != 0xFFFF:
+        raise NoMap(f"the stored block at {i} gives its length as {n} and its check as {check}")
+    return i + 4, n
+
+
 def deflate_blocks(data, pos):
     """Every block of the deflate stream from pos (RFC 1951 section 3.2.3), as
     (the bit its header starts at, the byte its data starts at - a stored
@@ -505,26 +527,23 @@ def deflate_blocks(data, pos):
     inflates to, how many there are, whether it is stored), and the byte after
     the stream."""
     bits, t, blocks = Bits(data, pos), 0, []
-    while True:
+    final = 0
+    while not final:
         start = bits.at
         final, kind = bits.take(1), bits.take(2)
         if kind == 0:
-            i = (bits.at + 7) >> 3
-            n, check = struct.unpack("<HH", data[i:i + 4])
-            if n ^ check != 0xFFFF:
-                raise NoMap(f"the stored block at {i} gives its length as {n} and its check as {check}")
-            blocks.append((start, i + 4, t, n, True))
-            bits.at = (i + 4 + n) * 8
-        elif kind == 1 or kind == 2:
+            held, n = stored_block(data, bits.at)
+            blocks.append((start, held, t, n, True))
+            bits.at = (held + n) * 8
+        elif kind == 3:
+            raise NoMap(f"the block at bit {start} is of the reserved type")
+        else:
             n = inflated_length(bits, *(FIXED if kind == 1 else dynamic_codes(bits)))
             blocks.append((start, None, t, n, False))
-        else:
-            raise NoMap(f"the block at bit {start} is of the reserved type")
         t += n
         if bits.at > len(data) * 8:
             raise NoMap("the deflate stream runs off the end of the file")
-        if final:
-            return blocks, (bits.at + 7) >> 3
+    return blocks, (bits.at + 7) >> 3
 
 
 def stream_at(blocks, t):
@@ -629,6 +648,11 @@ def sub_blocks_end(data, pos):
             return pos
 
 
+def gif_table(packed):
+    """How many bytes a colour table takes, by the flags that announce it."""
+    return 3 * (1 << ((packed & 0x07) + 1)) if packed & 0x80 else 0
+
+
 def layout_gif(data):
     """The signature, the screen descriptor, the global colour table and any
     application extension in front of the first frame (the loop count) as
@@ -636,41 +660,42 @@ def layout_gif(data):
     as padding, and the trailer as the end."""
     if data[:6] not in (b"GIF87a", b"GIF89a"):
         raise NoMap("no GIF signature")
-    out, pos = [[STRUCTURE, 0, 13]], 13
-    packed = data[10]
-    if packed & 0x80:
-        table = 3 * (1 << ((packed & 0x07) + 1))
-        out.append([STRUCTURE, pos, table])
-        pos += table
-    framed = False
+    pos = 13 + gif_table(data[10])
+    out, framed = [[STRUCTURE, 0, pos]], False
     while pos < len(data):
         start, marker = pos, data[pos]
         if marker == 0x3B:
-            out.append([END, pos, 1])
-            pos += 1
-            continue
-        if marker == 0x21:
+            role, pos = END, pos + 1
+        elif marker == 0x2C:
+            role, framed = CONTENT, True
+            pos = sub_blocks_end(data, pos + 10 + gif_table(data[pos + 9]) + 1)
+        elif marker == 0x21:
             label = data[pos + 1]
             pos = sub_blocks_end(data, pos + 2)
-            if label == 0xFE:
-                role = PADDING
-            elif label == 0xFF and not framed:
+            role = PADDING if label == 0xFE else CONTENT
+            if label == 0xFF and not framed:
                 role = STRUCTURE
-            else:
-                role, framed = CONTENT, True
-            out.append([role, start, pos - start])
-            continue
-        if marker == 0x2C:
-            framed = True
-            local = data[pos + 9]
-            pos += 10
-            if local & 0x80:
-                pos += 3 * (1 << ((local & 0x07) + 1))
-            pos = sub_blocks_end(data, pos + 1)
-            out.append([CONTENT, start, pos - start])
-            continue
-        raise NoMap(f"the byte {marker:#04x} at {pos} is not a block marker")
+            framed = framed or role == CONTENT
+        else:
+            raise NoMap(f"the byte {marker:#04x} at {pos} is not a block marker")
+        out.append([role, start, pos - start])
     return out
+
+
+def jpg_fill_end(data, pos):
+    """Where a marker starts, after any fill bytes in front of it: every FF of
+    a run but the last."""
+    while pos + 1 < len(data) and data[pos + 1] == 0xFF:
+        pos += 1
+    return pos
+
+
+def jpg_scan_end(data, end):
+    """Where a scan ends: at the next marker that is not a stuffed byte or a
+    restart marker."""
+    while end + 1 < len(data) and not (data[end] == 0xFF and data[end + 1] not in (0x00, *range(0xD0, 0xD8))):
+        end += 1
+    return end
 
 
 def layout_jpg(data):
@@ -687,25 +712,16 @@ def layout_jpg(data):
     while pos < len(data):
         if data[pos] != 0xFF:
             raise NoMap(f"no marker at {pos}")
-        run = pos
-        while run + 1 < len(data) and data[run + 1] == 0xFF:
-            run += 1
-        if run > pos:
-            out.append([PADDING, pos, run - pos])
-            pos = run
-            continue
-        kind = data[pos + 1]
+        run = jpg_fill_end(data, pos)
+        out.append([PADDING, pos, run - pos])
+        pos, kind = run, data[run + 1]
         if kind == 0xD9:
             out.append([END, pos, 2])
             pos += 2
             continue
-        length = struct.unpack(">H", data[pos + 2:pos + 4])[0]
-        end = pos + 2 + length
+        end = pos + 2 + struct.unpack(">H", data[pos + 2:pos + 4])[0]
         if kind == 0xDA:
-            # The scan runs to the next marker that is not a stuffed byte or
-            # a restart marker.
-            while end + 1 < len(data) and not (data[end] == 0xFF and data[end + 1] not in (0x00, *range(0xD0, 0xD8))):
-                end += 1
+            end = jpg_scan_end(data, end)
         out.append([PADDING if kind == 0xFE else CONTENT, pos, end - pos])
         pos = end
     return out
@@ -802,7 +818,7 @@ def layout_json_base64(data):
     quote and brace as the end, with the spaces between them the padding."""
     quote = data.rfind(b'"')
     opening = data.rfind(b'"', 0, quote)
-    if quote < 0 or opening < 0 or not re.fullmatch(rb" *[}]", data[quote + 1:]):
+    if quote < 0 or opening < 0 or not re.fullmatch(rb" *}", data[quote + 1:]):
         raise NoMap("the body does not end with a quote, spaces and a brace")
     start = opening + 1
     if data.startswith(b"data:", start):

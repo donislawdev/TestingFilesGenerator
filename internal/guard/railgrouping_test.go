@@ -93,7 +93,7 @@ func buttonJustBefore(screen fyne.CanvasObject, of *parts.Button) (*parts.Button
 
 // horizontalGap is the empty space between the right edge of one thing and the
 // left edge of the next.
-func horizontalGap(t *testing.T, screen fyne.CanvasObject, left, right fyne.CanvasObject) float32 {
+func horizontalGap(t *testing.T, screen, left, right fyne.CanvasObject) float32 {
 	t.Helper()
 	a, ok := objectBox(screen, left)
 	if !ok {

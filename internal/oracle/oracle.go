@@ -70,7 +70,7 @@ func (c Checker) Check(path string) Result {
 	code := 0
 	var exitErr *exec.ExitError
 	if runErr != nil {
-		if ok := asExitError(runErr, &exitErr); ok {
+		if asExitError(runErr, &exitErr) {
 			code = exitErr.ExitCode()
 			// A crash is not a verdict on the file. It is worth reporting in
 			// its own words, because "the tool says your file is wrong" and

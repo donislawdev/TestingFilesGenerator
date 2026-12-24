@@ -34,36 +34,36 @@ import (
 func sizesFor(t *testing.T, d format.Descriptor) []int64 {
 	t.Helper()
 
-	min := d.MinBytes
+	least := d.MinBytes
 	sizes := []int64{
-		min,
-		min + 1,
-		min + 2,
-		min + 63,
-		min + 64,
-		min + 65,
-		min + 255,
-		min + 256,
-		min + 257,
-		min + 1023,
-		min + 1024,
-		min + 1025,
-		min + 4095,
-		min + 4096,
-		min + 4097,
+		least,
+		least + 1,
+		least + 2,
+		least + 63,
+		least + 64,
+		least + 65,
+		least + 255,
+		least + 256,
+		least + 257,
+		least + 1023,
+		least + 1024,
+		least + 1025,
+		least + 4095,
+		least + 4096,
+		least + 4097,
 		// Around the generator's internal chunk size, where an off by one in
 		// the buffering would show up.
-		min + 32*1024 - 1,
-		min + 32*1024,
-		min + 32*1024 + 1,
-		min + 100000,
+		least + 32*1024 - 1,
+		least + 32*1024,
+		least + 32*1024 + 1,
+		least + 100000,
 	}
 
 	// Sizes below the declared minimum, so the refusal path is actually
 	// walked. Without these the code that refuses could be deleted and every
 	// test would still pass.
-	for _, below := range []int64{0, 1, min - 1, min - 2, min / 2} {
-		if below >= 0 && below < min {
+	for _, below := range []int64{0, 1, least - 1, least - 2, least / 2} {
+		if below >= 0 && below < least {
 			sizes = append(sizes, below)
 		}
 	}
@@ -72,7 +72,7 @@ func sizesFor(t *testing.T, d format.Descriptor) []int64 {
 	// flake that disappears on the next run.
 	rng := rand.New(rand.NewPCG(0x5eed, 0xf11e))
 	for i := 0; i < 40; i++ {
-		sizes = append(sizes, min+int64(rng.IntN(200000)))
+		sizes = append(sizes, least+int64(rng.IntN(200000)))
 	}
 	return sizes
 }

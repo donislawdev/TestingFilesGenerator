@@ -2,8 +2,45 @@
 
 import re
 
-from strictchecks.text import decode_declared
+from strictchecks.text import OpenElements, ampersands_escaped, decode_declared
 from strictchecks.verdict import fail, ok
+
+
+XML_ENTITY = re.compile(r"&(?:amp|lt|gt|quot|apos|#[0-9]+|#x[0-9a-fA-F]+);")
+
+
+def xml_aside(text, at):
+    """Where the comment or the processing instruction opened at this offset ends."""
+    if text.startswith("<?", at):
+        end = text.find("?>", at + 2)
+        if end < 0:
+            fail("a processing instruction is never closed")
+        return end + 2
+    end = text.find("-->", at + 4)
+    if end < 0:
+        fail("a comment is never closed")
+    if "--" in text[at + 4:end]:
+        fail("a comment contains a double hyphen, which XML does not allow")
+    return end + 3
+
+
+def xml_tag(tag, at, elements, seen):
+    """One tag, without its angle brackets: what it opens, closes and is named."""
+    if tag.startswith("/"):
+        elements.close(tag[1:].strip())
+        return
+    self_closing = tag.endswith("/")
+    body = tag[:-1] if self_closing else tag
+    name = body.split()[0] if body.split() else ""
+    if not name:
+        fail(f"an empty tag at offset {at}")
+    # Every attribute value has to be quoted.
+    for attr in re.finditer(r"(\w+)\s*=\s*(.?)", body[len(name):]):
+        if attr.group(2) not in ('"', "'"):
+            fail(f"attribute {attr.group(1)} of <{name}> is not quoted")
+    seen[name] = seen.get(name, 0) + 1
+    if not self_closing:
+        elements.open(name)
 
 
 def scan_xml(text):
@@ -25,9 +62,7 @@ def scan_xml(text):
     if not text.startswith("<?xml "):
         fail("the document does not open with an XML declaration")
 
-    entity = re.compile(r"&(?:amp|lt|gt|quot|apos|#[0-9]+|#x[0-9a-fA-F]+);")
-    stack, elements, i, seen = [], 0, 0, {}
-
+    elements, seen, i = OpenElements(), {}, 0
     while i < len(text):
         nxt = text.find("<", i)
         if nxt < 0:
@@ -35,61 +70,23 @@ def scan_xml(text):
 
         # Character data between two tags.
         chunk = text[i:nxt]
-        for pos, ch in enumerate(chunk):
-            if ch == "&" and not entity.match(chunk, pos):
-                fail(f"a bare ampersand at offset {i + pos} - text has to escape it as &amp;")
-        if chunk.strip() and not stack:
+        ampersands_escaped(chunk, i, XML_ENTITY)
+        if chunk.strip() and not elements.stack:
             fail(f"text outside the root element at offset {i}: {chunk.strip()[:40]!r}")
         if nxt == len(text):
             break
 
-        if text.startswith("<!--", nxt):
-            end = text.find("-->", nxt + 4)
-            if end < 0:
-                fail("a comment is never closed")
-            if "--" in text[nxt + 4:end]:
-                fail("a comment contains a double hyphen, which XML does not allow")
-            i = end + 3
+        if text.startswith(("<!--", "<?"), nxt):
+            i = xml_aside(text, nxt)
             continue
-
-        if text.startswith("<?", nxt):
-            end = text.find("?>", nxt + 2)
-            if end < 0:
-                fail("a processing instruction is never closed")
-            i = end + 2
-            continue
-
         end = text.find(">", nxt)
         if end < 0:
             fail(f"a tag opened at offset {nxt} is never closed")
-        tag = text[nxt + 1:end]
-
-        if tag.startswith("/"):
-            name = tag[1:].strip()
-            if not stack:
-                fail(f"</{name}> closes an element that was never opened")
-            opened = stack.pop()
-            if opened != name:
-                fail(f"</{name}> closes while <{opened}> is open")
-        else:
-            self_closing = tag.endswith("/")
-            body = tag[:-1] if self_closing else tag
-            name = body.split()[0] if body.split() else ""
-            if not name:
-                fail(f"an empty tag at offset {nxt}")
-            # Every attribute value has to be quoted.
-            for attr in re.finditer(r"(\w+)\s*=\s*(.?)", body[len(name):]):
-                if attr.group(2) not in ('"', "'"):
-                    fail(f"attribute {attr.group(1)} of <{name}> is not quoted")
-            elements += 1
-            seen[name] = seen.get(name, 0) + 1
-            if not self_closing:
-                stack.append(name)
+        xml_tag(text[nxt + 1:end], nxt, elements, seen)
         i = end + 1
 
-    if stack:
-        fail(f"the document ends with {', '.join('<' + s + '>' for s in stack)} still open")
-    return elements, seen
+    elements.all_closed()
+    return sum(seen.values()), seen
 
 
 def check_xml(data, settings):

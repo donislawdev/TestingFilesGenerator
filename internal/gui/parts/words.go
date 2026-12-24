@@ -101,9 +101,9 @@ type padded struct{ inset float32 }
 func (p padded) MinSize(objects []fyne.CanvasObject) fyne.Size {
 	size := fyne.NewSize(0, 0)
 	for _, o := range objects {
-		min := o.MinSize()
-		size.Width = fyne.Max(size.Width, min.Width)
-		size.Height = fyne.Max(size.Height, min.Height)
+		least := o.MinSize()
+		size.Width = fyne.Max(size.Width, least.Width)
+		size.Height = fyne.Max(size.Height, least.Height)
 	}
 	return size.Add(fyne.NewSquareSize(p.inset * 2))
 }

@@ -268,7 +268,7 @@ func TestARefusalOpensTheBatchItIsAbout(t *testing.T) {
 	pressNamed(t, batches, text.ButtonPreview())
 	join(host)
 
-	if got := strings.Count(shownText(batches), text.FieldNameTemplate()); got != 2 {
+	if strings.Count(shownText(batches), text.FieldNameTemplate()) != 2 {
 		t.Errorf("the run was refused because of a box inside a folded batch and the batch stayed shut, " +
 			"so the screen refuses to run and marks nothing anybody can see")
 	}

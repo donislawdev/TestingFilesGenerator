@@ -88,13 +88,13 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 	if err := refusal(s); err != nil {
 		return format.Plan{}, err
 	}
-	if min := minimumBytes(s); r.Bytes < min {
+	if least := minimumBytes(s); r.Bytes < least {
 		return format.Plan{}, &format.BelowMinimumError{
 			Format:    "GeoJSON",
 			Requested: r.Bytes,
-			Minimum:   min,
+			Minimum:   least,
 			Reason:    core.Says("geojson.ACollectionHoldsWholeFeatures", "a collection holds whole features, and the largest one these settings can draw needs that much"),
-			Hint:      core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", min)),
+			Hint:      core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", least)),
 		}
 	}
 	return format.Plan{

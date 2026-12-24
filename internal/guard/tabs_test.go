@@ -163,7 +163,7 @@ func TestEnterOnAWordChoosesItsScreenAndHandsTheKeyboardOnVisibly(t *testing.T) 
 		t.Fatalf("the preset screen has no field called %q", text.FieldPreset())
 	}
 	focused := canvas.Focused()
-	if any, ok := focused.(fyne.CanvasObject); !ok || any != first {
+	if object, ok := focused.(fyne.CanvasObject); !ok || object != first {
 		t.Fatalf("after Enter the keyboard is on %s, and it has to be on the first field of the chosen screen",
 			describeFocusable(focused))
 	}
@@ -267,7 +267,7 @@ func TestAPressOnAWordChoosesWithoutDrawingTheKeyboardMark(t *testing.T) {
 	}
 	screen := tabNamed(t, content, text.TabPresets())
 	first := controlUnder(screen, text.FieldPreset())
-	if any, ok := canvas.Focused().(fyne.CanvasObject); !ok || any != first {
+	if object, ok := canvas.Focused().(fyne.CanvasObject); !ok || object != first {
 		t.Fatalf("after a press the keyboard is on %s rather than on the first field of the chosen screen",
 			describeFocusable(canvas.Focused()))
 	}

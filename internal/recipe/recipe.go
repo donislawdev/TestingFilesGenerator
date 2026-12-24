@@ -278,7 +278,7 @@ func decode(src []byte, name string) (rawRecipe, error) {
 // problem with the user's file.
 func decodeStrict(f *ast.File, raw *rawRecipe) (err error) {
 	defer func() {
-		if r := recover(); r != nil {
+		if recover() != nil {
 			// The panic value itself says "invalid memory address", which tells
 			// a person testing an upload form nothing at all. What helps is the
 			// shape of the thing that does it.

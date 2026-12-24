@@ -92,7 +92,7 @@ func TestASideInsideTheRangeIsTakenAsWritten(t *testing.T) {
 		if err != nil {
 			t.Fatalf("width=%q is inside the range and was refused: %v", value, err)
 		}
-		if want := atoi(value); got != want {
+		if got != atoi(value) {
 			t.Errorf("width=%q came back as %d", value, got)
 		}
 	}

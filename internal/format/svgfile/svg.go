@@ -273,14 +273,14 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 		return planPlaceholder(r, w, h, look)
 	}
 
-	min := minimumBytes(w, h)
-	if r.Bytes < min {
+	least := minimumBytes(w, h)
+	if r.Bytes < least {
 		return format.Plan{}, &format.BelowMinimumError{
 			Format:    "SVG",
 			Requested: r.Bytes,
-			Minimum:   min,
+			Minimum:   least,
 			Reason:    core.Says("format.ADrawingHoldsADeclarationA", "a drawing holds a declaration, a root element and whole shapes, and one of each needs that much"),
-			Hint:      core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", min)),
+			Hint:      core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", least)),
 		}
 	}
 
@@ -308,7 +308,7 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 				Code:   "label_omitted",
 				Detail: core.Says("format.TheDrawingIsPxTallAnd", "The drawing is %d px tall and the label needs the %d px strip along the bottom, so this file carries no visible label. Its name and the manifest still identify it.", core.A("H", h), core.A("TextBand", TextBand)),
 			})
-		case int64(len(line))+min <= r.Bytes:
+		case int64(len(line))+least <= r.Bytes:
 			m.labelLine = line
 		default:
 			p.Notes = append(p.Notes, format.Note{

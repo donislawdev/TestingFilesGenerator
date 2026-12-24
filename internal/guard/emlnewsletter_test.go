@@ -168,7 +168,7 @@ func TestTheEMLCheckRefusesANewsletterBrokenOnPurpose(t *testing.T) {
 	}
 }
 
-// replaced is a way to break a message: the first old in it becomes new.
-func replaced(old, new string) func([]byte) []byte {
-	return func(b []byte) []byte { return bytes.Replace(b, []byte(old), []byte(new), 1) }
+// replaced is a way to break a message: the first old in it becomes now.
+func replaced(old, now string) func([]byte) []byte {
+	return func(b []byte) []byte { return bytes.Replace(b, []byte(old), []byte(now), 1) }
 }
