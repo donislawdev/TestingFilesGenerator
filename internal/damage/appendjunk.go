@@ -110,6 +110,14 @@ var appendPolicy = []PolicyCase{
 	// back every order and the junk as rows of its own.
 	{Format: "mt940", Why: "Programs read a statement up to the line with a hyphen that ends it, and most skip what follows the last one."},
 	{Format: "elixir0", Why: "A program that takes the orders line by line has read every one before it meets the junk, while others refuse the whole file."},
+	// Measured the same day. Both PowerShells refused a script with sixty four
+	// random bytes behind it, which hold a quote or a bracket more often than
+	// not, and the script ends before it reaches the ones that hold neither.
+	{Format: "ps1", Why: "The script has ended before PowerShell reaches the junk, unless a quote or a bracket in it stops the script from starting."},
+	// Of three readers of DICOM, pydicom gave back the picture without a word,
+	// dcmtk gave it back with a warning and GDCM refused the file
+	// (docs/DICOM-2026-12-23.md section 3).
+	{Format: "dicom", Why: "Some programs show the picture and skip what follows the last attribute, while others refuse the file."},
 	// Measured 2026-11-11 on the OpenTelemetry Collector 0.165.0, in all three
 	// layouts and through both of its receivers: 200 over HTTP, and the file
 	// receiver read every batch (docs/OTLP-2026-11-10.md section 12.3).

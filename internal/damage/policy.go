@@ -2,6 +2,7 @@ package damage
 
 import (
 	"slices"
+	"strconv"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 )
@@ -34,24 +35,34 @@ func KindOf(d format.Descriptor, stated map[string]string) Kind {
 	return Kind{Format: d.ID, Settings: settings}
 }
 
-// matches says whether this case covers a file of this kind.
-func (c PolicyCase) matches(k Kind) bool {
-	if c.Format != k.Format {
-		return false
-	}
-	for name, values := range c.When {
-		if !slices.Contains(values, k.Settings[name]) {
+// matches says whether this case covers a file of this kind, damaged with
+// these values.
+func (c PolicyCase) matches(k Kind, v Values) bool {
+	return c.Format == k.Format && narrowedTo(c.When, k.Settings) && narrowedTo(c.With, v)
+}
+
+// narrowedTo says whether every setting named holds one of the values allowed.
+// A number is compared as one, because a damage reads 04 and +4 as 4.
+func narrowedTo(allowed map[string][]string, have map[string]string) bool {
+	for name, values := range allowed {
+		held := have[name]
+		if n, err := strconv.ParseInt(held, 10, 64); err == nil {
+			held = strconv.FormatInt(n, 10)
+		}
+		if !slices.Contains(values, held) {
 			return false
 		}
 	}
 	return true
 }
 
-// PolicyFor is the case covering this damage on a file of this kind, or false
-// when the damage breaks the format's rules there.
-func (d Descriptor) PolicyFor(k Kind) (PolicyCase, bool) {
+// PolicyFor is the case covering this damage with these values on a file of
+// this kind, or false when the damage breaks the format's rules there. A value
+// left out is the one the damage has by default.
+func (d Descriptor) PolicyFor(k Kind, v Values) (PolicyCase, bool) {
+	v = withDefaults(d, v)
 	for _, c := range d.Policy {
-		if c.matches(k) {
+		if c.matches(k, v) {
 			return c, true
 		}
 	}
@@ -72,7 +83,7 @@ func (c Chain) Certain(k Kind) (certain bool, why string, err error) {
 		return false, "", err
 	}
 	for _, s := range steps {
-		pc, depends := s.d.PolicyFor(k)
+		pc, depends := s.d.PolicyFor(k, s.values)
 		if !depends {
 			return true, "", nil
 		}

@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"slices"
 	"strings"
 	"testing"
 
@@ -275,16 +276,18 @@ func offers(d format.Descriptor, name string) bool {
 	return false
 }
 
-// compresses is whether a container offers the compression setting. Asked
-// rather than taken from Container, because a container is not always an
-// archive - a mail message holds files too and squeezes none of them.
+// compresses is whether a container offers the compression setting with the
+// levels of an archive. Asked rather than taken from Container, because a
+// container is not always an archive - a mail message holds files too and
+// squeezes none of them. A table names the methods its pages can be packed with
+// under the same word, and has no levels.
 func compresses(d format.Descriptor) bool {
 	if _, own := compressesWhatItShows[d.ID]; own {
 		return false
 	}
 	for _, p := range d.Properties {
 		if p.Name == archive.Compression {
-			return true
+			return slices.Contains(p.Choices, archive.CompressBest)
 		}
 	}
 	return false

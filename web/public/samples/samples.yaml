@@ -33,6 +33,12 @@ targets:
     name: sample.csv
     group: formats
     expected: accept
+  - id: sample_dicom
+    format: dicom
+    size: 1mb
+    name: sample.dcm
+    group: formats
+    expected: accept
   - id: sample_docx
     format: docx
     size: 1mb
@@ -170,6 +176,12 @@ targets:
     name: sample-otlp.jsonl
     group: formats
     expected: accept
+  - id: sample_parquet
+    format: parquet
+    size: 1mb
+    name: sample.parquet
+    group: formats
+    expected: accept
   - id: sample_pdf
     format: pdf
     size: 1mb
@@ -186,6 +198,12 @@ targets:
     format: pptx
     size: 1mb
     name: sample.pptx
+    group: formats
+    expected: accept
+  - id: sample_ps1
+    format: ps1
+    size: 1mb
+    name: sample.ps1
     group: formats
     expected: accept
   - id: sample_rtf

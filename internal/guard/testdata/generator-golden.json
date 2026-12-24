@@ -1009,6 +1009,51 @@
       "bytes": 8192,
       "sha256": "341b7986b1bf21a7b2545ac2477e7576237515e2359d143a67ae86031a820bf5",
       "measured_on": "2026-12-23"
+    },
+    "dicom_16kib": {
+      "bytes": 16384,
+      "sha256": "a7cf295351e5c314fba8d9aea7097c3b1fac965d3104301c0e88c0d757edb663",
+      "measured_on": "2026-12-23"
+    },
+    "dicom_a_picture": {
+      "bytes": 65536,
+      "sha256": "b08bd3ea46430e4ba1c7e231405e5353a8fc3e462cc2b0a955f49a05a267a4b3",
+      "measured_on": "2026-12-23"
+    },
+    "dicom_lossless": {
+      "bytes": 65536,
+      "sha256": "c68d15cf4d396dc05f10929a7937ce526a2a274229e12fb46c3790c026ae337f",
+      "measured_on": "2026-12-23"
+    },
+    "dicom_odd_size": {
+      "bytes": 16385,
+      "sha256": "a474b6c7a432f8de33a9c05fbcdccd38b36c314bc3207df043e2db3c2cfc72e0",
+      "measured_on": "2026-12-23"
+    },
+    "dicom_rle_film": {
+      "bytes": 65536,
+      "sha256": "6c1126fdd5b3df75c7b204fb458a21fd92f189a48c53c5b73dee51a35a6b96d7",
+      "measured_on": "2026-12-23"
+    },
+    "parquet_8kib": {
+      "bytes": 8192,
+      "sha256": "450ac39b9ae7eef7face3c8097e8546d05d7502cf4f4387d66b45a27d54c39de",
+      "measured_on": "2026-12-23"
+    },
+    "parquet_8kib_settings": {
+      "bytes": 8192,
+      "sha256": "177735becb0064f883d8fc2bb94e803bf62ab7a8f9f0351160ad1a0301e9a551",
+      "measured_on": "2026-12-23"
+    },
+    "ps1_8kib": {
+      "bytes": 8192,
+      "sha256": "43e8cb6d7b364fd7e9b9b1ae63c428471498a20535df2f8a3df46e3762f3a862",
+      "measured_on": "2026-12-23"
+    },
+    "ps1_8kib_settings": {
+      "bytes": 8192,
+      "sha256": "a30f86251f5dc699c5c0538ca75b332550cbf4948cc12920be72742c1ebbe3db",
+      "measured_on": "2026-12-23"
     }
   },
   "remeasured": [

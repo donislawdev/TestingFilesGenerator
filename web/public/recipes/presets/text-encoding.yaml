@@ -153,6 +153,80 @@ targets:
     properties:
       bom: "true"
       encoding: utf-8
+  - id: encoding_ps1_utf-16be
+    format: ps1
+    count: 1
+    size: 4096
+    name: utf-16be.ps1
+    group: encoding
+    purpose: "A PowerShell script file in UTF-16BE with no byte order mark, two bytes for every character. Whether your reader takes UTF-16 at all is its own policy - check that it reads the text right or refuses it clearly, and never shows it as one character in three."
+    expected:
+      outcome: unspecified
+      reason: encoding_invalid
+    properties:
+      bom: "false"
+      encoding: utf-16be
+  - id: encoding_ps1_utf-16be_bom
+    format: ps1
+    count: 1
+    size: 4096
+    name: utf-16be_bom.ps1
+    group: encoding
+    purpose: "A PowerShell script file in UTF-16BE that starts with a byte order mark, two bytes for every character. Whether your reader takes UTF-16 at all is its own policy - check that it reads the text right or refuses it clearly, and never shows it as one character in three."
+    expected:
+      outcome: unspecified
+      reason: encoding_invalid
+    properties:
+      bom: "true"
+      encoding: utf-16be
+  - id: encoding_ps1_utf-16le
+    format: ps1
+    count: 1
+    size: 4096
+    name: utf-16le.ps1
+    group: encoding
+    purpose: "A PowerShell script file in UTF-16LE with no byte order mark, two bytes for every character. Whether your reader takes UTF-16 at all is its own policy - check that it reads the text right or refuses it clearly, and never shows it as one character in three."
+    expected:
+      outcome: unspecified
+      reason: encoding_invalid
+    properties:
+      bom: "false"
+      encoding: utf-16le
+  - id: encoding_ps1_utf-16le_bom
+    format: ps1
+    count: 1
+    size: 4096
+    name: utf-16le_bom.ps1
+    group: encoding
+    purpose: "A PowerShell script file in UTF-16LE that starts with a byte order mark, two bytes for every character. Whether your reader takes UTF-16 at all is its own policy - check that it reads the text right or refuses it clearly, and never shows it as one character in three."
+    expected:
+      outcome: unspecified
+      reason: encoding_invalid
+    properties:
+      bom: "true"
+      encoding: utf-16le
+  - id: encoding_ps1_utf-8
+    format: ps1
+    count: 1
+    size: 4096
+    name: utf-8.ps1
+    group: encoding
+    purpose: A PowerShell script file in UTF-8 with no byte order mark. Your reader should take it and show every character right.
+    expected: accept
+    properties:
+      bom: "false"
+      encoding: utf-8
+  - id: encoding_ps1_utf-8_bom
+    format: ps1
+    count: 1
+    size: 4096
+    name: utf-8_bom.ps1
+    group: encoding
+    purpose: "A PowerShell script file in UTF-8 that starts with a byte order mark. Your reader should take it - the mark is legal, and one shown as three stray characters, or carried into the first field of an import, is a fault."
+    expected: accept
+    properties:
+      bom: "true"
+      encoding: utf-8
   - id: encoding_srt_utf-16be
     format: srt
     count: 1
@@ -539,6 +613,26 @@ targets:
     expected:
       outcome: unspecified
       reason: content_malformed
+    properties:
+      line_ending: lf
+  - id: line_endings_ps1_crlf
+    format: ps1
+    count: 1
+    size: 4096
+    name: crlf.ps1
+    group: line-endings
+    purpose: "A PowerShell script file whose lines end in CR LF, the way Windows and Excel write them. Your reader should take it - one that splits lines on LF alone keeps a carriage return at the end of every line."
+    expected: accept
+    properties:
+      line_ending: crlf
+  - id: line_endings_ps1_lf
+    format: ps1
+    count: 1
+    size: 4096
+    name: lf.ps1
+    group: line-endings
+    purpose: "A PowerShell script file whose lines end in LF. Your reader should take it - both endings are legal, and a reader that expects the other one sees a single long line or an empty one after each."
+    expected: accept
     properties:
       line_ending: lf
   - id: line_endings_srt_crlf

@@ -111,6 +111,9 @@ var truncatePolicy = []PolicyCase{
 	{Format: "mt940", Why: "Some programs give back the transactions before the cut, while others ask for the closing balance that is gone."},
 	{Format: "elixir0", Why: "The cut can fall between two orders, and what is left is a valid file with fewer payments."},
 	{Format: "html", Why: "HTML readers are required to finish a page that is cut short."},
+	// The same day, in both PowerShells: a script cut among its orders or
+	// inside a statement did not start, exit code 1.
+	{Format: "ps1", Why: "PowerShell refuses a script cut inside its orders or a statement, but the cut can fall between two statements, and then it runs what is left."},
 	// One layout only, measured 2026-11-11 on the OpenTelemetry Collector
 	// 0.165.0 (docs/OTLP-2026-11-10.md section 12.3): its file receiver read
 	// every whole line and said nothing of the cut one, and over HTTP it

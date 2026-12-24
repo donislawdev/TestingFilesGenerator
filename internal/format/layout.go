@@ -189,6 +189,23 @@ func Places(d Descriptor) []string {
 	return nil
 }
 
+// BlankStarter is a generator whose files start with bytes that are zero and
+// that no reader looks at, in front of the first ones it does.
+type BlankStarter interface {
+	BlankStart(settings map[string]string) int64
+}
+
+// BlankStart is how many such bytes a file of the format d made with these
+// settings starts with, none for almost every format. A damage that writes zeros
+// over the start of a file counts its own after them, because over them it would
+// change nothing.
+func BlankStart(d Descriptor, settings map[string]string) int64 {
+	if b, ok := d.Generator.(BlankStarter); ok {
+		return b.BlankStart(settings)
+	}
+	return 0
+}
+
 // MarkAround marks the map of a file whose padding is split around its content:
 // the head, the padding in front, the content, the padding behind and what
 // closes the file. A side with no padding has no region.

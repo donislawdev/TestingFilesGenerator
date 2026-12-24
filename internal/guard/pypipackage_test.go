@@ -178,6 +178,7 @@ var pyLiterals = map[string]bool{
 	pyPackage + "/src/testing_files_generator/_testfile.py":     true,
 	pyPackage + "/src/testing_files_generator/pytest_plugin.py": true,
 	pyPackage + "/release/assemble.py":                          true,
+	pyPackage + "/release/registry.py":                          true,
 }
 
 func TestTheTextOfThePythonPackageIsAsciiWithPlainPunctuation(t *testing.T) {

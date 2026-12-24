@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"slices"
@@ -36,21 +37,28 @@ func TestTheManifestSaysTheOutcomeDependsWhereReadersDiffer(t *testing.T) {
 		format     string
 		properties map[string]string
 		damage     string
+		values     damage.Values
 		certain    bool
 	}{
-		{"txt", nil, damage.Truncate, false},
-		{"png", nil, damage.Truncate, true},
-		{"png", nil, damage.AppendJunk, false},
-		{"txt", nil, damage.AppendJunk, true},
-		{"txt", map[string]string{"encoding": "utf-16le"}, damage.AppendJunk, false},
+		{"txt", nil, damage.Truncate, nil, false},
+		{"parquet", nil, damage.ZeroHead, nil, true},
+		{"png", nil, damage.Truncate, nil, true},
+		{"png", nil, damage.AppendJunk, nil, false},
+		{"txt", nil, damage.AppendJunk, nil, true},
+		{"txt", map[string]string{"encoding": "utf-16le"}, damage.AppendJunk, nil, false},
 		// What follows the closing boundary is the epilogue RFC 2046 tells a
 		// reader to ignore.
-		{"multipart", nil, damage.AppendJunk, false},
-		{"png", nil, damage.ZeroHead, true},
+		{"multipart", nil, damage.AppendJunk, nil, false},
+		{"png", nil, damage.ZeroHead, nil, true},
+		// No program looks at the first four bytes of a table, however the
+		// number is written, and every one refuses it with five gone.
+		{"parquet", nil, damage.ZeroHead, damage.Values{"bytes": "4"}, false},
+		{"parquet", nil, damage.ZeroHead, damage.Values{"bytes": "+04"}, false},
+		{"parquet", nil, damage.ZeroHead, damage.Values{"bytes": "5"}, true},
 	} {
 		dir := t.TempDir()
 		target := engine.Target{ID: "d", Format: c.format, Properties: c.properties,
-			Sizes: engine.Uniform(1, 20<<10), Damage: damage.Chain{{ID: c.damage}}}
+			Sizes: engine.Uniform(1, 20<<10), Damage: damage.Chain{{ID: c.damage, Values: c.values}}}
 		entries, _ := lengthRun(t, dir, []engine.Target{target})
 		e := entries["d"].Expected
 		written, err := json.Marshal(entries["d"])
@@ -61,6 +69,9 @@ func TestTheManifestSaysTheOutcomeDependsWhereReadersDiffer(t *testing.T) {
 		if len(c.properties) > 0 {
 			where += " in utf-16le"
 		}
+		if len(c.values) > 0 {
+			where += fmt.Sprint(" ", c.values)
+		}
 		if c.certain {
 			if e.Outcome != manifest.OutcomeReject || e.Confidence != "certain" || bytes.Contains(written, []byte("policy_options")) {
 				t.Errorf("%s breaks the rules of the format and the manifest says %s", where, written)
@@ -68,7 +79,7 @@ func TestTheManifestSaysTheOutcomeDependsWhereReadersDiffer(t *testing.T) {
 			continue
 		}
 		d, _ := damage.Get(c.damage)
-		pc, _ := d.PolicyFor(damage.Kind{Format: c.format, Settings: c.properties})
+		pc, _ := d.PolicyFor(damage.Kind{Format: c.format, Settings: c.properties}, c.values)
 		if e.Outcome != manifest.OutcomeUnspecified || e.Confidence != "policy_dependent" ||
 			!slices.Equal(e.PolicyOptions, []string{manifest.OutcomeAccept, manifest.OutcomeReject}) {
 			t.Errorf("%s leaves the outcome to the reader and the manifest says %+v", where, e)
@@ -222,6 +233,13 @@ func TestEveryPolicyCaseNamesAFormatAndSettingsThatExist(t *testing.T) {
 			if err != nil {
 				t.Errorf("%s declares a policy case for %q, which is not a format", d.ID, c.Format)
 				continue
+			}
+			for name, values := range c.With {
+				for _, v := range values {
+					if problems := d.CheckEach(damage.Values{name: v}); len(problems) > 0 {
+						t.Errorf("%s on %s is narrowed to its own %s=%s, which it does not take: %v", d.ID, c.Format, name, v, problems)
+					}
+				}
 			}
 			for name, values := range c.When {
 				i := slices.IndexFunc(f.Properties, func(p format.Property) bool { return p.Name == name })

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="content-language" content="cs">
-<title>43 podporovaných formátů souborů - PDF, DOCX, PNG, ZIP a další</title>
-<meta name="description" content="Všechny formáty, které generátor vytváří, nejmenší možný soubor každého z nich a jejich nastavení. Všech 43 se otevře ve svém programu.">
+<title>46 podporovaných formátů souborů - PDF, DOCX, PNG, ZIP a další</title>
+<meta name="description" content="Všechny formáty, které generátor vytváří, nejmenší možný soubor každého z nich a jejich nastavení. Všech 46 se otevře ve svém programu.">
 <link rel="canonical" href="https://testingfilesgenerator.donislawdev.com/cs/formaty/">
 <link rel="alternate" hreflang="en" href="https://testingfilesgenerator.donislawdev.com/formats/">
 <link rel="alternate" hreflang="ar" href="https://testingfilesgenerator.donislawdev.com/ar/formats/">
@@ -33,8 +33,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Testing Files Generator">
 <meta property="og:locale" content="cs_CZ">
-<meta property="og:title" content="43 podporovaných formátů souborů - PDF, DOCX, PNG, ZIP a další">
-<meta property="og:description" content="Všechny formáty, které generátor vytváří, nejmenší možný soubor každého z nich a jejich nastavení. Všech 43 se otevře ve svém programu.">
+<meta property="og:title" content="46 podporovaných formátů souborů - PDF, DOCX, PNG, ZIP a další">
+<meta property="og:description" content="Všechny formáty, které generátor vytváří, nejmenší možný soubor každého z nich a jejich nastavení. Všech 46 se otevře ve svém programu.">
 <meta property="og:url" content="https://testingfilesgenerator.donislawdev.com/cs/formaty/">
 <meta property="og:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta property="og:image:width" content="1280">
@@ -62,8 +62,8 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:locale:alternate" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="43 podporovaných formátů souborů - PDF, DOCX, PNG, ZIP a další">
-<meta name="twitter:description" content="Všechny formáty, které generátor vytváří, nejmenší možný soubor každého z nich a jejich nastavení. Všech 43 se otevře ve svém programu.">
+<meta name="twitter:title" content="46 podporovaných formátů souborů - PDF, DOCX, PNG, ZIP a další">
+<meta name="twitter:description" content="Všechny formáty, které generátor vytváří, nejmenší možný soubor každého z nich a jejich nastavení. Všech 46 se otevře ve svém programu.">
 <meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Testing Files Generator - skutečné testovací soubory v přesné velikosti s manifestem, který říká, jak má váš systém na každý z nich reagovat">
 <meta name="theme-color" content="#131417">
@@ -146,7 +146,7 @@
 </header>
 
 <main id="main" class="wrap">
-<h1>43 formátů souborů, každý generovaný v přesné velikosti</h1>
+<h1>46 formátů souborů, každý generovaný v přesné velikosti</h1>
 <p class="lead">
   Každý z nich je <strong>skutečný soubor toho formátu</strong>. Otevře se v programu, kam patří, a má
   přesně tolik bajtů, kolik jste požádali. Žádný není vycpávka z nul s přilepenou příponou.
@@ -188,6 +188,14 @@
       <td class="num">115</td>
       <td>full</td>
       <td>python-csv</td>
+    </tr>
+    <tr>
+      <td><code>dicom</code></td>
+      <td>DICOM medical image</td>
+      <td><code>.dcm</code></td>
+      <td class="num">1130</td>
+      <td>full</td>
+      <td>python-dicom</td>
     </tr>
     <tr>
       <td><code>docx</code></td>
@@ -366,6 +374,14 @@
       <td>otelcol</td>
     </tr>
     <tr>
+      <td><code>parquet</code></td>
+      <td>Apache Parquet table</td>
+      <td><code>.parquet</code></td>
+      <td class="num">1083</td>
+      <td>full</td>
+      <td>python-parquet</td>
+    </tr>
+    <tr>
       <td><code>pdf</code></td>
       <td>Portable Document Format</td>
       <td><code>.pdf</code></td>
@@ -388,6 +404,14 @@
       <td class="num">4809</td>
       <td>full</td>
       <td>libreoffice</td>
+    </tr>
+    <tr>
+      <td><code>ps1</code></td>
+      <td>PowerShell script</td>
+      <td><code>.ps1</code></td>
+      <td class="num">442</td>
+      <td>full</td>
+      <td>powershell</td>
     </tr>
     <tr>
       <td><code>rtf</code></td>
@@ -612,6 +636,51 @@
       <td></td>
       <td><code>columns</code></td>
       <td>2 - 32768 sloupců</td>
+    </tr>
+    <tr>
+      <td><code>dicom</code></td>
+      <td><code>modality</code></td>
+      <td>`ct`, `mr`, `secondary-capture`, `ultrasound`, `xray`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>transfer_syntax</code></td>
+      <td>`explicit-big`, `explicit-little`, `implicit-little`, `jpeg-lossless`, `rle`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>width</code></td>
+      <td>1 - 20000 pixelů</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>height</code></td>
+      <td>1 - 20000 pixelů</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>frames</code></td>
+      <td>1 - 1000</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>study</code></td>
+      <td>libovolný text</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>patient</code></td>
+      <td>`made-up`, `removed`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>letters</code></td>
+      <td>`ascii`, `international`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>pitfall</code></td>
+      <td>`birth-after-study`, `exe-preamble`, `missing-uid`, `no-preamble`, `none`, `other-uid`, `private-tags`, `short-pixels`, `wrong-syntax`</td>
     </tr>
     <tr>
       <td><code>docx</code></td>
@@ -1394,6 +1463,41 @@
       <td>`true` nebo `false`</td>
     </tr>
     <tr>
+      <td><code>parquet</code></td>
+      <td><code>compression</code></td>
+      <td>`gzip`, `none`, `snappy`, `zstd`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>group_rows</code></td>
+      <td>1 - 10000000 řádků</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>nulls</code></td>
+      <td>`all`, `none`, `some`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>timestamp_type</code></td>
+      <td>`int96`, `micros`, `millis`, `nanos`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>dictionary</code></td>
+      <td>`true` nebo `false`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>letters</code></td>
+      <td>`ascii`, `international`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>pitfall</code></td>
+      <td>`duplicate-column`, `far-date`, `invalid-utf8`, `letter-case`, `none`, `text-as-bytes`, `wrong-row-count`, `wrong-statistics`</td>
+    </tr>
+    <tr>
       <td><code>pdf</code></td>
       <td><code>pages</code></td>
       <td>1 - 5000</td>
@@ -1567,6 +1671,56 @@
       <td><code>pptx</code></td>
       <td><code>slides</code></td>
       <td>1 - 500 snímků</td>
+    </tr>
+    <tr>
+      <td><code>ps1</code></td>
+      <td><code>interaction</code></td>
+      <td>`choice`, `enter`, `none`, `parameter`, `text`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>exit_code</code></td>
+      <td>0 - 255</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>run_seconds</code></td>
+      <td>0 - 3600 sekund</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>streams</code></td>
+      <td>`all`, `output`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>requires</code></td>
+      <td>`administrator`, `newer-version`, `none`, `powershell-7`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>letters</code></td>
+      <td>`ascii`, `international`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>line_ending</code></td>
+      <td>`crlf`, `lf`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>encoding</code></td>
+      <td>`utf-16be`, `utf-16le`, `utf-8`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>bom</code></td>
+      <td>`true` nebo `false`</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>pitfall</code></td>
+      <td>`bidi-comment`, `broken-signature`, `long-dash`, `none`, `nul-byte`, `throws`, `unclosed-brace`, `unknown-command`</td>
     </tr>
     <tr>
       <td><code>rtf</code></td>

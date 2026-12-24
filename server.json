@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.donislawdev/testing-files-generator",
+  "title": "Testing Files Generator",
+  "description": "A standalone program that makes real test files of exact sizes, formats and names, or broken ones.",
+  "repository": {
+    "url": "https://github.com/donislawdev/TestingFilesGenerator",
+    "source": "github",
+    "id": "1318900105"
+  },
+  "websiteUrl": "https://testingfilesgenerator.donislawdev.com/docs/mcp/",
+  "version": "0.0.0-development",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "testing-files-generator",
+      "version": "0.0.0-development",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

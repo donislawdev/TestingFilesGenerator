@@ -350,7 +350,7 @@ func TestADamageAimedAtAPlaceTrustsOnlyAMarkMadeInTime(t *testing.T) {
 	body := []byte("0123456789%%EOF\n")
 	run := func(steps func(w io.Writer) error) (string, string, error) {
 		var out bytes.Buffer
-		w, streams, err := chain.Open(&out, int64(len(body)), 1)
+		w, streams, err := chain.Open(&out, damage.File{Bytes: int64(len(body)), Seed: 1})
 		if err != nil {
 			t.Fatal(err)
 		}

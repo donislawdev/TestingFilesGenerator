@@ -81,6 +81,27 @@ type Chain []Spec
 type step struct {
 	d      Descriptor
 	values Values
+	blank  int64
+}
+
+// floor is the fewest bytes that can leave this damage. One that writes over the
+// head counts its bytes after the blank ones, so it needs those as well.
+func (s step) floor() int64 {
+	n := s.d.Floor(s.values)
+	if s.d.WritesOverHead {
+		n += s.blank
+	}
+	return n
+}
+
+// After is this chain for files that start with this many zero bytes nobody
+// reads (format.BlankStart).
+func (c Chain) After(blank int64) Chain {
+	out := slices.Clone(c)
+	for i := range out {
+		out[i].blank = blank
+	}
+	return out
 }
 
 func (c Chain) steps() ([]step, error) {
@@ -90,7 +111,7 @@ func (c Chain) steps() ([]step, error) {
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, step{d: d, values: withDefaults(d, s.Values)})
+		out = append(out, step{d: d, values: withDefaults(d, s.Values), blank: s.blank})
 	}
 	return out, nil
 }
@@ -109,7 +130,7 @@ func lengths(steps []step, size int64) (outs []int64, generator int64, ok bool) 
 	ok = true
 	for i := len(steps) - 1; i >= 0; i-- {
 		outs[i] = at
-		if at < steps[i].d.Floor(steps[i].values) {
+		if at < steps[i].floor() {
 			ok = false
 		}
 		if steps[i].d.Length != nil {
@@ -174,7 +195,7 @@ func ownerOfFloor(steps []step, size int64) string {
 	outs, _, _ := lengths(steps, size)
 	owner := steps[len(steps)-1].d.ID
 	for i := len(steps) - 1; i >= 0; i-- {
-		if outs[i] < steps[i].d.Floor(steps[i].values) {
+		if outs[i] < steps[i].floor() {
 			return steps[i].d.ID
 		}
 	}
@@ -273,25 +294,25 @@ func (c Chain) Cut(size int64) (int, int64, bool) {
 	return at, kept, found
 }
 
-// Open builds the chain as one writer for a file of size bytes on disk, with
-// the first damage of the list outermost so that the bytes meet them in the
-// order written. seed is the file's own seed, and each damage is handed one
+// Open builds the chain as one writer for the file f, which has Bytes on disk,
+// with the first damage of the list outermost so that the bytes meet them in
+// the order written. The seed is the file's own, and each damage is handed one
 // derived from it and its place in the list.
 //
 // Returns the streams as well, because whether each one changed anything is a
 // question asked per damage rather than once at the end - two damages can
 // cancel out, and a chain whose second member was idle would otherwise pass.
-func (c Chain) Open(out io.Writer, size int64, seed uint64) (io.Writer, []Stream, error) {
+func (c Chain) Open(out io.Writer, f File) (io.Writer, []Stream, error) {
 	steps, err := c.steps()
 	if err != nil {
 		return nil, nil, err
 	}
-	outs, _, _ := lengths(steps, size)
+	outs, _, _ := lengths(steps, f.Bytes)
 	w := out
 	streams := make([]Stream, len(steps))
 	// Built back to front so that the first entry ends up outermost.
 	for i := len(steps) - 1; i >= 0; i-- {
-		s, err := steps[i].d.Open(steps[i].values, File{Seed: core.DamageSeed(seed, i), Bytes: outs[i]}, w)
+		s, err := steps[i].d.Open(steps[i].values, File{Seed: core.DamageSeed(f.Seed, i), Bytes: outs[i], Blank: steps[i].blank}, w)
 		if err != nil {
 			return nil, nil, err
 		}

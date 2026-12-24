@@ -108,6 +108,9 @@ type File struct {
 	Seed uint64
 	// Bytes is how many bytes leave this damage.
 	Bytes int64
+	// Blank is how many zero bytes nobody reads the file starts with. The chain
+	// fills it in (Chain.After).
+	Blank int64
 }
 
 // PolicyCase is a format where this damage leaves a file whose fate depends on
@@ -127,6 +130,9 @@ type PolicyCase struct {
 	// When narrows the case to files whose setting holds one of the values,
 	// by setting name. Empty means every file of the format.
 	When map[string][]string
+	// With narrows it to these values of the damage's own settings, by name.
+	// Empty means whatever they are.
+	With map[string][]string
 	// Why is the sentence the manifest carries as the detail of its
 	// expectation, and tfg damage --json as the reason.
 	Why string
@@ -219,6 +225,9 @@ type Descriptor struct {
 type Spec struct {
 	ID     string
 	Values Values
+	// blank is how many zero bytes nobody reads the files start with
+	// (Chain.After).
+	blank int64
 }
 
 var registry = core.NewRegistry[Descriptor]("damage", func(id string, known []string) error {

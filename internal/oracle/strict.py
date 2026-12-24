@@ -39,6 +39,7 @@ from strictchecks.bank import check_mt940  # noqa: E402
 from strictchecks.bodies import check_json_base64, check_multipart  # noqa: E402
 from strictchecks.cards import check_ics, check_vcf  # noqa: E402
 from strictchecks.carried import PICTURES  # noqa: E402
+from strictchecks.dicom import check_dicom  # noqa: E402
 from strictchecks.entries import check_env, check_fastq, check_ini, check_srt  # noqa: E402
 from strictchecks.film import check_mp4, check_wav, check_webm  # noqa: E402
 from strictchecks.geojson import check_geojson  # noqa: E402
@@ -49,9 +50,11 @@ from strictchecks.orders import check_elixir0  # noqa: E402
 from strictchecks.office import check_docx, check_pptx, check_xlsx  # noqa: E402
 from strictchecks.otlp import check_otlp  # noqa: E402
 from strictchecks.page import check_html  # noqa: E402
+from strictchecks.parquet import check_parquet  # noqa: E402
 from strictchecks.pdf import check_pdf  # noqa: E402
 from strictchecks.records import check_json, check_toml, check_yaml  # noqa: E402
 from strictchecks.rtf import check_rtf  # noqa: E402
+from strictchecks.scripts import check_ps1  # noqa: E402
 from strictchecks.tables import check_csv, check_log  # noqa: E402
 from strictchecks.text import check_md, check_txt  # noqa: E402
 from strictchecks.verdict import Verdict  # noqa: E402
@@ -63,7 +66,7 @@ CHECKS = {**PICTURES, "wav": check_wav, "webm": check_webm, "mp4": check_mp4, "p
           "eml": check_eml, "rtf": check_rtf, "otlp": check_otlp, "multipart": check_multipart,
           "json-base64": check_json_base64, "env": check_env, "ini": check_ini, "srt": check_srt, "ics": check_ics,
           "vcf": check_vcf, "fastq": check_fastq, "mt940": check_mt940, "elixir0": check_elixir0,
-          "nacha": check_nacha}
+          "nacha": check_nacha, "parquet": check_parquet, "ps1": check_ps1, "dicom": check_dicom}
 
 
 # Checks that take the shape of the file as well as its bytes. Everything else
@@ -71,7 +74,7 @@ CHECKS = {**PICTURES, "wav": check_wav, "webm": check_webm, "mp4": check_mp4, "p
 # any other one is called.
 TAKES_SETTINGS = {"csv", "txt", "md", "json", "xml", "html", "geojson", "eml", "rtf", "otlp", "multipart", "json-base64",
                   "env", "ini", "srt", "ics", "vcf", "fastq", "mt940",
-                  "elixir0", "nacha"}
+                  "elixir0", "nacha", "parquet", "ps1", "dicom"}
 
 
 def run_check(kind, body, settings):

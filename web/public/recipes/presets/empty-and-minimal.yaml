@@ -29,6 +29,14 @@ targets:
     group: minimal
     purpose: "The smallest valid Comma-Separated Values file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
     expected: accept
+  - id: minimal_dicom
+    format: dicom
+    count: 1
+    size: 1130
+    name: minimal.dcm
+    group: minimal
+    purpose: "The smallest valid DICOM medical image file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
+    expected: accept
   - id: minimal_docx
     format: docx
     count: 1
@@ -205,6 +213,14 @@ targets:
     group: minimal
     purpose: "The smallest valid OpenTelemetry Protocol JSON file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
     expected: accept
+  - id: minimal_parquet
+    format: parquet
+    count: 1
+    size: 1083
+    name: minimal.parquet
+    group: minimal
+    purpose: "The smallest valid Apache Parquet table file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
+    expected: accept
   - id: minimal_pdf
     format: pdf
     count: 1
@@ -228,6 +244,14 @@ targets:
     name: minimal.pptx
     group: minimal
     purpose: "The smallest valid PowerPoint (Office Open XML) file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
+    expected: accept
+  - id: minimal_ps1
+    format: ps1
+    count: 1
+    size: 442
+    name: minimal.ps1
+    group: minimal
+    purpose: "The smallest valid PowerShell script file this build can write. Your system should take it - a refusal means a check on size or type is stricter than the format itself."
     expected: accept
   - id: minimal_rtf
     format: rtf

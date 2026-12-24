@@ -25,6 +25,33 @@ func PaddingInFront(before, content, cutAt, whole int64) int64 {
 	return cutAt - before - int64(kept)
 }
 
+// ContentForACut is the most content a file of whole bytes can hold for a cut
+// after its first cutAt bytes to keep the same share of it as of the file.
+// before is the bytes in front of the content that are not padding and behind
+// those after it. A longer content leaves no room for the padding that would
+// make up for them. Zero or less means that no content is short enough, such as
+// when what closes the file is longer than what the cut takes.
+//
+// A format that grows its content to fill the file asks this before it splits
+// what is left with PaddingInFront. One whose head and end are a few bytes has
+// no need to: they move the share by less than anybody would see.
+func ContentForACut(before, behind, cutAt, whole int64) int64 {
+	if cutAt <= 0 || cutAt >= whole {
+		return whole - before - behind
+	}
+	// The head is lost to the part the cut keeps and the end to the part it
+	// takes, so each is made up for by its own share.
+	scaled := func(n, share int64) int64 {
+		hi, lo := bits.Mul64(uint64(n), uint64(whole))
+		if hi >= uint64(share) {
+			return whole
+		}
+		quotient, _ := bits.Div64(hi, lo, uint64(share))
+		return int64(min(quotient, uint64(whole)))
+	}
+	return whole - max(scaled(before, cutAt), scaled(behind, whole-cutAt))
+}
+
 // SplitFront is how much of a file's padding goes in front of its content for
 // a cut after its first cutAt bytes, where the padding comes in pieces that
 // cost least bytes before they carry anything - a PNG chunk, an ISO base media

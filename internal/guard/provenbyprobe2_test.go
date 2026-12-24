@@ -246,8 +246,6 @@ var probedPart2 = map[string]string{
 		"gone, and a whole file the checker is told was ordered with other line endings.",
 	"TestEveryTextFileOfWholeEntriesSurvivesItsReferenceTool": "its own canaries - an .env file with one host changed by " +
 		"hand, and the pitfalls each of the other readers has to refuse.",
-	"TestTheVulnerabilityScanLeavesOutTheListOfSemgrepAndNothingElse": "its own canary, a workflow whose second scan lost the step and one that " +
-		"takes out a second file.",
 	"TestTheCodePagesWriteWhatTheirTablesSay": "its own canary, two character sets that differ in six letters and have to be told apart.",
 	"TestAFileOfLimitedEntriesIsMadeAtEverySize": "its own canary, a file with its last byte gone. Broken on 2026-12-23 by letting the rest of a file be shorter than an entry, and by " +
 		"never giving the identifier the bytes no text can take: red both times.",
@@ -255,6 +253,33 @@ var probedPart2 = map[string]string{
 		"before the largest file was counted from its payments.",
 	"TestAnEncodingSampleTooLargeForAFormatNamesTheMostItTakes": "red on 2026-12-23 before the fix, when the refusal asked for a larger sample.",
 	"TestTheBankCheckersAnswerForABrokenFile":                   "its own canary, a setting no checker knows. Red on 2026-12-23 before the checkers were fixed.",
+	"TestEveryParquetTableIsMadeTheWayItWasOrdered": "its own canaries - a table with its last byte gone, and a whole one the checker " +
+		"is told was ordered with other compression.",
+	"TestAParquetTableIsMadeAtEverySize": "its own canary, a table with its last byte gone. Broken on 2026-12-23 by leaving out the bytes no " +
+		"text reaches: red.",
+	"TestTheParquetCheckerRefusesWhatALooseOneTakes": "its own canaries - the same files as they were made, which the checker takes. " +
+		"On 2026-12-24 the first of them passed and the second never ended.",
+	"TestReadersTakeAnEntryFileLaidOutForACut": "its own canary, a table with the padding in front taken out.",
+	"TestAnEntryFileLaidOutForACutIsWhole": "its own canaries - a file with its last byte gone, and a whole one the checker " +
+		"is told was ordered otherwise.",
+	"TestTheVulnerabilityScanLeavesOutTheListOfSemgrepAndNothingElse": "its own canary, a workflow whose second scan lost the step and one that " +
+		"takes out a second file.",
+	"TestAScriptHoldsNoCommandThatIsNotOnTheList": "its own canaries - nineteen scripts with a line that deletes a file, reaches the network, " +
+		"starts a program or hides one of these, each refused.",
+	"TestEveryDicomFileIsMadeTheWayItWasOrdered": "its own canaries - a file with its last byte gone, and a whole one the checker " +
+		"is told was ordered of another modality, both refused.",
+	"TestADicomFileIsMadeAtEverySize": "its own canary, a file with its last byte gone. Broken on 2026-12-23 by an attribute two bytes longer for a wide picture: " +
+		"204802 B written where 204800 were planned.",
+	"TestADicomPictureIsTheSameHoweverItIsWritten": "its own canary - a picture of another seed has to have another digest.",
+	"TestEveryDicomFileSurvivesItsReferenceTool": "its own canaries - three pitfalls pydicom or GDCM refuses, by name, " +
+		"and one that stops being refused is red.",
+	"TestDicomFilesOfOneStudyBelongTogether": "its own canaries - another modality, another study and no study, each of which " +
+		"has to have identifiers of its own.",
+	"TestAZeroedHeadIsCountedAfterABlankStart": "its own canary - the same damage told of no blank bytes, which changes nothing.",
+	"TestAZeroedHeadOfAnyDamagedFileStandsWhereItsReadersLook": "its own canaries - a whole file of every format asked about, whose bytes " +
+		"there must not be zeros, and a png and a dicom without its opening, which start with nothing blank.",
+	"TestATableOfTooManyRowGroupsNamesTheLargestOne": "its own canaries, the sizes one byte below and above. Broken on 2026-12-23 by one group more than its number can say, and by naming " +
+		"one byte too many: red both times.",
 	"TestTheAssistantPagesShowWhatTheServerOffers": "broken on 2026-12-22 by renaming a tool in the server and not on the " +
 		"page, by a recipe with a key it does not have, and by a row left out of one tool while another has the same: red each time.",
 }

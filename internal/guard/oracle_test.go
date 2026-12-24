@@ -171,7 +171,7 @@ var structurallyChecked = map[string]bool{
 	// entry out of order, a number missing from the count and a calendar with
 	// no UID (docs/TEXT-FORMATS-2026-12-23.md section 2.2).
 	"env": true, "ini": true, "srt": true, "ics": true, "vcf": true, "fastq": true,
-	"mt940": true, "elixir0": true, "nacha": true,
+	"mt940": true, "elixir0": true, "nacha": true, "parquet": true, "ps1": true, "dicom": true,
 	// Since 2026-10-06, and here the structural check is half the witness:
 	// libaom plays a film cut off after its first frames without a word about
 	// the rest, and only reading the container sees the frames that are not

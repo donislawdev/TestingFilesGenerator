@@ -108,7 +108,7 @@ type memo struct {
 func stride(width int) int64 { return int64(width*pixels.Samples+3) / 4 * 4 }
 
 // stored is the arithmetic of a BMP: its headers, and rows of stride bytes.
-var stored = pixels.Stored{ID: "bmp", Around: headers, Row: stride, Longest: maxDimension}
+var stored = pixels.Stored{ID: "bmp", Around: headers, Pixel: pixels.Samples, Row: stride, Longest: maxDimension}
 
 func (generator) Plan(r format.Request) (format.Plan, error) {
 	label := ""

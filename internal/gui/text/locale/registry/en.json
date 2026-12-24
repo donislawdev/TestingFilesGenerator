@@ -409,10 +409,25 @@
     "hash": "sha256-115dc3606fbf",
     "other": "fast"
   },
+  "Choice.compression.gzip": {
+    "description": "One entry of the compression list, as the list shows it. A recipe and the command line write gzip, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-c8d77bf4d8b1",
+    "other": "gzip"
+  },
   "Choice.compression.none": {
     "description": "One entry of the compression list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-140bedbf9c3f",
     "other": "none"
+  },
+  "Choice.compression.snappy": {
+    "description": "One entry of the compression list, as the list shows it. A recipe and the command line write snappy, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-a48a707eb53f",
+    "other": "snappy"
+  },
+  "Choice.compression.zstd": {
+    "description": "One entry of the compression list, as the list shows it. A recipe and the command line write zstd, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-242daddb4ed7",
+    "other": "zstd"
   },
   "Choice.content.noise": {
     "description": "One entry of the content list, as the list shows it. A recipe and the command line write noise, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -964,6 +979,11 @@
     "hash": "sha256-53bb9b0b38ac",
     "other": "csv"
   },
+  "Choice.format.dicom": {
+    "description": "One entry of the format list, as the list shows it. A recipe and the command line write dicom, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-0ff9a28899c7",
+    "other": "dicom"
+  },
   "Choice.format.docx": {
     "description": "One entry of the format list, as the list shows it. A recipe and the command line write docx, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-584cb925e6ad",
@@ -1074,6 +1094,11 @@
     "hash": "sha256-e81fa7c0883f",
     "other": "otlp"
   },
+  "Choice.format.parquet": {
+    "description": "One entry of the format list, as the list shows it. A recipe and the command line write parquet, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-37a0fe5ae24a",
+    "other": "parquet"
+  },
   "Choice.format.pdf": {
     "description": "One entry of the format list, as the list shows it. A recipe and the command line write pdf, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-c35b21d6ca39",
@@ -1088,6 +1113,11 @@
     "description": "One entry of the format list, as the list shows it. A recipe and the command line write pptx, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-1512e97a4b84",
     "other": "pptx"
+  },
+  "Choice.format.ps1": {
+    "description": "One entry of the format list, as the list shows it. A recipe and the command line write ps1, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-495d7842aa80",
+    "other": "ps1"
   },
   "Choice.format.rtf": {
     "description": "One entry of the format list, as the list shows it. A recipe and the command line write rtf, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -1344,6 +1374,31 @@
     "hash": "sha256-8f8cbb7dcf46",
     "other": "png"
   },
+  "Choice.interaction.choice": {
+    "description": "One entry of the interaction list, as the list shows it. A recipe and the command line write choice, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-7b6c2a151859",
+    "other": "an answer, yes or no"
+  },
+  "Choice.interaction.enter": {
+    "description": "One entry of the interaction list, as the list shows it. A recipe and the command line write enter, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-cdc8fb5ea659",
+    "other": "the Enter key"
+  },
+  "Choice.interaction.none": {
+    "description": "One entry of the interaction list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-1785cfc3bc6a",
+    "other": "nothing"
+  },
+  "Choice.interaction.parameter": {
+    "description": "One entry of the interaction list, as the list shows it. A recipe and the command line write parameter, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-24ece2f78749",
+    "other": "a parameter"
+  },
+  "Choice.interaction.text": {
+    "description": "One entry of the interaction list, as the list shows it. A recipe and the command line write text, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-11950ce86dbd",
+    "other": "a name to be typed"
+  },
   "Choice.ip_version.mixed": {
     "description": "One entry of the ip_version list, as the list shows it. A recipe and the command line write mixed, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-3f8fee624f43",
@@ -1529,6 +1584,46 @@
     "hash": "sha256-761b7ad8ad43",
     "other": "summary"
   },
+  "Choice.modality.ct": {
+    "description": "One entry of the modality list, as the list shows it. A recipe and the command line write ct, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-15cbe5f066da",
+    "other": "CT"
+  },
+  "Choice.modality.mr": {
+    "description": "One entry of the modality list, as the list shows it. A recipe and the command line write mr, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-2f98da7420cf",
+    "other": "MR"
+  },
+  "Choice.modality.secondary-capture": {
+    "description": "One entry of the modality list, as the list shows it. A recipe and the command line write secondary-capture, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-55489604eca6",
+    "other": "picture of a screen"
+  },
+  "Choice.modality.ultrasound": {
+    "description": "One entry of the modality list, as the list shows it. A recipe and the command line write ultrasound, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-9bf3eb4deaf6",
+    "other": "ultrasound"
+  },
+  "Choice.modality.xray": {
+    "description": "One entry of the modality list, as the list shows it. A recipe and the command line write xray, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-e0ab46db3d8e",
+    "other": "X-ray"
+  },
+  "Choice.nulls.all": {
+    "description": "One entry of the nulls list, as the list shows it. A recipe and the command line write all, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-5ef5ef0364b6",
+    "other": "all"
+  },
+  "Choice.nulls.none": {
+    "description": "One entry of the nulls list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-140bedbf9c3f",
+    "other": "none"
+  },
+  "Choice.nulls.some": {
+    "description": "One entry of the nulls list, as the list shows it. A recipe and the command line write some, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-a6b46dd0d1ae",
+    "other": "some"
+  },
   "Choice.orders.mixed": {
     "description": "One entry of the orders list, as the list shows it. A recipe and the command line write mixed, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-3f8fee624f43",
@@ -1619,6 +1714,16 @@
     "hash": "sha256-1e86d1bc52f2",
     "other": "application/octet-stream"
   },
+  "Choice.patient.made-up": {
+    "description": "One entry of the patient list, as the list shows it. A recipe and the command line write made-up, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-48168fa99cb7",
+    "other": "made up"
+  },
+  "Choice.patient.removed": {
+    "description": "One entry of the patient list, as the list shows it. A recipe and the command line write removed, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-e1f79758cc42",
+    "other": "removed"
+  },
   "Choice.pdf_version.1.4": {
     "description": "One entry of the pdf_version list, as the list shows it. A recipe and the command line write 1.4, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-1a948f1b4374",
@@ -1674,6 +1779,21 @@
     "hash": "sha256-87c7eabc7234",
     "other": "comma not escaped"
   },
+  "Choice.pitfall.bidi-comment": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write bidi-comment, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-543bbd3dcadd",
+    "other": "comment that reads backwards"
+  },
+  "Choice.pitfall.birth-after-study": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write birth-after-study, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-d8c656579c42",
+    "other": "born after the examination"
+  },
+  "Choice.pitfall.broken-signature": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write broken-signature, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-7f6b25d59157",
+    "other": "broken signature"
+  },
   "Choice.pitfall.colon-line": {
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write colon-line, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-bf781cc78035",
@@ -1703,6 +1823,11 @@
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write dot-in-time, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-12315435eae4",
     "other": "dot in the times"
+  },
+  "Choice.pitfall.duplicate-column": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write duplicate-column, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-c9ed4e206a69",
+    "other": "two columns with one name"
   },
   "Choice.pitfall.duplicate-key": {
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write duplicate-key, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -1744,10 +1869,25 @@
     "hash": "sha256-1bb1909f7700",
     "other": "line break written as \\n"
   },
+  "Choice.pitfall.exe-preamble": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write exe-preamble, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-648f148689b5",
+    "other": "starts like a Windows program"
+  },
+  "Choice.pitfall.far-date": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write far-date, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-aee4e9d0f57d",
+    "other": "date in the year 9999"
+  },
   "Choice.pitfall.impossible-date": {
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write impossible-date, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-3edfc230ab93",
     "other": "date that does not exist"
+  },
+  "Choice.pitfall.invalid-utf8": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write invalid-utf8, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-7dde3d1a4b3e",
+    "other": "text that is not UTF-8"
   },
   "Choice.pitfall.key-before-section": {
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write key-before-section, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -1763,6 +1903,11 @@
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write letter-case, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-25d6aa097c87",
     "other": "names apart by case only"
+  },
+  "Choice.pitfall.long-dash": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write long-dash, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-baac60d99242",
+    "other": "long dash for a hyphen"
   },
   "Choice.pitfall.long-description": {
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write long-description, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -1794,6 +1939,11 @@
     "hash": "sha256-b48f8957aab3",
     "other": "statement left out"
   },
+  "Choice.pitfall.missing-uid": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write missing-uid, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-111c51b05919",
+    "other": "no UID"
+  },
   "Choice.pitfall.mixed-versions": {
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write mixed-versions, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-d57cd3781a32",
@@ -1824,6 +1974,11 @@
     "hash": "sha256-918f5623ca13",
     "other": "subtitles without numbers"
   },
+  "Choice.pitfall.no-preamble": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write no-preamble, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-348d20d1bf38",
+    "other": "no DICM at the start"
+  },
   "Choice.pitfall.no-transactions": {
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write no-transactions, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-2a3966fc33d7",
@@ -1839,10 +1994,20 @@
     "hash": "sha256-140bedbf9c3f",
     "other": "none"
   },
+  "Choice.pitfall.nul-byte": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write nul-byte, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-db15f8a92429",
+    "other": "NUL byte in a comment"
+  },
   "Choice.pitfall.other-name-after-plus": {
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write other-name-after-plus, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-c822a9ad6e6c",
     "other": "another name after the plus"
+  },
+  "Choice.pitfall.other-uid": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write other-uid, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-0f1ee05e48bd",
+    "other": "two different UIDs"
   },
   "Choice.pitfall.overdrawn": {
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write overdrawn, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -1864,6 +2029,11 @@
     "hash": "sha256-f911b06e20fb",
     "other": "percent sign in a value"
   },
+  "Choice.pitfall.private-tags": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write private-tags, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-1ff0cc04e82f",
+    "other": "name in a private attribute"
+  },
   "Choice.pitfall.quality-length": {
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write quality-length, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-05b49abf74b4",
@@ -1884,6 +2054,11 @@
     "hash": "sha256-ed3d7678ee7e",
     "other": "transaction taken back"
   },
+  "Choice.pitfall.short-pixels": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write short-pixels, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-7f5f04bea52e",
+    "other": "fewer pixels than stated"
+  },
   "Choice.pitfall.spaces-around-equals": {
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write spaces-around-equals, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-c0c46c4f239e",
@@ -1894,6 +2069,16 @@
     "hash": "sha256-693b7391f1d2",
     "other": "one day in two statements"
   },
+  "Choice.pitfall.text-as-bytes": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write text-as-bytes, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-37486af25545",
+    "other": "text not marked as text"
+  },
+  "Choice.pitfall.throws": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write throws, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-8e073984b8c0",
+    "other": "error halfway"
+  },
   "Choice.pitfall.trimmed-record": {
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write trimmed-record, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-14db72d7b3cb",
@@ -1903,6 +2088,16 @@
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write two-lines, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-e9f44fb1ff20",
     "other": "value on two lines"
+  },
+  "Choice.pitfall.unclosed-brace": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write unclosed-brace, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-049918055e06",
+    "other": "unclosed brace"
+  },
+  "Choice.pitfall.unknown-command": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write unknown-command, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-a3d9c6b42712",
+    "other": "unknown command"
   },
   "Choice.pitfall.unknown-zone": {
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write unknown-zone, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -1943,6 +2138,21 @@
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write wrong-hash, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-36f2e6068c00",
     "other": "wrong entry hash"
+  },
+  "Choice.pitfall.wrong-row-count": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write wrong-row-count, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-acc740b0690d",
+    "other": "wrong number of rows"
+  },
+  "Choice.pitfall.wrong-statistics": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write wrong-statistics, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-c3d4bfc419e1",
+    "other": "wrong lowest and highest value"
+  },
+  "Choice.pitfall.wrong-syntax": {
+    "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write wrong-syntax, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-9ba1df892790",
+    "other": "written another way than stated"
   },
   "Choice.pitfall.wrong-total": {
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write wrong-total, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -2039,6 +2249,26 @@
     "hash": "sha256-bd3038078d1b",
     "other": "yearly"
   },
+  "Choice.requires.administrator": {
+    "description": "One entry of the requires list, as the list shows it. A recipe and the command line write administrator, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-02f0ce7a257c",
+    "other": "administrator rights"
+  },
+  "Choice.requires.newer-version": {
+    "description": "One entry of the requires list, as the list shows it. A recipe and the command line write newer-version, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-241ead627843",
+    "other": "PowerShell 99, which does not exist"
+  },
+  "Choice.requires.none": {
+    "description": "One entry of the requires list, as the list shows it. A recipe and the command line write none, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-1785cfc3bc6a",
+    "other": "nothing"
+  },
+  "Choice.requires.powershell-7": {
+    "description": "One entry of the requires list, as the list shows it. A recipe and the command line write powershell-7, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-6ad666cdaa38",
+    "other": "PowerShell 7"
+  },
   "Choice.rotate.0": {
     "description": "One entry of the rotate list, as the list shows it. A recipe and the command line write 0, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-88e62a100a18",
@@ -2128,6 +2358,16 @@
     "description": "One entry of the status_mix list, as the list shows it. A recipe and the command line write success, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-aee408847d35",
     "other": "success"
+  },
+  "Choice.streams.all": {
+    "description": "One entry of the streams list, as the list shows it. A recipe and the command line write all, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-dab200d3ecc7",
+    "other": "every stream"
+  },
+  "Choice.streams.output": {
+    "description": "One entry of the streams list, as the list shows it. A recipe and the command line write output, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-97f13ce5adc4",
+    "other": "output only"
   },
   "Choice.structure.document": {
     "description": "One entry of the structure list, as the list shows it. A recipe and the command line write document, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -2274,6 +2514,26 @@
     "hash": "sha256-4b772ed0d26e",
     "other": "Europe/Warsaw"
   },
+  "Choice.timestamp_type.int96": {
+    "description": "One entry of the timestamp_type list, as the list shows it. A recipe and the command line write int96, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-b58328e4d1cd",
+    "other": "INT96"
+  },
+  "Choice.timestamp_type.micros": {
+    "description": "One entry of the timestamp_type list, as the list shows it. A recipe and the command line write micros, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-0cd387215012",
+    "other": "microseconds"
+  },
+  "Choice.timestamp_type.millis": {
+    "description": "One entry of the timestamp_type list, as the list shows it. A recipe and the command line write millis, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-c7fa2402c740",
+    "other": "milliseconds"
+  },
+  "Choice.timestamp_type.nanos": {
+    "description": "One entry of the timestamp_type list, as the list shows it. A recipe and the command line write nanos, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-655c3b80b029",
+    "other": "nanoseconds"
+  },
   "Choice.timestamps.advancing": {
     "description": "One entry of the timestamps list, as the list shows it. A recipe and the command line write advancing, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-3656fa4d5539",
@@ -2283,6 +2543,31 @@
     "description": "One entry of the timestamps list, as the list shows it. A recipe and the command line write fixed, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-992a93455c71",
     "other": "fixed"
+  },
+  "Choice.transfer_syntax.explicit-big": {
+    "description": "One entry of the transfer_syntax list, as the list shows it. A recipe and the command line write explicit-big, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-e87c115c5675",
+    "other": "explicit, big-endian"
+  },
+  "Choice.transfer_syntax.explicit-little": {
+    "description": "One entry of the transfer_syntax list, as the list shows it. A recipe and the command line write explicit-little, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-f53f8976e0c7",
+    "other": "explicit, little-endian"
+  },
+  "Choice.transfer_syntax.implicit-little": {
+    "description": "One entry of the transfer_syntax list, as the list shows it. A recipe and the command line write implicit-little, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-182ab0b85fab",
+    "other": "implicit, little-endian"
+  },
+  "Choice.transfer_syntax.jpeg-lossless": {
+    "description": "One entry of the transfer_syntax list, as the list shows it. A recipe and the command line write jpeg-lossless, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-b1f61abda9a2",
+    "other": "JPEG Lossless"
+  },
+  "Choice.transfer_syntax.rle": {
+    "description": "One entry of the transfer_syntax list, as the list shows it. A recipe and the command line write rle, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-9e5db61aafa5",
+    "other": "RLE"
   },
   "Choice.unlocated.all": {
     "description": "One entry of the unlocated list, as the list shows it. A recipe and the command line write all, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -2336,8 +2621,8 @@
   },
   "Detail.damage/zero-head.bytes": {
     "description": "The sentence under the bytes setting of the zero-head damage, after what it takes.",
-    "hash": "sha256-8700126f6712",
-    "other": "How many bytes at the start are zeroed. Below four, some formats come out with damage no reader complains about."
+    "hash": "sha256-afd05d1dc93f",
+    "other": "How many bytes at the start are zeroed. Below four, some formats come out with damage no reader complains about. A DICOM file starts with 128 bytes no reader looks at, so there they are counted after those."
   },
   "Detail.format/avif.height": {
     "description": "The sentence under the height setting of the avif format, after what it takes.",
@@ -2388,6 +2673,51 @@
     "description": "The sentence under the quote_style setting of the csv format, after what it takes.",
     "hash": "sha256-a2427ed0240b",
     "other": "Which fields carry quotes. With none the description stops carrying separators as well, because an unquoted field cannot hold one."
+  },
+  "Detail.format/dicom.frames": {
+    "description": "The sentence under the frames setting of the dicom format, after what it takes.",
+    "hash": "sha256-d49cbb9a05b5",
+    "other": "How many pictures the file holds, one after another, as a film. A viewer plays them 25 a second."
+  },
+  "Detail.format/dicom.height": {
+    "description": "The sentence under the height setting of the dicom format, after what it takes.",
+    "hash": "sha256-f8d0cc6447d4",
+    "other": "How tall the picture is. Left out, the picture is sized to fill the bytes you asked for, and a compressed one is at most 1024 pixels tall."
+  },
+  "Detail.format/dicom.letters": {
+    "description": "The sentence under the letters setting of the dicom format, after what it takes.",
+    "hash": "sha256-6d6c2cde1c3f",
+    "other": "Which letters the names of the patient and the doctor are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
+  },
+  "Detail.format/dicom.modality": {
+    "description": "The sentence under the modality setting of the dicom format, after what it takes.",
+    "hash": "sha256-18d4a2d417fb",
+    "other": "What kind of examination the picture comes from. CT and MR are slices in 12-bit gray. An X-ray is 12-bit gray where the lowest value is white, ultrasound is in colour and can hold many frames, and a picture of a screen is in 8-bit gray."
+  },
+  "Detail.format/dicom.patient": {
+    "description": "The sentence under the patient setting of the dicom format, after what it takes.",
+    "hash": "sha256-80ace6cb2b7b",
+    "other": "Whether the file says who the patient is. A made up patient has a name, a number, a birth date and a sex that belong to nobody. With the patient removed they are empty, and the file is marked as cleaned of personal data."
+  },
+  "Detail.format/dicom.pitfall": {
+    "description": "The sentence under the pitfall setting of the dicom format, after what it takes.",
+    "hash": "sha256-c6a9c29eb65f",
+    "other": "One thing that is wrong with the file or that a program may trip over. The file can lack the letters DICM that programs know it by, or start with the two letters of a Windows program, with nothing in it that runs. It can state twice as many rows of the picture as it has, or another way of writing than it uses. The UID, the number archives know the picture by, can be missing, or there can be two different ones. The patient can be born after the examination. The name of the patient in a private attribute often stays in a file after it is cleaned of personal data."
+  },
+  "Detail.format/dicom.study": {
+    "description": "The sentence under the study setting of the dicom format, after what it takes.",
+    "hash": "sha256-d4820fed9a57",
+    "other": "Files with the same text here belong to one examination of one patient, and each file is its next slice. Left empty, every file is an examination of its own."
+  },
+  "Detail.format/dicom.transfer_syntax": {
+    "description": "The sentence under the transfer_syntax setting of the dicom format, after what it takes.",
+    "hash": "sha256-eed43b99b538",
+    "other": "How the file is written. Most programs write explicit, little-endian. Implicit leaves out the type of every value. Big-endian turns the bytes around, was retired in 2006 and is refused by many programs. RLE and JPEG Lossless compress the picture without changing it, and padding makes up the size you asked for."
+  },
+  "Detail.format/dicom.width": {
+    "description": "The sentence under the width setting of the dicom format, after what it takes.",
+    "hash": "sha256-9c3c89a53dc7",
+    "other": "How wide the picture is. Left out, the picture is sized to fill the bytes you asked for, and a compressed one is at most 1024 pixels wide."
   },
   "Detail.format/docx.paragraphs": {
     "description": "The sentence under the paragraphs setting of the docx format, after what it takes.",
@@ -3169,6 +3499,41 @@
     "hash": "sha256-918e5211764c",
     "other": "Whether every log record names the trace and the span it was written in. The file holds no spans, so those ids match nothing in it. It shapes log records, and beside signal traces or metrics it is refused."
   },
+  "Detail.format/parquet.compression": {
+    "description": "The sentence under the compression setting of the parquet format, after what it takes.",
+    "hash": "sha256-3797ae2853ce",
+    "other": "Which compression the file uses, so a program without it cannot read the file. The data does not get smaller, because the file has to come out at exactly the size you ask for."
+  },
+  "Detail.format/parquet.dictionary": {
+    "description": "The sentence under the dictionary setting of the parquet format, after what it takes.",
+    "hash": "sha256-69fef71ea20d",
+    "other": "Writes every name and city once in each row group, and the rows point at them. Most programs write files this way."
+  },
+  "Detail.format/parquet.group_rows": {
+    "description": "The sentence under the group_rows setting of the parquet format, after what it takes.",
+    "hash": "sha256-3ed12a4b8dc8",
+    "other": "How many rows stand in one row group. Programs read a file group by group, so a low number makes many small ones and a high number one large one."
+  },
+  "Detail.format/parquet.letters": {
+    "description": "The sentence under the letters setting of the parquet format, after what it takes.",
+    "hash": "sha256-6b86f55ff331",
+    "other": "Which letters the names, cities and notes are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
+  },
+  "Detail.format/parquet.nulls": {
+    "description": "The sentence under the nulls setting of the parquet format, after what it takes.",
+    "hash": "sha256-934c7dc2d87e",
+    "other": "How many rows have no city and how many no score. some is one row in four, all leaves both columns with no value at all, and none fills every row."
+  },
+  "Detail.format/parquet.pitfall": {
+    "description": "The sentence under the pitfall setting of the parquet format, after what it takes.",
+    "hash": "sha256-31abaa8e8055",
+    "other": "One thing programs disagree about or refuse, in a file that is right otherwise."
+  },
+  "Detail.format/parquet.timestamp_type": {
+    "description": "The sentence under the timestamp_type setting of the parquet format, after what it takes.",
+    "hash": "sha256-267007163cf7",
+    "other": "How the date and time in the column named created is stored. int96 is the old way of Spark, Hive and Impala, and nothing in the file says that it is a time."
+  },
   "Detail.format/pdf.attachment_format": {
     "description": "The sentence under the attachment_format setting of the pdf format, after what it takes.",
     "hash": "sha256-e9cf709eafb4",
@@ -3343,6 +3708,56 @@
     "description": "The sentence under the slides setting of the pptx format, after what it takes.",
     "hash": "sha256-b62241b390bf",
     "other": "How many slides the presentation holds. The rest of the size you asked for is carried by a part of the package that is not shown."
+  },
+  "Detail.format/ps1.bom": {
+    "description": "The sentence under the bom setting of the ps1 format, after what it takes.",
+    "hash": "sha256-a2d6a88583d6",
+    "other": "Whether the file opens with a byte order mark. A reader that has to guess the encoding needs one, and a reader that does not expect it shows it as stray characters at the start of the file."
+  },
+  "Detail.format/ps1.encoding": {
+    "description": "The sentence under the encoding setting of the ps1 format, after what it takes.",
+    "hash": "sha256-9b6f8a3338ec",
+    "other": "Which encoding the characters are written in. UTF-16 stores two bytes per character, so a file in it always has an even number of bytes and an odd size is refused."
+  },
+  "Detail.format/ps1.exit_code": {
+    "description": "The sentence under the exit_code setting of the ps1 format, after what it takes.",
+    "hash": "sha256-681462558dab",
+    "other": "The exit code the script ends with when it gets to its end. Most tools that run scripts take anything but 0 for a failure."
+  },
+  "Detail.format/ps1.interaction": {
+    "description": "The sentence under the interaction setting of the ps1 format, after what it takes.",
+    "hash": "sha256-f0f1f6e25ad3",
+    "other": "What the script waits for before it goes on: the Enter key, a name to be typed, or an answer, yes or no. A parameter has to be given when the script is started. With nobody to answer, as in CI with -NonInteractive, all of these end with an error and exit code 1."
+  },
+  "Detail.format/ps1.letters": {
+    "description": "The sentence under the letters setting of the ps1 format, after what it takes.",
+    "hash": "sha256-91c410d90b81",
+    "other": "Which letters the customers and cities are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
+  },
+  "Detail.format/ps1.line_ending": {
+    "description": "The sentence under the line_ending setting of the ps1 format, after what it takes.",
+    "hash": "sha256-44ea5b973e43",
+    "other": "How each line ends. PowerShell reads both on every system. Choose lf for a script saved on Linux or macOS."
+  },
+  "Detail.format/ps1.pitfall": {
+    "description": "The sentence under the pitfall setting of the ps1 format, after what it takes.",
+    "hash": "sha256-29c1836d9b37",
+    "other": "One thing that makes a script fail or that a scanner may miss. The script stays harmless. An unclosed brace stops PowerShell before the first line. An unknown command and an error that is thrown stop it halfway with exit code 1. A long dash in UTF-8 without a byte order mark breaks the script in Windows PowerShell 5.1 and not in PowerShell 7. A broken signature matters where only signed scripts may run."
+  },
+  "Detail.format/ps1.requires": {
+    "description": "The sentence under the requires setting of the ps1 format, after what it takes.",
+    "hash": "sha256-14e445eb0984",
+    "other": "What the script asks for in its #Requires line. PowerShell does not start a script that asks for something this computer does not have. PowerShell 7 keeps Windows PowerShell 5.1 out, administrator rights are checked on Windows only, and nothing starts a script that asks for PowerShell 99, which does not exist."
+  },
+  "Detail.format/ps1.run_seconds": {
+    "description": "The sentence under the run_seconds setting of the ps1 format, after what it takes.",
+    "hash": "sha256-094798f0c430",
+    "other": "How long the script waits before it prints its report. Use it to see what your tool does with a script that takes too long."
+  },
+  "Detail.format/ps1.streams": {
+    "description": "The sentence under the streams setting of the ps1 format, after what it takes.",
+    "hash": "sha256-a818f4dc24ab",
+    "other": "Where the script writes. With output only it prints ordinary lines. Every stream adds an error, a warning, a verbose line, an information line and a line for the screen, so you can see which of them your tool keeps. The error does not stop the script."
   },
   "Detail.format/rtf.characters": {
     "description": "The sentence under the characters setting of the rtf format, after what it takes.",
@@ -3869,6 +4284,11 @@
     "hash": "sha256-6c61f1d4908c",
     "other": "Comma-Separated Values"
   },
+  "Format.dicom": {
+    "description": "What the dicom format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
+    "hash": "sha256-c100c431aeb0",
+    "other": "DICOM medical image"
+  },
   "Format.docx": {
     "description": "What the docx format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
     "hash": "sha256-a1fb88e6372c",
@@ -3979,6 +4399,11 @@
     "hash": "sha256-3aecb4b59e76",
     "other": "OpenTelemetry Protocol JSON"
   },
+  "Format.parquet": {
+    "description": "What the parquet format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
+    "hash": "sha256-f16cd6d50984",
+    "other": "Apache Parquet table"
+  },
   "Format.pdf": {
     "description": "What the pdf format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
     "hash": "sha256-ccf9cd24dc07",
@@ -3993,6 +4418,11 @@
     "description": "What the pptx format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
     "hash": "sha256-33f651fb2245",
     "other": "PowerPoint (Office Open XML)"
+  },
+  "Format.ps1": {
+    "description": "What the ps1 format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
+    "hash": "sha256-f5c3c7bc6a10",
+    "other": "PowerShell script"
   },
   "Format.rtf": {
     "description": "What the rtf format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
@@ -4474,6 +4904,11 @@
     "hash": "sha256-9952e48f1b10",
     "other": "Layout of the details"
   },
+  "Label.dictionary": {
+    "description": "The name beside the box of a setting a recipe writes as dictionary.",
+    "hash": "sha256-458b73d1c8f5",
+    "other": "Write repeated values once"
+  },
   "Label.direction": {
     "description": "The name beside the box of a setting a recipe writes as direction.",
     "hash": "sha256-34b83948f169",
@@ -4558,6 +4993,11 @@
     "description": "The name beside the box of a setting a recipe writes as exemplars.",
     "hash": "sha256-92f6b3f1e81e",
     "other": "Exemplars"
+  },
+  "Label.exit_code": {
+    "description": "The name beside the box of a setting a recipe writes as exit_code.",
+    "hash": "sha256-ccc6eb1c87a1",
+    "other": "Exit code"
   },
   "Label.expected": {
     "description": "The name beside the box of a setting a recipe writes as expected.",
@@ -4659,6 +5099,11 @@
     "hash": "sha256-fa9da5754ccf",
     "other": "Geometry"
   },
+  "Label.group_rows": {
+    "description": "The name beside the box of a setting a recipe writes as group_rows.",
+    "hash": "sha256-1607ca718373",
+    "other": "Rows per row group"
+  },
   "Label.groups": {
     "description": "The name beside the box of a setting a recipe writes as groups.",
     "hash": "sha256-39bbb719fa2b",
@@ -4718,6 +5163,11 @@
     "description": "The name beside the box of a setting a recipe writes as inline_size.",
     "hash": "sha256-28a0f4295d32",
     "other": "Picture size"
+  },
+  "Label.interaction": {
+    "description": "The name beside the box of a setting a recipe writes as interaction.",
+    "hash": "sha256-1f5131495169",
+    "other": "Waits for"
   },
   "Label.interval": {
     "description": "The name beside the box of a setting a recipe writes as interval.",
@@ -4819,6 +5269,11 @@
     "hash": "sha256-ca096c3e2581",
     "other": "Part cut off"
   },
+  "Label.modality": {
+    "description": "The name beside the box of a setting a recipe writes as modality.",
+    "hash": "sha256-60f4bbe5bb5f",
+    "other": "Kind of examination"
+  },
   "Label.modified": {
     "description": "The name beside the box of a setting a recipe writes as modified.",
     "hash": "sha256-e8ce5dcaf408",
@@ -4838,6 +5293,11 @@
     "description": "The name beside the box of a setting a recipe writes as non_finite.",
     "hash": "sha256-7bd147326f22",
     "other": "NaN and Infinity"
+  },
+  "Label.nulls": {
+    "description": "The name beside the box of a setting a recipe writes as nulls.",
+    "hash": "sha256-f80bff75aa5b",
+    "other": "Empty cells"
   },
   "Label.orders": {
     "description": "The name beside the box of a setting a recipe writes as orders.",
@@ -4883,6 +5343,11 @@
     "description": "The name beside the box of a setting a recipe writes as password.",
     "hash": "sha256-e7cf3ef4f17c",
     "other": "Password"
+  },
+  "Label.patient": {
+    "description": "The name beside the box of a setting a recipe writes as patient.",
+    "hash": "sha256-835043ec8e6b",
+    "other": "Patient"
   },
   "Label.payment_date": {
     "description": "The name beside the box of a setting a recipe writes as payment_date.",
@@ -4974,6 +5439,11 @@
     "hash": "sha256-a811054fdffd",
     "other": "Statuses that refuse"
   },
+  "Label.requires": {
+    "description": "The name beside the box of a setting a recipe writes as requires.",
+    "hash": "sha256-143f0330d2de",
+    "other": "Requires"
+  },
   "Label.results": {
     "description": "The name beside the box of what the api-judge tool works on.",
     "hash": "sha256-219c4a6c86a7",
@@ -4988,6 +5458,11 @@
     "description": "The name beside the box of a setting a recipe writes as rows.",
     "hash": "sha256-101f2ff3de22",
     "other": "Rows"
+  },
+  "Label.run_seconds": {
+    "description": "The name beside the box of a setting a recipe writes as run_seconds.",
+    "hash": "sha256-f65e3f47b087",
+    "other": "Running time"
   },
   "Label.sample": {
     "description": "The name beside the box of a setting a recipe writes as sample.",
@@ -5039,10 +5514,20 @@
     "hash": "sha256-e5e3006b5ecd",
     "other": "Status mix"
   },
+  "Label.streams": {
+    "description": "The name beside the box of a setting a recipe writes as streams.",
+    "hash": "sha256-652f8024a5bf",
+    "other": "Writes to"
+  },
   "Label.structure": {
     "description": "The name beside the box of a setting a recipe writes as structure.",
     "hash": "sha256-7203c2b3dad3",
     "other": "Structure"
+  },
+  "Label.study": {
+    "description": "The name beside the box of a setting a recipe writes as study.",
+    "hash": "sha256-2bf2ad582764",
+    "other": "Examination"
   },
   "Label.styles": {
     "description": "The name beside the box of a setting a recipe writes as styles.",
@@ -5089,6 +5574,11 @@
     "hash": "sha256-b7dce58a9276",
     "other": "Dates and times"
   },
+  "Label.timestamp_type": {
+    "description": "The name beside the box of a setting a recipe writes as timestamp_type.",
+    "hash": "sha256-e031782bdd42",
+    "other": "Date and time stored as"
+  },
   "Label.timestamps": {
     "description": "The name beside the box of a setting a recipe writes as timestamps.",
     "hash": "sha256-755f099dbf49",
@@ -5103,6 +5593,11 @@
     "description": "The name beside the box of a setting a recipe writes as trace_context.",
     "hash": "sha256-07b45d3adabb",
     "other": "Trace context"
+  },
+  "Label.transfer_syntax": {
+    "description": "The name beside the box of a setting a recipe writes as transfer_syntax.",
+    "hash": "sha256-9be78bc51811",
+    "other": "Transfer syntax"
   },
   "Label.trimmed": {
     "description": "The name beside the box of a setting a recipe writes as trimmed.",

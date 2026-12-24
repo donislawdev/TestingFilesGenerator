@@ -2460,8 +2460,8 @@ MUTATIONS = [
     (
         "the writer stops putting damage in the path and writes a whole file",
         "internal/engine/parallel.go",
-        "\tif f.Damaged() {\n\t\tdamaged, opened, err := f.Target.Damage.Open(counter, f.Plan.Bytes, f.Seed)",
-        "\tif f.Damaged() && false {\n\t\tdamaged, opened, err := f.Target.Damage.Open(counter, f.Plan.Bytes, f.Seed)",
+        "\tif f.Damaged() {\n\t\tdamaged, opened, err := f.Target.Damage.Open(counter, damage.File{",
+        "\tif f.Damaged() && false {\n\t\tdamaged, opened, err := f.Target.Damage.Open(counter, damage.File{",
         "TestEveryDamageIsRefusedByTheStructuralCheckInEveryFormat",
     ),
     (
@@ -5788,8 +5788,8 @@ MUTATIONS = [
     (
         "the description of one damage names the formats where readers differ and drops the reason",
         "internal/cli/damagecmd.go",
-        "c.Format+settingsNarrowing(c.When), c.Why)",
-        "c.Format+settingsNarrowing(c.When), \"\")",
+        "c.Format+narrowing(c), c.Why)",
+        "c.Format+narrowing(c), \"\")",
         "TestTheDamageCommandSaysInWordsWhereTheOutcomeDependsOnTheReader",
     ),
     (

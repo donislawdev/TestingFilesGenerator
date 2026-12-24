@@ -476,6 +476,17 @@ func entryGoldenCases() map[string]engine.Target {
 		"nacha_8kib": {ID: "g", Format: "nacha", Sizes: engine.Uniform(1, 8192), Label: true},
 		"nacha_8kib_settings": {ID: "g", Format: "nacha", Sizes: engine.Uniform(1, 8192), Label: false,
 			Properties: map[string]string{"sec_code": "web", "direction": "mixed", "addenda": "true", "batch_entries": "6", "payment_date": "2028-02-29", "line_ending": "lf", "pitfall": "trimmed-record"}},
+		"parquet_8kib": {ID: "g", Format: "parquet", Sizes: engine.Uniform(1, 8192), Label: true},
+		"parquet_8kib_settings": {ID: "g", Format: "parquet", Sizes: engine.Uniform(1, 8192), Label: false,
+			Properties: map[string]string{"compression": "zstd", "group_rows": "9", "nulls": "all", "timestamp_type": "int96", "dictionary": "false", "letters": "international", "pitfall": "letter-case"}},
+		"ps1_8kib": {ID: "g", Format: "ps1", Sizes: engine.Uniform(1, 8192), Label: true},
+		"ps1_8kib_settings": {ID: "g", Format: "ps1", Sizes: engine.Uniform(1, 8192), Label: false,
+			Properties: map[string]string{"interaction": "choice", "exit_code": "7", "run_seconds": "2", "streams": "all", "requires": "powershell-7", "letters": "international", "line_ending": "lf", "encoding": "utf-16le", "bom": "true", "pitfall": "broken-signature"}},
+		"dicom_16kib":     {ID: "g", Format: "dicom", Sizes: engine.Uniform(1, 16384), Label: true},
+		"dicom_odd_size":  {ID: "g", Format: "dicom", Sizes: engine.Uniform(1, 16385), Label: false, Properties: map[string]string{"modality": "mr", "transfer_syntax": "explicit-big", "study": "knee 1"}},
+		"dicom_rle_film":  {ID: "g", Format: "dicom", Sizes: engine.Uniform(1, 65536), Label: true, Properties: map[string]string{"modality": "ultrasound", "transfer_syntax": "rle", "frames": "3", "letters": "international"}},
+		"dicom_lossless":  {ID: "g", Format: "dicom", Sizes: engine.Uniform(1, 65536), Label: true, Properties: map[string]string{"modality": "xray", "transfer_syntax": "jpeg-lossless", "patient": "removed", "pitfall": "private-tags"}},
+		"dicom_a_picture": {ID: "g", Format: "dicom", Sizes: engine.Uniform(1, 65536), Label: true, Properties: map[string]string{"modality": "secondary-capture", "transfer_syntax": "implicit-little", "width": "201", "height": "77"}},
 	}
 }
 

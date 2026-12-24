@@ -445,9 +445,9 @@ func TestAnSVGDrawingCarriesRealShapes(t *testing.T) {
 // completeness has to run FROM THE SOURCE towards the list. Walking the entries
 // already written down cannot, by construction, find what is missing from them.
 var textFormats = []string{"txt", "md", "log", "csv", "json", "xml", "html", "svg", "yaml", "toml", "geojson", "eml", "rtf", "otlp", "json-base64",
-	"env", "ini", "srt", "ics", "vcf", "fastq", "mt940", "elixir0", "nacha"}
+	"env", "ini", "srt", "ics", "vcf", "fastq", "mt940", "elixir0", "nacha", "ps1"}
 
-var binaryFormats = []string{"avif", "bmp", "docx", "gif", "ico", "jpg", "jxl", "mp4", "multipart", "pdf", "png", "pptx", "targz", "tiff", "wav", "webm", "webp", "xlsx", "zip"}
+var binaryFormats = []string{"avif", "bmp", "dicom", "docx", "gif", "ico", "jpg", "jxl", "mp4", "multipart", "parquet", "pdf", "png", "pptx", "targz", "tiff", "wav", "webm", "webp", "xlsx", "zip"}
 
 // Every registered format is on exactly one of the two lists above.
 //
@@ -694,6 +694,7 @@ func TestRecordNumbersRunFromOneWithoutAGap(t *testing.T) {
 		{"geojson", regexp.MustCompile(`\{"type":"Feature","id":(\d+),`), 2048},
 		{"env", regexp.MustCompile(`(?m)^# [A-Z]+ (\d+)$`), 1024},
 		{"ini", regexp.MustCompile(`(?m)^\[[a-z]+_(\d+)\]$`), 1024},
+		{"ps1", regexp.MustCompile(`(?m)^(\d+),[A-Z]`), 1024},
 		{"srt", regexp.MustCompile(`(?m)^(\d+)\r$`), 1024},
 		{"ics", regexp.MustCompile(`(?m)^UID:event-(\d+)-`), 1024},
 		{"vcf", regexp.MustCompile(`(?m)^EMAIL;TYPE=INTERNET:person(\d+)@example`), 2048},

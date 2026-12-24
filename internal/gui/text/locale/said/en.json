@@ -1495,6 +1495,36 @@
     "hash": "sha256-f2720ea32a8a",
     "other": "a damage has to be one this build knows, and one it does not would leave the file intact while the manifest called it broken"
   },
+  "dicom.AskFor4GiBOrLess": {
+    "description": "Said by internal/format/dicom - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-afdc30841714",
+    "other": "Ask for 4 GiB or less, or for more files."
+  },
+  "dicom.HoldsThePicture": {
+    "description": "Said by internal/format/dicom - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.W}}, {{.H}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-30138078c865",
+    "other": "a picture of {{.W}}x{{.H}} pixels and everything a DICOM file says about it take that much"
+  },
+  "dicom.LengthsOfFourBytes": {
+    "description": "Said by internal/format/dicom - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-7a1c9dc577e3",
+    "other": "a DICOM file states the length of its picture and of its padding in four bytes"
+  },
+  "dicom.OddSize": {
+    "description": "Said by internal/format/dicom - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-807f958cf19f",
+    "other": "Every value in a DICOM file has an even length, so in a file of an odd size the padding at its end has an odd one. Readers open the file, and some of them warn about it."
+  },
+  "dicom.OnlyUltrasoundMoves": {
+    "description": "Said by internal/format/dicom - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-5ccd0cb8bc63",
+    "other": "only an ultrasound file holds more than one frame"
+  },
+  "dicom.PixelsPastTheLimit": {
+    "description": "Said by internal/format/dicom - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Frames}}, {{.W}}, {{.H}}, {{.PixelBytes}}, {{.Maximum}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-9d5947ff323e",
+    "other": "{{.Frames}} frames of {{.W}}x{{.H}} pixels take {{.PixelBytes}} B, and a DICOM file can say the length of up to {{.Maximum}} B"
+  },
   "docx.Paragraphs": {
     "description": "Said by internal/format/docx - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-45316182b77a",
@@ -3519,6 +3549,21 @@
     "hash": "sha256-b21a2d65cac8",
     "other": "Write the date, a T, the time to the second and a Z, with no fraction of a second."
   },
+  "parquet.AskForLessOrLargerGroups": {
+    "description": "Said by internal/format/parquet - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-afd6b19fad11",
+    "other": "Ask for {{.Most}} B or less, or raise group_rows."
+  },
+  "parquet.HoldsOneRow": {
+    "description": "Said by internal/format/parquet - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-f522c722d3ee",
+    "other": "a file describes every column and holds at least one row"
+  },
+  "parquet.NumbersItsGroups": {
+    "description": "Said by internal/format/parquet - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-81248e886d75",
+    "other": "a table numbers its row groups up to 32767, and a file of this size needs more of them"
+  },
   "pdf.ABlankPageShowsNoTable": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-8a5c0be15a88",
@@ -4433,6 +4478,16 @@
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.ID}}, {{.Label}}, {{.Floor}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-7691ec217cc8",
     "other": "{{.ID}} written as {{.Label}} cannot be smaller than {{.Floor}} B, and every file of this set is the same size"
+  },
+  "ps1file.HoldsAWholeScript": {
+    "description": "Said by internal/format/ps1file - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-24eb869ef4cd",
+    "other": "a script holds all its lines and at least one order, and they need that much"
+  },
+  "ps1file.NoPowerShellReadsIt": {
+    "description": "Said by internal/format/ps1file - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.SettingBOM}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-66ecdf19c801",
+    "other": "PowerShell cannot read a script in UTF-16 without a byte order mark, so this one does not run. Turn the {{.SettingBOM}} setting on for one that does."
   },
   "recipe.ABoundaryAlreadyDecidesTheSizes": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",

@@ -151,7 +151,7 @@
     themselves, with the smallest file of each, is on <a href="/formats/">Formats</a>.
   </p>
   <p>
-    <a href="#avif"><code>avif</code></a> <a href="#bmp"><code>bmp</code></a> <a href="#csv"><code>csv</code></a> <a href="#docx"><code>docx</code></a> <a href="#elixir0"><code>elixir0</code></a> <a href="#eml"><code>eml</code></a> <a href="#env"><code>env</code></a> <a href="#fastq"><code>fastq</code></a> <a href="#geojson"><code>geojson</code></a> <a href="#gif"><code>gif</code></a> <a href="#html"><code>html</code></a> <a href="#ico"><code>ico</code></a> <a href="#ics"><code>ics</code></a> <a href="#ini"><code>ini</code></a> <a href="#jpg"><code>jpg</code></a> <a href="#json"><code>json</code></a> <a href="#json-base64"><code>json-base64</code></a> <a href="#jxl"><code>jxl</code></a> <a href="#log"><code>log</code></a> <a href="#md"><code>md</code></a> <a href="#mp4"><code>mp4</code></a> <a href="#mt940"><code>mt940</code></a> <a href="#multipart"><code>multipart</code></a> <a href="#nacha"><code>nacha</code></a> <a href="#otlp"><code>otlp</code></a> <a href="#pdf"><code>pdf</code></a> <a href="#png"><code>png</code></a> <a href="#pptx"><code>pptx</code></a> <a href="#rtf"><code>rtf</code></a> <a href="#srt"><code>srt</code></a> <a href="#svg"><code>svg</code></a> <a href="#targz"><code>targz</code></a> <a href="#tiff"><code>tiff</code></a> <a href="#txt"><code>txt</code></a> <a href="#vcf"><code>vcf</code></a> <a href="#wav"><code>wav</code></a> <a href="#webm"><code>webm</code></a> <a href="#webp"><code>webp</code></a> <a href="#xlsx"><code>xlsx</code></a> <a href="#xml"><code>xml</code></a> <a href="#zip"><code>zip</code></a>
+    <a href="#avif"><code>avif</code></a> <a href="#bmp"><code>bmp</code></a> <a href="#csv"><code>csv</code></a> <a href="#dicom"><code>dicom</code></a> <a href="#docx"><code>docx</code></a> <a href="#elixir0"><code>elixir0</code></a> <a href="#eml"><code>eml</code></a> <a href="#env"><code>env</code></a> <a href="#fastq"><code>fastq</code></a> <a href="#geojson"><code>geojson</code></a> <a href="#gif"><code>gif</code></a> <a href="#html"><code>html</code></a> <a href="#ico"><code>ico</code></a> <a href="#ics"><code>ics</code></a> <a href="#ini"><code>ini</code></a> <a href="#jpg"><code>jpg</code></a> <a href="#json"><code>json</code></a> <a href="#json-base64"><code>json-base64</code></a> <a href="#jxl"><code>jxl</code></a> <a href="#log"><code>log</code></a> <a href="#md"><code>md</code></a> <a href="#mp4"><code>mp4</code></a> <a href="#mt940"><code>mt940</code></a> <a href="#multipart"><code>multipart</code></a> <a href="#nacha"><code>nacha</code></a> <a href="#otlp"><code>otlp</code></a> <a href="#parquet"><code>parquet</code></a> <a href="#pdf"><code>pdf</code></a> <a href="#png"><code>png</code></a> <a href="#pptx"><code>pptx</code></a> <a href="#ps1"><code>ps1</code></a> <a href="#rtf"><code>rtf</code></a> <a href="#srt"><code>srt</code></a> <a href="#svg"><code>svg</code></a> <a href="#targz"><code>targz</code></a> <a href="#tiff"><code>tiff</code></a> <a href="#txt"><code>txt</code></a> <a href="#vcf"><code>vcf</code></a> <a href="#wav"><code>wav</code></a> <a href="#webm"><code>webm</code></a> <a href="#webp"><code>webp</code></a> <a href="#xlsx"><code>xlsx</code></a> <a href="#xml"><code>xml</code></a> <a href="#zip"><code>zip</code></a>
   </p>
 </section>
 
@@ -242,6 +242,71 @@
         <td>2 - 32768 columns</td>
         <td><code>6</code></td>
         <td>How many columns each row has. Above 16384 a spreadsheet may show only the first 16384 and drop the rest without a word.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="dicom">
+  <h2><code>dicom</code> DICOM medical image</h2>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Setting</th><th>Accepts</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>modality</code></td>
+        <td><code>ct</code>, <code>mr</code>, <code>secondary-capture</code>, <code>ultrasound</code>, <code>xray</code></td>
+        <td><code>ct</code></td>
+        <td>What kind of examination the picture comes from. CT and MR are slices in 12-bit gray. An X-ray is 12-bit gray where the lowest value is white, ultrasound is in colour and can hold many frames, and a picture of a screen is in 8-bit gray.</td>
+      </tr>
+      <tr>
+        <td><code>transfer_syntax</code></td>
+        <td><code>explicit-big</code>, <code>explicit-little</code>, <code>implicit-little</code>, <code>jpeg-lossless</code>, <code>rle</code></td>
+        <td><code>explicit-little</code></td>
+        <td>How the file is written. Most programs write explicit, little-endian. Implicit leaves out the type of every value. Big-endian turns the bytes around, was retired in 2006 and is refused by many programs. RLE and JPEG Lossless compress the picture without changing it, and padding makes up the size you asked for.</td>
+      </tr>
+      <tr>
+        <td><code>width</code></td>
+        <td>1 - 20000 pixels</td>
+        <td></td>
+        <td>How wide the picture is. Left out, the picture is sized to fill the bytes you asked for, and a compressed one is at most 1024 pixels wide.</td>
+      </tr>
+      <tr>
+        <td><code>height</code></td>
+        <td>1 - 20000 pixels</td>
+        <td></td>
+        <td>How tall the picture is. Left out, the picture is sized to fill the bytes you asked for, and a compressed one is at most 1024 pixels tall.</td>
+      </tr>
+      <tr>
+        <td><code>frames</code></td>
+        <td>1 - 1000</td>
+        <td><code>1</code></td>
+        <td>How many pictures the file holds, one after another, as a film. A viewer plays them 25 a second.</td>
+      </tr>
+      <tr>
+        <td><code>study</code></td>
+        <td>any text</td>
+        <td></td>
+        <td>Files with the same text here belong to one examination of one patient, and each file is its next slice. Left empty, every file is an examination of its own.</td>
+      </tr>
+      <tr>
+        <td><code>patient</code></td>
+        <td><code>made-up</code>, <code>removed</code></td>
+        <td><code>made-up</code></td>
+        <td>Whether the file says who the patient is. A made up patient has a name, a number, a birth date and a sex that belong to nobody. With the patient removed they are empty, and the file is marked as cleaned of personal data.</td>
+      </tr>
+      <tr>
+        <td><code>letters</code></td>
+        <td><code>ascii</code>, <code>international</code></td>
+        <td><code>ascii</code></td>
+        <td>Which letters the names of the patient and the doctor are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once.</td>
+      </tr>
+      <tr>
+        <td><code>pitfall</code></td>
+        <td><code>birth-after-study</code>, <code>exe-preamble</code>, <code>missing-uid</code>, <code>no-preamble</code>, <code>none</code>, <code>other-uid</code>, <code>private-tags</code>, <code>short-pixels</code>, <code>wrong-syntax</code></td>
+        <td><code>none</code></td>
+        <td>One thing that is wrong with the file or that a program may trip over. The file can lack the letters DICM that programs know it by, or start with the two letters of a Windows program, with nothing in it that runs. It can state twice as many rows of the picture as it has, or another way of writing than it uses. The UID, the number archives know the picture by, can be missing, or there can be two different ones. The patient can be born after the examination. The name of the patient in a private attribute often stays in a file after it is cleaned of personal data.</td>
       </tr>
     </tbody>
   </table>
@@ -1426,6 +1491,59 @@
   </div>
 </section>
 
+<section class="section" id="parquet">
+  <h2><code>parquet</code> Apache Parquet table</h2>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Setting</th><th>Accepts</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>compression</code></td>
+        <td><code>gzip</code>, <code>none</code>, <code>snappy</code>, <code>zstd</code></td>
+        <td><code>snappy</code></td>
+        <td>Which compression the file uses, so a program without it cannot read the file. The data does not get smaller, because the file has to come out at exactly the size you ask for.</td>
+      </tr>
+      <tr>
+        <td><code>group_rows</code></td>
+        <td>1 - 10000000 rows</td>
+        <td><code>10000</code></td>
+        <td>How many rows stand in one row group. Programs read a file group by group, so a low number makes many small ones and a high number one large one.</td>
+      </tr>
+      <tr>
+        <td><code>nulls</code></td>
+        <td><code>all</code>, <code>none</code>, <code>some</code></td>
+        <td><code>some</code></td>
+        <td>How many rows have no city and how many no score. some is one row in four, all leaves both columns with no value at all, and none fills every row.</td>
+      </tr>
+      <tr>
+        <td><code>timestamp_type</code></td>
+        <td><code>int96</code>, <code>micros</code>, <code>millis</code>, <code>nanos</code></td>
+        <td><code>micros</code></td>
+        <td>How the date and time in the column named created is stored. int96 is the old way of Spark, Hive and Impala, and nothing in the file says that it is a time.</td>
+      </tr>
+      <tr>
+        <td><code>dictionary</code></td>
+        <td><code>true</code> or <code>false</code></td>
+        <td><code>true</code></td>
+        <td>Writes every name and city once in each row group, and the rows point at them. Most programs write files this way.</td>
+      </tr>
+      <tr>
+        <td><code>letters</code></td>
+        <td><code>ascii</code>, <code>international</code></td>
+        <td><code>ascii</code></td>
+        <td>Which letters the names, cities and notes are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once.</td>
+      </tr>
+      <tr>
+        <td><code>pitfall</code></td>
+        <td><code>duplicate-column</code>, <code>far-date</code>, <code>invalid-utf8</code>, <code>letter-case</code>, <code>none</code>, <code>text-as-bytes</code>, <code>wrong-row-count</code>, <code>wrong-statistics</code></td>
+        <td><code>none</code></td>
+        <td>One thing programs disagree about or refuse, in a file that is right otherwise.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
 <section class="section" id="pdf">
   <h2><code>pdf</code> Portable Document Format</h2>
   <div class="tablewrap">
@@ -1663,6 +1781,77 @@
         <td>1 - 500 slides</td>
         <td><code>1</code></td>
         <td>How many slides the presentation holds. The rest of the size you asked for is carried by a part of the package that is not shown.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section" id="ps1">
+  <h2><code>ps1</code> PowerShell script</h2>
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Setting</th><th>Accepts</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>interaction</code></td>
+        <td><code>choice</code>, <code>enter</code>, <code>none</code>, <code>parameter</code>, <code>text</code></td>
+        <td><code>none</code></td>
+        <td>What the script waits for before it goes on: the Enter key, a name to be typed, or an answer, yes or no. A parameter has to be given when the script is started. With nobody to answer, as in CI with -NonInteractive, all of these end with an error and exit code 1.</td>
+      </tr>
+      <tr>
+        <td><code>exit_code</code></td>
+        <td>0 - 255</td>
+        <td><code>0</code></td>
+        <td>The exit code the script ends with when it gets to its end. Most tools that run scripts take anything but 0 for a failure.</td>
+      </tr>
+      <tr>
+        <td><code>run_seconds</code></td>
+        <td>0 - 3600 seconds</td>
+        <td><code>0</code></td>
+        <td>How long the script waits before it prints its report. Use it to see what your tool does with a script that takes too long.</td>
+      </tr>
+      <tr>
+        <td><code>streams</code></td>
+        <td><code>all</code>, <code>output</code></td>
+        <td><code>output</code></td>
+        <td>Where the script writes. With output only it prints ordinary lines. Every stream adds an error, a warning, a verbose line, an information line and a line for the screen, so you can see which of them your tool keeps. The error does not stop the script.</td>
+      </tr>
+      <tr>
+        <td><code>requires</code></td>
+        <td><code>administrator</code>, <code>newer-version</code>, <code>none</code>, <code>powershell-7</code></td>
+        <td><code>none</code></td>
+        <td>What the script asks for in its #Requires line. PowerShell does not start a script that asks for something this computer does not have. PowerShell 7 keeps Windows PowerShell 5.1 out, administrator rights are checked on Windows only, and nothing starts a script that asks for PowerShell 99, which does not exist.</td>
+      </tr>
+      <tr>
+        <td><code>letters</code></td>
+        <td><code>ascii</code>, <code>international</code></td>
+        <td><code>ascii</code></td>
+        <td>Which letters the customers and cities are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once.</td>
+      </tr>
+      <tr>
+        <td><code>line_ending</code></td>
+        <td><code>crlf</code>, <code>lf</code></td>
+        <td><code>crlf</code></td>
+        <td>How each line ends. PowerShell reads both on every system. Choose lf for a script saved on Linux or macOS.</td>
+      </tr>
+      <tr>
+        <td><code>encoding</code></td>
+        <td><code>utf-16be</code>, <code>utf-16le</code>, <code>utf-8</code></td>
+        <td><code>utf-8</code></td>
+        <td>Which encoding the characters are written in. UTF-16 stores two bytes per character, so a file in it always has an even number of bytes and an odd size is refused.</td>
+      </tr>
+      <tr>
+        <td><code>bom</code></td>
+        <td><code>true</code> or <code>false</code></td>
+        <td><code>false</code></td>
+        <td>Whether the file opens with a byte order mark. A reader that has to guess the encoding needs one, and a reader that does not expect it shows it as stray characters at the start of the file.</td>
+      </tr>
+      <tr>
+        <td><code>pitfall</code></td>
+        <td><code>bidi-comment</code>, <code>broken-signature</code>, <code>long-dash</code>, <code>none</code>, <code>nul-byte</code>, <code>throws</code>, <code>unclosed-brace</code>, <code>unknown-command</code></td>
+        <td><code>none</code></td>
+        <td>One thing that makes a script fail or that a scanner may miss. The script stays harmless. An unclosed brace stops PowerShell before the first line. An unknown command and an error that is thrown stop it halfway with exit code 1. A long dash in UTF-8 without a byte order mark breaks the script in Windows PowerShell 5.1 and not in PowerShell 7. A broken signature matters where only signed scripts may run.</td>
       </tr>
     </tbody>
   </table>

@@ -321,6 +321,9 @@ func askTheReaderOfMapsToStop(t *testing.T, dir string) {
 	copy(header[124:], "-0000001000")
 	// A TIFF of an odd size has its directory right behind the header.
 	tiff := writeEncoded(t, "tiff", 4097, nil)
+	// A DICOM file is walked by its structural check, which ends a check with its
+	// answer rather than with an error.
+	dicom := writeEncoded(t, "dicom", 4096, nil)
 	cases := []struct {
 		format, name, says string
 		data               []byte
@@ -329,6 +332,7 @@ func askTheReaderOfMapsToStop(t *testing.T, dir string) {
 		{"targz", "cut", "runs off the end of the file at bit", squeezed[:len(squeezed)/2], map[string]string{"compression": "best"}},
 		{"targz", "below-zero", "gives a size below zero", gzipped(t, append(header, make([]byte, 1024)...), gzip.NoCompression), nil},
 		{"tiff", "short", "the strips run to 4097 and the file is 4096 B", tiff[:len(tiff)-1], nil},
+		{"dicom", "cut", "7fe00010 states", dicom[:len(dicom)/2], nil},
 	}
 	reqs := make([]oracle.LayoutRequest, len(cases))
 	for i, c := range cases {

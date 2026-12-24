@@ -66,6 +66,9 @@ func prepareDamage(t *Target, desc format.Descriptor) (format.Descriptor, error)
 	if sized := t.Damage.SizeConflict(t.SizeFromContents, t.Smallest); sized != nil {
 		return desc, sized
 	}
+	// Everything asked of the damage from here on is about files of this format
+	// with these settings.
+	t.Damage = t.Damage.After(format.BlankStart(desc, t.Properties))
 	if !t.Damage.ChangesLength() {
 		return desc, nil
 	}
