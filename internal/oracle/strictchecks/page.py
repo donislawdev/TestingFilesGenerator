@@ -346,17 +346,29 @@ HTML_STYLED = ["h1", "h2", "p", "ul", "li", "table", "th", "td", "blockquote"]
 HTML_FETCHING_CSS = re.compile(r"url\(|@import|@font-face", re.IGNORECASE)
 
 
-# One declaration, a property and a value. A rule or an attribute without one
-# styles nothing - "p {}", style="" and style=";;" all name an element and say
-# nothing about it (review of #179). A property is read whole or not at all, so
-# a long run of letters with no colon after it is read once.
-HTML_DECLARATION = re.compile(r"(?<![a-z-])[a-z-]++\s*+:\s*+[^;\s]")
+HTML_STYLE = ' style="'
+
+
+def html_declares(css):
+    """Whether a rule or an attribute holds a declaration, a property and a value.
+
+    One without any styles nothing - "p {}", style="" and style=";;" all name an
+    element and say nothing about it (review of #179)."""
+    for part in css.split(";"):
+        pieces = part.split(":")
+        for i, value in enumerate(pieces[1:], start=1):
+            named = re.fullmatch(r"[a-z-]", pieces[i - 1].rstrip()[-1:])
+            if named and (value.strip() or i + 1 < len(pieces)):
+                return True
+    return False
 
 
 # One rule of a sheet, the name it is for and what stands between its braces. A
 # lookbehind and not a group: on one line the brace that ends a rule is all that
-# stands before the next, and a group would eat it and skip every other rule.
-HTML_RULE = re.compile(r"(?<![a-z0-9-])([a-z0-9]++)\s*+\{([^}]*)\}")
+# stands before the next, and a group would eat it and skip every other rule. A
+# rule stops at the brace that opens another, so a sheet of nothing but opening
+# braces is read once and not once from each.
+HTML_RULE = re.compile(r"(?<![a-z0-9-])([a-z0-9]++)\s*+\{([^{}]*+)\}")
 
 
 def html_sheet(text, shape):
@@ -366,7 +378,7 @@ def html_sheet(text, shape):
     sheet = text[at:text.find("</style>", at)]
     declared = {}
     for name, body in HTML_RULE.findall(sheet):
-        declared[name] = declared.get(name, False) or bool(HTML_DECLARATION.search(body))
+        declared[name] = declared.get(name, False) or html_declares(body)
     missing = [e for e in HTML_STYLED if not declared.get(e)]
     if missing:
         fail(f"styles=embedded was ordered and the sheet has no rule that declares anything for {missing}")
@@ -387,7 +399,7 @@ def html_style_attributes(text, every):
     # not find pre nor th find thead.
     tags = re.findall(r"<(" + "|".join(HTML_STYLED) + r")(\s[^>]*)?>", outside)
     bare = [name for name, rest in tags
-            if not (rest.startswith(' style="') and HTML_DECLARATION.search(rest[len(' style="'):rest.find('"', 8)]))]
+            if not (rest.startswith(HTML_STYLE) and html_declares(rest[len(HTML_STYLE):rest.find('"', len(HTML_STYLE))]))]
     if not tags or bare:
         fail(f"styles=inline was ordered and {len(bare)} of {len(tags)} elements it is for carry no style that declares anything: {bare[:6]}")
 
@@ -410,7 +422,7 @@ def html_styles(text, shape, settings):
         fail(f"the html check was told styles={styles!r}, which is not one this tool writes")
     every = settings.get("elements") == "every"
     own_sheets = text.count("<style") - (1 if every and shape == "document" else 0)
-    attributes = text.count(' style="')
+    attributes = text.count(HTML_STYLE)
     html_fetches_nothing(text)
 
     if styles == "none":

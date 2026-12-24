@@ -713,7 +713,8 @@ def layout_jpg(data):
         if data[pos] != 0xFF:
             raise NoMap(f"no marker at {pos}")
         run = jpg_fill_end(data, pos)
-        out.append([PADDING, pos, run - pos])
+        if run > pos:
+            out.append([PADDING, pos, run - pos])
         pos, kind = run, data[run + 1]
         if kind == 0xD9:
             out.append([END, pos, 2])

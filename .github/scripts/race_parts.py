@@ -69,7 +69,7 @@ TOP = re.compile(r"^--- (?:PASS|FAIL|SKIP): (\S+) \(([0-9]+(?:\.[0-9]+)?)s\)$")
 
 STARTED = re.compile(r"^=== RUN {3}([^/\s]+)\s*$", re.MULTILINE)
 FAILED = re.compile(r"^--- FAIL: (\S+)", re.MULTILINE)
-TIMED_OUT = "panic: test timed out after "
+TIMED_OUT = re.compile(r"^panic: test timed out after ", re.MULTILINE)
 DECLARED = re.compile(r"^func ((?:Test|Fuzz|Example)\w*)\(", re.MULTILINE)
 FUNCTION = re.compile(r"^(?=func )", re.MULTILINE)
 CALLED = re.compile(r"\b([A-Za-z_]\w*)\(")
@@ -247,13 +247,14 @@ def build(tags, race, cover):
     return exe, names
 
 
-def run_process(exe, number, mine, timeout, cover):
-    """Run these tests in one process. Returns what it printed and its exit code."""
-    listed, log = WORK / ("tests-%d.txt" % number), WORK / ("log-%d.txt" % number)
+def run_process(exe, name, mine, timeout, cover):
+    """Run these tests in one process. Returns what it printed and its exit
+    code. name tells its files from those of every other process."""
+    listed, log = WORK / ("tests-%s.txt" % name), WORK / ("log-%s.txt" % name)
     listed.write_text("\n".join(mine) + "\n", encoding="utf-8")
     command = [str(exe), "-test.v", "-test.paniconexit0", "-test.timeout", timeout]
     if cover:
-        command += ["-test.coverprofile", str((WORK / ("coverage-%d.out" % number)).resolve())]
+        command += ["-test.coverprofile", str((WORK / ("coverage-%s.out" % name)).resolve())]
     with open(log, "wb") as out:
         code = subprocess.run(command, cwd=PACKAGE, stdout=out, stderr=subprocess.STDOUT,
                               env={**os.environ, "TFG_GUARD_PART": str(listed.resolve())}).returncode
@@ -268,10 +269,10 @@ def run_share(exe, number, mine, timeout, cover):
     not only the first. The share stays failed whatever they say.
     """
     wrong, left = [], mine
-    for _ in range(PROCESSES_PER_SHARE):
+    for attempt in range(PROCESSES_PER_SHARE):
         began = time.monotonic()
         given = left
-        text, code = run_process(exe, number, given, timeout, cover)
+        text, code = run_process(exe, "%d-%d" % (number, attempt), given, timeout, cover)
         with PRINTING:
             print(text)
             print("share %d: %d tests, %.0f s, exit %d" % (number, len(given), time.monotonic() - began, code), flush=True)
@@ -283,7 +284,7 @@ def run_share(exe, number, mine, timeout, cover):
         left = [name for name in given if name not in set(started)]
         # A process that ran out of time would take as long again, and one that
         # started nothing would start nothing the next time either.
-        if code == 0 or not left or len(left) == len(given) or TIMED_OUT in text:
+        if code == 0 or not left or len(left) == len(given) or TIMED_OUT.search(text):
             break
     if left:
         wrong.append("%d tests were given to share %d and never started: %s" % (len(left), number, " ".join(sorted(left)[:20])))
@@ -329,8 +330,8 @@ def run_guards(argv):
     if wrong:
         refuse("\n".join(wrong))
     if args.race:
-        for n in mine:
-            check_unlisted(WEIGHTS, WORK / ("log-%d.txt" % n))
+        for log in sorted(WORK.glob("log-*.txt")):
+            check_unlisted(WEIGHTS, log)
 
 
 def main():

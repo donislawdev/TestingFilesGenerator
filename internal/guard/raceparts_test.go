@@ -301,8 +301,9 @@ func TestARaceTestMissingFromTheWeightsFailsItsPartWhenItRunsLong(t *testing.T) 
 // script that runs a share, with a program of a few lines in place of the test
 // binary. The first share has to pass, so the refusals are not the script
 // refusing everything. In the last two the program panics in the first test it
-// is given: the other test has to run and be named as well, and a program that
-// ran out of time is not started again.
+// is given: the other test has to run and be named as well, a program that ran
+// out of time is not started again, and one whose test only quotes those words
+// is.
 func TestARunOfTheGuardsFailsWhenATestFailsOrNeverRuns(t *testing.T) {
 	python := pythonForGate(t)
 	driver := writeLines(t, "driver.py",
@@ -331,7 +332,9 @@ func TestARunOfTheGuardsFailsWhenATestFailsOrNeverRuns(t *testing.T) {
 		"    race_parts.subprocess.run = real",
 		"    return len(starts), wrong",
 		`print('ANSWER', panics("'--- FAIL: ' + first + ' (0.00s)'") == (2, ['TestOne failed', 'TestTwo failed']))`,
-		`print('ANSWER', panics("'panic: test timed out after 1m0s'")[0] == 1)`)
+		`starts, wrong = panics("'panic: test timed out after 1m0s'")`,
+		`print('ANSWER', starts == 1 and len(wrong) == 2 and 'exited 2' in wrong[0] and 'never started: TestTwo' in wrong[1])`,
+		`print('ANSWER', panics("'    said: panic: test timed out after 1m0s' + chr(10) + 'panic: nil map'")[0] == 2)`)
 	out, err := exec.Command(python, "-B", driver, filepath.Dir(racePartsScript(t)), t.TempDir()).CombinedOutput()
 	if err != nil {
 		t.Fatalf("driving race_parts.py: %v\n%s", err, out)
@@ -342,8 +345,8 @@ func TestARunOfTheGuardsFailsWhenATestFailsOrNeverRuns(t *testing.T) {
 			wrong = append(wrong, answer)
 		}
 	}
-	if want := []string{"False", "True", "True", "True", "True", "True", "True"}; !slices.Equal(wrong, want) {
-		t.Errorf("a share that passed, one with a red test, one that never started a test, one that died and one whose subtest has the name of the missing test were called wrong, then the test after a panic was run and a share out of time was not run again: %v, and it is %v:\n%s", wrong, want, out)
+	if want := []string{"False", "True", "True", "True", "True", "True", "True", "True"}; !slices.Equal(wrong, want) {
+		t.Errorf("a share that passed, one with a red test, one that never started a test, one that died and one whose subtest has the name of the missing test were called wrong, then the test after a panic was run, a share out of time was not run again and stayed failed, and a test that only quotes the words of a timeout did not count as one: %v, and it is %v:\n%s", wrong, want, out)
 	}
 }
 

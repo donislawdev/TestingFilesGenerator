@@ -540,8 +540,8 @@ def eml_extended_name(dparams, s):
     style = s["filename_style"]
     if s["headers"] != "encoded" or style == "rfc2047":
         fail(f"filename_style={style} with headers={s['headers']} writes the name in RFC 2231 form")
-    parts = sorted(k for k in dparams if k.startswith("filename"))
-    joined = "".join(dparams[k] for k in sorted(parts, key=lambda k: int(re.sub(r"\D", "", k) or 0)))
+    parts = [k for k in dparams if k.startswith("filename")]
+    joined = "".join(dparams[k] for k in sorted(parts, key=lambda k: (int(re.sub(r"\D", "", k) or 0), k)))
     if not joined.startswith("UTF-8''"):
         fail(f"an RFC 2231 name does not say UTF-8: {joined[:30]!r}")
     return unquote(joined[len("UTF-8''"):], encoding="utf-8", errors="strict")
@@ -567,9 +567,10 @@ def eml_file_name(kind, params, dparams, s):
         names.append(eml_extended_name(dparams, s))
     if style == "none":
         return None
-    if len(set(names)) != 1:
+    said = set(names)
+    if len(said) != 1:
         fail(f"the {kind} part has two names: {names}")
-    return names[0]
+    return said.pop()
 
 
 def eml_quoted(value, encoded):

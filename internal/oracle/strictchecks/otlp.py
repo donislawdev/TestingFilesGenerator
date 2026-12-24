@@ -476,9 +476,10 @@ def otlp_temporality(name, stated, inst, settings):
 
 def otlp_metric(number, m, settings):
     """The points of one metric, out of the members its instrument has."""
-    inst = OTLP_INSTRUMENTS.get(m.get("name")) if isinstance(m, dict) else None
-    if inst is None:
-        fail(f"batch {number} holds a metric {m.get('name') if isinstance(m, dict) else m!r} this tool does not write")
+    name = m.get("name") if isinstance(m, dict) else m
+    if not isinstance(m, dict) or name not in OTLP_INSTRUMENTS:
+        fail(f"batch {number} holds a metric {name!r} this tool does not write")
+    inst = OTLP_INSTRUMENTS[name]
     member, monotonic = inst["member"], inst.get("monotonic")
     if list(m) != ["name", "description", "unit", member] or not m["description"] or m["unit"] != inst["unit"]:
         fail(f"the metric {m['name']} has the members {list(m)} and the unit {m.get('unit')!r}, not a {member} in {inst['unit']}")
