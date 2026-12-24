@@ -115,14 +115,14 @@ type memo struct {
 }
 
 func (generator) Plan(r format.Request) (format.Plan, error) {
-	min := minimumBytes()
-	if r.Bytes < min {
+	least := minimumBytes()
+	if r.Bytes < least {
 		return format.Plan{}, &format.BelowMinimumError{
 			Format:    "YAML",
 			Requested: r.Bytes,
-			Minimum:   min,
+			Minimum:   least,
 			Reason:    core.Says("format.ADocumentHoldsARootKey", "a document holds a root key and whole records, and one of each needs that much"),
-			Hint:      core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", min)),
+			Hint:      core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", least)),
 		}
 	}
 
@@ -146,7 +146,7 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 	if r.Label {
 		line = "# " + r.LabelText("yaml") + "\n"
 	}
-	m := memo{seed: r.Seed, comment: format.LabelComment(&p, line, int64(len(line)), r.Bytes-min)}
+	m := memo{seed: r.Seed, comment: format.LabelComment(&p, line, int64(len(line)), r.Bytes-least)}
 	p.Memo = m
 	return p, nil
 }

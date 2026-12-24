@@ -88,14 +88,14 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 		return format.Plan{}, err
 	}
 
-	min := minimumBytes(s)
-	if r.Bytes < min {
+	least := minimumBytes(s)
+	if r.Bytes < least {
 		return format.Plan{}, &format.BelowMinimumError{
 			Format:    "JSON",
 			Requested: r.Bytes,
-			Minimum:   min,
+			Minimum:   least,
 			Reason:    core.Says("format.ADocumentHoldsWholeRecordsAnd", "a document holds whole records, and one %s record with every value type needs that much", core.A("Name", s.name)),
-			Hint:      core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", min)),
+			Hint:      core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", least)),
 		}
 	}
 

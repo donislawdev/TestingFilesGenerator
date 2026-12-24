@@ -41,7 +41,7 @@ func runSemgrepGate(t *testing.T, python string, report any) int {
 }
 
 // scanned is the shape of a report that did look at something.
-func scanned(results []any, errs []any) map[string]any {
+func scanned(results, errs []any) map[string]any {
 	return map[string]any{
 		"results": results,
 		"errors":  errs,

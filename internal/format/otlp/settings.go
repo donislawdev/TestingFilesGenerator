@@ -322,7 +322,7 @@ func (s settings) endsInTime(bytes int64) error {
 		return s.collectsInTime(bytes)
 	}
 	ticks := bytes / leastRecordBytes
-	if room := (lastNanos - s.start - int64(longestSpan)) / s.step(); ticks <= room {
+	if ticks <= (lastNanos-s.start-int64(longestSpan))/s.step() {
 		return nil
 	}
 	// The advice stands in the reason, the way the log format writes a
@@ -348,7 +348,7 @@ func (s settings) collectsInTime(bytes int64) error {
 	// One more than the file can hold, and one more for time_order
 	// out-of-order, which dates a collection where the next would stand.
 	collections := bytes/(leastRecordBytes*int64(s.points())) + 2
-	if room := (lastNanos - s.start) / s.step(); collections > room {
+	if collections > (lastNanos-s.start)/s.step() {
 		return &format.PropertyValueError{
 			Format: "otlp", Key: Start, Value: s.startText,
 			Reason: core.Says("otlp.AFileThisLargeCollectsAfter",

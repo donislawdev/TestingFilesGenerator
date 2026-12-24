@@ -17,7 +17,7 @@ import (
 // csvColumnBounds is the range the registry offers, read from the declaration
 // rather than written out here. A pair copied into a guard stops describing the
 // thing it guards the moment somebody moves it.
-func csvColumnBounds(t *testing.T) (min, max int64) {
+func csvColumnBounds(t *testing.T) (least, most int64) {
 	t.Helper()
 	d, err := format.Get("csv")
 	if err != nil {
@@ -57,8 +57,8 @@ func csvColumnBounds(t *testing.T) (min, max int64) {
 // would still be the right size while the padding landed in the middle of a
 // row. Nothing about the length would change.
 func TestTheCSVColumnCountIsInTheFileAndMovesTheFloor(t *testing.T) {
-	min, max := csvColumnBounds(t)
-	widths := []int64{min, min + 1, 5, 6, 7, 9, 40, max}
+	least, most := csvColumnBounds(t)
+	widths := []int64{least, least + 1, 5, 6, 7, 9, 40, most}
 	seen := map[int64]bool{}
 
 	for _, n := range widths {
@@ -163,7 +163,7 @@ func TestTheDefaultCSVStillHasItsSixOriginalColumns(t *testing.T) {
 // width that is not the file's, because a checker that accepted that would make
 // every pass above worth nothing.
 func TestEveryCSVWidthIsWellFormed(t *testing.T) {
-	min, max := csvColumnBounds(t)
+	least, most := csvColumnBounds(t)
 	dir := t.TempDir()
 
 	check := func(t *testing.T, body []byte, name string, settings ...string) oracle.Result {
@@ -176,7 +176,7 @@ func TestEveryCSVWidthIsWellFormed(t *testing.T) {
 	}
 
 	ran := 0
-	widths := []int64{min, 3, 6, 12, 40, max}
+	widths := []int64{least, 3, 6, 12, 40, most}
 	for _, n := range widths {
 		t.Run(fmt.Sprint(n), func(t *testing.T) {
 			props := map[string]string{"columns": fmt.Sprint(n)}

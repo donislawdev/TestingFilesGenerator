@@ -80,9 +80,9 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 	if err != nil {
 		return format.Plan{}, err
 	}
-	min := fixed + pictureBytes
-	if r.Bytes < min {
-		return format.Plan{}, belowMinimum(s, r.Bytes, min)
+	least := fixed + pictureBytes
+	if r.Bytes < least {
+		return format.Plan{}, belowMinimum(s, r.Bytes, least)
 	}
 
 	p := format.Plan{
@@ -95,7 +95,7 @@ func (generator) PlanContext(ctx context.Context, r format.Request) (format.Plan
 	m := memo{settings: s, seed: r.Seed, pictures: pictures, pictureBytes: pictureBytes}
 	if r.Label {
 		line := labelLine(r.LabelText("rtf"))
-		if min+int64(len(line)) <= r.Bytes {
+		if least+int64(len(line)) <= r.Bytes {
 			m.labelLine = line
 		} else {
 			p.Notes = append(p.Notes, format.NoRoomForTheLabel(int64(len(line)), r.Bytes))
@@ -118,7 +118,7 @@ func labelLine(label string) string {
 }
 
 // belowMinimum is the refusal of a size too small for these settings.
-func belowMinimum(s settings, requested, min int64) error {
+func belowMinimum(s settings, requested, least int64) error {
 	reason := core.Says("rtf.MinimumDocument", "a document holds its header and its font table, and the two need that much")
 	switch {
 	case s.pictures.Count > 0 && s.binary:
@@ -135,9 +135,9 @@ func belowMinimum(s settings, requested, min int64) error {
 	return &format.BelowMinimumError{
 		Format:    "RTF",
 		Requested: requested,
-		Minimum:   min,
+		Minimum:   least,
 		Reason:    reason,
-		Hint:      core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", min)),
+		Hint:      core.Says("format.AskForBOrMore", "Ask for %d B or more.", core.A("Min", least)),
 	}
 }
 

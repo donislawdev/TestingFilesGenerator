@@ -118,7 +118,7 @@ func TestACommandTheHelpDoesNotListOnlyPrintsTheHelp(t *testing.T) {
 		}
 		unlisted++
 		var out, errOut bytes.Buffer
-		if code := cli.Run(context.Background(), []string{c.Verb}, &out, &errOut); code != cli.ExitOK {
+		if cli.Run(context.Background(), []string{c.Verb}, &out, &errOut) != cli.ExitOK {
 			t.Errorf("%q is not listed in the help and does not end with %d, so it is a command nobody is told about",
 				c.Verb, cli.ExitOK)
 		}

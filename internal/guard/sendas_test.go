@@ -487,7 +487,7 @@ func TestTheUploadSetSendsFourFilesUnderNamesThatLeaveTheDirectory(t *testing.T)
 		t.Fatalf("the run of %d files does not hold a mass upload just before its last four, so this says nothing about what follows what", len(files))
 	}
 	for i, f := range files {
-		if last := i >= len(files)-4; (f.SendAs != nil) != last {
+		if (f.SendAs != nil) != (i >= len(files)-4) {
 			t.Errorf("%s stands at place %d of %d and send_as set is %t - the four names that leave the directory are the last four of the run",
 				f.Name, i+1, len(files), f.SendAs != nil)
 		}

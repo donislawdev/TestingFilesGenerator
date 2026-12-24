@@ -64,7 +64,7 @@ func TestABadValueMarksItsBoxWithNothingPressed(t *testing.T) {
 	if edgeOf(t, content, text.FieldSize()).StrokeWidth <= 0 {
 		t.Error("a size that is not a size was typed and the box says nothing until a button is pressed")
 	}
-	if said := sayingUnder(t, content, text.FieldSize()); said == "" {
+	if sayingUnder(t, content, text.FieldSize()) == "" {
 		t.Error("the box was marked and given no reason, so the colour is the whole of the message")
 	}
 
@@ -106,7 +106,7 @@ func TestTypingInOneBoxLeavesAnotherBoxesRefusalAlone(t *testing.T) {
 		t.Error("something was typed in another box and the size stopped being marked, " +
 			"though the size is still the one the format refused")
 	}
-	if said := sayingUnder(t, content, text.FieldSize()); said == "" {
+	if sayingUnder(t, content, text.FieldSize()) == "" {
 		t.Error("the reason under the size went away when a different box was typed in")
 	}
 }
@@ -231,7 +231,7 @@ func TestTypingIsStillCheckedAfterARunHasFinished(t *testing.T) {
 		t.Error("a size that is not a size was typed after a run had finished and the box says nothing.\n" +
 			"The screen has stopped checking what is typed into it, and looks no different doing so.")
 	}
-	if said := sayingUnder(t, content, text.FieldSize()); said == "" {
+	if sayingUnder(t, content, text.FieldSize()) == "" {
 		t.Error("the box was marked after a finished run and given no reason, so the colour is the whole of the message")
 	}
 

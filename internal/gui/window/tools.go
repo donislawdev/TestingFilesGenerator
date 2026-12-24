@@ -13,7 +13,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
-	_ "github.com/donislawdev/TestingFilesGenerator/internal/tool/all"
+	_ "github.com/donislawdev/TestingFilesGenerator/internal/tool/all" // puts every tool in the registry
 )
 
 // Tools is the screen of the tools - docs/NARZEDZIA-SUMY-2026-09-29.md, the

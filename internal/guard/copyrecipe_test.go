@@ -143,16 +143,16 @@ func savedRecipe(t *testing.T, dir, file, hold string) []byte {
 // written inside the text.
 func expanding(t *testing.T, script string, s commandline.Shell) string {
 	t.Helper()
-	open, close, opened, closed := "<<'TFG_EOF'", "", "<<TFG_EOF", ""
+	open, end, opened, closed := "<<'TFG_EOF'", "", "<<TFG_EOF", ""
 	if s == commandline.PowerShell {
-		open, close, opened, closed = "@'\n", "\n'@ |", "@\"\n", "\n\"@ |"
+		open, end, opened, closed = "@'\n", "\n'@ |", "@\"\n", "\n\"@ |"
 	}
-	if !strings.Contains(script, open) || (close != "" && !strings.Contains(script, close)) {
+	if !strings.Contains(script, open) || (end != "" && !strings.Contains(script, end)) {
 		t.Fatalf("the script is not written the way the canary expects, so it would break nothing:\n%s", script)
 	}
 	bad := strings.Replace(script, open, opened, 1)
-	if close != "" {
-		bad = strings.Replace(bad, close, closed, 1)
+	if end != "" {
+		bad = strings.Replace(bad, end, closed, 1)
 	}
 	return bad
 }

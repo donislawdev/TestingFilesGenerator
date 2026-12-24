@@ -377,7 +377,7 @@ func writeCues(out *sticky, l layout, keys []uint64) {
 func writeVoid(ctx context.Context, w io.Writer, total int64, seed uint64) error {
 	k := 1
 	for ; k < 8; k++ {
-		if payload := uint64(total) - 1 - uint64(k); payload < 1<<(7*uint(k))-1 {
+		if uint64(total)-1-uint64(k) < 1<<(7*uint(k))-1 {
 			break
 		}
 	}

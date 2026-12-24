@@ -1,5 +1,6 @@
 """Structural checks of the Office packages: docx, xlsx and pptx."""
 
+import io
 import zlib
 
 from strictchecks.archives import zip_structure
@@ -15,12 +16,58 @@ OPC_COMMENT_LIMIT = 512
 
 
 def opc_open(data):
-    import io as _io
     import zipfile
     try:
-        return zipfile.ZipFile(_io.BytesIO(data))
+        return zipfile.ZipFile(io.BytesIO(data))
     except Exception as exc:
         fail("the package is not a readable ZIP: %s" % exc)
+
+
+def opc_tree(z, name, broken):
+    """One part read as XML, or a verdict that opens with broken."""
+    import xml.etree.ElementTree as ET
+    try:
+        return ET.fromstring(opc_part(z, name))
+    except ET.ParseError as exc:
+        fail("%s: %s" % (broken, exc))
+
+
+def opc_typed(z, names):
+    """Every part named by the content types is there, and every part has a type."""
+    types = opc_tree(z, "[Content_Types].xml", "[Content_Types].xml is not well formed")
+    defaults = {e.get("Extension", "").lower(): e.get("ContentType")
+                for e in types.findall(OPC_NS_CT + "Default")}
+    overrides = {e.get("PartName"): e.get("ContentType")
+                 for e in types.findall(OPC_NS_CT + "Override")}
+
+    for part, ct in overrides.items():
+        if part.lstrip("/") not in names:
+            fail("the content types name %s and the package does not hold it" % part)
+        if not ct:
+            fail("the content types give %s no type" % part)
+
+    # Every part needs a type, from an override or from its extension. The
+    # reader measured here does not check this - the specification does.
+    for name in names:
+        ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+        if not name.endswith("/") and ("/" + name) not in overrides and ext not in defaults:
+            fail("the part %s has no content type, by override or by extension" % name)
+
+
+def opc_linked(z, names):
+    """Relationship targets exist, or a reader follows a link to nothing."""
+    for name in names:
+        if not name.endswith(".rels"):
+            continue
+        base = name.rsplit("_rels/", 1)[0]
+        rels = opc_tree(z, name, "the part %s is not well formed XML" % name)
+        for rel in rels.findall(OPC_NS_REL + "Relationship"):
+            if rel.get("TargetMode") == "External":
+                continue
+            resolved = opc_resolve(base, rel.get("Target", ""))
+            if resolved not in names:
+                fail("%s points at %s and the package does not hold it"
+                     % (name, resolved))
 
 
 def opc_check(data, roots, kind, key):
@@ -33,8 +80,6 @@ def opc_check(data, roots, kind, key):
     filter accepts, and an archive comment above 512 B, which every ZIP reader
     accepts and no OOXML reader does.
     """
-    import xml.etree.ElementTree as ET
-
     # The ZIP layer first, the same walk a plain archive gets. Python's own
     # reader finds the central directory by searching back from the end, so
     # bytes after the comment and a local header that is not there both reach
@@ -58,58 +103,11 @@ def opc_check(data, roots, kind, key):
     if "_rels/.rels" not in names:
         fail("there is no _rels/.rels, so nothing points at the document")
 
-    try:
-        types = ET.fromstring(opc_part(z, "[Content_Types].xml"))
-    except ET.ParseError as exc:
-        fail("[Content_Types].xml is not well formed: %s" % exc)
-
-    defaults = {e.get("Extension", "").lower(): e.get("ContentType")
-                for e in types.findall(OPC_NS_CT + "Default")}
-    overrides = {e.get("PartName"): e.get("ContentType")
-                 for e in types.findall(OPC_NS_CT + "Override")}
-
-    for part, ct in overrides.items():
-        if part.lstrip("/") not in names:
-            fail("the content types name %s and the package does not hold it" % part)
-        if not ct:
-            fail("the content types give %s no type" % part)
-
-    # Every part needs a type, from an override or from its extension. The
-    # reader measured here does not check this - the specification does.
+    opc_typed(z, names)
     for name in names:
-        if name.endswith("/"):
-            continue
-        ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
-        if ("/" + name) in overrides:
-            continue
-        if ext in defaults:
-            continue
-        fail("the part %s has no content type, by override or by extension" % name)
-
-    roots_found = []
-    for name in names:
-        if not name.endswith(".xml") and not name.endswith(".rels"):
-            continue
-        try:
-            root = ET.fromstring(opc_part(z, name))
-        except ET.ParseError as exc:
-            fail("the part %s is not well formed XML: %s" % (name, exc))
-        roots_found.append((name, root.tag))
-
-    # Relationship targets have to exist, or a reader follows a link to nothing.
-    for name in names:
-        if not name.endswith(".rels"):
-            continue
-        base = name.rsplit("_rels/", 1)[0]
-        rels = ET.fromstring(opc_part(z, name))
-        for rel in rels.findall(OPC_NS_REL + "Relationship"):
-            if rel.get("TargetMode") == "External":
-                continue
-            target = rel.get("Target", "")
-            resolved = opc_resolve(base, target)
-            if resolved not in names:
-                fail("%s points at %s and the package does not hold it"
-                     % (name, resolved))
+        if name.endswith((".xml", ".rels")):
+            opc_tree(z, name, "the part %s is not well formed XML" % name)
+    opc_linked(z, names)
 
     for want in roots:
         if want not in names:
@@ -118,13 +116,12 @@ def opc_check(data, roots, kind, key):
     padding = [i for i in z.infolist() if i.filename.startswith("tfg/")]
     pad = padding[0].file_size if padding else 0
     try:
-        read = opc_readback(data, key)
-    except SystemExit:
-        raise
+        read = OPC_READERS[key](data)
     except Exception as exc:
         # A reader refusing the package is a verdict about the package, and it
         # has to read as one. Letting the exception out gave a stack trace and
-        # "the checker said nothing useful", which names the wrong culprit.
+        # "the checker said nothing useful", which names the wrong culprit. A
+        # verdict the reader's own function gives is no Exception, and passes.
         fail("an independent reader would not read the package: %s: %s"
              % (type(exc).__name__, str(exc)[:120]))
     ok("%s, %d parts, %d B of padding, comment %d B, %s"
@@ -163,72 +160,54 @@ def opc_resolve(base, target):
     return posixpath.normpath(posixpath.join(base, target)).replace("\\", "/")
 
 
-def opc_readback(data, key):
-    """Czyta pakiet NIEZALEZNA implementacja OPC i sprawdza, ze cos w nim jest.
+def docx_read(data):
+    """How many paragraphs python-docx reads."""
+    try:
+        from docx import Document
+    except ImportError:
+        return "no reader: python-docx"
+    texts = [p.text for p in Document(io.BytesIO(data)).paragraphs]
+    if not texts:
+        fail("python-docx opened the document and found no paragraph in it")
+    return "python-docx read %d paragraph(s)" % len(texts)
 
-    Do 2026-08-19 czytnik OOXML na tej maszynie byl jeden - LibreOffice - i to
-    bylo zapisane jako najslabszy pomiar w projekcie. Wlasciciel doinstalowal
-    python-docx, openpyxl i python-pptx, czyli trzy osobne implementacje, zadna
-    nie dzielaca kodu z LibreOffice ani ze soba.
 
-    Stoi to tutaj, a nie wsrod wyrocznie, z powodu, ktory warto znac: format
-    deklaruje JEDNA wyrocznie (`Descriptor.Oracle`), a to pole wychodzi do
-    `tfg formats --json`, wiec poszerzenie go jest zmiana nosna. Warstwa
-    strukturalna juz biegnie per format i pyta „czy plik jest naprawde dobrze
-    zbudowany" - a biblioteka odmawiajaca odczytu odpowiada dokladnie na to.
+def xlsx_read(data):
+    """How many rows openpyxl reads from the first sheet."""
+    try:
+        from openpyxl import load_workbook
+    except ImportError:
+        return "no reader: openpyxl"
+    book = load_workbook(io.BytesIO(data), read_only=True)
+    sheet = book[book.sheetnames[0]]
+    rows = sum(1 for _ in sheet.iter_rows(values_only=True))
+    book.close()
+    if rows < 1:
+        fail("openpyxl opened the workbook and found no row in it")
+    return "openpyxl read %d row(s)" % rows
 
-    Brak biblioteki NIE jest porazka. Zostaje wtedy nazwany w wyniku, zeby
-    przebieg, ktory sprawdzil mniej, nie wygladal jak ten, ktory sprawdzil
-    wszystko.
+
+def pptx_read(data):
+    """How many slides and shapes python-pptx reads.
+
+    The SHAPES of every slide are walked, not only the slides counted. Measured
+    2026-08-19: python-pptx counts slides from presentation.xml and never opens
+    the slide itself, so a slide replaced with `<nonsense/>` went through.
     """
-    import io as _io
+    try:
+        from pptx import Presentation
+    except ImportError:
+        return "no reader: python-pptx"
+    held = [sum(1 for _ in slide.shapes) for slide in Presentation(io.BytesIO(data)).slides]
+    slides, shapes = len(held), sum(held)
+    if slides < 1:
+        fail("python-pptx opened the presentation and found no slide in it")
+    if shapes < 1:
+        fail("python-pptx went through %d slide(s) and found no shape on them" % slides)
+    return "python-pptx read %d slide(s) and %d shape(s)" % (slides, shapes)
 
-    if key == "docx":
-        try:
-            from docx import Document
-        except ImportError:
-            return "no reader: python-docx"
-        texts = [p.text for p in Document(_io.BytesIO(data)).paragraphs]
-        if not texts:
-            fail("python-docx otworzyl dokument i nie znalazl w nim ani jednego akapitu")
-        return "python-docx odczytal %d akapit(ow)" % len(texts)
 
-    if key == "xlsx":
-        try:
-            from openpyxl import load_workbook
-        except ImportError:
-            return "no reader: openpyxl"
-        book = load_workbook(_io.BytesIO(data), read_only=True)
-        sheet = book[book.sheetnames[0]]
-        rows = sum(1 for _ in sheet.iter_rows(values_only=True))
-        book.close()
-        if rows < 1:
-            fail("openpyxl otworzyl skoroszyt i nie znalazl w nim ani jednego wiersza")
-        return "openpyxl odczytal %d wiersz(y)" % rows
-
-    if key == "pptx":
-        try:
-            from pptx import Presentation
-        except ImportError:
-            return "no reader: python-pptx"
-        deck = Presentation(_io.BytesIO(data))
-        # Chodzimy po KSZTALTACH kazdego slajdu, nie po ich liczbie. Zmierzone
-        # 2026-08-19: python-pptx liczy slajdy z `presentation.xml` i nigdy nie
-        # zaglada do samej czesci slajdu, wiec slajd podmieniony na `<nonsense/>`
-        # przechodzil. To ta sama klasa co „otwarcie to nie odczyt" przy
-        # obrazach, gdzie dopiero porownanie pikseli nazwalo tolerancyjnych.
-        slides, shapes = 0, 0
-        for slide in deck.slides:
-            slides += 1
-            for _ in slide.shapes:
-                shapes += 1
-        if slides < 1:
-            fail("python-pptx otworzyl prezentacje i nie znalazl w niej ani jednego slajdu")
-        if shapes < 1:
-            fail("python-pptx przeszedl po %d slajdzie(ach) i nie znalazl na nich ani jednego ksztaltu" % slides)
-        return "python-pptx odczytal %d slajd(ow) i %d ksztalt(ow)" % (slides, shapes)
-
-    return "brak niezaleznego czytnika"
+OPC_READERS = {"docx": docx_read, "xlsx": xlsx_read, "pptx": pptx_read}
 
 
 def check_docx(data):

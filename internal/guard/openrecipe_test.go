@@ -531,13 +531,13 @@ func TestACopiedBatchIsTheBatchItWasCopiedFrom(t *testing.T) {
 		t.Fatalf("%d batches in the recipe of the screen, where %d were copied", len(copied.Targets), n)
 	}
 	for k := 0; k < n; k++ {
-		original, copy := copied.Targets[2*k], copied.Targets[2*k+1]
-		if copy.ID != original.ID+"_copy" {
-			t.Fatalf("batch %d is %q, where the copy of %q was named", 2*k+2, copy.ID, original.ID)
+		original, twin := copied.Targets[2*k], copied.Targets[2*k+1]
+		if twin.ID != original.ID+"_copy" {
+			t.Fatalf("batch %d is %q, where the copy of %q was named", 2*k+2, twin.ID, original.ID)
 		}
-		copy.ID = original.ID
-		if !reflect.DeepEqual(original, copy) {
-			t.Errorf("the copy of %s differs from it.\nbatch: %+v\ncopy:  %+v", original.ID, original, copy)
+		twin.ID = original.ID
+		if !reflect.DeepEqual(original, twin) {
+			t.Errorf("the copy of %s differs from it.\nbatch: %+v\ncopy:  %+v", original.ID, original, twin)
 		}
 	}
 }

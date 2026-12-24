@@ -218,12 +218,12 @@ func frameOBU(sample []byte) ([]byte, int, error) {
 		if used == 0 || 1+used+size > len(sample) {
 			return nil, 0, fmt.Errorf("an OBU runs past its sample")
 		}
-		if typ := int(sample[0]>>3) & 0xf; typ == 6 {
+		if int(sample[0]>>3)&0xf == 6 {
 			p := sample[1+used : 1+used+size]
 			if len(p) == 0 {
 				return nil, 0, fmt.Errorf("an empty frame OBU")
 			}
-			if frameType := p[0] >> 5 & 3; frameType == 0 {
+			if p[0]>>5&3 == 0 {
 				return p, 8, nil
 			}
 			return p, 18, nil

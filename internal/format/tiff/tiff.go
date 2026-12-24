@@ -301,7 +301,7 @@ func writeDirectory(w io.Writer, m memo) error {
 		buf = binary.LittleEndian.AppendUint32(buf, value)
 	}
 	// A SHORT that fits in the four byte value field sits in its low half.
-	short := func(tag uint16, v uint16) {
+	short := func(tag, v uint16) {
 		entry(tag, typeShort, 1, uint32(v))
 	}
 

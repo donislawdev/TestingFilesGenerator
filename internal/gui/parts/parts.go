@@ -284,9 +284,9 @@ func (c columns) MinSize(objects []fyne.CanvasObject) fyne.Size {
 		if !o.Visible() {
 			continue
 		}
-		min := o.MinSize()
-		size.Width = fyne.Max(size.Width, min.Width)
-		size.Height = fyne.Max(size.Height, min.Height)
+		least := o.MinSize()
+		size.Width = fyne.Max(size.Width, least.Width)
+		size.Height = fyne.Max(size.Height, least.Height)
 		shown++
 	}
 	if shown > 0 {
@@ -564,9 +564,9 @@ func (atTheRight) MinSize(objects []fyne.CanvasObject) fyne.Size {
 
 func (atTheRight) Layout(objects []fyne.CanvasObject, size fyne.Size) {
 	for _, o := range objects {
-		min := o.MinSize()
-		o.Resize(min)
-		o.Move(fyne.NewPos(size.Width-min.Width, 0))
+		least := o.MinSize()
+		o.Resize(least)
+		o.Move(fyne.NewPos(size.Width-least.Width, 0))
 	}
 }
 
@@ -604,9 +604,9 @@ func (indent) by() float32 { return Inset }
 func (i indent) MinSize(objects []fyne.CanvasObject) fyne.Size {
 	size := fyne.NewSize(0, 0)
 	for _, o := range objects {
-		min := o.MinSize()
-		size.Width = fyne.Max(size.Width, min.Width+i.by()*2)
-		size.Height = fyne.Max(size.Height, min.Height)
+		least := o.MinSize()
+		size.Width = fyne.Max(size.Width, least.Width+i.by()*2)
+		size.Height = fyne.Max(size.Height, least.Height)
 	}
 	return size
 }
@@ -749,9 +749,9 @@ type stacked struct {
 	shown int
 }
 
-func (s *stacked) add(min fyne.Size) {
-	s.size.Width = fyne.Max(s.size.Width, min.Width)
-	s.size.Height += min.Height
+func (s *stacked) add(least fyne.Size) {
+	s.size.Width = fyne.Max(s.size.Width, least.Width)
+	s.size.Height += least.Height
 	s.shown++
 }
 

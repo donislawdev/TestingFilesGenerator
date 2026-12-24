@@ -19,12 +19,12 @@ import (
 func TestAKitWrittenThroughALinkedFolderFindsItsFiles(t *testing.T) {
 	set := apiSet(t, []apiFile{{disk: "a.txt", outcome: manifest.OutcomeAccept}})
 	root := t.TempDir()
-	real := filepath.Join(root, "deep", "real", "kits")
-	if err := os.MkdirAll(real, 0o755); err != nil {
+	target := filepath.Join(root, "deep", "real", "kits")
+	if err := os.MkdirAll(target, 0o755); err != nil {
 		t.Fatal(err)
 	}
 	link := filepath.Join(root, "kits")
-	if err := os.Symlink(real, link); err != nil {
+	if err := os.Symlink(target, link); err != nil {
 		t.Fatal(err)
 	}
 
@@ -35,14 +35,14 @@ func TestAKitWrittenThroughALinkedFolderFindsItsFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Join(real, byName, "a.txt")); err == nil {
-		t.Fatalf("the way between the names, %s, finds the file from %s, so the link changes nothing here", byName, real)
+	if _, err := os.Stat(filepath.Join(target, byName, "a.txt")); err == nil {
+		t.Fatalf("the way between the names, %s, finds the file from %s, so the link changes nothing here", byName, target)
 	}
 
 	if _, _, err := writeKit(t, set, map[string]string{"output": link, "method": "PUT"}); err != nil {
 		t.Fatal(err)
 	}
-	kit, err := os.ReadFile(filepath.Join(real, "manifest-api.curl"))
+	kit, err := os.ReadFile(filepath.Join(target, "manifest-api.curl"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55,7 +55,7 @@ func TestAKitWrittenThroughALinkedFolderFindsItsFiles(t *testing.T) {
 	if held == "" {
 		t.Fatalf("the kit holds no file to upload:\n%s", kit)
 	}
-	if _, err := os.Stat(filepath.Join(real, filepath.FromSlash(held))); err != nil {
+	if _, err := os.Stat(filepath.Join(target, filepath.FromSlash(held))); err != nil {
 		t.Errorf("the kit holds %s, which from the folder the link leads to finds nothing: %v", held, err)
 	}
 }

@@ -66,11 +66,11 @@ func npmPinsOf(t *testing.T, python string, texts map[string]string) (map[string
 func TestTheToolVersionCheckReadsNpmInstallAsACommand(t *testing.T) {
 	python := pythonForGate(t)
 
-	real, failure := npmPinsOf(t, python, nil)
+	found, failure := npmPinsOf(t, python, nil)
 	if failure != "" {
 		t.Fatalf("the weekly check fails on the workflows as they are: %s", failure)
 	}
-	if len(real) == 0 {
+	if len(found) == 0 {
 		t.Fatal("the weekly check found no npm pin in the workflows, so it would compare nothing with the registry")
 	}
 
@@ -128,7 +128,7 @@ func TestTheToolVersionCheckReadsNpmInstallAsACommand(t *testing.T) {
 			}
 		}
 	}
-	t.Logf("%d npm pin(s) in the workflows: %v", len(real), real)
+	t.Logf("%d npm pin(s) in the workflows: %v", len(found), found)
 }
 
 // One check that fails does not hide the others.

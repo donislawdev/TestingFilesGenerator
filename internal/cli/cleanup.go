@@ -130,6 +130,14 @@ func recordOf(path, name string) (record []string, notOurs string) {
 	return append(record, full), ""
 }
 
+// What the preview says a run with --yes would do with a file, and why a file
+// that is not there is left out of it.
+const (
+	wouldRemove = "would-remove"
+	wouldKeep   = "would-keep"
+	alreadyGone = "it is already gone"
+)
+
 // previewCleanup lists what a run with --yes would remove, and removes nothing.
 func previewCleanup(cands []audit.Candidate, run cleanupRun) int {
 	force := run.force
@@ -139,9 +147,9 @@ func previewCleanup(cands []audit.Candidate, run cleanupRun) int {
 		for _, c := range cands {
 			e := cleanupEntry{Path: c.Path, State: string(c.Disposition)}
 			if c.Removable(force) {
-				e.Action = "would-remove"
+				e.Action = wouldRemove
 			} else {
-				e.Action, e.Reason = "would-keep", skipNote(c, force)
+				e.Action, e.Reason = wouldKeep, skipNote(c, force)
 			}
 			report.Files = append(report.Files, e)
 			report.WouldRemove += boolToInt(c.Removable(force))
@@ -183,17 +191,17 @@ func previewRecord(cands []audit.Candidate, run cleanupRun) []cleanupEntry {
 	}
 	entries := make([]cleanupEntry, 0, len(run.record))
 	for i, p := range run.record {
-		e := cleanupEntry{Path: p, Action: "would-remove"}
+		e := cleanupEntry{Path: p, Action: wouldRemove}
 		switch {
 		case staying > 0:
-			e.Action, e.Reason = "would-keep", keptBecause(i, staying)
+			e.Action, e.Reason = wouldKeep, keptBecause(i, staying)
 		case i > 0 && isGone(p):
-			e.Action, e.Reason = "would-keep", "it is already gone"
+			e.Action, e.Reason = wouldKeep, alreadyGone
 		}
 		entries = append(entries, e)
 	}
 	if run.notOurs != "" {
-		entries = append(entries, cleanupEntry{Path: run.notOurs, Action: "would-keep", Reason: notOursReason})
+		entries = append(entries, cleanupEntry{Path: run.notOurs, Action: wouldKeep, Reason: notOursReason})
 	}
 	return entries
 }
@@ -207,7 +215,7 @@ func sayRecord(w io.Writer, record []cleanupEntry, gone, kept string) {
 	}
 	fmt.Fprintln(w, "After them, because of --with-manifest:")
 	for _, e := range record {
-		if e.Action == "removed" || e.Action == "would-remove" {
+		if e.Action == "removed" || e.Action == wouldRemove {
 			fmt.Fprintf(w, "  %s %s\n", gone, core.Shown(e.Path))
 			continue
 		}
@@ -351,7 +359,7 @@ func countRemovable(cands []audit.Candidate, force bool) int {
 func skipNote(c audit.Candidate, force bool) string {
 	switch c.Disposition {
 	case audit.Absent:
-		return "it is already gone"
+		return alreadyGone
 	case audit.Changed:
 		if !force {
 			return "it has changed since it was written, so it may not be ours. Pass --force to remove it anyway"
@@ -424,7 +432,7 @@ func removeRecord(record []string, errOut io.Writer) ([]cleanupEntry, int) {
 			continue
 		}
 		if i > 0 && errors.Is(err, os.ErrNotExist) {
-			entries[i].Action, entries[i].Reason = "kept", "it is already gone"
+			entries[i].Action, entries[i].Reason = "kept", alreadyGone
 			continue
 		}
 		what := "the manifest"

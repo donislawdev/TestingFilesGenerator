@@ -394,7 +394,7 @@ func rail(items ...fyne.CanvasObject) fyne.CanvasObject {
 // railOf is the rail of a work screen, in one order on all of them: Donate
 // and GitHub, then a divider and the screen's own buttons that run nothing -
 // Add a batch - when it has any, and the ways to the other screens.
-func railOf(h Host, own []fyne.CanvasObject, links []fyne.CanvasObject) fyne.CanvasObject {
+func railOf(h Host, own, links []fyne.CanvasObject) fyne.CanvasObject {
 	items := outwardButtons(h)
 	if len(own) > 0 {
 		items = append(append(items, parts.Divider()), own...)

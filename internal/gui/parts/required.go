@@ -129,13 +129,13 @@ func (h headingLine) MinSize(objects []fyne.CanvasObject) fyne.Size {
 		if !o.Visible() {
 			continue
 		}
-		min := o.MinSize()
+		least := o.MinSize()
 		if !first {
 			size.Width += gapBefore(o)
 		}
 		first = false
-		size.Width += min.Width
-		size.Height = fyne.Max(size.Height, min.Height)
+		size.Width += least.Width
+		size.Height = fyne.Max(size.Height, least.Height)
 	}
 	return size
 }
@@ -147,13 +147,13 @@ func (h headingLine) Layout(objects []fyne.CanvasObject, size fyne.Size) {
 		if !o.Visible() {
 			continue
 		}
-		min := o.MinSize()
+		least := o.MinSize()
 		if !first {
 			x += gapBefore(o)
 		}
 		first = false
-		o.Resize(min)
-		o.Move(fyne.NewPos(x, (size.Height-min.Height)/2))
-		x += min.Width
+		o.Resize(least)
+		o.Move(fyne.NewPos(x, (size.Height-least.Height)/2))
+		x += least.Width
 	}
 }

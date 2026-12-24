@@ -296,7 +296,7 @@ func TestAMenuShowsItsArrowInTheAccent(t *testing.T) {
 		t.Errorf("a menu draws its arrow in %q, not in the accent", got)
 	}
 	menu.Disable()
-	if got := arrowColourOf(t, menu); got == theme.ColorNamePrimary {
+	if arrowColourOf(t, menu) == theme.ColorNamePrimary {
 		t.Error("a disabled menu still draws its arrow in the accent, so it looks live")
 	}
 }

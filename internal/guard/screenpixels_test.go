@@ -815,7 +815,7 @@ const markupLinesShown = 20
 // file. On a CI runner there is nothing to git diff, so the first line was the
 // entire evidence available - which is how O115 sat open with a difference
 // nobody could see the shape of. A failure has to be readable where it happens.
-func differingLines(want, got string, cap int) (string, int) {
+func differingLines(want, got string, shown int) (string, int) {
 	wantLines, gotLines := strings.Split(want, "\n"), strings.Split(got, "\n")
 	var b strings.Builder
 	total := 0
@@ -831,13 +831,13 @@ func differingLines(want, got string, cap int) (string, int) {
 			continue
 		}
 		total++
-		if total <= cap {
+		if total <= shown {
 			fmt.Fprintf(&b, "  line %d\n    stored: %s\n    now:    %s\n",
 				i+1, strings.TrimSpace(w), strings.TrimSpace(g))
 		}
 	}
-	if total > cap {
-		fmt.Fprintf(&b, "  ... and %d more line(s) not shown\n", total-cap)
+	if total > shown {
+		fmt.Fprintf(&b, "  ... and %d more line(s) not shown\n", total-shown)
 	}
 	return b.String(), total
 }

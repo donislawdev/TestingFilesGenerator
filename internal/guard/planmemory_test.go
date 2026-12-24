@@ -314,7 +314,7 @@ func TestOffWeighsNothing(t *testing.T) {
 		runtime.ReadMemStats(&after)
 		return after.NumForcedGC - before.NumForcedGC
 	}
-	if n := collections(core.Memory{}); n == 0 {
+	if collections(core.Memory{}) == 0 {
 		t.Fatal("planning under auto asked for no collection, so this cannot tell off from auto")
 	}
 	if n := collections(core.MemoryOff()); n != 0 {

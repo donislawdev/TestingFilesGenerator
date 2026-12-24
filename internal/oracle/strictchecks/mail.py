@@ -432,6 +432,15 @@ def eml_leaf(kind, params, headers, body, eol, s, found):
         found["texts"].append(eml_text(kind, params, headers, body, s))
 
 
+def eml_transfer(body, s):
+    """The bytes a text part stands for, out of the encoding text_encoding orders."""
+    if s["text_encoding"] == "quoted-printable":
+        return eml_unquote(body, b"\r\n" if s["line_endings"] == "crlf" else b"\n")
+    if s["text_encoding"] == "base64":
+        return eml_base64_text(body, b"\r\n" if s["line_endings"] == "crlf" else b"\n")
+    return body
+
+
 def eml_text(kind, params, headers, body, s):
     """A text part in the character set and the encoding text_encoding orders,
     with the line in Polish - and in Japanese where the character set has it -
@@ -441,18 +450,11 @@ def eml_text(kind, params, headers, body, s):
     if params.get("charset") != charset or headers.get("Content-Transfer-Encoding") != encoding:
         fail(f"a {kind} part says charset {params.get('charset')} in {headers.get('Content-Transfer-Encoding')}, "
              f"and text_encoding={encoding} with charset={s['charset']} makes {charset} in {encoding}")
-    eol = "\r\n" if s["line_endings"] == "crlf" or encoding == "base64" else "\n"
-    if encoding == "quoted-printable":
-        raw = eml_unquote(body, eol.encode())
-    elif encoding == "base64":
-        raw = eml_base64_text(body, b"\r\n" if s["line_endings"] == "crlf" else b"\n")
-    else:
-        raw = body
-    text = raw.decode(EML_CODECS[charset])
+    text = eml_transfer(body, s).decode(EML_CODECS[charset])
     wide = encoding != "7bit"
     if (EML_POLISH in text) != wide or ("日本語" in text) != (wide and charset == "utf-8"):
         fail(f"the {kind} part does not carry the line text_encoding={encoding} with charset={s['charset']} makes")
-    for line in text.split(eol):
+    for line in text.split("\r\n" if s["line_endings"] == "crlf" or encoding == "base64" else "\n"):
         if line.startswith(("From ", "--")) or line == ".":
             fail(f"a line of the {kind} part starts the way a boundary, an mbox file or SMTP reads: {line[:20]!r}")
     return {"kind": "text", "type": kind, "text": text}
@@ -531,14 +533,26 @@ def eml_name_of(kind, params, headers, s, disposition):
     return name
 
 
+def eml_extended_name(dparams, s):
+    """A name written in RFC 2231 form, in one parameter or in numbered parts."""
+    from urllib.parse import unquote
+
+    style = s["filename_style"]
+    if s["headers"] != "encoded" or style == "rfc2047":
+        fail(f"filename_style={style} with headers={s['headers']} writes the name in RFC 2231 form")
+    parts = [k for k in dparams if k.startswith("filename")]
+    joined = "".join(dparams[k] for k in sorted(parts, key=lambda k: (int(re.sub(r"\D", "", k) or 0), k)))
+    if not joined.startswith("UTF-8''"):
+        fail(f"an RFC 2231 name does not say UTF-8: {joined[:30]!r}")
+    return unquote(joined[len("UTF-8''"):], encoding="utf-8", errors="strict")
+
+
 def eml_file_name(kind, params, dparams, s):
     """The name of an attached file, read from where filename_style says it is
     and nowhere else, decoded the way it says it is written - or none."""
-    from urllib.parse import unquote
-
     style, encoded = s["filename_style"], s["headers"] == "encoded"
     in_type = "name" in params
-    in_disposition = sorted(k for k in dparams if k.startswith("filename"))
+    in_disposition = [k for k in dparams if k.startswith("filename")]
     want_type = style in ("rfc2047", "both", "content-type")
     want_disposition = style in ("rfc2231", "rfc2047", "both")
     if in_type != want_type or bool(in_disposition) != want_disposition:
@@ -550,17 +564,13 @@ def eml_file_name(kind, params, dparams, s):
     if in_disposition == ["filename"]:
         names.append(eml_quoted(dparams["filename"], encoded and style == "rfc2047"))
     elif in_disposition:
-        if not encoded or style == "rfc2047":
-            fail(f"filename_style={style} with headers={s['headers']} writes the name in RFC 2231 form")
-        joined = "".join(dparams[k] for k in sorted(in_disposition, key=lambda k: int(re.sub(r"\D", "", k) or 0)))
-        if not joined.startswith("UTF-8''"):
-            fail(f"an RFC 2231 name does not say UTF-8: {joined[:30]!r}")
-        names.append(unquote(joined[len("UTF-8''"):], encoding="utf-8", errors="strict"))
+        names.append(eml_extended_name(dparams, s))
     if style == "none":
         return None
-    if len(set(names)) != 1:
+    said = set(names)
+    if len(said) != 1:
         fail(f"the {kind} part has two names: {names}")
-    return names[0]
+    return said.pop()
 
 
 def eml_quoted(value, encoded):

@@ -107,7 +107,7 @@ func TestADamageThatWouldChangeNothingStopsTheFile(t *testing.T) {
 	if _, err := w.Write(source); err != nil {
 		t.Fatalf("writing: %v", err)
 	}
-	if idle := chain.Idle(streams); idle == "" {
+	if chain.Idle(streams) == "" {
 		t.Fatal("every byte was already zero and the chain reports nothing idle")
 	}
 }

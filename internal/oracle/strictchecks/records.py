@@ -5,6 +5,46 @@ import re
 from strictchecks.verdict import fail, ok
 
 
+def json_layout(text, records, layout):
+    """The lines of the document add up to the layout ordered. Each layout has
+    its own arithmetic of lines, and every one of them is something a truncated
+    or mis-indented record breaks."""
+    newlines = text.count("\n")
+    if layout == "minified":
+        if newlines:
+            fail(f"minified was ordered and the document holds {newlines} newline(s)")
+    elif layout == "indented":
+        body = newlines - 2
+        if body <= 0 or body % records:
+            fail(f"{records} indented records over {newlines} lines, "
+                 f"which is not a whole number of lines each")
+        per = body // records
+        if per < 5:
+            fail(f"an indented record takes {per} line(s), which is not opened out at all")
+    elif layout == "record-per-line":
+        if newlines != records + 2:
+            fail(f"{records} records over {newlines} lines - one record per line was ordered")
+    else:
+        fail(f"the json check was told formatting={layout!r}, which is not a layout this tool writes")
+
+
+JSON_KINDS = {type(None): "null", bool: "bool", int: "number", float: "number", str: "string", list: "array", dict: "object"}
+
+
+def json_records(doc):
+    """The keys every record carries, and the kinds of value met in them."""
+    kinds, keys = set(), None
+    for number, record in enumerate(doc, start=1):
+        if not isinstance(record, dict):
+            fail(f"record {number} is {type(record).__name__} rather than an object")
+        if keys is None:
+            keys = set(record)
+        elif set(record) != keys:
+            fail(f"record {number} has the keys {sorted(record)} and record 1 has {sorted(keys)}")
+        kinds |= {JSON_KINDS[type(value)] for value in record.values()}
+    return keys, kinds
+
+
 def check_json(data, settings=None):
     """The document is an array of records, laid out the way it was ordered.
 
@@ -41,54 +81,9 @@ def check_json(data, settings=None):
     if not doc:
         fail("the array is empty")
 
-    # Each layout has its own arithmetic of lines, and every one of them is
-    # something a truncated or mis-indented record breaks.
-    layout = (settings or {}).get("formatting", "record-per-line")
-    newlines = text.count("\n")
-    if layout == "minified":
-        if newlines:
-            fail(f"minified was ordered and the document holds {newlines} newline(s)")
-        if text.endswith("\n"):
-            fail("minified was ordered and the document ends with a newline")
-    elif layout == "indented":
-        body = newlines - 2
-        if body <= 0 or body % len(doc):
-            fail(f"{len(doc)} indented records over {newlines} lines, "
-                 f"which is not a whole number of lines each")
-        per = body // len(doc)
-        if per < 5:
-            fail(f"an indented record takes {per} line(s), which is not opened out at all")
-    elif layout == "record-per-line":
-        if newlines != len(doc) + 2:
-            fail(f"{len(doc)} records over {newlines} lines - one record per line was ordered")
-    else:
-        fail(f"the json check was told formatting={layout!r}, which is not a layout this tool writes")
-
-    kinds = set()
-    keys = None
-    for number, record in enumerate(doc, start=1):
-        if not isinstance(record, dict):
-            fail(f"record {number} is {type(record).__name__} rather than an object")
-        if keys is None:
-            keys = set(record)
-        elif set(record) != keys:
-            fail(f"record {number} has the keys {sorted(record)} and record 1 has {sorted(keys)}")
-        for value in record.values():
-            if value is None:
-                kinds.add("null")
-            elif isinstance(value, bool):
-                kinds.add("bool")
-            elif isinstance(value, (int, float)):
-                kinds.add("number")
-            elif isinstance(value, str):
-                kinds.add("string")
-            elif isinstance(value, list):
-                kinds.add("array")
-            elif isinstance(value, dict):
-                kinds.add("object")
-
-    wanted = {"null", "bool", "number", "string", "array", "object"}
-    missing = wanted - kinds
+    json_layout(text, len(doc), (settings or {}).get("formatting", "record-per-line"))
+    keys, kinds = json_records(doc)
+    missing = set(JSON_KINDS.values()) - kinds
     if missing:
         fail(f"no record carries a value of type {', '.join(sorted(missing))} - "
              "the point of a JSON fixture is that a parser meets every type")
@@ -105,6 +100,32 @@ AMOUNT = r"[0-9]{6}\.[0-9]{2}"
 BOOL = r"true|false"
 
 
+def record_opens(lines, i, opener, count):
+    """The lines that open record number count, and where the next one stands."""
+    for pattern in opener:
+        if i >= len(lines):
+            fail(f"record {count} ends while it is still opening")
+        m = re.fullmatch(pattern, lines[i])
+        if not m:
+            fail(f"line {i + 1} is {lines[i]!r} and a record opens with {pattern!r}")
+        if m.groups() and int(m.group(1)) != count:
+            fail(f"record {count} carries the number {m.group(1)} - the numbering skips")
+        i += 1
+    return i
+
+
+def record_field(lines, i, patterns, count, name):
+    """The lines of one field, and where the next one stands."""
+    for pattern in patterns:
+        if i >= len(lines):
+            fail(f"record {count} ends before its {name} field")
+        if not re.fullmatch(pattern, lines[i]):
+            fail(f"record {count}: line {i + 1} is {lines[i]!r} and the {name} "
+                 f"field should read {pattern!r}")
+        i += 1
+    return i
+
+
 def scan_records(lines, start, opener, field_line):
     """Walk record blocks and return how many there were.
 
@@ -117,23 +138,9 @@ def scan_records(lines, start, opener, field_line):
     i = start
     while i < len(lines):
         count += 1
-        for pattern in opener:
-            if i >= len(lines):
-                fail(f"record {count} ends while it is still opening")
-            m = re.fullmatch(pattern, lines[i])
-            if not m:
-                fail(f"line {i + 1} is {lines[i]!r} and a record opens with {pattern!r}")
-            if m.groups() and int(m.group(1)) != count:
-                fail(f"record {count} carries the number {m.group(1)} - the numbering skips")
-            i += 1
+        i = record_opens(lines, i, opener, count)
         for name in RECORD_FIELDS[1:]:
-            for pattern in field_line(name):
-                if i >= len(lines):
-                    fail(f"record {count} ends before its {name} field")
-                if not re.fullmatch(pattern, lines[i]):
-                    fail(f"record {count}: line {i + 1} is {lines[i]!r} and the {name} "
-                         f"field should read {pattern!r}")
-                i += 1
+            i = record_field(lines, i, field_line(name), count, name)
     if count < 1:
         fail("the document carries no records")
     return count

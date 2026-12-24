@@ -381,7 +381,7 @@ func (s *Fields) listen(setting string, control fyne.CanvasObject) {
 	// wired, so a listener asked for after the field exists still hears it -
 	// and so does the address, so a control registered again reports under
 	// the address it has now.
-	report := func(_ string, at string) {
+	report := func(_, at string) {
 		if s.tell != nil {
 			s.tell(at)
 		}

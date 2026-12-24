@@ -212,8 +212,8 @@ func (m *message) html(o *out) {
 // raw, append-junk:bytes=64 was read back as bytesd. The other encodings have
 // no soft break, so there the label is broken at its spaces into lines of at
 // most lineWidth, under the 78 characters RFC 5322 asks a line to keep to.
-func (m *message) labelText(open, close, eol string) string {
-	line := open + m.label + close
+func (m *message) labelText(open, end, eol string) string {
+	line := open + m.label + end
 	if m.s.encoding == QuotedPrintable {
 		return frameLine(m.s, line) + eol
 	}

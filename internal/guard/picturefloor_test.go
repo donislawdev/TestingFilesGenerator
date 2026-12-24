@@ -61,7 +61,7 @@ func TestAFileTooSmallForItsPicturesIsRefusedBeforeAnyIsMade(t *testing.T) {
 		carriers++
 		t.Run(d.ID, func(t *testing.T) {
 			many := map[string]string{pic.Count: strconv.Itoa(archive.MaxMembers)}
-			if floor := floorRefusal(t, d, many, 64<<10); floor == nil {
+			if floorRefusal(t, d, many, 64<<10) == nil {
 				t.Fatal("the plan did not refuse in time")
 			}
 			edge := map[string]string{pic.Count: strconv.Itoa(pic.ExactUpTo)}

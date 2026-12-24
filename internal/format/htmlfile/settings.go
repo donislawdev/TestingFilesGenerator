@@ -215,15 +215,15 @@ func refused(props map[string]string, key string, reason core.Said) error {
 	return &format.PropertyValueError{Format: "html", Key: key, Value: props[key], Reason: reason}
 }
 
-// wholeNumber reads a setting that is a count from 0 to max, 0 when it is not
+// wholeNumber reads a setting that is a count from 0 to most, 0 when it is not
 // set. The sentence comes from the caller, for the reason refused gives.
-func wholeNumber(props map[string]string, key string, max int, reason core.Said) (int, error) {
+func wholeNumber(props map[string]string, key string, most int, reason core.Said) (int, error) {
 	v, ok := props[key]
 	if !ok || v == "" {
 		return 0, nil
 	}
 	n, err := strconv.Atoi(v)
-	if err != nil || n < 0 || n > max {
+	if err != nil || n < 0 || n > most {
 		return 0, &format.PropertyValueError{Format: "html", Key: key, Value: v, Reason: reason}
 	}
 	return n, nil

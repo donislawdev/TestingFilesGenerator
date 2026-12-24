@@ -112,7 +112,7 @@ func TestARasterCoversWhatItsOutlineEncloses(t *testing.T) {
 	}
 	// Within one step of 255: the corner is a quarter of 255, which has no
 	// whole value, and the rasteriser rounds where this table truncates.
-	close := func(a, b [6][6]uint8) bool {
+	near := func(a, b [6][6]uint8) bool {
 		for y := range a {
 			for x := range a[y] {
 				d := int(a[y][x]) - int(b[y][x])
@@ -124,7 +124,7 @@ func TestARasterCoversWhatItsOutlineEncloses(t *testing.T) {
 		return true
 	}
 	for _, reverse := range []bool{false, true} {
-		if g := got(square(reverse)); !close(g, want) {
+		if g := got(square(reverse)); !near(g, want) {
 			t.Errorf("reverse=%t: coverage\n%v\nwant\n%v", reverse, g, want)
 		}
 	}
@@ -153,7 +153,7 @@ func TestARasterCoversWhatItsOutlineEncloses(t *testing.T) {
 	shifted.LineTo(5*raster.One+half, 1*raster.One+half)
 	shifted.LineTo(5*raster.One+half, 4*raster.One+half)
 	shifted.LineTo(2*raster.One+half, 4*raster.One+half)
-	if close(got(shifted), want) {
+	if near(got(shifted), want) {
 		t.Fatal("canary: a square a pixel to the right passed as the square, so the comparison cannot see a misplaced fill")
 	}
 }

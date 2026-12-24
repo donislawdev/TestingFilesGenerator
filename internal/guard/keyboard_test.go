@@ -104,7 +104,7 @@ func TestTheKeyboardStartsARunFromInsideABox(t *testing.T) {
 	waitForManifest(t, host, dir)
 
 	// And the run really happened, read off the disk rather than off the screen.
-	if got := len(filesIn(t, dir)); got == 0 {
+	if len(filesIn(t, dir)) == 0 {
 		t.Error("Ctrl+Enter was pressed with the keyboard in a box and nothing was written, " +
 			"so the shortcut is registered somewhere the keystroke never reaches")
 	}
@@ -236,7 +236,7 @@ func TestTheKeyboardStartsOnTheFirstFieldOfTheScreen(t *testing.T) {
 			if control == nil {
 				t.Fatalf("this screen has no field called %q", want.label)
 			}
-			if any, ok := focused.(fyne.CanvasObject); !ok || any != control {
+			if object, ok := focused.(fyne.CanvasObject); !ok || object != control {
 				t.Errorf("the keyboard is on %s and %q is the first field of %s",
 					describeFocusable(focused), want.label, want.tab)
 			}

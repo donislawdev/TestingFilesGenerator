@@ -308,7 +308,7 @@ targets:
 	}
 
 	var out, errOut bytes.Buffer
-	if code := cli.Run(context.Background(), []string{"validate", path, "--json"}, &out, &errOut); code == cli.ExitOK {
+	if cli.Run(context.Background(), []string{"validate", path, "--json"}, &out, &errOut) == cli.ExitOK {
 		t.Fatalf("this recipe was meant to be refused, and validate was happy with it")
 	}
 
@@ -505,7 +505,7 @@ func TestEveryAddressTheReportCarriesSaysWhereItIs(t *testing.T) {
 			t.Fatal(err)
 		}
 		var out, errOut bytes.Buffer
-		if code := cli.Run(context.Background(), []string{"validate", path, "--json"}, &out, &errOut); code == cli.ExitOK {
+		if cli.Run(context.Background(), []string{"validate", path, "--json"}, &out, &errOut) == cli.ExitOK {
 			t.Fatalf("this recipe was meant to be refused and validate was happy with it:\n%s", out.String())
 		}
 		var parsed struct {
@@ -626,7 +626,7 @@ func TestARefusalFromBelowTheReaderArrivesInItsThreeParts(t *testing.T) {
 			}
 
 			var out, errOut bytes.Buffer
-			if code := cli.Run(context.Background(), []string{"validate", path, "--json"}, &out, &errOut); code == cli.ExitOK {
+			if cli.Run(context.Background(), []string{"validate", path, "--json"}, &out, &errOut) == cli.ExitOK {
 				t.Fatalf("this recipe was meant to be refused:\n%s", out.String())
 			}
 			var report struct {

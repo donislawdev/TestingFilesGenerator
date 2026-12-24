@@ -75,7 +75,7 @@ func TestOneRefusalMarksItsBoxOnBothScreens(t *testing.T) {
 			pressNamed(t, body, text.ButtonPreview())
 			screen.Settled()
 
-			if saying := saidBy(t, fields, c.setting); saying == "" {
+			if saidBy(t, fields, c.setting) == "" {
 				t.Errorf("nothing is marked at %q on the screen that draws one batch.\n"+
 					"Reason: this screen names its boxes without a position, so a refusal that\n"+
 					"arrives carrying one has to have it dropped again. Getting that backwards is\n"+
@@ -98,7 +98,7 @@ func TestOneRefusalMarksItsBoxOnBothScreens(t *testing.T) {
 			pressNamed(t, body, text.ButtonPreview())
 			screen.Settled()
 
-			if saying := saidBy(t, fields, c.onBatchScreen); saying == "" {
+			if saidBy(t, fields, c.onBatchScreen) == "" {
 				t.Errorf("nothing is marked at %q on the screen that draws several batches.\n"+
 					"Reason: with twenty batches on screen a refusal that names only the setting\n"+
 					"points at all of them, so the run stops and the form says nothing about which\n"+
@@ -127,7 +127,7 @@ func TestARefusalAboutTheManifestNameMarksTheManifestBox(t *testing.T) {
 	pressNamed(t, body, text.ButtonPreview())
 	screen.Settled()
 
-	if saying := saidBy(t, fields, recipe.KeyOutputManifest); saying == "" {
+	if saidBy(t, fields, recipe.KeyOutputManifest) == "" {
 		t.Errorf("nothing is marked at %q.\nReason: the manifest name is checked by the same\n"+
 			"function as a file name, and calling both of them \"name\" leaves this refusal with\n"+
 			"no box on a screen that has one for it.\n%s", recipe.KeyOutputManifest, allSaid(fields))
@@ -160,7 +160,7 @@ func TestARefusalAboutTheRunItselfKeepsItsWholeAddress(t *testing.T) {
 	pressNamed(t, body, text.ButtonPreview())
 	screen.Settled()
 
-	if saying := saidBy(t, fields, "output.dir"); saying == "" {
+	if saidBy(t, fields, "output.dir") == "" {
 		t.Errorf("nothing is marked at %q.\nReason: this screen takes the position off an address\n"+
 			"so that a refusal about its one target lands on the right box. An address that names\n"+
 			"no target has no position to take off, and cutting it anyway leaves a key nothing\n"+

@@ -123,10 +123,10 @@ func (b *buttonRow) Layout(objects []fyne.CanvasObject, size fyne.Size) {
 			top = (size.Height - height) / 2
 		}
 		for _, o := range line {
-			min := o.MinSize()
-			o.Resize(min)
-			o.Move(fyne.NewPos(x, top+(height-min.Height)/2))
-			x += min.Width + GapButtons
+			least := o.MinSize()
+			o.Resize(least)
+			o.Move(fyne.NewPos(x, top+(height-least.Height)/2))
+			x += least.Width + GapButtons
 		}
 		top += height + GapButtonRows
 	}

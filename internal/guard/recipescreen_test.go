@@ -78,7 +78,7 @@ func TestEveryRefusalAboutABatchMarksTheBoxOfThatBatch(t *testing.T) {
 			// defect and was reported on 2026-08-18.
 			for _, setting := range []string{recipe.KeyID, recipe.KeySize} {
 				want := recipe.TargetAddress(c.wantMarked, setting)
-				if saying := saidBy(t, fields, want); saying == "" {
+				if saidBy(t, fields, want) == "" {
 					t.Errorf("nothing is marked at %q, so the refusal about the empty batch\n"+
 						"has no box and went to the foot of the form.\n%s",
 						want, allSaid(fields))
@@ -551,7 +551,7 @@ func TestARefusalAboutTheWholeRunMarksTheBatchThatCausedIt(t *testing.T) {
 	screen.Settled()
 
 	want := recipe.TargetAddress(2, recipe.KeyCount)
-	if saying := saidBy(t, fields, want); saying == "" {
+	if saidBy(t, fields, want) == "" {
 		t.Errorf("nothing is marked at %q, so the refusal about the ceiling went to the foot\n"+
 			"of the form. The ceiling is a fact about the run, but the box somebody can change\n"+
 			"belongs to a batch - and with twenty batches on screen, an unmarked refusal does\n"+

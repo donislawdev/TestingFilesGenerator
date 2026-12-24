@@ -3,6 +3,7 @@
 import re
 
 from strictchecks.carried import inline_size, picture_verdict
+from strictchecks.text import OpenElements, ampersands_escaped
 from strictchecks.verdict import fail, ok
 
 
@@ -43,22 +44,19 @@ HTML_INTERNATIONAL = [
 ]
 
 
-def html_settings(text, shape, settings, nl):
-    """What nesting, characters and elements ordered is in the file.
+# A name is read whole or not at all (the ++), so a page of many unclosed tags
+# is not read again from every letter of every name. A hyphen belongs to a name
+# since the catalogue carries a custom element, and a name cut at it would still
+# balance - <tfg> opened and closed - so the cut would never show.
+HTML_TAG = re.compile(r"<(/?)([a-zA-Z][a-zA-Z0-9-]*+)([^>]*)>")
 
-    Read from the TEXT rather than from a tree, for the reason the shape check
-    gives: a tolerant parser builds a tree out of anything, and the two readers
-    measured with the deepest pages either flatten the levels (Chromium) or
-    drop them (libxml2), so a tree would report something other than the file.
-    nl is what ends a line of the page, nothing when it is one line.
-    """
-    # ASCII digits and the declared range, checked before int(): str.isdigit
-    # also says yes to "²", which int() then refuses with a traceback instead
-    # of a verdict (review of #177).
-    nesting = settings.get("nesting", "0")
-    if not re.fullmatch(r"[0-9]{1,6}", nesting) or int(nesting) > 100000:
-        fail(f"the html check was told nesting={nesting!r}, which is not a whole number from 0 to 100000")
-    want = int(nesting)
+
+HTML_ENTITY = re.compile(r"&(?:[a-zA-Z][a-zA-Z0-9]{1,31}|#[0-9]+|#x[0-9a-fA-F]+);")
+
+
+def html_content(text, shape, settings, nl):
+    """What stands inside the levels nesting orders: the body of the page or
+    the fragment, without the style sheet and the label in front of it."""
     body = text
     if shape == "document":
         start = text.find("<body>" + nl)
@@ -78,6 +76,11 @@ def html_settings(text, shape, settings, nl):
         if label_end < 0:
             fail("the label heading is opened and never closed on its line")
         body = body[label_end + len("</h1>" + nl):]
+    return body
+
+
+def html_levels(body, want, nl):
+    """As many levels opened in a row and closed in a row as nesting orders."""
     div_open, div_close = "<div>" + nl, "</div>" + nl
     opened = 0
     while body.startswith(div_open, opened * len(div_open)):
@@ -88,11 +91,9 @@ def html_settings(text, shape, settings, nl):
     if opened != want or closed != want:
         fail(f"nesting={want} was ordered and the content opens {opened} levels and closes {closed}")
 
-    # The paragraphs and the pictures are looked for as written, so the style
-    # attributes come off first. That they are there at all is html_styles'
-    # question, asked before this one.
-    bare = re.sub(r' style="[^"]*"', "", text) if settings.get("styles") == "inline" else text
-    chars = settings.get("characters", "ascii")
+
+def html_characters(text, bare, chars):
+    """The characters ordered: every sentence in another script, or ASCII alone."""
     if chars == "international":
         for piece in HTML_INTERNATIONAL:
             if piece not in bare:
@@ -104,24 +105,52 @@ def html_settings(text, shape, settings, nl):
     else:
         fail(f"the html check was told characters={chars!r}, which is not one this tool writes")
 
+
+def html_every_element(text, shape, names):
+    """The catalogue of every element, and every kind of input in it."""
+    wanted = [e for e in HTML_ELEMENTS if e not in HTML_LEFT_OUT]
+    if shape == "fragment":
+        wanted = [e for e in wanted if e not in HTML_PAGE_ONLY]
+    missing = [e for e in wanted if e not in names]
+    if missing:
+        fail(f"elements=every was ordered and the page has no {missing[:8]}")
+    types = set(re.findall(r'<input[^>]*\btype="([a-z-]+)"', text))
+    if any(t not in types for t in HTML_INPUT_TYPES):
+        fail(f"elements=every was ordered and these kinds of input are missing: "
+             f"{[t for t in HTML_INPUT_TYPES if t not in types]}")
+
+
+def html_settings(text, shape, settings, nl):
+    """What nesting, characters and elements ordered is in the file.
+
+    Read from the TEXT rather than from a tree, for the reason the shape check
+    gives: a tolerant parser builds a tree out of anything, and the two readers
+    measured with the deepest pages either flatten the levels (Chromium) or
+    drop them (libxml2), so a tree would report something other than the file.
+    nl is what ends a line of the page, nothing when it is one line.
+    """
+    # ASCII digits and the declared range, checked before int(): str.isdigit
+    # also says yes to "²", which int() then refuses with a traceback instead
+    # of a verdict (review of #177).
+    nesting = settings.get("nesting", "0")
+    if not re.fullmatch(r"[0-9]{1,6}", nesting) or int(nesting) > 100000:
+        fail(f"the html check was told nesting={nesting!r}, which is not a whole number from 0 to 100000")
+    html_levels(html_content(text, shape, settings, nl), int(nesting), nl)
+
+    # The paragraphs and the pictures are looked for as written, so the style
+    # attributes come off first. That they are there at all is html_styles'
+    # question, asked before this one.
+    bare = re.sub(r' style="[^"]*"', "", text) if settings.get("styles") == "inline" else text
+    html_characters(text, bare, settings.get("characters", "ascii"))
+
     elements = settings.get("elements", "basic")
     names = {m.lower() for m in re.findall(r"<([a-zA-Z][a-zA-Z0-9-]*)", text)}
     if elements == "every":
-        wanted = [e for e in HTML_ELEMENTS if e not in HTML_LEFT_OUT]
-        if shape == "fragment":
-            wanted = [e for e in wanted if e not in HTML_PAGE_ONLY]
-        missing = [e for e in wanted if e not in names]
-        if missing:
-            fail(f"elements=every was ordered and the page has no {missing[:8]}")
-        types = set(re.findall(r'<input[^>]*\btype="([a-z-]+)"', text))
-        if any(t not in types for t in HTML_INPUT_TYPES):
-            fail(f"elements=every was ordered and these kinds of input are missing: "
-                 f"{[t for t in HTML_INPUT_TYPES if t not in types]}")
-    elif elements == "basic":
-        if "main" in names or "form" in names:
-            fail("elements=basic was ordered and the page carries the catalogue of every element")
-    else:
+        html_every_element(text, shape, names)
+    elif elements != "basic":
         fail(f"the html check was told elements={elements!r}, which is not one this tool writes")
+    elif "main" in names or "form" in names:
+        fail("elements=basic was ordered and the page carries the catalogue of every element")
     if "script" in names:
         fail("the page carries a script, which no setting of this format writes")
     html_links(bare, settings, nl)
@@ -210,6 +239,18 @@ def html_layout(text, settings):
 HTML_VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
+def html_nested(line, depth, in_pre):
+    """How many elements are open where a line ends, and whether pre is one."""
+    for m in HTML_TAG.finditer(line):
+        closing, name, rest = m.group(1) == "/", m.group(2).lower(), m.group(3)
+        if name in HTML_VOID or rest.endswith("/"):
+            continue
+        if name == "pre":
+            in_pre = not closing
+        depth += -1 if closing else 1
+    return depth, in_pre
+
+
 def html_indentation(text, indented):
     """Every line indented by the elements open where it starts - two spaces a
     level, one level fewer for a line that starts by closing one - or, on a
@@ -220,24 +261,16 @@ def html_indentation(text, indented):
     standard's list of void elements rather than from the generator, so the two
     cannot agree on a wrong one."""
     out, depth, in_pre = [], 0, False
-    tag = re.compile(r"<(/?)([a-zA-Z][a-zA-Z0-9-]*)([^>]*)>")
     for number, line in enumerate(text[:-1].split("\n"), start=1):
-        if in_pre:
-            out.append(line)
-        else:
+        body = line
+        if not in_pre:
             body = line.lstrip(" ")
             lead = depth - 1 if body.startswith("</") else depth
             want = 2 * max(lead, 0) if indented else 0
             if len(line) - len(body) != want:
                 fail(f"line {number} is indented {len(line) - len(body)} spaces where the elements around it make {want}: {body[:40]!r}")
-            out.append(body)
-        for m in tag.finditer(line):
-            closing, name, rest = m.group(1) == "/", m.group(2).lower(), m.group(3)
-            if name in HTML_VOID or rest.endswith("/"):
-                continue
-            if name == "pre":
-                in_pre = not closing
-            depth += -1 if closing else 1
+        out.append(body)
+        depth, in_pre = html_nested(line, depth, in_pre)
     return "\n".join(out) + "\n"
 
 
@@ -257,6 +290,33 @@ HTML_LINK_HOST = re.compile(r"^(?:[a-z]+:)?//([^/:?#]+)")
 HTML_LINK_HOSTS = {"example.com", "example.net", "example.org"}
 
 
+def html_listed(text, want, nl):
+    """The addresses in the list of links, which holds links and nothing else."""
+    head = '<ul id="tfg-links">' + nl
+    start = text.find(head)
+    if want == 0:
+        if start >= 0:
+            fail("links=0 was ordered and the page carries a list of links")
+        return []
+    if start < 0:
+        fail(f"links={want} was ordered and the page has no list of links")
+    end = text.find("</ul>" + nl, start)
+    if end < 0:
+        fail(f"links={want} was ordered and the list of links is never closed")
+    # Read item by item, a list closed only at the end of the page carried
+    # every block inside it and still counted right, in the two layouts no
+    # indentation is checked in (review of #185). Matches that do not overlap
+    # and add up to the whole list are the whole list.
+    inside = text[start + len(head):end]
+    items, covered = [], 0
+    for m in re.finditer(r'<li><a href="([^"]*)"[^>]*>[^<]+</a></li>' + re.escape(nl), inside):
+        items.append(m.group(1))
+        covered += m.end() - m.start()
+    if covered != len(inside):
+        fail(f"links={want} was ordered and the list of links holds something other than links")
+    return items
+
+
 def html_links(text, settings, nl):
     """The links links= ordered: a list of them where the list is, the kinds in
     turn, and not one address that could reach a real host.
@@ -267,29 +327,7 @@ def html_links(text, settings, nl):
     if not re.fullmatch(r"[0-9]{1,7}", count) or int(count) > 1000000:
         fail(f"the html check was told links={count!r}, which is not a whole number from 0 to 1000000")
     want = int(count)
-    head = '<ul id="tfg-links">' + nl
-    start = text.find(head)
-    if want == 0:
-        if start >= 0:
-            fail("links=0 was ordered and the page carries a list of links")
-        return
-    if start < 0:
-        fail(f"links={want} was ordered and the page has no list of links")
-    end = text.find("</ul>" + nl, start)
-    if end < 0:
-        fail(f"links={want} was ordered and the list of links is never closed")
-    # The list is its links and nothing else. Read item by item, a list closed
-    # only at the end of the page carried every block inside it and still
-    # counted right, in the two layouts no indentation is checked in (review of
-    # #185). Matches that do not overlap and add up to the whole list are the
-    # whole list.
-    inside = text[start + len(head):end]
-    items, covered = [], 0
-    for m in re.finditer(r'<li><a href="([^"]*)"[^>]*>[^<]+</a></li>' + re.escape(nl), inside):
-        items.append(m.group(1))
-        covered += m.end() - m.start()
-    if covered != len(inside):
-        fail(f"links={want} was ordered and the list of links holds something other than links")
+    items = html_listed(text, want, nl)
     if len(items) != want:
         fail(f"links={want} was ordered and the list carries {len(items)} links")
     for n, href in enumerate(items):
@@ -308,10 +346,69 @@ HTML_STYLED = ["h1", "h2", "p", "ul", "li", "table", "th", "td", "blockquote"]
 HTML_FETCHING_CSS = re.compile(r"url\(|@import|@font-face", re.IGNORECASE)
 
 
-# One declaration, a property and a value. A rule or an attribute without one
-# styles nothing - "p {}", style="" and style=";;" all name an element and say
-# nothing about it (review of #179).
-HTML_DECLARATION = re.compile(r"[a-z-]+\s*:\s*[^;\s]")
+HTML_STYLE = ' style="'
+
+
+def html_declares(css):
+    """Whether a rule or an attribute holds a declaration, a property and a value.
+
+    One without any styles nothing - "p {}", style="" and style=";;" all name an
+    element and say nothing about it (review of #179)."""
+    for part in css.split(";"):
+        pieces = part.split(":")
+        for i, value in enumerate(pieces[1:], start=1):
+            named = re.fullmatch(r"[a-z-]", pieces[i - 1].rstrip()[-1:])
+            if named and (value.strip() or i + 1 < len(pieces)):
+                return True
+    return False
+
+
+# One rule of a sheet, the name it is for and what stands between its braces. A
+# lookbehind and not a group: on one line the brace that ends a rule is all that
+# stands before the next, and a group would eat it and skip every other rule. A
+# rule stops at the brace that opens another, so a sheet of nothing but opening
+# braces is read once and not once from each.
+HTML_RULE = re.compile(r"(?<![a-z0-9-])([a-z0-9]++)\s*+\{([^{}]*+)\}")
+
+
+def html_sheet(text, shape):
+    """The sheet embedded orders: a rule that declares something for every
+    element it is for, where a page or a fragment keeps its sheet."""
+    at = text.rfind("<style>") if shape == "document" else text.find("<style>")
+    sheet = text[at:text.find("</style>", at)]
+    declared = {}
+    for name, body in HTML_RULE.findall(sheet):
+        declared[name] = declared.get(name, False) or html_declares(body)
+    missing = [e for e in HTML_STYLED if not declared.get(e)]
+    if missing:
+        fail(f"styles=embedded was ordered and the sheet has no rule that declares anything for {missing}")
+    if shape == "fragment" and at != 0:
+        fail("styles=embedded was ordered and the sheet is not where a fragment opens")
+    if shape == "document" and not at < text.find("</head>"):
+        fail("styles=embedded was ordered and the sheet is not in the head of the page")
+
+
+def html_style_attributes(text, every):
+    """The attributes inline orders: one that declares something on every
+    element they are for, the catalogue of every element left out."""
+    outside = text
+    if every:
+        outside = text[:text.find("<header>")] + text[text.rfind("</footer>"):]
+    # The attributes are optional in the pattern, so a bare <p> is found and
+    # counted as bare - and the name has to end where they start, so p does
+    # not find pre nor th find thead.
+    tags = re.findall(r"<(" + "|".join(HTML_STYLED) + r")(\s[^>]*)?>", outside)
+    bare = [name for name, rest in tags
+            if not (rest.startswith(HTML_STYLE) and html_declares(rest[len(HTML_STYLE):rest.find('"', len(HTML_STYLE))]))]
+    if not tags or bare:
+        fail(f"styles=inline was ordered and {len(bare)} of {len(tags)} elements it is for carry no style that declares anything: {bare[:6]}")
+
+
+def html_fetches_nothing(text):
+    """No sheet and no style attribute names an address a page would fetch."""
+    for css in re.findall(r"<style>(.*?)</style>", text, re.DOTALL) + re.findall(r' style="([^"]*)"', text):
+        if HTML_FETCHING_CSS.search(css):
+            fail(f"the styles of the page name something to fetch: {css[:80]!r}")
 
 
 def html_styles(text, shape, settings):
@@ -325,68 +422,27 @@ def html_styles(text, shape, settings):
         fail(f"the html check was told styles={styles!r}, which is not one this tool writes")
     every = settings.get("elements") == "every"
     own_sheets = text.count("<style") - (1 if every and shape == "document" else 0)
-    attributes = text.count(' style="')
-    for css in re.findall(r"<style>(.*?)</style>", text, re.DOTALL) + re.findall(r' style="([^"]*)"', text):
-        if HTML_FETCHING_CSS.search(css):
-            fail(f"the styles of the page name something to fetch: {css[:80]!r}")
+    attributes = text.count(HTML_STYLE)
+    html_fetches_nothing(text)
 
     if styles == "none":
         if own_sheets or attributes:
             fail(f"styles=none was ordered and the page carries {own_sheets} style sheets and {attributes} style attributes")
-        return
-    if styles == "embedded":
+    elif styles == "embedded":
         if own_sheets != 1 or attributes:
             fail(f"styles=embedded was ordered and the page carries {own_sheets} style sheets of its own and {attributes} style attributes")
-        at = text.rfind("<style>") if shape == "document" else text.find("<style>")
-        sheet = text[at:text.find("</style>", at)]
-        declared = {}
-        # A lookbehind and not a group: on one line the brace that ends a rule
-        # is all that stands before the next, and a group would eat it and
-        # skip every other rule.
-        for name, body in re.findall(r"(?<![a-z0-9-])([a-z0-9]+)\s*\{([^}]*)\}", sheet):
-            declared[name] = declared.get(name, False) or bool(HTML_DECLARATION.search(body))
-        missing = [e for e in HTML_STYLED if not declared.get(e)]
-        if missing:
-            fail(f"styles=embedded was ordered and the sheet has no rule that declares anything for {missing}")
-        if shape == "fragment" and at != 0:
-            fail("styles=embedded was ordered and the sheet is not where a fragment opens")
-        if shape == "document" and not at < text.find("</head>"):
-            fail("styles=embedded was ordered and the sheet is not in the head of the page")
-        return
-    if own_sheets:
-        fail(f"styles=inline was ordered and the page carries {own_sheets} style sheets of its own")
-    outside = text
-    if every:
-        outside = text[:text.find("<header>")] + text[text.rfind("</footer>"):]
-    # The attributes are optional in the pattern, so a bare <p> is found and
-    # counted as bare - and the name has to end where they start, so p does
-    # not find pre nor th find thead.
-    tags = re.findall(r"<(" + "|".join(HTML_STYLED) + r")(\s[^>]*)?>", outside)
-    bare = [name for name, rest in tags
-            if not (rest.startswith(' style="') and HTML_DECLARATION.search(rest[len(' style="'):rest.find('"', 8)]))]
-    if not tags or bare:
-        fail(f"styles=inline was ordered and {len(bare)} of {len(tags)} elements it is for carry no style that declares anything: {bare[:6]}")
+        html_sheet(text, shape)
+    else:
+        if own_sheets:
+            fail(f"styles=inline was ordered and the page carries {own_sheets} style sheets of its own")
+        html_style_attributes(text, every)
 
 
-def check_html(data, settings):
-    """Balanced, the shape that was ordered, and with real blocks in it.
-
-    HTML is the weakest format in this project for checking, and that is a
-    property of the format rather than of this machine. A parser is required to
-    recover from almost anything, so the tolerant reader beside this one accepts
-    documents nobody would want - "it parsed" is close to no information. This
-    check is written to the specification instead: the void elements below are
-    the HTML5 list, everything else has to close, and an ampersand has to start
-    a real entity reference.
-    """
-    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input",
-            "link", "meta", "param", "source", "track", "wbr"}
-    BLOCKS = {"p", "h1", "h2", "h3", "ul", "ol", "table", "blockquote"}
-
-    settings = settings or {}
-    # Every setting is TOLD, for the reason the shape below gives: a checker that
-    # worked out what was ordered from the file would agree with whatever the
-    # file turned out to be.
+def html_decoded(data, settings):
+    """The text of the file, past the byte order mark when bom asks for one."""
+    # Every setting is TOLD, for the reason check_html gives for the shape: a
+    # checker that worked out what was ordered from the file would agree with
+    # whatever the file turned out to be.
     if settings.get("bom", "false") not in ("true", "false"):
         fail(f"the html check was told bom={settings.get('bom')!r}, which is not true or false")
     mark = b"\xef\xbb\xbf"
@@ -398,9 +454,84 @@ def check_html(data, settings):
         fail("no byte order mark was ordered and the file opens with one")
 
     try:
-        text = data.decode("utf-8")
+        return data.decode("utf-8")
     except UnicodeDecodeError as exc:
         fail(f"not valid UTF-8: {exc}")
+
+
+def html_whole_page(text, opens, closes):
+    """The skeleton of a document: its doctype, its end and a title that says something."""
+    if not opens:
+        fail("the document does not open with an HTML5 doctype")
+    if not closes:
+        fail("the document does not end with a closing html tag")
+    # A title with text in it. The standard asks a title for text, and the
+    # Nu HTML Checker calls an empty one an error - which every page with no
+    # label had until 2026-10-15, the smallest and every --clean one (O277).
+    # Found rather than matched: a lazy pattern over a page of many
+    # unclosed <title> tags reads the rest of the page from each of them,
+    # the quadratic shape eml_head left behind (review of #190).
+    start = text.find("<title>")
+    end = text.find("</title>", start) if start >= 0 else -1
+    if end < 0 or not text[start + len("<title>"):end].strip():
+        fail("the document has no title with text in it, which the HTML standard asks of every document")
+
+
+def html_fragment(text, opens, closes):
+    """A fragment is what a content field or the body of an email holds. The
+    skeleton being ABSENT is the whole of what was ordered, so its presence is
+    the failure rather than a curiosity."""
+    if opens:
+        fail("a fragment was ordered and the file opens with a doctype, so it is a whole page")
+    if closes:
+        fail("a fragment was ordered and the file ends with a closing html tag")
+    # By the whole name: "<head" is also the start of <header>, which the
+    # catalogue of every element carries in a fragment as well.
+    skeleton = re.search(r"<(html|head|body)[\s>]", text, re.IGNORECASE)
+    if skeleton:
+        fail(f"a fragment was ordered and the file holds <{skeleton.group(1).lower()}>, which belongs to a whole page")
+
+
+HTML_CLOSES_ITSELF = {"area", "base", "br", "col", "embed", "hr", "img", "input",
+                      "link", "meta", "param", "source", "track", "wbr"}
+
+
+HTML_BLOCKS = {"p", "h1", "h2", "h3", "ul", "ol", "table", "blockquote"}
+
+
+def html_balanced(text):
+    """How many blocks the page holds, once every element that has to close does."""
+    elements, blocks, i = OpenElements(), 0, 0
+    for m in HTML_TAG.finditer(text):
+        # Character data between the previous tag and this one.
+        ampersands_escaped(text[i:m.start()], i, HTML_ENTITY)
+        i = m.end()
+
+        closing, name, rest = m.group(1) == "/", m.group(2).lower(), m.group(3)
+        if name in HTML_CLOSES_ITSELF or rest.rstrip().endswith("/"):
+            continue
+        if closing:
+            elements.close(name)
+        else:
+            elements.open(name)
+            blocks += name in HTML_BLOCKS
+    elements.all_closed()
+    return blocks
+
+
+def check_html(data, settings):
+    """Balanced, the shape that was ordered, and with real blocks in it.
+
+    HTML is the weakest format in this project for checking, and that is a
+    property of the format rather than of this machine. A parser is required to
+    recover from almost anything, so the tolerant reader beside this one accepts
+    documents nobody would want - "it parsed" is close to no information. This
+    check is written to the specification instead: the void elements are the
+    HTML5 list, everything else has to close, and an ampersand has to start
+    a real entity reference.
+    """
+    settings = settings or {}
+    text = html_decoded(data, settings)
 
     # TOLD which shape to expect, never sniffed, and this is the same lesson the
     # JSON layouts taught: a checker that worked it out from the file would
@@ -417,65 +548,11 @@ def check_html(data, settings):
     opens = text.lower().startswith("<!doctype html>")
     closes = text.rstrip().endswith("</html>")
     if shape == "document":
-        if not opens:
-            fail("the document does not open with an HTML5 doctype")
-        if not closes:
-            fail("the document does not end with a closing html tag")
-        # A title with text in it. The standard asks a title for text, and the
-        # Nu HTML Checker calls an empty one an error - which every page with no
-        # label had until 2026-10-15, the smallest and every --clean one (O277).
-        # Found rather than matched: a lazy pattern over a page of many
-        # unclosed <title> tags reads the rest of the page from each of them,
-        # the quadratic shape eml_head left behind (review of #190).
-        start = text.find("<title>")
-        end = text.find("</title>", start) if start >= 0 else -1
-        if end < 0 or not text[start + len("<title>"):end].strip():
-            fail("the document has no title with text in it, which the HTML standard asks of every document")
+        html_whole_page(text, opens, closes)
     else:
-        # A fragment is what a content field or the body of an email holds. The
-        # skeleton being ABSENT is the whole of what was ordered, so its
-        # presence is the failure rather than a curiosity.
-        if opens:
-            fail("a fragment was ordered and the file opens with a doctype, so it is a whole page")
-        if closes:
-            fail("a fragment was ordered and the file ends with a closing html tag")
-        # By the whole name: "<head" is also the start of <header>, which the
-        # catalogue of every element carries in a fragment as well.
-        skeleton = re.search(r"<(html|head|body)[\s>]", text, re.IGNORECASE)
-        if skeleton:
-            fail(f"a fragment was ordered and the file holds <{skeleton.group(1).lower()}>, which belongs to a whole page")
+        html_fragment(text, opens, closes)
 
-    entity = re.compile(r"&(?:[a-zA-Z][a-zA-Z0-9]{1,31}|#[0-9]+|#x[0-9a-fA-F]+);")
-    # A hyphen belongs to a name since the catalogue carries a custom element,
-    # and a name cut at it would still balance - <tfg> opened and closed - so
-    # the cut would never show.
-    tag = re.compile(r"<(/?)([a-zA-Z][a-zA-Z0-9-]*)([^>]*)>")
-
-    stack, blocks, i = [], 0, 0
-    for m in tag.finditer(text):
-        # Character data between the previous tag and this one.
-        chunk = text[i:m.start()]
-        for pos, ch in enumerate(chunk):
-            if ch == "&" and not entity.match(chunk, pos):
-                fail(f"a bare ampersand at offset {i + pos} - text has to escape it as &amp;")
-        i = m.end()
-
-        closing, name, rest = m.group(1) == "/", m.group(2).lower(), m.group(3)
-        if name in VOID or rest.rstrip().endswith("/"):
-            continue
-        if closing:
-            if not stack:
-                fail(f"</{name}> closes an element that was never opened")
-            opened = stack.pop()
-            if opened != name:
-                fail(f"</{name}> closes while <{opened}> is open")
-        else:
-            stack.append(name)
-            if name in BLOCKS:
-                blocks += 1
-
-    if stack:
-        fail(f"the document ends with {', '.join('<' + s + '>' for s in stack)} still open")
+    blocks = html_balanced(text)
     if blocks == 0:
         fail("there are no block elements, so this renders as nothing")
     ok(f"{blocks} blocks, all tags balanced, shape is {shape}")

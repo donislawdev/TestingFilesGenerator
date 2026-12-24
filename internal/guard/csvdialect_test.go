@@ -298,7 +298,7 @@ func csvPaddingCarriesTheSeparator(t *testing.T, props map[string]string, sep, d
 		body := string(writeCSV(t, size, 9, props))
 		rows := strings.Split(strings.TrimSuffix(body, eol), eol)
 		last := rows[len(rows)-1]
-		if inside := strings.Count(last, sep) - (columns - 1); inside > 0 {
+		if strings.Count(last, sep)-(columns-1) > 0 {
 			carried++
 		}
 		if len(last) > widest {

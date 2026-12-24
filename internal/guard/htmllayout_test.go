@@ -184,7 +184,7 @@ func TestTheLinksAreTheKindsInTurnOnDomainsKeptForExamples(t *testing.T) {
 			if list == nil {
 				t.Fatalf("%v: the page has no list of links", props)
 			}
-			if pic := bytes.Index(body, []byte(`<img alt="inline_`)); pic < list[1] {
+			if bytes.Index(body, []byte(`<img alt="inline_`)) < list[1] {
 				t.Errorf("%v: the list does not sit above the pictures", props)
 			}
 			items := htmlLinkHref.FindAllSubmatch(body[list[2]:list[3]], -1)

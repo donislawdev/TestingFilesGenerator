@@ -56,6 +56,36 @@ def decode_declared(kind, data, settings):
     return text
 
 
+class OpenElements:
+    """The elements open at one place of a document. The one opened last closes
+    first, in XML and in HTML alike."""
+
+    def __init__(self):
+        self.stack = []
+
+    def open(self, name):
+        self.stack.append(name)
+
+    def close(self, name):
+        if not self.stack:
+            fail(f"</{name}> closes an element that was never opened")
+        opened = self.stack.pop()
+        if opened != name:
+            fail(f"</{name}> closes while <{opened}> is open")
+
+    def all_closed(self):
+        if self.stack:
+            fail(f"the document ends with {', '.join('<' + s + '>' for s in self.stack)} still open")
+
+
+def ampersands_escaped(chunk, at, entity):
+    """Every ampersand of the text between two tags starts an entity. The text
+    stands at offset at of the document."""
+    for pos, ch in enumerate(chunk):
+        if ch == "&" and not entity.match(chunk, pos):
+            fail(f"a bare ampersand at offset {at + pos} - text has to escape it as &amp;")
+
+
 def check_txt(data, settings=None):
     """Text, in the encoding it claims, and nothing in it that is not text.
 

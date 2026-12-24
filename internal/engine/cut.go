@@ -76,7 +76,7 @@ func wholeOf(f PlannedFile) int64 {
 func cutIn(regions []format.Region, at int64) *manifest.Cut {
 	c := &manifest.Cut{In: string(format.RoleContent)}
 	var total int64
-	known, any := true, false
+	known, seen := true, false
 	for _, r := range regions {
 		if r.At <= at {
 			c.In = string(r.Role)
@@ -84,12 +84,12 @@ func cutIn(regions []format.Region, at int64) *manifest.Cut {
 		if r.Role != format.RoleContent {
 			continue
 		}
-		any = true
+		seen = true
 		known = known && r.Length >= 0
 		total += max(0, r.Length)
 		c.ContentKeptBytes += max(0, min(at, endOf(r, at))-r.At)
 	}
-	if known && any {
+	if known && seen {
 		c.ContentBytes = &total
 	}
 	return c
