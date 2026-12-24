@@ -45,14 +45,14 @@ func CommandSavesRecipe(file string) string {
 // run here as it stands.
 func CommandWithoutTfg() string {
 	return say("CommandWithoutTfg",
-		"tfg was not found on this computer. Install the command line, or put the folder it is in on PATH, before you run this.")
+		"tfg was not found on this computer. Install the command line version of this program, or put the folder it is in on PATH, before you run this.")
 }
 
 // CommandControlCharacter is a refusal under a box whose value holds a line
 // break or another character nobody can see.
 func CommandControlCharacter() string {
 	return say("CommandControlCharacter",
-		"A command line cannot carry a line break or another invisible character. Remove it to copy the command.")
+		"The command cannot hold a line break or another invisible character. Remove it to copy the command.")
 }
 
 // CommandNotText is a refusal under a box whose value is not readable text.
@@ -65,7 +65,7 @@ func CommandNotText() string {
 // comma, which the command line uses to separate the settings of a damage.
 func CommandCommaInDamage() string {
 	return say("CommandCommaInDamage",
-		"A command line cannot carry a comma here, because --damage separates its settings with commas. Remove the comma to copy the command.")
+		"The command cannot hold a comma here, because --damage separates its settings with commas. Remove the comma to copy the command.")
 }
 
 // CommandLeadingDash is a refusal under a box whose value starts with a dash,

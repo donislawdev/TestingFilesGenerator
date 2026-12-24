@@ -16,14 +16,14 @@ func (e *NotAFileError) AboutSetting() string { return InputArchive }
 
 func (e *NotAFileError) what() core.Said {
 	if e.Directory {
-		return core.Says("archivescan.IsADirectory", "%s is a directory and this looks into one archive", core.A("Path", e.Path))
+		return core.Says("archivescan.IsADirectory", "%s is a folder and this looks into one archive", core.A("Path", e.Path))
 	}
 	return core.Says("archivescan.IsNotAFile", "%s is not a file but a device, a pipe or a socket", core.A("Path", e.Path))
 }
 
 func (e *NotAFileError) why() core.Said {
 	if e.Directory {
-		return core.Says("archivescan.ADirectoryIsUnpacked", "a directory is what an archive unpacks into, not an archive")
+		return core.Says("archivescan.ADirectoryIsUnpacked", "a folder is what an archive unpacks into, not an archive")
 	}
 	return core.Says("archivescan.ReadingMayNeverEnd", "reading one may never end, so it is not started")
 }

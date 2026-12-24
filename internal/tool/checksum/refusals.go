@@ -100,10 +100,10 @@ func (e *NotAFileError) AboutSetting() string {
 // What happened.
 func (e *NotAFileError) what() core.Said {
 	if e.Directory && e.Input == InputChecksumFile {
-		return core.Says("checksum.IsADirectoryAndThisReads", "%s is a directory and this reads one checksum file", core.A("Path", e.Path))
+		return core.Says("checksum.IsADirectoryAndThisReads", "%s is a folder and this reads one checksum file", core.A("Path", e.Path))
 	}
 	if e.Directory {
-		return core.Says("checksum.IsADirectoryAndThisWorks", "%s is a directory and this works out the checksum of one file", core.A("Path", e.Path))
+		return core.Says("checksum.IsADirectoryAndThisWorks", "%s is a folder and this works out the checksum of one file", core.A("Path", e.Path))
 	}
 	return core.Says("checksum.IsNotAFileButA", "%s is not a file but a device, a pipe or a socket", core.A("Path", e.Path))
 }
@@ -111,7 +111,7 @@ func (e *NotAFileError) what() core.Said {
 // Why it is not read anyway.
 func (e *NotAFileError) why() core.Said {
 	if e.Directory {
-		return core.Says("checksum.ADirectoryHasNoBytesOf", "a directory has no bytes of its own to work a checksum out of")
+		return core.Says("checksum.ADirectoryHasNoBytesOf", "a folder has no content of its own to work a checksum out of")
 	}
 	return core.Says("checksum.ReadingOneMayNeverEndSo", "reading one may never end, so it is not started")
 }
@@ -284,7 +284,7 @@ func (e *FolderUnreadableError) what() core.Said {
 
 // Why a checksum file with a gap is not written.
 func (e *FolderUnreadableError) why() core.Said {
-	return core.Says("checksum.AChecksumFilePromisesEveryFile", "a checksum file promises every file in the folder, and one with a gap in it would not say where the gap is")
+	return core.Says("checksum.AChecksumFilePromisesEveryFile", "a checksum file is meant to list every file in the folder, and one with a gap in it would not say what is missing")
 }
 
 // Instead is what to do. The list follows it.

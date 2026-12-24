@@ -78,7 +78,7 @@ func TestTheEmptyDirectoryRefusalDoesNotOfferAWayOutThatIsRefused(t *testing.T) 
 		t.Fatal("an empty output directory was accepted, so this guard has nothing to read")
 	}
 	said := err.Error()
-	if !strings.Contains(said, "output directory is empty") {
+	if !strings.Contains(said, "no output folder was given") {
 		t.Fatalf("the run refused for another reason, so this guard read the wrong message: %q", said)
 	}
 	for _, offer := range []string{"leave it out", "leaving it out", "omit it"} {

@@ -4286,8 +4286,8 @@
   },
   "Detail.tool/api-requests.auth": {
     "description": "The sentence under the auth setting of the api-requests tool, after what it takes.",
-    "hash": "sha256-bd15ed67d6ff",
-    "other": "With bearer token, the requests send the token from the environment variable TFG_API_TOKEN in the Authorization header when they run. The token is never written into the file."
+    "hash": "sha256-4bfe84936f47",
+    "other": "With `bearer` the requests send the token from the environment variable TFG_API_TOKEN in the Authorization header when they run. The token is never written into the file."
   },
   "Detail.tool/api-requests.field": {
     "description": "The sentence under the field setting of the api-requests tool, after what it takes.",
@@ -4321,23 +4321,23 @@
   },
   "Detail.tool/archive-scan.unpacked_limit": {
     "description": "The sentence under the unpacked_limit setting of the archive-scan tool, after what it takes.",
-    "hash": "sha256-2d979a19400d",
-    "other": "The most the archive may unpack to, all its files together with those of the archives inside it - for a server or a disk that takes no more. Left empty, only an archive built to explode is reported: 1 GB or more, and more than 100 times its own size."
+    "hash": "sha256-52f78a9d5ff5",
+    "other": "The most the archive may unpack to, all its files together with those of the archives inside it - for a server or a disk that takes no more. Left empty, only an archive built to fill the disk is reported: 1 GB or more, and more than 100 times its own size."
   },
   "Detail.tool/checksum-write.algorithm": {
     "description": "The sentence under the algorithm setting of the checksum-write tool, after what it takes.",
-    "hash": "sha256-bc3d55ed0c3c",
-    "other": "Which checksum to write. sha256 is the one sha256sum and most release pages use."
+    "hash": "sha256-095c0fcf6833",
+    "other": "Which checksum to write. `sha256` is the one sha256sum and most release pages use."
   },
   "Detail.tool/checksum.algorithm": {
     "description": "The sentence under the algorithm setting of the checksum tool, after what it takes.",
-    "hash": "sha256-b2c6c5ddeaa1",
-    "other": "Which checksums to work out: md5, sha1, sha256, sha512 or crc32. Only sha256 and sha512 still show that nobody changed the file on purpose. crc32 is the one ZIP and PNG use, not the one cksum prints."
+    "hash": "sha256-545210224c0e",
+    "other": "Which checksums to work out: `md5`, `sha1`, `sha256`, `sha512` or `crc32`. Only `sha256` and `sha512` still show that nobody changed the file on purpose. `crc32` is the one ZIP and PNG use, not the one cksum prints."
   },
   "Detail.tool/checksum.expected": {
     "description": "The sentence under the expected setting of the checksum tool, after what it takes.",
-    "hash": "sha256-d2a5105f8783",
-    "other": "The checksum the file should have. The algorithm is told from its length, and worked out even when it is not chosen above."
+    "hash": "sha256-de5b2b78761e",
+    "other": "The checksum the file should have. Its length says which algorithm it is, and that one is worked out even when you did not choose it."
   },
   "Detail.tool/duplicates.at_least": {
     "description": "The sentence under the at_least setting of the duplicates tool, after what it takes.",
@@ -4346,8 +4346,8 @@
   },
   "Detail.tool/duplicates.hidden": {
     "description": "The sentence under the hidden setting of the duplicates tool, after what it takes.",
-    "hash": "sha256-205ae4eec6f3",
-    "other": "Hidden files and folders belong to programs, which often keep the same file twice on purpose. They are left out unless you include them."
+    "hash": "sha256-7a68f9134b4f",
+    "other": "Hidden files and folders belong to programs, which often keep the same file twice on purpose. They are left out unless you choose `include`."
   },
   "Detail.tool/duplicates.kind": {
     "description": "The sentence under the kind setting of the duplicates tool, after what it takes.",
@@ -4356,8 +4356,8 @@
   },
   "Detail.tool/photo-fit.dimensions": {
     "description": "The sentence under the dimensions setting of the photo-fit tool, after what it takes.",
-    "hash": "sha256-9d866ebad819",
-    "other": "What may give way to get under the limit. shrink makes the photo smaller in pixels before it starts to look bad. keep holds the width and height, and the photo may come out blurred."
+    "hash": "sha256-7d1401684c62",
+    "other": "What may give way to get under the limit. `shrink` makes the photo smaller in pixels before it starts to look bad. `keep` holds the width and height, and the photo may come out blurred."
   },
   "Detail.tool/photo-fit.limit": {
     "description": "The sentence under the limit setting of the photo-fit tool, after what it takes.",
@@ -4371,8 +4371,8 @@
   },
   "Detail.tool/photo-fit.save_as": {
     "description": "The sentence under the save_as setting of the photo-fit tool, after what it takes.",
-    "hash": "sha256-6610a71940d8",
-    "other": "The kind of file to write. same keeps JPG, PNG, AVIF and JPEG XL as they are, and turns the others into JPG or PNG. JPG opens everywhere, and AVIF is the smallest."
+    "hash": "sha256-b6fab7d44600",
+    "other": "The kind of file to write. `same` keeps JPG, PNG, AVIF and JPEG XL as they are, and turns the others into JPG or PNG. JPG opens everywhere, and AVIF is the smallest."
   },
   "Format.avif": {
     "description": "What the avif format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
@@ -6181,8 +6181,8 @@
   },
   "Tool.api-requests.Note.judge": {
     "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
-    "hash": "sha256-3742825fda32",
-    "other": "Then judge the answers:"
+    "hash": "sha256-ae737e2300be",
+    "other": "Then check the answers with this command:"
   },
   "Tool.api-requests.Note.missing": {
     "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
@@ -6226,8 +6226,8 @@
   },
   "Tool.api-requests.Note.statuses": {
     "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
-    "hash": "sha256-42de8d3cb11f",
-    "other": "Give the judge these statuses as well, because it does not read them from what the requests print:"
+    "hash": "sha256-0c4a3ab2ffbb",
+    "other": "Add these statuses to that command too, because it does not read them from what the requests print:"
   },
   "Tool.api-requests.Note.token": {
     "description": "A line of the result of the api-requests tool, ending in a colon - what follows it is a list of names or one number.",
@@ -6261,8 +6261,8 @@
   },
   "Tool.archive-scan.Note.bomb": {
     "description": "A line of the result of the archive-scan tool, ending in a colon - what follows it is a list of names or one number.",
-    "hash": "sha256-ad7c0631bd1c",
-    "other": "Unpacks to far more than its own size, the way an archive built to explode does:"
+    "hash": "sha256-1293f8401abb",
+    "other": "Unpacks to far more than its own size, the way an archive built to fill the disk does:"
   },
   "Tool.archive-scan.Note.collides": {
     "description": "A line of the result of the archive-scan tool, ending in a colon - what follows it is a list of names or one number.",
@@ -6311,8 +6311,8 @@
   },
   "Tool.archive-scan.Note.overlapping": {
     "description": "A line of the result of the archive-scan tool, ending in a colon - what follows it is a list of names or one number.",
-    "hash": "sha256-cd5cedc1af84",
-    "other": "Entries that share their bytes with another, which only an archive built to explode does:"
+    "hash": "sha256-fc04c3950579",
+    "other": "Entries that share their bytes with another, which only an archive built to fill the disk does:"
   },
   "Tool.archive-scan.Note.size": {
     "description": "A line of the result of the archive-scan tool, ending in a colon - what follows it is a list of names or one number.",

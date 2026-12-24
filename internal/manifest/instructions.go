@@ -80,7 +80,7 @@ func (m *Manifest) writeOpening(b *strings.Builder, manifestName string) {
 	for _, f := range m.Files {
 		total += f.Bytes
 	}
-	fmt.Fprintf(b, "This directory holds %s, %s in all, written by %s %s",
+	fmt.Fprintf(b, "This folder holds %s, %s in all, written by %s %s",
 		core.Count(len(m.Files), "file", "files"), core.ExactBytes(total), m.Tool.Name, m.Tool.Version)
 	if p := m.Run.Preset; p != nil {
 		fmt.Fprintf(b, " from the preset %s", codeSpan(p.ID))

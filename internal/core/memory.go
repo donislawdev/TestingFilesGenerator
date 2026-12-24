@@ -108,7 +108,7 @@ func ParseMemory(s string) (Memory, error) {
 	}
 	if !strings.ContainsAny(raw, "0123456789") {
 		return Memory{}, RefuseAbout(SettingMemory, Says("core.MemoryUnknown",
-			"{setting} %q is not a setting this tool knows: write auto for half of this machine's memory, off for no limit, or a size such as 8gb",
+			"{setting} %q is not a setting this tool knows: write auto for half of this computer's memory, off for no limit, or a size such as 8gb",
 			A("Value", s)))
 	}
 	if strings.HasPrefix(raw, "-") {
@@ -191,7 +191,7 @@ func (m Memory) On(machine func() (int64, error)) MemoryLimits {
 	if err == nil && total <= 1 {
 		// An answer, but not one about a machine that runs anything, so it is
 		// treated as no answer rather than halved into a limit of nothing.
-		err = Refuse(Says("core.MachineMemoryNone", "the system said this machine has %d B of memory", A("Bytes", total)))
+		err = Refuse(Says("core.MachineMemoryNone", "the system said this computer has %d B of memory", A("Bytes", total)))
 	}
 	if err != nil {
 		return MemoryLimits{Run: MaxPlanBytes, Plan: MaxPlanBytes, Unknown: err}

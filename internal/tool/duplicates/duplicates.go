@@ -84,7 +84,7 @@ func init() {
 			},
 			{
 				Name: SettingHidden, Kind: format.PropertyChoice, Choices: []string{hiddenSkip, hiddenInclude}, Default: hiddenSkip,
-				Detail: "Hidden files and folders belong to programs, which often keep the same file twice on purpose. They are left out unless you include them.",
+				Detail: "Hidden files and folders belong to programs, which often keep the same file twice on purpose. They are left out unless you choose `include`.",
 			},
 		},
 		Columns: []tool.Column{

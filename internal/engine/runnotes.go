@@ -18,8 +18,7 @@ func (res *Result) noteMemory(limits core.MemoryLimits) {
 		return
 	}
 	res.RunNotes = append(res.RunNotes, core.Says("engine.MemoryUnknown",
-		"the memory of this machine could not be read (%v), so this run worked to %s, the most any run took before the memory setting existed. "+
-			"Set the memory setting yourself to choose the limit",
+		"the memory of this computer could not be read (%v), so this run worked with a limit of %s. Choose the limit yourself with the memory setting",
 		core.A("Cause", limits.Unknown), core.A("Limit", core.Bytes(core.MaxPlanBytes))))
 }
 

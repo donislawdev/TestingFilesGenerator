@@ -23,7 +23,7 @@ type NotRegularError struct {
 
 func (e *NotRegularError) Error() string {
 	if e.Directory {
-		return e.Path + " is a directory"
+		return e.Path + " is a folder"
 	}
 	return e.Path + " is not a file but a device, a pipe or a socket"
 }

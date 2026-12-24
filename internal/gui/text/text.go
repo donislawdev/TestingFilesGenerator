@@ -235,7 +235,7 @@ func DirectoryWithFreeSpace(dir, free string) string {
 // before the first byte (O296, engine.PredictHold).
 func RunHoldsMoreThanItsMemory(holds, room string) string {
 	return sayf("RunHoldsMoreThanItsMemory",
-		"this run will hold about {{.Holds}} in memory by its end, more than the {{.Room}} the memory setting gives it, so it will run slower and the system may end it before its record is written. Split the run, or give it more Memory in Preferences if this machine has the room.",
+		"this run will hold about {{.Holds}} in memory by its end, more than the {{.Room}} the memory setting gives it, so it will run slower and the system may end it before its record is written. Split the run, or give it more Memory in Preferences if this computer has enough.",
 		map[string]any{"Holds": holds, "Room": room})
 }
 

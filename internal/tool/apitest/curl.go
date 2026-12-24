@@ -25,9 +25,9 @@ func (c *curlWriter) begin() error {
 	fmt.Fprintf(c.w, "# Run them in the folder this file is in, and keep what they print:\n")
 	fmt.Fprintf(c.w, "#   curl -K %s > results.txt\n", commentSafe(quotedArg(c.k.self)))
 	fmt.Fprintf(c.w, "# On Windows PowerShell 5.1 curl is another command: type curl.exe.\n")
-	fmt.Fprintf(c.w, "# Then judge the answers: tfg tool api-judge %s results.txt\n", commentSafe(quotedArg(c.k.manifest)))
+	fmt.Fprintf(c.w, "# Then check the answers: tfg tool api-judge %s results.txt\n", commentSafe(quotedArg(c.k.manifest)))
 	if own := c.k.ownStatuses(); own != nil {
-		fmt.Fprintf(c.w, "# Give the judge these statuses as well: %s.\n", commentSafe(strings.Join(own, ", ")))
+		fmt.Fprintf(c.w, "# Add these statuses to that command too: %s.\n", commentSafe(strings.Join(own, ", ")))
 	}
 	fmt.Fprintf(c.w, "# curl stops at the first file it cannot read, and the judge names every file after it.\n")
 	if c.k.bearer {

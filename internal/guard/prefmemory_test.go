@@ -167,7 +167,7 @@ func TestTheWindowSaysWhatARunSaidAboutItsMemory(t *testing.T) {
 	fill(t, content, text.FieldOutputDir(), t.TempDir())
 	fill(t, content, text.FieldSize(), "1kb")
 	fill(t, content, text.FieldCount(), "2")
-	const said = "the memory of this machine could not be read"
+	const said = "the memory of this computer could not be read"
 	for _, button := range []string{text.ButtonPreview(), text.ButtonGenerate()} {
 		press(t, content, button)
 		join(host)

@@ -32,7 +32,7 @@ func checkFileName(setting string, where core.Said, name string) error {
 	case strings.ContainsAny(name, `/\`):
 		return &RecipeError{Setting: setting,
 			Detail:  core.Says("engine.NameIsAPath", "%s produces the name %q, which is a path rather than a file name", core.A("Where", where), core.A("Name", name)),
-			Because: core.Says("engine.NameIsAPathWhy", "names stay inside the output directory, and a separator is refused on every system, so the same settings work everywhere"),
+			Because: core.Says("engine.NameIsAPathWhy", "names stay inside the output folder, and a separator is refused on every system, so the same settings work everywhere"),
 			Remedy:  wayOutOfAPath(setting)}
 
 	// A colon, on every system, for the same reason as a separator.
@@ -128,7 +128,7 @@ func checkFileName(setting string, where core.Said, name string) error {
 
 	case name == "." || name == "..":
 		return &RecipeError{Setting: setting, Detail: core.Says("engine.NameIsADirectory",
-			"%s produces the name %q, which names a directory rather than a file", core.A("Where", where), core.A("Name", name))}
+			"%s produces the name %q, which names a folder rather than a file", core.A("Where", where), core.A("Name", name))}
 
 	// A name Windows stores under a different name than the one it was given.
 	// Refused on every system for the same reason a separator is: a recipe that
@@ -158,7 +158,7 @@ func checkFileName(setting string, where core.Said, name string) error {
 	case filepath.IsAbs(name) || core.HasVolumeName(name):
 		return &RecipeError{Setting: setting,
 			Detail:  core.Says("engine.NameAbsolute", "%s produces the absolute path %q", core.A("Where", where), core.A("Name", name)),
-			Because: core.Says("engine.NameAbsoluteWhy", "a name with an absolute path only works on the machine it was written on, so the same settings would fail anywhere else"),
+			Because: core.Says("engine.NameAbsoluteWhy", "a name with an absolute path only works on the computer it was written on, so the same settings would fail anywhere else"),
 			Remedy:  chooseTheDirectory()}
 	}
 	return nil
@@ -166,7 +166,7 @@ func checkFileName(setting string, where core.Said, name string) error {
 
 // chooseTheDirectory is the way out of a name that tries to be a place.
 func chooseTheDirectory() core.Said {
-	return core.Says("engine.ChooseTheDirectory", "Choose the directory with the output setting instead")
+	return core.Says("engine.ChooseTheDirectory", "Choose the folder with the output setting instead")
 }
 
 // wayOutOfAPath is what a name refused for holding a separator is told to do.
@@ -187,8 +187,7 @@ func wayOutOfAPath(setting string) core.Said {
 // the first place they meet the rule, so it is where the other setting has to
 // be named.
 func keepTheNameAndSendItAs() core.Said {
-	return core.Says("engine.KeepTheNameAndSendItAs", "Choose the directory with the output setting instead. "+
-		"To test what your system does with such a name, keep an ordinary name here and write that one in the send-as setting")
+	return core.Says("engine.KeepTheNameAndSendItAs", "Choose the folder with the output setting instead. To test what your system does with such a name, keep an ordinary name here and write that one in the send-as setting")
 }
 
 // checkSendAs judges the name a target's files are handed over under.

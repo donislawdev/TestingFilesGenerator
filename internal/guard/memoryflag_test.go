@@ -65,7 +65,7 @@ func TestTheMemoryFlagReachesThePlanOnEveryCommandThatPlans(t *testing.T) {
 		// or less reads a refusal the run would never give (review on #208).
 		_, help, _ := run(t, append(c.args[:len(c.args):len(c.args)], "--help")...)
 		floor := "a plan of up to " + core.HumanBytes(core.MaxPlanBytes) + " is never refused"
-		if !strings.Contains(help, "-memory") || !strings.Contains(help, "half of what this machine gives the program") ||
+		if !strings.Contains(help, "-memory") || !strings.Contains(help, "half of what this computer gives the program") ||
 			!strings.Contains(help, floor) {
 			t.Errorf("%s --help does not offer --memory and say what auto is, floor included:\n%s", c.name, help)
 		}

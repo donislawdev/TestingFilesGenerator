@@ -30,7 +30,7 @@ Flags:
 	force := fs.Bool("force", false, "remove files whose content has changed since they were written")
 	withManifest := fs.Bool("with-manifest", false, "remove the manifest and the instructions beside it as well, once every file it lists is gone")
 	asJSON := fs.Bool("json", false, "write the report as JSON instead of prose")
-	against := fs.String("against", "", "directory to clean. Defaults to the directory holding the manifest")
+	against := fs.String("against", "", "folder to clean. Defaults to the folder holding the manifest")
 	var memory memoryValue
 	checkingMemoryFlag(fs.FlagSet, &memory)
 	path, code, ok := fs.oneFile(args, "manifest", "out/manifest.json")

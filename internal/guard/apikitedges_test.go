@@ -63,7 +63,7 @@ func TestAKitWithStatusesOfItsOwnSaysThemForTheJudge(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(kit), "# Give the judge these statuses as well: accept 2xx, reject 400,409.\n") {
+	if !strings.Contains(string(kit), "# Add these statuses to that command too: accept 2xx, reject 400,409.\n") {
 		t.Errorf("the head of the curl kit does not name its statuses for the judge:\n%s", kit)
 	}
 }

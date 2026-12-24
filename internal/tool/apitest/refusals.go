@@ -85,7 +85,7 @@ type FieldError struct {
 func (e *FieldError) AboutSetting() string { return SettingField }
 
 func (e *FieldError) what() core.Said {
-	return core.Says("apitest.IsNotAFieldName", "%q is not a field name every kit can write as it is", core.A("Given", e.Given))
+	return core.Says("apitest.IsNotAFieldName", "%q is not a name of a form field that every kind of requests can hold as it is", core.A("Given", e.Given))
 }
 
 func (e *FieldError) why() core.Said {
@@ -409,7 +409,7 @@ func (e *NoResultsError) what() core.Said {
 }
 
 func (e *NoResultsError) why() core.Said {
-	return core.Says("apitest.ALineOfResultsStartsWith", "a line of results starts with %q and a tab, and with none there is nothing to judge, which is not the same as every file passing", core.A("Prefix", strings.TrimSuffix(resultPrefix, "\t")))
+	return core.Says("apitest.ALineOfResultsStartsWith", "a line of results starts with %q and a tab, and without one there is no answer to check, which is not the same as every file passing", core.A("Prefix", strings.TrimSuffix(resultPrefix, "\t")))
 }
 
 func (e *NoResultsError) instead() core.Said {
@@ -440,7 +440,7 @@ func (e *OtherManifestError) what() core.Said {
 }
 
 func (e *OtherManifestError) why() core.Said {
-	return core.Says("apitest.TheyComeFromAnotherRun", "they come from the requests of another manifest, and judging them against this one would judge nothing")
+	return core.Says("apitest.TheyComeFromAnotherRun", "they come from the requests of another manifest, so they say nothing about the files of this one")
 }
 
 func (e *OtherManifestError) instead() core.Said {
@@ -476,7 +476,7 @@ func (e *LeftBehindError) what() core.Said {
 }
 
 func (e *LeftBehindError) why() core.Said {
-	return core.Says("apitest.AListIsHalfAKit", "a list without its plan is half of a kit, and it would be in the way of the next one")
+	return core.Says("apitest.AListIsHalfAKit", "a list without its plan is of no use, and it would be in the way of the next one")
 }
 
 func (e *LeftBehindError) instead() core.Said {
@@ -548,7 +548,7 @@ func (e *StrayLinesError) what() core.Said {
 }
 
 func (e *StrayLinesError) why() core.Said {
-	return core.Says("apitest.RequestsPrintNoStrayLines", "the requests written from the manifest print none, and each is kept to be named")
+	return core.Says("apitest.RequestsPrintNoStrayLines", "the requests written from the manifest print no such lines, and this tool keeps each one to list it")
 }
 
 func (e *StrayLinesError) instead() core.Said {

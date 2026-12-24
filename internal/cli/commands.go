@@ -77,7 +77,7 @@ func commands() []command {
 	return []command{
 		{Verb: "generate", Summary: "produce files, from a recipe or from flags", Run: generate},
 		{Verb: "validate", Summary: "check a recipe and write nothing", Run: validate},
-		{Verb: "verify", Summary: "check a directory against a manifest", Run: verify},
+		{Verb: "verify", Summary: "check a folder against a manifest", Run: verify},
 		{Verb: "cleanup", Summary: "remove the files a manifest lists", Run: cleanup},
 		{
 			Verb: "recipe", Shown: "recipe fmt",

@@ -53,7 +53,7 @@ func claimFileName(names map[string]nameOwner, position int, id, name string) er
 			Setting: core.TargetAddress(position, SettingName),
 			Detail: core.Says("engine.NameIsTheManifest", "target %q produces a file named %s, and that is the name this run gives its manifest",
 				core.A("Target", id), core.A("Name", core.Shown(name))),
-			Because: core.Says("engine.NameIsTheManifestWhy", "both are written into the output directory, so the file would take the name the manifest needs and the run would end with files and nothing to remove them by"),
+			Because: core.Says("engine.NameIsTheManifestWhy", "both are written into the output folder, so the file would take the name the manifest needs, and without a manifest nothing could remove the files of the run later"),
 			Remedy:  nameTheManifestElse(),
 		}
 	}
@@ -62,7 +62,7 @@ func claimFileName(names map[string]nameOwner, position int, id, name string) er
 			Setting: core.TargetAddress(position, SettingName),
 			Detail: core.Says("engine.NameIsTheInstructions", "target %q produces a file named %s, and that is the name this run gives the instructions beside its manifest",
 				core.A("Target", id), core.A("Name", core.Shown(name))),
-			Because: core.Says("engine.NameIsTheInstructionsWhy", "both are written into the output directory, and the instructions say what every file of the run is for, so one of the two would be lost"),
+			Because: core.Says("engine.NameIsTheInstructionsWhy", "both are written into the output folder, and the instructions say what every file of the run is for, so one of the two would be lost"),
 			Remedy:  nameTheManifestElse(),
 		}
 	}

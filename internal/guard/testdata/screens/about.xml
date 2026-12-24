@@ -54,19 +54,19 @@
 								<widget pos="0,32" size="788x16" type="*parts.QuietText">
 									<container size="788x16">
 										<widget pos="-6,-6" size="800x28" type="*widget.RichText">
-											<text color="placeholder" pos="6,6" size="517x16">Generate test files, and know how the system under test should react to them.</text>
+											<text color="placeholder" pos="6,6" size="503x16">Generate test files, and know how the system you test should react to them.</text>
 										</widget>
 									</container>
 								</widget>
 							</container>
 						</container>
-						<container pos="0,73" size="820x178">
-							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x178" strokeColor="button" strokeWidth="1"/>
-							<container size="820x178">
-								<container pos="16,16" size="788x146">
+						<container pos="0,73" size="820x161">
+							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x161" strokeColor="button" strokeWidth="1"/>
+							<container size="820x161">
+								<container pos="16,16" size="788x129">
 									<text bold size="788x20" textSize="17">How to use it</text>
-									<container pos="0,36" size="788x109">
-										<container size="788x109">
+									<container pos="0,36" size="788x92">
+										<container size="788x92">
 											<container size="788x16">
 												<text color="rgba(211,211,215,255)" size="7x16">•</text>
 												<container pos="15,0" size="772x16">
@@ -83,19 +83,18 @@
 													<widget pos="-6,-6" size="784x45" type="*widget.Label">
 														<widget size="784x45" type="*widget.RichText">
 															<text pos="6,6" size="739x16">Press Preview to see what would be written, then Generate. The files and a manifest go into the folder named in</text>
-															<text pos="6,22" size="112x16">Output directory.</text>
+															<text pos="6,22" size="91x16">Output folder.</text>
 														</widget>
 													</widget>
 												</container>
 											</container>
-											<container pos="0,58" size="788x50">
+											<container pos="0,58" size="788x33">
 												<text color="rgba(211,211,215,255)" size="7x16">•</text>
-												<container pos="15,0" size="772x50">
-													<widget pos="-6,-6" size="784x62" type="*widget.Label">
-														<widget size="784x62" type="*widget.RichText">
-															<text pos="6,6" size="764x16">Point your test at the manifest. For every file it says what the system under test should do with it - accept it, reject it</text>
-															<text pos="6,22" size="729x16">or sanitize it - or records the outcome as unspecified, where the right answer belongs to the application's own</text>
-															<text pos="6,39" size="43x16">policy.</text>
+												<container pos="15,0" size="772x33">
+													<widget pos="-6,-6" size="784x45" type="*widget.Label">
+														<widget size="784x45" type="*widget.RichText">
+															<text pos="6,6" size="768x16">Point your test at the manifest. For every file it says what the system you test should do with it - accept it, reject it or</text>
+															<text pos="6,22" size="768x16">sanitize it - or records the outcome as unspecified, where the right answer depends on the rules of your application.</text>
 														</widget>
 													</widget>
 												</container>
@@ -105,7 +104,7 @@
 								</container>
 							</container>
 						</container>
-						<container pos="0,275" size="820x305">
+						<container pos="0,258" size="820x305">
 							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x305" strokeColor="button" strokeWidth="1"/>
 							<container size="820x305">
 								<container pos="16,16" size="788x273">
@@ -135,7 +134,7 @@
 								</container>
 							</container>
 						</container>
-						<container pos="0,605" size="820x163">
+						<container pos="0,588" size="820x163">
 							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x163" strokeColor="button" strokeWidth="1"/>
 							<container size="820x163">
 								<container pos="16,16" size="788x131">
@@ -166,20 +165,21 @@
 								</container>
 							</container>
 						</container>
-						<container pos="0,792" size="820x163">
-							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x163" strokeColor="button" strokeWidth="1"/>
-							<container size="820x163">
-								<container pos="16,16" size="788x131">
+						<container pos="0,775" size="820x180">
+							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x180" strokeColor="button" strokeWidth="1"/>
+							<container size="820x180">
+								<container pos="16,16" size="788x148">
 									<text bold size="788x20" textSize="17">Support</text>
-									<container pos="0,36" size="788x94">
-										<container size="788x16">
-											<widget pos="-6,-6" size="800x28" type="*widget.Label">
-												<widget size="800x28" type="*widget.RichText">
-													<text pos="6,6" size="737x16">Opens the support page in your browser. The tool is free and stays free - this pays for the time that goes into it.</text>
+									<container pos="0,36" size="788x111">
+										<container size="788x33">
+											<widget pos="-6,-6" size="800x45" type="*widget.Label">
+												<widget size="800x45" type="*widget.RichText">
+													<text pos="6,6" size="776x16">Opens the support page in your browser. The program is free and stays free, and donations pay for the time spent on</text>
+													<text pos="6,22" size="12x16">it.</text>
 												</widget>
 											</widget>
 										</container>
-										<container pos="0,32" size="788x28">
+										<container pos="0,49" size="788x28">
 											<widget size="85x28" type="*parts.Button">
 												<rectangle pos="-2,-2" radius="6" size="89x32" strokeColor="hyperlink"/>
 												<rectangle fillColor="button" radius="6" size="83x27" strokeColor="inputBorder" strokeWidth="1"/>
@@ -187,7 +187,7 @@
 												<text alignment="center" bold pos="30,6" size="49x16">Donate</text>
 											</widget>
 										</container>
-										<container pos="0,77" size="788x16">
+										<container pos="0,94" size="788x16">
 											<widget pos="-6,-6" size="800x28" type="*widget.Label">
 												<widget size="800x28" type="*widget.RichText">
 													<text pos="6,6" size="224x16">https://donislawdev.com/support/</text>

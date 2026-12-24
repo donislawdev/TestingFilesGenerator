@@ -56,7 +56,7 @@
 										<widget pos="0,32" size="788x16" type="*parts.QuietText">
 											<container size="788x16">
 												<widget pos="-6,-6" size="800x28" type="*widget.RichText">
-													<text color="placeholder" pos="6,6" size="620x16">Files of one format, with a manifest that says how the system under test should react to them.</text>
+													<text color="placeholder" pos="6,6" size="606x16">Files of one format, with a manifest that says how the system you test should react to them.</text>
 												</widget>
 											</container>
 										</widget>
@@ -372,11 +372,11 @@
 													<container size="788x60">
 														<container size="788x60">
 															<container size="788x24">
-																<text color="rgba(211,211,215,255)" pos="0,3" size="108x16">Output directory</text>
-																<widget pos="112,3" size="7x16" type="*parts.RequiredMark">
+																<text color="rgba(211,211,215,255)" pos="0,3" size="87x16">Output folder</text>
+																<widget pos="91,3" size="7x16" type="*parts.RequiredMark">
 																	<text bold color="error" size="7x16">*</text>
 																</widget>
-																<widget pos="128,0" size="24x24" type="*parts.DetailButton">
+																<widget pos="107,0" size="24x24" type="*parts.DetailButton">
 																	<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
 																	<rectangle radius="6" size="24x24"/>
 																	<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>

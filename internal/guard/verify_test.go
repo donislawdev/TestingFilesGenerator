@@ -208,7 +208,7 @@ func TestVerifyAgainstAMissingDirectoryIsAReadFailureNotAMismatch(t *testing.T) 
 	if code != cli.ExitIO {
 		t.Errorf("exit %d, expected %d - a missing directory reported as a content mismatch sends the reader to the wrong place", code, cli.ExitIO)
 	}
-	if !strings.Contains(errOut, "cannot read the directory") {
+	if !strings.Contains(errOut, "cannot read the folder") {
 		t.Errorf("the message does not say what went wrong:\n%s", errOut)
 	}
 }

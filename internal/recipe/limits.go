@@ -82,7 +82,7 @@ func (e *TooDeepError) Error() string { return e.Said().String() }
 // Said is the refusal, for a window that says it in its own language.
 func (e *TooDeepError) Said() core.Said {
 	return core.Says("recipe.TooDeep",
-		"%s nests lists and mappings %d deep and the limit is %d. Reading a deeply nested document costs memory that grows far faster than the document does, so a small file can exhaust this machine before anything is written. Write the targets out as an ordinary list instead",
+		"%s nests lists and mappings %d deep and the limit is %d. Reading a deeply nested document costs memory that grows far faster than the document does, so a small file can use up the memory of this computer before anything is written. Write the targets out as an ordinary list instead",
 		core.A("Name", e.Name), core.A("Depth", e.Depth), core.A("Limit", MaxNestingDepth))
 }
 

@@ -72,7 +72,7 @@ func TestTheSwitchBesideTheFolderDecidesWhatASecondRunDoesOnEveryScreen(t *testi
 			}
 			// Said in the window as a sentence of its own (rule 6), opening
 			// with a capital - CodeRabbit on #246.
-			if said := statusLine(t, content); !strings.Contains(said, "The output directory already holds names this run would write") {
+			if said := statusLine(t, content); !strings.Contains(said, "The output folder already holds names this run would write") {
 				t.Errorf("the run took a number and the window did not say so as a sentence. It said:\n%s", said)
 			}
 

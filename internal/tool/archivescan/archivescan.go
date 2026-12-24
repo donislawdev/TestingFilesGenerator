@@ -91,8 +91,7 @@ func init() {
 		}},
 		Settings: []format.Property{{
 			Name: SettingLimit, Kind: format.PropertySize,
-			Detail: "The most the archive may unpack to, all its files together with those of the archives inside it - for a server or a disk that takes no more. " +
-				"Left empty, only an archive built to explode is reported: 1 GB or more, and more than 100 times its own size.",
+			Detail: "The most the archive may unpack to, all its files together with those of the archives inside it - for a server or a disk that takes no more. Left empty, only an archive built to fill the disk is reported: 1 GB or more, and more than 100 times its own size.",
 		}},
 		Notes: declaredNotes(),
 		Conclusions: []tool.Conclusion{

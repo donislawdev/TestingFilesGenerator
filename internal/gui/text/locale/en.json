@@ -6,8 +6,8 @@
   },
   "AboutTagline": {
     "description": "Shown on the About screen.",
-    "hash": "sha256-3677496ffba0",
-    "other": "Generate test files, and know how the system under test should react to them."
+    "hash": "sha256-600acad055ab",
+    "other": "Generate test files, and know how the system you test should react to them."
   },
   "AllowedDefault": {
     "description": "The start of the sentence under a setting a format, a preset or a damage declares, saying what it takes. The values in it - true, 2mb, the numbers, the default, the names a recipe writes - stay as they are. Carries one value, {{.Default}}, which has to stay spelled exactly that way.",
@@ -341,13 +341,13 @@
   },
   "CommandCommaInDamage": {
     "description": "Shown on the line under the buttons after Copy command is pressed, or under a box whose value a command line cannot carry. tfg, PowerShell, bash, zsh, PATH and --damage stay as they are.",
-    "hash": "sha256-9e8ab62cbc41",
-    "other": "A command line cannot carry a comma here, because --damage separates its settings with commas. Remove the comma to copy the command."
+    "hash": "sha256-b18823a06a28",
+    "other": "The command cannot hold a comma here, because --damage separates its settings with commas. Remove the comma to copy the command."
   },
   "CommandControlCharacter": {
     "description": "Shown on the line under the buttons after Copy command is pressed, or under a box whose value a command line cannot carry. tfg, PowerShell, bash, zsh, PATH and --damage stay as they are.",
-    "hash": "sha256-4355c101940d",
-    "other": "A command line cannot carry a line break or another invisible character. Remove it to copy the command."
+    "hash": "sha256-60bd4bd434e3",
+    "other": "The command cannot hold a line break or another invisible character. Remove it to copy the command."
   },
   "CommandCopiedPowerShell": {
     "description": "Shown on the line under the buttons after Copy command is pressed, or under a box whose value a command line cannot carry. tfg, PowerShell, bash, zsh, PATH and --damage stay as they are.",
@@ -386,8 +386,8 @@
   },
   "CommandWithoutTfg": {
     "description": "Shown on the line under the buttons after Copy command is pressed, or under a box whose value a command line cannot carry. tfg, PowerShell, bash, zsh, PATH and --damage stay as they are.",
-    "hash": "sha256-826f73e7a16d",
-    "other": "tfg was not found on this computer. Install the command line, or put the folder it is in on PATH, before you run this."
+    "hash": "sha256-aca46b204bb7",
+    "other": "tfg was not found on this computer. Install the command line version of this program, or put the folder it is in on PATH, before you run this."
   },
   "ContentsHeading": {
     "description": "Shown where an archive says what it holds.",
@@ -416,8 +416,8 @@
   },
   "DetailBasePreset": {
     "description": "The longer explanation behind the button beside a field name.",
-    "hash": "sha256-e04b69a605dc",
-    "other": "The settings under it are the preset's own. One left empty takes its default, and the manifest records which ones did."
+    "hash": "sha256-78af8fd7fb8c",
+    "other": "The settings under it are the preset's own. A setting left empty uses its default value, and the manifest lists the settings that did."
   },
   "DetailBoundary": {
     "description": "The longer explanation behind the button beside a field name.",
@@ -426,18 +426,18 @@
   },
   "DetailBuildOnPreset": {
     "description": "The longer explanation behind the button beside a field name.",
-    "hash": "sha256-922af162e408",
-    "other": "Unticked, the batches below are everything the run makes. Ticked, the chosen preset's files come first and the batches are added after them."
+    "hash": "sha256-87b00b0735d2",
+    "other": "Ticked, the run makes the files of the chosen preset first, and then the batches below. Unticked, it makes only the batches below."
   },
   "DetailDamage": {
     "description": "The longer explanation behind the button beside a field name.",
-    "hash": "sha256-96921213f617",
-    "other": "The files come out the size you asked for and no reader will accept them, which is what a validator has to reject. The manifest records what was broken and says the file is expected to be rejected."
+    "hash": "sha256-f00f6ff55e86",
+    "other": "The files come out the size you asked for, but they are broken, and a system that checks what it is given should refuse them. The manifest records what was broken and says the file is expected to be rejected."
   },
   "DetailDonate": {
     "description": "The longer explanation behind the button beside a field name.",
-    "hash": "sha256-8531eb297aaa",
-    "other": "Opens the support page in your browser. The tool is free and stays free - this pays for the time that goes into it."
+    "hash": "sha256-a5baa8a415d5",
+    "other": "Opens the support page in your browser. The program is free and stays free, and donations pay for the time spent on it."
   },
   "DetailExpected": {
     "description": "The longer explanation behind the button beside a field name. Carries one value, {{.NotStated}}, which has to stay spelled exactly that way.",
@@ -461,8 +461,8 @@
   },
   "DetailManifest": {
     "description": "The longer explanation behind the button beside a field name.",
-    "hash": "sha256-98009d7dd5ba",
-    "other": "It goes in the output directory beside the files."
+    "hash": "sha256-adab4c894ae7",
+    "other": "It goes in the output folder beside the files."
   },
   "DetailNameTemplate": {
     "description": "The longer explanation behind the button beside a field name.",
@@ -471,8 +471,8 @@
   },
   "DetailNumberIfTaken": {
     "description": "The longer explanation behind the button beside a field name.",
-    "hash": "sha256-3c46d124a296",
-    "other": "When the output directory already holds an earlier run, this run is added beside it. Its files and its manifest get a number in their names, such as files-2_0001.pdf, and nothing already there changes. Turned off, a run into such a directory is refused, so every run needs a directory of its own."
+    "hash": "sha256-cd33844341df",
+    "other": "When the output folder already holds an earlier run, this run is added beside it. Its files and its manifest get a number in their names, such as files-2_0001.pdf, and nothing already there changes. Turned off, a run into such a folder is refused, so every run needs a folder of its own."
   },
   "DetailOutputDir": {
     "description": "The longer explanation behind the button beside a field name.",
@@ -496,13 +496,13 @@
   },
   "DetailSeed": {
     "description": "The longer explanation behind the button beside a field name.",
-    "hash": "sha256-d3ce50a025b6",
-    "other": "On any machine. A new version of this tool may change them, and its release notes then say so. `0` is the seed a run uses when nobody asks for another one. It is a seed like any other rather than a request for random files, which this tool never produces."
+    "hash": "sha256-2122aecd9de7",
+    "other": "On any computer. A new version of this tool may change them, and its release notes then say so. `0` is the seed a run uses when nobody asks for another one. It is a seed like any other rather than a request for random files, which this tool never produces."
   },
   "DetailSendAs": {
     "description": "The longer explanation behind the button beside a field name.",
-    "hash": "sha256-a9163c047566",
-    "other": "For a name no disk stores, such as ../climbed_out.jpg. The files keep their own names in the folder and the manifest carries this one, so a test can upload each file under it. It changes no byte of any file."
+    "hash": "sha256-29a2c948db0b",
+    "other": "For a name no disk stores, such as ../climbed_out.jpg. The files keep their own names in the folder and the manifest holds this one, so a test can upload each file under it. It changes no byte of any file."
   },
   "DetailSize": {
     "description": "The longer explanation behind the button beside a field name. Carries one value, {{.Units}}, which has to stay spelled exactly that way.",
@@ -668,8 +668,8 @@
   },
   "FieldOutputDir": {
     "description": "The name above a box somebody fills in.",
-    "hash": "sha256-c94c0d681c64",
-    "other": "Output directory"
+    "hash": "sha256-998915e5dfe6",
+    "other": "Output folder"
   },
   "FieldPreset": {
     "description": "The name above a box somebody fills in.",
@@ -785,8 +785,8 @@
   },
   "HintExpected": {
     "description": "The line under a field name, saying what the field does.",
-    "hash": "sha256-a1b4f34d2e0e",
-    "other": "What the system under test should do with these files."
+    "hash": "sha256-06206a034c8d",
+    "other": "What the system you test should do with these files."
   },
   "HintFormat": {
     "description": "The line under a field name, saying what the field does.",
@@ -880,8 +880,8 @@
   },
   "HowToUseRead": {
     "description": "Shown in the window.",
-    "hash": "sha256-ef0d5f7632c8",
-    "other": "Point your test at the manifest. For every file it says what the system under test should do with it - accept it, reject it or sanitize it - or records the outcome as unspecified, where the right answer belongs to the application's own policy."
+    "hash": "sha256-ccc5dc73b046",
+    "other": "Point your test at the manifest. For every file it says what the system you test should do with it - accept it, reject it or sanitize it - or records the outcome as unspecified, where the right answer depends on the rules of your application."
   },
   "InstructionsNotSaved": {
     "description": "Shown in the window. Carries these values, each of which has to stay spelled exactly that way: {{.Path}}, {{.Cause}}.",
@@ -1015,8 +1015,8 @@
   },
   "NoteBase": {
     "description": "Shown in the window.",
-    "hash": "sha256-ecc2f89fb3a6",
-    "other": "With the box ticked, the chosen preset's files come first and the batches below are added after them. Without it, the batches below are everything the run makes."
+    "hash": "sha256-e08e314d369b",
+    "other": "With the box ticked, the run makes the files of the chosen preset first, and then the batches below. Without it, the run makes only the batches below."
   },
   "NoteManifestOnly": {
     "description": "Shown in the window.",
@@ -1070,13 +1070,13 @@
   },
   "PreferencesForgotten": {
     "description": "Shown on the Preferences screen.",
-    "hash": "sha256-8e950dfcda31",
-    "other": "Forgotten. The next window opens the way the first one did."
+    "hash": "sha256-ae4bb3ea55d2",
+    "other": "The saved settings are forgotten. The next window opens the way the first one did."
   },
   "PreferencesKept": {
     "description": "Shown on the Preferences screen.",
-    "hash": "sha256-9a4348f93cfd",
-    "other": "For the next time it opens, this window keeps four things: the output directory, the size of the window, and the language and the memory chosen above. The window that opens to choose a file or folder may also keep the last folder it showed. Nothing leaves this computer."
+    "hash": "sha256-6782bf44a9d4",
+    "other": "For the next time it opens, this window keeps four things: the output folder, the size of the window, and the language and the memory chosen above. The window that opens to choose a file or folder may also keep the last folder it showed. Nothing leaves this computer."
   },
   "PreferencesKeptIn": {
     "description": "Shown on the Preferences screen.",
@@ -1090,8 +1090,8 @@
   },
   "PreferencesMemoryScope": {
     "description": "Shown on the Preferences screen. Carries one value, {{.Floor}}, which has to stay spelled exactly that way.",
-    "hash": "sha256-df04093e16d6",
-    "other": "How much memory one run may take. A run first works out the whole list of files and keeps that list while it writes, so a list that needs more memory than this is refused before anything is written. Files that need a lot of memory, such as large pictures, are then written in turn rather than all at once. Close to this amount the program frees memory more often, which makes the run slower, and a file that needs more than all of it is still written, on its own. Under Automatic, a list needing up to {{.Floor}} is never refused. It applies from the next run, and nothing in the files changes."
+    "hash": "sha256-1988ba973c02",
+    "other": "How much memory one run may use. More memory lets a run make more files at once and work faster. A run that needs more than this for its list of files is refused before anything is written, and under Automatic a list needing up to {{.Floor}} is never refused. It applies from the next run, and nothing in the files changes."
   },
   "PreferencesMissing": {
     "description": "Shown on the Preferences screen. Carries one value, {{.Tag}}, which has to stay spelled exactly that way.",
@@ -1219,8 +1219,8 @@
   },
   "RunHoldsMoreThanItsMemory": {
     "description": "Shown in the window. Carries these values, each of which has to stay spelled exactly that way: {{.Holds}}, {{.Room}}.",
-    "hash": "sha256-e40fb5c32602",
-    "other": "this run will hold about {{.Holds}} in memory by its end, more than the {{.Room}} the memory setting gives it, so it will run slower and the system may end it before its record is written. Split the run, or give it more Memory in Preferences if this machine has the room."
+    "hash": "sha256-1fb72d47631f",
+    "other": "this run will hold about {{.Holds}} in memory by its end, more than the {{.Room}} the memory setting gives it, so it will run slower and the system may end it before its record is written. Split the run, or give it more Memory in Preferences if this computer has enough."
   },
   "SaysSizeWayBoundary": {
     "description": "Shown in the window.",
@@ -1234,8 +1234,8 @@
   },
   "SaysSizeWayRange": {
     "description": "Shown in the window.",
-    "hash": "sha256-6315d292c0fc",
-    "other": "A range draws a different size for each file."
+    "hash": "sha256-42728a955240",
+    "other": "Each file gets its own size from the range."
   },
   "SaysSizeWaySmallest": {
     "description": "Shown in the window.",
@@ -1434,8 +1434,8 @@
   },
   "SubtitleGenerate": {
     "description": "The sentence under the heading at the top of a screen, saying what the screen is for.",
-    "hash": "sha256-287c7b75171a",
-    "other": "Files of one format, with a manifest that says how the system under test should react to them."
+    "hash": "sha256-d4c1440996fe",
+    "other": "Files of one format, with a manifest that says how the system you test should react to them."
   },
   "SubtitlePreferences": {
     "description": "The sentence under the heading at the top of a screen, saying what the screen is for.",
@@ -1444,8 +1444,8 @@
   },
   "SubtitlePreset": {
     "description": "The sentence under the heading at the top of a screen, saying what the screen is for.",
-    "hash": "sha256-7962df9b6a39",
-    "other": "Ready-made sets of files, each built to answer one question about the system under test."
+    "hash": "sha256-7be89d4249f9",
+    "other": "Ready-made sets of files, each built to answer one question about the system you test."
   },
   "SubtitleRecipe": {
     "description": "The sentence under the heading at the top of a screen, saying what the screen is for.",

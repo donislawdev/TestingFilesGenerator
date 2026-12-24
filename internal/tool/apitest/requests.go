@@ -82,7 +82,7 @@ func requestSettings() []format.Property {
 		rejectSetting(),
 		{
 			Name: SettingAuth, Kind: format.PropertyChoice, Choices: []string{authNone, authBearer}, Default: authNone,
-			Detail: "With bearer token, the requests send the token from the environment variable " + tokenVariable +
+			Detail: "With `bearer` the requests send the token from the environment variable " + tokenVariable +
 				" in the Authorization header when they run. The token is never written into the file.",
 		},
 		{
@@ -121,8 +121,8 @@ func requestNotes() []tool.Note {
 		{ID: noteRun, Says: "Run them in the folder they are in:"},
 		{ID: noteCodePage, Says: "Run that line in PowerShell, not in Git Bash. The curl.exe Git Bash finds " +
 			"stops with error 26 at a path holding a character outside the code page of the system. Paths holding a character outside ASCII:"},
-		{ID: noteJudge, Says: "Then judge the answers:"},
-		{ID: noteStatuses, Says: "Give the judge these statuses as well, because it does not read them from what the requests print:"},
+		{ID: noteJudge, Says: "Then check the answers with this command:"},
+		{ID: noteStatuses, Says: "Add these statuses to that command too, because it does not read them from what the requests print:"},
 		{ID: noteToken, Says: "They read the token from this environment variable when they run:"},
 		{ID: noteBeside, Says: "Written beside the manifest, so a check of that folder against it names them as files the run did not write:"},
 		{ID: noteNotWritten, Says: "Left out, because the run did not write them to the disk:"},

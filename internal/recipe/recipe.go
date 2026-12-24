@@ -157,7 +157,7 @@ func (e *TooLargeError) Error() string { return e.Said().String() }
 // Said is the refusal, for a window that says it in its own language.
 func (e *TooLargeError) Said() core.Said {
 	return core.Says("recipe.TooLarge",
-		"%s is %d B and the limit is %d B. A recipe is a document somebody writes, and reading time grows with its size, so an unbounded one is a way to hang a build. Split it into several recipes, or generate the targets with a loop in your own script",
+		"%s is %d B and the limit is %d B. A recipe is a document somebody writes, and reading time grows with its size, so a very large one could stop a build for hours. Split it into several recipes, or generate the targets with a loop in your own script",
 		core.A("Name", e.Name), core.A("Bytes", e.Bytes), core.A("Limit", int64(MaxBytes)))
 }
 
@@ -480,12 +480,12 @@ func (raw rawRecipe) readTargets(p *problems, def Defaults, fromPreset int) []Ta
 func usedTwice(p *problems, where spot, id string, ofThePreset bool) {
 	if ofThePreset {
 		p.add(where.of("id"), core.Says("recipe.HasTheSettingOfATarget", "%s has the {setting} of a target the preset already builds", core.A("Where", where)),
-			core.Says("recipe.ThePresetSTargetsComeFirst", "the preset's targets come first and every {setting} anchors a seed, so a second one would be a target nobody can tell from the first"),
+			core.Says("recipe.ThePresetSTargetsComeFirst", "the preset's targets come first, and nobody could tell a second one of the same {setting} from the first"),
 			core.Says("recipe.GiveItADifferentSettingOr", "give it a different {setting}, or leave the preset's target out by ejecting the preset and editing the recipe"))
 		return
 	}
 	p.add(where.of("id"), core.Says("recipe.TargetSettingIsUsedTwice", "target {setting} %q is used twice", core.A("ID", id)),
-		core.Says("recipe.SettingIdentifiesATargetAnchorsIts", "{a} {setting} identifies a target, anchors its seed and links it to the manifest"),
+		core.Says("recipe.SettingIdentifiesATargetAnchorsIts", "{a} {setting} tells one target from another in the manifest, and the content of its files follows from it"),
 		core.Says("recipe.GiveOneOfThemADifferent", "give one of them a different {setting}"))
 }
 

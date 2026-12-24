@@ -119,7 +119,7 @@ type NameTakenError struct {
 func (e *NameTakenError) Error() string {
 	return "the name " + e.Path + " is already in use, so nothing was written. " +
 		"This tool writes under a temporary name and renames it into place, and it never writes over a name somebody else holds. " +
-		"Remove what is at that name, or work in a directory nothing else is writing to"
+		"Remove what is at that name, or work in a folder nothing else is writing to"
 }
 
 func (e *NameTakenError) Unwrap() error { return e.Err }

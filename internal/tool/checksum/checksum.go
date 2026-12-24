@@ -85,16 +85,13 @@ func init() {
 		Settings: []format.Property{
 			{
 				Name: SettingAlgorithm, Kind: format.PropertyText, Default: "sha256",
-				Shape: "algorithm names separated by commas, or `all`",
-				Detail: "Which checksums to work out: md5, sha1, sha256, sha512 or crc32. " +
-					"Only sha256 and sha512 still show that nobody changed the file on purpose. " +
-					"crc32 is the one ZIP and PNG use, not the one cksum prints.",
+				Shape:  "algorithm names separated by commas, or `all`",
+				Detail: "Which checksums to work out: `md5`, `sha1`, `sha256`, `sha512` or `crc32`. Only `sha256` and `sha512` still show that nobody changed the file on purpose. `crc32` is the one ZIP and PNG use, not the one cksum prints.",
 			},
 			{
 				Name: SettingExpect, Kind: format.PropertyText, Text: format.TextLong,
-				Shape: "a checksum in hexadecimal",
-				Detail: "The checksum the file should have. The algorithm is told from its length, " +
-					"and worked out even when it is not chosen above.",
+				Shape:  "a checksum in hexadecimal",
+				Detail: "The checksum the file should have. Its length says which algorithm it is, and that one is worked out even when you did not choose it.",
 			},
 		},
 		Columns: []tool.Column{{ID: "algorithm", Says: "Algorithm"}, {ID: "checksum", Says: "Checksum"}},

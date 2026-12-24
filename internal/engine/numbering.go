@@ -117,9 +117,7 @@ func (e *NumberTooLongError) Error() string { return e.Said().String() }
 // Said is the refusal, for a window that says it in its own language.
 func (e *NumberTooLongError) Said() core.Said {
 	return core.Says("engine.NumberTooLong",
-		"%s already holds names this run would write, so its names would carry the number %d, and %s would then be %d bytes long. "+
-			"A file name holds at most %d bytes on some systems. Nothing was written. "+
-			"Generate into an empty directory, where every name is written as asked",
+		"%s already holds names this run would write, so its names would carry the number %d, and %s would then be %d bytes long. A file name holds at most %d bytes on some systems. Nothing was written. Generate into an empty folder, where every name is written as asked",
 		core.A("Dir", core.Shown(e.Dir)), core.A("Number", e.Number), core.A("Name", core.Shown(e.Name)),
 		core.A("Length", len(e.Name)), core.A("Most", core.MaxNameBytes))
 }
@@ -139,7 +137,7 @@ func (res *Result) numbered(opt Options) Options {
 // not ask for is the first thing they would otherwise go looking for.
 func (res *Result) noteNumber(n int, example string) {
 	res.RunNotes = append(res.RunNotes, core.Says("engine.Numbered",
-		"the output directory already holds names this run would write, so every name of this run carries the number %d, as in %s. Nothing that was there has changed",
+		"the output folder already holds names this run would write, so every name of this run carries the number %d, as in %s. Nothing that was there has changed",
 		core.A("Number", n), core.A("Example", core.Shown(example))))
 }
 

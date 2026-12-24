@@ -27,11 +27,11 @@ import (
 // It names no size, because a range and Smallest both give the files of one
 // batch different sizes, and "one size" would be untrue of either.
 func SubtitleGenerate() string {
-	return say("SubtitleGenerate", "Files of one format, with a manifest that says how the system under test should react to them.")
+	return say("SubtitleGenerate", "Files of one format, with a manifest that says how the system you test should react to them.")
 }
 
 func SubtitlePreset() string {
-	return say("SubtitlePreset", "Ready-made sets of files, each built to answer one question about the system under test.")
+	return say("SubtitlePreset", "Ready-made sets of files, each built to answer one question about the system you test.")
 }
 
 // HeadingAbout carries the version, so the screen somebody is told to look at
@@ -43,7 +43,7 @@ func HeadingAbout(version string) string {
 // AboutTagline is the one sentence saying what this tool is. It is the product
 // thesis in a line: files, and what should happen to them.
 func AboutTagline() string {
-	return say("AboutTagline", "Generate test files, and know how the system under test should react to them.")
+	return say("AboutTagline", "Generate test files, and know how the system you test should react to them.")
 }
 
 // SectionHowToUse heads the three steps under the tagline, and it is there
@@ -88,7 +88,7 @@ func HowToUseSteps() []string {
 			map[string]any{"Presets": TabPresets(), "Single": TabOneTarget(), "Several": TabRecipe()}),
 		sayf("HowToUsePress", "Press {{.Preview}} to see what would be written, then {{.Generate}}. The files and a manifest go into the folder named in {{.OutputDir}}.",
 			map[string]any{"Preview": ButtonPreview(), "Generate": ButtonGenerate(), "OutputDir": FieldOutputDir()}),
-		say("HowToUseRead", "Point your test at the manifest. For every file it says what the system under test should do with it - accept it, reject it or sanitize it - or records the outcome as unspecified, where the right answer belongs to the application's own policy."),
+		say("HowToUseRead", "Point your test at the manifest. For every file it says what the system you test should do with it - accept it, reject it or sanitize it - or records the outcome as unspecified, where the right answer depends on the rules of your application."),
 	}
 }
 
@@ -202,7 +202,7 @@ func FieldSize() string         { return say("FieldSize", "Size") }
 func FieldCount() string        { return say("FieldCount", "How many files") }
 func FieldTargetID() string     { return say("FieldTargetID", "Batch name") }
 func FieldNameTemplate() string { return say("FieldNameTemplate", "File names") }
-func FieldOutputDir() string    { return say("FieldOutputDir", "Output directory") }
+func FieldOutputDir() string    { return say("FieldOutputDir", "Output folder") }
 func FieldSeed() string         { return say("FieldSeed", "Seed") }
 func FieldLabel() string        { return say("FieldLabel", "Label in each file") }
 func FieldNumberIfTaken() string {
@@ -256,7 +256,7 @@ func DetailNameTemplate() string {
 }
 func DetailOutputDir() string { return say("DetailOutputDir", "It is created if it is not there.") }
 func DetailSeed() string {
-	return say("DetailSeed", "On any machine. A new version of this tool may change them, and its release notes then say so. `0` is the seed a run uses when nobody asks for another one. It is a seed like any other rather than a request for random files, which this tool never produces.")
+	return say("DetailSeed", "On any computer. A new version of this tool may change them, and its release notes then say so. `0` is the seed a run uses when nobody asks for another one. It is a seed like any other rather than a request for random files, which this tool never produces.")
 }
 
 // DetailLabel lists what the label carries, because a picture and a film carry
@@ -265,7 +265,7 @@ func DetailLabel() string {
 	return say("DetailLabel", "Writes into each file what it is - its format, its seed, any damage and, except in a picture or a film, its size. Turn it off for a file that has to hold nothing but its content.")
 }
 func DetailNumberIfTaken() string {
-	return say("DetailNumberIfTaken", "When the output directory already holds an earlier run, this run is added beside it. Its files and its manifest get a number in their names, such as files-2_0001.pdf, and nothing already there changes. Turned off, a run into such a directory is refused, so every run needs a directory of its own.")
+	return say("DetailNumberIfTaken", "When the output folder already holds an earlier run, this run is added beside it. Its files and its manifest get a number in their names, such as files-2_0001.pdf, and nothing already there changes. Turned off, a run into such a folder is refused, so every run needs a folder of its own.")
 }
 func DetailPreset() string {
 	return sayf("DetailPreset", "Each preset is a ready-made set of files for the question it names. Its files are made from the values under {{.Settings}}.",
@@ -408,7 +408,7 @@ func HintDamage() string {
 }
 
 func DetailDamage() string {
-	return say("DetailDamage", "The files come out the size you asked for and no reader will accept them, which is what a validator has to reject. The manifest records what was broken and says the file is expected to be rejected.")
+	return say("DetailDamage", "The files come out the size you asked for, but they are broken, and a system that checks what it is given should refuse them. The manifest records what was broken and says the file is expected to be rejected.")
 }
 
 // DamageNone is the entry that means no damage, and it is what the menu opens
@@ -523,7 +523,7 @@ func HintSendAs() string {
 	return say("HintSendAs", "The name to give these files to your system, when it is not the name on disk.")
 }
 func HintExpected() string {
-	return say("HintExpected", "What the system under test should do with these files.")
+	return say("HintExpected", "What the system you test should do with these files.")
 }
 func HintReason() string   { return say("HintReason", "Which rule this is about.") }
 func HintManifest() string { return say("HintManifest", "The record of what this run produced.") }
@@ -539,7 +539,7 @@ func DetailPurpose() string {
 	return say("DetailPurpose", "It is written into the manifest and into the instructions beside it, which say what every file of the run is for. It changes no byte of any file.")
 }
 func DetailSendAs() string {
-	return say("DetailSendAs", "For a name no disk stores, such as ../climbed_out.jpg. The files keep their own names in the folder and the manifest carries this one, so a test can upload each file under it. It changes no byte of any file.")
+	return say("DetailSendAs", "For a name no disk stores, such as ../climbed_out.jpg. The files keep their own names in the folder and the manifest holds this one, so a test can upload each file under it. It changes no byte of any file.")
 }
 func DetailGroup() string {
 	return say("DetailGroup", "It reaches the manifest, so a test can assert about a whole class of case at once.")
@@ -556,7 +556,7 @@ func DetailReason() string {
 	return say("DetailReason", "From a closed list, so a report can group by reason. It names the rule in play whatever the outcome is - a file a byte under a size limit is expected to be accepted, and the rule in play is still the size limit. A reason needs an outcome beside it.")
 }
 func DetailManifest() string {
-	return say("DetailManifest", "It goes in the output directory beside the files.")
+	return say("DetailManifest", "It goes in the output folder beside the files.")
 }
 
 // The three ways of saying how big, offered side by side.
@@ -654,7 +654,7 @@ func SectionBase() string { return say("SectionBase", "Build on a preset") }
 // screen does not have. Pointed out by an outside review of #119.
 func NoteBase() string {
 	return say("NoteBase",
-		"With the box ticked, the chosen preset's files come first and the batches below are added after them. Without it, the batches below are everything the run makes.")
+		"With the box ticked, the run makes the files of the chosen preset first, and then the batches below. Without it, the run makes only the batches below.")
 }
 
 // FieldBuildOnPreset names the switch that turns the section on. Off is the
@@ -662,7 +662,7 @@ func NoteBase() string {
 func FieldBuildOnPreset() string { return say("FieldBuildOnPreset", "Start from a preset") }
 func DetailBuildOnPreset() string {
 	return say("DetailBuildOnPreset",
-		"Unticked, the batches below are everything the run makes. Ticked, the chosen preset's files come first and the batches are added after them.")
+		"Ticked, the run makes the files of the chosen preset first, and then the batches below. Unticked, it makes only the batches below.")
 }
 
 // FieldBasePreset names the box choosing the preset to build on. A different
@@ -672,7 +672,7 @@ func FieldBasePreset() string { return say("FieldBasePreset", "Preset to build o
 func HintBasePreset() string  { return say("HintBasePreset", "Its files come first.") }
 func DetailBasePreset() string {
 	return say("DetailBasePreset",
-		"The settings under it are the preset's own. One left empty takes its default, and the manifest records which ones did.")
+		"The settings under it are the preset's own. A setting left empty uses its default value, and the manifest lists the settings that did.")
 }
 
 // Buttons on the recipe screen.
@@ -745,7 +745,7 @@ func ButtonDonate() string { return say("ButtonDonate", "Donate") }
 // DetailDonate is what the button leads to, for somebody who wants to know
 // before pressing rather than after.
 func DetailDonate() string {
-	return say("DetailDonate", "Opens the support page in your browser. The tool is free and stays free - this pays for the time that goes into it.")
+	return say("DetailDonate", "Opens the support page in your browser. The program is free and stays free, and donations pay for the time spent on it.")
 }
 
 // SupportURL is where the button goes.

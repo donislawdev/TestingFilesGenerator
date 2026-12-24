@@ -304,7 +304,7 @@ func TestTheLinesAboutARunShowANameNobodyCanReadAsAnEscape(t *testing.T) {
 	// A directory inside that file cannot be made, and the system's own error
 	// under ours names the path again - raw, until a review of 2026-09-25.
 	underAFile := runCLI(t, "generate", "--format", "txt", "--size", "1kb", "--out", filepath.Join(file, "sub"))
-	if !strings.Contains(underAFile, "cannot create the output directory") {
+	if !strings.Contains(underAFile, "cannot create the output folder") {
 		t.Fatalf("the run did not refuse a directory inside a file, so this guard checked nothing:\n%s", underAFile)
 	}
 	saysNothingUnseen(t, "a refusal of a directory inside a file", underAFile)
