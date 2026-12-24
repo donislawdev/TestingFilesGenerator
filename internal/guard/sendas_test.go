@@ -334,8 +334,8 @@ func TestARefusedPathInANameSaysWhereSuchANameGoes(t *testing.T) {
 	if code != cli.ExitRecipe || !strings.Contains(said, "which is a path rather than a file name") {
 		t.Fatalf("a path in output.manifest ended %d, expected the refusal of a path with %d: %s", code, cli.ExitRecipe, said)
 	}
-	if !strings.Contains(said, "Choose the directory with the output setting") {
-		t.Errorf("the refusal of a path in the manifest name does not say where a directory is chosen:\n%s", said)
+	if !strings.Contains(said, "Choose the folder with the output setting") {
+		t.Errorf("the refusal of a path in the manifest name does not say where a folder is chosen:\n%s", said)
 	}
 	if strings.Contains(said, "send-as") {
 		t.Errorf("the refusal of a path in the manifest name points at send-as, which does nothing for a manifest:\n%s", said)

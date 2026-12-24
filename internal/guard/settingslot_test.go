@@ -197,7 +197,7 @@ func TestEveryNameARefusalCanBeGivenTakesTheArticleThisRuleGivesIt(t *testing.T)
 		// Labels, which is what a window shows.
 		"Batch name": "a", "How many files": "a", "File names": "a", "Size": "a",
 		"Damage": "a", "Purpose": "a", "Send as": "a",
-		"Format": "a", "Seed": "a", "Output directory": "an", "Kind of case": "a",
+		"Format": "a", "Seed": "a", "Output folder": "an", "Kind of case": "a",
 		"Around a limit": "an", "Size range": "a", "Expected outcome": "an",
 		"Limit to test": "a", "One size": "a", "A range": "a",
 		"Rule being tested": "a", "Manifest file name": "a", "Preset": "a",

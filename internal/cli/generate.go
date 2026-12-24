@@ -62,15 +62,15 @@ Flags:
 	fs.StringVar(&g.sizeRange, "size-range", "", "a size drawn from a range for each file, as 1kb-8kb. The draw comes from the seed, so the same seed gives the same sizes")
 	fs.StringVar(&g.boundary, "boundary", "", "three files around a limit: one byte under it, the limit itself, one byte over")
 	fs.IntVar(&g.count, "count", 1, "how many files to produce")
-	fs.StringVar(&g.outDir, "out", ".", "directory to write into")
+	fs.StringVar(&g.outDir, "out", ".", "folder to write into")
 	fs.BoolVar(&g.numberIfTaken, "number-if-taken", false, "when --out already holds names this run would write, an earlier run's manifest above all, "+
 		"give every name of this run a number such as -2 rather than stopping. Nothing already there is changed. "+
 		"Without it such a run stops with exit code 5")
 	fs.StringVar(&g.name, "name", "", "name template, for example invoice_{index:04}.txt")
 	fs.StringVar(&g.notes.SendAs, "send-as", "", "the name to give the file to your system under, when it is one no disk stores, for example ../climbed_out.jpg. "+
 		"The file keeps its own name here and the manifest carries this one")
-	fs.StringVar(&g.id, "id", "files", "target id, the anchor the seeds are derived from")
-	fs.Int64Var(&g.seed, "seed", 0, "run seed, the same seed gives the same bytes")
+	fs.StringVar(&g.id, "id", "files", "id of the target. The content of its files follows from it and from the seed, so another id gives other files")
+	fs.Int64Var(&g.seed, "seed", 0, "the number every byte of the run comes from. The same seed gives the same files")
 	fs.StringVar(&g.notes.Expected, "expected", "", "declared expectation: accept, reject, sanitize or unspecified")
 	fs.StringVar(&g.notes.ExpectedReason, "expected-reason", "",
 		"why that outcome is expected, from the closed list. Run with an unknown value to see it")
@@ -269,7 +269,7 @@ func targetsFromFlags(g *generateOpts, given map[string]bool, errOut io.Writer) 
 	}
 	switch {
 	case stated == 0:
-		fmt.Fprintln(errOut, "tfg: one of --size, --size-range or --boundary is required. Every target declares its size, which is what lets --dry-run report exact numbers before anything is written.")
+		fmt.Fprintln(errOut, "tfg: one of --size, --size-range or --boundary is required. Every target needs its size, so that --dry-run can give exact numbers before anything is written.")
 		return nil, ExitUsage
 	case stated > 1:
 		fmt.Fprintln(errOut, "tfg: --size, --size-range and --boundary each decide how big the files are, so only one of them can be given. Keep --size for identical files, --size-range for a different size each, or --boundary to test a limit.")

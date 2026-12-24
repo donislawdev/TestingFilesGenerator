@@ -50,7 +50,7 @@ func init() {
 		}},
 		Settings: []format.Property{{
 			Name: SettingAlgorithm, Kind: format.PropertyChoice, Choices: sumsAlgorithms, Default: "sha256",
-			Detail: "Which checksum to write. sha256 is the one sha256sum and most release pages use.",
+			Detail: "Which checksum to write. `sha256` is the one sha256sum and most release pages use.",
 		}},
 		Notes: []tool.Note{
 			{ID: noteWritten, Says: "Written:"},

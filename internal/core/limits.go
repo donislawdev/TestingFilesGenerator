@@ -60,8 +60,7 @@ var (
 	// sentence too and has no flags (O79) - both surfaces call it memory, the
 	// flag on one and the section of the Preferences screen on the other.
 	PlanTooLargeFix = Says("core.PlanTooLargeFix",
-		"Ask for fewer files, or make each one cheaper to plan - fewer pages, fewer entries - or split the work into several runs. "+
-			"Or give the run more memory through the memory setting")
+		"Ask for fewer files, or for simpler ones with fewer pages or entries, or split the work into several runs. You can also give the run more memory through the memory setting")
 )
 
 // TooManyFilesInRun is what a run past MaxFilesPerRun asks for: every file of
@@ -102,13 +101,11 @@ func PlanTooLargeWhy(m Memory, l MemoryLimits) Said {
 			A("Ceiling", Bytes(l.Plan)))
 	case l.Unknown != nil:
 		return Says("core.PlanTooLargeWhyUnknown",
-			"the whole plan is held in memory before anything is written, and this run gives it %s because the memory of this machine could not be read - "+
-				"how much a file costs to plan depends on the format, so a ceiling on the number of files alone cannot see this",
+			"the whole plan is held in memory before anything is written, and this run gives it %s because the memory of this computer could not be read. How much memory one file needs in the plan depends on its format",
 			A("Ceiling", Bytes(l.Plan)))
 	}
 	return Says("core.PlanTooLargeWhyAuto",
-		"the whole plan is held in memory before anything is written, and this run gives it %s, half of what this machine gives the program and never under %s - "+
-			"how much a file costs to plan depends on the format, so a ceiling on the number of files alone cannot see this",
+		"the whole plan is held in memory before anything is written, and this run gives it %s, half of what this computer gives the program and never under %s. How much memory one file needs in the plan depends on its format",
 		A("Ceiling", Bytes(l.Plan)), A("Floor", Bytes(MaxPlanBytes)))
 }
 

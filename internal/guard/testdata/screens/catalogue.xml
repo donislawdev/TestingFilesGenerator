@@ -5002,7 +5002,7 @@
 									<widget pos="0,18" size="788x16" type="*parts.QuietText">
 										<container size="788x16">
 											<widget pos="-6,-6" size="800x28" type="*widget.RichText">
-												<text color="placeholder" pos="6,6" size="620x16">Files of one format, with a manifest that says how the system under test should react to them.</text>
+												<text color="placeholder" pos="6,6" size="606x16">Files of one format, with a manifest that says how the system you test should react to them.</text>
 											</widget>
 										</container>
 									</widget>
@@ -5026,7 +5026,7 @@
 										<widget pos="0,32" size="788x16" type="*parts.QuietText">
 											<container size="788x16">
 												<widget pos="-6,-6" size="800x28" type="*widget.RichText">
-													<text color="placeholder" pos="6,6" size="620x16">Files of one format, with a manifest that says how the system under test should react to them.</text>
+													<text color="placeholder" pos="6,6" size="606x16">Files of one format, with a manifest that says how the system you test should react to them.</text>
 												</widget>
 											</container>
 										</widget>
@@ -5104,7 +5104,7 @@
 											</widget>
 										</container>
 									</widget>
-									<text color="rgba(211,211,215,255)" pos="0,18" size="788x16">Output directory</text>
+									<text color="rgba(211,211,215,255)" pos="0,18" size="788x16">Output folder</text>
 								</container>
 								<container pos="0,412" size="788x35">
 									<widget size="788x14" type="*parts.QuietText">
@@ -6020,7 +6020,7 @@
 														<container size="756x60">
 															<container size="756x60">
 																<container size="756x24">
-																	<text color="rgba(211,211,215,255)" pos="0,3" size="108x16">Output directory</text>
+																	<text color="rgba(211,211,215,255)" pos="0,3" size="87x16">Output folder</text>
 																</container>
 																<container pos="0,32" size="756x28">
 																	<widget size="756x28" type="*parts.Entry">

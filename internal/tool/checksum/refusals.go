@@ -80,14 +80,9 @@ func (e *ExpectedError) Said() core.Said { return tool.Said(e.what(), e.why(), e
 // Class says this is a mistake in the request.
 func (e *ExpectedError) Class() tool.Class { return tool.Asked }
 
-// NotAFileError is a path naming something that is not a file.
-type NotAFileError struct {
-	Path      string
-	Directory bool
-	// Input is the input the path was given as. Empty is the file of the
-	// checksum tool, which is where this error was first raised.
-	Input string
-}
+// NotAFileError is a path naming something that is not a file. Without an
+// input it is about the file of the checksum tool.
+type NotAFileError struct{ tool.NotAFile }
 
 // AboutSetting is the input this is about.
 func (e *NotAFileError) AboutSetting() string {
@@ -97,44 +92,18 @@ func (e *NotAFileError) AboutSetting() string {
 	return e.Input
 }
 
-// What happened.
-func (e *NotAFileError) what() core.Said {
-	if e.Directory && e.Input == InputChecksumFile {
-		return core.Says("checksum.IsADirectoryAndThisReads", "%s is a directory and this reads one checksum file", core.A("Path", e.Path))
-	}
-	if e.Directory {
-		return core.Says("checksum.IsADirectoryAndThisWorks", "%s is a directory and this works out the checksum of one file", core.A("Path", e.Path))
-	}
-	return core.Says("checksum.IsNotAFileButA", "%s is not a file but a device, a pipe or a socket", core.A("Path", e.Path))
-}
-
-// Why it is not read anyway.
-func (e *NotAFileError) why() core.Said {
-	if e.Directory {
-		return core.Says("checksum.ADirectoryHasNoBytesOf", "a directory has no bytes of its own to work a checksum out of")
-	}
-	return core.Says("checksum.ReadingOneMayNeverEndSo", "reading one may never end, so it is not started")
-}
-
-// Instead is what to name.
-func (e *NotAFileError) instead() core.Said {
-	return core.Says("checksum.NameOneFile", "name one file")
-}
-
 func (e *NotAFileError) Error() string { return e.Said().String() }
 
-// Unwrap is the refusal every tool shares, so a check that asks any tool
-// whether it turned a pipe away finds this one too.
-func (e *NotAFileError) Unwrap() error {
-	return &core.NotRegularError{Path: e.Path, Directory: e.Directory}
-}
-
 // Said is the whole refusal, for a window that says it in its own language.
-func (e *NotAFileError) Said() core.Said { return tool.Said(e.what(), e.why(), e.instead()) }
-
-// Class says this is a mistake in the request: the path names something
-// that is there, and it is the wrong kind of thing.
-func (e *NotAFileError) Class() tool.Class { return tool.Asked }
+func (e *NotAFileError) Said() core.Said {
+	folder := core.Says("checksum.IsADirectoryAndThisWorks", "%s is a folder and this works out the checksum of one file", core.A("Path", e.Path))
+	if e.Input == InputChecksumFile {
+		folder = core.Says("checksum.IsADirectoryAndThisReads", "%s is a folder and this reads one checksum file", core.A("Path", e.Path))
+	}
+	return e.Refused(folder,
+		core.Says("checksum.ADirectoryHasNoBytesOf", "a folder has no content of its own to work a checksum out of"),
+		core.Says("checksum.NameOneFile", "name one file"))
+}
 
 // ChangedError is a file that changed while it was being read.
 type ChangedError struct {
@@ -284,7 +253,7 @@ func (e *FolderUnreadableError) what() core.Said {
 
 // Why a checksum file with a gap is not written.
 func (e *FolderUnreadableError) why() core.Said {
-	return core.Says("checksum.AChecksumFilePromisesEveryFile", "a checksum file promises every file in the folder, and one with a gap in it would not say where the gap is")
+	return core.Says("checksum.AChecksumFilePromisesEveryFile", "a checksum file is meant to list every file in the folder, and one with a gap in it would not say what is missing")
 }
 
 // Instead is what to do. The list follows it.
@@ -427,12 +396,6 @@ func (e *NoRoomError) Instead() string { return e.instead().String() }
 func (e *NoSumsError) What() string    { return e.what().String() }
 func (e *NoSumsError) Why() string     { return e.why().String() }
 func (e *NoSumsError) Instead() string { return e.instead().String() }
-
-// What, Why and Instead are the parts in English, for a report that lays
-// them out apart.
-func (e *NotAFileError) What() string    { return e.what().String() }
-func (e *NotAFileError) Why() string     { return e.why().String() }
-func (e *NotAFileError) Instead() string { return e.instead().String() }
 
 // What, Why and Instead are the parts in English, for a report that lays
 // them out apart.

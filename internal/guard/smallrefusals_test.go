@@ -56,7 +56,7 @@ func TestOutPointingAtAFileSaysSoOnce(t *testing.T) {
 	if code == cli.ExitOK {
 		t.Fatal("writing into a file was accepted")
 	}
-	if !strings.Contains(errOut, "is a file, not a directory") {
+	if !strings.Contains(errOut, "is a file, not a folder") {
 		t.Errorf("the refusal does not say what is wrong with the path:\n%s", errOut)
 	}
 	if strings.Contains(errOut, "there is nothing at that path") {

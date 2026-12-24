@@ -86,7 +86,7 @@ func (rt rawTarget) validate(p *problems, at func(id string) spot, def Defaults,
 		where = at(t.ID)
 	} else {
 		p.add(where.of("id"), core.Says("recipe.HasNoSetting", "%s has no {setting}", core.A("At", where)),
-			core.Says("recipe.SettingAnchorsTheSeedOfA", "{a} {setting} anchors the seed of a target, so editing one target never moves the bytes of another"),
+			core.Says("recipe.SettingAnchorsTheSeedOfA", "the content of the files follows from the {setting}, so changing one target never changes the files of another"),
 			core.Says("recipe.GiveItSettingForExampleId", "give it {a} {setting}, for example id: invoices"))
 	}
 
@@ -213,7 +213,7 @@ func (rt rawTarget) sendAs(p *problems, where spot) string {
 	if rt.SendAs.text == "" {
 		p.add(at,
 			core.Says("recipe.SendAsIsEmpty", "%s has {a} {setting} with nothing in it", core.A("Where", where)),
-			core.Says("recipe.SendAsIsTheNameTheFile", "this setting is the name the file is handed to the system under test under, and this build cannot ask for a file with no name at all"),
+			core.Says("recipe.SendAsIsTheNameTheFile", "this setting is the name the file gets on its way to the system you test, and this program cannot ask for a file with no name at all"),
 			core.Says("recipe.WriteTheNameOrRemoveThe", "write the name, such as %s, or remove the line and the file goes under the name it has on disk", core.A("Example", sendAsExample)))
 		return ""
 	}
@@ -335,7 +335,7 @@ func (rt rawTarget) resolveSize(p *problems, where spot, count int, t *Target) {
 
 	default:
 		p.add(where.of("size"), core.Says("recipe.HasNoSetting", "%s has no {setting}", core.A("At", where)),
-			core.Says("recipe.EveryTargetDeclaresItsSettingWhich", "every target declares its {setting}, which is what lets a dry run report exact numbers before anything reaches the disk"),
+			core.Says("recipe.EveryTargetDeclaresItsSettingWhich", "every target needs its {setting}, so that a dry run can give exact numbers before anything is written"),
 			core.Says("recipe.AddSize2mbSizeRange1kb", "add size: 2mb, size-range: 1kb-8kb, a boundary, contains, or a plain number of bytes"))
 	}
 }
@@ -416,7 +416,7 @@ func expectation(p *problems, where spot, v any) (string, string) {
 		o, ok := x["outcome"]
 		if !ok {
 			p.add(where.of("expected"), core.Says("recipe.DeclaresAnExpectationWithNoOutcome", "%s declares an expectation with no outcome", core.A("Where", where)),
-				core.Says("recipe.AnExpectationSaysWhatTheSystem", "an expectation says what the system under test should do with the file"),
+				core.Says("recipe.AnExpectationSaysWhatTheSystem", "an expectation says what the system you test should do with the file"),
 				core.Says("recipe.AddOutcomeAcceptRejectSanitizeOr", "add outcome: accept, reject, sanitize or unspecified"))
 			return "", ""
 		}
@@ -436,7 +436,7 @@ func expectation(p *problems, where spot, v any) (string, string) {
 			case "outcome", "reason":
 			default:
 				p.add(where.of("expected"), core.Says("recipe.DeclaresInsideItsExpectation", "%s declares %q inside its expectation", core.A("Where", where), core.A("K", k)),
-					core.Says("recipe.AnExpectationCarriesAnOutcomeAnd", "an expectation carries an outcome and a reason, and anything else would be dropped without a word"),
+					core.Says("recipe.AnExpectationCarriesAnOutcomeAnd", "an expectation holds an outcome and a reason, and anything else would be dropped without a word"),
 					core.Says("recipe.RemoveTheLineOrPutThe", "remove the line, or put the explanation in reason"))
 			}
 		}

@@ -102,8 +102,8 @@ func preflight(ctx context.Context, files []PlannedFile, opt Options, record Rec
 	// "missing", "no permission" and "already there".
 	if info, err := os.Stat(opt.OutDir); err == nil && !info.IsDir() {
 		return &RecipeError{Setting: SettingOutDir,
-			Detail: core.Says("engine.OutDirIsAFile", "the output directory %s is a file, not a directory", core.A("Dir", core.Shown(opt.OutDir))),
-			Remedy: core.Says("engine.OutDirIsAFileFix", "Point the output directory at a directory, or at one that does not exist yet and it will be created")}
+			Detail: core.Says("engine.OutDirIsAFile", "the output folder %s is a file, not a folder", core.A("Dir", core.Shown(opt.OutDir))),
+			Remedy: core.Says("engine.OutDirIsAFileFix", "Choose a folder instead. One that does not exist yet will be created")}
 	}
 
 	// Whether anybody else is writing here comes before every other question

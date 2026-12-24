@@ -54,7 +54,7 @@ func mustBeFile(path, kind, command string) error {
 	if !info.IsDir() {
 		return nil
 	}
-	return fmt.Errorf("%s is a directory and %s reads a file. Name the one inside it, for example: tfg %s %s",
+	return fmt.Errorf("%s is a folder and %s reads a file. Name the one inside it, for example: tfg %s %s",
 		path, command, command, filepath.Join(path, kind))
 }
 

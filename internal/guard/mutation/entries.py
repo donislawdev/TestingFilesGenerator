@@ -2344,8 +2344,8 @@ MUTATIONS = [
         # leaving the directory out is exactly what the person just did. O125.
         "the empty directory refusal offers leaving it out again",
         "internal/engine/errors.go",
-        "core.Says(\"engine.NoOutDirFix\", \"Name a directory, for example ./fixtures\")",
-        "core.Says(\"engine.NoOutDirFix\", \"Name a directory, for example ./fixtures, or leave it out to use the current one\")",
+        "core.Says(\"engine.NoOutDirFix\", \"Name a folder, for example ./fixtures\")",
+        "core.Says(\"engine.NoOutDirFix\", \"Name a folder, for example ./fixtures, or leave it out to use the current one\")",
         "TestTheEmptyDirectoryRefusalDoesNotOfferAWayOutThatIsRefused",
     ),
     (

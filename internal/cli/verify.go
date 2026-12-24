@@ -18,17 +18,17 @@ import (
 
 // verify compares a directory against a manifest an earlier run wrote.
 func verify(ctx context.Context, args []string, out, errOut io.Writer) int {
-	fs := open("verify", `tfg verify - check that a directory still matches a manifest.
+	fs := open("verify", `tfg verify - check that a folder still matches a manifest.
 
 Reports files that are missing, files nobody asked for, and files whose
-content has changed. The directory is always a local one.
+content has changed. The folder is always a local one.
 
 Usage:
   tfg verify <manifest.json> [--against <dir>]
 
 Flags:
 `, out, errOut)
-	against := fs.String("against", "", "directory to check. Defaults to the directory holding the manifest")
+	against := fs.String("against", "", "folder to check. Defaults to the folder holding the manifest")
 	asJSON := fs.Bool("json", false, "write the report to stdout as JSON")
 	var memory memoryValue
 	checkingMemoryFlag(fs.FlagSet, &memory)
@@ -49,7 +49,7 @@ Flags:
 		dir = filepath.Dir(path)
 	}
 	if info, statErr := os.Stat(dir); statErr != nil || !info.IsDir() {
-		fmt.Fprintf(errOut, "tfg: cannot read the directory %s. Check the path and that you have permission to read it.\n", core.Shown(dir))
+		fmt.Fprintf(errOut, "tfg: cannot read the folder %s. Check the path and that you have permission to read it.\n", core.Shown(dir))
 		return ExitIO
 	}
 

@@ -406,7 +406,7 @@ func refuseUnwritable(d Document) error {
 	check := func(at, value string) {
 		p.notUTF8(at, value, core.Says("recipe.TheSettingIsNotUTF8", "the {setting} is not valid UTF-8 text"))
 		if bad, found := firstControl(value); found {
-			p.holdsControl(at, core.Says("recipe.TheSettingHoldsTheCharacter", "the {setting} holds the character %q, which a setting cannot carry", core.A("Bad", bad)))
+			p.holdsControl(at, core.Says("recipe.TheSettingHoldsTheCharacter", "the {setting} holds the character %q, which a setting cannot hold", core.A("Bad", bad)))
 		}
 	}
 	notUTF8In := func(where spot, setting, value string) {
@@ -416,7 +416,7 @@ func refuseUnwritable(d Document) error {
 		notUTF8In(where, setting, value)
 		if bad, found := firstControl(value); found {
 			p.holdsControl(where.of(setting), core.Says("recipe.HoldsTheCharacterWhichCannotBe",
-				"%s has {a} {setting} holding the character %q, which a setting cannot carry", core.A("At", where), core.A("Bad", bad)))
+				"%s has {a} {setting} holding the character %q, which a setting cannot hold", core.A("At", where), core.A("Bad", bad)))
 		}
 	}
 

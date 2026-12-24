@@ -41,6 +41,44 @@ type Classified interface {
 	Class() Class
 }
 
+// NotAFile is a path given to a tool that names something other than a file.
+//
+// Every tool that reads one file embeds it in a refusal of its own and adds the
+// words only that tool can say: what it does, which is why a folder will not
+// do, and what to name instead. A device, a pipe and a socket are refused in
+// the same words everywhere, so those words are here.
+type NotAFile struct {
+	Path      string
+	Directory bool
+	// Input is the input the path was given as.
+	Input string
+}
+
+// AboutSetting is the input this is about.
+func (e *NotAFile) AboutSetting() string { return e.Input }
+
+// Unwrap is the refusal every reader shares, so a check that asks any tool
+// whether it turned a pipe away finds this one too.
+func (e *NotAFile) Unwrap() error {
+	return &core.NotRegularError{Path: e.Path, Directory: e.Directory}
+}
+
+// Class says this is a mistake in the request: the path names something that
+// is there, and it is the wrong kind of thing.
+func (e *NotAFile) Class() Class { return Asked }
+
+// Refused is the whole refusal. The folder and the reason are what the tool
+// says about a folder.
+func (e *NotAFile) Refused(folder, reason, instead core.Said) core.Said {
+	if e.Directory {
+		return Said(folder, reason, instead)
+	}
+	return Said(
+		core.Says("tool.IsNotAFile", "%s is not a file but a device, a pipe or a socket", core.A("Path", e.Path)),
+		core.Says("tool.ReadingMayNeverEnd", "reading one may never end, so it is not started"),
+		instead)
+}
+
 // UnknownError is a tool this build does not have.
 type UnknownError struct {
 	ID    string

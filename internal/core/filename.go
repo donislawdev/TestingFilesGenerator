@@ -42,10 +42,10 @@ func ContainmentProblem(p string) string {
 	// A leading separator starts at the root of the disk, and two of them start
 	// at a machine name. Neither is a path inside anything.
 	if strings.HasPrefix(unified, "/") {
-		return "it starts at the root of the disk rather than inside the directory"
+		return "it starts at the root of the disk rather than inside the folder"
 	}
 	if hasVolumeName(unified) {
-		return "it names a disk volume rather than a place inside the directory"
+		return "it names a disk volume rather than a place inside the folder"
 	}
 
 	// Cleaned with slash rules rather than the local ones, so the verdict is
@@ -53,9 +53,9 @@ func ContainmentProblem(p string) string {
 	cleaned := path.Clean(unified)
 	switch {
 	case cleaned == "..", strings.HasPrefix(cleaned, "../"):
-		return "it climbs above the directory"
+		return "it climbs above the folder"
 	case cleaned == ".":
-		return "it names the directory itself rather than a file inside it"
+		return "it names the folder itself rather than a file inside it"
 	}
 	return ""
 }

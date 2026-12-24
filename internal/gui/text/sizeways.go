@@ -52,7 +52,7 @@ func SaysSizeWayExact() string {
 	return say("SaysSizeWayExact", "One size gives every file the same size.")
 }
 func SaysSizeWayRange() string {
-	return say("SaysSizeWayRange", "A range draws a different size for each file.")
+	return say("SaysSizeWayRange", "Each file gets its own size from the range.")
 }
 func SaysSizeWayBoundary() string {
 	return say("SaysSizeWayBoundary", "Around a limit makes three files: one byte under the limit, one on it, one over.")

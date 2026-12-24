@@ -104,7 +104,7 @@ func RunLockPath(outDir string) string {
 // back what gives it back. A directory with a run in it is refused.
 func holdDirectory(outDir string) (release func(), err error) {
 	if err := os.MkdirAll(outDir, 0o755); err != nil {
-		return nil, core.Refuse(core.Says("engine.CannotCreateOutDir", "cannot create the output directory %s: %w",
+		return nil, core.Refuse(core.Says("engine.CannotCreateOutDir", "cannot create the output folder %s: %w",
 			core.A("Dir", core.Shown(outDir)), core.A("Cause", err)))
 	}
 

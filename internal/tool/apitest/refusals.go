@@ -85,7 +85,7 @@ type FieldError struct {
 func (e *FieldError) AboutSetting() string { return SettingField }
 
 func (e *FieldError) what() core.Said {
-	return core.Says("apitest.IsNotAFieldName", "%q is not a field name every kit can write as it is", core.A("Given", e.Given))
+	return core.Says("apitest.IsNotAFieldName", "%q is not a name of a form field that every kind of requests can hold as it is", core.A("Given", e.Given))
 }
 
 func (e *FieldError) why() core.Said {
@@ -341,46 +341,21 @@ func (e *TooManyError) Said() core.Said { return tool.Said(e.what(), e.why(), e.
 func (e *TooManyError) Class() tool.Class { return tool.Asked }
 
 // NotAFileError is an input that names something other than a file.
-type NotAFileError struct {
-	Path      string
-	Directory bool
-	Input     string
-}
-
-// AboutSetting is the input this is about.
-func (e *NotAFileError) AboutSetting() string { return e.Input }
-
-func (e *NotAFileError) what() core.Said {
-	if e.Directory {
-		return core.Says("apitest.IsAFolder", "%s is a folder", core.A("Path", e.Path))
-	}
-	return core.Says("apitest.IsNotAFile", "%s is not a file but a device, a pipe or a socket", core.A("Path", e.Path))
-}
-
-func (e *NotAFileError) why() core.Said {
-	if e.Input == InputResults {
-		return core.Says("apitest.ResultsAreOneFile", "the results are one file of what the requests printed")
-	}
-	return core.Says("apitest.AManifestIsOneFile", "a manifest is one file, the one written beside the files it lists")
-}
-
-func (e *NotAFileError) instead() core.Said {
-	return core.Says("apitest.NameTheFile", "name the file itself, such as %s", core.A("Example", exampleOf(e.Input)))
-}
+type NotAFileError struct{ tool.NotAFile }
 
 func (e *NotAFileError) Error() string { return e.Said().String() }
 
-// Unwrap is the refusal every reader shares, so a check that asks whether a
-// pipe was turned away finds this one too.
-func (e *NotAFileError) Unwrap() error {
-	return &core.NotRegularError{Path: e.Path, Directory: e.Directory}
-}
-
 // Said is the whole refusal, for a window that says it in its own language.
-func (e *NotAFileError) Said() core.Said { return tool.Said(e.what(), e.why(), e.instead()) }
-
-// Class says this is a mistake in the request.
-func (e *NotAFileError) Class() tool.Class { return tool.Asked }
+func (e *NotAFileError) Said() core.Said {
+	reason := core.Says("apitest.AManifestIsOneFile", "a manifest is one file, the one written beside the files it lists")
+	if e.Input == InputResults {
+		reason = core.Says("apitest.ResultsAreOneFile", "the results are one file of what the requests printed")
+	}
+	return e.Refused(
+		core.Says("apitest.IsAFolder", "%s is a folder", core.A("Path", e.Path)),
+		reason,
+		core.Says("apitest.NameTheFile", "name the file itself, such as %s", core.A("Example", exampleOf(e.Input))))
+}
 
 // exampleOf is a file name an input is usually given.
 func exampleOf(input string) string {
@@ -409,7 +384,7 @@ func (e *NoResultsError) what() core.Said {
 }
 
 func (e *NoResultsError) why() core.Said {
-	return core.Says("apitest.ALineOfResultsStartsWith", "a line of results starts with %q and a tab, and with none there is nothing to judge, which is not the same as every file passing", core.A("Prefix", strings.TrimSuffix(resultPrefix, "\t")))
+	return core.Says("apitest.ALineOfResultsStartsWith", "a line of results starts with %q and a tab, and without one there is no answer to check, which is not the same as every file passing", core.A("Prefix", strings.TrimSuffix(resultPrefix, "\t")))
 }
 
 func (e *NoResultsError) instead() core.Said {
@@ -440,7 +415,7 @@ func (e *OtherManifestError) what() core.Said {
 }
 
 func (e *OtherManifestError) why() core.Said {
-	return core.Says("apitest.TheyComeFromAnotherRun", "they come from the requests of another manifest, and judging them against this one would judge nothing")
+	return core.Says("apitest.TheyComeFromAnotherRun", "they come from the requests of another manifest, so they say nothing about the files of this one")
 }
 
 func (e *OtherManifestError) instead() core.Said {
@@ -476,7 +451,7 @@ func (e *LeftBehindError) what() core.Said {
 }
 
 func (e *LeftBehindError) why() core.Said {
-	return core.Says("apitest.AListIsHalfAKit", "a list without its plan is half of a kit, and it would be in the way of the next one")
+	return core.Says("apitest.AListIsHalfAKit", "a list without its plan is of no use, and it would be in the way of the next one")
 }
 
 func (e *LeftBehindError) instead() core.Said {
@@ -548,7 +523,7 @@ func (e *StrayLinesError) what() core.Said {
 }
 
 func (e *StrayLinesError) why() core.Said {
-	return core.Says("apitest.RequestsPrintNoStrayLines", "the requests written from the manifest print none, and each is kept to be named")
+	return core.Says("apitest.RequestsPrintNoStrayLines", "the requests written from the manifest print no such lines, and this tool keeps each one to list it")
 }
 
 func (e *StrayLinesError) instead() core.Said {

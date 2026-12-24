@@ -140,7 +140,7 @@ const (
 // the terminal is in, and write there while the window refuses.
 func NoOutDir() error {
 	return &RecipeError{Setting: SettingOutDir,
-		Detail: core.Says("engine.NoOutDir", "the output directory is empty"),
+		Detail: core.Says("engine.NoOutDir", "no output folder was given"),
 		// "or leave it out to use the current one" used to close this
 		// sentence and it was removed on 2026-08-26. It is true of a
 		// recipe file and of the command line, and it is a thing a person
@@ -148,7 +148,7 @@ func NoOutDir() error {
 		// they just did, and all three screens refuse it. One refusal
 		// cannot carry two surfaces' advice, and the half that survives is
 		// the half that is true on both. O125.
-		Remedy: core.Says("engine.NoOutDirFix", "Name a directory, for example ./fixtures")}
+		Remedy: core.Says("engine.NoOutDirFix", "Name a folder, for example ./fixtures")}
 }
 
 // atTarget gives a refusal from below the position of the target it happened
@@ -236,7 +236,7 @@ func (e *SpaceError) Error() string { return e.Said().String() }
 // Said is the refusal, for a window that says it in its own language.
 func (e *SpaceError) Said() core.Said {
 	return core.Says("engine.NoSpace",
-		"this run needs %d B with its manifest and %s has %d B free - nothing was written. Ask for fewer files or a smaller size, or write to another disk by changing the output directory",
+		"this run needs %d B with its manifest and %s has %d B free - nothing was written. Ask for fewer files or a smaller size, or write to another disk by changing the output folder",
 		core.A("Needed", e.Needed), core.A("Dir", core.Shown(e.Path)), core.A("Free", e.Available))
 }
 
@@ -262,7 +262,7 @@ func (e *RunInProgressError) Error() string { return e.Said().String() }
 // Said is the refusal, for a window that says it in its own language.
 func (e *RunInProgressError) Said() core.Said {
 	return core.Says("engine.RunInProgress",
-		"another run is already writing into %s, so this one will not start. Two runs writing into one directory can write over each other's files without either of them saying so. Wait for it to finish, or generate into a different directory. If nothing is running, that run was killed before it could tidy up - remove %s and try again",
+		"another run is already writing into %s, so this one will not start. Two runs writing into one folder can write over each other's files without either of them saying so. Wait for it to finish, or generate into a different folder. If nothing is running, that run was stopped before it could tidy up - remove %s and try again",
 		core.A("Dir", core.Shown(e.Dir)), core.A("Lock", core.Shown(e.Path)))
 }
 
@@ -295,21 +295,21 @@ func (e *CollisionError) Error() string { return e.Said().String() }
 func (e *CollisionError) Said() core.Said {
 	if e.Instructions {
 		return core.Says("engine.CollisionInstructions",
-			"%s already exists and this run will not write over it. It says what the files of an earlier run are for. Generate into an empty directory, or name this run's manifest something else",
+			"%s already exists and this run will not write over it. It says what the files of an earlier run are for. Generate into an empty folder, or name this run's manifest something else",
 			core.A("Path", core.Shown(e.Path)))
 	}
 	if e.Manifest {
 		return core.Says("engine.CollisionManifest",
-			"%s already exists and this run will not write over it. It is the only record of what an earlier run wrote, so replacing it would leave those files with nothing to remove them by. Generate into an empty directory, or move the old manifest aside",
+			"%s already exists and this run will not write over it. It is the only record of what an earlier run wrote, and without it nothing can remove those files for you. Generate into an empty folder, or move the old manifest aside",
 			core.A("Path", core.Shown(e.Path)))
 	}
 	if e.OnDisk != "" {
 		return core.Says("engine.CollisionOtherCase",
-			"%s already exists as %s, and this system does not tell the two names apart, so this run would write over it. Generate into an empty directory, or remove the file first",
+			"%s already exists as %s, and this system does not tell the two names apart, so this run would write over it. Generate into an empty folder, or remove the file first",
 			core.A("Path", core.Shown(e.Path)), core.A("OnDisk", core.Shown(e.OnDisk)))
 	}
 	return core.Says("engine.Collision",
-		"%s already exists and this run will not write over it. Generate into an empty directory, or remove the file first",
+		"%s already exists and this run will not write over it. Generate into an empty folder, or remove the file first",
 		core.A("Path", core.Shown(e.Path)))
 }
 
@@ -325,5 +325,5 @@ func MissingID(id string) error {
 	}
 	return &RecipeError{Setting: SettingID,
 		Detail:  core.Says("engine.NoID", "a target has no id"),
-		Because: core.Says("engine.NoIDWhy", "every target needs a stable id, it anchors the seed and links to the manifest")}
+		Because: core.Says("engine.NoIDWhy", "every target needs an id, because the content of its files follows from it and the manifest names the target by it")}
 }

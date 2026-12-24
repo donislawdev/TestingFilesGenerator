@@ -228,6 +228,6 @@ func (raw rawRecipe) onlyTargets() error {
 	if len(carries) == 0 {
 		return nil
 	}
-	return core.Refuse(core.Says("recipe.PresetCarries", "the preset's recipe carries %s, which a recipe building on it cannot inherit",
+	return core.Refuse(core.Says("recipe.PresetCarries", "the preset's recipe holds %s, which a recipe building on it cannot take over",
 		core.A("Keys", strings.Join(carries, ", "))))
 }

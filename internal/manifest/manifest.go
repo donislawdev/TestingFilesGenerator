@@ -593,7 +593,7 @@ func (e *TooLargeError) Error() string { return e.Said().String() }
 // Said is the refusal, for a window that says it in its own language.
 func (e *TooLargeError) Said() core.Said {
 	return core.Says("manifest.TooLarge",
-		"%s is %d B and the limit is %d B. A manifest is read into memory to be compared against a directory, so an unbounded one is a way to exhaust it. Check that this is a manifest this tool wrote, or split the run it describes",
+		"%s is %d B and the limit is %d B. A manifest is read into memory, so a larger one could use up all of it. Check that this is a manifest this tool wrote, or split the run it describes",
 		core.A("Path", e.Path), core.A("Bytes", e.Bytes), core.A("Limit", int64(MaxBytes)))
 }
 
@@ -691,9 +691,7 @@ func entryEscapes(path string, i int, p string) error {
 	if problem == "" {
 		return nil
 	}
-	return &SchemaError{Path: path, Detail: core.Says("manifest.EntryHasThePathWhichLands", "entry %d has the path %q, which lands outside the directory the manifest describes - %s. "+
-		"This tool never reads or removes anything outside that directory, so a manifest that asks it to is one it will not act on. "+
-		"Use the manifest the run actually wrote, or correct the path to one inside the directory", core.A("I", i), core.A("Path", p), core.A("Problem", problem))}
+	return &SchemaError{Path: path, Detail: core.Says("manifest.EntryHasThePathWhichLands", "entry %d has the path %q, which leads outside the folder the manifest describes - %s. This tool never reads or removes anything outside that folder, so it will not use this manifest. Use the manifest the run actually wrote, or correct the path to one inside the folder", core.A("I", i), core.A("Path", p), core.A("Problem", problem))}
 }
 
 // major is the part before the first dot. A minor bump adds fields and stays

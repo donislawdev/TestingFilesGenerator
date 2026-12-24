@@ -82,11 +82,11 @@ func init() {
 			},
 			{
 				Name: SettingDimensions, Kind: format.PropertyChoice, Choices: []string{dimensionsShrink, dimensionsKeep}, Default: dimensionsShrink,
-				Detail: "What may give way to get under the limit. shrink makes the photo smaller in pixels before it starts to look bad. keep holds the width and height, and the photo may come out blurred.",
+				Detail: "What may give way to get under the limit. `shrink` makes the photo smaller in pixels before it starts to look bad. `keep` holds the width and height, and the photo may come out blurred.",
 			},
 			{
 				Name: SettingSaveAs, Kind: format.PropertyChoice, Choices: []string{saveSame, "jpg", "png", "avif", "jxl"}, Default: saveSame,
-				Detail: "The kind of file to write. same keeps JPG, PNG, AVIF and JPEG XL as they are, and turns the others into JPG or PNG. JPG opens everywhere, and AVIF is the smallest.",
+				Detail: "The kind of file to write. `same` keeps JPG, PNG, AVIF and JPEG XL as they are, and turns the others into JPG or PNG. JPG opens everywhere, and AVIF is the smallest.",
 			},
 		},
 		Columns: []tool.Column{

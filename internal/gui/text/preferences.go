@@ -35,7 +35,7 @@ func MemoryWayOff() string    { return say("MemoryWayOff", "No limit") }
 // floor of the plan under Automatic is said from the constant that sets it,
 // the way --help says it.
 func PreferencesMemoryScope() string {
-	return sayf("PreferencesMemoryScope", "How much memory one run may take. A run first works out the whole list of files and keeps that list while it writes, so a list that needs more memory than this is refused before anything is written. Files that need a lot of memory, such as large pictures, are then written in turn rather than all at once. Close to this amount the program frees memory more often, which makes the run slower, and a file that needs more than all of it is still written, on its own. Under Automatic, a list needing up to {{.Floor}} is never refused. It applies from the next run, and nothing in the files changes.",
+	return sayf("PreferencesMemoryScope", "How much memory one run may use. More memory lets a run make more files at once and work faster. A run that needs more than this for its list of files is refused before anything is written, and under Automatic a list needing up to {{.Floor}} is never refused. It applies from the next run, and nothing in the files changes.",
 		map[string]any{"Floor": HumanBytes(core.MaxPlanBytes)})
 }
 
@@ -128,7 +128,7 @@ func PreferencesMissing(tag string) string {
 // computer. The folder picker's own memory is named as well: it writes into the
 // same place, and a list of what is kept that left it out would be untrue.
 func PreferencesKept() string {
-	return say("PreferencesKept", "For the next time it opens, this window keeps four things: the output directory, the size of the window, and the language and the memory chosen above. The window that opens to choose a file or folder may also keep the last folder it showed. Nothing leaves this computer.")
+	return say("PreferencesKept", "For the next time it opens, this window keeps four things: the output folder, the size of the window, and the language and the memory chosen above. The window that opens to choose a file or folder may also keep the last folder it showed. Nothing leaves this computer.")
 }
 
 func PreferencesKeptIn() string { return say("PreferencesKeptIn", "They are kept in this folder:") }
@@ -142,5 +142,5 @@ func PreferencesForgetWhat() string {
 }
 
 func PreferencesForgotten() string {
-	return say("PreferencesForgotten", "Forgotten. The next window opens the way the first one did.")
+	return say("PreferencesForgotten", "The saved settings are forgotten. The next window opens the way the first one did.")
 }

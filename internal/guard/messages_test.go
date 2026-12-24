@@ -120,8 +120,8 @@ func TestPointingACommandAtADirectorySaysSo(t *testing.T) {
 			// It has to name what was wrong and what to write instead. A
 			// message saying only "that failed" sends somebody looking for a
 			// defect in the tool.
-			if !strings.Contains(said, "is a directory") {
-				t.Errorf("the message does not say the path is a directory: %s", said)
+			if !strings.Contains(said, "is a folder") {
+				t.Errorf("the message does not say the path is a folder: %s", said)
 			}
 			if !strings.Contains(said, c.file) {
 				t.Errorf("the message does not name %s, so it does not say what to write instead: %s", c.file, said)

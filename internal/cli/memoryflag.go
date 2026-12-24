@@ -21,7 +21,7 @@ import (
 // so it is said, from the constant that sets it.
 
 // memoryHelp is what --help says about the flag.
-var memoryHelp = "how much memory this run may use: auto (half of what this machine gives the program), " +
+var memoryHelp = "how much memory this run may use: auto (half of what this computer gives the program), " +
 	"a size such as 8gb, or off for no limit. Pictures wait for room rather than all being held at once, " +
 	"and a plan larger than this is refused before anything is written. " +
 	"When a run gets close to this amount, the program frees memory more often, which makes the run slower. " +
@@ -55,7 +55,7 @@ func memoryFlag(fs *flag.FlagSet, v *memoryValue) {
 // checkingMemoryHelp is what --help says about the flag on verify and cleanup,
 // which hold what a manifest claims rather than a plan. The same three
 // answers, read by the same parser, and a sentence about what they hold.
-var checkingMemoryHelp = "how much memory checking may use: auto (half of what this machine gives the program), " +
+var checkingMemoryHelp = "how much memory checking may use: auto (half of what this computer gives the program), " +
 	"a size such as 8gb, or off for no limit. A manifest listing more files than that can check is refused before any file is looked at. " +
 	"When checking gets close to this amount, the program frees memory more often, which makes it slower"
 

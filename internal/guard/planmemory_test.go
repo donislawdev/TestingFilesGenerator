@@ -245,7 +245,7 @@ func TestThePlanCeilingIsTheOneCoreStates(t *testing.T) {
 		{"a size", core.MemoryOf(100 << 20), core.MemoryLimits{Run: 100 << 20, Plan: 100 << 20},
 			[]string{core.HumanBytes(100 << 20), "the memory setting"}},
 		{"auto", core.Memory{}, core.MemoryLimits{Run: 8 << 30, Plan: 8 << 30},
-			[]string{core.HumanBytes(8 << 30), "half of what this machine gives", floor}},
+			[]string{core.HumanBytes(8 << 30), "half of what this computer gives", floor}},
 		{"auto on a machine that cannot be asked", core.Memory{}, core.MemoryLimits{Run: core.MaxPlanBytes, Plan: core.MaxPlanBytes, Unknown: errors.ErrUnsupported},
 			[]string{floor, "could not be read"}},
 	} {

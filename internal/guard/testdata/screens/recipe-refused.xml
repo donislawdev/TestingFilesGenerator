@@ -100,8 +100,8 @@
 													<widget size="788x29" type="*parts.QuietText">
 														<container size="788x29">
 															<widget pos="-6,-6" size="800x41" type="*widget.RichText">
-																<text color="placeholder" pos="6,6" size="764x14" textSize="12">With the box ticked, the chosen preset's files come first and the batches below are added after them. Without it, the batches below are</text>
-																<text color="placeholder" pos="6,20" size="147x14" textSize="12">everything the run makes.</text>
+																<text color="placeholder" pos="6,6" size="753x14" textSize="12">With the box ticked, the run makes the files of the chosen preset first, and then the batches below. Without it, the run makes only the</text>
+																<text color="placeholder" pos="6,20" size="86x14" textSize="12">batches below.</text>
 															</widget>
 														</container>
 													</widget>
@@ -132,12 +132,12 @@
 										</container>
 									</container>
 								</container>
-								<container pos="0,250" size="820x490">
-									<container size="820x490">
-										<container size="820x490">
-											<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x490" strokeColor="button" strokeWidth="1"/>
-											<container size="820x490">
-												<container pos="16,16" size="788x458">
+								<container pos="0,250" size="820x473">
+									<container size="820x473">
+										<container size="820x473">
+											<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x473" strokeColor="button" strokeWidth="1"/>
+											<container size="820x473">
+												<container pos="16,16" size="788x441">
 													<container size="788x36">
 														<container pos="-8,0" size="796x36">
 															<container size="714x36">
@@ -165,7 +165,7 @@
 															</container>
 														</container>
 													</container>
-													<container pos="0,52" size="788x406">
+													<container pos="0,52" size="788x389">
 														<container size="185x60">
 															<container size="185x60">
 																<container size="185x24">
@@ -246,7 +246,7 @@
 																</widget>
 															</container>
 														</container>
-														<container pos="0,76" size="185x193">
+														<container pos="0,76" size="185x176">
 															<container size="185x83">
 																<container size="185x24">
 																	<text color="rgba(211,211,215,255)" pos="0,3" size="28x16">Size</text>
@@ -286,19 +286,18 @@
 																	</container>
 																</widget>
 															</container>
-															<container pos="0,87" size="788x50">
-																<container size="788x50">
-																	<widget pos="-6,-6" size="800x62" type="*widget.Label">
-																		<widget size="800x62" type="*widget.RichText">
-																			<text color="error" pos="6,6" size="770x16">Batch 1 has no Size - every batch declares its Size, which is what lets Preview report exact numbers before anything</text>
-																			<text color="error" pos="6,22" size="113x16">reaches the disk.</text>
-																			<text color="error" pos="6,39" size="519x16">  type a size such as 2mb, or choose another way under How the size is given.</text>
+															<container pos="0,87" size="788x33">
+																<container size="788x33">
+																	<widget pos="-6,-6" size="800x45" type="*widget.Label">
+																		<widget size="800x45" type="*widget.RichText">
+																			<text color="error" pos="6,6" size="766x16">Batch 1 has no Size - every batch needs its Size, so that Preview can give exact numbers before anything is written.</text>
+																			<text color="error" pos="6,22" size="519x16">  type a size such as 2mb, or choose another way under How the size is given.</text>
 																		</widget>
 																	</widget>
 																</container>
 															</container>
 														</container>
-														<container pos="201,76" size="185x193">
+														<container pos="201,76" size="185x176">
 															<container size="185x60">
 																<container size="185x24">
 																	<text color="rgba(211,211,215,255)" pos="0,3" size="78x16">Batch name</text>
@@ -332,19 +331,19 @@
 																	</container>
 																</container>
 															</container>
-															<container pos="-201,142" size="788x50">
+															<container pos="-201,125" size="788x50">
 																<container size="788x50">
 																	<widget pos="-6,-6" size="800x62" type="*widget.Label">
 																		<widget size="800x62" type="*widget.RichText">
-																			<text color="error" pos="6,6" size="786x16">Batch 1 has no Batch name - a Batch name anchors the seed of a batch, so editing one batch never moves the bytes of</text>
-																			<text color="error" pos="6,22" size="54x16">another.</text>
+																			<text color="error" pos="6,6" size="735x16">Batch 1 has no Batch name - the content of the files follows from the Batch name, so changing one batch never</text>
+																			<text color="error" pos="6,22" size="189x16">changes the files of another.</text>
 																			<text color="error" pos="6,39" size="263x16">  give it a Batch name, such as invoices.</text>
 																		</widget>
 																	</widget>
 																</container>
 															</container>
 														</container>
-														<container pos="402,76" size="185x193">
+														<container pos="402,76" size="185x176">
 															<container size="185x60">
 																<container size="185x24">
 																	<text color="rgba(211,211,215,255)" pos="0,3" size="71x16">File names</text>
@@ -375,7 +374,7 @@
 																</container>
 															</container>
 														</container>
-														<container pos="603,76" size="185x193">
+														<container pos="603,76" size="185x176">
 															<container size="185x60">
 																<container size="185x24">
 																	<text color="rgba(211,211,215,255)" pos="0,3" size="54x16">Damage</text>
@@ -402,7 +401,7 @@
 																</container>
 															</container>
 														</container>
-														<container pos="0,294" size="788x44">
+														<container pos="0,277" size="788x44">
 															<container size="788x44">
 																<rectangle radius="8" size="788x44" strokeColor="button" strokeWidth="1"/>
 																<container size="788x44">
@@ -436,7 +435,7 @@
 																</container>
 															</container>
 														</container>
-														<container pos="0,362" size="788x44">
+														<container pos="0,345" size="788x44">
 															<container size="788x44">
 																<rectangle radius="8" size="788x44" strokeColor="button" strokeWidth="1"/>
 																<container size="788x44">
@@ -476,7 +475,7 @@
 										</container>
 									</container>
 								</container>
-								<container pos="0,765" size="820x262">
+								<container pos="0,748" size="820x262">
 									<container size="820x262">
 										<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x262" strokeColor="button" strokeWidth="1"/>
 										<container size="820x262">
@@ -508,11 +507,11 @@
 														<container size="788x60">
 															<container size="788x60">
 																<container size="788x24">
-																	<text color="rgba(211,211,215,255)" pos="0,3" size="108x16">Output directory</text>
-																	<widget pos="112,3" size="7x16" type="*parts.RequiredMark">
+																	<text color="rgba(211,211,215,255)" pos="0,3" size="87x16">Output folder</text>
+																	<widget pos="91,3" size="7x16" type="*parts.RequiredMark">
 																		<text bold color="error" size="7x16">*</text>
 																	</widget>
-																	<widget pos="128,0" size="24x24" type="*parts.DetailButton">
+																	<widget pos="107,0" size="24x24" type="*parts.DetailButton">
 																		<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
 																		<rectangle radius="6" size="24x24"/>
 																		<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>

@@ -16,13 +16,13 @@
   },
   "apitest.ALineOfResultsStartsWith": {
     "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Prefix}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-6495c00783c3",
-    "other": "a line of results starts with {{.Prefix}} and a tab, and with none there is nothing to judge, which is not the same as every file passing"
+    "hash": "sha256-6806d8159c90",
+    "other": "a line of results starts with {{.Prefix}} and a tab, and without one there is no answer to check, which is not the same as every file passing"
   },
   "apitest.AListIsHalfAKit": {
     "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-c9eb54cac4de",
-    "other": "a list without its plan is half of a kit, and it would be in the way of the next one"
+    "hash": "sha256-ca59e9bf565f",
+    "other": "a list without its plan is of no use, and it would be in the way of the next one"
   },
   "apitest.AManifestIsOneFile": {
     "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -198,13 +198,8 @@
   },
   "apitest.IsNotAFieldName": {
     "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Given}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-2f13411198be",
-    "other": "{{.Given}} is not a field name every kit can write as it is"
-  },
-  "apitest.IsNotAFile": {
-    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-28957d41213f",
-    "other": "{{.Path}} is not a file but a device, a pipe or a socket"
+    "hash": "sha256-1bd353cfa88f",
+    "other": "{{.Given}} is not a name of a form field that every kind of requests can hold as it is"
   },
   "apitest.IsNotAFolder": {
     "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -332,8 +327,8 @@
   },
   "apitest.RequestsPrintNoStrayLines": {
     "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-c6a4c4307dcb",
-    "other": "the requests written from the manifest print none, and each is kept to be named"
+    "hash": "sha256-2840576cf965",
+    "other": "the requests written from the manifest print no such lines, and this tool keeps each one to list it"
   },
   "apitest.RequestsWithoutAFileTestNothing": {
     "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -388,8 +383,8 @@
   },
   "apitest.TheyComeFromAnotherRun": {
     "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-7a2c4bc995fb",
-    "other": "they come from the requests of another manifest, and judging them against this one would judge nothing"
+    "hash": "sha256-7e4db6d39ddd",
+    "other": "they come from the requests of another manifest, so they say nothing about the files of this one"
   },
   "apitest.ToGoUnderAnotherName": {
     "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, {{.First}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -454,8 +449,8 @@
   },
   "archivescan.ADirectoryIsUnpacked": {
     "description": "Said by internal/tool/archivescan - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-625960667a52",
-    "other": "a directory is what an archive unpacks into, not an archive"
+    "hash": "sha256-d6acdeaecb5b",
+    "other": "a folder is what an archive unpacks into, not an archive"
   },
   "archivescan.AnswerAboutNoVersion": {
     "description": "Said by internal/tool/archivescan - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -539,13 +534,8 @@
   },
   "archivescan.IsADirectory": {
     "description": "Said by internal/tool/archivescan - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-99f387f3e133",
-    "other": "{{.Path}} is a directory and this looks into one archive"
-  },
-  "archivescan.IsNotAFile": {
-    "description": "Said by internal/tool/archivescan - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-28957d41213f",
-    "other": "{{.Path}} is not a file but a device, a pipe or a socket"
+    "hash": "sha256-11ecbcf75257",
+    "other": "{{.Path}} is a folder and this looks into one archive"
   },
   "archivescan.IsNotAnArchive": {
     "description": "Said by internal/tool/archivescan - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -614,8 +604,8 @@
   },
   "archivescan.NoRoom": {
     "description": "Said by internal/tool/archivescan - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-968601ad8080",
-    "other": "it is an archive larger than what is left of the {{.Most}} this tool holds, with the archives around it held"
+    "hash": "sha256-59445176c2b7",
+    "other": "it is an archive too large for what is left of the {{.Most}} of memory this tool uses, because the archives around it are in memory too"
   },
   "archivescan.NotReadYet": {
     "description": "Said by internal/tool/archivescan - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, {{.Kind}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -641,11 +631,6 @@
     "description": "Said by internal/tool/archivescan - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-357c8d55b7cd",
     "other": "it is a pipe"
-  },
-  "archivescan.ReadingMayNeverEnd": {
-    "description": "Said by internal/tool/archivescan - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-9055c322986c",
-    "other": "reading one may never end, so it is not started"
   },
   "archivescan.Rights": {
     "description": "Said by internal/tool/archivescan - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -724,8 +709,8 @@
   },
   "archivescan.TooLarge": {
     "description": "Said by internal/tool/archivescan - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-b52e73423bba",
-    "other": "it is an archive larger than the {{.Most}} this tool holds to look into"
+    "hash": "sha256-faafd3b56469",
+    "other": "it is an archive larger than the {{.Most}} of memory this tool uses to look into one"
   },
   "archivescan.TwoNames": {
     "description": "Said by internal/tool/archivescan - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Listed}}, {{.Local}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -884,8 +869,8 @@
   },
   "checksum.AChecksumFilePromisesEveryFile": {
     "description": "Said by internal/tool/checksum - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-354be45714f3",
-    "other": "a checksum file promises every file in the folder, and one with a gap in it would not say where the gap is"
+    "hash": "sha256-753c6a22156b",
+    "other": "a checksum file is meant to list every file in the folder, and one with a gap in it would not say what is missing"
   },
   "checksum.AChecksumFileWithoutALine": {
     "description": "Said by internal/tool/checksum - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -904,8 +889,8 @@
   },
   "checksum.ADirectoryHasNoBytesOf": {
     "description": "Said by internal/tool/checksum - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-c5451d4ddaae",
-    "other": "a directory has no bytes of its own to work a checksum out of"
+    "hash": "sha256-c35686f8a571",
+    "other": "a folder has no content of its own to work a checksum out of"
   },
   "checksum.AnAlgorithmIsNamedExactlyBecause": {
     "description": "Said by internal/tool/checksum - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -954,13 +939,13 @@
   },
   "checksum.IsADirectoryAndThisReads": {
     "description": "Said by internal/tool/checksum - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-0af9eb952a74",
-    "other": "{{.Path}} is a directory and this reads one checksum file"
+    "hash": "sha256-19f7cb878142",
+    "other": "{{.Path}} is a folder and this reads one checksum file"
   },
   "checksum.IsADirectoryAndThisWorks": {
     "description": "Said by internal/tool/checksum - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-3cba141e419e",
-    "other": "{{.Path}} is a directory and this works out the checksum of one file"
+    "hash": "sha256-c9ec92118480",
+    "other": "{{.Path}} is a folder and this works out the checksum of one file"
   },
   "checksum.IsAFileAndThisLists": {
     "description": "Said by internal/tool/checksum - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -981,11 +966,6 @@
     "description": "Said by internal/tool/checksum - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Given}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-a48e593200f8",
     "other": "{{.Given}} is not a checksum written in hexadecimal"
-  },
-  "checksum.IsNotAFileButA": {
-    "description": "Said by internal/tool/checksum - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-28957d41213f",
-    "other": "{{.Path}} is not a file but a device, a pipe or a socket"
   },
   "checksum.ItTakesAndTheDiskHas": {
     "description": "Said by internal/tool/checksum - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Need}}, {{.Have}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -1037,11 +1017,6 @@
     "description": "Said by internal/tool/checksum - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, {{.Error}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-8bcdf2cccf02",
     "other": "{{.Path}} - {{.Error}}"
-  },
-  "checksum.ReadingOneMayNeverEndSo": {
-    "description": "Said by internal/tool/checksum - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-9055c322986c",
-    "other": "reading one may never end, so it is not started"
   },
   "checksum.TheChecksumFileIsWrittenBeside": {
     "description": "Said by internal/tool/checksum - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -1156,8 +1131,8 @@
   },
   "core.MachineMemoryNone": {
     "description": "Said by internal/core - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Bytes}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-76987096904d",
-    "other": "the system said this machine has {{.Bytes}} B of memory"
+    "hash": "sha256-6fb7c4a0f05e",
+    "other": "the system said this computer has {{.Bytes}} B of memory"
   },
   "core.MemoryEmpty": {
     "description": "Said by internal/core - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -1176,8 +1151,8 @@
   },
   "core.MemoryUnknown": {
     "description": "Said by internal/core - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Value}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-c0a095315898",
-    "other": "{{.Setting}} {{.Value}} is not a setting this tool knows: write auto for half of this machine's memory, off for no limit, or a size such as 8gb"
+    "hash": "sha256-1680ac87e069",
+    "other": "{{.Setting}} {{.Value}} is not a setting this tool knows: write auto for half of this computer's memory, off for no limit, or a size such as 8gb"
   },
   "core.MemoryZero": {
     "description": "Said by internal/core - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Value}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -1186,13 +1161,13 @@
   },
   "core.PlanTooLargeFix": {
     "description": "Said by internal/core - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-1cd8766a17ef",
-    "other": "Ask for fewer files, or make each one cheaper to plan - fewer pages, fewer entries - or split the work into several runs. Or give the run more memory through the memory setting"
+    "hash": "sha256-78b504e1db2d",
+    "other": "Ask for fewer files, or for simpler ones with fewer pages or entries, or split the work into several runs. You can also give the run more memory through the memory setting"
   },
   "core.PlanTooLargeWhyAuto": {
     "description": "Said by internal/core - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Ceiling}}, {{.Floor}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-2db0dbe7ea11",
-    "other": "the whole plan is held in memory before anything is written, and this run gives it {{.Ceiling}}, half of what this machine gives the program and never under {{.Floor}} - how much a file costs to plan depends on the format, so a ceiling on the number of files alone cannot see this"
+    "hash": "sha256-e6ce1b2367ef",
+    "other": "the whole plan is held in memory before anything is written, and this run gives it {{.Ceiling}}, half of what this computer gives the program and never under {{.Floor}}. How much memory one file needs in the plan depends on its format"
   },
   "core.PlanTooLargeWhySet": {
     "description": "Said by internal/core - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Ceiling}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -1201,8 +1176,8 @@
   },
   "core.PlanTooLargeWhyUnknown": {
     "description": "Said by internal/core - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Ceiling}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-76ffcdf2311b",
-    "other": "the whole plan is held in memory before anything is written, and this run gives it {{.Ceiling}} because the memory of this machine could not be read - how much a file costs to plan depends on the format, so a ceiling on the number of files alone cannot see this"
+    "hash": "sha256-81f953d70505",
+    "other": "the whole plan is held in memory before anything is written, and this run gives it {{.Ceiling}} because the memory of this computer could not be read. How much memory one file needs in the plan depends on its format"
   },
   "core.RangeBackwards": {
     "description": "Said by internal/core - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.From}}, {{.To}}, {{.Low}}, {{.High}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -1628,8 +1603,8 @@
   },
   "engine.CannotCreateOutDir": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Dir}}, {{.Cause}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-324037f71709",
-    "other": "cannot create the output directory {{.Dir}}: {{.Cause}}"
+    "hash": "sha256-1248da782f02",
+    "other": "cannot create the output folder {{.Dir}}: {{.Cause}}"
   },
   "engine.CannotStart": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Dir}}, {{.Cause}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -1643,28 +1618,28 @@
   },
   "engine.ChooseTheDirectory": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-111bd1b3e020",
-    "other": "Choose the directory with the output setting instead"
+    "hash": "sha256-28d537a22902",
+    "other": "Choose the folder with the output setting instead"
   },
   "engine.Collision": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-9b5b48b73ad2",
-    "other": "{{.Path}} already exists and this run will not write over it. Generate into an empty directory, or remove the file first"
+    "hash": "sha256-10790bbd605d",
+    "other": "{{.Path}} already exists and this run will not write over it. Generate into an empty folder, or remove the file first"
   },
   "engine.CollisionInstructions": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-f380a98d3a7f",
-    "other": "{{.Path}} already exists and this run will not write over it. It says what the files of an earlier run are for. Generate into an empty directory, or name this run's manifest something else"
+    "hash": "sha256-efddae24ea4e",
+    "other": "{{.Path}} already exists and this run will not write over it. It says what the files of an earlier run are for. Generate into an empty folder, or name this run's manifest something else"
   },
   "engine.CollisionManifest": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-cc110e79b974",
-    "other": "{{.Path}} already exists and this run will not write over it. It is the only record of what an earlier run wrote, so replacing it would leave those files with nothing to remove them by. Generate into an empty directory, or move the old manifest aside"
+    "hash": "sha256-5a2d535dd620",
+    "other": "{{.Path}} already exists and this run will not write over it. It is the only record of what an earlier run wrote, and without it nothing can remove those files for you. Generate into an empty folder, or move the old manifest aside"
   },
   "engine.CollisionOtherCase": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, {{.OnDisk}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-b0a9d4ed13aa",
-    "other": "{{.Path}} already exists as {{.OnDisk}}, and this system does not tell the two names apart, so this run would write over it. Generate into an empty directory, or remove the file first"
+    "hash": "sha256-af78302f6fb0",
+    "other": "{{.Path}} already exists as {{.OnDisk}}, and this system does not tell the two names apart, so this run would write over it. Generate into an empty folder, or remove the file first"
   },
   "engine.ControlCharacter": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Code}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -1759,8 +1734,8 @@
   },
   "engine.KeepTheNameAndSendItAs": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-023ef86703ea",
-    "other": "Choose the directory with the output setting instead. To test what your system does with such a name, keep an ordinary name here and write that one in the send-as setting"
+    "hash": "sha256-6a6a75f4227a",
+    "other": "Choose the folder with the output setting instead. To test what your system does with such a name, keep an ordinary name here and write that one in the send-as setting"
   },
   "engine.LabelNotGuaranteed": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -1774,8 +1749,8 @@
   },
   "engine.MemoryUnknown": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Cause}}, {{.Limit}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-25e95b18a15e",
-    "other": "the memory of this machine could not be read ({{.Cause}}), so this run worked to {{.Limit}}, the most any run took before the memory setting existed. Set the memory setting yourself to choose the limit"
+    "hash": "sha256-1b87ec4f8a83",
+    "other": "the memory of this computer could not be read ({{.Cause}}), so this run worked with a limit of {{.Limit}}. Choose the limit yourself with the memory setting"
   },
   "engine.NameAbsolute": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Where}}, {{.Name}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -1784,8 +1759,8 @@
   },
   "engine.NameAbsoluteWhy": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-2b68d0bdf02e",
-    "other": "a name with an absolute path only works on the machine it was written on, so the same settings would fail anywhere else"
+    "hash": "sha256-c11db68032e7",
+    "other": "a name with an absolute path only works on the computer it was written on, so the same settings would fail anywhere else"
   },
   "engine.NameColon": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Where}}, {{.Name}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -1824,8 +1799,8 @@
   },
   "engine.NameIsADirectory": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Where}}, {{.Name}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-93b2fa7a0d98",
-    "other": "{{.Where}} produces the name {{.Name}}, which names a directory rather than a file"
+    "hash": "sha256-ae874b7069a1",
+    "other": "{{.Where}} produces the name {{.Name}}, which names a folder rather than a file"
   },
   "engine.NameIsAPath": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Where}}, {{.Name}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -1834,8 +1809,8 @@
   },
   "engine.NameIsAPathWhy": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-be69c7804ea3",
-    "other": "names stay inside the output directory, and a separator is refused on every system, so the same settings work everywhere"
+    "hash": "sha256-76575e8cf46d",
+    "other": "names stay inside the output folder, and a separator is refused on every system, so the same settings work everywhere"
   },
   "engine.NameIsTheInstructions": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Target}}, {{.Name}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -1844,8 +1819,8 @@
   },
   "engine.NameIsTheInstructionsWhy": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-496cccf01d31",
-    "other": "both are written into the output directory, and the instructions say what every file of the run is for, so one of the two would be lost"
+    "hash": "sha256-ef5434a7690c",
+    "other": "both are written into the output folder, and the instructions say what every file of the run is for, so one of the two would be lost"
   },
   "engine.NameIsTheManifest": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Target}}, {{.Name}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -1854,8 +1829,8 @@
   },
   "engine.NameIsTheManifestWhy": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-19b2818db573",
-    "other": "both are written into the output directory, so the file would take the name the manifest needs and the run would end with files and nothing to remove them by"
+    "hash": "sha256-fc70f90aaafb",
+    "other": "both are written into the output folder, so the file would take the name the manifest needs, and without a manifest nothing could remove the files of the run later"
   },
   "engine.NameNul": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Where}}, {{.Name}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -1959,23 +1934,23 @@
   },
   "engine.NoIDWhy": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-363605924eb4",
-    "other": "every target needs a stable id, it anchors the seed and links to the manifest"
+    "hash": "sha256-713fac6cc750",
+    "other": "every target needs an id, because the content of its files follows from it and the manifest names the target by it"
   },
   "engine.NoOutDir": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-9ff19de0e58b",
-    "other": "the output directory is empty"
+    "hash": "sha256-03419cfb2df0",
+    "other": "no output folder was given"
   },
   "engine.NoOutDirFix": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-c14426ffc389",
-    "other": "Name a directory, for example ./fixtures"
+    "hash": "sha256-775840754e41",
+    "other": "Name a folder, for example ./fixtures"
   },
   "engine.NoSpace": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Needed}}, {{.Dir}}, {{.Free}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-064c75842c91",
-    "other": "this run needs {{.Needed}} B with its manifest and {{.Dir}} has {{.Free}} B free - nothing was written. Ask for fewer files or a smaller size, or write to another disk by changing the output directory"
+    "hash": "sha256-58c6512eda1b",
+    "other": "this run needs {{.Needed}} B with its manifest and {{.Dir}} has {{.Free}} B free - nothing was written. Ask for fewer files or a smaller size, or write to another disk by changing the output folder"
   },
   "engine.NotProduced": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -1984,23 +1959,23 @@
   },
   "engine.NumberTooLong": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Dir}}, {{.Number}}, {{.Name}}, {{.Length}}, {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-a30769de2531",
-    "other": "{{.Dir}} already holds names this run would write, so its names would carry the number {{.Number}}, and {{.Name}} would then be {{.Length}} bytes long. A file name holds at most {{.Most}} bytes on some systems. Nothing was written. Generate into an empty directory, where every name is written as asked"
+    "hash": "sha256-6ca0dad0fc85",
+    "other": "{{.Dir}} already holds names this run would write, so its names would carry the number {{.Number}}, and {{.Name}} would then be {{.Length}} bytes long. A file name holds at most {{.Most}} bytes on some systems. Nothing was written. Generate into an empty folder, where every name is written as asked"
   },
   "engine.Numbered": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Number}}, {{.Example}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-04038b126ff9",
-    "other": "the output directory already holds names this run would write, so every name of this run carries the number {{.Number}}, as in {{.Example}}. Nothing that was there has changed"
+    "hash": "sha256-fdfd5a67a89c",
+    "other": "the output folder already holds names this run would write, so every name of this run carries the number {{.Number}}, as in {{.Example}}. Nothing that was there has changed"
   },
   "engine.OutDirIsAFile": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Dir}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-55a340f0b67d",
-    "other": "the output directory {{.Dir}} is a file, not a directory"
+    "hash": "sha256-f39bd6bcf0dd",
+    "other": "the output folder {{.Dir}} is a file, not a folder"
   },
   "engine.OutDirIsAFileFix": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-f9e5f71f3822",
-    "other": "Point the output directory at a directory, or at one that does not exist yet and it will be created"
+    "hash": "sha256-994a0ac36226",
+    "other": "Choose a folder instead. One that does not exist yet will be created"
   },
   "engine.PlanTooLarge": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Used}}, {{.Files}}, {{.Ceiling}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -2024,8 +1999,8 @@
   },
   "engine.RunInProgress": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Dir}}, {{.Lock}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-790ae36784b4",
-    "other": "another run is already writing into {{.Dir}}, so this one will not start. Two runs writing into one directory can write over each other's files without either of them saying so. Wait for it to finish, or generate into a different directory. If nothing is running, that run was killed before it could tidy up - remove {{.Lock}} and try again"
+    "hash": "sha256-c604b76121bc",
+    "other": "another run is already writing into {{.Dir}}, so this one will not start. Two runs writing into one folder can write over each other's files without either of them saying so. Wait for it to finish, or generate into a different folder. If nothing is running, that run was stopped before it could tidy up - remove {{.Lock}} and try again"
   },
   "engine.RunTooLarge": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Target}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -3255,8 +3230,8 @@
   },
   "manifest.EntryHasThePathWhichLands": {
     "description": "Said by internal/manifest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.I}}, {{.Path}}, {{.Problem}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-79cbc1e59f3f",
-    "other": "entry {{.I}} has the path {{.Path}}, which lands outside the directory the manifest describes - {{.Problem}}. This tool never reads or removes anything outside that directory, so a manifest that asks it to is one it will not act on. Use the manifest the run actually wrote, or correct the path to one inside the directory"
+    "hash": "sha256-a5a2b204f72b",
+    "other": "entry {{.I}} has the path {{.Path}}, which leads outside the folder the manifest describes - {{.Problem}}. This tool never reads or removes anything outside that folder, so it will not use this manifest. Use the manifest the run actually wrote, or correct the path to one inside the folder"
   },
   "manifest.Files": {
     "description": "Said by internal/manifest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -3336,8 +3311,8 @@
   },
   "manifest.TooLarge": {
     "description": "Said by internal/manifest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, {{.Bytes}}, {{.Limit}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-e12fe7ac5071",
-    "other": "{{.Path}} is {{.Bytes}} B and the limit is {{.Limit}} B. A manifest is read into memory to be compared against a directory, so an unbounded one is a way to exhaust it. Check that this is a manifest this tool wrote, or split the run it describes"
+    "hash": "sha256-5948c674226e",
+    "other": "{{.Path}} is {{.Bytes}} B and the limit is {{.Limit}} B. A manifest is read into memory, so a larger one could use up all of it. Check that this is a manifest this tool wrote, or split the run it describes"
   },
   "manifest.TooMuchToHold": {
     "description": "Said by internal/manifest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, {{.Files}}, {{.Need}}, {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -4943,8 +4918,8 @@
   },
   "recipe.AnExpectationCarriesAnOutcomeAnd": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-c3cdf61efb0d",
-    "other": "an expectation carries an outcome and a reason, and anything else would be dropped without a word"
+    "hash": "sha256-eddbf5facaec",
+    "other": "an expectation holds an outcome and a reason, and anything else would be dropped without a word"
   },
   "recipe.AnExpectationIsEitherOneWord": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -4953,8 +4928,8 @@
   },
   "recipe.AnExpectationSaysWhatTheSystem": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-4f1054b7ef90",
-    "other": "an expectation says what the system under test should do with the file"
+    "hash": "sha256-a86a248af917",
+    "other": "an expectation says what the system you test should do with the file"
   },
   "recipe.AnOutcomeIsOneOfFour": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -5038,8 +5013,8 @@
   },
   "recipe.EveryTargetDeclaresItsSettingWhich": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-df7af7d5d62b",
-    "other": "every target declares its {{.Setting}}, which is what lets a dry run report exact numbers before anything reaches the disk"
+    "hash": "sha256-649d70e85bb2",
+    "other": "every target needs its {{.Setting}}, so that a dry run can give exact numbers before anything is written"
   },
   "recipe.ExpectsWhichIsNotAKnown": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Where}}, {{.Outcome}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -5148,8 +5123,8 @@
   },
   "recipe.HoldsTheCharacterWhichCannotBe": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.At}}, {{.Bad}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-f8b6ab0b3f7d",
-    "other": "{{.At}} has {{.Setting}} holding the character {{.Bad}}, which a setting cannot carry"
+    "hash": "sha256-eb340ff1f509",
+    "other": "{{.At}} has {{.Setting}} holding the character {{.Bad}}, which a setting cannot hold"
   },
   "recipe.IsAListOrABlock": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.At}}, {{.Key}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -5238,8 +5213,8 @@
   },
   "recipe.PresetCarries": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Keys}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-b5289d7e61ab",
-    "other": "the preset's recipe carries {{.Keys}}, which a recipe building on it cannot inherit"
+    "hash": "sha256-7517ba7a4d8e",
+    "other": "the preset's recipe holds {{.Keys}}, which a recipe building on it cannot take over"
   },
   "recipe.PresetTarget": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Target}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -5354,8 +5329,8 @@
   },
   "recipe.SendAsIsTheNameTheFile": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-d0670e6a8016",
-    "other": "this setting is the name the file is handed to the system under test under, and this build cannot ask for a file with no name at all"
+    "hash": "sha256-d31a0d2f7dba",
+    "other": "this setting is the name the file gets on its way to the system you test, and this program cannot ask for a file with no name at all"
   },
   "recipe.SetsItsOwnLabel": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Where}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -5364,13 +5339,13 @@
   },
   "recipe.SettingAnchorsTheSeedOfA": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-77b6c3d3c3ba",
-    "other": "{{.Setting}} anchors the seed of a target, so editing one target never moves the bytes of another"
+    "hash": "sha256-e08a67ece2c6",
+    "other": "the content of the files follows from the {{.Setting}}, so changing one target never changes the files of another"
   },
   "recipe.SettingIdentifiesATargetAnchorsIts": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-3777811417a4",
-    "other": "{{.Setting}} identifies a target, anchors its seed and links it to the manifest"
+    "hash": "sha256-2f908155396e",
+    "other": "{{.Setting}} tells one target from another in the manifest, and the content of its files follows from it"
   },
   "recipe.SettingIsHowManyFilesOf": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -5464,8 +5439,8 @@
   },
   "recipe.ThePresetSTargetsComeFirst": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-38dc9b08929a",
-    "other": "the preset's targets come first and every {{.Setting}} anchors a seed, so a second one would be a target nobody can tell from the first"
+    "hash": "sha256-9bbf3816b9d7",
+    "other": "the preset's targets come first, and nobody could tell a second one of the same {{.Setting}} from the first"
   },
   "recipe.TheRecipeAsksForNoFiles": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -5484,8 +5459,8 @@
   },
   "recipe.TheSettingHoldsTheCharacter": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Bad}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-adf72d87e4db",
-    "other": "the {{.Setting}} holds the character {{.Bad}}, which a setting cannot carry"
+    "hash": "sha256-22f73e55bfbe",
+    "other": "the {{.Setting}} holds the character {{.Bad}}, which a setting cannot hold"
   },
   "recipe.TheSettingIsNotUTF8": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -5554,13 +5529,13 @@
   },
   "recipe.TooDeep": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Name}}, {{.Depth}}, {{.Limit}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-0d47280182a1",
-    "other": "{{.Name}} nests lists and mappings {{.Depth}} deep and the limit is {{.Limit}}. Reading a deeply nested document costs memory that grows far faster than the document does, so a small file can exhaust this machine before anything is written. Write the targets out as an ordinary list instead"
+    "hash": "sha256-c41884891034",
+    "other": "{{.Name}} nests lists and mappings {{.Depth}} deep and the limit is {{.Limit}}. Reading a deeply nested document costs memory that grows far faster than the document does, so a small file can use up the memory of this computer before anything is written. Write the targets out as an ordinary list instead"
   },
   "recipe.TooLarge": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Name}}, {{.Bytes}}, {{.Limit}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-c0e7fdfe5e2a",
-    "other": "{{.Name}} is {{.Bytes}} B and the limit is {{.Limit}} B. A recipe is a document somebody writes, and reading time grows with its size, so an unbounded one is a way to hang a build. Split it into several recipes, or generate the targets with a loop in your own script"
+    "hash": "sha256-fde9c98dff57",
+    "other": "{{.Name}} is {{.Bytes}} B and the limit is {{.Limit}} B. A recipe is a document somebody writes, and reading time grows with its size, so a very large one could stop a build for hours. Split it into several recipes, or generate the targets with a loop in your own script"
   },
   "recipe.TypeItAgainOrRename": {
     "description": "Said by internal/recipe - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -5812,6 +5787,11 @@
     "hash": "sha256-756a78c6f204",
     "other": "a tool is named exactly, and the nearest name to a mistyped one may do something else"
   },
+  "tool.IsNotAFile": {
+    "description": "Said by internal/tool - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-28957d41213f",
+    "other": "{{.Path}} is not a file but a device, a pipe or a socket"
+  },
   "tool.NameTheToWorkOn": {
     "description": "Said by internal/tool - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Kind}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-3dac06c6319b",
@@ -5821,6 +5801,11 @@
     "description": "Said by internal/tool - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Kind}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-c984aa47e200",
     "other": "no {{.Kind}} was given"
+  },
+  "tool.ReadingMayNeverEnd": {
+    "description": "Said by internal/tool - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-9055c322986c",
+    "other": "reading one may never end, so it is not started"
   },
   "tool.Sentence": {
     "description": "Said by internal/tool - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, {{.Why}}, {{.Instead}}, written the way the program writes them - keep each spelled exactly that way.",

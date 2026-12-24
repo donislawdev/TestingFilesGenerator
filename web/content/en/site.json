@@ -405,7 +405,7 @@
   "commands": {
     "generate": "produce files, from a recipe or from flags",
     "validate": "check a recipe and write nothing",
-    "verify": "check a directory against a manifest",
+    "verify": "check a folder against a manifest",
     "cleanup": "remove the files a manifest lists",
     "recipe fmt": "print a recipe in its settled shape",
     "preset": "build a set of files from a named test question",

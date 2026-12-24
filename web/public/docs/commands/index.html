@@ -139,7 +139,7 @@
   <tbody>
     <tr><td><a href="#tfg-generate"><code>tfg generate</code></a></td><td>Produce files.</td></tr>
     <tr><td><a href="#tfg-validate"><code>tfg validate</code></a></td><td>Check a recipe and write nothing.</td></tr>
-    <tr><td><a href="#tfg-verify"><code>tfg verify</code></a></td><td>Check that a directory still matches a manifest.</td></tr>
+    <tr><td><a href="#tfg-verify"><code>tfg verify</code></a></td><td>Check that a folder still matches a manifest.</td></tr>
     <tr><td><a href="#tfg-cleanup"><code>tfg cleanup</code></a></td><td>Remove the files a manifest lists.</td></tr>
     <tr><td><a href="#tfg-recipe-fmt"><code>tfg recipe fmt</code></a></td><td>Print a recipe in its settled shape, comments kept.</td></tr>
     <tr><td><a href="#tfg-preset"><code>tfg preset</code></a></td><td>Build a set of files from a named test question.</td></tr>
@@ -209,7 +209,7 @@ tfg generate --format txt --size 1mb  settings come from the flags</code></pre>
       <tr>
         <td><code>--id string</code></td>
         <td><code>files</code></td>
-        <td>target id, the anchor the seeds are derived from</td>
+        <td>id of the target. The content of its files follows from it and from the seed, so another id gives other files</td>
       </tr>
       <tr>
         <td><code>--json</code></td>
@@ -219,7 +219,7 @@ tfg generate --format txt --size 1mb  settings come from the flags</code></pre>
       <tr>
         <td><code>--memory value</code></td>
         <td></td>
-        <td>how much memory this run may use: auto (half of what this machine gives the program), a size such as 8gb, or off for no limit. Pictures wait for room rather than all being held at once, and a plan larger than this is refused before anything is written. When a run gets close to this amount, the program frees memory more often, which makes the run slower. A run that needs more memory than this still gets it. Under auto, a plan of up to 2.0 GB is never refused</td>
+        <td>how much memory this run may use: auto (half of what this computer gives the program), a size such as 8gb, or off for no limit. Pictures wait for room rather than all being held at once, and a plan larger than this is refused before anything is written. When a run gets close to this amount, the program frees memory more often, which makes the run slower. A run that needs more memory than this still gets it. Under auto, a plan of up to 2.0 GB is never refused</td>
       </tr>
       <tr>
         <td><code>--name string</code></td>
@@ -234,7 +234,7 @@ tfg generate --format txt --size 1mb  settings come from the flags</code></pre>
       <tr>
         <td><code>--out string</code></td>
         <td><code>.</code></td>
-        <td>directory to write into</td>
+        <td>folder to write into</td>
       </tr>
       <tr>
         <td><code>--preset string</code></td>
@@ -244,7 +244,7 @@ tfg generate --format txt --size 1mb  settings come from the flags</code></pre>
       <tr>
         <td><code>--seed int</code></td>
         <td></td>
-        <td>run seed, the same seed gives the same bytes</td>
+        <td>the number every byte of the run comes from. The same seed gives the same files</td>
       </tr>
       <tr>
         <td><code>--send-as string</code></td>
@@ -287,7 +287,7 @@ tfg generate --format txt --size 1mb  settings come from the flags</code></pre>
       <tr>
         <td><code>--memory value</code></td>
         <td></td>
-        <td>how much memory this run may use: auto (half of what this machine gives the program), a size such as 8gb, or off for no limit. Pictures wait for room rather than all being held at once, and a plan larger than this is refused before anything is written. When a run gets close to this amount, the program frees memory more often, which makes the run slower. A run that needs more memory than this still gets it. Under auto, a plan of up to 2.0 GB is never refused</td>
+        <td>how much memory this run may use: auto (half of what this computer gives the program), a size such as 8gb, or off for no limit. Pictures wait for room rather than all being held at once, and a plan larger than this is refused before anything is written. When a run gets close to this amount, the program frees memory more often, which makes the run slower. A run that needs more memory than this still gets it. Under auto, a plan of up to 2.0 GB is never refused</td>
       </tr>
     </tbody>
   </table>
@@ -296,8 +296,8 @@ tfg generate --format txt --size 1mb  settings come from the flags</code></pre>
 
 <section class="section" id="tfg-verify">
   <h2><code>tfg verify</code></h2>
-  <p>Check that a directory still matches a manifest.</p>
-  <p>Reports files that are missing, files nobody asked for, and files whose content has changed. The directory is always a local one.</p>
+  <p>Check that a folder still matches a manifest.</p>
+  <p>Reports files that are missing, files nobody asked for, and files whose content has changed. The folder is always a local one.</p>
   <pre><code>tfg verify &lt;manifest.json&gt; [--against &lt;dir&gt;]</code></pre>
   <div class="tablewrap">
   <table class="data">
@@ -306,7 +306,7 @@ tfg generate --format txt --size 1mb  settings come from the flags</code></pre>
       <tr>
         <td><code>--against string</code></td>
         <td></td>
-        <td>directory to check. Defaults to the directory holding the manifest</td>
+        <td>folder to check. Defaults to the folder holding the manifest</td>
       </tr>
       <tr>
         <td><code>--json</code></td>
@@ -316,7 +316,7 @@ tfg generate --format txt --size 1mb  settings come from the flags</code></pre>
       <tr>
         <td><code>--memory value</code></td>
         <td></td>
-        <td>how much memory checking may use: auto (half of what this machine gives the program), a size such as 8gb, or off for no limit. A manifest listing more files than that can check is refused before any file is looked at. When checking gets close to this amount, the program frees memory more often, which makes it slower</td>
+        <td>how much memory checking may use: auto (half of what this computer gives the program), a size such as 8gb, or off for no limit. A manifest listing more files than that can check is refused before any file is looked at. When checking gets close to this amount, the program frees memory more often, which makes it slower</td>
       </tr>
     </tbody>
   </table>
@@ -335,7 +335,7 @@ tfg generate --format txt --size 1mb  settings come from the flags</code></pre>
       <tr>
         <td><code>--against string</code></td>
         <td></td>
-        <td>directory to clean. Defaults to the directory holding the manifest</td>
+        <td>folder to clean. Defaults to the folder holding the manifest</td>
       </tr>
       <tr>
         <td><code>--force</code></td>
@@ -350,7 +350,7 @@ tfg generate --format txt --size 1mb  settings come from the flags</code></pre>
       <tr>
         <td><code>--memory value</code></td>
         <td></td>
-        <td>how much memory checking may use: auto (half of what this machine gives the program), a size such as 8gb, or off for no limit. A manifest listing more files than that can check is refused before any file is looked at. When checking gets close to this amount, the program frees memory more often, which makes it slower</td>
+        <td>how much memory checking may use: auto (half of what this computer gives the program), a size such as 8gb, or off for no limit. A manifest listing more files than that can check is refused before any file is looked at. When checking gets close to this amount, the program frees memory more often, which makes it slower</td>
       </tr>
       <tr>
         <td><code>--with-manifest</code></td>

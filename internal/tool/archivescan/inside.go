@@ -250,9 +250,9 @@ func (s *scan) within(name string, h *holding) error {
 	case !h.open:
 		why = core.Says("archivescan.TooDeep", "it is an archive more than %d archives deep, deeper than this tool looks", core.A("Depth", MostDepth))
 	case h.need > MostInside:
-		why = core.Says("archivescan.TooLarge", "it is an archive larger than the %s this tool holds to look into", core.A("Most", core.Bytes(MostInside)))
+		why = core.Says("archivescan.TooLarge", "it is an archive larger than the %s of memory this tool uses to look into one", core.A("Most", core.Bytes(MostInside)))
 	case h.need > 0:
-		why = core.Says("archivescan.NoRoom", "it is an archive larger than what is left of the %s this tool holds, with the archives around it held",
+		why = core.Says("archivescan.NoRoom", "it is an archive too large for what is left of the %s of memory this tool uses, because the archives around it are in memory too",
 			core.A("Most", core.Bytes(MostInside)))
 	case !h.held:
 		return nil
