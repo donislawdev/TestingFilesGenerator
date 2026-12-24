@@ -93,6 +93,44 @@ func entryFile(t *testing.T, d format.Descriptor, size int64, seed uint64, props
 	return out.Bytes()
 }
 
+// judgeEverySize makes a file of every size from the smallest one up, which
+// entryFile holds to its length, and has the structural check read one in eleven
+// of them. The canary is the first of those with its last byte gone.
+func judgeEverySize(t *testing.T, d format.Descriptor, props map[string]string, sizes int64) {
+	t.Helper()
+	dir, least := t.TempDir(), smallestEntry(t, d, props)
+	var asked []oracle.StrictRequest
+	keep := func(name string, body []byte) {
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, body, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		asked = append(asked, oracle.StrictRequest{Format: d.ID, Path: path, Settings: props})
+	}
+	for k := range sizes {
+		body := entryFile(t, d, least+k, uint64(k)*4, props, k%2 == 1)
+		if k == 0 {
+			keep("canary", body[:len(body)-1])
+		}
+		if k%11 == 0 {
+			keep(fmt.Sprint(least+k), body)
+		}
+	}
+	answers, available, err := oracle.StrictBatch(context.Background(), asked)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !available {
+		t.Skip("the structural check needs python")
+	}
+	for i, a := range answers {
+		if (a.Verdict == oracle.StrictOK) != (i > 0) {
+			t.Errorf("%s of %s B with %v: %s %s", d.ID, filepath.Base(asked[i].Path), props, a.Verdict, a.Reason)
+		}
+	}
+	t.Logf("%d sizes made, %d files judged", sizes, len(answers)-1)
+}
+
 // smallestEntry is the smallest file a format makes with these settings, taken
 // from its own refusal of one byte less than anything.
 func smallestEntry(t *testing.T, d format.Descriptor, props map[string]string) int64 {

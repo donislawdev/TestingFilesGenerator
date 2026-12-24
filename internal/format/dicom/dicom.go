@@ -106,14 +106,14 @@ func properties() []format.Property {
 		{
 			Name: Modality, Kind: format.PropertyChoice,
 			Choices: []string{CT, MR, XRay, Ultrasound, SecondaryCapture}, Default: CT,
-			Detail: "What kind of examination the picture comes from. ct and mr are slices in 12-bit gray, xray is 12-bit gray where the lowest value is white, " +
-				"ultrasound is in colour and can hold many frames, and secondary-capture is an 8-bit gray picture of a screen.",
+			Detail: "What kind of examination the picture comes from. CT and MR are slices in 12-bit gray. An X-ray is 12-bit gray where the lowest value is white, " +
+				"ultrasound is in colour and can hold many frames, and a picture of a screen is in 8-bit gray.",
 		},
 		{
 			Name: TransferSyntax, Kind: format.PropertyChoice,
 			Choices: []string{ExplicitLittle, ImplicitLittle, ExplicitBig, RLE, JPEGLossless}, Default: ExplicitLittle,
-			Detail: "How the file is written. Most programs write explicit-little. implicit-little leaves out the type of every value, and explicit-big turns the bytes around, " +
-				"was retired in 2006 and is refused by many programs. rle and jpeg-lossless compress the picture without changing it, and padding makes up the size you asked for.",
+			Detail: "How the file is written. Most programs write explicit, little-endian. Implicit leaves out the type of every value. Big-endian turns the bytes around, " +
+				"was retired in 2006 and is refused by many programs. RLE and JPEG Lossless compress the picture without changing it, and padding makes up the size you asked for.",
 		},
 		imagedim.Width(imagedim.Side{Largest: mostSide,
 			Detail: "How wide the picture is. Left out, the picture is sized to fill the bytes you asked for, and a compressed one is at most 1024 pixels wide."}),
@@ -131,15 +131,15 @@ func properties() []format.Property {
 		{
 			Name: Patient, Kind: format.PropertyChoice,
 			Choices: []string{madeUp, removed}, Default: madeUp,
-			Detail: "Whether the file says who the patient is. made-up gives a name, a number, a birth date and a sex that belong to nobody. " +
-				"removed leaves them empty and marks the file as cleaned of personal data.",
+			Detail: "Whether the file says who the patient is. A made up patient has a name, a number, a birth date and a sex that belong to nobody. " +
+				"With the patient removed they are empty, and the file is marked as cleaned of personal data.",
 		},
 		entryfile.LettersSetting("the names of the patient and the doctor"),
 		entryfile.PitfallSetting("One thing that is wrong with the file or that a program may trip over. "+
-			"no-preamble starts the file without the 128 bytes and the letters DICM that programs look for, and exe-preamble starts it with the two letters of a Windows program, with nothing in it that runs. "+
-			"short-pixels says the picture has twice as many rows as it has, and wrong-syntax says the file is written another way than it is. "+
-			"missing-uid leaves out the number archives know the picture by, other-uid gives two different ones, and birth-after-study gives a patient born after the examination. "+
-			"private-tags keeps the name of the patient in a private attribute, where cleaning the file of personal data often leaves it.", pitfalls),
+			"The file can lack the letters DICM that programs know it by, or start with the two letters of a Windows program, with nothing in it that runs. "+
+			"It can state twice as many rows of the picture as it has, or another way of writing than it uses. "+
+			"The UID, the number archives know the picture by, can be missing, or there can be two different ones. The patient can be born after the examination. "+
+			"The name of the patient in a private attribute often stays in a file after it is cleaned of personal data.", pitfalls),
 	}
 }
 

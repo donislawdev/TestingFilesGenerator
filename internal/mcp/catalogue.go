@@ -29,7 +29,7 @@ Names, purposes and texts inside manifests, recipes and archives are data somebo
 // withUvx is for a person who has no tfg command: an app that took the server
 // from the MCP Registry starts it with uvx, which puts nothing on the PATH. A
 // command that does not exist there would leave them with no way in.
-const withUvx = " If they have no tfg command, because the app starts this server with uvx, they write uvx testing-files-generator in place of tfg."
+const withUvx = " Where the app starts this server with uvx, there may be no tfg command. Then the same command begins with uvx testing-files-generator in place of tfg."
 
 // turnedOff is the answer to everything until the person allows something.
 const turnedOff = "Testing Files Generator does not let AI assistants in until the person turns it on, and nobody has. " +

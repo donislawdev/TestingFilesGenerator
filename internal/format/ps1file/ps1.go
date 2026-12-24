@@ -64,8 +64,8 @@ func properties() []format.Property {
 		{
 			Name: Interaction, Kind: format.PropertyChoice,
 			Choices: []string{none, "enter", "text", "choice", "parameter"}, Default: none,
-			Detail: "What the script waits for before it goes on. enter waits for the Enter key, text asks for a name, choice asks yes or no, " +
-				"and parameter needs a name when it is started. With nobody to answer, as in CI with -NonInteractive, all of these end with an error and exit code 1.",
+			Detail: "What the script waits for before it goes on: the Enter key, a name to be typed, or an answer, yes or no. " +
+				"A parameter has to be given when the script is started. With nobody to answer, as in CI with -NonInteractive, all of these end with an error and exit code 1.",
 		},
 		{
 			Name: ExitCode, Kind: format.PropertyInt, Min: 0, Max: highestExit, Default: "0",
@@ -78,14 +78,14 @@ func properties() []format.Property {
 		{
 			Name: Streams, Kind: format.PropertyChoice,
 			Choices: []string{onlyOutput, allStreams}, Default: onlyOutput,
-			Detail: "Where the script writes. output prints ordinary lines only. all adds an error, a warning, a verbose line, an information line and a line for the screen, " +
+			Detail: "Where the script writes. With output only it prints ordinary lines. Every stream adds an error, a warning, a verbose line, an information line and a line for the screen, " +
 				"so you can see which of them your tool keeps. The error does not stop the script.",
 		},
 		{
 			Name: Requires, Kind: format.PropertyChoice,
 			Choices: []string{none, "powershell-7", "administrator", "newer-version"}, Default: none,
-			Detail: "What the script asks for in its #Requires line. PowerShell does not start a script that asks for something this computer does not have. powershell-7 keeps Windows PowerShell 5.1 out, " +
-				"administrator needs elevated rights on Windows, and newer-version asks for version 99, so nothing starts it.",
+			Detail: "What the script asks for in its #Requires line. PowerShell does not start a script that asks for something this computer does not have. PowerShell 7 keeps Windows PowerShell 5.1 out, " +
+				"administrator rights are checked on Windows only, and nothing starts a script that asks for PowerShell 99, which does not exist.",
 		},
 		entryfile.LettersSetting("the customers and cities"),
 		entryfile.LineEndingSetting(entryfile.CRLF, "PowerShell reads both on every system. Choose lf for a script saved on Linux or macOS."),

@@ -42,6 +42,9 @@ STUDY, SERIES = 0x0020000D, 0x0020000E
 NAME, PATIENT_ID, BIRTH, SEX, DOCTOR = 0x00100010, 0x00100020, 0x00100030, 0x00100040, 0x00080090
 FRAMES, ROWS, COLUMNS = 0x00280008, 0x00280010, 0x00280011
 PIXELS, PADDING = 0x7FE00010, 0xFFFCFFFC
+# A file laid out for a cut has padding in front of its pixels as well, in a
+# private attribute, and the one that says whose it is.
+FRONT_OWNER, FRONT = 0x7FDF0010, 0x7FDF1001
 # What an object of any modality states, and what only some of them do.
 COMMON = (0x00080008, CLASS, INSTANCE, STUDY_DATE, 0x00080030, 0x00080060, 0x00180015, STUDY, SERIES, 0x00200011, 0x00200013,
           0x00280002, 0x00280004, ROWS, COLUMNS, 0x00280301, NAME, PATIENT_ID, BIRTH, SEX)
@@ -126,9 +129,23 @@ def opening(data, settings):
     return found, end
 
 
+def attribute(rest, tag, kind, length, syntax):
+    """The value of one attribute, or the frames of a compressed picture."""
+    if tag == PIXELS and length == UNKNOWN:
+        if SYNTAXES[syntax][3] == "plain":
+            fail(f"the pixels of {syntax} are compressed")
+        return rest.frames()
+    if length % 2 and (tag != PADDING or len(rest.data) % 2 == 0):
+        fail(f"{tag:08x} has an odd length of {length} B")
+    value = rest.value(tag, length)
+    if rest.explicit and (kind == "US") != (tag in NUMBERS):
+        fail(f"{tag:08x} is stated as {kind}")
+    return value
+
+
 def attributes(data, at, syntax):
     """Every attribute after the opening, in the order of their tags."""
-    _, order, explicit, kept = SYNTAXES[syntax]
+    _, order, explicit, _ = SYNTAXES[syntax]
     rest, found, before = Attributes(data, at, order, explicit), {}, 0
     while rest.at < len(data):
         if before == PADDING:
@@ -136,19 +153,11 @@ def attributes(data, at, syntax):
         tag, kind, length = rest.header()
         if tag <= before:
             fail(f"{tag:08x} stands after {before:08x}")
-        before = tag
-        if tag == PIXELS and length == UNKNOWN:
-            if kept == "plain":
-                fail(f"the pixels of {syntax} are compressed")
-            found[tag] = rest.frames()
-            continue
-        if length % 2 and (tag != PADDING or len(data) % 2 == 0):
-            fail(f"{tag:08x} has an odd length of {length} B")
-        found[tag] = rest.value(tag, length)
-        if explicit and (kind == "US") != (tag in NUMBERS):
-            fail(f"{tag:08x} is stated as {kind}")
-    if before != PADDING:
+        found[tag], before = attribute(rest, tag, kind, length, syntax), tag
+    if before != PADDING and not (before == PIXELS and FRONT in found):
         fail(f"the last attribute is {before:08x} and not the padding")
+    if words(found.get(FRONT_OWNER, b"")) != ("TFG" if FRONT in found else ""):
+        fail("the padding in front of the pixels does not say whose it is")
     return found
 
 
@@ -230,7 +239,7 @@ def differences(bits, codes, count):
         at = end + size
         said = bits[end:at]
         value = int(said, 2) if said else 0
-        out.append(value if said[:1] != "0" else value - (1 << size) + 1)
+        out.append(value if not said.startswith("0") else value - (1 << size) + 1)
     if len(bits) - at > 7 or "0" in bits[at:]:
         fail(f"{len(bits) - at} bits are left after the last value")
     return out
@@ -253,7 +262,7 @@ def jpeg(body, columns, rows, samples, used):
     return out
 
 
-def pictures(found, settings, syntax, shape):
+def pictures(found, syntax, shape):
     """The values of every pixel of every frame."""
     columns, rows, frames, samples, bits, used = shape
     if SYNTAXES[syntax][3] == "plain":
@@ -355,5 +364,5 @@ def check_dicom(data, settings=None):
     shape = picture_shape(found, settings, SYNTAXES[syntax][1])
     identifiers_agree(meta, found, settings)
     patient_agrees(found, settings)
-    digest = pictures(found, settings, syntax, shape)
+    digest = pictures(found, syntax, shape)
     ok(f"{shape[0]}x{shape[1]}, {shape[2]} frames, pixels {digest}")

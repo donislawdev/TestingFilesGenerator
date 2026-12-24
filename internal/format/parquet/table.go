@@ -33,8 +33,9 @@ type table struct {
 	// of these settings.
 	schema []byte
 	// t is where the parts of the end of the file are put together, one at a
-	// time.
-	t compact
+	// time, and pageHead the header of a page. They are kept, because a file has
+	// a header for every page and an entry for every group.
+	t, pageHead compact
 }
 
 func newTable(v entryfile.Values, seed uint64, label string) *table {
@@ -87,7 +88,7 @@ func (t *table) chunk(c *column, group, rows, tail int64) chunk {
 		out.stored += (int64(len(head)) + t.codec.size(body)) * times
 	}
 	if c.dictionary {
-		body := int64(len(dictionaryPage(nil, c)))
+		body := dictionarySize(c)
 		add(t.head(c, 0, body), body, 1)
 		out.data = out.stored
 	}
@@ -115,9 +116,11 @@ const (
 )
 
 // head is what stands in front of a page of n rows with a body of this many raw
-// bytes. A page of no rows is the dictionary.
+// bytes. A page of no rows is the dictionary. The bytes are good until the next
+// header is asked for.
 func (t *table) head(c *column, n, body int64) []byte {
-	var h compact
+	h := &t.pageHead
+	h.b = h.b[:0]
 	h.begin()
 	h.i32(1, 2*int64(flag(n == 0)))
 	h.i32(2, body)
@@ -169,9 +172,10 @@ func (t *table) chunkEntry(c *column, made chunk, group, first, rows, at int64) 
 	s.i64(2, 0)
 	s.open(3)
 	s.i32(1, c.physical)
-	ways := []int64{plain, runs, pointers}[:2+flag(c.dictionary)]
-	s.list(2, kindI32, int64(len(ways)))
-	for _, way := range ways {
+	ways := [...]int64{plain, runs, pointers}
+	held := ways[:2+flag(c.dictionary)]
+	s.list(2, kindI32, int64(len(held)))
+	for _, way := range held {
 		s.b = binary.AppendVarint(s.b, way)
 	}
 	s.list(3, kindBinary, 1)
@@ -188,8 +192,8 @@ func (t *table) chunkEntry(c *column, made chunk, group, first, rows, at int64) 
 		least, most := t.spoil.numbers(group, first+1, first+rows)
 		s.open(12)
 		s.i64(3, 0)
-		s.text(5, string(identifier(nil, 0, most)))
-		s.text(6, string(identifier(nil, 0, least)))
+		s.eight(5, most)
+		s.eight(6, least)
 		s.end()
 	}
 	s.end()
@@ -236,8 +240,8 @@ const around = 4 + len(magic)
 type laid struct {
 	// rows is all of them, and groups how many groups they are in.
 	rows, groups int64
-	// pages is where the last page ends.
-	pages int64
+	// start is where the first page begins and pages where the last one ends.
+	start, pages int64
 	// tail is how much longer the last text is, and gap the bytes between the
 	// last page and the end of the file. The lengths in a file take more bytes
 	// when they grow, so some sizes fall between two lengths of that text.
@@ -261,17 +265,18 @@ func (t *table) size(r reached) int64 {
 	return r.at + int64(len(t.front(r.groups, r.rows))) + r.entries + int64(len(t.back())+around)
 }
 
-// opening is a file before its first row.
-func opening() reached { return reached{at: int64(len(magic))} }
+// opening is a file before its first row, with this much padding in front of it.
+func opening(front int64) reached { return reached{at: int64(len(magic)) + front} }
 
 // smallest is the size of a file of one row.
-func (t *table) smallest() int64 { return t.size(t.with(opening(), 1, 0)) }
+func (t *table) smallest() int64 { return t.size(t.with(opening(0), 1, 0)) }
 
-// fit is the most rows a file of this size holds, and where the bytes left over
-// go.
-func (t *table) fit(size int64) laid {
-	before, now := reached{}, opening()
-	if size < t.smallest() {
+// fit is the most rows a file of this size holds with this much padding in front
+// of them, and where the bytes left over go.
+func (t *table) fit(size, front int64) laid {
+	before, now := reached{}, opening(front)
+	start := now.at
+	if size < t.size(t.with(now, 1, 0)) {
 		return laid{}
 	}
 	for {
@@ -298,5 +303,5 @@ func (t *table) fit(size int64) laid {
 	spare := size - t.size(t.with(now, more, 0))
 	tail := int64(sort.Search(int(spare)+1, func(n int) bool { return t.size(t.with(now, more, int64(n))) > size })) - 1
 	whole := t.with(now, more, tail)
-	return laid{rows: whole.rows, groups: whole.groups, pages: whole.at, tail: tail, gap: size - t.size(whole), fits: true}
+	return laid{rows: whole.rows, groups: whole.groups, start: start, pages: whole.at, tail: tail, gap: size - t.size(whole), fits: true}
 }

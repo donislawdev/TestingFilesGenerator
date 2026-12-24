@@ -140,26 +140,32 @@ func (o order) opening() []byte {
 	return append(binary.LittleEndian.AppendUint32(out, uint32(len(rest))), rest...)
 }
 
-// front is everything before the first byte of the pixels, whose length is
-// stated when they are not compressed.
-func (o order) front(columns, rows int) []byte {
-	out := append(o.opening(), o.attributes(columns, rows)...)
+// head is everything before the attribute of the pixels.
+func (o order) head(columns, rows int) []byte {
+	return append(o.opening(), o.attributes(columns, rows)...)
+}
+
+// pixelHead is what stands in front of the first byte of the pixels, whose
+// length is stated when they are not compressed.
+func (o order) pixelHead(columns, rows int) []byte {
 	switch {
 	case o.syntax.compress != nil:
 		// The list of where every frame begins may be left empty.
-		out = o.syntax.header(out, pixelData, "OB", unknownLength)
-		return o.syntax.header(out, item, "", 0)
+		return o.syntax.header(o.syntax.header(nil, pixelData, "OB", unknownLength), item, "", 0)
 	case o.kind.width() == 1:
-		return o.syntax.header(out, pixelData, "OB", uint32(o.plain(columns, rows)))
+		return o.syntax.header(nil, pixelData, "OB", uint32(o.plain(columns, rows)))
 	default:
-		return o.syntax.header(out, pixelData, "OW", uint32(o.plain(columns, rows)))
+		return o.syntax.header(nil, pixelData, "OW", uint32(o.plain(columns, rows)))
 	}
 }
 
 // around is how many bytes of the file are neither pixels nor padding.
 func (o order) around(columns, rows int) int64 {
-	return int64(len(o.front(columns, rows)) + len(o.syntax.header(nil, trailingPadding, "OB", 0)))
+	return int64(len(o.head(columns, rows))+len(o.pixelHead(columns, rows))) + o.syntax.tail()
 }
+
+// tail is what stands in front of the padding at the end of the file.
+func (s syntax) tail() int64 { return int64(len(s.header(nil, trailingPadding, "OB", 0))) }
 
 // plain is how many bytes the pixels take as they are, an even number of them.
 func (o order) plain(columns, rows int) int64 {
@@ -196,8 +202,14 @@ type generator struct{ settings []format.Property }
 // look at.
 const preamble = 128
 
-// BlankStart is those bytes, all of them zero.
-func (generator) BlankStart() int64 { return preamble }
+// BlankStart is those bytes, all of them zero but for the two letters a pitfall
+// puts there, and none in a file that has none.
+func (generator) BlankStart(settings map[string]string) int64 {
+	if settings[entryfile.Pitfall] == "no-preamble" {
+		return 0
+	}
+	return preamble
+}
 
 // memo is what writing needs to lay the same file out again.
 type memo struct {
@@ -208,8 +220,11 @@ type memo struct {
 	columns, rows int
 	// sizes is how long each frame is, for a file that is compressed.
 	sizes []int64
-	// rest is how many bytes stand in the padding attribute.
-	rest int64
+	// rest is how many bytes stand in the padding attribute at the end, and
+	// front how many bytes of padding stand before the pixels, in a file a damage
+	// will cut (splitForACut). Such a file may have no attribute at the end.
+	rest, front int64
+	noTail      bool
 }
 
 func (g generator) Plan(r format.Request) (format.Plan, error) {
@@ -233,6 +248,7 @@ func (g generator) PlanContext(ctx context.Context, r format.Request) (format.Pl
 		return format.Plan{}, err
 	}
 	m.rest = r.Bytes - bare
+	o.splitForACut(r, bare, &m)
 	p := format.Plan{Bytes: r.Bytes, Exact: true, Determinism: format.DeterminismByte, Properties: o.facts(m)}
 	if m.rest%2 == 1 {
 		p.Notes = append(p.Notes, format.Note{Code: "odd_size", Detail: core.Says("dicom.OddSize",
@@ -252,20 +268,21 @@ func (o order) settle(ctx context.Context, r format.Request, m *memo) (bare int6
 		ID: id, Around: around, Pixel: pixel, Longest: mostSide,
 		Row: func(width int) int64 { return int64(width * pixel) },
 	}
-	one := r
+	one, most := r, o.mostForACut(r, around)
 	// A picture of an odd number of bytes takes one more, hence the byte less.
-	one.Bytes = around + (r.Bytes-around-1)/int64(o.frames)
+	one.Bytes = around + (most-around-1)/int64(o.frames)
 	if m.columns, m.rows, err = stored.Choose(one); err != nil {
 		return 0, err
 	}
 	if o.syntax.compress == nil {
 		return around + o.plain(m.columns, m.rows), nil
 	}
-	return o.compressed(ctx, r, m, around)
+	return o.compressed(ctx, r, m, around, most)
 }
 
-// compressed is settle for a file whose pictures are compressed.
-func (o order) compressed(ctx context.Context, r format.Request, m *memo, around int64) (bare int64, err error) {
+// compressed is settle for a file whose pictures are compressed and are to take
+// no more than most bytes of it.
+func (o order) compressed(ctx context.Context, r format.Request, m *memo, around, most int64) (bare int64, err error) {
 	// smaller is a side nobody named made this much smaller, and a named one.
 	smaller := func(setting string, side, to int) int {
 		if r.Properties[setting] != "" {
@@ -299,7 +316,7 @@ func (o order) compressed(ctx context.Context, r format.Request, m *memo, around
 		// A picture of a few pixels can take more compressed than it does as it
 		// is, so one nobody asked for by its size is made smaller until it fits.
 		columns, rows = smaller(imagedim.SettingWidth, columns, columns*3/4), smaller(imagedim.SettingHeight, rows, rows*3/4)
-		if bare <= r.Bytes || (columns == m.columns && rows == m.rows) {
+		if bare <= most || (columns == m.columns && rows == m.rows) {
 			return bare, nil
 		}
 	}
@@ -353,18 +370,29 @@ func (g generator) Write(ctx context.Context, w io.Writer, p format.Plan) error 
 	o := orderOf(v, format.Request{Seed: m.seed, Number: m.number})
 	o.label = m.label
 
-	front, body := o.front(m.columns, m.rows), o.plain(m.columns, m.rows)
+	head, pixelHead, body := o.head(m.columns, m.rows), o.pixelHead(m.columns, m.rows), o.plain(m.columns, m.rows)
 	if m.sizes != nil {
 		body = o.syntax.inFile(m.sizes)
 	}
-	at := int64(len(front))
-	format.Mark(w, format.RoleStructure, 0, at)
+	before := int64(len(head))
+	at := before + m.front + int64(len(pixelHead))
+	format.Mark(w, format.RoleStructure, 0, before)
+	if m.front > 0 {
+		format.Mark(w, format.RolePadding, before, m.front)
+	}
+	format.Mark(w, format.RoleStructure, before+m.front, int64(len(pixelHead)))
 	format.Mark(w, format.RoleContent, at, body)
 	format.Mark(w, format.RolePadding, at+body, p.Bytes-at-body)
-	if err := core.WriteAll(w, front); err != nil {
+	if err := core.WriteAll(w, head); err != nil {
 		return err
 	}
-	if err := o.writePixels(ctx, w, m); err != nil {
+	if err := o.syntax.writeFront(ctx, w, m); err != nil {
+		return err
+	}
+	if err := core.WriteAll(w, pixelHead); err != nil {
+		return err
+	}
+	if err := o.writePixels(ctx, w, m); err != nil || m.noTail {
 		return err
 	}
 	// The one byte of an odd size belongs here: after the last attribute dcmtk

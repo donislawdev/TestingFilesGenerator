@@ -269,12 +269,13 @@ const cutInTheEnd = "the cut fell in the end"
 // directory, which the specification lets stand before the pictures - is not
 // here: it could put its end in front of the content instead.
 var endClosesTheFile = map[string]string{
-	"zip":   "APPNOTE 4.3.6 lays a ZIP out with the central directory and its end record after every entry",
-	"docx":  "a ZIP package, laid out as APPNOTE 4.3.6 lays out a ZIP: the central directory after every part",
-	"xlsx":  "a ZIP package, laid out as APPNOTE 4.3.6 lays out a ZIP: the central directory after every part",
-	"pptx":  "a ZIP package, laid out as APPNOTE 4.3.6 lays out a ZIP: the central directory after every part",
-	"targz": "POSIX tar puts the end of archive marker after every entry, and RFC 1952 closes a gzip member with its trailer",
-	"pdf":   "ISO 32000-1 section 7.5 puts the cross reference table and the trailer after the body, and the end of file marker last",
+	"zip":     "APPNOTE 4.3.6 lays a ZIP out with the central directory and its end record after every entry",
+	"docx":    "a ZIP package, laid out as APPNOTE 4.3.6 lays out a ZIP: the central directory after every part",
+	"xlsx":    "a ZIP package, laid out as APPNOTE 4.3.6 lays out a ZIP: the central directory after every part",
+	"pptx":    "a ZIP package, laid out as APPNOTE 4.3.6 lays out a ZIP: the central directory after every part",
+	"targz":   "POSIX tar puts the end of archive marker after every entry, and RFC 1952 closes a gzip member with its trailer",
+	"pdf":     "ISO 32000-1 section 7.5 puts the cross reference table and the trailer after the body, and the end of file marker last",
+	"parquet": "the Apache Parquet file format puts the description of the file, its length and the closing PAR1 after every row group",
 	// 43 B with crlf, so a cut of 1% of 4 KiB falls in it.
 	"multipart": "RFC 2046 section 5.1.1 closes a multipart body with a line break and its closing boundary after the last part",
 }

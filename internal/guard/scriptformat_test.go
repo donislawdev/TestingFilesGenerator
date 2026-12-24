@@ -21,18 +21,17 @@ var (
 	// quotes run nothing either. A text in double quotes can, so it stays.
 	scriptText = regexp.MustCompile(`(?s)@'\n.*\n'@|'[^'\n]*'`)
 	scriptNote = regexp.MustCompile(`(?m)^#.*$`)
-	// A name with a dash in the middle is a command wherever it stands, and a
-	// name without one is a command at the start of a line, after a pipe or after
-	// an opening bracket.
+	// A name with a dash in the middle is a command wherever it stands, and any
+	// name is one at the start of a line, after a pipe or after an opening bracket.
 	scriptDashed = regexp.MustCompile(`(^|[^\w$-])([A-Za-z]+-[A-Za-z]\w*)`)
-	scriptBare   = regexp.MustCompile(`(?m)(?:^|[|;{(&]) *([A-Za-z][\w.:/\\]*)`)
+	scriptBare   = regexp.MustCompile(`(?m)(?:^|[|;{(&]) *([A-Za-z][\w.:/\\-]*)`)
 	// The parts of the language that reach further than a command: a type, a
 	// static member, a call of a text, a file written with an arrow.
 	scriptReach = regexp.MustCompile("::|\\[(?:string\\]|Parameter\\()?|&|`|>|https?:|\\\\")
 )
 
 // languageOfAScript is the words of PowerShell itself a script here uses.
-var languageOfAScript = []string{"exit", "function", "if", "param", "throw", "Mandatory", "Get", "ConvertFrom", "Measure"}
+var languageOfAScript = []string{"exit", "function", "if", "param", "throw", "Mandatory"}
 
 // unexpectedIn is what a script holds beyond the commands on the list.
 func unexpectedIn(script string) []string {
@@ -44,7 +43,7 @@ func unexpectedIn(script string) []string {
 		}
 	}
 	for _, m := range scriptBare.FindAllStringSubmatch(script, -1) {
-		if !slices.Contains(languageOfAScript, m[1]) && !slices.ContainsFunc(commandsOfAScript, func(c string) bool { return strings.HasPrefix(c, m[1]+"-") }) {
+		if !slices.Contains(languageOfAScript, m[1]) && !slices.Contains(commandsOfAScript, m[1]) {
 			found = append(found, m[1])
 		}
 	}
@@ -68,7 +67,7 @@ func TestAScriptHoldsNoCommandThatIsNotOnTheList(t *testing.T) {
 	for _, planted := range []string{
 		"Remove-Item C:/Data", "rm C:/Data", "del x", "Invoke-WebRequest example.com", "curl example.com", "iwr example.com",
 		"Write-Output 'x' | Out-File y", "Write-Output 'x' > y", "[System.IO.File]::Delete('x')", "[IO.File]", "& 'x'", "iex 'x'",
-		"Start-Process notepad", "cmd.exe /c x", "$x = New-Object Net.WebClient", "Write-Output \"$(Remove-Item x)\"", "if ($x) { rm y }",
+		"Start-Process notepad", "Start notepad", "Get secrets.txt", "cmd.exe /c x", "$x = New-Object Net.WebClient", "Write-Output \"$(Remove-Item x)\"", "if ($x) { rm y }",
 	} {
 		spoiled := strings.Replace(plain, "function Get-Total", planted+"\r\nfunction Get-Total", 1)
 		if spoiled == plain || len(unexpectedIn(spoiled)) == 0 {

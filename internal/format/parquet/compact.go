@@ -1,6 +1,9 @@
 package parquet
 
-import "encoding/binary"
+import (
+	"encoding/binary"
+	"math/bits"
+)
 
 // The kinds of value in the compact protocol of Thrift, which is what the
 // headers of the pages and the end of the file are written in.
@@ -75,6 +78,15 @@ func (t *compact) text(number int64, value string) {
 func (t *compact) item(value string) {
 	t.b = append(binary.AppendUvarint(t.b, uint64(len(value))), value...)
 }
+
+// eight is a field of the eight bytes of a number.
+func (t *compact) eight(number, value int64) {
+	t.field(number, kindBinary)
+	t.b = binary.LittleEndian.AppendUint64(append(t.b, 8), uint64(value))
+}
+
+// varintSize is the bytes AppendUvarint makes of n.
+func varintSize(n uint64) int64 { return int64(bits.Len64(n|1)+6) / 7 }
 
 // list opens a list of this many items, which are written after it.
 func (t *compact) list(number int64, kind byte, items int64) {

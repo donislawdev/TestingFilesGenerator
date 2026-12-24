@@ -50,7 +50,7 @@ func each(raw []byte, block int, add func(part []byte, last bool)) {
 const snappyBlock = 1 << 16
 
 func snappySize(raw int64) int64 {
-	n := int64(len(binary.AppendUvarint(nil, uint64(raw)))) + raw
+	n := varintSize(uint64(raw)) + raw
 	if raw > 0 {
 		n += 3 * blocksOf(raw, snappyBlock)
 	}

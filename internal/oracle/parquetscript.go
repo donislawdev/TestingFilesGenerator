@@ -40,8 +40,8 @@ if one != 1:
     refuse(f"a filter on the first id finds {one} rows")
 for n, (a, b) in enumerate(zip(rows, found), 1):
     # The oldest kind of time says no zone, and nanoseconds come back as another
-    # type of time, so times are compared by what they read as.
-    a, b = ([str(v)[:19] if k == "created" else v for k, v in zip(names, row)] for row in (a.values(), b))
+    # type of time, so times are compared by what they read as in UTC.
+    a, b = ([str(v).removesuffix("+00:00") if k == "created" else v for k, v in zip(names, row)] for row in (a.values(), b))
     if a != b:
         refuse(f"row {n} is {a} to pyarrow and {b} to duckdb")
     if a[0] != n or not isinstance(a[names.index("name")], str):

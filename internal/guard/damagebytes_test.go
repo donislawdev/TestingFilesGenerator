@@ -4,11 +4,13 @@ import (
 	"bytes"
 	"errors"
 	"math"
+	"os"
+	"path/filepath"
 	"strconv"
 	"testing"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
-	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 )
 
 // The byte layer of damage, asked directly.
@@ -75,31 +77,81 @@ func TestZeroHeadZeroesTheBytesItSaysAndNoOthers(t *testing.T) {
 
 // A file that starts with zeros nobody reads loses what comes after them. Over
 // them the damage would change nothing, and the run would end without a file.
+//
+// The smallest file the damage is given holds both, so a run never promises more
+// zeroed bytes than it wrote. The canary is the same damage told of no blank
+// bytes, which changes nothing.
 func TestAZeroedHeadIsCountedAfterABlankStart(t *testing.T) {
 	const blank, head = 128, 8
 	source := append(make([]byte, blank), bytes.Repeat([]byte{0xA5}, 40)...)
-	var out bytes.Buffer
-	chain := damage.Chain{{ID: damage.ZeroHead, Values: damage.Values{damage.SettingBytes: strconv.Itoa(head)}}}
-	w, streams, err := chain.Open(&out, damage.File{Bytes: int64(len(source)), Seed: 1, Blank: blank})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := w.Write(source); err != nil {
-		t.Fatal(err)
-	}
 	want := append(make([]byte, blank+head), source[blank+head:]...)
-	if !bytes.Equal(out.Bytes(), want) || !streams[0].Touched() {
-		t.Errorf("the file is %x, touched %v, and should be %x", out.Bytes(), streams[0].Touched(), want)
-	}
-	// Both answers of a format are asked for, or the one above says nothing
-	// about the files the program makes.
-	for id, want := range map[string]int64{"dicom": blank, "png": 0} {
-		d, err := format.Get(id)
+	chain := damage.Chain{{ID: damage.ZeroHead, Values: damage.Values{damage.SettingBytes: strconv.Itoa(head)}}}
+	zeroed := func(c damage.Chain) bool {
+		t.Helper()
+		var out bytes.Buffer
+		w, streams, err := c.Open(&out, damage.File{Bytes: int64(len(source)), Seed: 1})
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := format.BlankStart(d); got != want {
-			t.Errorf("a %s file starts with %d blank bytes, and the format says %d", id, want, got)
+		if _, err := w.Write(source); err != nil {
+			t.Fatal(err)
+		}
+		return bytes.Equal(out.Bytes(), want) && streams[0].Touched()
+	}
+	if !zeroed(chain.After(blank)) {
+		t.Errorf("a file that starts with %d blank bytes did not lose the %d after them", blank, head)
+	}
+	if zeroed(chain) {
+		t.Error("canary: a damage told of no blank bytes passed for one that skips them")
+	}
+	for after, want := range map[int64]int64{0: head, blank: blank + head} {
+		if floor, _, err := chain.After(after).Floor(); err != nil || floor != want {
+			t.Errorf("after %d blank bytes the smallest file is %d B (%v), and has to be %d B", after, floor, err, want)
+		}
+	}
+}
+
+// The files the program makes lose the same bytes whatever damage stands beside
+// the zeroed head, because one that changes the length is planned another way. A
+// png and the DICOM file without its opening start with bytes a reader needs,
+// and each case has to find such bytes there in a file nothing broke.
+func TestAZeroedHeadOfAnyDamagedFileStandsWhereItsReadersLook(t *testing.T) {
+	const blank, head, size = 128, 8, 4000
+	beside := map[string]damage.Chain{"alone": nil, "junk": {{ID: damage.AppendJunk}}, "cut": {{ID: damage.Truncate}}}
+	dir := t.TempDir()
+	for name, c := range map[string]struct {
+		format   string
+		settings map[string]string
+		start    int
+	}{
+		"dicom":             {"dicom", nil, blank},
+		"dicom-no-preamble": {"dicom", map[string]string{"pitfall": "no-preamble"}, 0},
+		"png":               {"png", nil, 0},
+	} {
+		targets := []engine.Target{{ID: "whole", Format: c.format, Properties: c.settings, Sizes: engine.Uniform(1, size)}}
+		for with, other := range beside {
+			targets = append(targets, engine.Target{ID: with, Format: c.format, Properties: c.settings, Sizes: engine.Uniform(1, size),
+				Damage: append(damage.Chain{{ID: damage.ZeroHead}}, other...)})
+		}
+		_, paths := lengthRun(t, filepath.Join(dir, name), targets)
+		// The head and the four bytes behind it, which are the same in every one of
+		// these files and not all zeros.
+		opening := func(id string) []byte {
+			body, err := os.ReadFile(paths[id])
+			if err != nil {
+				t.Fatal(err)
+			}
+			return body[c.start : c.start+head+4]
+		}
+		whole := opening("whole")
+		if want := append(make([]byte, head), whole[head:]...); bytes.Equal(whole, want) {
+			t.Errorf("%s: canary: a file nothing broke has %x where a damaged one is looked at", name, whole)
+		} else {
+			for with := range beside {
+				if got := opening(with); !bytes.Equal(got, want) {
+					t.Errorf("%s, %s: the bytes from %d are %x and have to be %x", name, with, c.start, got, want)
+				}
+			}
 		}
 	}
 }

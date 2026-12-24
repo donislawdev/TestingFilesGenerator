@@ -45,6 +45,10 @@ const (
 	laterality   tag = 0x00200060
 	rowCount     tag = 0x00280010
 	pixelData    tag = 0x7FE00010
+	// privateOwner says whose the private attributes of a group are, and
+	// frontPadding is ours, the last ones there can be before the pixels.
+	privateOwner tag = 0x7FDF0010
+	frontPadding tag = 0x7FDF1001
 	// trailingPadding is the attribute the standard sets aside for bytes that
 	// mean nothing (PS3.10 section 7.2), and the last one a file can have.
 	trailingPadding tag = 0xFFFCFFFC

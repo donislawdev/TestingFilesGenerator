@@ -26,8 +26,9 @@ import struct
 import sys
 import zlib
 
-from strictchecks.dicom import SYNTAXES, UNKNOWN, Attributes, words
+from strictchecks.dicom import FRONT_OWNER, PIXELS, SYNTAXES, UNKNOWN, Attributes
 from strictchecks.parquet import Thrift
+from strictchecks.verdict import Verdict
 
 STRUCTURE, CONTENT, PADDING, END = "structure", "content", "padding", "end"
 
@@ -70,41 +71,44 @@ def layout_nacha(data):
 
 def layout_parquet(data):
     """The mark, the pages, and the end of the file, whose length stands before
-    the last mark. The pages end where the last group does, which says where it
-    begins and how long it is."""
+    the last mark. Every group says where it begins and how long it is, so the
+    pages begin where the first does and end where the last one does."""
     if data[:4] != b"PAR1" or data[-4:] != b"PAR1":
         raise NoMap("no PAR1 at both ends")
     foot = len(data) - 8 - int.from_bytes(data[-8:-4], "little")
-    last = Thrift(data, foot).fields()[4][-1]
-    pages = last[5] + last[6]
-    return [[STRUCTURE, 0, 4], [CONTENT, 4, pages - 4], [PADDING, pages, foot - pages], [END, foot, len(data) - foot]]
+    groups = Thrift(data, foot).fields()[4]
+    start, pages = groups[0][5], groups[-1][5] + groups[-1][6]
+    return [[STRUCTURE, 0, 4], [PADDING, 4, start - 4], [CONTENT, start, pages - start], [PADDING, pages, foot - pages], [END, foot, len(data) - foot]]
 
 
-def layout_dicom(data):
+def layout_dicom(data, settings):
     """Everything in front of the pixels - the empty list of offsets of
-    compressed ones with it - the pixels, and the attribute that is padding."""
-    if data[128:132] != b"DICM":
+    compressed ones with it - the pixels, and the attribute that is padding. A
+    file laid out for a cut has padding right in front of the pixels as well.
+
+    How the file is written is taken from the settings: a pitfall states
+    another way than the one it uses, and another leaves out the letters DICM."""
+    opens = 0 if settings.get("pitfall") == "no-preamble" else 132
+    if opens and data[128:132] != b"DICM":
         raise NoMap("no DICM at byte 128")
-    meta = Attributes(data, 140, "<", True)
-    end, syntax = 144 + meta.number("I"), None
-    while meta.at < end:
-        tag, _, length = meta.header()
-        value = meta.value(tag, length)
-        if tag == 0x00020010:
-            syntax = next(s for s in SYNTAXES.values() if s[0] == words(value))
-    rest = Attributes(data, end, syntax[1], syntax[2])
-    while rest.at < len(data):
+    end = opens + 12 + Attributes(data, opens + 8, "<", True).number("I")
+    _, order, explicit, _ = SYNTAXES[settings.get("transfer_syntax", "explicit-little")]
+    rest, here, front = Attributes(data, end, order, explicit), end, None
+    tag, _, length = rest.header()
+    while tag != PIXELS:
+        if tag == FRONT_OWNER:
+            front = here
+        rest.value(tag, length)
+        here = rest.at
         tag, _, length = rest.header()
-        if tag != 0x7FE00010:
-            rest.value(tag, length)
-            continue
-        start = rest.at + (8 if length == UNKNOWN else 0)
-        if length == UNKNOWN:
-            rest.frames()
-        else:
-            rest.value(tag, length)
-        return [[STRUCTURE, 0, start], [CONTENT, start, rest.at - start], [PADDING, rest.at, len(data) - rest.at]]
-    raise NoMap("no pixels")
+    front, start = here if front is None else front, rest.at
+    if length == UNKNOWN:
+        start += 8
+        rest.frames()
+    else:
+        rest.value(tag, length)
+    return [[STRUCTURE, 0, front], [PADDING, front, here - front], [STRUCTURE, here, start - here],
+            [CONTENT, start, rest.at - start], [PADDING, rest.at, len(data) - rest.at]]
 
 
 PNG_ROLES = {b"IHDR": STRUCTURE, b"IDAT": CONTENT, b"tfGp": PADDING, b"IEND": END}
@@ -822,7 +826,7 @@ LAYOUTS["json-base64"] = layout_json_base64
 
 # The readers that take the settings the file was made with as well as its
 # bytes - only where the map's shape follows a setting the file does not say.
-TAKES_SETTINGS = {"targz"}
+TAKES_SETTINGS = {"dicom", "targz"}
 
 
 def answer(line):
@@ -842,6 +846,9 @@ def answer(line):
         return {"path": path, "regions": merged(regions)}
     except NoMap as exc:
         return {"path": path, "error": f"{kind}: {exc}"}
+    except Verdict as said:
+        # A walker of a structural check, which ends a check with its answer.
+        return {"path": path, "error": f"{kind}: {said.reason}"}
     except Exception as exc:  # noqa: BLE001 - a fault in a reader, named in the answer
         return {"path": path, "error": f"{kind}: the reader stopped on {type(exc).__name__}: {exc}"}
 

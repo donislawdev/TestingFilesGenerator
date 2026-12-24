@@ -302,7 +302,7 @@ owns it, at the exact size you asked for:
 | 🩻 **Medical images** | `dicom` (CT, MR, X-ray, ultrasound and pictures of a screen) - the patient in every file is made up |
 | 📝 **Text and markup** | `txt`, `md`, `csv`, `json`, `xml`, `html`, `log` |
 | ⚙️ **Configuration** | `yaml`, `toml`, `ini`, `env` (the variables of a `.env` file) |
-| 📜 **Scripts** | `ps1` (PowerShell) - every script only reads its own text and prints it, so it is safe to run |
+| 📜 **Scripts** | `ps1` (PowerShell) - every script only reads the orders written in it and prints a summary, so it is safe to run |
 | 🗺️ **Maps** | `geojson` (RFC 7946) |
 | ✉️ **Mail** | `eml` (RFC 5322 with MIME, real files attached) |
 | 📅 **Calendars and contacts** | `ics` (iCalendar events and tasks), `vcf` (vCard 2.1, 3.0 and 4.0) |

@@ -561,7 +561,7 @@ func writeOne(ctx context.Context, f PlannedFile, outDir string, p *fileProgress
 	sink := io.Writer(counter)
 	var streams []damage.Stream
 	if f.Damaged() {
-		damaged, opened, err := f.Target.Damage.Open(counter, damage.File{Bytes: f.Plan.Bytes, Seed: f.Seed, Blank: format.BlankStart(f.Desc)})
+		damaged, opened, err := f.Target.Damage.Open(counter, damage.File{Bytes: f.Plan.Bytes, Seed: f.Seed})
 		if err != nil {
 			_ = fh.Close()
 			_ = os.Remove(tmp)

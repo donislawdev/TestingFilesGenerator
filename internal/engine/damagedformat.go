@@ -37,6 +37,7 @@ import (
 // damage in the request, because the label names it and a run's does.
 func SmallestDamaged(d format.Descriptor, chain damage.Chain, r format.Request) int64 {
 	r.Damage = chain.Label()
+	chain = chain.After(format.BlankStart(d, r.Properties))
 	floor, _, err := chain.Floor()
 	if err != nil {
 		return d.SmallestAccepted(r)

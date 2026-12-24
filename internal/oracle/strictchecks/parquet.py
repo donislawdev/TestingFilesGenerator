@@ -107,6 +107,8 @@ def unzstd(data):
         fail(f"a frame of zstd begins {data[:5]!r}")
     want, at, out, last = int.from_bytes(data[5:9], "little"), 9, bytearray(), 0
     while not last:
+        if at + 3 > len(data):
+            fail(f"a frame of zstd of {len(data)} B ends before its last block")
         head = int.from_bytes(data[at:at + 3], "little")
         last, kind, n = head & 1, head >> 1 & 3, head >> 3
         if kind or n > 128 << 10:
@@ -375,16 +377,19 @@ def texts_agree(table, columns, last):
 
 
 def nulls_agree(table, first, columns):
-    """One row in four has no value where that was ordered."""
+    """One row in four has no value where that was ordered. A group that ends inside
+    eight rows has as many of the two as the rows it lacks leave, and the first row
+    of the file has every value."""
     kind = table.ordered("nulls", "some")
     for name in OPTIONAL:
         values = columns[name]
-        for at in range(0, len(values) - len(values) % 8, 8):
-            want = {"none": 0, "some": 2, "all": 8}[kind]
-            if values[at:at + 8].count(None) != want:
-                fail(f"{name} has {values[at:at + 8].count(None)} rows of eight without a value after row {first + at}")
-        if kind == "all" and any(v is not None for v in values) or kind == "none" and None in values:
-            fail(f"nulls is {kind} and {name} has {values[-8:]}")
+        if kind == "some" and first == 0 and values[0] is None:
+            fail(f"the first row of the file has no {name}")
+        for at in range(0, len(values), 8):
+            rows = values[at:at + 8]
+            least, most = {"none": (0, 0), "some": (max(0, len(rows) - 6), 2), "all": (len(rows), len(rows))}[kind]
+            if not least <= rows.count(None) <= most:
+                fail(f"nulls is {kind} and {name} has {rows.count(None)} rows of {len(rows)} without a value after row {first + at}")
 
 
 def check_parquet(data, settings=None):
@@ -392,8 +397,12 @@ def check_parquet(data, settings=None):
     table = Table(data, settings or {})
     table.described()
     table.label()
-    at, first, full = len(MAGIC), 0, int(table.ordered("group_rows", "10000"))
-    groups = table.foot[4]
+    first, full, groups = 0, int(table.ordered("group_rows", "10000")), table.foot[4]
+    # A table laid out for a cut has padding between the mark and the first page,
+    # so where the pages begin is read from the end of the file.
+    at = groups[0][5] if groups else 0
+    if at < len(MAGIC):
+        fail(f"the first of {len(groups)} groups begins at {at}")
     for number, group in enumerate(groups):
         last = number == len(groups) - 1
         if group[3] != full and not (last and 0 < group[3] < full):

@@ -92,7 +92,7 @@ func (p *part) pageSize() int64 {
 	case c.dictionary && e.values == 0:
 		return size + 1
 	case c.dictionary:
-		return size + 1 + int64(len(packedRun(nil, e.values))) + eighths(e.values)*indexWidth
+		return size + 1 + varintSize(runHead(e.values)) + eighths(e.values)*indexWidth
 	case c.physical == boolean:
 		return size + eighths(p.n)
 	case c.physical == byteArray:
@@ -162,17 +162,18 @@ func (p *part) text(dst []byte, card, n, longer int64) []byte {
 	return dst
 }
 
-// packedRun is the head of a run of values packed in eights.
-func packedRun(dst []byte, values int64) []byte {
-	return binary.AppendUvarint(dst, uint64(eighths(values)<<1|1))
-}
+// runHead is the number in front of a run of values packed in eights.
+func runHead(values int64) uint64 { return uint64(eighths(values)<<1 | 1) }
+
+// packedRun is the head of such a run.
+func packedRun(dst []byte, values int64) []byte { return binary.AppendUvarint(dst, runHead(values)) }
 
 // levelSize is the bytes of the levels.
 func (p *part) levelSize() int64 {
 	if p.nulls != someNulls {
-		return int64(len(binary.AppendUvarint(nil, uint64(p.n<<1)))) + 1
+		return varintSize(uint64(p.n<<1)) + 1
 	}
-	return int64(len(packedRun(nil, p.n))) + eighths(p.n)
+	return varintSize(runHead(p.n)) + eighths(p.n)
 }
 
 // levels says which rows have a value, one bit each. When all of them do or none
@@ -238,4 +239,13 @@ func dictionaryPage(dst []byte, c *column) []byte {
 		dst = append(binary.LittleEndian.AppendUint32(dst, uint32(len(value))), value...)
 	}
 	return dst
+}
+
+// dictionarySize is the bytes of that page.
+func dictionarySize(c *column) int64 {
+	n := int64(0)
+	for _, value := range c.texts {
+		n += 4 + int64(len(value))
+	}
+	return n
 }

@@ -138,7 +138,7 @@ func (g generator) Plan(r format.Request) (format.Plan, error) {
 		cost = newTable(v, r.Seed, label).smallest() - least
 	}
 	label = format.LabelComment(&p, label, cost, r.Bytes-least)
-	made := newTable(v, r.Seed, label).fit(r.Bytes)
+	made := newTable(v, r.Seed, label).fitForACut(r.Bytes, r.CutAt)
 	if !made.fits {
 		return format.Plan{}, &format.AboveMaximumError{
 			Format: name, Requested: r.Bytes, Maximum: made.most,
@@ -161,11 +161,18 @@ func (g generator) Write(ctx context.Context, w io.Writer, p format.Plan) error 
 		return err
 	}
 	t := newTable(v, m.seed, m.label)
+	front := m.laid.start - int64(len(magic))
 	format.Mark(w, format.RoleStructure, 0, int64(len(magic)))
-	format.Mark(w, format.RoleContent, int64(len(magic)), m.laid.pages-int64(len(magic)))
+	if front > 0 {
+		format.Mark(w, format.RolePadding, int64(len(magic)), front)
+	}
+	format.Mark(w, format.RoleContent, m.laid.start, m.laid.pages-m.laid.start)
 	format.Mark(w, format.RolePadding, m.laid.pages, m.laid.gap)
 	format.Mark(w, format.RoleEnd, m.laid.pages+m.laid.gap, -1)
 	if err := core.WriteAll(w, []byte(magic)); err != nil {
+		return err
+	}
+	if err := core.WriteRandomBE(ctx, w, m.seed, front); err != nil {
 		return err
 	}
 	pages := pageWriter{table: t, w: w}
@@ -175,7 +182,7 @@ func (g generator) Write(ctx context.Context, w io.Writer, p format.Plan) error 
 	if err := core.WriteAll(w, make([]byte, m.laid.gap)); err != nil {
 		return err
 	}
-	return t.close(w, m.laid)
+	return t.close(w, m.laid, p.Bytes-m.laid.pages-m.laid.gap)
 }
 
 // group is a row group: its number, the rows before it, its own rows, and how
@@ -243,9 +250,13 @@ func (p *pageWriter) put(c *column, n int64) error {
 	return core.WriteAll(p.w, p.out)
 }
 
-// close writes the end of the file, which says where everything in it is.
-func (t *table) close(w io.Writer, l laid) error {
-	buf := t.front(l.groups, l.rows)
+// endBlock is the most of the end of a file that is held in memory at once.
+const endBlock = 64 << 10
+
+// close writes the end of the file, which says where everything in it is and
+// takes this many bytes.
+func (t *table) close(w io.Writer, l laid, size int64) error {
+	buf := append(make([]byte, 0, min(size, endBlock)), t.front(l.groups, l.rows)...)
 	length := 0
 	flush := func() error {
 		length += len(buf)
@@ -253,13 +264,15 @@ func (t *table) close(w io.Writer, l laid) error {
 		buf = buf[:0]
 		return err
 	}
-	at := int64(len(magic))
+	at := l.start
 	err := t.groups(l, func(g group) error {
 		at = t.entry(g.number, g.first, g.rows, g.tail, at)
-		if buf = append(buf, t.t.b...); len(buf) < 64<<10 {
-			return nil
+		var err error
+		if len(buf)+len(t.t.b) > endBlock {
+			err = flush()
 		}
-		return flush()
+		buf = append(buf, t.t.b...)
+		return err
 	})
 	if err != nil {
 		return err

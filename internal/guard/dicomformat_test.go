@@ -93,10 +93,7 @@ func TestADicomFileIsMadeAtEverySize(t *testing.T) {
 	} {
 		t.Run(fmt.Sprint(i), func(t *testing.T) {
 			t.Parallel()
-			least := smallestEntry(t, d, props)
-			for k := range int64(1500) {
-				entryFile(t, d, least+k, uint64(k)*4, props, k%2 == 1)
-			}
+			judgeEverySize(t, d, props, 1500)
 		})
 	}
 }

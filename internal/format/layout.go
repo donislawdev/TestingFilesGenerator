@@ -192,15 +192,16 @@ func Places(d Descriptor) []string {
 // BlankStarter is a generator whose files start with bytes that are zero and
 // that no reader looks at, in front of the first ones it does.
 type BlankStarter interface {
-	BlankStart() int64
+	BlankStart(settings map[string]string) int64
 }
 
-// BlankStart is how many such bytes a file of the format d starts with, none
-// for almost every format. A damage that writes zeros over the start of a file
-// counts its own after them, because over them it would change nothing.
-func BlankStart(d Descriptor) int64 {
+// BlankStart is how many such bytes a file of the format d made with these
+// settings starts with, none for almost every format. A damage that writes zeros
+// over the start of a file counts its own after them, because over them it would
+// change nothing.
+func BlankStart(d Descriptor, settings map[string]string) int64 {
 	if b, ok := d.Generator.(BlankStarter); ok {
-		return b.BlankStart()
+		return b.BlankStart(settings)
 	}
 	return 0
 }
