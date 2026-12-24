@@ -140,10 +140,32 @@ func TestAPlanIsTheSameHoweverManyFilesArePlannedAtOnce(t *testing.T) {
 	// none of the comparisons above compared one way of planning with itself.
 	for _, path := range slices.Sorted(maps.Keys(plannerPaths)) {
 		if most[path] < 2 {
+			most[path] = max(most[path], lookAgain(path, opt))
+		}
+		if most[path] < 2 {
 			t.Errorf("at most %d goroutines planned %s beside each other at %d processors - nothing of it was planned "+
 				"at once, so its plans above were compared with themselves", most[path], path, planWidths[1])
 		}
 	}
+}
+
+// lookAgain plans the case that reaches a loop until two goroutines are seen
+// planning in it, twenty times at most. A reading every 200 us can miss a loop
+// that is over in milliseconds: windows-latest saw none of the draw of a range
+// on 2026-12-24, on a change that had nothing to do with planning.
+func lookAgain(path string, opt engine.Options) int {
+	reaches := map[string]string{
+		targetFiles:                   "png pictures",
+		"the draw of a range":         "a range of png",
+		"the walk of a refused batch": "jpg refused, its files unlike",
+	}
+	most := 0
+	for again := 0; again < 20 && most < 2; again++ {
+		// A refusal is one of the cases, and what the plan says was compared above.
+		seen := plannersBeside(func() { _, _ = engine.Plan(besideCases()[reaches[path]], opt) })
+		most = max(most, seen[path])
+	}
+	return most
 }
 
 // filesOf is how many files targets ask for.
