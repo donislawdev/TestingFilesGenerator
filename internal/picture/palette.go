@@ -126,8 +126,10 @@ const (
 
 // Count counts the colours of a picture.
 func Count(m *image.NRGBA) *Colours {
+	// Twice as wide as a tone, which loses its last digits past sixteen million:
+	// eighty thousand bright pixels, and a sky has more.
 	type total struct {
-		sum tone
+		sum [4]float64
 		n   int64
 	}
 	all := make([]total, 1<<(3*heapBits+heapSolid))
@@ -135,7 +137,7 @@ func Count(m *image.NRGBA) *Colours {
 		t := toneOf(m.Pix[i : i+4])
 		h := &all[cellOf(t, heapBits, heapSolid)]
 		for c := range t {
-			h.sum[c] += t[c]
+			h.sum[c] += float64(t[c])
 		}
 		h.n++
 	}
@@ -144,8 +146,11 @@ func Count(m *image.NRGBA) *Colours {
 		if h.n == 0 {
 			continue
 		}
-		n := float32(h.n)
-		out.heaps = append(out.heaps, heap{tone{h.sum[0] / n, h.sum[1] / n, h.sum[2] / n, h.sum[3] / n}, n})
+		var mean tone
+		for c := range mean {
+			mean[c] = float32(h.sum[c] / float64(h.n))
+		}
+		out.heaps = append(out.heaps, heap{mean, float32(h.n)})
 	}
 	return out
 }

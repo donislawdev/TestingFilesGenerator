@@ -159,6 +159,9 @@ func TestPhotosComeOutUnderTheLimitAndTheirOriginalsStay(t *testing.T) {
 				for _, wrong := range wrongWith(t, p, most) {
 					t.Errorf("%s, %s: %s", name, filepath.Base(p.Path), wrong)
 				}
+				if as != "same" && p.Format != as {
+					t.Errorf("%s: %s became a %s", name, filepath.Base(p.Path), p.Format)
+				}
 				told[p.NewPath] = ""
 			}
 			if len(got.Photos) == 0 {

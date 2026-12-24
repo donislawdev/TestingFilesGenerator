@@ -1,10 +1,6 @@
 package parts
 
-import (
-	"slices"
-
-	"github.com/donislawdev/TestingFilesGenerator/internal/core"
-)
+import "github.com/donislawdev/TestingFilesGenerator/internal/core"
 
 // NewPathList is a box that holds several paths, one on a line, for a path box
 // that takes many (NewPathBox). As tall as PathRows lines, which is also what
@@ -28,6 +24,15 @@ func PathsIn(e *Entry) []string {
 	return []string{e.Text}
 }
 
+// PathValue is what a path box holds as the tool is asked it: a list as one
+// value, and one path as it was typed, which nothing reads as a list.
+func PathValue(e *Entry) string {
+	if e.many {
+		return core.JoinPaths(PathsIn(e))
+	}
+	return e.Text
+}
+
 // PutPaths is paths chosen or dropped reaching their box. One path takes the
 // place of whatever the box held. A list is added to, so photos can come from
 // three folders in three drops, until a run has read it: what comes after that
@@ -41,9 +46,13 @@ func PutPaths(e *Entry, paths []string) {
 	if e.Text != e.done {
 		held = PathsIn(e)
 	}
+	there := make(map[string]bool, len(held)+len(paths))
+	for _, p := range held {
+		there[p] = true
+	}
 	for _, p := range paths {
-		if !slices.Contains(held, p) {
-			held = append(held, p)
+		if !there[p] {
+			held, there[p] = append(held, p), true
 		}
 	}
 	e.SetText(core.PathLines(held))

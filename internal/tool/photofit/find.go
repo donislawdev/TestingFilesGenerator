@@ -3,7 +3,6 @@ package photofit
 import (
 	"context"
 	"io/fs"
-	"os"
 	"path"
 	"path/filepath"
 	"regexp"
@@ -37,16 +36,20 @@ var madeEarlier = regexp.MustCompile(`^` + madeFolder + `(-\d+)?$`)
 type job struct {
 	path string
 	size int64
-	// to is where the copy goes, without its ending. numbered says a number may
-	// follow when the name is taken, which is for a copy beside its original.
-	to       string
-	numbered bool
-	folder   *made
+	// to is where the copy goes, without its ending: in the folder made for it,
+	// or whole for a photo named on its own, which has no such folder.
+	to     string
+	folder *made
 }
 
-// made is the folder a run makes for the photos of one folder, once there is
-// something to put in it.
-type made struct{ path string }
+// place is what a refusal to write is about: the folder looked through, or the
+// one a photo named on its own is in.
+func (j job) place() string {
+	if j.folder != nil {
+		return j.folder.in
+	}
+	return filepath.Dir(j.path)
+}
 
 // find is what the paths given lead to.
 type find struct {
@@ -92,7 +95,7 @@ func (f *find) all(ctx context.Context, named []string) error {
 	}
 	for _, p := range places {
 		if !p.Info.IsDir() {
-			f.jobs = append(f.jobs, job{path: p.Named, size: p.Info.Size(), numbered: true})
+			f.jobs = append(f.jobs, job{path: p.Named, size: p.Info.Size()})
 			continue
 		}
 		if err := f.through(ctx, p); err != nil {
@@ -113,10 +116,7 @@ func folderOf(p tool.Place) string {
 
 // through takes in the photos of a folder.
 func (f *find) through(ctx context.Context, p tool.Place) error {
-	folder, err := folderFor(p.Named)
-	if err != nil {
-		return err
-	}
+	folder := &made{in: p.Named}
 	return audit.WalkEach(ctx, p.Path, audit.Visitor{
 		Each: func(rel string, d fs.DirEntry) bool {
 			if f.passes(p, rel, d) {
@@ -136,7 +136,7 @@ func (f *find) through(ctx context.Context, p tool.Place) error {
 
 // passes says whether a name is left out before anything is asked about it.
 func (f *find) passes(p tool.Place, rel string, d fs.DirEntry) bool {
-	if d.IsDir() && madeEarlier.MatchString(rel) {
+	if d.IsDir() && madeEarlier.MatchString(path.Base(rel)) {
 		f.madeBefore = append(f.madeBefore, filepath.Join(p.Named, rel))
 		return true
 	}
@@ -176,49 +176,66 @@ const tellEvery = 100
 
 // name settles what every copy is called. Two photos that differ in their ending
 // alone, IMG_1.jpg and IMG_1.png, may both become a JPG, so both keep the ending
-// they had as part of the name.
+// they had as part of the name. So does IMG_1.png beside a folder somebody called
+// IMG_1.jpg, which is made anew under that name.
 func (f *find) name() {
-	stems := make([]string, len(f.jobs))
 	shared := map[string]int{}
-	for i, j := range f.jobs {
-		full := j.to
-		if j.folder != nil {
-			full = filepath.Join(j.folder.path, full)
-		} else {
-			full = j.path
-		}
-		stems[i] = strings.TrimSuffix(full, filepath.Ext(full))
-		if filepath.Base(full) == filepath.Ext(full) {
-			stems[i] = full // a name that begins with its only dot
-		}
-		shared[strings.ToLower(stems[i])]++
-	}
 	for i := range f.jobs {
 		j := &f.jobs[i]
-		j.to = stems[i]
-		if shared[strings.ToLower(stems[i])] > 1 {
-			j.to += "-" + endingOf(j.path)
+		if j.folder == nil {
+			j.to = j.path
 		}
-		if j.numbered {
-			j.to += suffix
+		for _, in := range j.foldersLikePhotos() {
+			shared[j.folded(stemOf(in))]++
 		}
+		j.to = stemOf(j.to)
+		shared[j.folded(j.to)]++
+	}
+	taken := map[string]bool{}
+	for i := range f.jobs {
+		j := &f.jobs[i]
+		name := j.to
+		if shared[j.folded(name)] > 1 {
+			name += "-" + endingOf(j.path)
+		}
+		if j.folder == nil {
+			name += suffix
+		}
+		// A photo called IMG_1-jpg may be there as well.
+		n := 1
+		for j.to = name; taken[j.folded(j.to)]; j.to = numbered(name, n) {
+			n++
+		}
+		taken[j.folded(j.to)] = true
 	}
 }
 
-// folderFor is the folder a run will make in another: the first of its names
-// that is free. It is made when there is something to put into it.
-func folderFor(in string) (*made, error) {
-	for n := 1; n <= mostNames; n++ {
-		at := filepath.Join(in, numbered(madeFolder, n))
-		_, err := os.Lstat(at)
-		if os.IsNotExist(err) {
-			return &made{path: at}, nil
-		}
-		if err != nil {
-			return nil, err
+// foldersLikePhotos is the folders a copy goes into whose names end like a
+// photo.
+func (j job) foldersLikePhotos() []string {
+	var out []string
+	if j.folder == nil {
+		return nil
+	}
+	for in := filepath.Dir(j.to); in != "."; in = filepath.Dir(in) {
+		if written[endingOf(in)] {
+			out = append(out, in)
 		}
 	}
-	return nil, &NoNameError{Path: filepath.Join(in, madeFolder)}
+	return out
+}
+
+// folded is a name in the folder it goes to, the way a disk compares names that
+// takes capitals for the same.
+func (j job) folded(name string) string { return strings.ToLower(filepath.Join(j.place(), name)) }
+
+// stemOf is a path without its ending. A name that begins with its only dot has
+// none.
+func stemOf(name string) string {
+	if ending := filepath.Ext(name); filepath.Base(name) != ending {
+		return strings.TrimSuffix(name, ending)
+	}
+	return name
 }
 
 // numbered is a name, and from the second on the name with a number.

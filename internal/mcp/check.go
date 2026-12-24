@@ -189,12 +189,24 @@ func (c *call) useTool(ctx context.Context, in toolInput, effect tool.Effect) (a
 		return nil, err
 	}
 	return c.heavy(ctx, func(ctx context.Context, tell protocol.Progress) (any, error) {
-		result, err := d.Start(ctx, req, func(done, total int64) { tell(float64(done), float64(total), "reading") })
+		result, err := d.Start(ctx, req, func(done, total int64) { told(tell, done, total) })
 		if err != nil {
 			return nil, err
 		}
 		return foundOf(d, result), nil
 	})
+}
+
+// told passes on how far a tool has come. While it looks for files it counts
+// them and there is no total. The protocol lets the number only grow, and bytes
+// are counted from nought after that, so the count goes into the words and the
+// number stays under one.
+func told(tell protocol.Progress, done, total int64) {
+	if total == 0 {
+		tell(float64(done)/float64(done+1), 0, fmt.Sprintf("looking for files, %d so far", done))
+		return
+	}
+	tell(float64(done), float64(total), "reading")
 }
 
 // placeInputs holds every path a tool is given to the open folders: all it works

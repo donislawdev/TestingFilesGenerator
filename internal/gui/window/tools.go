@@ -112,7 +112,7 @@ type toolForm struct {
 func (f toolForm) request() tool.Request {
 	in := tool.Request{Inputs: map[string]string{}, Values: map[string]string{}}
 	for name, box := range f.inputs {
-		in.Inputs[name] = core.JoinPaths(parts.PathsIn(box))
+		in.Inputs[name] = parts.PathValue(box)
 	}
 	for _, field := range f.settings {
 		in.Values[field.Name] = field.Value()

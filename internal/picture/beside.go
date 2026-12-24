@@ -22,6 +22,9 @@ type beside struct {
 	// primaries and transfer are the colours by number (ITU-T H.273), for the
 	// formats that say them so. Nought is not said.
 	primaries, transfer int
+	// space is the colours by what a PNG says of its lights, when it says them
+	// neither by number nor by a profile.
+	space *space
 	// quality is that of a JPEG.
 	quality int
 	// several is a file of more than one picture: an animation, or pages.
@@ -44,10 +47,25 @@ func besideOf(kind Kind, data []byte) beside {
 	case TIFF:
 		return besideTIFF(data)
 	case AVIF:
-		return beside{several: bytes.Contains(data[:min(len(data), 32)], []byte("avis"))}
+		return beside{several: avifMoves(data)}
 	default:
 		return beside{}
 	}
+}
+
+// avifMoves says whether an AVIF is one that holds a film beside its picture:
+// one of the kinds its first part lists is avis (AVIF, section 6.2). The list
+// follows the length and the name of the part, the main kind and its version.
+func avifMoves(data []byte) bool {
+	if len(data) < 16 {
+		return false
+	}
+	for at := 8; at+4 <= min(int(binary.BigEndian.Uint32(data)), len(data)); at += 4 {
+		if at != 12 && string(data[at:at+4]) == "avis" {
+			return true
+		}
+	}
+	return false
 }
 
 // exifName stands before the Exif part of a JPEG.
@@ -122,6 +140,9 @@ const mostProfile = 4 << 20
 
 func besidePNG(data []byte) beside {
 	var out beside
+	var gamma uint32
+	var lights []byte
+	screen := false
 	for at := len(pngStart); at+12 <= len(data); {
 		n := int64(binary.BigEndian.Uint32(data[at:]))
 		if int64(at)+12+n > int64(len(data)) {
@@ -134,17 +155,35 @@ func besidePNG(data []byte) beside {
 			out.profile = profilePacked(part)
 		case "cICP":
 			out.primaries, out.transfer = coloursNumbered(part)
+		case "sRGB":
+			screen = true
+		case "gAMA":
+			gamma = gammaIn(part)
+		case "cHRM":
+			lights = part
 		case "eXIf":
 			out.turned = turnedBy(part)
 		case "acTL":
 			out.several = len(part) == 8 && binary.BigEndian.Uint32(part) > 1
 		}
 	}
-	if knownByNumber(out.primaries) {
-		// The numbers stand above a profile (PNG, third edition, 4.3, table 1).
+	// The numbers stand above a profile, that above the word for an ordinary
+	// screen, and the oldest two come last (PNG, third edition, 4.3, table 1).
+	switch {
+	case knownByNumber(out.primaries):
 		out.profile = nil
+	case out.profile == nil && !screen:
+		out.space = spaceByGamma(gamma, lights)
 	}
 	return out
+}
+
+// gammaIn reads how bright a PNG says its numbers are.
+func gammaIn(part []byte) uint32 {
+	if len(part) != 4 {
+		return 0
+	}
+	return binary.BigEndian.Uint32(part)
 }
 
 // coloursNumbered reads the two numbers a PNG names its colours by.

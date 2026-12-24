@@ -83,7 +83,8 @@ func insideAnother(at int, all []Place) bool {
 	if among(all[at].Info, all[:at]) {
 		return true
 	}
-	for above := filepath.Dir(all[at].Path); ; above = filepath.Dir(above) {
+	below := all[at].Path
+	for above := filepath.Dir(below); above != below; below, above = above, filepath.Dir(above) {
 		info, err := os.Stat(above)
 		if err != nil {
 			return false
@@ -91,10 +92,8 @@ func insideAnother(at int, all []Place) bool {
 		if among(info, all[:at]) || among(info, all[at+1:]) {
 			return true
 		}
-		if filepath.Dir(above) == above {
-			return false
-		}
 	}
+	return false // the top of a disk lies in nothing, itself included
 }
 
 func among(info os.FileInfo, places []Place) bool {

@@ -122,7 +122,7 @@ func declaredNotes() []tool.Note {
 		{ID: noteLinks, Says: "Left out, because they are links or not files, and none is followed:"},
 		{ID: noteCloud, Says: "Left out, because they are only in the cloud and reading one would download it:"},
 		{ID: noteFailed, Says: "Not made smaller:"},
-		{ID: noteDetails, Says: "The new files carry no location, date or camera. The originals still do."},
+		{ID: noteDetails, Says: "The new files hold no location, date or camera details. The originals are as they were."},
 	}
 }
 

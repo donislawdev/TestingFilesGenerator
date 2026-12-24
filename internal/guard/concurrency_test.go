@@ -157,7 +157,7 @@ var mayBeConcurrent = map[string]string{
 	// is settled before the goroutines start, so a worker answers about one
 	// file and cannot fail - which is what makes the order of the answers, and
 	// the file a refusal names, the same on every run.
-	"internal/tool/photofit/work.go": "the photos worked on beside each other count the copies they have written, and the count is what a stopped run says",
+	"internal/tool/photofit/work.go": "the photos worked on beside each other count the copies they have written, and the count is what a stopped run says. They also share the folder made for the copies, which is made once, and which places took none",
 	"internal/tool/photofit/room.go": "photos are worked on beside each other, and wait for one another when together they would not fit in memory",
 	"internal/audit/parallel.go":     "hashing runs beside itself - the files a manifest claims and the files of a checksum tool - and nothing else in the package does",
 	// Writing the files IS the run. Measured 2026-09-06, after P7 stopped

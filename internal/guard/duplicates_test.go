@@ -12,6 +12,7 @@ import (
 	"strings"
 	"syscall"
 	"testing"
+	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/cli"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
@@ -203,14 +204,15 @@ func TestDuplicatesFindsWhatReadingEveryFileFinds(t *testing.T) {
 func TestDuplicatesSaysWhatItLeftOut(t *testing.T) {
 	dir := folderOf(t, map[string]string{
 		"a.txt": "twice", "b.txt": "twice", "empty 1": "", "empty 2": "", ".hidden": "twice", ".git/x": "twice", "sub/c.jpg": "twice", "alone": "once",
+		"desktop.ini": "twice",
 	})
 	if err := os.Link(filepath.Join(dir, "a.txt"), filepath.Join(dir, "sub", "another name")); err != nil {
 		t.Skipf("NOT DONE: this disk makes no hard links: %v", err)
 	}
 	before := treeOf(t, dir)
 	left := duplicatesIn(t, dir, filepath.Join(dir, "sub"), dir).LeftOut
-	if left.Empty != 2 || left.Hidden != 2 || left.OtherNames != 1 || len(left.GivenTwice) != 2 {
-		t.Errorf("left out: %+v, and there are 2 empty, 2 hidden, 1 other name, and 2 folders given twice", left)
+	if left.Empty != 2 || left.Hidden != 2 || left.OtherNames != 1 || left.SystemFiles != 1 || len(left.GivenTwice) != 2 {
+		t.Errorf("left out: %+v, and there are 2 empty, 2 hidden, 1 other name, 1 file of the system, and 2 folders given twice", left)
 	}
 	if got := duplicatesIn(t, dir, "--hidden", "include"); got.LeftOut.Hidden != 0 || got.Groups[0].Files != 1 || len(got.Groups[0].Copies) != 5 {
 		t.Errorf("with hidden files there are five copies of one text, and the tool says %+v", got.Groups)
@@ -223,6 +225,33 @@ func TestDuplicatesSaysWhatItLeftOut(t *testing.T) {
 	}
 	if treeOf(t, dir) != before {
 		t.Error("something changed in the folder of a tool that only reads")
+	}
+}
+
+// TestACopyWithAnotherNameElsewhereFreesNothing gives one of two copies a second
+// name outside the folder looked through. Removing that copy leaves the file on
+// the disk under the other name, so no room is promised for it, and the answer
+// says why. The canary is the same two files before the second name.
+func TestACopyWithAnotherNameElsewhereFreesNothing(t *testing.T) {
+	const text = "twice"
+	dir := folderOf(t, map[string]string{"in/a": text, "in/b": text, "out/x": ""})
+	in, second := filepath.Join(dir, "in"), filepath.Join(dir, "in", "b")
+	old := time.Now().Add(-time.Hour)
+	if err := os.Chtimes(filepath.Join(in, "a"), old, old); err != nil {
+		t.Fatal(err)
+	}
+	if got := duplicatesIn(t, in); got.ToFreeBytes != int64(len(text)) {
+		t.Fatalf("two files of %d bytes free %d", len(text), got.ToFreeBytes)
+	}
+	if err := os.Link(second, filepath.Join(dir, "out", "another name")); err != nil {
+		t.Skipf("NOT DONE: this disk makes no hard links: %v", err)
+	}
+	got := duplicatesIn(t, in)
+	if len(got.Groups) != 1 || got.ToFreeBytes != 0 || got.Groups[0].ToFreeBytes != 0 {
+		t.Errorf("removing a copy that has another name frees nothing, and the tool says %+v", got)
+	}
+	if _, out, _ := runTool(t, duplicates.ID, in); !strings.Contains(out, "have another name on the disk") {
+		t.Errorf("nothing is said of why no room is counted:\n%s", out)
 	}
 }
 

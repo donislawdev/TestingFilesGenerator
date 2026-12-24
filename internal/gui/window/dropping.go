@@ -1,6 +1,7 @@
 package window
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"sync"
@@ -175,11 +176,12 @@ func (d *dropping) answered(drop dropWaiting, items []DroppedItem) {
 }
 
 // arrived lands a drop the disk has answered about, unless something since
-// has made it an answer nobody is waiting for: a newer drop, another tab, or
-// a path box typed into while the disk was asked - what was typed last is
-// what the person means, and the drop does not get to write over it.
+// has made it an answer nobody is waiting for: a newer drop, another tab,
+// another tool with boxes of its own, or a path box typed into while the disk
+// was asked - what was typed last is what the person means, and the drop does
+// not get to write over it.
 func (d *dropping) arrived(drop dropWaiting, items []DroppedItem) {
-	if drop.mine != d.latest || *d.looking != drop.aimed || retyped(drop.typed) {
+	if drop.mine != d.latest || *d.looking != drop.aimed || !maps.Equal(drop.typed, pathTexts(drop.screen.fields)) {
 		return
 	}
 	d.land(drop.screen, items, drop.at)
@@ -192,16 +194,6 @@ func pathTexts(fields *parts.Fields) map[*parts.Entry]string {
 		typed[t.Box] = t.Box.Text
 	}
 	return typed
-}
-
-// retyped says whether any of the boxes holds something else now.
-func retyped(typed map[*parts.Entry]string) bool {
-	for box, text := range typed {
-		if box.Text != text {
-			return true
-		}
-	}
-	return false
 }
 
 // readDropped asks the disk what a dropped path is. Followed through a link,

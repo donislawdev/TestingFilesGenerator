@@ -75,6 +75,26 @@ const (
 	windowsDiskFull       = syscall.Errno(112)
 )
 
+// The two answers Windows gives for a name it cannot hold (System Error Codes,
+// ERROR_INVALID_NAME and ERROR_FILENAME_EXCED_RANGE).
+const (
+	windowsInvalidName = syscall.Errno(123)
+	windowsNameTooLong = syscall.Errno(206)
+)
+
+// NameRefused says whether an error is about the name of a file rather than the
+// place it goes to, so that a file of another name may well be written there.
+func NameRefused(err error) bool {
+	var errno syscall.Errno
+	if !errors.As(err, &errno) {
+		return false
+	}
+	if runtime.GOOS == "windows" {
+		return errno == windowsInvalidName || errno == windowsNameTooLong
+	}
+	return errno == syscall.ENAMETOOLONG
+}
+
 // DiskFull says whether an error is a disk without room left, or a person who
 // has used up theirs.
 func DiskFull(err error) bool {

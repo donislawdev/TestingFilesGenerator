@@ -81,7 +81,17 @@ var decoders = map[Kind]decoder{
 	TIFF: {tiff.DecodeConfig, plain(tiff.Decode)},
 	WebP: {webp.DecodeConfig, readWebP},
 	AVIF: {avif.DecodeConfig, readAVIF},
-	JXL:  {jxl.DecodeConfig, readJXL},
+	JXL:  {sizeOfJXL, readJXL},
+}
+
+// mostHead is how much of a JPEG XL is read to learn how large it is. Its
+// decoder takes four times as much on every try until it has an answer, which
+// for a damaged file is all of it. What may stand before the size is a profile
+// and notes about the photo, a few megabytes at the very most.
+const mostHead = 16 << 20
+
+func sizeOfJXL(r io.Reader) (image.Config, error) {
+	return jxl.DecodeConfig(io.LimitReader(r, mostHead))
 }
 
 // SizeOf is how large a picture is, from its first bytes and before anything is
@@ -140,18 +150,26 @@ func Read(kind Kind, data []byte) (photo *Photo, err error) {
 // recolour works the colours through into those of an ordinary screen, or keeps
 // the profile it could not work through.
 func (p *Photo) recolour(about beside) {
-	if _, grey := p.Image.(*image.Gray); grey {
-		return
+	grey, isGrey := p.Image.(*image.Gray)
+	s := about.space
+	if s == nil {
+		s = spaceByNumber(about.primaries, about.transfer)
 	}
-	s := spaceByNumber(about.primaries, about.transfer)
 	if isProfile(about.profile) {
+		if isGrey && colourOf(about.profile) != spaceGrey {
+			return // about colours the photo does not have
+		}
 		var known bool
 		if s, known = spaceOf(about.profile); !known {
-			p.Profile = about.profile
+			p.Profile = nameless(about.profile)
 			return
 		}
 	}
-	if s == nil {
+	switch {
+	case s == nil:
+		return
+	case isGrey:
+		s.applyGrey(grey)
 		return
 	}
 	m := Flat(p.Image)
@@ -211,9 +229,18 @@ func stretch(m *image.YCbCr) {
 	}
 }
 
-// The two newer decoders have ceilings of their own on how large a picture may
-// be. The caller has asked its own question already, so theirs is lifted.
-const noCeiling = math.MaxInt
+// mostFrame is how many pixels one frame inside a photo of a newer kind may have.
+// The caller has room for the size the file gives as its own, and a frame is
+// written with a size of its own that a damaged file can make anything. Twice as
+// many are let through, and a million more, because a photo may be put together
+// from tiles that reach past its edges.
+func mostFrame(size func(io.Reader) (image.Config, error), data []byte) (int, error) {
+	c, err := size(bytes.NewReader(data))
+	if err != nil {
+		return 0, err
+	}
+	return int(min(2*int64(c.Width)*int64(c.Height)+1<<20, math.MaxInt)), nil
+}
 
 // mostLayers is how many frames of a JPEG XL are read. A still picture may be
 // put together from a few, and an animation past this is refused before all of
@@ -221,7 +248,11 @@ const noCeiling = math.MaxInt
 const mostLayers = 16
 
 func readAVIF(data []byte, about *beside) (image.Image, error) {
-	img, c, err := avif.DecodeColor(bytes.NewReader(data), avif.Options{AutoRotate: true, FrameSizeLimit: noCeiling})
+	most, err := mostFrame(avif.DecodeConfig, data)
+	if err != nil {
+		return nil, err
+	}
+	img, c, err := avif.DecodeColor(bytes.NewReader(data), avif.Options{AutoRotate: true, FrameSizeLimit: most})
 	if err != nil {
 		return nil, err
 	}
@@ -230,7 +261,11 @@ func readAVIF(data []byte, about *beside) (image.Image, error) {
 }
 
 func readJXL(data []byte, about *beside) (image.Image, error) {
-	all, err := jxl.DecodeAll(bytes.NewReader(data), jxl.Options{FrameSizeLimit: noCeiling, MaxFrames: mostLayers, Threads: 1})
+	most, err := mostFrame(sizeOfJXL, data)
+	if err != nil {
+		return nil, err
+	}
+	all, err := jxl.DecodeAll(bytes.NewReader(data), jxl.Options{FrameSizeLimit: most, MaxFrames: mostLayers, Threads: 1})
 	if err != nil {
 		return nil, err
 	}

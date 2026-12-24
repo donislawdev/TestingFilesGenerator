@@ -48,21 +48,25 @@ func (s *search) best(ctx context.Context) (*copyOf, error) {
 		return made, err
 	}
 	if s.want.keep {
-		return nil, s.tooSmall(sh, low, TooSmallError{Least: least, Keep: true})
+		return s.last(sh, [2]int{s.w, s.h}, low)
 	}
 	return s.smaller(ctx, least)
 }
 
-// tooSmall is the refusal of a limit nothing gets under. What it offers has to
-// work when somebody asks for it, so the file is written: a try can come out a
-// few bytes smaller than the file does.
-func (s *search) tooSmall(sh sheet, level int, e TooSmallError) error {
+// last is the coarsest copy allowed, when it was said to be over the limit, or
+// the refusal of a limit nothing gets under. It is written to know which, and so
+// that the size a refusal offers is one that works: a try and the file it is of
+// differ in size either way.
+func (s *search) last(sh sheet, size [2]int, level int) (*copyOf, error) {
 	file, err := sh.file(level)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	e.Limit, e.Kind, e.Least = s.want.limit, s.way.kind, max(e.Least, int64(len(file)))
-	return &e
+	least := int64(len(file))
+	if least <= s.want.limit {
+		return &copyOf{file: file, w: size[0], h: size[1], level: level, shrunk: size != [2]int{s.w, s.h}}, nil
+	}
+	return nil, &TooSmallError{Limit: s.want.limit, Kind: s.way.kind, Least: least, Side: max(size[0], size[1]), Keep: s.want.keep}
 }
 
 // clean is the copy nobody would tell from the photo.
@@ -88,14 +92,18 @@ func (s *search) clean(sh sheet) (*copyOf, error) {
 //
 // The levels are halved rather than walked, and the size asked for is what the
 // file would be or nearly, so the file itself is held to the limit once more:
-// one written over it is written again a level coarser.
+// one written over it is written again a level coarser, and the coarsest is
+// written when it was said to be over by no more than a try can be.
 func (s *search) finest(ctx context.Context, sh sheet, size [2]int, low, high int) (made *copyOf, least int64, err error) {
-	if least, err = s.sizeAt(ctx, sh, low); err != nil || least > s.want.limit {
+	least, err = s.sizeAt(ctx, sh, low)
+	if err != nil || float64(least) > tryOver*float64(s.want.limit) {
 		return nil, least, err
 	}
-	good, err := s.finestSaid(ctx, sh, low, high)
-	if err != nil {
-		return nil, 0, err
+	good := low
+	if least <= s.want.limit {
+		if good, err = s.finestSaid(ctx, sh, low, high); err != nil {
+			return nil, 0, err
+		}
 	}
 	for ; good >= low; good-- {
 		file, err := sh.file(good)
@@ -151,6 +159,9 @@ const (
 	// how close two sizes are when there is none in trying between them.
 	enough = 0.94
 	apart  = 1.02
+	// tryOver is how much larger than the file a try may come out: a sixteenth
+	// for a PNG and a tenth for an AVIF (picture.WritePNG, picture.WriteAVIF).
+	tryOver = 1.12
 )
 
 // smaller finds the largest size at which the photo is under the limit without
@@ -164,8 +175,8 @@ func (s *search) smaller(ctx context.Context, over int64) (*copyOf, error) {
 			return nil, err
 		}
 		if best == nil {
-			sh := s.way.at(within(s.w, s.h, high.side))
-			return nil, s.tooSmall(sh, s.way.floor, TooSmallError{Least: high.bytes, Side: high.side})
+			w, h := within(s.w, s.h, high.side)
+			return s.last(s.way.at(w, h), [2]int{w, h}, s.way.floor)
 		}
 		w, h := within(s.w, s.h, low.side)
 		made, least, err := s.finest(ctx, best, [2]int{w, h}, s.way.floor, s.way.top)

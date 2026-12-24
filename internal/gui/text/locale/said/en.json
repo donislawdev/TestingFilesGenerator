@@ -1533,8 +1533,8 @@
   },
   "duplicates.Changed": {
     "description": "Said by internal/tool/duplicates - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-d9d7a91b070b",
-    "other": "it changed while it was being read"
+    "hash": "sha256-455fc3d5ba6e",
+    "other": "it changed while it was being read, so run the tool again once nothing writes to it"
   },
   "duplicates.ComparesWhatIsInFolders": {
     "description": "Said by internal/tool/duplicates - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -3954,6 +3954,11 @@
     "hash": "sha256-880f1172b910",
     "other": "reading it needs a video decoder covered by patents, and no free one is built in"
   },
+  "photofit.HasAProfile": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-fdfb1c1d5326",
+    "other": "the photo has a colour profile this program cannot convert"
+  },
   "photofit.HoldsSeveral": {
     "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-708fda161d5c",
@@ -4074,6 +4079,11 @@
     "hash": "sha256-feb1bdabd6b2",
     "other": "save the picture you need on its own first"
   },
+  "photofit.SaveWithProfile": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-ef31b168b847",
+    "other": "set save_as to jpg or png, which keep the profile"
+  },
   "photofit.SetCameraToJPG": {
     "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-0f80d34a2314",
@@ -4119,6 +4129,11 @@
     "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Error}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-6dc38cd1cb85",
     "other": "{{.Error}}"
+  },
+  "photofit.WouldLoseIt": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Kind}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-afb9f19897a2",
+    "other": "a new {{.Kind}} file would lose it, and the colours would come out wrong"
   },
   "photofit.WrittenBefore": {
     "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, written the way the program writes them - keep each spelled exactly that way.",

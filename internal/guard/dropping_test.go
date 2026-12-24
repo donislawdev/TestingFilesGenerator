@@ -16,6 +16,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool/checksum"
+	"github.com/donislawdev/TestingFilesGenerator/internal/tool/duplicates"
 )
 
 // droppedOnto is what a guard needs to drop onto the window: the function
@@ -423,6 +424,34 @@ func TestADropMadeDuringWorkStaysOutWhenTheDiskAnswersAfterIt(t *testing.T) {
 	}
 	if got := entryUnder(t, content, text.FieldOutputDir()).Text; got != folder {
 		t.Errorf("the same drop on the idle screen left the output directory as %q, so the guard above saw no drop at all", got)
+	}
+}
+
+// A drop made for one tool is not given to the next one, chosen while the disk
+// was asked about it.
+//
+// Both tools take a folder, so the answer would fit the box of either. Without
+// the change of tool the same answer lands, which is the positive control.
+func TestADropMadeForOneToolIsNotGivenToTheNext(t *testing.T) {
+	host, _ := screen(t)
+	content := selectTab(t, host.content, text.TabTools())
+	folder := awkwardFolder(t)
+	host.drops.keepAnswers = true
+	for _, changed := range []bool{true, false} {
+		chooseTool(t, content, duplicates.ID)
+		host.dropNow(t, folder)
+		join(host)
+		want, label := folder, duplicates.InputFolders
+		if changed {
+			chooseTool(t, content, checksum.WriteID)
+			want, label = "", checksum.InputFolder
+		}
+		if host.runAnswers() != 1 {
+			t.Fatal("the drop was never answered, so nothing here was asked")
+		}
+		if got := entryUnder(t, content, text.SettingLabel(label)).Text; got != want {
+			t.Errorf("tool changed: %v. The box holds %q once the disk answered, not %q", changed, got, want)
+		}
 	}
 }
 

@@ -6481,8 +6481,8 @@
   },
   "Tool.duplicates.Column.each": {
     "description": "The heading of a column in the table of results of the duplicates tool. Short, the table is narrow.",
-    "hash": "sha256-a9531f640279",
-    "other": "Each"
+    "hash": "sha256-7f6356b669bf",
+    "other": "Size of one"
   },
   "Tool.duplicates.Column.to_free": {
     "description": "The heading of a column in the table of results of the duplicates tool. Short, the table is narrow.",
@@ -6564,6 +6564,16 @@
     "hash": "sha256-47e110dc0197",
     "other": "Copies not shown, because they are smaller than the size you set:"
   },
+  "Tool.duplicates.Note.system": {
+    "description": "A line of the result of the duplicates tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-8b8a73f8f9e3",
+    "other": "Left out, because the system keeps them for itself (desktop.ini, Thumbs.db, .DS_Store):"
+  },
+  "Tool.duplicates.Note.tied": {
+    "description": "A line of the result of the duplicates tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-c98695db0a7f",
+    "other": "Copies that have another name on the disk, so removing one frees nothing and it is not counted above:"
+  },
   "Tool.duplicates.Note.twice": {
     "description": "A line of the result of the duplicates tool, ending in a colon - what follows it is a list of names or one number.",
     "hash": "sha256-db1032dabd7e",
@@ -6636,8 +6646,8 @@
   },
   "Tool.photo-fit.Note.details": {
     "description": "A line of the result of the photo-fit tool, ending in a colon - what follows it is a list of names or one number.",
-    "hash": "sha256-0a75946dd2b0",
-    "other": "The new files carry no location, date or camera. The originals still do."
+    "hash": "sha256-65fe00f9bc3b",
+    "other": "The new files hold no location, date or camera details. The originals are as they were."
   },
   "Tool.photo-fit.Note.failed": {
     "description": "A line of the result of the photo-fit tool, ending in a colon - what follows it is a list of names or one number.",

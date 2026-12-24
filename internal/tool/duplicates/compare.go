@@ -29,8 +29,6 @@ func (s *sums) put(file int32, sum content) {
 	s.at[file] = int32(len(s.known))
 }
 
-func (s *sums) drop(file int32) { s.at[file] = 0 }
-
 func (s *sums) of(file int32) (content, bool) {
 	if s.at[file] == 0 {
 		return content{}, false
@@ -53,7 +51,10 @@ type reading struct {
 	sum   content
 	id    core.FileID
 	names uint64
-	err   error
+	// changed is when the file was changed, as the open file says. A listing on
+	// Windows may still have the date from before for a file of several names.
+	changed int64
+	err     error
 }
 
 // compare finds out which files have the same content. Only files of one size
@@ -71,6 +72,7 @@ func (l *look) compare(ctx context.Context) error {
 		return err
 	}
 	l.sums = sums{at: make([]int32, len(l.files))}
+	read = l.oneNameEach(read)
 	again := agreeing(l.files, read)
 	for _, r := range read {
 		if r.err == nil && !l.files[r.at].ends() {
@@ -89,7 +91,6 @@ func (l *look) compare(ctx context.Context) error {
 			l.sums.put(r.at, r.sum)
 		}
 	}
-	l.oneNameEach(read)
 	return nil
 }
 
@@ -152,22 +153,26 @@ func agreeing(files []file, read []reading) []int32 {
 	return out
 }
 
-// oneNameEach takes out every further name of a file that has several on the
-// disk. The names share one content, so removing one of them frees nothing,
-// and calling them copies would promise room that is not there.
-func (l *look) oneNameEach(read []reading) {
+// oneNameEach leaves one name of a file that has several on the disk. The names
+// share one content, so removing one of them frees nothing, calling them copies
+// would promise room that is not there, and reading each would read one file
+// over and over. The name left is marked, because the same goes for it: the
+// others keep the content.
+func (l *look) oneNameEach(read []reading) []reading {
 	seen := map[core.FileID]bool{}
-	for _, r := range read {
-		if _, same := l.sums.of(r.at); !same || r.names < 2 {
-			continue
+	return slices.DeleteFunc(read, func(r reading) bool {
+		if r.err != nil {
+			return false
 		}
-		if seen[r.id] {
-			l.sums.drop(r.at)
+		f := &l.files[r.at]
+		f.changed, f.tied = r.changed, r.names > 1
+		again := f.tied && seen[r.id]
+		if again {
 			l.left.sameID++
-			continue
 		}
-		seen[r.id] = true
-	}
+		seen[r.id] = f.tied
+		return again
+	})
 }
 
 // pass is a set of files being read, several at once, with the progress of it.
@@ -207,6 +212,7 @@ func (p *pass) one(ctx context.Context, at int32, whole bool, scratch []byte) re
 		out.err = &changedError{}
 		return out
 	}
+	out.changed = info.ModTime().UnixNano()
 	if out.id, out.names, out.err = core.NamesOf(f); out.err != nil {
 		return out
 	}

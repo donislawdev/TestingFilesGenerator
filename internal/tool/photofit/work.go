@@ -7,9 +7,11 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"runtime"
+	"sync"
 	"sync/atomic"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/audit"
@@ -28,6 +30,9 @@ type work struct {
 	workers int
 	threads int
 	written atomic.Int64
+	// refused is why a copy could not be written, by the place it was to go. The
+	// next photo for that place would meet the same, and is not worked on.
+	refused sync.Map
 }
 
 // outcome is what became of one photo.
@@ -47,8 +52,6 @@ type outcome struct {
 	shrunk, white bool
 	asJPG         bool
 	why           error
-	// ends is a failure every other photo would meet as well.
-	ends bool
 }
 
 func newWork(want asked, found *find, tell tool.Progress) *work {
@@ -66,33 +69,47 @@ func (w *work) through(ctx context.Context) ([]outcome, error) {
 		total += j.size
 	}
 	tally := audit.NewTally(func(done int64) { w.tell(done, total) })
-	stop, end := context.WithCancelCause(ctx)
-	defer end(nil)
-	done, err := audit.InOrderBy(stop, w.workers, len(jobs), func(i int, _ []byte) outcome {
-		out := w.one(stop, jobs[i])
-		out.photo, out.before, out.into = jobs[i].path, jobs[i].size, filepath.Dir(jobs[i].path)
-		if made := jobs[i].folder; made != nil {
+	done, err := audit.InOrderBy(ctx, w.workers, len(jobs), func(i int, _ []byte) outcome {
+		out := w.one(ctx, jobs[i])
+		out.photo, out.into = jobs[i].path, jobs[i].place()
+		if made := jobs[i].folder; made != nil && out.newFile != "" {
 			out.into = made.path
-		}
-		if out.ends {
-			end(out.why)
 		}
 		tally.Add(jobs[i].size)
 		return out
 	})
-	if err == nil {
-		return done, nil
-	}
-	if err := ctx.Err(); err != nil {
+	if err != nil {
 		if n := w.written.Load(); n > 0 {
 			return nil, &StoppedError{Written: n, Err: err}
 		}
 		return nil, err
 	}
-	return nil, &CannotWriteError{Written: w.written.Load(), Err: context.Cause(stop)}
+	return done, w.nowhere(done)
+}
+
+// nowhere is the refusal of a run whose copies could not be written to any of the
+// places they were for. With another place that took them, or had nothing to
+// take, it is a remark about each photo instead.
+func (w *work) nowhere(done []outcome) error {
+	var first *NotWrittenError
+	for i, j := range w.found.jobs {
+		if _, no := w.refused.Load(j.place()); !no {
+			return nil
+		}
+		if first == nil {
+			errors.As(done[i].why, &first)
+		}
+	}
+	if first == nil {
+		return nil
+	}
+	return &CannotWriteError{Written: w.written.Load(), Err: first.Err}
 }
 
 func (w *work) one(ctx context.Context, j job) outcome {
+	if why, no := w.refused.Load(j.place()); no {
+		return outcome{why: why.(error)}
+	}
 	f, info, err := core.OpenRegular(j.path)
 	if err != nil {
 		return outcome{why: err}
@@ -105,7 +122,7 @@ func (w *work) one(ctx context.Context, j job) outcome {
 	if err != nil {
 		return outcome{why: err}
 	}
-	need := info.Size() + large.count()*w.perPixel(kind)
+	need := info.Size() + w.takes(kind, large)
 	if !w.room.take(ctx, need) {
 		if ctx.Err() != nil {
 			return outcome{why: ctx.Err()}
@@ -122,7 +139,7 @@ func (w *work) one(ctx context.Context, j job) outcome {
 		return outcome{why: unreadable(kind, err)}
 	}
 	size := photo.Image.Bounds()
-	out := outcome{was: kind, had: pixels{size.Dx(), size.Dy()}}
+	out := outcome{was: kind, had: pixels{size.Dx(), size.Dy()}, before: int64(len(data))}
 	w.shrink(ctx, j, photo, int64(len(data)), &out)
 	return out
 }
@@ -183,20 +200,25 @@ const (
 	holdsJPG   = 18
 	holdsOther = 32
 	holdsJXL   = 60
+	// holdsColours is what counting the colours of a photo takes however small it
+	// is: twenty megabytes of tables for the count and eight for the nearest of a
+	// palette.
+	holdsColours = 28 << 20
 )
 
-func (w *work) perPixel(kind picture.Kind) int64 {
+// takes is how much memory a photo is counted with beside its file.
+func (w *work) takes(kind picture.Kind, large pixels) int64 {
 	to := w.want.saveAs
 	if to == saveSame {
 		to = string(kind)
 	}
 	switch {
 	case to == string(picture.JXL):
-		return holdsJXL
+		return large.count() * holdsJXL
 	case kind == picture.JPG && to == string(picture.JPG):
-		return holdsJPG
+		return large.count() * holdsJPG
 	}
-	return holdsOther
+	return large.count()*holdsOther + holdsColours
 }
 
 // kindFor is the kind of file a photo is written as.
@@ -230,13 +252,10 @@ func (w *work) shrink(ctx context.Context, j job, p *picture.Photo, size int64, 
 		out.left = noteFits
 		return
 	}
-	if max(nw, nh) > mostSide {
-		if w.want.keep {
-			out.why = &TooLongError{Side: max(nw, nh)}
-			return
-		}
-		nw, nh = within(nw, nh, mostSide)
+	if out.why = w.cannotBe(out.kind, p, max(nw, nh)); out.why != nil {
+		return
 	}
+	nw, nh = within(nw, nh, mostSide)
 	s := &search{way: wayOf(p, out.kind, w.threads), want: w.want, w: nw, h: nh, began: resized, size: size}
 	made, err := s.best(ctx)
 	if err != nil {
@@ -251,8 +270,30 @@ func (w *work) shrink(ctx context.Context, j job, p *picture.Photo, size int64, 
 	out.now, out.level, out.shrunk = pixels{made.w, made.h}, made.level, made.shrunk
 	out.after = int64(len(made.file))
 	out.white = out.kind == picture.JPG && p.SeenThrough()
-	out.newFile, out.why = w.write(j, out.kind, made.file)
-	out.ends = out.why != nil
+	if out.newFile, err = w.write(j, out.kind, made.file); err != nil {
+		out.why = w.notWritten(j, err)
+	}
+}
+
+// cannotBe is why a photo cannot be written as a kind of file whatever is tried.
+func (w *work) cannotBe(kind picture.Kind, p *picture.Photo, side int) error {
+	if len(p.Profile) > 0 && (kind == picture.AVIF || kind == picture.JXL) {
+		return &KeepsNoProfileError{Kind: kind}
+	}
+	if side > mostSide && w.want.keep {
+		return &TooLongError{Side: side}
+	}
+	return nil
+}
+
+// notWritten is what is said about a copy the disk did not take. The photos after
+// it for the same place are left alone, unless it was the name of this one.
+func (w *work) notWritten(j job, err error) error {
+	why := &NotWrittenError{Err: err}
+	if !core.NameRefused(err) {
+		w.refused.Store(j.place(), why)
+	}
+	return why
 }
 
 // betterAsJPG says whether a photo that went into a PNG would have done better
@@ -271,11 +312,48 @@ func (w *work) betterAsJPG(p *picture.Photo, width, height int, made *copyOf) bo
 	return err == nil && n <= most
 }
 
+// made is the folder a run makes in another for the photos of it, once there is
+// something to put there.
+type made struct {
+	in   string
+	once sync.Once
+	path string
+	err  error
+}
+
+// ready is the folder, made the first time it is asked for.
+func (m *made) ready() (string, error) {
+	m.once.Do(func() { m.path, m.err = newFolder(m.in) })
+	return m.path, m.err
+}
+
+// newFolder makes a folder under the first of its names that is free. Made
+// rather than found: a folder that was there before may hold something else, or
+// be a link to somewhere else.
+func newFolder(in string) (string, error) {
+	for n := 1; n <= mostNames; n++ {
+		at := filepath.Join(in, numbered(madeFolder, n))
+		if err := os.Mkdir(at, 0o777); !errors.Is(err, fs.ErrExist) {
+			return at, err
+		}
+	}
+	return "", &NoNameError{Path: filepath.Join(in, madeFolder)}
+}
+
 // endings are how a photo of each kind may already be called.
 var endings = map[picture.Kind]map[string]bool{
 	picture.JPG: {"jpg": true, "jpeg": true, "jpe": true, "jfif": true},
 	picture.PNG: {"png": true}, picture.AVIF: {"avif": true}, picture.JXL: {"jxl": true},
 }
+
+// written is every ending a copy may get.
+var written = func() map[string]bool {
+	out := map[string]bool{}
+	for _, of := range endings {
+		maps.Copy(out, of)
+	}
+	return out
+}()
 
 // write puts a copy on the disk under the first name that is free. The ending is
 // the one the photo had when it fits the kind, so IMG_1.JPG stays a JPG in
@@ -285,18 +363,24 @@ func (w *work) write(j job, kind picture.Kind, file []byte) (string, error) {
 	if had := filepath.Ext(j.path); endings[kind][endingOf(j.path)] {
 		ending = had
 	}
+	to := j.to
 	if j.folder != nil {
-		if err := os.MkdirAll(filepath.Dir(j.to), 0o777); err != nil {
+		in, err := j.folder.ready()
+		if err != nil {
+			return "", err
+		}
+		to = filepath.Join(in, j.to)
+		if err := os.MkdirAll(filepath.Dir(to), 0o777); err != nil {
 			return "", err
 		}
 	}
 	for n := 1; n <= mostNames; n++ {
-		name := numbered(j.to, n) + ending
+		name := numbered(to, n) + ending
 		_, err := core.WriteNewFrom(name, 0o666, func(to io.Writer) error {
 			_, err := io.Copy(to, bytes.NewReader(file))
 			return err
 		})
-		if j.numbered && errors.Is(err, fs.ErrExist) {
+		if errors.Is(err, fs.ErrExist) {
 			continue
 		}
 		if err != nil {
@@ -305,5 +389,5 @@ func (w *work) write(j job, kind picture.Kind, file []byte) (string, error) {
 		w.written.Add(1)
 		return name, nil
 	}
-	return "", &NoNameError{Path: j.to + ending}
+	return "", &NoNameError{Path: to + ending}
 }

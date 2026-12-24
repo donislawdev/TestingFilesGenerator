@@ -18,6 +18,40 @@ func plainly(err error) core.Said {
 	return core.Says("photofit.Why", "%v", core.A("Error", err))
 }
 
+// NotWrittenError is a copy the disk did not take.
+type NotWrittenError struct{ Err error }
+
+// Said is the whole remark, for a window that says it in its own language.
+func (e *NotWrittenError) Said() core.Said { return couldNotWrite(e.Err) }
+
+func (e *NotWrittenError) Error() string { return couldNotWrite(core.InEnglish(e.Err)).String() }
+
+func couldNotWrite(why any) core.Said {
+	return core.Says("photofit.CouldNotWrite", "the new file could not be written, %v", core.A("Error", why))
+}
+
+// Class says the disk did not cooperate.
+func (e *NotWrittenError) Class() tool.Class { return tool.Reading }
+
+// KeepsNoProfileError is a photo whose colours cannot be worked through, for a
+// kind of file that would lose the profile they need.
+type KeepsNoProfileError struct{ Kind picture.Kind }
+
+// AboutSetting is the setting this is about, so a form marks its box.
+func (e *KeepsNoProfileError) AboutSetting() string { return SettingSaveAs }
+
+// Said is the whole refusal, for a window that says it in its own language.
+func (e *KeepsNoProfileError) Said() core.Said {
+	return tool.Said(core.Says("photofit.HasAProfile", "the photo has a colour profile this program cannot convert"),
+		core.Says("photofit.WouldLoseIt", "a new %s file would lose it, and the colours would come out wrong", core.A("Kind", string(e.Kind))),
+		core.Says("photofit.SaveWithProfile", "set save_as to jpg or png, which keep the profile"))
+}
+
+func (e *KeepsNoProfileError) Error() string { return e.Said().String() }
+
+// Class says this is a mistake in the request.
+func (e *KeepsNoProfileError) Class() tool.Class { return tool.Asked }
+
 // NotAPhotoError is a file that is no picture this tool knows.
 type NotAPhotoError struct{ Empty bool }
 
@@ -185,8 +219,8 @@ func (e *NoNameError) Error() string { return e.Said().String() }
 // Class says the disk did not cooperate.
 func (e *NoNameError) Class() tool.Class { return tool.Reading }
 
-// CannotWriteError is a disk that refused a copy. Every photo after it would
-// meet the same, so the run ends there, and says how far it came.
+// CannotWriteError is a run whose copies the disk refused wherever they were to
+// go, and how many it had written by then.
 type CannotWriteError struct {
 	Written int64
 	Err     error
@@ -204,7 +238,7 @@ func (e *CannotWriteError) Said() core.Said {
 		return tool.Said(core.Says("photofit.DiskFull", "there is no room left on the disk for the new files"), why,
 			core.Says("photofit.MakeRoom", "free some space, or copy the photos to a disk that has it, and run the tool again"))
 	}
-	return tool.Said(core.Says("photofit.CouldNotWrite", "the new file could not be written, %v", core.A("Error", e.Err)), why,
+	return tool.Said(couldNotWrite(e.Err), why,
 		core.Says("photofit.CheckTheFolder", "check that you may write to the folder of the photo. Photos on a card or a disk you may only read from have to be copied off it first"))
 }
 

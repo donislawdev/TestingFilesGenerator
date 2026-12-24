@@ -32,6 +32,9 @@ type place struct {
 	changed int64
 	// deep is how many folders it is in, below the one given.
 	deep int
+	// frees is what removing it gives back, which is nothing for a file with
+	// another name somewhere.
+	frees int64
 }
 
 // oldestFirst puts the copies of a group in the order they are shown, and the
@@ -53,16 +56,42 @@ func depth(folders []folder, of int32) int {
 	return deep
 }
 
-// free is the room the copies take beside the one that is kept.
-func (g group) free() int64 { return g.size * int64(len(g.copies)-1) }
+// free is the room there is to win by removing every copy but the first.
+func (g group) free() int64 {
+	var sum int64
+	for _, c := range g.copies[1:] {
+		sum += c.frees
+	}
+	return sum
+}
+
+// tied is how many copies beside the first give back less than their size.
+func (g group) tied() int {
+	n := 0
+	for _, c := range g.copies[1:] {
+		if c.frees < g.size {
+			n++
+		}
+	}
+	return n
+}
+
+func (f file) frees() int64 {
+	if f.tied {
+		return 0
+	}
+	return f.size
+}
 
 // inside is what one folder holds, all the way down.
 type inside struct {
 	// same is false for a folder nobody can compare: something in it was left
 	// out, or a file in it has no copy anywhere.
-	same    bool
-	sum     content
-	size    int64
+	same bool
+	sum  content
+	size int64
+	// frees is the part of the size that removing the folder gives back.
+	frees   int64
 	files   int
 	entries int
 	changed int64
@@ -110,6 +139,7 @@ func (l *look) insideOf(f folder, held []inside) inside {
 		sum, copied := l.sums.of(at)
 		out.same = out.same && (copied || l.files[at].size == 0)
 		out.size += l.files[at].size
+		out.frees += l.files[at].frees()
 		out.files++
 		out.changed = max(out.changed, l.files[at].changed)
 		add("f", l.files[at].name, sum)
@@ -118,6 +148,7 @@ func (l *look) insideOf(f folder, held []inside) inside {
 		in := held[at]
 		out.same = out.same && in.same
 		out.size += in.size
+		out.frees += in.frees
 		out.files += in.files
 		out.entries += in.entries
 		out.changed = max(out.changed, in.changed)
@@ -159,7 +190,7 @@ func (l *look) sameFolders(held []inside) ([]group, []bool) {
 		}
 		copies := make([]place, 0, len(set))
 		for _, at := range set {
-			copies = append(copies, place{at, held[at].changed, depth(l.folders, at)})
+			copies = append(copies, place{at, held[at].changed, depth(l.folders, at), held[at].frees})
 		}
 		copies = oldestFirst(copies)
 		for _, c := range copies[1:] {
@@ -220,7 +251,7 @@ func (l *look) copiesOf(files []summed) group {
 	copies := make([]place, 0, len(files))
 	for _, s := range files {
 		f := l.files[s.at]
-		copies = append(copies, place{s.at, f.changed, depth(l.folders, f.in)})
+		copies = append(copies, place{s.at, f.changed, depth(l.folders, f.in), f.frees()})
 	}
 	return group{size: l.files[files[0].at].size, files: 1, sum: files[0].sum, copies: oldestFirst(copies)}
 }

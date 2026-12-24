@@ -17,9 +17,11 @@ func Apartness(m *image.NRGBA, p *image.Paletted) float64 {
 	w, h := m.Rect.Dx(), m.Rect.Dy()
 	var sum float64
 	n := 0
-	for y := 0; y+1 < h; y += 2 {
-		for x := 0; x+1 < w; x += 2 {
-			sum += squareOff(m, p, tones, y*w+x, w)
+	for y := 0; y < h; y += 2 {
+		for x := 0; x < w; x += 2 {
+			// At an odd edge the pixels there stand for the ones that are not.
+			right, under := min(x+1, w-1), min(y+1, h-1)
+			sum += squareOff(m, p, tones, [4]int{y*w + x, y*w + right, under*w + x, under*w + right})
 			n += 3
 		}
 	}
@@ -30,9 +32,9 @@ func Apartness(m *image.NRGBA, p *image.Paletted) float64 {
 }
 
 // squareOff is how far two by two pixels lie from their colours, taken together.
-func squareOff(m *image.NRGBA, p *image.Paletted, tones []tone, at, w int) float64 {
+func squareOff(m *image.NRGBA, p *image.Paletted, tones []tone, square [4]int) float64 {
 	var off tone
-	for _, at := range [4]int{at, at + 1, at + w, at + w + 1} {
+	for _, at := range square {
 		a, b := toneOf(m.Pix[4*at:4*at+4]), tones[p.Pix[at]]
 		for i := range off {
 			off[i] += (a[i] - b[i]) / 4

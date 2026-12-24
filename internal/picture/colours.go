@@ -4,6 +4,8 @@ import (
 	"encoding/binary"
 	"image"
 	"math"
+	"slices"
+	"strings"
 )
 
 // Colours meant for another screen.
@@ -38,16 +40,20 @@ func isProfile(b []byte) bool {
 // false for a profile of another make - a table of colours, mostly from a
 // scanner - which is then kept beside the photo as it is.
 func spaceOf(profile []byte) (s *space, known bool) {
-	switch string(profile[16:20]) {
+	tags := tagsOf(profile)
+	switch colourOf(profile) {
 	case spaceRGB:
 	case spaceGrey:
-		return nil, true
+		at, ok := curveOf(tags["kTRC"])
+		if !ok {
+			return nil, true
+		}
+		return spaceOn(screenCorners, at), true
 	default:
 		// Inks. The decoder has turned them into red, green and blue already, and
 		// the profile would be about numbers that are no longer there.
 		return nil, true
 	}
-	tags := tagsOf(profile)
 	out := &space{}
 	var lights [3][3]float64
 	for i, c := range []string{"r", "g", "b"} {
@@ -71,6 +77,53 @@ func spaceOf(profile []byte) (s *space, known bool) {
 		return nil, true
 	}
 	return out, true
+}
+
+// colourOf is what the numbers of a photo with this profile are of.
+func colourOf(profile []byte) string { return string(profile[16:20]) }
+
+// The parts of a profile a program works colours out with. The others name the
+// screen or the camera it was made for, and who made it.
+var workedWith = func() map[string]bool {
+	out := map[string]bool{}
+	for _, name := range strings.Fields("A2B0 A2B1 A2B2 B2A0 B2A1 B2A2 D2B0 D2B1 D2B2 D2B3 B2D0 B2D1 B2D2 B2D3 " +
+		"gamt wtpt bkpt chad cicp rXYZ gXYZ bXYZ rTRC gTRC bTRC kTRC") {
+		out[name] = true
+	}
+	return out
+}()
+
+// nameless is a profile without the words in it: no camera, no maker and no
+// date, for a file that says it carries none. Every part stays where it is and
+// as long as it is, so the numbers of the colours are not touched.
+func nameless(profile []byte) []byte {
+	out := slices.Clone(profile)
+	had, tags := tagsOf(profile), tagsOf(out)
+	for name, tag := range tags {
+		if workedWith[name] || len(tag) < 16 {
+			continue
+		}
+		clear(tag[8:])
+		// A text of nothing, in the two ways a profile writes one: its length with
+		// the nought it ends in, and no languages of twelve bytes each.
+		switch string(had[name][:4]) {
+		case "desc":
+			tag[11] = 1
+		case "mluc":
+			tag[15] = 12
+		}
+	}
+	// Two parts may lie on the same bytes, so what is worked with is put back.
+	for name := range workedWith {
+		copy(tags[name], had[name])
+	}
+	copy(out, profile[:min(profileHead+4+12*len(had), len(profile))])
+	// The date, the maker and the model of the device, who made the profile, and
+	// the number worked out from all of it (ICC.1:2022, table 17).
+	for _, part := range [][2]int{{24, 36}, {48, 56}, {80, 100}} {
+		clear(out[part[0]:part[1]])
+	}
+	return out
 }
 
 // tagsOf is the parts of a profile by their names.
@@ -169,10 +222,13 @@ func formulaCurve(kind int, numbers []byte) (func(float64) float64, bool) {
 func knownByNumber(primaries int) bool { return primaries == 1 || primaries == 9 || primaries == 12 }
 
 // spaceByNumber is a way of writing colours said by number (ITU-T H.273), which
-// is how AVIF, JPEG XL and some PNG say it.
+// is how AVIF, JPEG XL and some PNG say it. Nothing for an ordinary screen's, and
+// for lights this program does not know.
 func spaceByNumber(primaries, transfer int) *space {
 	var corners [3][2]float64
 	switch primaries {
+	case 1, 2: // an ordinary screen, and lights left unsaid
+		corners = screenCorners
 	case 9: // of wide television
 		corners = [3][2]float64{{0.708, 0.292}, {0.170, 0.797}, {0.131, 0.046}}
 	case 12: // Display P3
@@ -180,18 +236,66 @@ func spaceByNumber(primaries, transfer int) *space {
 	default:
 		return nil
 	}
+	switch transfer {
+	case 4:
+		return spaceOn(corners, powerOf(2.2))
+	case 8:
+		return spaceOn(corners, powerOf(1))
+	}
+	return spaceOn(corners, toLight)
+}
+
+func powerOf(power float64) func(float64) float64 {
+	return func(v float64) float64 { return math.Pow(v, power) }
+}
+
+// usualGamma is what a PNG in the colours of an ordinary screen says, for
+// programs from before there was a word for those (PNG, third edition,
+// 11.3.2.5).
+const usualGamma = 45455
+
+// spaceByGamma is a way of writing colours said by the two oldest parts of a
+// PNG: how bright a stored number is, in parts of 100000, and which three lights
+// it is of. Chrome 156 shows such a picture the same way, with the lights or
+// without them (looked at on 2026-12-24).
+func spaceByGamma(gamma uint32, lights []byte) *space {
+	corners, said := cornersIn(lights)
+	if gamma == 0 || !said && gamma > usualGamma-500 && gamma < usualGamma+500 {
+		return nil
+	}
+	return spaceOn(corners, powerOf(100000/float64(gamma)))
+}
+
+// cornersIn reads the three lights of a PNG, and says whether they are others
+// than those of an ordinary screen.
+func cornersIn(part []byte) (corners [3][2]float64, others bool) {
+	if len(part) != 32 {
+		return screenCorners, false
+	}
+	for i := range 6 {
+		v := float64(binary.BigEndian.Uint32(part[8+4*i:])) / 100000
+		corners[i/2][i%2] = v
+		others = others || math.Abs(v-screenCorners[i/2][i%2]) > 0.002
+	}
+	return corners, others
+}
+
+// spaceOn is a space of three lights with one curve for all of them, or nothing
+// when that is what an ordinary screen shows anyway, or when no colour comes out
+// of those lights.
+func spaceOn(corners [3][2]float64, curve func(float64) float64) *space {
 	out := &space{mix: times(inverse(lightsOf(screenCorners)), lightsOf(corners))}
+	for i := range 9 {
+		if v := out.mix[i/3][i%3]; math.IsNaN(v) || math.IsInf(v, 0) {
+			return nil
+		}
+	}
 	for v := range 256 {
-		light := toLight(float64(v) / 255)
-		switch transfer {
-		case 4:
-			light = math.Pow(float64(v)/255, 2.2)
-		case 8:
-			light = float64(v) / 255
-		}
-		for i := range out.curve {
-			out.curve[i][v] = float32(light)
-		}
+		light := float32(curve(float64(v) / 255))
+		out.curve[0][v], out.curve[1][v], out.curve[2][v] = light, light, light
+	}
+	if out.isScreen() {
+		return nil
 	}
 	return out
 }
@@ -307,6 +411,14 @@ var stored = func() (out [lightSteps + 1]uint8) {
 	}
 	return out
 }()
+
+// applyGrey is apply for a picture of greys alone, which every light shows the
+// same.
+func (s *space) applyGrey(m *image.Gray) {
+	for i, v := range m.Pix {
+		m.Pix[i] = stored[int(min(max(s.curve[0][v], 0), 1)*lightSteps+0.5)]
+	}
+}
 
 // apply writes the colours of a picture for sRGB, in place. What such a screen
 // cannot show becomes the nearest it can.

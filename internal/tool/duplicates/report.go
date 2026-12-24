@@ -39,14 +39,16 @@ type Copy struct {
 
 // LeftOut is what was not compared, by why.
 type LeftOut struct {
-	GivenTwice []string       `json:"given_twice"`
-	Small      int            `json:"small"`
-	Empty      int            `json:"empty"`
-	Hidden     int            `json:"hidden"`
-	Links      int            `json:"links"`
-	OtherNames int            `json:"other_names"`
-	CloudOnly  int            `json:"cloud_only"`
-	Unreadable []tool.Problem `json:"unreadable"`
+	GivenTwice []string `json:"given_twice"`
+	Small      int      `json:"small"`
+	Empty      int      `json:"empty"`
+	Hidden     int      `json:"hidden"`
+	// SystemFiles is what a file manager leaves in a folder for itself.
+	SystemFiles int            `json:"system_files"`
+	Links       int            `json:"links"`
+	OtherNames  int            `json:"other_names"`
+	CloudOnly   int            `json:"cloud_only"`
+	Unreadable  []tool.Problem `json:"unreadable"`
 }
 
 // shownDate is how the table writes when a file was changed: the same in every
@@ -67,6 +69,7 @@ func resultOf(l *look, groups []group) tool.Result {
 		if g.folder {
 			folders++
 		}
+		l.left.tied += g.tied()
 		out.Rows = append(out.Rows, l.rowsOf(g)...)
 	}
 	out.Data = data
@@ -94,7 +97,7 @@ func (l leftOut) nothingFound() string {
 }
 
 func leftOf(left leftOut) LeftOut {
-	out := LeftOut{GivenTwice: tool.OrEmpty(left.twice), Small: left.small, Empty: left.empty, Hidden: left.hidden, Links: left.links,
+	out := LeftOut{GivenTwice: tool.OrEmpty(left.twice), Small: left.small, Empty: left.empty, Hidden: left.hidden, SystemFiles: left.system, Links: left.links,
 		OtherNames: left.sameID, CloudOnly: left.cloud, Unreadable: []tool.Problem{}}
 	out.Unreadable = append(out.Unreadable, left.unreadable...)
 	return out
@@ -153,10 +156,12 @@ func notesOf(left leftOut, free int64, folders int) []tool.Noted {
 		}
 	}
 	count(noteFolders, folders)
+	count(noteTied, left.tied)
 	notes = tool.AppendNote(notes, noteTwice, left.twice)
 	count(noteSmall, left.small)
 	count(noteEmpty, left.empty)
 	count(noteHidden, left.hidden)
+	count(noteSystem, left.system)
 	count(noteLinks, left.links)
 	count(noteNames, left.sameID)
 	count(noteCloud, left.cloud)

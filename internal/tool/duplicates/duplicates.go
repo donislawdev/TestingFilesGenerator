@@ -50,6 +50,8 @@ const (
 	noteNames      = "names"
 	noteCloud      = "cloud"
 	noteUnreadable = "unreadable"
+	noteSystem     = "system"
+	noteTied       = "tied"
 )
 
 // What a run that shows no copies concludes.
@@ -86,7 +88,7 @@ func init() {
 			},
 		},
 		Columns: []tool.Column{
-			{ID: "each", Says: "Each", Bytes: true},
+			{ID: "each", Says: "Size of one", Bytes: true},
 			{ID: "copies", Says: "Copies"},
 			{ID: "to_free", Says: "To free", Bytes: true},
 			{ID: "changed", Says: "Changed"},
@@ -96,10 +98,12 @@ func init() {
 			{ID: noteLooked, Says: "Files looked at:"},
 			{ID: noteFree, Says: "The copies take this much, counting one of each as the one you keep:", Bytes: true},
 			{ID: noteFolders, Says: "Whole folders with exactly the same files in them, each shown as one row with a slash at the end:"},
+			{ID: noteTied, Says: "Copies that have another name on the disk, so removing one frees nothing and it is not counted above:"},
 			{ID: noteTwice, Says: "Given twice or lying inside another folder given, so looked through once:"},
 			{ID: noteSmall, Says: "Copies not shown, because they are smaller than the size you set:"},
 			{ID: noteEmpty, Says: "Left out, because they are empty and take no space:"},
 			{ID: noteHidden, Says: "Left out, because they are hidden:"},
+			{ID: noteSystem, Says: "Left out, because the system keeps them for itself (desktop.ini, Thumbs.db, .DS_Store):"},
 			{ID: noteLinks, Says: "Left out, because they are links or not files, and none is followed:"},
 			{ID: noteNames, Says: "Left out, because they are another name of a file already counted and take no space of their own:"},
 			{ID: noteCloud, Says: "Left out, because they are only in the cloud and reading one would download it:"},

@@ -34,7 +34,7 @@ type changedError struct{}
 
 // Said is why, for the line that names the file.
 func (e *changedError) Said() core.Said {
-	return core.Says("duplicates.Changed", "it changed while it was being read")
+	return core.Says("duplicates.Changed", "it changed while it was being read, so run the tool again once nothing writes to it")
 }
 
 func (e *changedError) Error() string { return e.Said().String() }

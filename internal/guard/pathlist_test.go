@@ -72,6 +72,23 @@ func TestAPathListComesBackAsItWasWritten(t *testing.T) {
 	}
 }
 
+// TestABoxOfOnePathHandsItOverAsItWasTyped types a name with quotes in it, which
+// Linux and macOS allow, into a box that takes one path. Written as a list it
+// would reach the tool as another file. The canary is the box of a list, which
+// has to read the same text as two.
+func TestABoxOfOnePathHandsItOverAsItWasTyped(t *testing.T) {
+	const typed = "\"one\" \"two\""
+	single, list := parts.NewEntry(), parts.NewPathList()
+	single.SetText(typed)
+	list.SetText(typed)
+	if got := parts.PathValue(single); got != typed {
+		t.Errorf("a box of one path was typed %s and hands over %s", typed, got)
+	}
+	if got := core.SplitPaths(parts.PathValue(list)); !slices.Equal(got, []string{"one", "two"}) {
+		t.Errorf("a box of several paths was typed %s and hands over %q", typed, got)
+	}
+}
+
 // FuzzPathList splits any text into paths and holds both ways of writing to
 // giving them back. What a person types into the box is read as well: whatever
 // comes out of it has to survive being written and read again.
@@ -119,6 +136,13 @@ func TestAListOfPathsGrowsUntilARunHasReadIt(t *testing.T) {
 	holds("a folder was dropped", one)
 	host.drop(t, two, one)
 	holds("two more were dropped, one of them already there", one, two)
+	// The canary: a box that does not grow, handed the same folders.
+	fixed := parts.NewEntry()
+	parts.PutPaths(fixed, []string{one})
+	parts.PutPaths(fixed, []string{two, one})
+	if slices.Equal(parts.PathsIn(fixed), parts.PathsIn(box)) {
+		t.Fatal("a box of one path holds what the list does, so the drops above show nothing of growing")
+	}
 
 	file := filepath.Join(one, "a.txt")
 	host.drop(t, three, file)
@@ -181,10 +205,21 @@ func TestALongTableIsShownShortAndCopiedWhole(t *testing.T) {
 		t.Error("the table writes a path whole although it said its folder over the table")
 	}
 	pressNamed(t, screen, text.ButtonCopyAll())
-	for i := range copies {
-		if path := filepath.Join(inner, fmt.Sprintf("%03d.txt", i)); !strings.Contains(host.copied, path) {
-			t.Fatalf("Copy all left out %s. It put:\n%s", path, host.copied)
+	leftOut := func(copied string) string {
+		for i := range copies {
+			if path := filepath.Join(inner, fmt.Sprintf("%03d.txt", i)); !strings.Contains(copied, path) {
+				return path
+			}
 		}
+		return ""
+	}
+	if path := leftOut(host.copied); path != "" {
+		t.Fatalf("Copy all left out %s. It put:\n%s", path, host.copied)
+	}
+	// The canary: the rows the window draws and no others.
+	shown := strings.Join(strings.Split(host.copied, "\n")[:parts.ResultRowsShown], "\n")
+	if leftOut(shown) == "" {
+		t.Fatal("the rows on the screen alone pass for all of them, so nothing here counts rows")
 	}
 	first, _, _ := strings.Cut(host.copied, "\n")
 	if strings.Count(first, "\t") != 4 {

@@ -67,10 +67,15 @@ func TestAPatternNoShellTurnedIntoNamesIsRefusedWithAdvice(t *testing.T) {
 			continue
 		}
 		several++
-		// Named in the answer, so the pattern was read as the files it matches.
+		// Named in the answer, so the pattern was read as the files it matches,
+		// and as all of them. A tool for folders stops at the first file.
 		var out, errOut bytes.Buffer
 		cli.Run(context.Background(), []string{"tool", d.ID, pattern}, &out, &errOut)
-		if said := out.String() + errOut.String(); !strings.Contains(said, "a.txt") || strings.Contains(said, pattern) {
+		last := "b.txt"
+		if d.Inputs[len(d.Inputs)-1].Kind == tool.Folder {
+			last = "a.txt"
+		}
+		if said := out.String() + errOut.String(); !strings.Contains(said, "a.txt") || !strings.Contains(said, last) || strings.Contains(said, pattern) {
 			t.Errorf("tfg tool %s %s did not read the pattern as the files it matches: %s", d.ID, pattern, said)
 		}
 		out.Reset()

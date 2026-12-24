@@ -47,7 +47,10 @@ type folder struct {
 
 // file is one file to compare.
 type file struct {
-	in      int32
+	in int32
+	// tied is a file with another name on the disk, which removing this one
+	// leaves there with everything in it.
+	tied    bool
 	name    string
 	size    int64
 	changed int64
@@ -60,6 +63,7 @@ type leftOut struct {
 	reasons                                    []core.Said
 	looked                                     int
 	small, empty, hidden, links, cloud, sameID int
+	system, tied                               int
 }
 
 func (l *leftOut) unread(where string, why error) {
@@ -123,6 +127,7 @@ func (l *look) enter(in int32, name string) int32 {
 // passes says whether a name is left out before anything is asked about it.
 func (l *look) passes(in int32, d fs.DirEntry) bool {
 	if keptBySystem[strings.ToLower(d.Name())] && !d.IsDir() {
+		l.left.system++
 		return true
 	}
 	if !l.want.hidden && core.Hidden(d) {

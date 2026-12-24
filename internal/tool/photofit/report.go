@@ -71,7 +71,7 @@ func resultOf(w *work, done []outcome) (tool.Result, error) {
 		data.SavedBytes += o.before - o.after
 		out.Rows = append(out.Rows, rowOf(o))
 	}
-	if len(done) == 1 && w.found.jobs[0].numbered && t.first != nil {
+	if len(done) == 1 && w.found.jobs[0].folder == nil && t.first != nil {
 		// One photo was asked about, so why it was not done is the answer rather
 		// than a remark under an empty table.
 		return tool.Result{}, t.first

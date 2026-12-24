@@ -632,9 +632,9 @@ MUTATIONS = [
         # when the English resource is missing. Ours replaces it and carries the
         # number, which is the part that means the same thing everywhere.
         "the system's own sentence reaches the terminal instead of ours",
-        "internal/describe/errors.go",
-        'osText != "" && strings.Contains(full, osText)',
-        'osText != "" && strings.Contains(full, osText) && false',
+        "internal/core/system.go",
+        'if !errors.As(err, &errno) || errno.Error() == "" {',
+        'if !errors.As(err, &errno) || errno.Error() == "" || true {',
         "TestASystemErrorReachesTheUserInOurWords",
     ),
     (
@@ -2304,8 +2304,8 @@ MUTATIONS = [
     (
         "the walk of the directory stops asking whether it was cancelled",
         "internal/audit/walk.go",
-        "\t\tif err := ctx.Err(); err != nil {\n\t\t\treturn err\n\t\t}\n\t\tif d.IsDir() {",
-        "\t\tif d.IsDir() {",
+        "\t\tif err := ctx.Err(); err != nil {\n\t\t\treturn err\n\t\t}\n\t\t// The directory walked is",
+        "\t\t// The directory walked is",
         "TestACancelledVerifyStopsInTheWalkToo",
     ),
     (
@@ -4415,8 +4415,8 @@ MUTATIONS = [
     (
         "a checksum that does not match ends tfg tool with success",
         "internal/cli/toolcmd.go",
-        "\tif failed {\n\t\treturn ExitVerify\n\t}",
-        "\tif failed {\n\t\treturn ExitOK\n\t}",
+        "\tcase failed:\n\t\treturn ExitVerify",
+        "\tcase failed:\n\t\treturn ExitOK",
         "TestToolsEndWithTheCodeOfWhatHappened",
     ),
     (
