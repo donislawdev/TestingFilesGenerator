@@ -341,46 +341,21 @@ func (e *TooManyError) Said() core.Said { return tool.Said(e.what(), e.why(), e.
 func (e *TooManyError) Class() tool.Class { return tool.Asked }
 
 // NotAFileError is an input that names something other than a file.
-type NotAFileError struct {
-	Path      string
-	Directory bool
-	Input     string
-}
-
-// AboutSetting is the input this is about.
-func (e *NotAFileError) AboutSetting() string { return e.Input }
-
-func (e *NotAFileError) what() core.Said {
-	if e.Directory {
-		return core.Says("apitest.IsAFolder", "%s is a folder", core.A("Path", e.Path))
-	}
-	return core.Says("apitest.IsNotAFile", "%s is not a file but a device, a pipe or a socket", core.A("Path", e.Path))
-}
-
-func (e *NotAFileError) why() core.Said {
-	if e.Input == InputResults {
-		return core.Says("apitest.ResultsAreOneFile", "the results are one file of what the requests printed")
-	}
-	return core.Says("apitest.AManifestIsOneFile", "a manifest is one file, the one written beside the files it lists")
-}
-
-func (e *NotAFileError) instead() core.Said {
-	return core.Says("apitest.NameTheFile", "name the file itself, such as %s", core.A("Example", exampleOf(e.Input)))
-}
+type NotAFileError struct{ tool.NotAFile }
 
 func (e *NotAFileError) Error() string { return e.Said().String() }
 
-// Unwrap is the refusal every reader shares, so a check that asks whether a
-// pipe was turned away finds this one too.
-func (e *NotAFileError) Unwrap() error {
-	return &core.NotRegularError{Path: e.Path, Directory: e.Directory}
-}
-
 // Said is the whole refusal, for a window that says it in its own language.
-func (e *NotAFileError) Said() core.Said { return tool.Said(e.what(), e.why(), e.instead()) }
-
-// Class says this is a mistake in the request.
-func (e *NotAFileError) Class() tool.Class { return tool.Asked }
+func (e *NotAFileError) Said() core.Said {
+	reason := core.Says("apitest.AManifestIsOneFile", "a manifest is one file, the one written beside the files it lists")
+	if e.Input == InputResults {
+		reason = core.Says("apitest.ResultsAreOneFile", "the results are one file of what the requests printed")
+	}
+	return e.Refused(
+		core.Says("apitest.IsAFolder", "%s is a folder", core.A("Path", e.Path)),
+		reason,
+		core.Says("apitest.NameTheFile", "name the file itself, such as %s", core.A("Example", exampleOf(e.Input))))
+}
 
 // exampleOf is a file name an input is usually given.
 func exampleOf(input string) string {

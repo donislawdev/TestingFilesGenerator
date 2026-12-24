@@ -201,11 +201,6 @@
     "hash": "sha256-1bd353cfa88f",
     "other": "{{.Given}} is not a name of a form field that every kind of requests can hold as it is"
   },
-  "apitest.IsNotAFile": {
-    "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-28957d41213f",
-    "other": "{{.Path}} is not a file but a device, a pipe or a socket"
-  },
   "apitest.IsNotAFolder": {
     "description": "Said by internal/tool/apitest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-af4f8d039b36",
@@ -542,11 +537,6 @@
     "hash": "sha256-11ecbcf75257",
     "other": "{{.Path}} is a folder and this looks into one archive"
   },
-  "archivescan.IsNotAFile": {
-    "description": "Said by internal/tool/archivescan - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-28957d41213f",
-    "other": "{{.Path}} is not a file but a device, a pipe or a socket"
-  },
   "archivescan.IsNotAnArchive": {
     "description": "Said by internal/tool/archivescan - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-4ab90d477d74",
@@ -641,11 +631,6 @@
     "description": "Said by internal/tool/archivescan - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-357c8d55b7cd",
     "other": "it is a pipe"
-  },
-  "archivescan.ReadingMayNeverEnd": {
-    "description": "Said by internal/tool/archivescan - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-9055c322986c",
-    "other": "reading one may never end, so it is not started"
   },
   "archivescan.Rights": {
     "description": "Said by internal/tool/archivescan - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -982,11 +967,6 @@
     "hash": "sha256-a48e593200f8",
     "other": "{{.Given}} is not a checksum written in hexadecimal"
   },
-  "checksum.IsNotAFileButA": {
-    "description": "Said by internal/tool/checksum - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-28957d41213f",
-    "other": "{{.Path}} is not a file but a device, a pipe or a socket"
-  },
   "checksum.ItTakesAndTheDiskHas": {
     "description": "Said by internal/tool/checksum - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Need}}, {{.Have}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-c053efc918f1",
@@ -1037,11 +1017,6 @@
     "description": "Said by internal/tool/checksum - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, {{.Error}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-8bcdf2cccf02",
     "other": "{{.Path}} - {{.Error}}"
-  },
-  "checksum.ReadingOneMayNeverEndSo": {
-    "description": "Said by internal/tool/checksum - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-9055c322986c",
-    "other": "reading one may never end, so it is not started"
   },
   "checksum.TheChecksumFileIsWrittenBeside": {
     "description": "Said by internal/tool/checksum - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -5812,6 +5787,11 @@
     "hash": "sha256-756a78c6f204",
     "other": "a tool is named exactly, and the nearest name to a mistyped one may do something else"
   },
+  "tool.IsNotAFile": {
+    "description": "Said by internal/tool - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-28957d41213f",
+    "other": "{{.Path}} is not a file but a device, a pipe or a socket"
+  },
   "tool.NameTheToWorkOn": {
     "description": "Said by internal/tool - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Kind}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-3dac06c6319b",
@@ -5821,6 +5801,11 @@
     "description": "Said by internal/tool - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Kind}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-c984aa47e200",
     "other": "no {{.Kind}} was given"
+  },
+  "tool.ReadingMayNeverEnd": {
+    "description": "Said by internal/tool - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-9055c322986c",
+    "other": "reading one may never end, so it is not started"
   },
   "tool.Sentence": {
     "description": "Said by internal/tool - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, {{.Why}}, {{.Instead}}, written the way the program writes them - keep each spelled exactly that way.",

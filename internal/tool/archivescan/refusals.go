@@ -6,44 +6,17 @@ import (
 )
 
 // NotAFileError is a path naming something that is not a file.
-type NotAFileError struct {
-	Path      string
-	Directory bool
-}
-
-// AboutSetting is the input this is about.
-func (e *NotAFileError) AboutSetting() string { return InputArchive }
-
-func (e *NotAFileError) what() core.Said {
-	if e.Directory {
-		return core.Says("archivescan.IsADirectory", "%s is a folder and this looks into one archive", core.A("Path", e.Path))
-	}
-	return core.Says("archivescan.IsNotAFile", "%s is not a file but a device, a pipe or a socket", core.A("Path", e.Path))
-}
-
-func (e *NotAFileError) why() core.Said {
-	if e.Directory {
-		return core.Says("archivescan.ADirectoryIsUnpacked", "a folder is what an archive unpacks into, not an archive")
-	}
-	return core.Says("archivescan.ReadingMayNeverEnd", "reading one may never end, so it is not started")
-}
-
-func (e *NotAFileError) instead() core.Said {
-	return core.Says("archivescan.NameOneArchive", "name one archive file")
-}
+type NotAFileError struct{ tool.NotAFile }
 
 func (e *NotAFileError) Error() string { return e.Said().String() }
 
-// Unwrap is the refusal every tool shares.
-func (e *NotAFileError) Unwrap() error {
-	return &core.NotRegularError{Path: e.Path, Directory: e.Directory}
-}
-
 // Said is the whole refusal, for a window that says it in its own language.
-func (e *NotAFileError) Said() core.Said { return tool.Said(e.what(), e.why(), e.instead()) }
-
-// Class says this is a mistake in the request.
-func (e *NotAFileError) Class() tool.Class { return tool.Asked }
+func (e *NotAFileError) Said() core.Said {
+	return e.Refused(
+		core.Says("archivescan.IsADirectory", "%s is a folder and this looks into one archive", core.A("Path", e.Path)),
+		core.Says("archivescan.ADirectoryIsUnpacked", "a folder is what an archive unpacks into, not an archive"),
+		core.Says("archivescan.NameOneArchive", "name one archive file"))
+}
 
 // NotAnArchiveError is a file that begins neither as a ZIP nor as a TAR nor as
 // gzip.

@@ -113,7 +113,7 @@ func run(ctx context.Context, in tool.Request, progress tool.Progress) (tool.Res
 	f, before, err := core.OpenRegular(path)
 	var not *core.NotRegularError
 	if errors.As(err, &not) {
-		return tool.Result{}, &NotAFileError{Path: path, Directory: not.Directory}
+		return tool.Result{}, &NotAFileError{Path: path, Directory: not.Directory, Input: InputArchive}
 	}
 	if err != nil {
 		return tool.Result{}, err
