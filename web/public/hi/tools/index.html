@@ -227,6 +227,14 @@
       <td><code>checksum-write</code></td>
       <td>बाद में मुझे कैसे पता चलेगा कि इनमें से कोई भी फ़ाइल नहीं बदली?</td>
     </tr>
+    <tr>
+      <td><code>duplicates</code></td>
+      <td>मेरे पास कौन-सी फ़ाइलें एक से ज़्यादा बार हैं?</td>
+    </tr>
+    <tr>
+      <td><code>photo-fit</code></td>
+      <td>मैं किसी फ़ोटो को भेजने लायक छोटा कैसे करूँ?</td>
+    </tr>
   </tbody>
 </table>
 </div>
@@ -291,6 +299,41 @@ tfg tool checksum-check ./fixtures/SHA256SUMS</code></pre>
     फ़ोल्डर से बाहर जाने वाला पथ पढ़ा नहीं जाता, ठुकरा दिया जाता है।
     <a href="/hi/sample-files/">सैंपल फ़ाइलें</a> एक SHA256SUMS के साथ आती हैं जिसे आप इसी तरह जाँच
     सकते हैं।
+  </p>
+</section>
+
+<section class="section" id="photo-fit">
+  <p class="eyebrow">फ़ोटो</p>
+  <h2>मैं किसी फ़ोटो को भेजने लायक छोटा कैसे करूँ?</h2>
+  <p>
+    <code>photo-fit</code> हर फ़ोटो की एक छोटी प्रति लिखता है, इतनी छोटी जितनी बिना दिखने वाले अंतर के
+    हो सके। आपकी फ़ोटो जैसी हैं वैसी ही रहती हैं। <code>holiday.jpg</code> की प्रति उसके पास ही
+    <code>holiday-smaller.jpg</code> नाम से बनती है, और पूरे फ़ोल्डर की प्रतियाँ उसी फ़ोल्डर के अंदर
+    <code>smaller</code> में जाती हैं। किसी में भी जगह, तारीख या कैमरे की जानकारी नहीं होती।
+  </p>
+  <pre><code>tfg tool photo-fit holiday.jpg
+tfg tool photo-fit ./photos --limit 2mb</code></pre>
+  <p>
+    <code>--limit</code> हर प्रति को एक तय आकार से नीचे रखता है, ऐसे फ़ॉर्म या मेलबॉक्स के लिए जो बड़ी
+    फ़ाइलें अस्वीकार करता है। यह JPG, PNG, WebP, AVIF, JPEG XL, TIFF, BMP और GIF पढ़ता है, एक फ़ोटो या
+    पूरा फ़ोल्डर। iPhone की HEIC फ़ोटो अस्वीकार की जाती हैं और बताया जाता है कि इसके बजाय क्या करें।
+  </p>
+</section>
+
+<section class="section" id="duplicates">
+  <p class="eyebrow">प्रतियाँ</p>
+  <h2>मेरे पास कौन-सी फ़ाइलें एक से ज़्यादा बार हैं?</h2>
+  <p>
+    <code>duplicates</code> फ़ोल्डरों में देखता है और वे फ़ाइलें दिखाता है जिनकी सामग्री बिल्कुल एक
+    जैसी है, उनका नाम चाहे जो हो, साथ में यह भी कि उनकी प्रतियाँ कितनी जगह लेती हैं। दो बार मौजूद पूरा
+    फ़ोल्डर एक ही पंक्ति में दिखता है।
+  </p>
+  <pre><code>tfg tool duplicates ./photos
+tfg tool duplicates ./photos ./backup --at_least 1mb</code></pre>
+  <p>
+    यह केवल पढ़ता है, इसलिए प्रतियाँ हटाना आपके हाथ में है। <code>--at_least</code> उन प्रतियों को
+    छोड़ देता है जो इतनी छोटी हैं कि मायने नहीं रखतीं। छिपी फ़ाइलें, लिंक और वे फ़ाइलें जो केवल क्लाउड
+    में हैं, छोड़ी और गिनी जाती हैं।
   </p>
 </section>
 

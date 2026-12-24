@@ -227,6 +227,14 @@
       <td><code>checksum-write</code></td>
       <td>How will I know later that none of these files changed?</td>
     </tr>
+    <tr>
+      <td><code>duplicates</code></td>
+      <td>Which files do I have more than once?</td>
+    </tr>
+    <tr>
+      <td><code>photo-fit</code></td>
+      <td>How do I make a photo small enough to send?</td>
+    </tr>
   </tbody>
 </table>
 </div>
@@ -290,6 +298,41 @@ tfg tool checksum-check ./fixtures/SHA256SUMS</code></pre>
     Files it does not list are not looked at, the same as <code>sha256sum -c</code>, and a path that
     leaves the folder is refused rather than read. The <a href="/sample-files/">sample files</a> come
     with a SHA256SUMS you can check this way.
+  </p>
+</section>
+
+<section class="section" id="photo-fit">
+  <p class="eyebrow">Photos</p>
+  <h2>How do I make a photo small enough to send?</h2>
+  <p>
+    <code>photo-fit</code> writes a smaller copy of each photo, as small as it goes without a
+    difference you would see. Your photos stay as they are. The copy of <code>holiday.jpg</code> is
+    <code>holiday-smaller.jpg</code> beside it, and the copies of a whole folder go into
+    <code>smaller</code> in that folder. None of them carries the location, date or camera.
+  </p>
+  <pre><code>tfg tool photo-fit holiday.jpg
+tfg tool photo-fit ./photos --limit 2mb</code></pre>
+  <p>
+    <code>--limit</code> keeps every copy under a size, for a form or a mailbox that refuses larger
+    files. It reads JPG, PNG, WebP, AVIF, JPEG XL, TIFF, BMP and GIF, one photo or a whole folder.
+    HEIC photos from an iPhone are refused with what to do instead.
+  </p>
+</section>
+
+<section class="section" id="duplicates">
+  <p class="eyebrow">Copies</p>
+  <h2>Which files do I have more than once?</h2>
+  <p>
+    <code>duplicates</code> looks through folders and shows the files whose content is exactly the
+    same, whatever they are called, with the space their copies take. A whole folder that is there
+    twice is one row.
+  </p>
+  <pre><code>tfg tool duplicates ./photos
+tfg tool duplicates ./photos ./backup --at_least 1mb</code></pre>
+  <p>
+    It only reads, so removing copies is up to you. <code>--at_least</code> leaves out copies too
+    small to matter. Hidden files, links and files that are only in the cloud are left out and
+    counted.
   </p>
 </section>
 

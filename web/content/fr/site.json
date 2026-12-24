@@ -446,7 +446,9 @@
     "checksum-check": "Chaque fichier est-il toujours ce que dit son fichier de sommes de contrôle ?",
     "checksum-write": "Comment saurai-je plus tard qu'aucun de ces fichiers n'a changé ?",
     "api-judge": "Mon API a-t-elle répondu à chaque fichier comme le manifeste l'attend ?",
-    "api-requests": "Comment envoyer tous ces fichiers à mon API ?"
+    "api-requests": "Comment envoyer tous ces fichiers à mon API ?",
+    "duplicates": "Quels fichiers ai-je en plusieurs exemplaires ?",
+    "photo-fit": "Comment rendre une photo assez légère pour l'envoyer ?"
   },
   "docs": {
     "guides": {

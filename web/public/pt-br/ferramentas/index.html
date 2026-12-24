@@ -227,6 +227,14 @@
       <td><code>checksum-write</code></td>
       <td>Como vou saber depois que nenhum destes arquivos mudou?</td>
     </tr>
+    <tr>
+      <td><code>duplicates</code></td>
+      <td>Quais arquivos eu tenho mais de uma vez?</td>
+    </tr>
+    <tr>
+      <td><code>photo-fit</code></td>
+      <td>Como deixo uma foto pequena o bastante para enviar?</td>
+    </tr>
   </tbody>
 </table>
 </div>
@@ -290,6 +298,42 @@ tfg tool checksum-check ./fixtures/SHA256SUMS</code></pre>
     Arquivos que ele não lista não são examinados, como no <code>sha256sum -c</code>, e um caminho que sai
     da pasta é recusado em vez de lido. Os <a href="/pt-br/arquivos-de-exemplo/">arquivos de exemplo</a>
     vêm com um SHA256SUMS que você pode conferir assim.
+  </p>
+</section>
+
+<section class="section" id="photo-fit">
+  <p class="eyebrow">Fotos</p>
+  <h2>Como deixo uma foto pequena o bastante para enviar?</h2>
+  <p>
+    <code>photo-fit</code> grava uma cópia menor de cada foto, tão pequena quanto possível sem uma
+    diferença visível. Suas fotos ficam como estão. A cópia de <code>holiday.jpg</code> é
+    <code>holiday-smaller.jpg</code>, ao lado dela, e as cópias de uma pasta inteira vão para
+    <code>smaller</code>, dentro dessa pasta. Nenhuma leva o local, a data ou a câmera.
+  </p>
+  <pre><code>tfg tool photo-fit holiday.jpg
+tfg tool photo-fit ./photos --limit 2mb</code></pre>
+  <p>
+    <code>--limit</code> mantém cada cópia abaixo de um tamanho, para um formulário ou uma caixa de
+    e-mail que recusa arquivos maiores. Ele lê JPG, PNG, WebP, AVIF, JPEG XL, TIFF, BMP e GIF, uma
+    única foto ou uma pasta inteira. Fotos HEIC de um iPhone são recusadas com a indicação do que
+    fazer no lugar.
+  </p>
+</section>
+
+<section class="section" id="duplicates">
+  <p class="eyebrow">Cópias</p>
+  <h2>Quais arquivos eu tenho mais de uma vez?</h2>
+  <p>
+    <code>duplicates</code> percorre pastas e mostra os arquivos cujo conteúdo é exatamente o mesmo,
+    seja qual for o nome, com o espaço que as cópias ocupam. Uma pasta inteira que aparece duas vezes
+    é uma única linha.
+  </p>
+  <pre><code>tfg tool duplicates ./photos
+tfg tool duplicates ./photos ./backup --at_least 1mb</code></pre>
+  <p>
+    Ele só lê, então apagar as cópias fica por sua conta. <code>--at_least</code> deixa de fora as
+    cópias pequenas demais para importar. Arquivos ocultos, links e arquivos que estão só na nuvem
+    ficam de fora e são contados.
   </p>
 </section>
 

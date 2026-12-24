@@ -87,6 +87,42 @@ tfg tool checksum-check ./fixtures/SHA256SUMS</code></pre>
   </p>
 </section>
 
+<section class="section" id="photo-fit">
+  <p class="eyebrow">รูปถ่าย</p>
+  <h2>จะทำให้รูปถ่ายเล็กพอที่จะส่งได้อย่างไร</h2>
+  <p>
+    <code>photo-fit</code> เขียนสำเนาที่เล็กลงของรูปแต่ละรูป
+    เล็กที่สุดเท่าที่จะทำได้โดยไม่เห็นความแตกต่าง รูปของคุณยังคงเป็นอย่างเดิม สำเนาของ
+    <code>holiday.jpg</code> คือ <code>holiday-smaller.jpg</code> ที่อยู่ข้างกัน
+    ส่วนสำเนาของทั้งโฟลเดอร์จะอยู่ใน <code>smaller</code> ภายในโฟลเดอร์นั้น
+    ไม่มีสำเนาใดมีข้อมูลสถานที่ วันที่ หรือกล้องติดไปด้วย
+  </p>
+  <pre><code>tfg tool photo-fit holiday.jpg
+tfg tool photo-fit ./photos --limit 2mb</code></pre>
+  <p>
+    <code>--limit</code> ทำให้สำเนาทุกไฟล์มีขนาดไม่เกินที่กำหนด
+    สำหรับแบบฟอร์มหรือกล่องจดหมายที่ปฏิเสธไฟล์ใหญ่กว่านั้น เครื่องมือนี้อ่าน JPG, PNG, WebP, AVIF,
+    JPEG XL, TIFF, BMP และ GIF ทั้งรูปเดียวหรือทั้งโฟลเดอร์ รูป HEIC จาก iPhone
+    จะถูกปฏิเสธพร้อมบอกว่าควรทำอย่างไรแทน
+  </p>
+</section>
+
+<section class="section" id="duplicates">
+  <p class="eyebrow">สำเนา</p>
+  <h2>ไฟล์ใดบ้างที่ฉันมีมากกว่าหนึ่งชุด</h2>
+  <p>
+    <code>duplicates</code> ค้นดูในโฟลเดอร์และแสดงไฟล์ที่มีเนื้อหาเหมือนกันทุกประการ ไม่ว่าจะชื่ออะไร
+    พร้อมพื้นที่ที่สำเนาเหล่านั้นใช้ โฟลเดอร์ทั้งโฟลเดอร์ที่มีอยู่สองที่จะแสดงเป็นแถวเดียว
+  </p>
+  <pre><code>tfg tool duplicates ./photos
+tfg tool duplicates ./photos ./backup --at_least 1mb</code></pre>
+  <p>
+    เครื่องมือนี้อ่านอย่างเดียว การลบสำเนาจึงขึ้นอยู่กับคุณ <code>--at_least</code>
+    จะข้ามสำเนาที่เล็กเกินกว่าจะมีความหมาย ไฟล์ที่ซ่อนอยู่ ลิงก์
+    และไฟล์ที่อยู่บนคลาวด์เท่านั้นจะถูกข้ามและนับจำนวนไว้
+  </p>
+</section>
+
 <section class="section" id="next">
   <p class="eyebrow">ถัดไป</p>
   <h2>จากตรงนี้ไปไหนต่อ</h2>

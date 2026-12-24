@@ -89,6 +89,39 @@ tfg tool checksum-check ./fixtures/SHA256SUMS</code></pre>
   </p>
 </section>
 
+<section class="section" id="photo-fit">
+  <p class="eyebrow">Ảnh</p>
+  <h2>Làm sao để ảnh đủ nhỏ để gửi đi?</h2>
+  <p>
+    <code>photo-fit</code> ghi một bản sao nhỏ hơn của mỗi ảnh, nhỏ đến mức có thể mà không thấy khác
+    biệt. Ảnh của bạn vẫn giữ nguyên. Bản sao của <code>holiday.jpg</code> là
+    <code>holiday-smaller.jpg</code> nằm ngay bên cạnh, còn các bản sao của cả một thư mục nằm trong
+    <code>smaller</code> bên trong thư mục đó. Không bản nào mang theo vị trí, ngày chụp hay máy ảnh.
+  </p>
+  <pre><code>tfg tool photo-fit holiday.jpg
+tfg tool photo-fit ./photos --limit 2mb</code></pre>
+  <p>
+    <code>--limit</code> giữ mỗi bản sao dưới một dung lượng, cho biểu mẫu hoặc hộp thư từ chối tệp
+    lớn hơn. Công cụ đọc JPG, PNG, WebP, AVIF, JPEG XL, TIFF, BMP và GIF, một ảnh hoặc cả thư mục. Ảnh
+    HEIC từ iPhone bị từ chối kèm hướng dẫn nên làm gì thay thế.
+  </p>
+</section>
+
+<section class="section" id="duplicates">
+  <p class="eyebrow">Bản sao</p>
+  <h2>Những tệp nào tôi có nhiều hơn một bản?</h2>
+  <p>
+    <code>duplicates</code> duyệt các thư mục và cho thấy những tệp có nội dung giống hệt nhau, dù tên
+    là gì, cùng dung lượng mà các bản sao chiếm. Cả một thư mục có mặt hai lần là một dòng.
+  </p>
+  <pre><code>tfg tool duplicates ./photos
+tfg tool duplicates ./photos ./backup --at_least 1mb</code></pre>
+  <p>
+    Công cụ chỉ đọc, nên việc xóa bản sao là do bạn. <code>--at_least</code> bỏ qua những bản sao quá
+    nhỏ để đáng quan tâm. Tệp ẩn, liên kết và tệp chỉ có trên đám mây được bỏ qua và đếm lại.
+  </p>
+</section>
+
 <section class="section" id="next">
   <p class="eyebrow">Tiếp theo</p>
   <h2>Đi đâu từ đây</h2>

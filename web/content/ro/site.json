@@ -446,7 +446,9 @@
     "checksum-check": "Corespunde fiecare fișier în continuare cu fișierul lui de sume de control?",
     "checksum-write": "Cum voi ști mai târziu că niciunul dintre aceste fișiere nu s-a schimbat?",
     "api-judge": "A răspuns API-ul meu la fiecare fișier așa cum se așteaptă manifestul?",
-    "api-requests": "Cum trimit toate aceste fișiere către API-ul meu?"
+    "api-requests": "Cum trimit toate aceste fișiere către API-ul meu?",
+    "duplicates": "Ce fișiere am de mai multe ori?",
+    "photo-fit": "Cum fac o poză destul de mică pentru a o trimite?"
   },
   "docs": {
     "guides": {

@@ -69,6 +69,32 @@ tfg tool checksum-check ./fixtures/SHA256SUMS</code></pre>
   </p>
 </section>
 
+<section class="section" id="photo-fit">
+  <p class="eyebrow">사진</p>
+  <h2>사진을 보낼 수 있을 만큼 작게 만들려면 어떻게 하나요?</h2>
+  <p>
+    <code>photo-fit</code>은 사진마다 더 작은 사본을 만듭니다. 눈에 띄는 차이가 없는 범위에서 가능한 한 작게 만듭니다. 원본 사진은 그대로 남습니다. <code>holiday.jpg</code>의 사본은 바로 옆에 <code>holiday-smaller.jpg</code>로 저장되고, 폴더 전체의 사본은 그 폴더 안의 <code>smaller</code>에 저장됩니다. 어느 사본에도 위치, 날짜, 카메라 정보가 들어 있지 않습니다.
+  </p>
+  <pre><code>tfg tool photo-fit holiday.jpg
+tfg tool photo-fit ./photos --limit 2mb</code></pre>
+  <p>
+    <code>--limit</code>은 모든 사본을 지정한 크기 이하로 유지합니다. 더 큰 파일을 거부하는 양식이나 메일함에 보낼 때 쓸 수 있습니다. JPG, PNG, WebP, AVIF, JPEG XL, TIFF, BMP, GIF를 읽으며, 사진 한 장이나 폴더 전체를 지정할 수 있습니다. iPhone의 HEIC 사진은 대신 무엇을 하면 되는지 알려 주며 거부합니다.
+  </p>
+</section>
+
+<section class="section" id="duplicates">
+  <p class="eyebrow">사본</p>
+  <h2>두 개 이상 있는 파일은 어떤 것인가요?</h2>
+  <p>
+    <code>duplicates</code>는 폴더를 살펴보고 이름과 관계없이 내용이 완전히 같은 파일과 그 사본이 차지하는 공간을 보여 줍니다. 두 번 있는 폴더 전체는 한 줄로 표시합니다.
+  </p>
+  <pre><code>tfg tool duplicates ./photos
+tfg tool duplicates ./photos ./backup --at_least 1mb</code></pre>
+  <p>
+    읽기만 하므로 사본을 지울지는 직접 결정하면 됩니다. <code>--at_least</code>는 신경 쓸 필요가 없을 만큼 작은 사본을 제외합니다. 숨김 파일, 링크, 클라우드에만 있는 파일은 제외하고 개수를 알려 줍니다.
+  </p>
+</section>
+
 <section class="section" id="next">
   <p class="eyebrow">다음</p>
   <h2>여기서 어디로</h2>

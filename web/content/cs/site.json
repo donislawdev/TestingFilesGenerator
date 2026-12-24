@@ -446,7 +446,9 @@
     "checksum-check": "Odpovídá každý soubor stále tomu, co uvádí jeho soubor kontrolních součtů?",
     "checksum-write": "Jak později poznám, že se žádný z těchto souborů nezměnil?",
     "api-judge": "Odpovědělo moje API na každý soubor tak, jak očekává manifest?",
-    "api-requests": "Jak poslat všechny tyto soubory do mého API?"
+    "api-requests": "Jak poslat všechny tyto soubory do mého API?",
+    "duplicates": "Které soubory mám víc než jednou?",
+    "photo-fit": "Jak zmenším fotku, aby se dala poslat?"
   },
   "docs": {
     "guides": {

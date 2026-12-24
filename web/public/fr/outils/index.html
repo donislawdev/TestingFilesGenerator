@@ -228,6 +228,14 @@
       <td><code>checksum-write</code></td>
       <td>Comment saurai-je plus tard qu&#39;aucun de ces fichiers n&#39;a changé ?</td>
     </tr>
+    <tr>
+      <td><code>duplicates</code></td>
+      <td>Quels fichiers ai-je en plusieurs exemplaires ?</td>
+    </tr>
+    <tr>
+      <td><code>photo-fit</code></td>
+      <td>Comment rendre une photo assez légère pour l&#39;envoyer ?</td>
+    </tr>
   </tbody>
 </table>
 </div>
@@ -294,6 +302,43 @@ tfg tool checksum-check ./fixtures/SHA256SUMS</code></pre>
     chemin qui sort du dossier est refusé au lieu d'être lu. Les
     <a href="/fr/fichiers-d-exemple/">fichiers d'exemple</a> sont fournis avec un SHA256SUMS que vous
     pouvez vérifier de cette façon.
+  </p>
+</section>
+
+<section class="section" id="photo-fit">
+  <p class="eyebrow">Photos</p>
+  <h2>Comment rendre une photo assez légère pour l'envoyer&nbsp;?</h2>
+  <p>
+    <code>photo-fit</code> écrit une copie plus légère de chaque photo, aussi petite que possible sans
+    différence visible. Vos photos restent telles quelles. La copie de <code>holiday.jpg</code> est
+    <code>holiday-smaller.jpg</code>, juste à côté, et les copies d'un dossier entier vont dans
+    <code>smaller</code>, à l'intérieur de ce dossier. Aucune ne contient le lieu, la date ou
+    l'appareil photo.
+  </p>
+  <pre><code>tfg tool photo-fit holiday.jpg
+tfg tool photo-fit ./photos --limit 2mb</code></pre>
+  <p>
+    <code>--limit</code> garde chaque copie sous une taille donnée, pour un formulaire ou une boîte
+    mail qui refuse les fichiers plus gros. Il lit les formats JPG, PNG, WebP, AVIF, JPEG XL, TIFF,
+    BMP et GIF, une seule photo ou un dossier entier. Les photos HEIC d'un iPhone sont refusées, avec
+    ce qu'il faut faire à la place.
+  </p>
+</section>
+
+<section class="section" id="duplicates">
+  <p class="eyebrow">Copies</p>
+  <h2>Quels fichiers ai-je en plusieurs exemplaires&nbsp;?</h2>
+  <p>
+    <code>duplicates</code> parcourt des dossiers et montre les fichiers dont le contenu est
+    exactement le même, quel que soit leur nom, avec la place que prennent leurs copies. Un dossier
+    entier présent deux fois tient sur une ligne.
+  </p>
+  <pre><code>tfg tool duplicates ./photos
+tfg tool duplicates ./photos ./backup --at_least 1mb</code></pre>
+  <p>
+    Il ne fait que lire, c'est donc à vous de supprimer les copies. <code>--at_least</code> laisse de
+    côté les copies trop petites pour compter. Les fichiers cachés, les liens et les fichiers qui ne
+    sont que dans le cloud sont laissés de côté et comptés.
   </p>
 </section>
 

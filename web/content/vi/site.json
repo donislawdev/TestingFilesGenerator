@@ -446,7 +446,9 @@
     "checksum-check": "Mọi tệp có còn đúng như tệp checksum của chúng ghi không?",
     "checksum-write": "Sau này làm sao tôi biết không có tệp nào trong số này thay đổi?",
     "api-judge": "API của tôi có trả lời mọi tệp đúng như manifest mong đợi không?",
-    "api-requests": "Làm sao gửi tất cả các tệp này tới API của tôi?"
+    "api-requests": "Làm sao gửi tất cả các tệp này tới API của tôi?",
+    "duplicates": "Những tệp nào tôi có nhiều hơn một bản?",
+    "photo-fit": "Làm sao để ảnh đủ nhỏ để gửi đi?"
   },
   "docs": {
     "guides": {
