@@ -63,7 +63,7 @@ var inTheScreensWords = []phrase{
 	{"target id", FieldTargetID},
 	{"ids identify targets", func() string { return FieldTargetID() + "s identify batches" }},
 	{"a target has no id", func() string { return "a batch has no " + FieldTargetID() }},
-	{"every target needs a stable id", func() string { return "every batch needs a stable " + FieldTargetID() }},
+	{"every target needs an id", func() string { return "every batch needs a " + FieldTargetID() }},
 	{", or leave the preset's target out by ejecting the preset and editing the recipe", as("")},
 	{"the preset's target", as("the preset's batch")},
 	{"target %d", as("Batch %d")},
@@ -98,7 +98,7 @@ var inTheScreensWords = []phrase{
 	{"with tfg tool checksum-check", func() string { return "with the tool " + toolNamed("checksum-check") }},
 	{`run "tfg preset show %s" for what it takes`, func() string { return "choose %s on " + TabPresets() + " to see what it takes" }},
 	{"Use the version of tfg that wrote it", as("Use the version of this program that wrote it")},
-	{"A recipe is a document somebody writes, and reading time grows with its size, so an unbounded one is a way to hang a build. " +
+	{"A recipe is a document somebody writes, and reading time grows with its size, so a very large one could stop a build for hours. " +
 		"Split it into several recipes, or generate the targets with a loop in your own script", as(
 		"Reading time grows with the size of what is asked for, so the size is limited. Shorten what the boxes hold, or split the batches across several runs")},
 
