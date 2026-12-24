@@ -105,6 +105,12 @@ func oneFieldAtATime(of reflect.Type, name string) []oneField {
 		var out []oneField
 		for i := range of.NumField() {
 			field := of.Field(i)
+			// Only its own package sets an unexported field, so one of another
+			// package is nothing a recipe can hold. One of the recipe's own
+			// stops this walk, because it would be asked about by nobody.
+			if !field.IsExported() && field.PkgPath != reflect.TypeOf(recipe.Target{}).PkgPath() {
+				continue
+			}
 			path := field.Name
 			if name != "" {
 				path = name + "." + field.Name
