@@ -86,6 +86,39 @@ tfg tool checksum-check ./fixtures/SHA256SUMS</code></pre>
   </p>
 </section>
 
+<section class="section" id="photo-fit">
+  <p class="eyebrow">الصور</p>
+  <h2>كيف أجعل الصورة صغيرة بما يكفي لإرسالها؟</h2>
+  <p>
+    يكتب <code>photo-fit</code> نسخة أصغر من كل صورة، بأصغر حجم ممكن دون فرق تلاحظه العين. تبقى صورك
+    كما هي. نسخة <code>holiday.jpg</code> هي <code>holiday-smaller.jpg</code> بجانبها، أما نسخ مجلد
+    كامل فتوضع في <code>smaller</code> داخل ذلك المجلد. ولا تحمل أي نسخة الموقع أو التاريخ أو
+    الكاميرا.
+  </p>
+  <pre><code>tfg tool photo-fit holiday.jpg
+tfg tool photo-fit ./photos --limit 2mb</code></pre>
+  <p>
+    يُبقي <code>--limit</code> كل نسخة تحت حجم محدد، لنموذج أو صندوق بريد يرفض الملفات الأكبر. وتقرأ
+    الأداة JPG وPNG وWebP وAVIF وJPEG XL وTIFF وBMP وGIF، صورة واحدة أو مجلدًا كاملًا. وتُرفض صور HEIC
+    من iPhone مع بيان ما يمكن فعله بدلًا من ذلك.
+  </p>
+</section>
+
+<section class="section" id="duplicates">
+  <p class="eyebrow">النسخ</p>
+  <h2>ما الملفات الموجودة لديّ أكثر من مرة؟</h2>
+  <p>
+    يبحث <code>duplicates</code> في المجلدات ويعرض الملفات ذات المحتوى المتطابق تمامًا مهما كانت
+    أسماؤها، مع المساحة التي تشغلها نسخها. والمجلد الكامل الموجود مرتين يظهر في صف واحد.
+  </p>
+  <pre><code>tfg tool duplicates ./photos
+tfg tool duplicates ./photos ./backup --at_least 1mb</code></pre>
+  <p>
+    الأداة تقرأ فقط، لذا فإن حذف النسخ يعود إليك. ويتجاهل <code>--at_least</code> النسخ الأصغر من أن
+    تكون مهمة. أما الملفات المخفية والروابط والملفات الموجودة في السحابة فقط فتُستبعد ويُذكر عددها.
+  </p>
+</section>
+
 <section class="section" id="next">
   <p class="eyebrow">التالي</p>
   <h2>إلى أين من هنا</h2>

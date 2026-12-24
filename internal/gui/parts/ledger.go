@@ -6,32 +6,49 @@ import (
 )
 
 // Ledger is a table of three columns of words - on the About screen, what a
-// piece of carried code is, under which licence, and whose it is.
-//
-// The first two columns are as wide as their widest entry, so a module path
-// or a licence identifier stays on one line and the three line up down the
-// table. The last takes what is left and wraps.
-//
-// Unless what is left would be less than a third of the row. Measured on the
-// prototype of 2026-09-23: the one entry shipped beside the program on
-// Windows has a name of 41 characters and a licence of "MIT AND Apache-2.0
-// WITH LLVM-exception AND BSL-1.0", and the copyright beside them broke into
-// seven lines of one or two words. Then the first two give up width in
-// proportion to what they asked for, and wrap as well.
+// piece of carried code is, under which licence, and whose it is. The last
+// column takes the room the first two leave, see WordTable.
 //
 // Prototype of 2026-09-23. It replaced one line per entry with the three
 // parts told apart by two spaces, which in the real window read as a wall of
 // text in which nothing lined up.
 func Ledger(rows [][3]string) fyne.CanvasObject {
-	var first, second float32
+	all := make([][]string, 0, len(rows))
 	for _, r := range rows {
-		first = fyne.Max(first, measured(r[0]))
-		second = fyne.Max(second, measured(r[1]))
+		all = append(all, r[:])
 	}
-	shape := &ledgerShape{first: first, second: second}
-	lines := make([]fyne.CanvasObject, 0, len(rows))
+	return WordTable(nil, all, []bool{false, false, true})
+}
+
+// WordTable is a table of words to read, under headings when there are any.
+//
+// A column is as wide as its widest entry, so a number, a size or a licence
+// identifier stays on one line and lines up down the table. The columns marked
+// in wraps share what is left, each in proportion to what its entries ask for,
+// and wrap.
+//
+// Unless what is left would be less than a third of the row. Measured on the
+// prototype of 2026-09-23: the one entry shipped beside the program on
+// Windows has a name of 41 characters and a licence of "MIT AND Apache-2.0
+// WITH LLVM-exception AND BSL-1.0", and the copyright beside them broke into
+// seven lines of one or two words. Then the others give up width in
+// proportion to what they asked for, and wrap as well.
+func WordTable(headings []string, rows [][]string, wraps []bool) fyne.CanvasObject {
+	shape := &tableShape{asked: make([]float32, len(wraps)), wraps: wraps}
+	lines := make([]fyne.CanvasObject, 0, len(rows)+1)
+	line := func(cells []string, draw func(string) fyne.CanvasObject) {
+		drawn := make([]fyne.CanvasObject, 0, len(cells))
+		for i, cell := range cells {
+			shape.asked[i] = fyne.Max(shape.asked[i], measured(cell))
+			drawn = append(drawn, draw(cell))
+		}
+		lines = append(lines, container.New(tableRow{shape}, drawn...))
+	}
+	if len(headings) > 0 {
+		line(headings, Caption)
+	}
 	for _, r := range rows {
-		lines = append(lines, container.New(ledgerRow{shape}, Prose(r[0]), Prose(r[1]), Prose(r[2])))
+		line(r, Prose)
 	}
 	return Column(GapLabel, lines...)
 }
@@ -44,39 +61,55 @@ func measured(s string) float32 {
 	return fyne.MeasureText(s, TextBody, fyne.TextStyle{}).Width + GapInline
 }
 
-// ledgerShape is the widths the columns of one table asked for, shared by
-// every row so the columns line up.
-type ledgerShape struct{ first, second float32 }
-
-// widths is how wide each column is in a row this wide.
-func (l *ledgerShape) widths(width float32) [3]float32 {
-	room := fyne.Max(0, width-GapColumns*2)
-	first, second := l.first, l.second
-	if least := room / 3; first+second > room-least {
-		scale := (room - least) / (first + second)
-		first, second = first*scale, second*scale
-	}
-	return [3]float32{first, second, fyne.Max(0, room-first-second)}
+// tableShape is the widths the columns of one table asked for, shared by
+// every row so the columns line up, and which of them wrap.
+type tableShape struct {
+	asked []float32
+	wraps []bool
 }
 
-// ledgerRow lays one row out in the table's columns.
-type ledgerRow struct{ shape *ledgerShape }
+// widths is how wide each column is in a row this wide.
+func (t *tableShape) widths(width float32) []float32 {
+	room := fyne.Max(0, width-GapColumns*float32(len(t.asked)-1))
+	var held, wrapping float32
+	for i, w := range t.asked {
+		if t.wraps[i] {
+			wrapping += w
+		} else {
+			held += w
+		}
+	}
+	scale := float32(1)
+	if least := room / 3; held > room-least {
+		scale = (room - least) / held
+	}
+	left := room - held*scale
+	out := make([]float32, len(t.asked))
+	for i, w := range t.asked {
+		if t.wraps[i] {
+			out[i] = left * w / wrapping
+		} else {
+			out[i] = w * scale
+		}
+	}
+	return out
+}
 
-func (l ledgerRow) MinSize(objects []fyne.CanvasObject) fyne.Size {
+// tableRow lays one row out in the table's columns.
+type tableRow struct{ shape *tableShape }
+
+func (l tableRow) MinSize(objects []fyne.CanvasObject) fyne.Size {
 	height := float32(0)
 	for _, o := range objects {
 		height = fyne.Max(height, o.MinSize().Height)
 	}
-	return fyne.NewSize(NumericWidth*3+GapColumns*2, height)
+	return fyne.NewSize(NumericWidth*3+GapColumns*float32(len(l.shape.asked)-1), height)
 }
 
-func (l ledgerRow) Layout(objects []fyne.CanvasObject, size fyne.Size) {
-	if len(objects) < 3 {
-		return
-	}
+func (l tableRow) Layout(objects []fyne.CanvasObject, size fyne.Size) {
 	widths := l.shape.widths(size.Width)
 	x := float32(0)
-	for i, o := range objects[:3] {
+	for i, o := range objects {
 		o.Resize(fyne.NewSize(widths[i], o.MinSize().Height))
 		o.Move(fyne.NewPos(x, 0))
 		x += widths[i] + GapColumns

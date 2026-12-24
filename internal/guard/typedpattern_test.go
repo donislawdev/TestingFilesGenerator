@@ -28,6 +28,9 @@ import (
 // while the same line in bash, which turns the pattern into names, got the
 // sentence about how many files the tool takes and the usage code. The tools
 // are drawn from the registry, so a tool added later is asked too.
+//
+// A tool that takes several paths turns a pattern into names itself, the way
+// bash does, so only a pattern nothing matches is left to refuse there.
 func TestAPatternNoShellTurnedIntoNamesIsRefusedWithAdvice(t *testing.T) {
 	t.Chdir(t.TempDir())
 	for _, name := range []string{"a.txt", "b.txt"} {
@@ -57,8 +60,33 @@ func TestAPatternNoShellTurnedIntoNamesIsRefusedWithAdvice(t *testing.T) {
 		{"recipe", "fmt", pattern},
 		{"generate", pattern, "--out", "out"},
 	}
+	several := 0
 	for _, d := range tools {
-		commands = append(commands, []string{"tool", d.ID, pattern})
+		if !slices.ContainsFunc(d.Inputs, func(in tool.Input) bool { return in.Many }) {
+			commands = append(commands, []string{"tool", d.ID, pattern})
+			continue
+		}
+		several++
+		// Named in the answer, so the pattern was read as the files it matches,
+		// and as all of them. A tool for folders stops at the first file.
+		var out, errOut bytes.Buffer
+		cli.Run(context.Background(), []string{"tool", d.ID, pattern}, &out, &errOut)
+		last := "b.txt"
+		if d.Inputs[len(d.Inputs)-1].Kind == tool.Folder {
+			last = "a.txt"
+		}
+		if said := out.String() + errOut.String(); !strings.Contains(said, "a.txt") || !strings.Contains(said, last) || strings.Contains(said, pattern) {
+			t.Errorf("tfg tool %s %s did not read the pattern as the files it matches: %s", d.ID, pattern, said)
+		}
+		out.Reset()
+		errOut.Reset()
+		code := cli.Run(context.Background(), []string{"tool", d.ID, "*.none"}, &out, &errOut)
+		if said := errOut.String(); code != cli.ExitUsage || out.Len() > 0 || !strings.Contains(said, "*.none matches no file") {
+			t.Errorf("tfg tool %s *.none ended with %d, wrote %q and said: %s", d.ID, code, out.String(), said)
+		}
+	}
+	if several == 0 {
+		t.Fatal("no tool takes several paths, so nothing asked whether a pattern is turned into names")
 	}
 	for _, args := range commands {
 		var out, errOut bytes.Buffer

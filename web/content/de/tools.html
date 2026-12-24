@@ -90,6 +90,43 @@ tfg tool checksum-check ./fixtures/SHA256SUMS</code></pre>
   </p>
 </section>
 
+<section class="section" id="photo-fit">
+  <p class="eyebrow">Fotos</p>
+  <h2>Wie mache ich ein Foto klein genug zum Verschicken?</h2>
+  <p>
+    <code>photo-fit</code> schreibt von jedem Foto eine kleinere Kopie, so klein, wie es ohne
+    sichtbaren Unterschied geht. Deine Fotos bleiben, wie sie sind. Die Kopie von
+    <code>holiday.jpg</code> heißt <code>holiday-smaller.jpg</code> und liegt daneben, die Kopien
+    eines ganzen Ordners kommen in <code>smaller</code> in diesem Ordner. Keine enthält Ort, Datum
+    oder Kamera.
+  </p>
+  <pre><code>tfg tool photo-fit holiday.jpg
+tfg tool photo-fit ./photos --limit 2mb</code></pre>
+  <p>
+    <code>--limit</code> hält jede Kopie unter einer Größe, für ein Formular oder ein Postfach, das
+    größere Dateien ablehnt. Gelesen werden JPG, PNG, WebP, AVIF, JPEG XL, TIFF, BMP und GIF, ein
+    einzelnes Foto oder ein ganzer Ordner. HEIC-Fotos vom iPhone werden abgelehnt, mit einem Hinweis,
+    was stattdessen zu tun ist.
+  </p>
+</section>
+
+<section class="section" id="duplicates">
+  <p class="eyebrow">Kopien</p>
+  <h2>Welche Dateien habe ich mehr als einmal?</h2>
+  <p>
+    <code>duplicates</code> durchsucht Ordner und zeigt die Dateien, deren Inhalt genau gleich ist,
+    egal wie sie heißen, und wie viel Platz ihre Kopien belegen. Ein ganzer Ordner, der zweimal da
+    ist, ist eine Zeile.
+  </p>
+  <pre><code>tfg tool duplicates ./photos
+tfg tool duplicates ./photos ./backup --at_least 1mb</code></pre>
+  <p>
+    Es liest nur, das Löschen der Kopien bleibt dir überlassen. <code>--at_least</code> lässt Kopien
+    weg, die zu klein sind, um eine Rolle zu spielen. Versteckte Dateien, Links und Dateien, die nur
+    in der Cloud liegen, werden ausgelassen und gezählt.
+  </p>
+</section>
+
 <section class="section" id="next">
   <p class="eyebrow">Weiter</p>
   <h2>Wohin es von hier geht</h2>

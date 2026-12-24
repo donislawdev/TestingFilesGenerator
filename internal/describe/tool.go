@@ -23,8 +23,12 @@ type Tool struct {
 
 // ToolInput is one thing a tool works on.
 type ToolInput struct {
-	Name   string `json:"name"`
-	Kind   string `json:"kind"`
+	Name string `json:"name"`
+	Kind string `json:"kind"`
+	// Many is an input that takes several paths. In a request to the server for
+	// assistants they are one value, each path in quotes with a space between.
+	// Added on 2026-12-24, which widens this output.
+	Many   bool   `json:"many,omitempty"`
 	Detail string `json:"detail"`
 }
 
@@ -32,7 +36,7 @@ type ToolInput struct {
 func ToolOf(d tool.Descriptor) Tool {
 	inputs := make([]ToolInput, 0, len(d.Inputs))
 	for _, in := range d.Inputs {
-		inputs = append(inputs, ToolInput{Name: in.Name, Kind: string(in.Kind), Detail: in.Detail})
+		inputs = append(inputs, ToolInput{Name: in.Name, Kind: string(in.Kind), Many: in.Many, Detail: in.Detail})
 	}
 	return Tool{
 		ID: d.ID, Question: d.Question, Detail: d.Detail, Effect: string(d.Effect),

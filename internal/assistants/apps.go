@@ -50,6 +50,11 @@ const Other = "other"
 // 2026-12-07, for Bean Network Tester. Only apps that start the server on this
 // computer are here: one whose servers are reached by an address from its
 // maker's cloud cannot use a program that listens to nothing.
+//
+// Grok Build has the file of Cursor on purpose. Its own documentation names
+// ~/.cursor/mcp.json as the one for every project, read by its window and by its
+// terminal alike (docs.x.ai/build/agents-window/mcp, read on 2026-12-24). The
+// ~/.grok/config.toml it also has is described for the terminal alone.
 func Apps() []App {
 	return []App{
 		{ID: "claude-desktop", Name: "Claude Desktop", shape: sharedJSON},

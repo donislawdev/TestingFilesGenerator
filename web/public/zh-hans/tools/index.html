@@ -220,6 +220,14 @@
       <td><code>checksum-write</code></td>
       <td>以后我怎么知道这些文件一个都没变？</td>
     </tr>
+    <tr>
+      <td><code>duplicates</code></td>
+      <td>哪些文件我有不止一份？</td>
+    </tr>
+    <tr>
+      <td><code>photo-fit</code></td>
+      <td>怎样把照片缩小到可以发送？</td>
+    </tr>
   </tbody>
 </table>
 </div>
@@ -271,6 +279,32 @@ tfg tool checksum installer.msi --expected 9f86d081884c7d659a2feaa0c55ad015a3bf4
 tfg tool checksum-check ./fixtures/SHA256SUMS</code></pre>
   <p>
     它没有列出的文件不会被检查，这与 <code>sha256sum -c</code> 相同。离开该文件夹的路径会被拒绝，而不是被读取。<a href="/zh-hans/sample-files/">示例文件</a>附带一个可以这样检查的 SHA256SUMS。
+  </p>
+</section>
+
+<section class="section" id="photo-fit">
+  <p class="eyebrow">照片</p>
+  <h2>怎样把照片缩小到可以发送？</h2>
+  <p>
+    <code>photo-fit</code> 为每张照片写出一个更小的副本，在看不出差别的前提下尽可能小。您的照片保持原样。<code>holiday.jpg</code> 的副本是同一位置的 <code>holiday-smaller.jpg</code>，整个文件夹的副本放在该文件夹内的 <code>smaller</code> 中。所有副本都不包含位置、日期或相机信息。
+  </p>
+  <pre><code>tfg tool photo-fit holiday.jpg
+tfg tool photo-fit ./photos --limit 2mb</code></pre>
+  <p>
+    <code>--limit</code> 让每个副本都不超过指定的大小，适用于会拒绝更大文件的表单或邮箱。它可以读取 JPG、PNG、WebP、AVIF、JPEG XL、TIFF、BMP 和 GIF，可以是一张照片，也可以是整个文件夹。iPhone 的 HEIC 照片会被拒绝，并说明可以改用什么办法。
+  </p>
+</section>
+
+<section class="section" id="duplicates">
+  <p class="eyebrow">副本</p>
+  <h2>哪些文件我有不止一份？</h2>
+  <p>
+    <code>duplicates</code> 查看各个文件夹，显示内容完全相同的文件（无论叫什么名字），以及这些副本占用的空间。整个文件夹出现两次时，只显示为一行。
+  </p>
+  <pre><code>tfg tool duplicates ./photos
+tfg tool duplicates ./photos ./backup --at_least 1mb</code></pre>
+  <p>
+    它只读取，所以是否删除副本由您决定。<code>--at_least</code> 会略去小到无关紧要的副本。隐藏文件、链接和只存在于云端的文件会被跳过，并给出数量。
   </p>
 </section>
 

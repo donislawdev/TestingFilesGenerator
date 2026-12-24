@@ -91,6 +91,43 @@ tfg tool checksum-check ./fixtures/SHA256SUMS</code></pre>
   </p>
 </section>
 
+<section class="section" id="photo-fit">
+  <p class="eyebrow">Фотографии</p>
+  <h2>Как уменьшить фотографию, чтобы её можно было отправить?</h2>
+  <p>
+    <code>photo-fit</code> записывает уменьшенную копию каждой фотографии, настолько маленькую,
+    насколько это возможно без заметной разницы. Ваши фотографии остаются как есть. Копия
+    <code>holiday.jpg</code> называется <code>holiday-smaller.jpg</code> и лежит рядом, а копии целой
+    папки попадают в <code>smaller</code> внутри этой папки. Ни в одной из них нет места, даты и
+    камеры.
+  </p>
+  <pre><code>tfg tool photo-fit holiday.jpg
+tfg tool photo-fit ./photos --limit 2mb</code></pre>
+  <p>
+    <code>--limit</code> удерживает каждую копию в пределах заданного размера, например для формы или
+    почтового ящика, которые не принимают файлы больше. Читает JPG, PNG, WebP, AVIF, JPEG XL, TIFF,
+    BMP и GIF, одну фотографию или целую папку. Фотографии HEIC с iPhone отклоняются с подсказкой, что
+    сделать вместо этого.
+  </p>
+</section>
+
+<section class="section" id="duplicates">
+  <p class="eyebrow">Копии</p>
+  <h2>Какие файлы у меня есть больше чем в одном экземпляре?</h2>
+  <p>
+    <code>duplicates</code> просматривает папки и показывает файлы с точно одинаковым содержимым, как
+    бы они ни назывались, и место, которое занимают их копии. Целая папка, которая есть дважды,
+    занимает одну строку.
+  </p>
+  <pre><code>tfg tool duplicates ./photos
+tfg tool duplicates ./photos ./backup --at_least 1mb</code></pre>
+  <p>
+    Он только читает, поэтому удалять копии вам предстоит самостоятельно. <code>--at_least</code>
+    пропускает копии, слишком маленькие, чтобы иметь значение. Скрытые файлы, ссылки и файлы, которые
+    есть только в облаке, пропускаются и подсчитываются.
+  </p>
+</section>
+
 <section class="section" id="next">
   <p class="eyebrow">Дальше</p>
   <h2>Куда идти отсюда</h2>

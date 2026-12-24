@@ -90,6 +90,42 @@ tfg tool checksum-check ./fixtures/SHA256SUMS</code></pre>
   </p>
 </section>
 
+<section class="section" id="photo-fit">
+  <p class="eyebrow">Foto's</p>
+  <h2>Hoe maak ik een foto klein genoeg om te versturen?</h2>
+  <p>
+    <code>photo-fit</code> schrijft van elke foto een kleinere kopie, zo klein als kan zonder
+    zichtbaar verschil. Je foto's blijven zoals ze zijn. De kopie van <code>holiday.jpg</code> is
+    <code>holiday-smaller.jpg</code> ernaast, en de kopieën van een hele map komen in
+    <code>smaller</code> in die map. Geen enkele kopie bevat de locatie, datum of camera.
+  </p>
+  <pre><code>tfg tool photo-fit holiday.jpg
+tfg tool photo-fit ./photos --limit 2mb</code></pre>
+  <p>
+    <code>--limit</code> houdt elke kopie onder een bepaalde grootte, voor een formulier of een
+    mailbox die grotere bestanden weigert. Het leest JPG, PNG, WebP, AVIF, JPEG XL, TIFF, BMP en GIF,
+    één foto of een hele map. HEIC-foto's van een iPhone worden geweigerd, met uitleg wat je in plaats
+    daarvan kunt doen.
+  </p>
+</section>
+
+<section class="section" id="duplicates">
+  <p class="eyebrow">Kopieën</p>
+  <h2>Welke bestanden heb ik meer dan één keer?</h2>
+  <p>
+    <code>duplicates</code> doorzoekt mappen en toont de bestanden waarvan de inhoud precies gelijk
+    is, hoe ze ook heten, met de ruimte die hun kopieën innemen. Een hele map die er twee keer staat,
+    is één rij.
+  </p>
+  <pre><code>tfg tool duplicates ./photos
+tfg tool duplicates ./photos ./backup --at_least 1mb</code></pre>
+  <p>
+    Het leest alleen, dus kopieën verwijderen doe je zelf. <code>--at_least</code> laat kopieën weg
+    die te klein zijn om ertoe te doen. Verborgen bestanden, links en bestanden die alleen in de cloud
+    staan, worden overgeslagen en geteld.
+  </p>
+</section>
+
 <section class="section" id="next">
   <p class="eyebrow">Verder</p>
   <h2>Waar je vandaar heen kunt</h2>

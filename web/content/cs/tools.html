@@ -87,6 +87,41 @@ tfg tool checksum-check ./fixtures/SHA256SUMS</code></pre>
   </p>
 </section>
 
+<section class="section" id="photo-fit">
+  <p class="eyebrow">Fotky</p>
+  <h2>Jak zmenším fotku, aby se dala poslat?</h2>
+  <p>
+    <code>photo-fit</code> zapíše menší kopii každé fotky, tak malou, jak to jde bez viditelného
+    rozdílu. Vaše fotky zůstanou, jak jsou. Kopie <code>holiday.jpg</code> je
+    <code>holiday-smaller.jpg</code> hned vedle a kopie celé složky se uloží do <code>smaller</code> v
+    této složce. V žádné není místo, datum ani fotoaparát.
+  </p>
+  <pre><code>tfg tool photo-fit holiday.jpg
+tfg tool photo-fit ./photos --limit 2mb</code></pre>
+  <p>
+    <code>--limit</code> udrží každou kopii pod zadanou velikostí, například pro formulář nebo
+    poštovní schránku, které větší soubory odmítají. Čte JPG, PNG, WebP, AVIF, JPEG XL, TIFF, BMP a
+    GIF, jednu fotku nebo celou složku. Fotky HEIC z iPhonu odmítne a řekne, co udělat místo toho.
+  </p>
+</section>
+
+<section class="section" id="duplicates">
+  <p class="eyebrow">Kopie</p>
+  <h2>Které soubory mám víc než jednou?</h2>
+  <p>
+    <code>duplicates</code> projde složky a ukáže soubory, jejichž obsah je úplně stejný, ať se
+    jmenují jakkoli, i místo, které jejich kopie zabírají. Celá složka, která je tam dvakrát, je jeden
+    řádek.
+  </p>
+  <pre><code>tfg tool duplicates ./photos
+tfg tool duplicates ./photos ./backup --at_least 1mb</code></pre>
+  <p>
+    Pouze čte, takže mazání kopií je na vás. <code>--at_least</code> vynechá kopie, které jsou příliš
+    malé, aby na nich záleželo. Skryté soubory, odkazy a soubory, které jsou jen v cloudu, vynechá a
+    spočítá.
+  </p>
+</section>
+
 <section class="section" id="next">
   <p class="eyebrow">Dál</p>
   <h2>Kam jít odtud</h2>

@@ -184,6 +184,16 @@
     "hash": "sha256-895ba517a993",
     "other": "Choose..."
   },
+  "ButtonChooseFile": {
+    "description": "The words on a button.",
+    "hash": "sha256-92dfdebbbfa2",
+    "other": "Choose file..."
+  },
+  "ButtonChooseFolder": {
+    "description": "The words on a button.",
+    "hash": "sha256-826c7dcddd3c",
+    "other": "Choose folder..."
+  },
   "ButtonCopy": {
     "description": "The words on a button.",
     "hash": "sha256-e21f935f11d7",
@@ -550,6 +560,17 @@
     "hash": "sha256-826478495ba2",
     "other": "{{.Box}} takes a folder. {{.Name}} is a file."
   },
+  "DropTakesFolders": {
+    "description": "Shown in the window. Carries one value, {{.Name}}, which has to stay spelled exactly that way.",
+    "hash": "sha256-51dcf869b891",
+    "other": "Only folders go here. {{.Name}} is a file."
+  },
+  "DropTooMany": {
+    "description": "Shown in the window. One form per number, and a language may need more than the two English has - add them beside these. Carries these values, each of which has to stay spelled exactly that way: {{.Count}}, {{.Most}}.",
+    "hash": "sha256-d7f89ff120e4",
+    "one": "{{.Count}} item was dropped, and at most {{.Most}} can be at once. Drop the folder they are in instead.",
+    "other": "{{.Count}} items were dropped, and at most {{.Most}} can be at once. Drop the folder they are in instead."
+  },
   "FieldAssistantApp": {
     "description": "The name above a box somebody fills in.",
     "hash": "sha256-c2ff583a47e2",
@@ -742,6 +763,11 @@
     "hash": "sha256-67e5c4c4940a",
     "other": "Break the files on purpose."
   },
+  "HintDropEither": {
+    "description": "The line under a field name, saying what the field does.",
+    "hash": "sha256-159a94d6ad2d",
+    "other": "Drop files or folders here, or type their paths, one on a line"
+  },
   "HintDropFile": {
     "description": "The line under a field name, saying what the field does.",
     "hash": "sha256-ac840e97cad5",
@@ -751,6 +777,11 @@
     "description": "The line under a field name, saying what the field does.",
     "hash": "sha256-1b07015c8614",
     "other": "Drop a folder here, or type its path"
+  },
+  "HintDropFolders": {
+    "description": "The line under a field name, saying what the field does.",
+    "hash": "sha256-c42a55377dc2",
+    "other": "Drop folders here, or type their paths, one on a line"
   },
   "HintExpected": {
     "description": "The line under a field name, saying what the field does.",
@@ -1536,6 +1567,12 @@
     "hash": "sha256-c31d578f1544",
     "other": "Does not match: the {{.About}} is {{.Got}} and {{.Wanted}} was expected."
   },
+  "ToolFinding": {
+    "description": "Shown in the window. One form per number, and a language may need more than the two English has - add them beside these. Carries one value, {{.Count}}, which has to stay spelled exactly that way.",
+    "hash": "sha256-fc314f80b273",
+    "one": "Looking through the folders. {{.Count}} file found so far.",
+    "other": "Looking through the folders. {{.Count}} files found so far."
+  },
   "ToolFlag": {
     "description": "Shown in the window. Carries one value, {{.Key}}, which has to stay spelled exactly that way.",
     "hash": "sha256-841ea229d74b",
@@ -1545,6 +1582,11 @@
     "description": "Shown in the window. Carries one value, {{.Tool}}, which has to stay spelled exactly that way.",
     "hash": "sha256-75e45e99f51f",
     "other": "Written as the path after tfg tool {{.Tool}} on the command line."
+  },
+  "ToolInputsWrittenAs": {
+    "description": "Shown in the window. Carries one value, {{.Tool}}, which has to stay spelled exactly that way.",
+    "hash": "sha256-629421c61c35",
+    "other": "Written as the paths after tfg tool {{.Tool}} on the command line. What you drop or choose is added to the list. After a run, the next one starts a new list."
   },
   "ToolListDoesNotMatch": {
     "description": "Shown in the window. Carries one value, {{.About}}, which has to stay spelled exactly that way.",
@@ -1566,6 +1608,12 @@
     "hash": "sha256-16093fa01b04",
     "other": "And {{.More}} more. tfg tool {{.Tool}} lists them all."
   },
+  "ToolMoreRows": {
+    "description": "Shown in the window. One form per number, and a language may need more than the two English has - add them beside these. Carries one value, {{.Count}}, which has to stay spelled exactly that way.",
+    "hash": "sha256-aecbff9277ac",
+    "one": "And {{.Count}} more row. Copy all takes every one.",
+    "other": "And {{.Count}} more rows. Copy all takes every one."
+  },
   "ToolNothingYet": {
     "description": "Shown in the window.",
     "hash": "sha256-6184988bdded",
@@ -1580,6 +1628,11 @@
     "description": "Shown in the window. Carries these values, each of which has to stay spelled exactly that way: {{.Name}}, {{.Value}}.",
     "hash": "sha256-c8b9b00643c2",
     "other": "{{.Name}}  {{.Value}}"
+  },
+  "ToolRowsIn": {
+    "description": "Shown in the window. Carries one value, {{.Folder}}, which has to stay spelled exactly that way.",
+    "hash": "sha256-00431bf7564b",
+    "other": "The files below are in {{.Folder}}"
   },
   "ToolStopped": {
     "description": "Shown in the window.",

@@ -4,6 +4,7 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/container"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
@@ -55,7 +56,11 @@ func (t *Tools) resultObjects(d tool.Descriptor, r *tool.Result) []fyne.CanvasOb
 	// Only when there are rows: an empty grid still stood in the column and
 	// cost the gap above the first note (the stored picture of a check,
 	// 2026-10-05).
-	if len(r.Rows) > 0 {
+	switch {
+	case len(r.Rows) == 0:
+	case d.Tabled():
+		out = append(out, tableObjects(shownTable(d, r.Rows, parts.ResultRowsShown))...)
+	default:
 		rows := parts.Grid()
 		for _, row := range r.Rows {
 			rows.Add(t.resultRow(row))
@@ -82,6 +87,19 @@ func (t *Tools) resultObjects(d tool.Descriptor, r *tool.Result) []fyne.CanvasOb
 		out = append(out, parts.Verdict(tone, said))
 	}
 	return append(out, t.copyAll(d, *r))
+}
+
+// tableObjects is a table of a result, drawn.
+func tableObjects(t resultTable) []fyne.CanvasObject {
+	var out []fyne.CanvasObject
+	if t.folder != "" {
+		out = append(out, parts.Prose(text.ToolRowsIn(core.Shown(t.folder))))
+	}
+	out = append(out, parts.WordTable(t.headings, t.rows, t.paths))
+	if t.more > 0 {
+		out = append(out, parts.Prose(text.ToolMoreRows(t.more)))
+	}
+	return out
 }
 
 // copyAll is the button under a result that puts the whole of it on the

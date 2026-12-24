@@ -89,6 +89,43 @@ tfg tool checksum-check ./fixtures/SHA256SUMS</code></pre>
   </p>
 </section>
 
+<section class="section" id="photo-fit">
+  <p class="eyebrow">Fotoğraflar</p>
+  <h2>Bir fotoğrafı gönderilebilecek kadar nasıl küçültürüm?</h2>
+  <p>
+    <code>photo-fit</code> her fotoğrafın daha küçük bir kopyasını, gözle görülür bir fark olmadan
+    olabildiğince küçük yazar. Fotoğraflarınız olduğu gibi kalır. <code>holiday.jpg</code> dosyasının
+    kopyası hemen yanındaki <code>holiday-smaller.jpg</code> olur, bütün bir klasörün kopyaları ise o
+    klasörün içindeki <code>smaller</code> klasörüne gider. Hiçbiri konum, tarih ya da kamera bilgisi
+    taşımaz.
+  </p>
+  <pre><code>tfg tool photo-fit holiday.jpg
+tfg tool photo-fit ./photos --limit 2mb</code></pre>
+  <p>
+    <code>--limit</code> her kopyayı belirli bir boyutun altında tutar, örneğin daha büyük dosyaları
+    reddeden bir form ya da posta kutusu için. JPG, PNG, WebP, AVIF, JPEG XL, TIFF, BMP ve GIF okur,
+    tek bir fotoğraf ya da bütün bir klasör. iPhone'dan gelen HEIC fotoğraflar, bunun yerine ne
+    yapılacağı söylenerek reddedilir.
+  </p>
+</section>
+
+<section class="section" id="duplicates">
+  <p class="eyebrow">Kopyalar</p>
+  <h2>Hangi dosyalar bende birden fazla kez var?</h2>
+  <p>
+    <code>duplicates</code> klasörleri tarar ve adları ne olursa olsun içeriği tamamen aynı olan
+    dosyaları, kopyalarının kapladığı yerle birlikte gösterir. İki kez bulunan bütün bir klasör tek
+    satırdır.
+  </p>
+  <pre><code>tfg tool duplicates ./photos
+tfg tool duplicates ./photos ./backup --at_least 1mb</code></pre>
+  <p>
+    Yalnızca okur, kopyaları silmek size kalır. <code>--at_least</code> önemsenmeyecek kadar küçük
+    kopyaları dışarıda bırakır. Gizli dosyalar, bağlantılar ve yalnızca bulutta duran dosyalar atlanır
+    ve sayılır.
+  </p>
+</section>
+
 <section class="section" id="next">
   <p class="eyebrow">Sonraki</p>
   <h2>Buradan nereye gidilir</h2>

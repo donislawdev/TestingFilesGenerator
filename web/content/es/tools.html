@@ -89,6 +89,42 @@ tfg tool checksum-check ./fixtures/SHA256SUMS</code></pre>
   </p>
 </section>
 
+<section class="section" id="photo-fit">
+  <p class="eyebrow">Fotos</p>
+  <h2>¿Cómo reduzco una foto lo suficiente para enviarla?</h2>
+  <p>
+    <code>photo-fit</code> escribe una copia más pequeña de cada foto, tan pequeña como sea posible
+    sin una diferencia visible. Tus fotos quedan como están. La copia de <code>holiday.jpg</code> es
+    <code>holiday-smaller.jpg</code>, a su lado, y las copias de una carpeta entera van a
+    <code>smaller</code>, dentro de esa carpeta. Ninguna lleva la ubicación, la fecha ni la cámara.
+  </p>
+  <pre><code>tfg tool photo-fit holiday.jpg
+tfg tool photo-fit ./photos --limit 2mb</code></pre>
+  <p>
+    <code>--limit</code> mantiene cada copia por debajo de un tamaño, para un formulario o un buzón
+    que rechaza archivos más grandes. Lee JPG, PNG, WebP, AVIF, JPEG XL, TIFF, BMP y GIF, una sola
+    foto o una carpeta entera. Las fotos HEIC de un iPhone se rechazan indicando qué hacer en su
+    lugar.
+  </p>
+</section>
+
+<section class="section" id="duplicates">
+  <p class="eyebrow">Copias</p>
+  <h2>¿Qué archivos tengo más de una vez?</h2>
+  <p>
+    <code>duplicates</code> recorre carpetas y muestra los archivos cuyo contenido es exactamente el
+    mismo, se llamen como se llamen, con el espacio que ocupan sus copias. Una carpeta entera que está
+    dos veces es una sola fila.
+  </p>
+  <pre><code>tfg tool duplicates ./photos
+tfg tool duplicates ./photos ./backup --at_least 1mb</code></pre>
+  <p>
+    Solo lee, así que borrar las copias queda en tus manos. <code>--at_least</code> deja fuera las
+    copias demasiado pequeñas para importar. Los archivos ocultos, los enlaces y los archivos que solo
+    están en la nube se omiten y se cuentan.
+  </p>
+</section>
+
 <section class="section" id="next">
   <p class="eyebrow">Siguiente</p>
   <h2>A dónde ir desde aquí</h2>

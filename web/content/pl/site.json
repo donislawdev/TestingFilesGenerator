@@ -446,7 +446,9 @@
     "checksum-check": "Czy każdy plik jest wciąż taki, jak podaje jego plik sum kontrolnych?",
     "checksum-write": "Jak później poznam, że żaden z tych plików się nie zmienił?",
     "api-judge": "Czy moje API odpowiedziało na każdy plik tak, jak oczekuje manifest?",
-    "api-requests": "Jak wysłać wszystkie te pliki do mojego API?"
+    "api-requests": "Jak wysłać wszystkie te pliki do mojego API?",
+    "duplicates": "Które pliki mam więcej niż raz?",
+    "photo-fit": "Jak zmniejszyć zdjęcie, żeby dało się je wysłać?"
   },
   "docs": {
     "guides": {

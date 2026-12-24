@@ -91,6 +91,42 @@ tfg tool checksum-check ./fixtures/SHA256SUMS</code></pre>
   </p>
 </section>
 
+<section class="section" id="photo-fit">
+  <p class="eyebrow">Foto</p>
+  <h2>Come rendo una foto abbastanza leggera da inviare?</h2>
+  <p>
+    <code>photo-fit</code> scrive una copia più leggera di ogni foto, piccola quanto si può senza una
+    differenza visibile. Le tue foto restano come sono. La copia di <code>holiday.jpg</code> è
+    <code>holiday-smaller.jpg</code>, accanto alla foto, e le copie di una cartella intera vanno in
+    <code>smaller</code>, dentro quella cartella. Nessuna contiene luogo, data o fotocamera.
+  </p>
+  <pre><code>tfg tool photo-fit holiday.jpg
+tfg tool photo-fit ./photos --limit 2mb</code></pre>
+  <p>
+    <code>--limit</code> tiene ogni copia sotto una certa dimensione, per un modulo o una casella di
+    posta che rifiuta file più grandi. Legge JPG, PNG, WebP, AVIF, JPEG XL, TIFF, BMP e GIF, una sola
+    foto o un'intera cartella. Le foto HEIC di un iPhone vengono rifiutate, con l'indicazione di cosa
+    fare invece.
+  </p>
+</section>
+
+<section class="section" id="duplicates">
+  <p class="eyebrow">Copie</p>
+  <h2>Quali file ho più di una volta?</h2>
+  <p>
+    <code>duplicates</code> esamina le cartelle e mostra i file il cui contenuto è esattamente lo
+    stesso, comunque si chiamino, con lo spazio che occupano le loro copie. Un'intera cartella
+    presente due volte è una sola riga.
+  </p>
+  <pre><code>tfg tool duplicates ./photos
+tfg tool duplicates ./photos ./backup --at_least 1mb</code></pre>
+  <p>
+    Legge soltanto, quindi eliminare le copie spetta a te. <code>--at_least</code> tralascia le copie
+    troppo piccole per contare. I file nascosti, i collegamenti e i file che sono solo nel cloud
+    vengono saltati e contati.
+  </p>
+</section>
+
 <section class="section" id="next">
   <p class="eyebrow">Avanti</p>
   <h2>Dove andare da qui</h2>

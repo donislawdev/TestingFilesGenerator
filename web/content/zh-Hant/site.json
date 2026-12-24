@@ -446,7 +446,9 @@
     "checksum-check": "每個檔案是否仍與總和檢查碼檔案所記錄的相符？",
     "checksum-write": "之後我要怎麼知道這些檔案一個都沒變？",
     "api-judge": "我的 API 對每個檔案的回應是否符合清單的預期?",
-    "api-requests": "如何把這些檔案全部傳送到我的 API?"
+    "api-requests": "如何把這些檔案全部傳送到我的 API?",
+    "duplicates": "哪些檔案我有不只一份？",
+    "photo-fit": "怎樣把照片縮小到可以傳送？"
   },
   "docs": {
     "guides": {

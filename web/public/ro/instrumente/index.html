@@ -228,6 +228,14 @@
       <td><code>checksum-write</code></td>
       <td>Cum voi ști mai târziu că niciunul dintre aceste fișiere nu s-a schimbat?</td>
     </tr>
+    <tr>
+      <td><code>duplicates</code></td>
+      <td>Ce fișiere am de mai multe ori?</td>
+    </tr>
+    <tr>
+      <td><code>photo-fit</code></td>
+      <td>Cum fac o poză destul de mică pentru a o trimite?</td>
+    </tr>
   </tbody>
 </table>
 </div>
@@ -293,6 +301,42 @@ tfg tool checksum-check ./fixtures/SHA256SUMS</code></pre>
     cale care iese din folder este refuzată în loc să fie citită.
     <a href="/ro/fisiere-de-exemplu/">Fișierele de exemplu</a> vin cu un SHA256SUMS pe care îl poți
     verifica așa.
+  </p>
+</section>
+
+<section class="section" id="photo-fit">
+  <p class="eyebrow">Poze</p>
+  <h2>Cum fac o poză destul de mică pentru a o trimite?</h2>
+  <p>
+    <code>photo-fit</code> scrie o copie mai mică a fiecărei poze, atât de mică pe cât se poate fără o
+    diferență vizibilă. Pozele tale rămân așa cum sunt. Copia lui <code>holiday.jpg</code> este
+    <code>holiday-smaller.jpg</code>, lângă ea, iar copiile unui folder întreg ajung în
+    <code>smaller</code>, în acel folder. Niciuna nu conține locul, data sau aparatul foto.
+  </p>
+  <pre><code>tfg tool photo-fit holiday.jpg
+tfg tool photo-fit ./photos --limit 2mb</code></pre>
+  <p>
+    <code>--limit</code> ține fiecare copie sub o anumită dimensiune, pentru un formular sau o căsuță
+    de e-mail care refuză fișiere mai mari. Citește JPG, PNG, WebP, AVIF, JPEG XL, TIFF, BMP și GIF, o
+    singură poză sau un folder întreg. Pozele HEIC de pe un iPhone sunt refuzate, cu indicația a ceea
+    ce poți face în schimb.
+  </p>
+</section>
+
+<section class="section" id="duplicates">
+  <p class="eyebrow">Copii</p>
+  <h2>Ce fișiere am de mai multe ori?</h2>
+  <p>
+    <code>duplicates</code> parcurge foldere și arată fișierele al căror conținut este exact același,
+    oricum s-ar numi, împreună cu spațiul pe care îl ocupă copiile lor. Un folder întreg care există
+    de două ori este un singur rând.
+  </p>
+  <pre><code>tfg tool duplicates ./photos
+tfg tool duplicates ./photos ./backup --at_least 1mb</code></pre>
+  <p>
+    Doar citește, așa că ștergerea copiilor rămâne în seama ta. <code>--at_least</code> lasă deoparte
+    copiile prea mici ca să conteze. Fișierele ascunse, linkurile și fișierele care sunt doar în cloud
+    sunt omise și numărate.
   </p>
 </section>
 

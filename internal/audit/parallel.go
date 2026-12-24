@@ -64,6 +64,12 @@ import (
 // read is an answer of one, never a stop, and the tool decides afterwards
 // what the answers come to. The goroutines stay in this file.
 func InOrder[T any](ctx context.Context, n int, one func(i int, scratch []byte) T) ([]T, error) {
+	return InOrderBy(ctx, core.Workers(n), n, one)
+}
+
+// InOrderBy is InOrder with the number of goroutines given, for work a disk
+// slows down when it is asked for many files at once.
+func InOrderBy[T any](ctx context.Context, workers, n int, one func(i int, scratch []byte) T) ([]T, error) {
 	out := make([]T, n)
 	done := make([]bool, n)
 
@@ -77,7 +83,7 @@ func InOrder[T any](ctx context.Context, n int, one func(i int, scratch []byte) 
 		defer wg.Done()
 		drain(ctx, &next, out, done, one)
 	}
-	for w := core.Workers(n); w > 0; w-- {
+	for w := min(workers, n); w > 0; w-- {
 		wg.Add(1)
 		go work()
 	}

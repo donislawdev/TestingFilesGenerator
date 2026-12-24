@@ -13,6 +13,7 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/assistants"
 	"github.com/donislawdev/TestingFilesGenerator/internal/audit"
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
@@ -42,6 +43,12 @@ func mcpPathCalls(c *mcpClient) map[string]func(path string) (tool string, argum
 		},
 		"inspect_files.inputs": func(p string) (string, map[string]any) {
 			return "inspect_files", map[string]any{"tool": "checksum", "inputs": map[string]any{"file": p}}
+		},
+		"inspect_files.inputs, the second of a list": func(p string) (string, map[string]any) {
+			return "inspect_files", map[string]any{"tool": "duplicates", "inputs": map[string]any{"folders": core.JoinPaths([]string{"set", p})}}
+		},
+		"run_writing_tool.inputs, the second of a list": func(p string) (string, map[string]any) {
+			return "run_writing_tool", map[string]any{"tool": "photo-fit", "inputs": map[string]any{"photos": core.JoinPaths([]string{"set", p, "set"})}}
 		},
 		"run_writing_tool.inputs": func(p string) (string, map[string]any) {
 			return "run_writing_tool", map[string]any{"tool": "checksum-write", "inputs": map[string]any{"folder": p}}

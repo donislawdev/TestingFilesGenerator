@@ -545,6 +545,8 @@ tfg tool checksum <file> [--algorithm sha256] [--expected <checksum>] [--json]
 tfg tool checksum-write <folder> [--algorithm sha256] [--json]
 tfg tool checksum-check <checksum_file> [--json]
 tfg tool archive-scan <archive> [--unpacked_limit <size>] [--json]
+tfg tool duplicates <folders>... [--kind all] [--at_least <size>] [--hidden skip] [--json]
+tfg tool photo-fit <photos>... [--limit <size>] [--longest_side <px>] [--save_as same] [--json]
 tfg tool api-requests <manifest> --url <address> [--target curl] [--method POST] [--json]
 tfg tool api-judge <manifest> <results> [--json]
 ```
@@ -575,6 +577,29 @@ are held, or one this tool does not read, is reported as not checked.
 that, counting the archives inside. Safe ends with code 0, anything found with
 7. A report lists 100 findings of each kind and counts the rest, and what the
 tool holds in memory has a ceiling whatever the archive holds.
+
+`duplicates` looks through folders and shows the files whose content is exactly
+the same, whatever they are called, with the space their copies take. A whole
+folder that is there twice is one row. It only reads, so removing copies is up
+to you. Hidden files, links, empty files and files that are only in the cloud
+are left out and counted. A file that cannot be read is named, and the run then
+ends with exit code 8. `--kind pictures` looks at pictures alone, and
+`--at_least 1mb` shows only the copies that take real space. On a Mac, a copy
+made in Finder can share its space with the original, so removing it may free
+less than the table says.
+
+`photo-fit` writes a smaller copy of each photo, and the photos stay as they
+are. The copy of `holiday.jpg` is `holiday-smaller.jpg` beside it, and the
+copies of a whole folder go into `smaller` in that folder. A name that is taken
+gets a number, such as `smaller-2`. With no settings each copy is as small as
+it goes without a difference you would see. `--limit 2mb` keeps every copy
+under a size, for a form or a mailbox that refuses larger ones, and
+`--longest_side 1920` keeps its longer side to that many pixels. It reads JPG,
+PNG, WebP, AVIF, JPEG XL, TIFF, BMP and GIF, and writes JPG, PNG, AVIF or JPEG
+XL, chosen with `--save_as`. The copies carry no location, date or camera.
+HEIC, camera RAW and HDR photos, and files with more than one picture, are
+refused with what to do instead. A photo that cannot be read is named, and the
+run then ends with exit code 8. Nothing leaves your computer.
 
 `api-requests` writes the requests that send the files a manifest lists to
 your API, for curl, Postman, Bruno, k6 or JMeter. It sends nothing itself, and

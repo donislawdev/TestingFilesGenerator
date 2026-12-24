@@ -220,6 +220,14 @@
       <td><code>checksum-write</code></td>
       <td>これらのファイルがどれも変わっていないことを、後でどう確かめればよいでしょうか。</td>
     </tr>
+    <tr>
+      <td><code>duplicates</code></td>
+      <td>複数ある同じファイルはどれでしょうか。</td>
+    </tr>
+    <tr>
+      <td><code>photo-fit</code></td>
+      <td>写真を送れる大きさまで小さくするには、どうすればよいでしょうか。</td>
+    </tr>
   </tbody>
 </table>
 </div>
@@ -271,6 +279,32 @@ tfg tool checksum installer.msi --expected 9f86d081884c7d659a2feaa0c55ad015a3bf4
 tfg tool checksum-check ./fixtures/SHA256SUMS</code></pre>
   <p>
     載っていないファイルは<code>sha256sum -c</code>と同じく確認しません。フォルダーの外に出るパスは、読まずに拒否します。<a href="/ja/sample-files/">サンプルファイル</a>には、この方法で確認できるSHA256SUMSが付いています。
+  </p>
+</section>
+
+<section class="section" id="photo-fit">
+  <p class="eyebrow">写真</p>
+  <h2>写真を送れる大きさまで小さくするには、どうすればよいでしょうか。</h2>
+  <p>
+    <code>photo-fit</code>は、写真ごとに小さいコピーを書き込みます。見た目の違いが分からない範囲で、できるだけ小さくします。元の写真はそのまま残ります。<code>holiday.jpg</code>のコピーは同じ場所の<code>holiday-smaller.jpg</code>になり、フォルダー全体のコピーはそのフォルダーの中の<code>smaller</code>に入ります。どのコピーにも場所、日付、カメラの情報は含まれません。
+  </p>
+  <pre><code>tfg tool photo-fit holiday.jpg
+tfg tool photo-fit ./photos --limit 2mb</code></pre>
+  <p>
+    <code>--limit</code>は、すべてのコピーを指定したサイズ以下に収めます。それより大きいファイルを拒否するフォームやメールボックスに使えます。読み取れるのはJPG、PNG、WebP、AVIF、JPEG XL、TIFF、BMP、GIFで、1枚の写真でもフォルダー全体でもかまいません。iPhoneのHEIC写真は、代わりにどうすればよいかを示して拒否します。
+  </p>
+</section>
+
+<section class="section" id="duplicates">
+  <p class="eyebrow">コピー</p>
+  <h2>複数ある同じファイルはどれでしょうか。</h2>
+  <p>
+    <code>duplicates</code>は、フォルダーの中を調べ、名前に関係なく内容がまったく同じファイルと、そのコピーが占める容量を表示します。フォルダー全体が2つある場合は、1行にまとめます。
+  </p>
+  <pre><code>tfg tool duplicates ./photos
+tfg tool duplicates ./photos ./backup --at_least 1mb</code></pre>
+  <p>
+    読み取るだけなので、コピーを削除するかどうかは自分で決められます。<code>--at_least</code>は、気にする必要のない小さなコピーを省きます。隠しファイル、リンク、クラウドにしかないファイルは対象から外し、その数を示します。
   </p>
 </section>
 

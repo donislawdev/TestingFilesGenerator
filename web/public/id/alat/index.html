@@ -228,6 +228,14 @@
       <td><code>checksum-write</code></td>
       <td>Bagaimana nanti saya tahu bahwa tidak satu pun dari file ini berubah?</td>
     </tr>
+    <tr>
+      <td><code>duplicates</code></td>
+      <td>File apa saja yang saya miliki lebih dari satu?</td>
+    </tr>
+    <tr>
+      <td><code>photo-fit</code></td>
+      <td>Bagaimana membuat foto cukup kecil untuk dikirim?</td>
+    </tr>
   </tbody>
 </table>
 </div>
@@ -293,6 +301,42 @@ tfg tool checksum-check ./fixtures/SHA256SUMS</code></pre>
     File yang tidak tercantum tidak diperiksa, sama seperti <code>sha256sum -c</code>, dan path yang
     keluar dari folder ditolak alih-alih dibaca. <a href="/id/contoh-file/">Contoh file</a> disertai
     SHA256SUMS yang bisa Anda periksa dengan cara ini.
+  </p>
+</section>
+
+<section class="section" id="photo-fit">
+  <p class="eyebrow">Foto</p>
+  <h2>Bagaimana membuat foto cukup kecil untuk dikirim?</h2>
+  <p>
+    <code>photo-fit</code> menulis salinan yang lebih kecil dari setiap foto, sekecil mungkin tanpa
+    perbedaan yang terlihat. Foto Anda tetap seperti semula. Salinan <code>holiday.jpg</code> adalah
+    <code>holiday-smaller.jpg</code> di sebelahnya, dan salinan dari satu folder utuh masuk ke
+    <code>smaller</code> di dalam folder itu. Tidak satu pun membawa lokasi, tanggal, atau kamera.
+  </p>
+  <pre><code>tfg tool photo-fit holiday.jpg
+tfg tool photo-fit ./photos --limit 2mb</code></pre>
+  <p>
+    <code>--limit</code> menjaga setiap salinan di bawah ukuran tertentu, untuk formulir atau kotak
+    surat yang menolak file lebih besar. Alat ini membaca JPG, PNG, WebP, AVIF, JPEG XL, TIFF, BMP,
+    dan GIF, satu foto atau seluruh folder. Foto HEIC dari iPhone ditolak disertai petunjuk apa yang
+    harus dilakukan sebagai gantinya.
+  </p>
+</section>
+
+<section class="section" id="duplicates">
+  <p class="eyebrow">Salinan</p>
+  <h2>File apa saja yang saya miliki lebih dari satu?</h2>
+  <p>
+    <code>duplicates</code> menelusuri folder dan menampilkan file yang isinya persis sama, apa pun
+    namanya, beserta ruang yang dipakai salinannya. Seluruh folder yang ada dua kali menjadi satu
+    baris.
+  </p>
+  <pre><code>tfg tool duplicates ./photos
+tfg tool duplicates ./photos ./backup --at_least 1mb</code></pre>
+  <p>
+    Alat ini hanya membaca, jadi menghapus salinan terserah Anda. <code>--at_least</code> mengabaikan
+    salinan yang terlalu kecil untuk diperhitungkan. File tersembunyi, tautan, dan file yang hanya ada
+    di cloud dilewati dan dihitung.
   </p>
 </section>
 

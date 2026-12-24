@@ -446,7 +446,9 @@
     "checksum-check": "Apakah setiap file masih sesuai dengan yang dinyatakan file checksum-nya?",
     "checksum-write": "Bagaimana nanti saya tahu bahwa tidak satu pun dari file ini berubah?",
     "api-judge": "Apakah API saya menjawab setiap file seperti yang diharapkan manifes?",
-    "api-requests": "Bagaimana cara mengirim semua file ini ke API saya?"
+    "api-requests": "Bagaimana cara mengirim semua file ini ke API saya?",
+    "duplicates": "File apa saja yang saya miliki lebih dari satu?",
+    "photo-fit": "Bagaimana membuat foto cukup kecil untuk dikirim?"
   },
   "docs": {
     "guides": {

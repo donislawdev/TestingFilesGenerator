@@ -554,6 +554,16 @@
     "hash": "sha256-e3ef0df74b3e",
     "other": "tilde"
   },
+  "Choice.dimensions.keep": {
+    "description": "One entry of the dimensions list, as the list shows it. A recipe and the command line write keep, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-6ca7ea2feefc",
+    "other": "keep"
+  },
+  "Choice.dimensions.shrink": {
+    "description": "One entry of the dimensions list, as the list shows it. A recipe and the command line write shrink, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-66b490dd6005",
+    "other": "shrink"
+  },
   "Choice.direction.credits": {
     "description": "One entry of the direction list, as the list shows it. A recipe and the command line write credits, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-be379a30f1aa",
@@ -1324,6 +1334,16 @@
     "hash": "sha256-941b7ecd47e5",
     "other": "utf8"
   },
+  "Choice.hidden.include": {
+    "description": "One entry of the hidden list, as the list shows it. A recipe and the command line write include, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-c0cbff04cc90",
+    "other": "include"
+  },
+  "Choice.hidden.skip": {
+    "description": "One entry of the hidden list, as the list shows it. A recipe and the command line write skip, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-42e93b9bb77d",
+    "other": "skip"
+  },
   "Choice.id_encoding.base64": {
     "description": "One entry of the id_encoding list, as the list shows it. A recipe and the command line write base64, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-371a286d5872",
@@ -1423,6 +1443,31 @@
     "description": "One entry of the key_case list, as the list shows it. A recipe and the command line write snake, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-ffdf29cd20be",
     "other": "snake_case"
+  },
+  "Choice.kind.all": {
+    "description": "One entry of the kind list, as the list shows it. A recipe and the command line write all, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-5ef5ef0364b6",
+    "other": "all"
+  },
+  "Choice.kind.documents": {
+    "description": "One entry of the kind list, as the list shows it. A recipe and the command line write documents, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-9b16b44d0e0a",
+    "other": "documents"
+  },
+  "Choice.kind.music": {
+    "description": "One entry of the kind list, as the list shows it. A recipe and the command line write music, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-80f189984e5c",
+    "other": "music"
+  },
+  "Choice.kind.pictures": {
+    "description": "One entry of the kind list, as the list shows it. A recipe and the command line write pictures, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-752f502ee3ac",
+    "other": "pictures"
+  },
+  "Choice.kind.videos": {
+    "description": "One entry of the kind list, as the list shows it. A recipe and the command line write videos, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-26760e7ce5a5",
+    "other": "videos"
   },
   "Choice.large_numbers.number": {
     "description": "One entry of the large_numbers list, as the list shows it. A recipe and the command line write number, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -2288,6 +2333,31 @@
     "description": "One entry of the rotate list, as the list shows it. A recipe and the command line write 90, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
     "hash": "sha256-cd38ccdf1e9a",
     "other": "90 degrees"
+  },
+  "Choice.save_as.avif": {
+    "description": "One entry of the save_as list, as the list shows it. A recipe and the command line write avif, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-2f47c57aae31",
+    "other": "avif"
+  },
+  "Choice.save_as.jpg": {
+    "description": "One entry of the save_as list, as the list shows it. A recipe and the command line write jpg, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-f8146b6cb496",
+    "other": "jpg"
+  },
+  "Choice.save_as.jxl": {
+    "description": "One entry of the save_as list, as the list shows it. A recipe and the command line write jxl, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-87953914d2ad",
+    "other": "jxl"
+  },
+  "Choice.save_as.png": {
+    "description": "One entry of the save_as list, as the list shows it. A recipe and the command line write png, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-8f8cbb7dcf46",
+    "other": "png"
+  },
+  "Choice.save_as.same": {
+    "description": "One entry of the save_as list, as the list shows it. A recipe and the command line write same, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
+    "hash": "sha256-0967115f2813",
+    "other": "same"
   },
   "Choice.sec_code.ccd": {
     "description": "One entry of the sec_code list, as the list shows it. A recipe and the command line write ccd, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -4269,6 +4339,41 @@
     "hash": "sha256-d2a5105f8783",
     "other": "The checksum the file should have. The algorithm is told from its length, and worked out even when it is not chosen above."
   },
+  "Detail.tool/duplicates.at_least": {
+    "description": "The sentence under the at_least setting of the duplicates tool, after what it takes.",
+    "hash": "sha256-22ec20a6efdf",
+    "other": "Copies smaller than this are not shown. Set 1mb to see only the ones that take real space."
+  },
+  "Detail.tool/duplicates.hidden": {
+    "description": "The sentence under the hidden setting of the duplicates tool, after what it takes.",
+    "hash": "sha256-205ae4eec6f3",
+    "other": "Hidden files and folders belong to programs, which often keep the same file twice on purpose. They are left out unless you include them."
+  },
+  "Detail.tool/duplicates.kind": {
+    "description": "The sentence under the kind setting of the duplicates tool, after what it takes.",
+    "hash": "sha256-cda0e8a58b41",
+    "other": "Which files to look at, told by the ending of the name."
+  },
+  "Detail.tool/photo-fit.dimensions": {
+    "description": "The sentence under the dimensions setting of the photo-fit tool, after what it takes.",
+    "hash": "sha256-9d866ebad819",
+    "other": "What may give way to get under the limit. shrink makes the photo smaller in pixels before it starts to look bad. keep holds the width and height, and the photo may come out blurred."
+  },
+  "Detail.tool/photo-fit.limit": {
+    "description": "The sentence under the limit setting of the photo-fit tool, after what it takes.",
+    "hash": "sha256-3936cb7246d8",
+    "other": "The largest the new file may be, such as 100kb or 2mb. Leave it empty to make each photo as small as it goes without a visible difference."
+  },
+  "Detail.tool/photo-fit.longest_side": {
+    "description": "The sentence under the longest_side setting of the photo-fit tool, after what it takes.",
+    "hash": "sha256-ccb833ebd397",
+    "other": "The new photo is no longer than this on its longer side. Leave it empty to set no such limit. A smaller photo is never made larger."
+  },
+  "Detail.tool/photo-fit.save_as": {
+    "description": "The sentence under the save_as setting of the photo-fit tool, after what it takes.",
+    "hash": "sha256-6610a71940d8",
+    "other": "The kind of file to write. same keeps JPG, PNG, AVIF and JPEG XL as they are, and turns the others into JPG or PNG. JPG opens everywhere, and AVIF is the smallest."
+  },
   "Format.avif": {
     "description": "What the avif format is called, beside its id in a list of formats. The name of a standard stays as it is - only a name that describes the file is translated.",
     "hash": "sha256-96d7c99ae908",
@@ -4624,6 +4729,16 @@
     "hash": "sha256-a87fb4cce79e",
     "other": "The file to work out the checksums of. It is only read."
   },
+  "Input.duplicates.folders": {
+    "description": "The sentence under the folders box of the duplicates tool.",
+    "hash": "sha256-e75fd3051f36",
+    "other": "One folder or several, looked through with every folder in them. Two folders are compared with each other as well."
+  },
+  "Input.photo-fit.photos": {
+    "description": "The sentence under the photos box of the photo-fit tool.",
+    "hash": "sha256-2ae6e687e8c0",
+    "other": "One photo or several, or a folder with every folder in it. JPG, PNG, WebP, AVIF, JPEG XL, TIFF, BMP and GIF are read."
+  },
   "Joint.format/avif.width.height": {
     "description": "Why width times height of the avif format have a ceiling, at the end of the note under the two, after the word because.",
     "hash": "sha256-269a6c476761",
@@ -4668,6 +4783,11 @@
     "description": "What a tool works on, as a word, in a refusal that one was not given: no file was given.",
     "hash": "sha256-3b9c358f36f0",
     "other": "file"
+  },
+  "Kind.file or folder": {
+    "description": "What a tool works on, as a word, in a refusal that one was not given: no file was given.",
+    "hash": "sha256-3da6a35a9e2c",
+    "other": "file or folder"
   },
   "Kind.folder": {
     "description": "What a tool works on, as a word, in a refusal that one was not given: no file was given.",
@@ -4718,6 +4838,11 @@
     "description": "The name beside the box of a setting a recipe writes as assignment.",
     "hash": "sha256-436f1592b229",
     "other": "Between key and value"
+  },
+  "Label.at_least": {
+    "description": "The name beside the box of a setting a recipe writes as at_least.",
+    "hash": "sha256-3251982cbfa9",
+    "other": "At least"
   },
   "Label.attachment_format": {
     "description": "The name beside the box of a setting a recipe writes as attachment_format.",
@@ -4909,6 +5034,11 @@
     "hash": "sha256-458b73d1c8f5",
     "other": "Write repeated values once"
   },
+  "Label.dimensions": {
+    "description": "The name beside the box of a setting a recipe writes as dimensions.",
+    "hash": "sha256-914182d5e25f",
+    "other": "Dimensions"
+  },
   "Label.direction": {
     "description": "The name beside the box of a setting a recipe writes as direction.",
     "hash": "sha256-34b83948f169",
@@ -5059,6 +5189,11 @@
     "hash": "sha256-74ccd4330384",
     "other": "Folder"
   },
+  "Label.folders": {
+    "description": "The name beside the box of what the duplicates tool works on.",
+    "hash": "sha256-c4d6bb200f4c",
+    "other": "Folders"
+  },
   "Label.foreground": {
     "description": "The name beside the box of a setting a recipe writes as foreground.",
     "hash": "sha256-ad4e241834ec",
@@ -5129,6 +5264,11 @@
     "hash": "sha256-bfe2eca40179",
     "other": "Height"
   },
+  "Label.hidden": {
+    "description": "The name beside the box of a setting a recipe writes as hidden.",
+    "hash": "sha256-7e6fefff0f0a",
+    "other": "Hidden"
+  },
   "Label.holes": {
     "description": "The name beside the box of a setting a recipe writes as holes.",
     "hash": "sha256-158a3b71a54c",
@@ -5194,6 +5334,11 @@
     "hash": "sha256-8bfdb93cafaa",
     "other": "Keywords"
   },
+  "Label.kind": {
+    "description": "The name beside the box of a setting a recipe writes as kind.",
+    "hash": "sha256-f5387f9bb6ed",
+    "other": "Kind"
+  },
   "Label.large_numbers": {
     "description": "The name beside the box of a setting a recipe writes as large_numbers.",
     "hash": "sha256-428384dda8c4",
@@ -5233,6 +5378,11 @@
     "description": "The name beside the box of a setting a recipe writes as links.",
     "hash": "sha256-9024c197d849",
     "other": "Links"
+  },
+  "Label.longest_side": {
+    "description": "The name beside the box of a setting a recipe writes as longest_side.",
+    "hash": "sha256-259ee19459af",
+    "other": "Longest side"
   },
   "Label.manifest": {
     "description": "The name beside the box of what the api-requests tool works on.",
@@ -5374,6 +5524,11 @@
     "hash": "sha256-d84eebada93e",
     "other": "Photo"
   },
+  "Label.photos": {
+    "description": "The name beside the box of what the photo-fit tool works on.",
+    "hash": "sha256-5e3147ab51e0",
+    "other": "Photos"
+  },
   "Label.picture_data": {
     "description": "The name beside the box of a setting a recipe writes as picture_data.",
     "hash": "sha256-b13e9c47f34a",
@@ -5473,6 +5628,11 @@
     "description": "The name beside the box of a setting a recipe writes as sample_rate.",
     "hash": "sha256-218e0d43275e",
     "other": "Sample rate"
+  },
+  "Label.save_as": {
+    "description": "The name beside the box of a setting a recipe writes as save_as.",
+    "hash": "sha256-60af8a30e5e6",
+    "other": "Save as"
   },
   "Label.sec_code": {
     "description": "The name beside the box of a setting a recipe writes as sec_code.",
@@ -6309,6 +6469,246 @@
     "hash": "sha256-f7c87f2771e3",
     "other": "Is this file the one it claims to be?"
   },
+  "Tool.duplicates.Column.changed": {
+    "description": "The heading of a column in the table of results of the duplicates tool. Short, the table is narrow.",
+    "hash": "sha256-2a6141e43be0",
+    "other": "Changed"
+  },
+  "Tool.duplicates.Column.copies": {
+    "description": "The heading of a column in the table of results of the duplicates tool. Short, the table is narrow.",
+    "hash": "sha256-c95a7105b666",
+    "other": "Copies"
+  },
+  "Tool.duplicates.Column.each": {
+    "description": "The heading of a column in the table of results of the duplicates tool. Short, the table is narrow.",
+    "hash": "sha256-7f6356b669bf",
+    "other": "Size of one"
+  },
+  "Tool.duplicates.Column.to_free": {
+    "description": "The heading of a column in the table of results of the duplicates tool. Short, the table is narrow.",
+    "hash": "sha256-7dbd22327ba9",
+    "other": "To free"
+  },
+  "Tool.duplicates.Column.where": {
+    "description": "The heading of a column in the table of results of the duplicates tool. Short, the table is narrow.",
+    "hash": "sha256-1daaa38f33cd",
+    "other": "Where"
+  },
+  "Tool.duplicates.Conclusion.none": {
+    "description": "The answer a run of the duplicates tool comes to, shown under the lines of its result.",
+    "hash": "sha256-82838e4eb828",
+    "other": "No two of these files are the same."
+  },
+  "Tool.duplicates.Conclusion.none_read": {
+    "description": "The answer a run of the duplicates tool comes to, shown under the lines of its result.",
+    "hash": "sha256-413a5e4b7856",
+    "other": "No two of the files that could be read are the same."
+  },
+  "Tool.duplicates.Conclusion.nothing": {
+    "description": "The answer a run of the duplicates tool comes to, shown under the lines of its result.",
+    "hash": "sha256-06dcd21ca93a",
+    "other": "There was no file to compare."
+  },
+  "Tool.duplicates.Conclusion.only_small": {
+    "description": "The answer a run of the duplicates tool comes to, shown under the lines of its result.",
+    "hash": "sha256-ac706f950298",
+    "other": "Every copy found is smaller than the size you set."
+  },
+  "Tool.duplicates.Detail": {
+    "description": "One sentence under the question of the duplicates tool, saying what it does.",
+    "hash": "sha256-e4af06720877",
+    "other": "Looks through folders and shows the files whose content is exactly the same, whatever they are called, with the space their copies take. It only reads. Removing the copies you do not need is up to you."
+  },
+  "Tool.duplicates.Note.cloud": {
+    "description": "A line of the result of the duplicates tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-786a719dd9db",
+    "other": "Left out, because they are only in the cloud and reading one would download it:"
+  },
+  "Tool.duplicates.Note.empty": {
+    "description": "A line of the result of the duplicates tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-0b311ed46e9c",
+    "other": "Left out, because they are empty and take no space:"
+  },
+  "Tool.duplicates.Note.folders": {
+    "description": "A line of the result of the duplicates tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-18d1fd214c57",
+    "other": "Whole folders with exactly the same files in them, each shown as one row with a slash at the end:"
+  },
+  "Tool.duplicates.Note.free": {
+    "description": "A line of the result of the duplicates tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-56fbefc0657a",
+    "other": "The copies take this much, counting one of each as the one you keep:"
+  },
+  "Tool.duplicates.Note.hidden": {
+    "description": "A line of the result of the duplicates tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-e8fa245bc25e",
+    "other": "Left out, because they are hidden:"
+  },
+  "Tool.duplicates.Note.links": {
+    "description": "A line of the result of the duplicates tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-834875595d28",
+    "other": "Left out, because they are links or not files, and none is followed:"
+  },
+  "Tool.duplicates.Note.looked": {
+    "description": "A line of the result of the duplicates tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-e9a8471b89ad",
+    "other": "Files looked at:"
+  },
+  "Tool.duplicates.Note.names": {
+    "description": "A line of the result of the duplicates tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-3eb3d08e27c3",
+    "other": "Left out, because they are another name of a file already counted and take no space of their own:"
+  },
+  "Tool.duplicates.Note.small": {
+    "description": "A line of the result of the duplicates tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-47e110dc0197",
+    "other": "Copies not shown, because they are smaller than the size you set:"
+  },
+  "Tool.duplicates.Note.system": {
+    "description": "A line of the result of the duplicates tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-8b8a73f8f9e3",
+    "other": "Left out, because the system keeps them for itself (desktop.ini, Thumbs.db, .DS_Store):"
+  },
+  "Tool.duplicates.Note.tied": {
+    "description": "A line of the result of the duplicates tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-c98695db0a7f",
+    "other": "Copies that have another name on the disk, so removing one frees nothing and it is not counted above:"
+  },
+  "Tool.duplicates.Note.twice": {
+    "description": "A line of the result of the duplicates tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-db1032dabd7e",
+    "other": "Given twice or lying inside another folder given, so looked through once:"
+  },
+  "Tool.duplicates.Note.unreadable": {
+    "description": "A line of the result of the duplicates tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-ed5343331460",
+    "other": "Not read, so a copy among them would be missed:"
+  },
+  "Tool.duplicates.Question": {
+    "description": "The question the duplicates tool answers - its name in the list of tools and the title over it.",
+    "hash": "sha256-adcf83b7991c",
+    "other": "Which files do I have more than once?"
+  },
+  "Tool.photo-fit.Column.after": {
+    "description": "The heading of a column in the table of results of the photo-fit tool. Short, the table is narrow.",
+    "hash": "sha256-7b68fe551085",
+    "other": "After"
+  },
+  "Tool.photo-fit.Column.before": {
+    "description": "The heading of a column in the table of results of the photo-fit tool. Short, the table is narrow.",
+    "hash": "sha256-9bb725005055",
+    "other": "Before"
+  },
+  "Tool.photo-fit.Column.new": {
+    "description": "The heading of a column in the table of results of the photo-fit tool. Short, the table is narrow.",
+    "hash": "sha256-44dedd0f97fe",
+    "other": "New file"
+  },
+  "Tool.photo-fit.Column.photo": {
+    "description": "The heading of a column in the table of results of the photo-fit tool. Short, the table is narrow.",
+    "hash": "sha256-d84eebada93e",
+    "other": "Photo"
+  },
+  "Tool.photo-fit.Column.pixels": {
+    "description": "The heading of a column in the table of results of the photo-fit tool. Short, the table is narrow.",
+    "hash": "sha256-ab2e707307ce",
+    "other": "Width and height"
+  },
+  "Tool.photo-fit.Column.saved": {
+    "description": "The heading of a column in the table of results of the photo-fit tool. Short, the table is narrow.",
+    "hash": "sha256-b5c120b316c2",
+    "other": "Saved"
+  },
+  "Tool.photo-fit.Conclusion.all_fine": {
+    "description": "The answer a run of the photo-fit tool comes to, shown under the lines of its result.",
+    "hash": "sha256-cf8aa5bc9c68",
+    "other": "No photo needed a smaller copy."
+  },
+  "Tool.photo-fit.Conclusion.no_photos": {
+    "description": "The answer a run of the photo-fit tool comes to, shown under the lines of its result.",
+    "hash": "sha256-814115eced56",
+    "other": "There was no photo to work on."
+  },
+  "Tool.photo-fit.Detail": {
+    "description": "One sentence under the question of the photo-fit tool, saying what it does.",
+    "hash": "sha256-14f419e452d0",
+    "other": "Writes a smaller copy of each photo, under the size you set or as small as it goes without a difference you would see. Your photos stay as they are, and nothing leaves this computer."
+  },
+  "Tool.photo-fit.Note.as_jpg": {
+    "description": "A line of the result of the photo-fit tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-f4e665268e7d",
+    "other": "PNG files that would do better as JPG, which is made for photos. Set save_as to jpg for them:"
+  },
+  "Tool.photo-fit.Note.cloud": {
+    "description": "A line of the result of the photo-fit tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-786a719dd9db",
+    "other": "Left out, because they are only in the cloud and reading one would download it:"
+  },
+  "Tool.photo-fit.Note.details": {
+    "description": "A line of the result of the photo-fit tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-65fe00f9bc3b",
+    "other": "The new files hold no location, date or camera details. The originals are as they were."
+  },
+  "Tool.photo-fit.Note.failed": {
+    "description": "A line of the result of the photo-fit tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-8049c45eccdd",
+    "other": "Not made smaller:"
+  },
+  "Tool.photo-fit.Note.fits": {
+    "description": "A line of the result of the photo-fit tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-d58cde7ab78a",
+    "other": "Under the limit already, so no copy was made:"
+  },
+  "Tool.photo-fit.Note.hidden": {
+    "description": "A line of the result of the photo-fit tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-e8fa245bc25e",
+    "other": "Left out, because they are hidden:"
+  },
+  "Tool.photo-fit.Note.larger": {
+    "description": "A line of the result of the photo-fit tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-dda896a01873",
+    "other": "Larger than the original, because the new kind of file takes more space for a photo:"
+  },
+  "Tool.photo-fit.Note.links": {
+    "description": "A line of the result of the photo-fit tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-834875595d28",
+    "other": "Left out, because they are links or not files, and none is followed:"
+  },
+  "Tool.photo-fit.Note.made_before": {
+    "description": "A line of the result of the photo-fit tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-fda7fb3ceec7",
+    "other": "Folders this tool made earlier, not looked into:"
+  },
+  "Tool.photo-fit.Note.saved": {
+    "description": "A line of the result of the photo-fit tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-961a734d4e95",
+    "other": "Less to send, all photos together:"
+  },
+  "Tool.photo-fit.Note.shrunk": {
+    "description": "A line of the result of the photo-fit tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-eb3d3deef19e",
+    "other": "Made smaller in width and height to get under the limit:"
+  },
+  "Tool.photo-fit.Note.small": {
+    "description": "A line of the result of the photo-fit tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-248e8e28e162",
+    "other": "Already about as small as they go without a visible difference, so no copy was made:"
+  },
+  "Tool.photo-fit.Note.twice": {
+    "description": "A line of the result of the photo-fit tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-913601b2240b",
+    "other": "Given twice or lying inside a folder given, so done once:"
+  },
+  "Tool.photo-fit.Note.white": {
+    "description": "A line of the result of the photo-fit tool, ending in a colon - what follows it is a list of names or one number.",
+    "hash": "sha256-c04751d69ee8",
+    "other": "Had see-through parts, which are white in the new file because a JPG has none:"
+  },
+  "Tool.photo-fit.Question": {
+    "description": "The question the photo-fit tool answers - its name in the list of tools and the title over it.",
+    "hash": "sha256-70cf3449cfa1",
+    "other": "How do I make a photo small enough to send?"
+  },
   "Unit.bytes": {
     "description": "What a number counts, after it, as in: from 1 to 20000 bytes. Written the way the language puts a noun after a number.",
     "hash": "sha256-277089d91c0b",
@@ -6373,6 +6773,11 @@
     "description": "What a number counts, after it, as in: from 1 to 20000 points. Written the way the language puts a noun after a number.",
     "hash": "sha256-c54a061dfcc1",
     "other": "points"
+  },
+  "Unit.px": {
+    "description": "What a number counts, after it, as in: from 1 to 20000 px. Written the way the language puts a noun after a number.",
+    "hash": "sha256-6ee2cc105a67",
+    "other": "px"
   },
   "Unit.rows": {
     "description": "What a number counts, after it, as in: from 1 to 20000 rows. Written the way the language puts a noun after a number.",

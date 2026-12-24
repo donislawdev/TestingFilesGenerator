@@ -446,7 +446,9 @@
     "checksum-check": "Her dosya hâlâ sağlama toplamı dosyasının söylediği gibi mi?",
     "checksum-write": "Bu dosyaların hiçbirinin değişmediğini sonradan nasıl anlarım?",
     "api-judge": "API'm her dosyaya manifestin beklediği gibi yanıt verdi mi?",
-    "api-requests": "Tüm bu dosyaları API'me nasıl gönderirim?"
+    "api-requests": "Tüm bu dosyaları API'me nasıl gönderirim?",
+    "duplicates": "Hangi dosyalar bende birden fazla kez var?",
+    "photo-fit": "Bir fotoğrafı gönderilebilecek kadar nasıl küçültürüm?"
   },
   "docs": {
     "guides": {

@@ -6,7 +6,9 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"path/filepath"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/describe"
@@ -108,16 +110,20 @@ func describeOneTool(d tool.Descriptor, out io.Writer) {
 	fmt.Fprintf(out, "  %s\n\n", d.Detail)
 	fmt.Fprintf(out, "Usage:\n  %s\n", toolExample(d))
 	for _, in := range d.Inputs {
-		fmt.Fprintf(out, "  %-12s %s\n", "<"+in.Name+">", in.Detail)
+		fmt.Fprintf(out, "  %-12s %s\n", inputShown(in), in.Detail)
 	}
 	if len(d.Settings) == 0 {
 		return
 	}
 	fmt.Fprint(out, "\nSettings:\n")
+	width := 12
 	for _, p := range d.Settings {
-		fmt.Fprintf(out, "  %-12s %s\n", "--"+p.Name, p.Allowed())
+		width = max(width, len("--"+p.Name))
+	}
+	for _, p := range d.Settings {
+		fmt.Fprintf(out, "  %-*s %s\n", width, "--"+p.Name, p.Allowed())
 		if p.Detail != "" {
-			fmt.Fprintf(out, "  %-12s %s\n", "", p.Detail)
+			fmt.Fprintf(out, "  %-*s %s\n", width, "", p.Detail)
 		}
 	}
 }
@@ -127,12 +133,21 @@ func describeOneTool(d tool.Descriptor, out io.Writer) {
 func toolExample(d tool.Descriptor) string {
 	parts := []string{"tfg tool", d.ID}
 	for _, in := range d.Inputs {
-		parts = append(parts, "<"+in.Name+">")
+		parts = append(parts, inputShown(in))
 	}
 	if len(d.Settings) > 0 {
 		parts = append(parts, "[settings]")
 	}
 	return strings.Join(parts, " ") + " [--json]"
+}
+
+// inputShown is an input in a command somebody is shown, with dots after one
+// that takes several paths, the way every command line writes it.
+func inputShown(in tool.Input) string {
+	if in.Many {
+		return "<" + in.Name + ">..."
+	}
+	return "<" + in.Name + ">"
 }
 
 // toolRun runs one tool with what the command line gave it.
@@ -162,20 +177,12 @@ func toolRun(ctx context.Context, id string, args []string, out, errOut io.Write
 	if err != nil {
 		return ExitUsage
 	}
-	if len(given) > len(d.Inputs) {
-		fmt.Fprintf(errOut, "tfg: %s works on %s and was given %d. Run it once for each, for example: %s\n",
-			d.ID, inputCount(d), len(given), toolExample(d))
+	inputs, err := toolInputs(d, given)
+	if err != nil {
+		fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
 		return ExitUsage
 	}
-
-	req := tool.Request{Inputs: map[string]string{}, Values: map[string]string{}}
-	for i, path := range given {
-		if err := patternGiven(path, d.ID, "works on "+inputCount(d), toolInstead(d.Inputs[i].Kind)+toolExample(d)); err != nil {
-			fmt.Fprintf(errOut, "tfg: %s\n", describeError(err))
-			return ExitUsage
-		}
-		req.Inputs[d.Inputs[i].Name] = path
-	}
+	req := tool.Request{Inputs: inputs, Values: map[string]string{}}
 	fs.Visit(func(f *flag.Flag) {
 		if f.Name != "json" {
 			req.Values[f.Name] = f.Value.String()
@@ -187,6 +194,52 @@ func toolRun(ctx context.Context, id string, args []string, out, errOut io.Write
 		return refused(errOut, err)
 	}
 	return renderToolResult(d, result, *asJSON, out, errOut)
+}
+
+// toolInputs is what the paths of a command line come to: one for each input,
+// and every one that is left for an input that takes many.
+func toolInputs(d tool.Descriptor, given []string) (map[string]string, error) {
+	out := map[string]string{}
+	for i, in := range d.Inputs {
+		switch {
+		case i >= len(given):
+			return out, nil
+		case in.Many:
+			paths, err := patternsRead(given[i:])
+			out[in.Name] = core.JoinPaths(paths)
+			return out, err
+		}
+		if err := patternGiven(given[i], d.ID, "works on "+inputCount(d), toolInstead(in.Kind)+toolExample(d)); err != nil {
+			return nil, err
+		}
+		out[in.Name] = given[i]
+	}
+	if len(given) > len(d.Inputs) {
+		return nil, fmt.Errorf("%s works on %s and was given %d. Run it once for each, for example: %s",
+			d.ID, inputCount(d), len(given), toolExample(d))
+	}
+	return out, nil
+}
+
+// patternsRead is a list of paths with every pattern in it turned into the
+// names it stands for, in order. PowerShell and cmd hand a * or ? on as typed,
+// so for a tool that takes several files the names are looked up here - the one
+// thing somebody writing *.jpg can mean. A name that is there and holds one of
+// these characters is that name, on the systems that allow it.
+func patternsRead(given []string) ([]string, error) {
+	var out []string
+	for _, path := range given {
+		if patternGiven(path, "", "", "") == nil {
+			out = append(out, path)
+			continue
+		}
+		names, err := filepath.Glob(path)
+		if err != nil || len(names) == 0 {
+			return nil, fmt.Errorf("%s matches no file, so there is nothing to work on. Check the folder and the ending, or name the folder itself", core.Shown(path))
+		}
+		out = append(out, names...)
+	}
+	return out, nil
 }
 
 // inputCount is how many things a tool works on, in words.
@@ -258,7 +311,7 @@ func renderToolResult(d tool.Descriptor, r tool.Result, asJSON bool, out, errOut
 		}
 	} else {
 		if len(r.Rows) > 0 {
-			printToolTable(d.Columns, r.Rows, w)
+			printToolTable(d, r.Rows, w)
 		}
 		printNotes(d, r.Notes, w)
 		if said := r.Verdict.Said(); said != "" {
@@ -268,8 +321,11 @@ func renderToolResult(d tool.Descriptor, r tool.Result, asJSON bool, out, errOut
 			fmt.Fprintf(w, "\n%s\n", c.Says)
 		}
 	}
-	if failed {
+	switch {
+	case failed:
 		return ExitVerify
+	case r.Partial:
+		return ExitPartial
 	}
 	return ExitOK
 }
@@ -283,37 +339,40 @@ func renderToolResult(d tool.Descriptor, r tool.Result, asJSON bool, out, errOut
 // The same reason verify shows its paths that way.
 func printNotes(d tool.Descriptor, notes []tool.Noted, w io.Writer) {
 	for _, n := range notes {
-		says := d.NoteSays(n.ID)
-		if len(n.Items) == 1 {
-			fmt.Fprintf(w, "%s %s\n", says, core.Shown(n.Items[0]))
+		says, items := d.NoteSays(n.ID), d.Items(n, core.HumanBytes)
+		if len(items) == 1 {
+			fmt.Fprintf(w, "%s %s\n", says, core.Shown(items[0]))
 			continue
 		}
 		fmt.Fprintln(w, says)
-		for _, item := range n.Items {
+		for _, item := range items {
 			fmt.Fprintf(w, "  %s\n", core.Shown(item))
 		}
 	}
 }
 
 // printToolTable prints a result as columns under their headings, each as wide
-// as its longest cell.
-func printToolTable(columns []string, rows [][]string, w io.Writer) {
-	widths := make([]int, len(columns))
-	for i, c := range columns {
-		widths[i] = len(c)
+// as its longest cell. A cell may be the name of a file, so it is shown the way
+// an item of a note is.
+func printToolTable(d tool.Descriptor, rows [][]string, w io.Writer) {
+	headings := d.Headings()
+	widths := make([]int, len(headings))
+	for i := range headings {
+		headings[i] = strings.ToUpper(headings[i])
+		widths[i] = utf8.RuneCountInString(headings[i])
 	}
+	shown := make([][]string, 0, len(rows))
 	for _, row := range rows {
-		for i := 0; i < len(row) && i < len(widths); i++ {
-			widths[i] = max(widths[i], len(row[i]))
+		cells := d.Cells(row, core.HumanBytes)
+		for i := 0; i < len(cells) && i < len(widths); i++ {
+			cells[i] = core.Shown(cells[i])
+			widths[i] = max(widths[i], utf8.RuneCountInString(cells[i]))
 		}
-	}
-	headings := make([]string, len(columns))
-	for i, c := range columns {
-		headings[i] = strings.ToUpper(c)
+		shown = append(shown, cells)
 	}
 	printToolRow(headings, widths, w)
-	for _, row := range rows {
-		printToolRow(row, widths, w)
+	for _, cells := range shown {
+		printToolRow(cells, widths, w)
 	}
 }
 
@@ -325,7 +384,7 @@ func printToolRow(cells []string, widths []int, w io.Writer) {
 	for i, cell := range cells {
 		padded[i] = cell
 		if i < len(cells)-1 {
-			padded[i] += strings.Repeat(" ", widths[i]-len(cell))
+			padded[i] += strings.Repeat(" ", widths[i]-utf8.RuneCountInString(cell))
 		}
 	}
 	fmt.Fprintln(w, strings.Join(padded, "  "))

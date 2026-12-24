@@ -92,6 +92,23 @@ because it turns other people's test suites red.
   switches and the list of open folders. Copy setup puts the text for your app
   on the clipboard and says where it goes.
 
+- **Photos small enough to send: `tfg tool photo-fit`.** It writes a smaller
+  copy of each photo, as small as it goes without a difference you would see,
+  or under a limit: `tfg tool photo-fit holiday --limit 2mb`. It takes files
+  and whole folders, reads JPG, PNG, WebP, AVIF, JPEG XL, TIFF, BMP and GIF,
+  and writes JPG, PNG, AVIF or JPEG XL. The originals stay, the copies carry no
+  location, and nothing leaves your computer.
+
+- **Files you have more than once: `tfg tool duplicates`.** It looks through
+  one folder or several and shows the files whose content is exactly the same,
+  with the space their copies take. A folder that is there twice is one row.
+  It only reads, so removing copies is up to you.
+
+- **Tools in the window take many files and folders, and show a table.** Drop
+  several at once or type their paths, one on a line. The result of
+  `duplicates` and `photo-fit` is a table with headings, and Copy all takes
+  every row with its whole path.
+
 - **`tfg tool list --json` says whether a tool writes.** Each tool has an
   `effect`, `reads` or `writes`.
 

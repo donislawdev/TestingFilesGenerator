@@ -372,10 +372,7 @@ func gitHub(h Host, look parts.Look) *parts.Button {
 // can open a picker, and what the box takes is the one place that decides
 // which picker that is and what a drop may bring.
 func pathBox(h Host, box *parts.Entry, takes parts.Takes) fyne.CanvasObject {
-	if takes == parts.TakesFolder {
-		return parts.NewPathBox(box, takes, h.ChooseDirectory)
-	}
-	return parts.NewPathBox(box, takes, h.ChooseFile)
+	return parts.NewPathBox(box, takes, parts.Pickers{Folder: h.ChooseDirectory, File: h.ChooseFile})
 }
 
 // startingDirectory is where the output field points before anybody changes it.

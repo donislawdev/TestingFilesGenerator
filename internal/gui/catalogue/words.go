@@ -13,7 +13,7 @@ import (
 // thing a person looks at as a whole, which is why every rank is here once,
 // one under another, and once more with a long line to see where it wraps.
 func textRanks() Entry {
-	return Entry{Name: "Title", Covers: []string{"Subtitle", "Titled", "TitledWith", "Heading", "Subheading", "Prose", "Explanation", "Note", "Caption", "QuietText", "Bullets", "Ledger"}, States: []State{
+	return Entry{Name: "Title", Covers: []string{"Subtitle", "Titled", "TitledWith", "Heading", "Subheading", "Prose", "Explanation", "Note", "Caption", "QuietText", "Bullets", "Ledger", "WordTable"}, States: []State{
 		{"the title of a screen", func() fyne.CanvasObject { return parts.Title("Single batch") }},
 		{"the sentence under a title", func() fyne.CanvasObject {
 			return parts.Subtitle("Files of one format, with a manifest that says how the system under test should react to them.")
@@ -75,6 +75,14 @@ func textRanks() Entry {
 					"Copyright (C) 1999-2007 Brian Paul, Copyright (C) 2008 VMware, Inc."},
 				{"golang.org/x/text", "BSD-3-Clause", longText},
 			})
+		}},
+		// What a tool found, under headings: the two columns of paths share
+		// the room the numbers leave.
+		{"a table under headings, with two columns that wrap", func() fyne.CanvasObject {
+			return parts.WordTable([]string{"Photo", "Before", "After", "Saved", "Width and height", "New file"}, [][]string{
+				{"IMG_1.jpg", "4.2 MB", "98.1 KB", "97%", "4032 x 3024 > 1846 x 1385", "smaller/IMG_1.jpg"},
+				{longText + ".png", "", "1 023.9 KB", "0%", "800 x 600", "smaller/" + longText + ".png"},
+			}, []bool{true, false, false, false, false, true})
 		}},
 		{"a long line at every rank", func() fyne.CanvasObject {
 			return parts.Column(parts.GapField,

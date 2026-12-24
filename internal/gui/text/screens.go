@@ -110,6 +110,10 @@ func TabAbout() string     { return say("TabAbout", "About") }
 // Buttons that do something on the screen they are on.
 func ButtonChoose() string { return say("ButtonChoose", "Choose...") }
 
+// ButtonChooseFile and ButtonChooseFolder stand beside a box that takes either.
+func ButtonChooseFile() string   { return say("ButtonChooseFile", "Choose file...") }
+func ButtonChooseFolder() string { return say("ButtonChooseFolder", "Choose folder...") }
+
 // What the chooser of the system is told it is for: its title, which macOS
 // shows as the line above the files, and the names of the kinds of file it
 // offers in its list. The rest of that window speaks the language of the
@@ -837,6 +841,19 @@ func ToolReading(done, total string) string {
 	return sayf("ToolReading", "Read {{.Done}} of {{.Total}}.", map[string]any{"Done": done, "Total": total})
 }
 
+// ToolFinding is the line under the bar while a tool looks for what it will
+// work on, when how much there is cannot be known yet.
+func ToolFinding(found int) string {
+	return sayN("ToolFinding", "Looking through the folders. {{.Count}} file found so far.",
+		"Looking through the folders. {{.Count}} files found so far.", found, nil)
+}
+
+// ToolRowsIn is the line over a table of a result whose files are all in one
+// folder or under it, so their names in the table can be short.
+func ToolRowsIn(folder string) string {
+	return sayf("ToolRowsIn", "The files below are in {{.Folder}}", map[string]any{"Folder": folder})
+}
+
 // ToolStopped is said when Cancel stopped a tool. A tool that writes writes
 // last, and under a name of its own until the file is whole, so a stop leaves
 // nothing half done anywhere. Until 2026-09-30 this said a tool only reads,
@@ -849,6 +866,11 @@ func ToolStopped() string {
 // every item, so it is named as the place to see them.
 func ToolMoreItems(more int, tool string) string {
 	return sayf("ToolMoreItems", "And {{.More}} more. tfg tool {{.Tool}} lists them all.", map[string]any{"More": more, "Tool": tool})
+}
+
+// ToolMoreRows ends a table the window cuts short. Copy all is under it.
+func ToolMoreRows(more int) string {
+	return sayN("ToolMoreRows", "And {{.Count}} more row. Copy all takes every one.", "And {{.Count}} more rows. Copy all takes every one.", more, nil)
 }
 
 // ToolCopied says a value is on the clipboard, since pressing Copy changes
@@ -883,6 +905,11 @@ func ToolListDoesNotMatch(about string) string {
 // on says about writing it down: a path, with no flag in front of it.
 func ToolInputWrittenAs(tool string) string {
 	return sayf("ToolInputWrittenAs", "Written as the path after tfg tool {{.Tool}} on the command line.", map[string]any{"Tool": tool})
+}
+
+// ToolInputsWrittenAs is the same beside a box that holds a list.
+func ToolInputsWrittenAs(tool string) string {
+	return sayf("ToolInputsWrittenAs", "Written as the paths after tfg tool {{.Tool}} on the command line. What you drop or choose is added to the list. After a run, the next one starts a new list.", map[string]any{"Tool": tool})
 }
 
 // ToolFlag is what the button beside a tool's setting says about writing it
