@@ -37,6 +37,6 @@ func movesItsHead(path string) (moving, known bool) {
 // (gnu_dev_major and gnu_dev_minor in sys/sysmacros.h).
 func deviceNumbers(dev uint64) (major, minor uint64) {
 	major = dev>>8&0xfff | dev>>32&^uint64(0xfff)
-	minor = dev&0xff | dev>>12&^uint64(0xff)
+	minor = dev&0xff | dev>>12&0xffffff00
 	return major, minor
 }

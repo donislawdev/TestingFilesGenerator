@@ -59,7 +59,7 @@ func besideJPEG(data []byte) beside {
 	marker, part, next := jpegPart(data, 2)
 	for ; next > 0; marker, part, next = jpegPart(data, next) {
 		switch {
-		case marker == 0xE1 && bytes.HasPrefix(part, []byte(exifName)):
+		case marker == 0xE1 && out.turned == 0 && bytes.HasPrefix(part, []byte(exifName)):
 			out.turned = turnedBy(part[len(exifName):])
 		case marker == markerApp2 && bytes.HasPrefix(part, []byte(profileName)) && len(part) > len(profileName)+2:
 			pieces[part[len(profileName)]] = part[len(profileName)+2:]
@@ -139,6 +139,10 @@ func besidePNG(data []byte) beside {
 		case "acTL":
 			out.several = len(part) == 8 && binary.BigEndian.Uint32(part) > 1
 		}
+	}
+	if knownByNumber(out.primaries) {
+		// The numbers stand above a profile (PNG, third edition, 4.3, table 1).
+		out.profile = nil
 	}
 	return out
 }

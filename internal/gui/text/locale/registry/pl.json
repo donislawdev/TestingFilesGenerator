@@ -1299,6 +1299,7 @@
   "Tool.duplicates.Column.to_free": { "hash": "sha256-7dbd22327ba9", "other": "Do odzyskania" },
   "Tool.duplicates.Column.where": { "hash": "sha256-1daaa38f33cd", "other": "Gdzie" },
   "Tool.duplicates.Conclusion.none": { "hash": "sha256-82838e4eb828", "other": "Żadne dwa z tych plików nie są takie same." },
+  "Tool.duplicates.Conclusion.none_read": { "hash": "sha256-413a5e4b7856", "other": "Żadne dwa z plików, które udało się odczytać, nie są takie same." },
   "Tool.duplicates.Conclusion.nothing": { "hash": "sha256-06dcd21ca93a", "other": "Nie było żadnego pliku do porównania." },
   "Tool.duplicates.Conclusion.only_small": { "hash": "sha256-ac706f950298", "other": "Każda znaleziona kopia jest mniejsza niż ustawiony rozmiar." },
   "Tool.duplicates.Detail": { "hash": "sha256-e4af06720877", "other": "Przegląda foldery i pokazuje pliki o dokładnie tej samej zawartości, niezależnie od nazw, razem z miejscem, które zajmują ich kopie. Tylko czyta. Zbędne kopie usuwasz samodzielnie." },

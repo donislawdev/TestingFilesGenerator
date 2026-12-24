@@ -4,9 +4,7 @@ import (
 	"cmp"
 	"context"
 	"crypto/sha256"
-	"errors"
 	"io"
-	"os"
 	"slices"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/audit"
@@ -190,19 +188,10 @@ func (p *pass) over(ctx context.Context, files []int32, whole bool) ([]reading, 
 	}
 	for _, r := range read {
 		if r.err != nil {
-			p.look.left.unread(p.look.filePath(r.at), plainly(r.err))
+			p.look.left.unread(p.look.filePath(r.at), r.err)
 		}
 	}
 	return read, nil
-}
-
-// plainly is why a file was not read without its path, which stands before it.
-func plainly(err error) error {
-	var named *os.PathError
-	if errors.As(err, &named) {
-		return named.Err
-	}
-	return err
 }
 
 func (p *pass) one(ctx context.Context, at int32, whole bool, scratch []byte) reading {

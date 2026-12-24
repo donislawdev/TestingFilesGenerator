@@ -144,7 +144,7 @@ func (p *Photo) recolour(about beside) {
 		return
 	}
 	s := spaceByNumber(about.primaries, about.transfer)
-	if len(about.profile) > 0 {
+	if isProfile(about.profile) {
 		var known bool
 		if s, known = spaceOf(about.profile); !known {
 			p.Profile = about.profile

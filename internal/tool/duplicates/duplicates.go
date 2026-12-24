@@ -55,6 +55,7 @@ const (
 // What a run that shows no copies concludes.
 const (
 	none      = "none"
+	noneRead  = "none_read"
 	onlySmall = "only_small"
 	nothing   = "nothing"
 )
@@ -106,6 +107,7 @@ func init() {
 		},
 		Conclusions: []tool.Conclusion{
 			{ID: none, Says: "No two of these files are the same."},
+			{ID: noneRead, Says: "No two of the files that could be read are the same."},
 			{ID: onlySmall, Says: "Every copy found is smaller than the size you set."},
 			{ID: nothing, Says: "There was no file to compare."},
 		},

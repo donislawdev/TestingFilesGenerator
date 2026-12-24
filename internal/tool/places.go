@@ -1,9 +1,12 @@
 package tool
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
 
 // Place is one file or folder an input named, for a tool that takes several.
@@ -12,6 +15,30 @@ type Place struct {
 	// links on the way to it followed.
 	Named, Path string
 	Info        os.FileInfo
+}
+
+// Problem is a file a tool could not work on, as --json has it.
+type Problem struct {
+	Path  string `json:"path"`
+	Error string `json:"error"`
+}
+
+// ProblemOf is a file and why it was not worked on, in English whatever
+// language the system answers in.
+func ProblemOf(path string, err error) Problem {
+	return Problem{Path: path, Error: core.InEnglish(Pathless(err))}
+}
+
+func (p Problem) String() string { return p.Path + " - " + p.Error }
+
+// Pathless is an error without the path it names, for a line that says the path
+// before it.
+func Pathless(err error) error {
+	var named *os.PathError
+	if errors.As(err, &named) {
+		return named.Err
+	}
+	return err
 }
 
 // Places settles what several paths lead to. One given twice, or lying in a

@@ -6499,6 +6499,11 @@
     "hash": "sha256-82838e4eb828",
     "other": "No two of these files are the same."
   },
+  "Tool.duplicates.Conclusion.none_read": {
+    "description": "The answer a run of the duplicates tool comes to, shown under the lines of its result.",
+    "hash": "sha256-413a5e4b7856",
+    "other": "No two of the files that could be read are the same."
+  },
   "Tool.duplicates.Conclusion.nothing": {
     "description": "The answer a run of the duplicates tool comes to, shown under the lines of its result.",
     "hash": "sha256-06dcd21ca93a",

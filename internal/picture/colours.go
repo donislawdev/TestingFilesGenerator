@@ -29,13 +29,15 @@ const (
 	profileSignAt = 36
 )
 
+// isProfile says whether bytes are a colour profile at all.
+func isProfile(b []byte) bool {
+	return len(b) >= profileHead+4 && string(b[profileSignAt:profileSignAt+4]) == "acsp"
+}
+
 // spaceOf reads a profile that is three lights and a curve for each. known is
 // false for a profile of another make - a table of colours, mostly from a
 // scanner - which is then kept beside the photo as it is.
 func spaceOf(profile []byte) (s *space, known bool) {
-	if len(profile) < profileHead+4 || string(profile[profileSignAt:profileSignAt+4]) != "acsp" {
-		return nil, true // not a profile at all, so there is nothing to keep
-	}
 	switch string(profile[16:20]) {
 	case spaceRGB:
 	case spaceGrey:
@@ -161,6 +163,10 @@ func formulaCurve(kind int, numbers []byte) (func(float64) float64, bool) {
 		return c*v + f
 	}, true
 }
+
+// knownByNumber says whether a number names lights this program knows. The
+// first is those of an ordinary screen, which nothing has to be done about.
+func knownByNumber(primaries int) bool { return primaries == 1 || primaries == 9 || primaries == 12 }
 
 // spaceByNumber is a way of writing colours said by number (ITU-T H.273), which
 // is how AVIF, JPEG XL and some PNG say it.

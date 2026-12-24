@@ -7,8 +7,10 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
+	"syscall"
 	"testing"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/cli"
@@ -221,6 +223,28 @@ func TestDuplicatesSaysWhatItLeftOut(t *testing.T) {
 	}
 	if treeOf(t, dir) != before {
 		t.Error("something changed in the folder of a tool that only reads")
+	}
+}
+
+// TestAFileNobodyCouldReadIsNotCalledDifferent takes the right to read one of
+// two files away. A copy may be hiding behind it, so the answer says which file
+// it was and why, is not the one for a folder that was read whole, and ends with
+// the code of a run that did some of the work.
+func TestAFileNobodyCouldReadIsNotCalledDifferent(t *testing.T) {
+	refused := tool.ProblemOf("b", &os.PathError{Op: "open", Path: "b", Err: syscall.EACCES})
+	if refused.Error != fmt.Sprintf("the system refused permission (system error %d)", uintptr(syscall.EACCES)) {
+		t.Errorf("a refusal of the system is told as %q", refused.Error)
+	}
+	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
+		t.Skip("NOT DONE: here a file cannot be closed to its owner by its mode, so CI asks this on Linux and macOS")
+	}
+	dir := folderOf(t, map[string]string{"a": "one", "b": "two"})
+	if err := os.Chmod(filepath.Join(dir, "b"), 0); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errOut := runTool(t, duplicates.ID, dir)
+	if code != cli.ExitPartial || !strings.Contains(out, "b - "+refused.Error) || !strings.Contains(out, "that could be read are the same") {
+		t.Errorf("one of two files was not read, and the run ended with %d and said %q%q", code, out, errOut)
 	}
 }
 

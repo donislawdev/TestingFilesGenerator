@@ -38,19 +38,13 @@ type Photo struct {
 
 // LeftOut is the photos no copy was made of, by why.
 type LeftOut struct {
-	UnderLimit   []string  `json:"under_limit"`
-	AlreadySmall []string  `json:"already_small"`
-	GivenTwice   []string  `json:"given_twice"`
-	Hidden       int       `json:"hidden"`
-	Links        int       `json:"links"`
-	CloudOnly    int       `json:"cloud_only"`
-	Failed       []Problem `json:"failed"`
-}
-
-// Problem is one photo that could not be made smaller.
-type Problem struct {
-	Path  string `json:"path"`
-	Error string `json:"error"`
+	UnderLimit   []string       `json:"under_limit"`
+	AlreadySmall []string       `json:"already_small"`
+	GivenTwice   []string       `json:"given_twice"`
+	Hidden       int            `json:"hidden"`
+	Links        int            `json:"links"`
+	CloudOnly    int            `json:"cloud_only"`
+	Failed       []tool.Problem `json:"failed"`
 }
 
 // tallied is the outcomes sorted by what is said about them.
@@ -114,7 +108,7 @@ func (t *tallied) add(o outcome) {
 		t.cloud++
 	}
 	if o.why != nil {
-		t.failed = append(t.failed, failure{o.photo, plainly(o.why)})
+		t.failed = append(t.failed, failure{o.photo, o.why})
 		if t.first == nil {
 			t.first = o.why
 		}
@@ -155,10 +149,10 @@ func share(before, after int64) string {
 func leftOf(f *find, t tallied) LeftOut {
 	out := LeftOut{
 		UnderLimit: tool.OrEmpty(t.fits), AlreadySmall: tool.OrEmpty(t.small), GivenTwice: tool.OrEmpty(f.twice),
-		Hidden: f.hidden, Links: f.links, CloudOnly: t.cloud, Failed: []Problem{},
+		Hidden: f.hidden, Links: f.links, CloudOnly: t.cloud, Failed: []tool.Problem{},
 	}
 	for _, p := range t.failed {
-		out.Failed = append(out.Failed, Problem{Path: p.path, Error: p.why.String()})
+		out.Failed = append(out.Failed, tool.ProblemOf(p.path, p.why))
 	}
 	return out
 }
@@ -188,8 +182,8 @@ func notesOf(f *find, t tallied, data *Fitted) []tool.Noted {
 		var words []core.Said
 		var items []string
 		for _, p := range t.failed {
-			said := core.Says("photofit.NotDone", "%s - %s", core.A("Path", p.path), core.A("Why", p.why))
-			words, items = append(words, said), append(items, said.String())
+			words = append(words, core.Says("photofit.NotDone", "%s - %s", core.A("Path", p.path), core.A("Why", plainly(p.why))))
+			items = append(items, tool.ProblemOf(p.path, p.why).String())
 		}
 		notes = append(notes, tool.Noted{ID: noteFailed, Items: items, Words: words})
 	}

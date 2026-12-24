@@ -229,7 +229,9 @@ func entry() Entry {
 // once, the way a frozen form draws it (Fields.Freeze walks every control of a
 // field).
 func pathBox() Entry {
-	nothing := func(string, func(string)) {}
+	nothing := func(string, func(string)) {
+		// The catalogue shows the button, and no chooser opens from it.
+	}
 	into := func(e *parts.Entry, takes parts.Takes, path string) *fyne.Container {
 		e.SetText(path)
 		return parts.NewPathBox(e, takes, parts.Pickers{Folder: nothing, File: nothing})

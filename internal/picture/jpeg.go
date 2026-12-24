@@ -128,7 +128,7 @@ func (w *bitWriter) put(value uint32, n uint8) {
 
 // symbol writes a code and the bits that follow it: the number itself, and one
 // less than nought as what is one step under it.
-func (w *bitWriter) symbol(b *codebook, s uint8, v int, size int) {
+func (w *bitWriter) symbol(b *codebook, s uint8, v, size int) {
 	w.put(uint32(b.code[s]), b.length[s])
 	if size == 0 {
 		return

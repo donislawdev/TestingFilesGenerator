@@ -39,20 +39,14 @@ type Copy struct {
 
 // LeftOut is what was not compared, by why.
 type LeftOut struct {
-	GivenTwice []string  `json:"given_twice"`
-	Small      int       `json:"small"`
-	Empty      int       `json:"empty"`
-	Hidden     int       `json:"hidden"`
-	Links      int       `json:"links"`
-	OtherNames int       `json:"other_names"`
-	CloudOnly  int       `json:"cloud_only"`
-	Unreadable []Problem `json:"unreadable"`
-}
-
-// Problem is one file or folder that could not be read.
-type Problem struct {
-	Path  string `json:"path"`
-	Error string `json:"error"`
+	GivenTwice []string       `json:"given_twice"`
+	Small      int            `json:"small"`
+	Empty      int            `json:"empty"`
+	Hidden     int            `json:"hidden"`
+	Links      int            `json:"links"`
+	OtherNames int            `json:"other_names"`
+	CloudOnly  int            `json:"cloud_only"`
+	Unreadable []tool.Problem `json:"unreadable"`
 }
 
 // shownDate is how the table writes when a file was changed: the same in every
@@ -77,6 +71,7 @@ func resultOf(l *look, groups []group) tool.Result {
 	}
 	out.Data = data
 	out.Notes = notesOf(l.left, data.ToFreeBytes, folders)
+	out.Partial = len(l.left.unreadable) > 0
 	if len(groups) == 0 {
 		out.Concluded = l.left.nothingFound()
 	}
@@ -84,12 +79,14 @@ func resultOf(l *look, groups []group) tool.Result {
 }
 
 // nothingFound is what an empty answer means. Copies smaller than the size
-// asked for are still copies, and a folder with nothing to compare in it says
-// nothing about copies at all.
+// asked for are still copies, a file nobody could read may be one, and a folder
+// with nothing to compare in it says nothing about copies at all.
 func (l leftOut) nothingFound() string {
 	switch {
 	case l.small > 0:
 		return onlySmall
+	case len(l.unreadable) > 0:
+		return noneRead
 	case l.looked == 0:
 		return nothing
 	}
@@ -98,10 +95,8 @@ func (l leftOut) nothingFound() string {
 
 func leftOf(left leftOut) LeftOut {
 	out := LeftOut{GivenTwice: tool.OrEmpty(left.twice), Small: left.small, Empty: left.empty, Hidden: left.hidden, Links: left.links,
-		OtherNames: left.sameID, CloudOnly: left.cloud, Unreadable: []Problem{}}
-	for i, where := range left.unreadable {
-		out.Unreadable = append(out.Unreadable, Problem{Path: where, Error: left.reasons[i].String()})
-	}
+		OtherNames: left.sameID, CloudOnly: left.cloud, Unreadable: []tool.Problem{}}
+	out.Unreadable = append(out.Unreadable, left.unreadable...)
 	return out
 }
 
@@ -166,9 +161,9 @@ func notesOf(left leftOut, free int64, folders int) []tool.Noted {
 	count(noteNames, left.sameID)
 	count(noteCloud, left.cloud)
 	if len(left.reasons) > 0 {
-		items := make([]string, 0, len(left.reasons))
-		for _, r := range left.reasons {
-			items = append(items, r.String())
+		items := make([]string, 0, len(left.unreadable))
+		for _, p := range left.unreadable {
+			items = append(items, p.String())
 		}
 		notes = append(notes, tool.Noted{ID: noteUnreadable, Items: items, Words: left.reasons})
 	}

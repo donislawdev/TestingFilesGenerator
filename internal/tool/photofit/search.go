@@ -15,7 +15,6 @@ type copyOf struct {
 
 // search finds the best copy of one photo.
 type search struct {
-	ctx  context.Context
 	way  way
 	want asked
 	// w and h are the size to begin with: the photo's, or what the setting for
@@ -32,7 +31,7 @@ type search struct {
 // A photo over the limit uses up what the limit leaves it. One that was under it
 // already is here because another kind or fewer pixels were asked for, and gets
 // no larger than it takes to look the same.
-func (s *search) best() (*copyOf, error) {
+func (s *search) best(ctx context.Context) (*copyOf, error) {
 	sh := s.way.at(s.w, s.h)
 	if s.want.limit == 0 || s.size <= s.want.limit {
 		made, err := s.clean(sh)
@@ -44,14 +43,14 @@ func (s *search) best() (*copyOf, error) {
 	if s.want.keep {
 		low = s.way.coarsest
 	}
-	made, least, err := s.finest(sh, s.w, s.h, low, s.way.top)
+	made, least, err := s.finest(ctx, sh, [2]int{s.w, s.h}, low, s.way.top)
 	if made != nil || err != nil {
 		return made, err
 	}
 	if s.want.keep {
 		return nil, s.tooSmall(sh, low, TooSmallError{Least: least, Keep: true})
 	}
-	return s.smaller(least)
+	return s.smaller(ctx, least)
 }
 
 // tooSmall is the refusal of a limit nothing gets under. What it offers has to
@@ -90,11 +89,11 @@ func (s *search) clean(sh sheet) (*copyOf, error) {
 // The levels are halved rather than walked, and the size asked for is what the
 // file would be or nearly, so the file itself is held to the limit once more:
 // one written over it is written again a level coarser.
-func (s *search) finest(sh sheet, w, h, low, high int) (made *copyOf, least int64, err error) {
-	if least, err = s.sizeAt(sh, low); err != nil || least > s.want.limit {
+func (s *search) finest(ctx context.Context, sh sheet, size [2]int, low, high int) (made *copyOf, least int64, err error) {
+	if least, err = s.sizeAt(ctx, sh, low); err != nil || least > s.want.limit {
 		return nil, least, err
 	}
-	good, err := s.finestSaid(sh, low, high)
+	good, err := s.finestSaid(ctx, sh, low, high)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -104,21 +103,21 @@ func (s *search) finest(sh sheet, w, h, low, high int) (made *copyOf, least int6
 			return nil, 0, err
 		}
 		if least = int64(len(file)); least <= s.want.limit {
-			return &copyOf{file: file, w: w, h: h, level: good}, least, nil
+			return &copyOf{file: file, w: size[0], h: size[1], level: good}, least, nil
 		}
 	}
 	return nil, least, nil
 }
 
 // finestSaid is the finest level said to be under the limit, low being one.
-func (s *search) finestSaid(sh sheet, low, high int) (int, error) {
-	n, err := s.sizeAt(sh, high)
+func (s *search) finestSaid(ctx context.Context, sh sheet, low, high int) (int, error) {
+	n, err := s.sizeAt(ctx, sh, high)
 	if err != nil || n <= s.want.limit {
 		return high, err
 	}
 	for high-low > 1 {
 		middle := (low + high) / 2
-		if n, err = s.sizeAt(sh, middle); err != nil {
+		if n, err = s.sizeAt(ctx, sh, middle); err != nil {
 			return 0, err
 		}
 		if n <= s.want.limit {
@@ -131,8 +130,8 @@ func (s *search) finestSaid(sh sheet, low, high int) (int, error) {
 }
 
 // sizeAt asks how large a level would be, unless the run was stopped.
-func (s *search) sizeAt(sh sheet, level int) (int64, error) {
-	if err := s.ctx.Err(); err != nil {
+func (s *search) sizeAt(ctx context.Context, sh sheet, level int) (int64, error) {
+	if err := ctx.Err(); err != nil {
 		return 0, err
 	}
 	return sh.bytes(level)
@@ -157,10 +156,10 @@ const (
 // smaller finds the largest size at which the photo is under the limit without
 // going under the floor, and then the finest level there. over is how large it
 // is at the size it has.
-func (s *search) smaller(over int64) (*copyOf, error) {
+func (s *search) smaller(ctx context.Context, over int64) (*copyOf, error) {
 	high := point{max(s.w, s.h), over}
 	for {
-		low, best, err := s.largest(&high)
+		low, best, err := s.largest(ctx, &high)
 		if err != nil {
 			return nil, err
 		}
@@ -169,7 +168,7 @@ func (s *search) smaller(over int64) (*copyOf, error) {
 			return nil, s.tooSmall(sh, s.way.floor, TooSmallError{Least: high.bytes, Side: high.side})
 		}
 		w, h := within(s.w, s.h, low.side)
-		made, least, err := s.finest(best, w, h, s.way.floor, s.way.top)
+		made, least, err := s.finest(ctx, best, [2]int{w, h}, s.way.floor, s.way.top)
 		if err != nil {
 			return nil, err
 		}
@@ -187,7 +186,7 @@ func (s *search) smaller(over int64) (*copyOf, error) {
 // largest is the largest size at which the coarsest level that still looks like
 // the photo is under the limit. high is the shortest side known to be over it,
 // and is moved down on the way. Nothing comes back when no size is.
-func (s *search) largest(high *point) (low point, best sheet, err error) {
+func (s *search) largest(ctx context.Context, high *point) (low point, best sheet, err error) {
 	for tries := range mostTries {
 		if high.side <= leastSide || low.side > 0 && s.near(low, *high) {
 			break
@@ -200,7 +199,7 @@ func (s *search) largest(high *point) (low point, best sheet, err error) {
 			at = s.guess(low, *high)
 		}
 		sh := s.way.at(within(s.w, s.h, at))
-		n, err := s.sizeAt(sh, s.way.floor)
+		n, err := s.sizeAt(ctx, sh, s.way.floor)
 		if err != nil {
 			return point{}, nil, err
 		}

@@ -3,9 +3,7 @@ package describe
 import (
 	"context"
 	"errors"
-	"fmt"
 	"strings"
-	"syscall"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
@@ -62,40 +60,22 @@ func inOurWords(err error) string {
 	// so. Nothing on the command line sets one today, so this is reachable only
 	// through a caller that does.
 	if errors.Is(err, context.Canceled) {
-		return "stopped before it finished."
+		return stopped(err)
 	}
 	if errors.Is(err, context.DeadlineExceeded) {
 		return "stopped before it finished, because the time allowed for it ran out."
 	}
 
-	var errno syscall.Errno
-	if !errors.As(err, &errno) {
-		return err.Error()
-	}
-
-	// Replace it wherever it sits rather than only at the end. A message built
-	// by wrapping prints the innermost error last, but nothing guarantees that,
-	// and a leak of one sentence is the whole defect.
-	full := err.Error()
-	if osText := errno.Error(); osText != "" && strings.Contains(full, osText) {
-		return strings.ReplaceAll(full, osText, systemReason(errno))
-	}
-	return full
+	return core.InEnglish(err)
 }
 
-// systemReason is our own English sentence for a system error, with the number
-// beside it. The number is the part that survives translation.
-func systemReason(errno syscall.Errno) string {
-	var reason string
-	switch core.SystemKindOf(errno) {
-	case core.SystemNothingThere:
-		reason = "there is nothing at that path"
-	case core.SystemNoPermission:
-		reason = "the system refused permission"
-	case core.SystemAlreadyThere:
-		reason = "something is already there"
-	default:
-		reason = "the system refused it"
+// stopped is what is said about a run somebody stopped. One that had finished
+// something says what stays on the disk in a sentence of its own, as long as
+// that sentence does not quote the runtime.
+func stopped(err error) string {
+	var own interface{ Said() core.Said }
+	if errors.As(err, &own) && !strings.Contains(own.Said().String(), context.Canceled.Error()) {
+		return own.Said().String() + "."
 	}
-	return fmt.Sprintf("%s (system error %d)", reason, uintptr(errno))
+	return "stopped before it finished."
 }

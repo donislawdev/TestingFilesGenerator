@@ -2,8 +2,10 @@ package core
 
 import (
 	"errors"
+	"fmt"
 	"io/fs"
 	"runtime"
+	"strings"
 	"syscall"
 )
 
@@ -37,6 +39,33 @@ func SystemKindOf(errno syscall.Errno) SystemKind {
 		return SystemAlreadyThere
 	}
 	return SystemRefusedIt
+}
+
+// InEnglish is what an error says, with what the system said about the cause
+// replaced by a sentence of ours, wherever in the message it stands.
+func InEnglish(err error) string {
+	full := err.Error()
+	var errno syscall.Errno
+	if !errors.As(err, &errno) || errno.Error() == "" {
+		return full
+	}
+	return strings.ReplaceAll(full, errno.Error(), systemReason(errno))
+}
+
+// systemReason is our own English sentence for a system error, with the number
+// beside it. The number is the part that survives translation.
+func systemReason(errno syscall.Errno) string {
+	reason := "the system refused it"
+	switch SystemKindOf(errno) {
+	case SystemNothingThere:
+		reason = "there is nothing at that path"
+	case SystemNoPermission:
+		reason = "the system refused permission"
+	case SystemAlreadyThere:
+		reason = "something is already there"
+	case SystemRefusedIt:
+	}
+	return fmt.Sprintf("%s (system error %d)", reason, uintptr(errno))
 }
 
 // The two answers Windows gives for a disk without room (System Error Codes,

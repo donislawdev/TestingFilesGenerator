@@ -237,8 +237,8 @@ func (w *work) shrink(ctx context.Context, j job, p *picture.Photo, size int64, 
 		}
 		nw, nh = within(nw, nh, mostSide)
 	}
-	s := &search{ctx: ctx, way: wayOf(p, out.kind, w.threads), want: w.want, w: nw, h: nh, began: resized, size: size}
-	made, err := s.best()
+	s := &search{way: wayOf(p, out.kind, w.threads), want: w.want, w: nw, h: nh, began: resized, size: size}
+	made, err := s.best(ctx)
 	if err != nil {
 		out.why = err
 		return

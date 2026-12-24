@@ -582,7 +582,8 @@ tool holds in memory has a ceiling whatever the archive holds.
 the same, whatever they are called, with the space their copies take. A whole
 folder that is there twice is one row. It only reads, so removing copies is up
 to you. Hidden files, links, empty files and files that are only in the cloud
-are left out and counted. `--kind pictures` looks at pictures alone, and
+are left out and counted. A file that cannot be read is named, and the run then
+ends with exit code 8. `--kind pictures` looks at pictures alone, and
 `--at_least 1mb` shows only the copies that take real space. On a Mac, a copy
 made in Finder can share its space with the original, so removing it may free
 less than the table says.
@@ -597,7 +598,8 @@ under a size, for a form or a mailbox that refuses larger ones, and
 PNG, WebP, AVIF, JPEG XL, TIFF, BMP and GIF, and writes JPG, PNG, AVIF or JPEG
 XL, chosen with `--save_as`. The copies carry no location, date or camera.
 HEIC, camera RAW and HDR photos, and files with more than one picture, are
-refused with what to do instead. Nothing leaves your computer.
+refused with what to do instead. A photo that cannot be read is named, and the
+run then ends with exit code 8. Nothing leaves your computer.
 
 `api-requests` writes the requests that send the files a manifest lists to
 your API, for curl, Postman, Bruno, k6 or JMeter. It sends nothing itself, and

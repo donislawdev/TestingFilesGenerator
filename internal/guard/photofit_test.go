@@ -22,6 +22,7 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/cli"
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+	"github.com/donislawdev/TestingFilesGenerator/internal/describe"
 	photos "github.com/donislawdev/TestingFilesGenerator/internal/picture"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool/photofit"
@@ -298,6 +299,10 @@ func TestAStoppedPhotoRunLeavesWholeFilesOnly(t *testing.T) {
 		}
 		if after == 0 && made > 0 {
 			t.Errorf("stopped before it began and %d files were made", made)
+		}
+		says := describe.Error(err)
+		if made > 0 != strings.Contains(says, fmt.Sprintf("%d new file", made)) || strings.Contains(says, "context") {
+			t.Errorf("stopped with %d files made, and the command line says %q", made, says)
 		}
 	}
 }

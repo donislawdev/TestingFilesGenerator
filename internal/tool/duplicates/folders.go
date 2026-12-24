@@ -102,7 +102,7 @@ func (l *look) insides() []inside {
 func (l *look) insideOf(f folder, held []inside) inside {
 	out := inside{same: !f.partly, entries: len(f.files) + len(f.folders)}
 	h := sha256.New()
-	add := func(kind string, name string, sum content) {
+	add := func(kind, name string, sum content) {
 		_, _ = h.Write([]byte(kind + name + "\x00")) // a hash never refuses a write
 		_, _ = h.Write(sum[:])
 	}

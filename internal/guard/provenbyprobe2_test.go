@@ -287,6 +287,8 @@ var probedPart2 = map[string]string{
 	"TestALongTableIsShownShortAndCopiedWhole":               "its own canary - more rows than the window draws, which it has to say and the clipboard has to hold.",
 	"TestDuplicatesFindsWhatReadingEveryFileFinds":           "its own canaries - the right answer with a group taken out and with one that is not there, both of which have to differ. Red on 2026-12-24 over empty files in a folder there twice, where the search it is held to was wrong.",
 	"TestDuplicatesSaysWhatItLeftOut":                        "red on 2026-12-24 when the copies under the size asked for were counted one short of the table.",
+	"TestAFileNobodyCouldReadIsNotCalledDifferent":           "red on 2026-12-24 on Linux and macOS, when such a run ended with 0 and said no two files are the same.",
+	"TestAPhotoIsReadByTheWordThatCounts":                    "its own canary - the same files with one note, and without any.",
 	"TestDuplicatesConcludesOnlyWhatItLookedAt":              "its own canary - three folders whose sentences have to differ.",
 	"TestAFileOnlyInTheCloudIsNotRead":                       "its own canary - the same file without the mark, which is a copy.",
 	"TestAJPGThisProgramWritesOpensElsewhereAsThePhotoItWas": "its own canary - another scene, which has to be further away than any copy may be.",

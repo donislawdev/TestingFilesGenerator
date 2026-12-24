@@ -2,6 +2,7 @@ package guard
 
 import (
 	"bytes"
+	"compress/zlib"
 	"encoding/binary"
 	"fmt"
 	"image"
@@ -10,6 +11,7 @@ import (
 	"image/jpeg"
 	"image/png"
 	"math"
+	"slices"
 	"testing"
 
 	"golang.org/x/image/bmp"
@@ -162,6 +164,57 @@ func TestAPhotoIsTurnedTheWayItWasTaken(t *testing.T) {
 			if way > 1 && apart(m, got.Image) <= alike {
 				t.Errorf("%d x %d lying way %d looks the same as it lies, so this sees no turning", w, h, way)
 			}
+		}
+	}
+}
+
+// TestAPhotoIsReadByTheWordThatCounts gives a photo two notes on one thing. A
+// JPEG says first how the camera was held and then, in a second part, nothing
+// about it. A PNG names its colours by number and carries a profile as well, once
+// one that is no profile and once one of greys, and the numbers stand above it
+// (PNG, third edition, 4.3). The canaries are the same files with one note, and
+// without any.
+func TestAPhotoIsReadByTheWordThatCounts(t *testing.T) {
+	m := sceneOf(48, 32, 1, false)
+	read := func(kind photos.Kind, file []byte) image.Image {
+		got, err := photos.Read(kind, file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got.Image
+	}
+	held := lying(t, m, 6)
+	silent := lying(t, m, 0)
+	at := 4 + int(binary.BigEndian.Uint16(held[4:]))
+	twice := slices.Concat(held[:at], silent[2:])
+	if got := read(photos.JPG, twice).Bounds(); got != read(photos.JPG, held).Bounds() || got == read(photos.JPG, silent).Bounds() {
+		t.Errorf("a second note without a word on how the camera was held made the photo %v", got)
+	}
+
+	var b bytes.Buffer
+	if err := png.Encode(&b, m); err != nil {
+		t.Fatal(err)
+	}
+	plain := b.Bytes()
+	const header = 8 + 25
+	with := func(chunks ...[]byte) image.Image {
+		return read(photos.PNG, slices.Concat(plain[:header], slices.Concat(chunks...), plain[header:]))
+	}
+	numbers := chunkBytes("cICP", []byte{12, 13, 0, 1})
+	wide := with(numbers)
+	if apart(m, wide) == 0 {
+		t.Fatal("numbers for Display P3 change nothing, so this sees no colours")
+	}
+	greys := make([]byte, 132)
+	copy(greys[16:], "GRAY")
+	copy(greys[36:], "acsp")
+	for name, profile := range map[string][]byte{"no profile": []byte("nothing of the kind"), "greys": greys} {
+		var packed bytes.Buffer
+		w := zlib.NewWriter(&packed)
+		_, _ = w.Write(profile) // a buffer never refuses a write
+		_ = w.Close()
+		if d := apart(wide, with(numbers, chunkBytes("iCCP", append([]byte("p\x00\x00"), packed.Bytes()...)))); d != 0 {
+			t.Errorf("%s beside the numbers moved the colours by %.1f", name, d)
 		}
 	}
 }

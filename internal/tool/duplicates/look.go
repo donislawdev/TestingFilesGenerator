@@ -55,15 +55,16 @@ type file struct {
 
 // leftOut is what a run did not compare, by why.
 type leftOut struct {
-	twice, unreadable                          []string
+	twice                                      []string
+	unreadable                                 []tool.Problem
 	reasons                                    []core.Said
 	looked                                     int
 	small, empty, hidden, links, cloud, sameID int
 }
 
 func (l *leftOut) unread(where string, why error) {
-	l.unreadable = append(l.unreadable, where)
-	l.reasons = append(l.reasons, core.Says("duplicates.NotRead", "%s - %v", core.A("Path", where), core.A("Error", why)))
+	l.unreadable = append(l.unreadable, tool.ProblemOf(where, why))
+	l.reasons = append(l.reasons, core.Says("duplicates.NotRead", "%s - %v", core.A("Path", where), core.A("Error", tool.Pathless(why))))
 }
 
 // start settles which folders are looked through.

@@ -2,7 +2,6 @@ package photofit
 
 import (
 	"errors"
-	"io/fs"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/picture"
@@ -11,10 +10,7 @@ import (
 
 // plainly is why a file was not read, without its path, which stands before it.
 func plainly(err error) core.Said {
-	var named *fs.PathError
-	if errors.As(err, &named) {
-		err = named.Err
-	}
+	err = tool.Pathless(err)
 	var said interface{ Said() core.Said }
 	if errors.As(err, &said) {
 		return said.Said()

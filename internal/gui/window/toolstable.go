@@ -89,12 +89,13 @@ func sharedFolder(rows [][]string, paths []bool) string {
 	return shared
 }
 
-// foldersIn is the folder of each path in a row.
+// foldersIn is the folder each path in a row is in. A folder ends in a slash
+// here, and without the Clean it would be told to be in itself.
 func foldersIn(row []string, paths []bool) []string {
 	var out []string
 	for i, cell := range row {
 		if paths[i] && cell != "" {
-			out = append(out, filepath.Dir(cell))
+			out = append(out, filepath.Dir(filepath.Clean(cell)))
 		}
 	}
 	return out

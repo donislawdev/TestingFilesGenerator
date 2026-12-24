@@ -66,7 +66,7 @@ type find struct {
 // failure is a photo no copy was made of, and why.
 type failure struct {
 	path string
-	why  core.Said
+	why  error
 }
 
 // photoEndings are the endings a photo in a folder is known by. A file named on
@@ -129,7 +129,7 @@ func (f *find) through(ctx context.Context, p tool.Place) error {
 			return false
 		},
 		Unread: func(rel string, err error) {
-			f.failed = append(f.failed, failure{filepath.Join(p.Named, filepath.FromSlash(rel)), plainly(err)})
+			f.failed = append(f.failed, failure{filepath.Join(p.Named, filepath.FromSlash(rel)), err})
 		},
 	})
 }
@@ -158,7 +158,7 @@ func (f *find) takeIn(p tool.Place, folder *made, rel string, d fs.DirEntry) {
 	}
 	info, err := d.Info()
 	if err != nil {
-		f.failed = append(f.failed, failure{where, plainly(err)})
+		f.failed = append(f.failed, failure{where, err})
 		return
 	}
 	if core.CloudOnly(info) {
