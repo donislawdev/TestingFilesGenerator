@@ -168,8 +168,8 @@
   <ul class="ticks">
     <li>a valid file turned away for being too small, where the check counts bytes instead of reading them</li>
     <li>an empty file that brings the reader down rather than being reported</li>
-    <li>a picture one pixel wide that divides by zero on the way to a thumbnail</li>
-    <li>storage that reads nought bytes as a failed upload and keeps retrying</li>
+    <li>a picture one pixel wide that makes the code for thumbnails divide by zero</li>
+    <li>storage that reads zero bytes as a failed upload and keeps retrying</li>
   </ul>
 </section>
 
@@ -213,7 +213,7 @@
           <td><code>--formats</code></td>
           <td>format ids separated by commas, or <code>all</code></td>
           <td><code>all</code></td>
-          <td>Which formats the set is built from. Leave it at <code>all</code> for every format this build has, or name the ones your system accepts.</td>
+          <td>Which formats the set is built from. Leave it at <code>all</code> for every format this program has, or name the ones your system accepts.</td>
         </tr>
       </tbody>
     </table>

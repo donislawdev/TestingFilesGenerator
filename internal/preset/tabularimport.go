@@ -78,8 +78,7 @@ func init() {
 				Name: columnsParam, Kind: format.PropertyInt,
 				Min: 1, Max: sheetColumnsMax, Unit: "columns",
 				Default: defaultColumns,
-				Detail: "How many columns each row of the spreadsheet has. Rows times columns " +
-					"has a ceiling, and asking past it is refused before anything is written.",
+				Detail:  "How many columns each row of the spreadsheet has. There is an upper limit on rows times columns, and more than that is refused before anything is written.",
 			},
 		},
 
@@ -87,7 +86,7 @@ func init() {
 		Catches: []string{
 			"a semicolon file read as one column, because the delimiter was assumed rather than looked for",
 			"a CRLF file split into rows with an empty row after each one",
-			"a headerless table whose first row of data is eaten as column names",
+			"a headerless table whose first row of data is taken for the column names",
 			"an import that keeps the columns it can show and drops the rest without a word",
 			"a reader that takes JSON records one line at a time and stops at the first indented document",
 		},

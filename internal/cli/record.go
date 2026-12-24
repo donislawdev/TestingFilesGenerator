@@ -81,7 +81,7 @@ func echoHold(planned []engine.PlannedFile, opt engine.Options, errOut io.Writer
 	fmt.Fprintf(errOut,
 		"note: this run will hold about %s in memory by its end, more than the %s the memory setting gives it, "+
 			"so it will run slower and the system may end it before the manifest is written. "+
-			"Split the run, or give it more with --memory if this machine has the room.\n",
+			"Split the run, or give it more with --memory if this computer has the room.\n",
 		core.HumanBytes(hold.Holds), core.HumanBytes(hold.Room))
 }
 

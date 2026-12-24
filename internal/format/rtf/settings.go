@@ -88,31 +88,17 @@ func ownProperties() []format.Property {
 		Name: Characters, Kind: format.PropertyChoice,
 		Choices: []string{ASCII, International},
 		Default: ASCII,
-		Detail: "Whether the document carries text outside ASCII. international adds paragraphs in Polish, Russian, Japanese and Arabic, the Arabic right to left, " +
-			"and one with emoji, a letter written as two code points, the three characters RTF escapes and the ones it names, such as the dashes and the quotes. " +
-			"A program without a Japanese or Arabic font shows boxes in their place.",
+		Detail:  "Whether the document carries text outside ASCII. `international` adds paragraphs in Polish, Russian, Japanese and Arabic, the Arabic right to left, and one with emoji, a letter written as two code points, the three characters RTF escapes and the ones it names, such as the dashes and the quotes. A program without a Japanese or Arabic font shows boxes in their place.",
 	}, {
 		Name: TextEncoding, Kind: format.PropertyChoice,
 		Choices: []string{Unicode, Both, Codepage, Literal},
 		Default: Unicode,
-		Detail: "How the letters outside ASCII are written, which changes nothing while the characters are ascii. " +
-			"unicode writes each one as a number with a question mark after it for a reader that does not know numbers. " +
-			"Unicode and code page also puts the letter in the code page of its font after the number, two bytes for Japanese, the way Word writes it. " +
-			"Code page writes only the code page bytes, and the emoji still as numbers, since no code page holds them. " +
-			"literal writes the question mark as a plain character. " +
-			"LibreOffice, Tika and the RichEdit control of Windows read all four. " +
-			"pandoc shows code page text in the wrong letters. pandoc before 3.13 also drops the character after every letter written literal, and pandoc 3.1 and 3.7 drop the emoji in all four. " +
-			"striprtf returns an emoji as two halves, which Python refuses to write as UTF-8.",
+		Detail:  "How the letters outside ASCII are written, which changes nothing while the characters are `ascii`. `unicode` writes each one as a number with a question mark after it for a reader that does not know numbers. `both` also puts the letter in the code page of its font after the number, two bytes for Japanese, the way Word writes it. `codepage` writes only the code page bytes, and the emoji still as numbers, since no code page holds them. `literal` writes the question mark as a plain character. LibreOffice, Tika and the RichEdit control of Windows read all four. pandoc shows code page text in the wrong letters. pandoc before 3.13 also drops the character after every `literal` letter, and pandoc 3.1 and 3.7 drop the emoji in all four. striprtf returns an emoji as two halves, which Python refuses to write as UTF-8.",
 	}, {
 		Name: Elements, Kind: format.PropertyChoice,
 		Choices: []string{Basic, Every},
 		Default: Basic,
-		Detail: "Which parts the document uses. basic is headings, paragraphs with bold and italic words, lists, tables and indented quotes. " +
-			"every adds document properties, a page header and footer, a footnote, a comment, hidden text, a link, a bookmark, " +
-			"a group every reader has to skip, a word no reader knows and line, tab, page and section breaks, and each part says where it is. " +
-			"Tika returns the most of them, the header, the footer and the comment among them. " +
-			"LibreOffice, striprtf and RichEdit return the hidden text as text, RichEdit with the address of the link, " +
-			"and pandoc returns the footnote and leaves the hidden text out.",
+		Detail:  "Which parts the document uses. `basic` is headings, paragraphs with bold and italic words, lists, tables and indented quotes. `every` adds document properties, a page header and footer, a footnote, a comment, hidden text, a link, a bookmark, a group every reader has to skip, a word no reader knows and line, tab, page and section breaks, and each part says where it is. Tika returns the most of them, the header, the footer and the comment among them. LibreOffice, striprtf and RichEdit return the hidden text as text, RichEdit with the address of the link, and pandoc returns the footnote and leaves the hidden text out.",
 	}, {
 		Name: Nesting, Kind: format.PropertyInt,
 		Min: 0, Max: MaxNesting,

@@ -133,8 +133,8 @@ MUTATIONS = [
     (
         "the locking setting stops saying where the key comes from",
         "internal/format/archive/archive.go",
-        "from the run seed, so the same recipe gives the same archive on any machine, and the password ",
-        "with the password you gave, and the password ",
+        "the key comes from the seed of the run, so the same recipe gives the same archive on any computer, and the password ",
+        "the key comes from the password you gave, and the password ",
         "TestTheLockingSettingSaysItIsAFixtureRatherThanProtection",
     ),
     (
@@ -3821,7 +3821,7 @@ MUTATIONS = [
         "a group a parameter emptied goes quiet, so a set of seven groups "
         "ships as six and nothing in the run says which one is missing",
         "internal/preset/uploadvalidation.go",
-        "\tif s.bulk == 0 {\n\t\tout = append(out, core.Says(\"preset.BulkNought\", \"bulk is nought, so this set holds no mass upload.\"))\n\t}\n",
+        "\tif s.bulk == 0 {\n\t\tout = append(out, core.Says(\"preset.BulkNought\", \"bulk is 0, so this set holds no mass upload.\"))\n\t}\n",
         "\t_ = s.bulk\n",
         "TestAGroupAPresetLeavesOutIsSaidOutLoud",
     ),

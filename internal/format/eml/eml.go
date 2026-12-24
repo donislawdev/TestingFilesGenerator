@@ -131,8 +131,7 @@ func aboveLargest(asked int64) error {
 // carriedInBase64 is why a message that carries files is as large as it is,
 // for the refusal of a size below it and of one below its pictures' floor.
 func carriedInBase64() core.Said {
-	return core.Says("eml.AMessageHoldsItsHeaderLines", "a message holds its header lines, its parts and every file it carries in base64, "+
-		"which is about a third larger than the file itself")
+	return core.Says("eml.AMessageHoldsItsHeaderLines", "a message holds its header lines, its parts and every attached file in base64, which is about a third larger than the file itself")
 }
 
 // fit makes room for the label in a message of the size asked for, or says

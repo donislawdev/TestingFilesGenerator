@@ -210,13 +210,13 @@ func drawingProperties() []format.Property {
 			// takes follow RFC 7946 instead - see everyKind.
 			Choices: []string{GeometryCollection, LineString, Mixed, MultiLineString, MultiPoint, MultiPolygon, Point, Polygon},
 			Default: Mixed,
-			Detail:  "Which kind of geometry each feature carries. With mixed the seven kinds take turns, so a file of seven features or more holds every one of them.",
+			Detail:  "Which kind of geometry each feature has. With `mixed` the seven kinds take turns, so a file of seven features or more holds every one of them.",
 		},
 		{
 			Name: Formatting, Kind: format.PropertyChoice,
 			Choices: []string{Indented, Minified, RecordPerLine},
 			Default: RecordPerLine,
-			Detail:  "How the document is laid out. Every reader accepts all three - minified puts the whole file on one line and ends without a newline, and indented puts every number on its own line, which makes the same features several times larger.",
+			Detail:  "How the document is laid out. Every reader accepts all three. `minified` puts the whole file on one line and ends without a newline, and `indented` puts every number on a line of its own, which makes the same features several times larger.",
 		},
 		{
 			Name: Precision, Kind: format.PropertyInt,
@@ -227,7 +227,7 @@ func drawingProperties() []format.Property {
 		{
 			Name: Altitude, Kind: format.PropertyBool,
 			Default: "false",
-			Detail:  "Whether every position carries a third number, the height in metres from -400 to 8848. A program that reads two numbers a position has to ignore it or refuse the file.",
+			Detail:  "Whether every position has a third number, the height in metres from -400 to 8848. A program that reads two numbers a position has to ignore it or refuse the file.",
 		},
 		{
 			Name: Vertices, Kind: format.PropertyInt,
@@ -253,7 +253,7 @@ func pitfallProperties() []format.Property {
 			Name: Winding, Kind: format.PropertyChoice,
 			Choices: []string{Reversed, RFC7946},
 			Default: RFC7946,
-			Detail:  "Which way polygon outlines run - rfc7946 is counter-clockwise and reversed is clockwise, and holes always run the other way. RFC 7946 tells readers to accept both, and they disagree about which side of the outline is inside. Points and lines do not change.",
+			Detail:  "Which way polygon outlines run. `rfc7946` is counter-clockwise, `reversed` is clockwise, and holes always run the other way. RFC 7946 tells readers to accept both, and they disagree about which side of the outline is inside. Points and lines do not change.",
 		},
 		{
 			Name: Antimeridian, Kind: format.PropertyBool,
@@ -264,18 +264,18 @@ func pitfallProperties() []format.Property {
 			Name: Unlocated, Kind: format.PropertyChoice,
 			Choices: []string{All, None, Some},
 			Default: None,
-			Detail:  "How many features have no place - RFC 7946 writes their geometry as null. some takes the place of every fifth feature, from the fifth on, and all takes it from every one, so the settings that shape a geometry change nothing.",
+			Detail:  "How many features have no place. RFC 7946 writes their geometry as null. `some` takes the place of every fifth feature, from the fifth on. `all` takes it from every one, so the settings that shape a geometry change nothing.",
 		},
 		{
 			Name: IDs, Kind: format.PropertyChoice,
 			Choices: []string{Mixed, None, Number, String},
 			Default: Number,
-			Detail:  "Which type every feature id has. RFC 7946 allows a number or a string, mixed gives odd features a number and even ones a string such as f2, and none leaves the id out. Readers that turn the id into a key may keep only one of the two types.",
+			Detail:  "Which type every feature id has. RFC 7946 allows a number or a string. `mixed` gives odd features a number and even ones a string such as f2, and `none` leaves the id out. Readers that turn the id into a key may keep only one of the two types.",
 		},
 		{
 			Name: BBox, Kind: format.PropertyBool,
 			Default: "false",
-			Detail:  "Whether the collection and every feature with a place carry a bbox, the box their coordinates lie in. The collection's bbox follows its features, because its extent is known only after the last one, and a box across the antimeridian has a west edge greater than its east edge, as RFC 7946 asks.",
+			Detail:  "Whether the collection and every feature with a place have a bbox, the box their coordinates lie in. The collection's bbox follows its features, because its extent is known only after the last one, and a box across the antimeridian has a west edge greater than its east edge, as RFC 7946 asks.",
 		},
 	}
 }

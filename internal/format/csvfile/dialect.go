@@ -351,12 +351,12 @@ func properties() []format.Property {
 		{
 			Name: Delimiter, Kind: format.PropertyChoice,
 			Choices: delimiterIDs, Default: "comma",
-			Detail: "What separates the fields. Choose semicolon for the shape a European spreadsheet exports.",
+			Detail: "What separates the fields. Choose `semicolon` for a file like the ones European spreadsheets export.",
 		},
 		{
 			Name: LineEnding, Kind: format.PropertyChoice,
 			Choices: lineEndingIDs, Default: "lf",
-			Detail: "How each row ends. Choose crlf for the shape RFC 4180 asks for and Excel writes.",
+			Detail: "How each row ends. Choose `crlf` for the ending RFC 4180 asks for and Excel writes.",
 		},
 		{
 			Name: Header, Kind: format.PropertyBool,
@@ -366,7 +366,7 @@ func properties() []format.Property {
 		{
 			Name: QuoteStyle, Kind: format.PropertyChoice,
 			Choices: quoteStyleIDs, Default: "minimal",
-			Detail: "Which fields carry quotes. With none the description stops carrying separators as well, because an unquoted field cannot hold one.",
+			Detail: "Which fields stand in quotes. With `none` the description holds no separators either, because an unquoted field cannot hold one.",
 		},
 		{
 			Name: Columns, Kind: format.PropertyInt,

@@ -80,18 +80,18 @@ func init() {
 }
 
 func properties() []format.Property {
-	endings := entryfile.LineEndingSetting(entryfile.CRLF, "Banks take crlf and lf. none writes the whole file as one line, the way a mainframe does.")
+	endings := entryfile.LineEndingSetting(entryfile.CRLF, "Banks take `crlf` and `lf`. `none` writes the whole file as one line, the way a mainframe does.")
 	endings.Choices = append(endings.Choices, noBreaks)
 	return []format.Property{
 		{
 			Name: Code, Kind: format.PropertyChoice,
 			Choices: []string{CCD, PPD, WEB}, Default: PPD,
-			Detail: "What kind of payments the batches hold. ppd is payments with people, such as wages, ccd is payments between companies and web is payments agreed on the internet.",
+			Detail: "What kind of payments the batches hold. `ppd` is payments with people, such as wages, `ccd` is payments between companies and `web` is payments agreed on the internet.",
 		},
 		{
 			Name: Direction, Kind: format.PropertyChoice,
 			Choices: []string{Credits, Debits, Mixed}, Default: Credits,
-			Detail: "Which way the money goes. credits pay the people in the file, debits take money from them, and mixed picks one of the two for each payment, so a batch can hold both.",
+			Detail: "Which way the money goes. `credits` pay the people in the file, `debits` take money from them, and `mixed` picks one of the two for each payment, so a batch can hold both.",
 		},
 		{
 			Name: Addenda, Kind: format.PropertyBool, Default: "false",
@@ -103,8 +103,7 @@ func properties() []format.Property {
 		},
 		bankdata.DateSetting(),
 		endings,
-		entryfile.PitfallSetting("One mistake in the file, and everything else in it is right. The wrong numbers should be refused. "+
-			"A file with no rows of nines at the end and one with spaces cut from line ends break the rules as well, and a lenient program still reads them.", pitfalls),
+		entryfile.PitfallSetting("One mistake in the file, and everything else in it is right. The wrong numbers should be refused. `no-block-padding` and `trimmed-record` break the rules as well, and a lenient program still reads the file.", pitfalls),
 	}
 }
 

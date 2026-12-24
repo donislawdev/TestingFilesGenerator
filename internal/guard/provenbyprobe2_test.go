@@ -311,4 +311,5 @@ var probedPart2 = map[string]string{
 	"TestADropMadeForOneToolIsNotGivenToTheNext":             "its own canary - the same drop with the tool left as it was, which lands.",
 	"TestABoxOfOnePathHandsItOverAsItWasTyped":               "its own canary - a box of several paths, which reads the same text as two.",
 	"TestASizeUnderTheLeastASettingTakesIsRefused":           "its own canary - a setting that takes any size, asked for the same one.",
+	"TestAMarkedValueOfAListIsInAList":                       "its own canary - a description marking mixde beside a list of mixed, which has to be named.",
 }

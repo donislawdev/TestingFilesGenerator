@@ -1,4 +1,4 @@
-# Testing Files Generator - make real test files at any exact size 
+# Testing Files Generator - make real test files at any exact size GUI/CLI + MCP + files tools
 <p align="center">
   <b>Follow me:</b>
   &nbsp

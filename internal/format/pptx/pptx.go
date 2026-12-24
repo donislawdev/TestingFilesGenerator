@@ -72,7 +72,7 @@ func init() {
 				Name: "slides", Kind: format.PropertyInt,
 				Min: minSlides, Max: maxSlides, Unit: "slides",
 				Default: "1",
-				Detail:  "How many slides the presentation holds. The rest of the size you asked for is carried by a part of the package that is not shown.",
+				Detail:  "How many slides the presentation holds. The rest of the size you asked for is filled by a part of the file that nobody sees.",
 			},
 		},
 		GeneratorVersion: generatorVersion,

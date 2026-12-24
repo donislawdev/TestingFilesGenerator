@@ -172,7 +172,7 @@
     <li>formularz, który wczytuje całe żądanie do pamięci, zanim sprawdzi, jak jest duże</li>
     <li>plik PHOTO.JPG odrzucony tam, gdzie photo.jpg przechodzi, albo odwrotnie</li>
     <li>nazwa ze spacjami, nawiasami albo znakami spoza ASCII zapisana na dysk bez zmian</li>
-    <li>nazwa ze ścieżką w środku, na przykład ../, użyta tak, jak przyszła, przez co plik trafia poza katalog uploadu</li>
+    <li>nazwa ze ścieżką w środku, na przykład ../, użyta tak, jak przyszła, przez co plik trafia poza folder na przesłane pliki</li>
   </ul>
 </section>
 
@@ -217,31 +217,31 @@
           <td><code>--limit</code></td>
           <td>rozmiar, na przykład <code>2mb</code></td>
           <td><code>10mb</code></td>
-          <td>Limit rozmiaru, który deklaruje Twój formularz. Ten zestaw robi jeden krok w każdą stronę od niego - po plik w każdej odległości sięgnij po preset size-boundaries. <strong>Ta wartość domyślna jest naszą wartością zastępczą, a nie wartością Twojego systemu. Podaj własną.</strong></td>
+          <td>Limit rozmiaru, który deklaruje Twój formularz przesyłania. Ten zestaw robi jeden krok po obu stronach - żeby dostać plik w każdej odległości, uruchom preset size-boundaries. <strong>Ta wartość domyślna jest naszą wartością zastępczą, a nie wartością Twojego systemu. Podaj własną.</strong></td>
         </tr>
         <tr>
           <td><code>--allow</code></td>
           <td>identyfikatory formatów rozdzielone przecinkami</td>
           <td><code>jpg,png,pdf</code></td>
-          <td>Które typy formularz ma przyjmować. Każdy staje się prawdziwym plikiem tego typu i to one są kontrolą pozytywną całego zestawu.</td>
+          <td>Jakie typy Twój formularz ma przyjmować. Każdy staje się prawdziwym plikiem tego typu i formularz powinien przyjąć wszystkie.</td>
         </tr>
         <tr>
           <td><code>--deny</code></td>
           <td>rozszerzenia rozdzielone przecinkami</td>
           <td><code>svg,html,exe,sh</code></td>
-          <td>Które rozszerzenia formularz ma odrzucać. Rozszerzenie, dla którego ta wersja nie ma formatu, i tak dostaje plik pod tą nazwą, ze zwykłym tekstem w środku.</td>
+          <td>Jakie rozszerzenia Twój formularz ma odrzucać. Rozszerzenie, dla którego program nie ma formatu, i tak dostaje plik z taką końcówką, ze zwykłym tekstem w środku.</td>
         </tr>
         <tr>
           <td><code>--far-over</code></td>
           <td><code>10x</code>, <code>2x</code>, <code>off</code></td>
           <td><code>2x</code></td>
-          <td>Jak daleko za limit sięga jeden duży plik. Wyłącz go tam, gdzie zapis kilkukrotności limitu nie jest wart miejsca na dysku.</td>
+          <td>Jak daleko ponad limit sięga jeden duży plik. Wyłącz go, gdy na kilka limitów naraz szkoda miejsca na dysku.</td>
         </tr>
         <tr>
           <td><code>--bulk</code></td>
           <td>0 - 10000 plików</td>
           <td><code>50</code></td>
-          <td>Ile plików ma przesyłanie masowe. Zero całkiem usuwa tę grupę z zestawu.</td>
+          <td>Ile plików zawiera przesyłanie masowe. 0 pomija tę grupę w zestawie.</td>
         </tr>
       </tbody>
     </table>

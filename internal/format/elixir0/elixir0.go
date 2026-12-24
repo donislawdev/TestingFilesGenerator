@@ -50,11 +50,10 @@ func properties() []format.Property {
 		{
 			Name: Orders, Kind: format.PropertyChoice,
 			Choices: []string{Mixed, SocialInsurance, SplitPayment, Tax, Transfer}, Default: Transfer,
-			Detail: "What the orders pay. An ordinary transfer is a plain payment, a split payment has its VAT stated apart, tax goes to a tax office " +
-				"and social insurance (ZUS) to the Polish social insurance office, and mixed has all four. The last orders of the file are ordinary whatever you pick, because their titles fill the file to its size.",
+			Detail: "What the orders pay. `transfer` is a plain payment, `split-payment` has its VAT stated apart, `tax` goes to a tax office, `social-insurance` goes to the Polish social insurance office, and `mixed` has all four. The last orders of the file are plain payments whatever you pick, because their titles fill the file to its size.",
 		},
 		bankdata.DateSetting(),
-		entryfile.LineEndingSetting(entryfile.CRLF, "The banks ask for crlf. lf shows whether an import takes a file saved on Linux or macOS."),
+		entryfile.LineEndingSetting(entryfile.CRLF, "The banks ask for `crlf`. Choose `lf` to check whether an import takes a file saved on Linux or macOS."),
 	}, append(textenc.Axes(textenc.SettingPage), entryfile.PitfallSetting(
 		"One order no bank should pay, at the start of the file. Everything after it is right.",
 		pitfalls))...)

@@ -121,7 +121,8 @@ func valueWord(value string) *regexp.Regexp {
 // list says średnik and whose sentence says "choose semicolon" is the mixed
 // language this work removed, one line down from where it was (the owner's
 // decision of 2026-10-05: a value of a list is said in a sentence by its name
-// in the list). Values somebody types - all in a list of format ids, none in
+// in the list). A value between backticks in the sentence of its own list is
+// fine, because the window puts the name there. Values somebody types - all in a list of format ids, none in
 // a date - are not on a list and are not asked about.
 //
 // English too, since its lists have names of their own: a menu offering a test
@@ -172,6 +173,12 @@ func TestNoTranslationNamesAListValueTheListCallsOtherwise(t *testing.T) {
 		t.Errorf("canary: a sentence saying the name was taken for one saying the value: %v", wrong)
 	}
 
+	// The value between backticks is named by the window, in the sentence of
+	// its own list and in no other.
+	if wrong, _ := valuesNamedOtherwise(said("What the picture shows. `test` checks a reader."), byOwner, true); len(wrong) != 0 {
+		t.Errorf("canary: a value the window names itself was refused: %v", wrong)
+	}
+
 	// And on the pdf, whose created date takes none as typed text beside a
 	// bookmarks list that calls none brak: the sentence about the date may
 	// say none, and a sentence about the pages, which takes no such text,
@@ -211,7 +218,7 @@ func valuesNamedOtherwise(entries map[string]map[string]string, byOwner map[stri
 				}
 			}
 			sort.Slice(longestFirst, func(i, j int) bool { return len(longestFirst[i]) > len(longestFirst[j]) })
-			sentence := entry["other"]
+			sentence := withoutItsMarkedValues(entry["other"], setting, byOwner[owner])
 			for _, n := range longestFirst {
 				sentence = regexp.MustCompile(`(?i)`+regexp.QuoteMeta(n)).ReplaceAllString(sentence, " ")
 			}
@@ -234,6 +241,21 @@ func valuesNamedOtherwise(entries map[string]map[string]string, byOwner map[stri
 	}
 	sort.Strings(wrong)
 	return wrong, checked
+}
+
+// withoutItsMarkedValues is the sentence of a setting without the values of its
+// own list that stand between backticks: the window puts their names there
+// (text.SettingDetail), so nobody reads the value.
+func withoutItsMarkedValues(sentence, setting string, lists []declaredList) string {
+	for _, l := range lists {
+		if l.setting != setting {
+			continue
+		}
+		for _, v := range l.values {
+			sentence = strings.ReplaceAll(sentence, core.Literal(v), " ")
+		}
+	}
+	return sentence
 }
 
 // typedValues is, for each owner and setting, the values its shape shows as

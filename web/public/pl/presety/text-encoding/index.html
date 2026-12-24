@@ -166,7 +166,7 @@
 <section class="section" id="catches">
   <h2>Co zwykle znajduje?</h2>
   <ul class="ticks">
-    <li>czytnik, który zakłada UTF-8 i pokazuje plik UTF-16 jako jeden znak na trzy albo jako rzędy prostokątów</li>
+    <li>czytnik, który zakłada UTF-8 i pokazuje plik UTF-16 z odstępami między literami albo jako rzędy prostokątów</li>
     <li>znacznik kolejności bajtów wczytany jako treść, więc pierwsze pole importu zaczyna się od trzech obcych znaków</li>
     <li>import, który zgaduje kodowanie z pierwszych bajtów i dla dłuższego pliku zgaduje inaczej</li>
     <li>plik z CRLF podzielony na wiersze z pustym wierszem po każdym albo znak powrotu karetki zostawiony w ostatnim polu</li>
@@ -213,7 +213,7 @@
           <td><code>--sample</code></td>
           <td>rozmiar, na przykład <code>2mb</code></td>
           <td><code>4kb</code></td>
-          <td>Jak duży jest każdy plik zestawu. UTF-16 zapisuje dwa bajty na każdy znak, więc liczba nieparzysta zostaje odrzucona.</td>
+          <td>Jak duży jest każdy plik zestawu. UTF-16 zapisuje dwa bajty na każdy znak, więc nieparzysta liczba jest odrzucana.</td>
         </tr>
       </tbody>
     </table>

@@ -217,13 +217,13 @@
         <td><code>delimiter</code></td>
         <td><code>comma</code>, <code>pipe</code>, <code>semicolon</code>, <code>tab</code></td>
         <td><code>comma</code></td>
-        <td>What separates the fields. Choose semicolon for the shape a European spreadsheet exports.</td>
+        <td>What separates the fields. Choose <code>semicolon</code> for a file like the ones European spreadsheets export.</td>
       </tr>
       <tr>
         <td><code>line_ending</code></td>
         <td><code>crlf</code>, <code>lf</code></td>
         <td><code>lf</code></td>
-        <td>How each row ends. Choose crlf for the shape RFC 4180 asks for and Excel writes.</td>
+        <td>How each row ends. Choose <code>crlf</code> for the ending RFC 4180 asks for and Excel writes.</td>
       </tr>
       <tr>
         <td><code>header</code></td>
@@ -235,7 +235,7 @@
         <td><code>quote_style</code></td>
         <td><code>all</code>, <code>minimal</code>, <code>none</code></td>
         <td><code>minimal</code></td>
-        <td>Which fields carry quotes. With none the description stops carrying separators as well, because an unquoted field cannot hold one.</td>
+        <td>Which fields stand in quotes. With <code>none</code> the description holds no separators either, because an unquoted field cannot hold one.</td>
       </tr>
       <tr>
         <td><code>columns</code></td>
@@ -258,13 +258,13 @@
         <td><code>modality</code></td>
         <td><code>ct</code>, <code>mr</code>, <code>secondary-capture</code>, <code>ultrasound</code>, <code>xray</code></td>
         <td><code>ct</code></td>
-        <td>What kind of examination the picture comes from. CT and MR are slices in 12-bit gray. An X-ray is 12-bit gray where the lowest value is white, ultrasound is in colour and can hold many frames, and a picture of a screen is in 8-bit gray.</td>
+        <td>What kind of examination the picture comes from. <code>ct</code> and <code>mr</code> are slices in 12-bit gray. <code>xray</code> is 12-bit gray where the lowest value is white, <code>ultrasound</code> is in colour and can hold many frames, and <code>secondary-capture</code> is what a screen showed, in 8-bit gray.</td>
       </tr>
       <tr>
         <td><code>transfer_syntax</code></td>
         <td><code>explicit-big</code>, <code>explicit-little</code>, <code>implicit-little</code>, <code>jpeg-lossless</code>, <code>rle</code></td>
         <td><code>explicit-little</code></td>
-        <td>How the file is written. Most programs write explicit, little-endian. Implicit leaves out the type of every value. Big-endian turns the bytes around, was retired in 2006 and is refused by many programs. RLE and JPEG Lossless compress the picture without changing it, and padding makes up the size you asked for.</td>
+        <td>How the file is written. Most programs write <code>explicit-little</code>. <code>implicit-little</code> leaves out the type of every value. <code>explicit-big</code> turns the bytes around, was retired in 2006 and is refused by many programs. <code>rle</code> and <code>jpeg-lossless</code> compress the picture without changing it, and padding makes up the size you asked for.</td>
       </tr>
       <tr>
         <td><code>width</code></td>
@@ -294,13 +294,13 @@
         <td><code>patient</code></td>
         <td><code>made-up</code>, <code>removed</code></td>
         <td><code>made-up</code></td>
-        <td>Whether the file says who the patient is. A made up patient has a name, a number, a birth date and a sex that belong to nobody. With the patient removed they are empty, and the file is marked as cleaned of personal data.</td>
+        <td>Whether the file says who the patient is. <code>made-up</code> gives a name, a number, a birth date and a sex that belong to nobody. <code>removed</code> leaves them empty and marks the file as cleaned of personal data.</td>
       </tr>
       <tr>
         <td><code>letters</code></td>
         <td><code>ascii</code>, <code>international</code></td>
         <td><code>ascii</code></td>
-        <td>Which letters the names of the patient and the doctor are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once.</td>
+        <td>Which letters the names of the patient and the doctor are written in. <code>ascii</code> is plain English letters. <code>international</code> adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once.</td>
       </tr>
       <tr>
         <td><code>pitfall</code></td>
@@ -323,7 +323,7 @@
         <td><code>paragraphs</code></td>
         <td>1 - 50000 paragraphs</td>
         <td><code>1</code></td>
-        <td>How many paragraphs of text the document holds. The rest of the size you asked for is carried by a part of the package that is not shown.</td>
+        <td>How many paragraphs of text the document holds. The rest of the size you asked for is filled by a part of the file that nobody sees.</td>
       </tr>
     </tbody>
   </table>
@@ -340,7 +340,7 @@
         <td><code>orders</code></td>
         <td><code>mixed</code>, <code>social-insurance</code>, <code>split-payment</code>, <code>tax</code>, <code>transfer</code></td>
         <td><code>transfer</code></td>
-        <td>What the orders pay. An ordinary transfer is a plain payment, a split payment has its VAT stated apart, tax goes to a tax office and social insurance (ZUS) to the Polish social insurance office, and mixed has all four. The last orders of the file are ordinary whatever you pick, because their titles fill the file to its size.</td>
+        <td>What the orders pay. <code>transfer</code> is a plain payment, <code>split-payment</code> has its VAT stated apart, <code>tax</code> goes to a tax office, <code>social-insurance</code> goes to the Polish social insurance office, and <code>mixed</code> has all four. The last orders of the file are plain payments whatever you pick, because their titles fill the file to its size.</td>
       </tr>
       <tr>
         <td><code>payment_date</code></td>
@@ -352,13 +352,13 @@
         <td><code>line_ending</code></td>
         <td><code>crlf</code>, <code>lf</code></td>
         <td><code>crlf</code></td>
-        <td>How each line ends. The banks ask for crlf. lf shows whether an import takes a file saved on Linux or macOS.</td>
+        <td>How each line ends. The banks ask for <code>crlf</code>. Choose <code>lf</code> to check whether an import takes a file saved on Linux or macOS.</td>
       </tr>
       <tr>
         <td><code>code_page</code></td>
         <td><code>ascii</code>, <code>cp852</code>, <code>iso-8859-2</code>, <code>utf-8</code>, <code>windows-1250</code></td>
         <td><code>ascii</code></td>
-        <td>Which character set the Polish letters are written in. Every bank picks its own, and a program that takes one for another shows wrong letters. ascii writes the letters without their accents.</td>
+        <td>Which character set the Polish letters are written in. Every bank picks its own, and a program that takes one for another shows wrong letters. <code>ascii</code> writes the letters without their accents.</td>
       </tr>
       <tr>
         <td><code>pitfall</code></td>
@@ -381,49 +381,49 @@
         <td><code>body</code></td>
         <td><code>alternative</code>, <code>html</code>, <code>plain</code></td>
         <td><code>plain</code></td>
-        <td>Which text the message carries. With plain text and HTML the same words go in both, and a mail program shows one of them.</td>
+        <td>Which text the message carries. With <code>alternative</code> the same words are there as plain text and as HTML, and a mail program shows one of the two.</td>
       </tr>
       <tr>
         <td><code>layout</code></td>
         <td><code>newsletter</code>, <code>simple</code></td>
         <td><code>simple</code></td>
-        <td>How the text is laid out. simple is the text alone. newsletter wraps it the way a mailing list does - a title, a Read more button and a footer with an unsubscribe link, in a table 600 pixels wide styled both by a style sheet and by style attributes, and the plain text writes out the addresses the HTML puts behind its links. It adds List-Id, List-Unsubscribe and List-Unsubscribe-Post, by which mail systems tell bulk mail apart, and the manifest gives the unsubscribe address as unsubscribe_url. The message has no DKIM signature, so a mail program that follows RFC 8058 offers no one-click unsubscribe. Messages inside stay simple.</td>
+        <td>How the text is laid out. <code>simple</code> is the text alone. <code>newsletter</code> wraps it the way a mailing list does - a title, a Read more button and a footer with an unsubscribe link, in a table 600 pixels wide styled both by a style sheet and by style attributes, and the plain text writes out the addresses the HTML puts behind its links. It adds List-Id, List-Unsubscribe and List-Unsubscribe-Post, by which mail systems tell bulk mail apart, and the manifest gives the unsubscribe address as unsubscribe_url. The message has no DKIM signature, so a mail program that follows RFC 8058 offers no one-click unsubscribe. Messages inside stay <code>simple</code>.</td>
       </tr>
       <tr>
         <td><code>text_encoding</code></td>
         <td><code>7bit</code>, <code>8bit</code>, <code>base64</code>, <code>quoted-printable</code></td>
         <td><code>7bit</code></td>
-        <td>How the text is written. 7bit keeps it to plain ASCII. quoted-printable, 8bit and base64 add a line in Polish, and in Japanese when the charset is utf-8, because that is what they are for. quoted-printable spells those letters as =C5=BC, 8bit writes them as they are, and base64 writes the whole text in base64. To reach every size base64 ends the text with empty lines, and with crlf an odd size gives the Message-ID one more digit.</td>
+        <td>How the text is written. <code>7bit</code> keeps it to plain ASCII. <code>quoted-printable</code>, <code>8bit</code> and <code>base64</code> add a line in Polish, and in Japanese when the charset is utf-8, because that is what they are for. <code>quoted-printable</code> spells those letters as =C5=BC, <code>8bit</code> writes them as they are, and <code>base64</code> encodes the whole text. To reach every size <code>base64</code> ends the text with empty lines, and with crlf an odd size gives the Message-ID one more digit.</td>
       </tr>
       <tr>
         <td><code>charset</code></td>
         <td><code>iso-8859-2</code>, <code>utf-8</code>, <code>windows-1250</code></td>
         <td><code>utf-8</code></td>
-        <td>The character set of the text when the text encoding is not 7bit. iso-8859-2 and windows-1250 hold Polish and no Japanese, and they write &#261;, &#347; and &#378; as different bytes, so a program that takes one for the other shows the wrong letters. MimeKit with no code page provider registered tries UTF-8 and then Latin-1, which shows the Polish letters of both wrong, and reads them right once one is. Go&#39;s standard library converts no character set at all. With 7bit the text is plain ASCII and says us-ascii, whatever this is set to.</td>
+        <td>The character set of the text when the text encoding is not <code>7bit</code>. <code>iso-8859-2</code> and <code>windows-1250</code> hold Polish and no Japanese, and they write &#261;, &#347; and &#378; as different bytes, so a program that takes one for the other shows the wrong letters. MimeKit with no code page provider registered tries UTF-8 and then Latin-1, which shows the Polish letters of both wrong, and reads them right once one is. Go&#39;s standard library converts no character set at all. With <code>7bit</code> the text is plain ASCII and is marked as us-ascii, whatever this is set to.</td>
       </tr>
       <tr>
         <td><code>headers</code></td>
         <td><code>ascii</code>, <code>encoded</code>, <code>utf8</code></td>
         <td><code>ascii</code></td>
-        <td>Whether the subject, the names of the sender and the recipient and the names of attached files carry letters outside ASCII, and how. encoded writes them the way RFC 2047 and RFC 2231 say. utf8 writes them as they are (RFC 6532), and Python&#39;s email package reads that and reports a defect in the From and To lines.</td>
+        <td>Whether the subject, the names of the sender and the recipient and the names of attached files carry letters outside ASCII, and how. <code>encoded</code> writes them the way RFC 2047 and RFC 2231 say. <code>utf8</code> writes them as they are (RFC 6532), and Python&#39;s email package reads that and reports a defect in the From and To lines.</td>
       </tr>
       <tr>
         <td><code>recipients</code></td>
         <td>1 - 100000</td>
         <td><code>1</code></td>
-        <td>How many addresses the To line carries, each on a line of its own. mailparser refuses a header of more than 1 MiB, which about 33 800 addresses reach with crlf and 34 900 with lf, and Python 3.14&#39;s email package takes minutes over tens of thousands of them.</td>
+        <td>How many addresses the To line has, each on a line of its own. mailparser refuses a header of more than 1 MiB, which about 33 800 addresses reach with crlf and 34 900 with lf, and Python 3.14&#39;s email package takes minutes over tens of thousands of them.</td>
       </tr>
       <tr>
         <td><code>line_endings</code></td>
         <td><code>crlf</code>, <code>lf</code></td>
         <td><code>crlf</code></td>
-        <td>How every line of the file ends. The standard is crlf. Python, MimeKit, mailparser and Go&#39;s standard library all read lf too, so the difference shows in programs that split the lines themselves.</td>
+        <td>How every line of the file ends. The standard is <code>crlf</code>. Python, MimeKit, mailparser and Go&#39;s standard library all read <code>lf</code> too, so the difference shows in programs that split the lines themselves.</td>
       </tr>
       <tr>
         <td><code>attachments</code></td>
         <td>0 - 10000</td>
         <td><code>0</code></td>
-        <td>How many files the message carries. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe. mailparser refuses a message of more than 1000 MIME entities, and the manifest gives this one&#39;s count as mime_entities.</td>
+        <td>How many files are attached to the message. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe. mailparser refuses a message of more than 1000 MIME entities, and the manifest gives this one&#39;s count as mime_entities.</td>
       </tr>
       <tr>
         <td><code>attachment_format</code></td>
@@ -435,25 +435,25 @@
         <td><code>attachment_size</code></td>
         <td>a size such as <code>2mb</code></td>
         <td><code>8kb</code></td>
-        <td>How big each attached file is. The message grows by about a third more, because attached files travel in base64.</td>
+        <td>How big each attached file is. In the message it takes about a third more, because attached files travel in base64.</td>
       </tr>
       <tr>
         <td><code>filename_style</code></td>
         <td><code>both</code>, <code>content-type</code>, <code>none</code>, <code>rfc2047</code>, <code>rfc2231</code></td>
         <td><code>rfc2231</code></td>
-        <td>How the names of attached files and pictures are written. rfc2231 is the standard way. rfc2047 is the encoded form RFC 2047 forbids inside a name, and many readers decode it anyway. both writes the two, and content-type puts the name only where old mail programs looked for it. none writes no name at all, and a program that needs one has to make one up - Thunderbird 157 calls them Part 1.2, Part 1.3 and so on. Go&#39;s standard library reads no name from content-type and the encoded text itself from rfc2047. From Go 1.27.5 it also reads no name from rfc2231 or both when the headers are encoded and a name is long enough to be written in pieces. Unless the headers are encoded, a name is written as it is and only where it goes changes, so rfc2047 and both write the same bytes.</td>
+        <td>How the names of attached files and pictures are written. <code>rfc2231</code> is the standard way. <code>rfc2047</code> is the encoded form RFC 2047 forbids inside a name, and many readers decode it anyway. <code>both</code> writes the two, and <code>content-type</code> puts the name only where old mail programs looked for it. <code>none</code> writes no name at all, and a program that needs one has to make one up - Thunderbird 157 calls them Part 1.2, Part 1.3 and so on. Go&#39;s standard library reads no name from <code>content-type</code> and the encoded text itself from <code>rfc2047</code>. From Go 1.27.5 it also reads no name from <code>rfc2231</code> or <code>both</code> when the headers are encoded and a name is long enough to be written in pieces. Unless the headers are encoded, a name is written as it is and only where it goes changes, so <code>rfc2047</code> and <code>both</code> write the same bytes.</td>
       </tr>
       <tr>
         <td><code>message_depth</code></td>
         <td>1 - 2000</td>
         <td><code>1</code></td>
-        <td>How many messages deep the message goes. 1 is a message alone. 2 carries a forwarded message as an attachment, and each step adds one more inside the last, the smallest message each can be. Python 3.14&#39;s email package runs out of recursion at around 490, and MimeKit stops taking them apart past 513 without a word. Thunderbird 157 shows up to 32 in full. Past that the 32nd message inside shows only its headers and nothing under it appears, without a word.</td>
+        <td>How many messages deep the message goes. 1 is a message alone. 2 holds a forwarded message as an attachment, and each step adds one more inside the last, the smallest message each can be. Python 3.14&#39;s email package runs out of recursion at around 490, and MimeKit stops taking them apart past 513 without a word. Thunderbird 157 shows up to 32 in full. Past that the 32nd message inside shows only its headers and nothing under it appears, without a word.</td>
       </tr>
       <tr>
         <td><code>inline</code></td>
         <td>0 - 10000</td>
         <td><code>0</code></td>
-        <td>How many pictures the text shows. With html and alternative each one sits beside the HTML and the HTML points at it through cid:. With plain there is no HTML to point from, so they travel after the text as pictures to show inline. mailparser lists them among the attachments, and so does Python&#39;s email package when the HTML is alone. MimeKit never does.</td>
+        <td>How many pictures the text shows. In a message with HTML the pictures sit beside it and the HTML points at them through cid:. In a message of plain text there is nothing to point from, so they travel after the text as pictures to show inline. mailparser lists them among the attachments, and so does Python&#39;s email package when the HTML is alone. MimeKit never does.</td>
       </tr>
       <tr>
         <td><code>inline_format</code></td>
@@ -482,7 +482,7 @@
         <td><code>quote_style</code></td>
         <td><code>double</code>, <code>minimal</code>, <code>none</code>, <code>single</code></td>
         <td><code>minimal</code></td>
-        <td>Which values stand in quotes. With minimal only a value with a space in it does. With none the words are joined by hyphens and nothing is quoted, the only style docker run reads like the others, because it keeps the quotes as part of the value.</td>
+        <td>Which values stand in quotes. With <code>minimal</code> only a value with a space in it does. With <code>none</code> the words are joined by hyphens and nothing is quoted. That is the only style docker run reads the way other programs do, because it keeps quotes as part of the value.</td>
       </tr>
       <tr>
         <td><code>export</code></td>
@@ -494,13 +494,13 @@
         <td><code>letters</code></td>
         <td><code>ascii</code>, <code>international</code></td>
         <td><code>ascii</code></td>
-        <td>Which letters the names of the owners are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once.</td>
+        <td>Which letters the names of the owners are written in. <code>ascii</code> is plain English letters. <code>international</code> adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once.</td>
       </tr>
       <tr>
         <td><code>line_ending</code></td>
         <td><code>crlf</code>, <code>lf</code></td>
         <td><code>lf</code></td>
-        <td>How each line ends. Choose crlf for a file saved on Windows. A shell then keeps a carriage return at the end of every value.</td>
+        <td>How each line ends. Choose <code>crlf</code> for a file saved on Windows. A shell then keeps a carriage return at the end of every value.</td>
       </tr>
       <tr>
         <td><code>bom</code></td>
@@ -512,7 +512,7 @@
         <td><code>pitfall</code></td>
         <td><code>comment-after-value</code>, <code>duplicate-key</code>, <code>escaped-line-break</code>, <code>key-only</code>, <code>none</code>, <code>spaces-around-equals</code>, <code>two-lines</code>, <code>unquoted-spaces</code>, <code>variable</code></td>
         <td><code>none</code></td>
-        <td>One thing readers of .env files disagree about, in variables named PITFALL at the start of the file. A shell refuses spaces without quotes and spaces around equals. docker run refuses spaces around equals and keeps only the first line of a value on two lines. Node.js cuts a bare value at # and leaves the ${...} of a variable inside a value as it is.</td>
+        <td>One thing readers of .env files disagree about, in variables named PITFALL at the start of the file. A shell refuses <code>unquoted-spaces</code> and <code>spaces-around-equals</code>. docker run refuses <code>spaces-around-equals</code> too, and of <code>two-lines</code> it keeps only the first line. Node.js cuts a value without quotes at #, and with <code>variable</code> it leaves the ${...} as it is.</td>
       </tr>
     </tbody>
   </table>
@@ -535,25 +535,25 @@
         <td><code>layout</code></td>
         <td><code>interleaved</code>, <code>single</code></td>
         <td><code>single</code></td>
-        <td>Whether the reads stand alone or in pairs. Interleaved pairs are the two ends of one fragment, written one after the other in the same file.</td>
+        <td>Whether the reads stand alone or in pairs. <code>interleaved</code> writes the two ends of one fragment one after the other in the same file.</td>
       </tr>
       <tr>
         <td><code>quality_scores</code></td>
         <td><code>binned</code>, <code>full</code>, <code>phred64</code></td>
         <td><code>binned</code></td>
-        <td>How the quality of every base is written. The four values are what new Illumina machines write, and 2 to 41 uses every value between the two. Phred+64 is the scale of machines before 2011, and a program that takes it for the usual one reads every base as nearly perfect.</td>
+        <td>How the quality of every base is written. <code>binned</code> is what new Illumina machines write, and <code>full</code> uses every value from 2 to 41. <code>phred64</code> is the scale of machines before 2011, and a program that takes it for the usual one reads every base as nearly perfect.</td>
       </tr>
       <tr>
         <td><code>read_names</code></td>
         <td><code>illumina</code>, <code>nanopore</code>, <code>sra</code></td>
         <td><code>illumina</code></td>
-        <td>How the reads are named - as an Illumina machine names them, as the Sequence Read Archive does, or as a nanopore does.</td>
+        <td>How the reads are named - the way an Illumina machine, the Sequence Read Archive or a nanopore device names them.</td>
       </tr>
       <tr>
         <td><code>trimmed</code></td>
         <td><code>true</code> or <code>false</code></td>
         <td><code>false</code></td>
-        <td>Whether the reads have different lengths, from half of read_length up to all of it, as after cutting off poor ends.</td>
+        <td>Whether the reads have different lengths, from half the number of bases you set up to all of it, as after cutting off poor ends.</td>
       </tr>
       <tr>
         <td><code>unknown_bases</code></td>
@@ -565,13 +565,13 @@
         <td><code>line_ending</code></td>
         <td><code>crlf</code>, <code>lf</code></td>
         <td><code>lf</code></td>
-        <td>How each line ends. Every sequencer writes lf. Choose crlf for a file that went through a Windows editor, which some programs read with a stray character after every read.</td>
+        <td>How each line ends. Every sequencer writes <code>lf</code>. Choose <code>crlf</code> for a file that went through a Windows editor. Some programs then see a stray character after every read.</td>
       </tr>
       <tr>
         <td><code>pitfall</code></td>
         <td><code>at-sign-quality</code>, <code>duplicate-names</code>, <code>empty-read</code>, <code>lowercase-bases</code>, <code>many-lines</code>, <code>none</code>, <code>other-name-after-plus</code>, <code>quality-length</code></td>
         <td><code>none</code></td>
-        <td>One thing readers of FASTQ disagree about, in the first reads of the file. Every reader refuses a quality one too short, and Biopython also refuses another name after the plus. A quality that starts with @ opens with the sign a name starts with, bases on two lines break a read in the middle, and bases in small letters are acgt instead of ACGT.</td>
+        <td>One thing readers of FASTQ disagree about, in the first reads of the file. Every reader refuses <code>quality-length</code>, and Biopython also refuses <code>other-name-after-plus</code>. <code>at-sign-quality</code> opens with the sign a name starts with, <code>many-lines</code> breaks a read in the middle, and <code>lowercase-bases</code> writes acgt instead of ACGT.</td>
       </tr>
     </tbody>
   </table>
@@ -588,13 +588,13 @@
         <td><code>geometry</code></td>
         <td><code>geometrycollection</code>, <code>linestring</code>, <code>mixed</code>, <code>multilinestring</code>, <code>multipoint</code>, <code>multipolygon</code>, <code>point</code>, <code>polygon</code></td>
         <td><code>mixed</code></td>
-        <td>Which kind of geometry each feature carries. With mixed the seven kinds take turns, so a file of seven features or more holds every one of them.</td>
+        <td>Which kind of geometry each feature has. With <code>mixed</code> the seven kinds take turns, so a file of seven features or more holds every one of them.</td>
       </tr>
       <tr>
         <td><code>formatting</code></td>
         <td><code>indented</code>, <code>minified</code>, <code>record-per-line</code></td>
         <td><code>record-per-line</code></td>
-        <td>How the document is laid out. Every reader accepts all three - minified puts the whole file on one line and ends without a newline, and indented puts every number on its own line, which makes the same features several times larger.</td>
+        <td>How the document is laid out. Every reader accepts all three. <code>minified</code> puts the whole file on one line and ends without a newline, and <code>indented</code> puts every number on a line of its own, which makes the same features several times larger.</td>
       </tr>
       <tr>
         <td><code>precision</code></td>
@@ -606,7 +606,7 @@
         <td><code>altitude</code></td>
         <td><code>true</code> or <code>false</code></td>
         <td><code>false</code></td>
-        <td>Whether every position carries a third number, the height in metres from -400 to 8848. A program that reads two numbers a position has to ignore it or refuse the file.</td>
+        <td>Whether every position has a third number, the height in metres from -400 to 8848. A program that reads two numbers a position has to ignore it or refuse the file.</td>
       </tr>
       <tr>
         <td><code>vertices</code></td>
@@ -624,7 +624,7 @@
         <td><code>winding</code></td>
         <td><code>reversed</code>, <code>rfc7946</code></td>
         <td><code>rfc7946</code></td>
-        <td>Which way polygon outlines run - rfc7946 is counter-clockwise and reversed is clockwise, and holes always run the other way. RFC 7946 tells readers to accept both, and they disagree about which side of the outline is inside. Points and lines do not change.</td>
+        <td>Which way polygon outlines run. <code>rfc7946</code> is counter-clockwise, <code>reversed</code> is clockwise, and holes always run the other way. RFC 7946 tells readers to accept both, and they disagree about which side of the outline is inside. Points and lines do not change.</td>
       </tr>
       <tr>
         <td><code>antimeridian</code></td>
@@ -636,19 +636,19 @@
         <td><code>unlocated</code></td>
         <td><code>all</code>, <code>none</code>, <code>some</code></td>
         <td><code>none</code></td>
-        <td>How many features have no place - RFC 7946 writes their geometry as null. some takes the place of every fifth feature, from the fifth on, and all takes it from every one, so the settings that shape a geometry change nothing.</td>
+        <td>How many features have no place. RFC 7946 writes their geometry as null. <code>some</code> takes the place of every fifth feature, from the fifth on. <code>all</code> takes it from every one, so the settings that shape a geometry change nothing.</td>
       </tr>
       <tr>
         <td><code>ids</code></td>
         <td><code>mixed</code>, <code>none</code>, <code>number</code>, <code>string</code></td>
         <td><code>number</code></td>
-        <td>Which type every feature id has. RFC 7946 allows a number or a string, mixed gives odd features a number and even ones a string such as f2, and none leaves the id out. Readers that turn the id into a key may keep only one of the two types.</td>
+        <td>Which type every feature id has. RFC 7946 allows a number or a string. <code>mixed</code> gives odd features a number and even ones a string such as f2, and <code>none</code> leaves the id out. Readers that turn the id into a key may keep only one of the two types.</td>
       </tr>
       <tr>
         <td><code>bbox</code></td>
         <td><code>true</code> or <code>false</code></td>
         <td><code>false</code></td>
-        <td>Whether the collection and every feature with a place carry a bbox, the box their coordinates lie in. The collection&#39;s bbox follows its features, because its extent is known only after the last one, and a box across the antimeridian has a west edge greater than its east edge, as RFC 7946 asks.</td>
+        <td>Whether the collection and every feature with a place have a bbox, the box their coordinates lie in. The collection&#39;s bbox follows its features, because its extent is known only after the last one, and a box across the antimeridian has a west edge greater than its east edge, as RFC 7946 asks.</td>
       </tr>
     </tbody>
   </table>
@@ -694,7 +694,7 @@
         <td><code>structure</code></td>
         <td><code>document</code>, <code>fragment</code></td>
         <td><code>document</code></td>
-        <td>Whether the file is a whole page or only the blocks that would sit inside one. A fragment has no doctype, no html element and no body, which is what a content field or the body of an email really holds. It is far smaller, so the smallest fragment sits well below the smallest page.</td>
+        <td>Whether the file is a whole page or only the blocks that would sit inside one. <code>fragment</code> has no doctype, no html element and no body, which is what a content field or the body of an email really holds. It is far smaller, so its smallest size is well below that of a whole page.</td>
       </tr>
       <tr>
         <td><code>nesting</code></td>
@@ -706,19 +706,19 @@
         <td><code>characters</code></td>
         <td><code>ascii</code>, <code>international</code></td>
         <td><code>ascii</code></td>
-        <td>Whether the page carries text outside ASCII. international adds paragraphs in Polish, Russian, Japanese and Arabic, the Arabic right to left, with emoji, a letter written as two code points and named and numbered entities. A program without a Japanese or Arabic font shows boxes in their place.</td>
+        <td>Whether the page carries text outside ASCII. <code>international</code> adds paragraphs in Polish, Russian, Japanese and Arabic, the Arabic right to left, with emoji, a letter written as two code points and named and numbered entities. A program without a Japanese or Arabic font shows boxes in their place.</td>
       </tr>
       <tr>
         <td><code>elements</code></td>
         <td><code>basic</code>, <code>every</code></td>
         <td><code>basic</code></td>
-        <td>Which elements the page uses. basic is headings, paragraphs, lists, tables and quotes. every adds a block that uses every element of the HTML standard at least once, all 22 kinds of input and small pictures and a sound inside the page, with no script and nothing fetched from a network. A fragment has no head, so it leaves out the eight elements that only a whole page holds.</td>
+        <td>Which elements the page uses. <code>basic</code> is headings, paragraphs, lists, tables and quotes. <code>every</code> adds a block that uses every element of the HTML standard at least once, all 22 kinds of input and small pictures and a sound inside the page, with no script and nothing fetched from a network. A fragment has no head, so it leaves out the eight elements that only a whole page holds.</td>
       </tr>
       <tr>
         <td><code>links</code></td>
         <td>0 - 1000000</td>
         <td><code>0</code></td>
-        <td>How many links the page carries, in a list above the pictures and the blocks. They go through 18 kinds in turn and then repeat - a link to the list itself, relative, to the folder above, from the root, a query alone, absolute with a query and a fragment, http, without a scheme, percent encoded, an international domain, a port, mailto:, tel:, ftp:, a download, a new window, nofollow and data: - and the text of each says which it is. Every address is on a domain kept for examples. DOMPurify with its defaults takes out the data: address and the target that opens a new window, and it ran out of 8 GB of memory over a million links, which lxml read in 3 seconds. The catalogue of every element has six links of its own, which this does not count.</td>
+        <td>How many links the page has, in a list above the pictures and the blocks. They go through 18 kinds in turn and then repeat - a link to the list itself, relative, to the folder above, from the root, a query alone, absolute with a query and a fragment, http, without a scheme, percent encoded, an international domain, a port, mailto:, tel:, ftp:, a download, a new window, nofollow and data: - and the text of each says which it is. Every address is on a domain kept for examples. DOMPurify with its defaults takes out the data: address and the target that opens a new window, and it ran out of 8 GB of memory over a million links, which lxml read in 3 seconds. The catalogue of every element has six links of its own, which this does not count.</td>
       </tr>
       <tr>
         <td><code>bom</code></td>
@@ -730,13 +730,13 @@
         <td><code>formatting</code></td>
         <td><code>indented</code>, <code>lines</code>, <code>minified</code></td>
         <td><code>lines</code></td>
-        <td>How the page is laid out. minified puts the whole file on one line and ends without a newline. indented puts two spaces in front of a line for every element it sits in, and leaves the text of pre as it is. All three show the same. A program reading line by line gets a minified page as one line - Go&#39;s bufio.Scanner refuses a line past 64 KB unless given a larger buffer - and text read by joining what the elements hold runs the last word of one block into the first word of the next. Indented with nesting puts more spaces in front of every line with each level, so nesting 1000 makes a page of at least 1.9 MB.</td>
+        <td>How the page is laid out. <code>minified</code> puts the whole file on one line and ends without a newline. <code>indented</code> puts two spaces in front of a line for every element it sits in, and leaves the text of pre as it is. All three show the same page. A program reading line by line gets a <code>minified</code> page as one line - Go&#39;s bufio.Scanner refuses a line past 64 KB unless given a larger buffer - and text read by joining what the elements hold runs the last word of one block into the first word of the next. With nesting, <code>indented</code> puts more spaces in front of every line with each level, so nesting 1000 makes a page of at least 1.9 MB.</td>
       </tr>
       <tr>
         <td><code>styles</code></td>
         <td><code>embedded</code>, <code>inline</code>, <code>none</code></td>
         <td><code>none</code></td>
-        <td>Whether the page carries CSS, and where. embedded puts the rules in a style element, in the head of a page and at the very start of a fragment. inline puts the same rules in a style attribute on every heading, paragraph, list, table and quote the page is filled with, and the page looks the same. DOMPurify with its defaults drops the style element without listing it as removed and keeps the attributes. lxml&#39;s text_content and BeautifulSoup on html5lib count the rules as text of the page. The catalogue of every element takes the embedded rules and no attributes.</td>
+        <td>Whether the page carries CSS, and where. <code>embedded</code> puts the rules in a style element, in the head of a page and at the very start of a fragment. <code>inline</code> puts the same rules in a style attribute on every heading, paragraph, list, table and quote the page is filled with, and the page looks the same. DOMPurify with its defaults drops the style element without listing it as removed and keeps the attributes. lxml&#39;s text_content and BeautifulSoup on html5lib count the rules as text of the page. The catalogue of every element takes its rules as in <code>embedded</code>, with no attributes.</td>
       </tr>
       <tr>
         <td><code>inline</code></td>
@@ -783,7 +783,7 @@
         <td><code>embed</code></td>
         <td><code>bmp</code>, <code>png</code></td>
         <td><code>bmp</code></td>
-        <td>What sits inside the icon. A bitmap is read by every version of Windows. A PNG makes the file much smaller and needs Windows Vista or newer.</td>
+        <td>What sits inside the icon. <code>bmp</code> is read by every version of Windows. <code>png</code> makes the file much smaller and needs Windows Vista or newer.</td>
       </tr>
     </tbody>
   </table>
@@ -800,13 +800,13 @@
         <td><code>component</code></td>
         <td><code>event</code>, <code>todo</code></td>
         <td><code>event</code></td>
-        <td>What the calendar holds. An event is a meeting with a start and an end, and a task has a due time. Google Calendar imports events and leaves tasks out.</td>
+        <td>What the calendar holds. <code>event</code> is a meeting with a start and an end, and <code>todo</code> has a due time. Google Calendar imports events and leaves tasks out.</td>
       </tr>
       <tr>
         <td><code>times</code></td>
         <td><code>date</code>, <code>floating</code>, <code>utc</code>, <code>zone</code></td>
         <td><code>utc</code></td>
-        <td>How the times are written. Europe/Warsaw carries its rules for summer and winter, no time zone is the same hour everywhere, and whole days have no hour at all. A program that ignores the difference shows the event at another hour.</td>
+        <td>How the times are written. <code>zone</code> is the time in Warsaw with the rules of summer and winter time, <code>floating</code> is the same hour everywhere, and <code>date</code> has no hour at all. A program that ignores the difference shows the event at another hour.</td>
       </tr>
       <tr>
         <td><code>recurrence</code></td>
@@ -830,19 +830,19 @@
         <td><code>letters</code></td>
         <td><code>ascii</code>, <code>international</code></td>
         <td><code>ascii</code></td>
-        <td>Which letters the titles and the places are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once.</td>
+        <td>Which letters the titles and the places are written in. <code>ascii</code> is plain English letters. <code>international</code> adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once.</td>
       </tr>
       <tr>
         <td><code>line_ending</code></td>
         <td><code>crlf</code>, <code>lf</code></td>
         <td><code>crlf</code></td>
-        <td>How each line ends. The standard says crlf. Many programs read lf as well, and a strict one refuses it.</td>
+        <td>How each line ends. The standard says <code>crlf</code>. Many programs read <code>lf</code> as well, and a strict one refuses it.</td>
       </tr>
       <tr>
         <td><code>pitfall</code></td>
         <td><code>bare-comma</code>, <code>end-before-start</code>, <code>long-line</code>, <code>no-dtstamp</code>, <code>no-uid</code>, <code>none</code>, <code>repeated-uid</code>, <code>unknown-zone</code></td>
         <td><code>none</code></td>
-        <td>One thing calendars disagree about, in an event of its own at the start of the file. No UID and no DTSTAMP leave out a line the standard requires, two entries with one UID share an identifier, and an unknown time zone is one nobody defined. A comma not escaped comes with a semicolon written the same way, and a line of 300 characters is not folded.</td>
+        <td>One thing calendars disagree about, in an event of its own at the start of the file. <code>no-uid</code> and <code>no-dtstamp</code> leave out a line the standard requires, <code>repeated-uid</code> gives two entries the same identifier, and <code>unknown-zone</code> names a zone nobody defined. <code>bare-comma</code> writes a comma and a semicolon without the backslash the standard asks for, and <code>long-line</code> is not folded, although the standard folds lines longer than 75 bytes.</td>
       </tr>
     </tbody>
   </table>
@@ -859,25 +859,25 @@
         <td><code>assignment</code></td>
         <td><code>colon</code>, <code>equals</code>, <code>spaced</code></td>
         <td><code>equals</code></td>
-        <td>What stands between a key and its value. An equals sign with spaces has one on both sides. Python reads a colon and a space as well, and Windows and PHP find no value on such a line.</td>
+        <td>What stands between a key and its value. <code>spaced</code> has a space on both sides of the sign. Python reads <code>colon</code> as well, and Windows and PHP find no value on such a line.</td>
       </tr>
       <tr>
         <td><code>comments</code></td>
         <td><code>hash</code>, <code>semicolon</code></td>
         <td><code>semicolon</code></td>
-        <td>What the comment above every section starts with. Windows programs write a semicolon and Unix ones often a hash sign.</td>
+        <td>What the comment above every section starts with. Windows programs write <code>semicolon</code> and Unix ones often <code>hash</code>.</td>
       </tr>
       <tr>
         <td><code>letters</code></td>
         <td><code>ascii</code>, <code>international</code></td>
         <td><code>ascii</code></td>
-        <td>Which letters the names of the owners are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once.</td>
+        <td>Which letters the names of the owners are written in. <code>ascii</code> is plain English letters. <code>international</code> adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once.</td>
       </tr>
       <tr>
         <td><code>line_ending</code></td>
         <td><code>crlf</code>, <code>lf</code></td>
         <td><code>lf</code></td>
-        <td>How each line ends. Choose crlf for a file saved by a Windows program.</td>
+        <td>How each line ends. Choose <code>crlf</code> for a file saved by a Windows program.</td>
       </tr>
       <tr>
         <td><code>encoding</code></td>
@@ -895,7 +895,7 @@
         <td><code>pitfall</code></td>
         <td><code>comment-after-value</code>, <code>continued-value</code>, <code>duplicate-key</code>, <code>duplicate-section</code>, <code>key-before-section</code>, <code>key-only</code>, <code>letter-case</code>, <code>none</code>, <code>percent-sign</code></td>
         <td><code>none</code></td>
-        <td>One thing readers of .ini files disagree about, in a section named pitfall at the start of the file. Of a duplicate key Windows takes the first and PHP the last, and Python refuses the file. Python also refuses a key before section, and fails on a percent sign in a value when it reads it. Names apart by case only are two keys that Windows and Python take for one.</td>
+        <td>One thing readers of .ini files disagree about, in a section named pitfall at the start of the file. With <code>duplicate-key</code> Windows takes the first value and PHP the last, and Python refuses the file. Python also refuses <code>key-before-section</code>, and with <code>percent-sign</code> it fails when it reads the value. <code>letter-case</code> gives two keys that Windows and Python take for one.</td>
       </tr>
     </tbody>
   </table>
@@ -971,7 +971,7 @@
         <td><code>formatting</code></td>
         <td><code>indented</code>, <code>minified</code>, <code>record-per-line</code></td>
         <td><code>record-per-line</code></td>
-        <td>How the document is laid out. Every reader accepts all three, so this changes what meets everything around the parser rather than the parser itself - minified puts the whole file on one line and ends without a newline, and indented makes the same records several times larger.</td>
+        <td>How the document is laid out. Every reader accepts all three. <code>minified</code> puts the whole file on one line and ends without a newline, and <code>indented</code> makes the same records several times larger.</td>
       </tr>
     </tbody>
   </table>
@@ -988,7 +988,7 @@
         <td><code>file_encoding</code></td>
         <td><code>base64</code>, <code>base64url</code>, <code>data-uri</code>, <code>mime</code></td>
         <td><code>base64</code></td>
-        <td>How the file is written into the JSON. base64 is the standard alphabet with = at the end (RFC 4648). base64url uses - and _ and leaves the = out, the way JWT does. data URL writes it with data:, the file&#39;s type and base64 in front of it (RFC 2397). mime breaks the base64 into lines of 76 characters with \r\n written into the text, the way Java&#39;s MIME encoder does. Python&#39;s b64decode, Java&#39;s MIME decoder and PHP&#39;s base64_decode can read base64url as other bytes without an error, and Node, Java&#39;s MIME decoder and PHP can do the same with a data URL. Whether a decoder errs or misreads depends on the file.</td>
+        <td>How the file is written into the JSON. <code>base64</code> is the standard alphabet with = at the end (RFC 4648). <code>base64url</code> uses - and _ and leaves the = out, the way JWT does. <code>data-uri</code> writes it with data:, the file&#39;s type and base64 in front of it (RFC 2397). <code>mime</code> breaks the base64 into lines of 76 characters with \r\n written into the text, the way Java&#39;s MIME encoder does. Python&#39;s b64decode, Java&#39;s MIME decoder and PHP&#39;s base64_decode can read <code>base64url</code> as other bytes without an error, and Node, Java&#39;s MIME decoder and PHP can do the same with <code>data-uri</code>. Whether a decoder reports an error or misreads depends on the file.</td>
       </tr>
       <tr>
         <td><code>file_format</code></td>
@@ -1000,19 +1000,19 @@
         <td><code>field</code></td>
         <td>any text</td>
         <td><code>file</code></td>
-        <td>The key that carries the file.</td>
+        <td>The key the file is written under.</td>
       </tr>
       <tr>
         <td><code>name_field</code></td>
         <td>any text</td>
         <td><code>filename</code></td>
-        <td>The key that carries the file&#39;s name, or none to leave the name out. Send as puts its name here.</td>
+        <td>The key the file&#39;s name is written under, or <code>none</code> to leave the name out. A name given in Send as goes here.</td>
       </tr>
       <tr>
         <td><code>type_field</code></td>
         <td>any text</td>
         <td><code>content_type</code></td>
-        <td>The key that carries the file&#39;s type, taken from the end of its name the way a browser takes it, or none to leave the type out.</td>
+        <td>The key the file&#39;s type is written under, or <code>none</code> to leave the type out. The type is told from the end of the file&#39;s name, the way a browser does it.</td>
       </tr>
     </tbody>
   </table>
@@ -1058,49 +1058,49 @@
         <td><code>entry_format</code></td>
         <td><code>apache-combined</code>, <code>apache-common</code>, <code>json-lines</code>, <code>nginx</code>, <code>plain</code>, <code>syslog</code></td>
         <td><code>apache-combined</code></td>
-        <td>Which kind of log to write. Web server shapes carry a request and a status, the others carry a level and a message.</td>
+        <td>Which kind of log to write. Web server logs have a request and a status, the others have a level and a message.</td>
       </tr>
       <tr>
         <td><code>timestamps</code></td>
         <td><code>advancing</code>, <code>fixed</code></td>
         <td><code>advancing</code></td>
-        <td>Whether each entry happens later than the one before it. Fixed puts every entry at the same instant, which is what this format did before it could advance.</td>
+        <td>Whether each entry happens later than the one before it. <code>fixed</code> gives every entry the same time.</td>
       </tr>
       <tr>
         <td><code>rate</code></td>
         <td>1 - 1000000 entries per second</td>
         <td><code>1</code></td>
-        <td>How fast the entries arrive. Only means anything while timestamps advance.</td>
+        <td>How fast the entries arrive, which sets the time from one entry to the next.</td>
       </tr>
       <tr>
         <td><code>methods</code></td>
         <td><code>get</code>, <code>mixed</code>, <code>read</code></td>
         <td><code>get</code></td>
-        <td>Which request methods appear: GET only, GET and HEAD, or mixed, which adds POST, PUT, PATCH and DELETE to those two.</td>
+        <td>Which request methods appear. <code>read</code> is the two that only ask for data, GET and HEAD, and <code>mixed</code> adds POST, PUT, PATCH and DELETE.</td>
       </tr>
       <tr>
         <td><code>status_mix</code></td>
         <td><code>client-errors</code>, <code>realistic</code>, <code>server-errors</code>, <code>success</code></td>
         <td><code>realistic</code></td>
-        <td>Which response codes appear. Realistic is mostly success with a tail of errors.</td>
+        <td>Which response codes appear. <code>realistic</code> is mostly successes with some errors.</td>
       </tr>
       <tr>
         <td><code>level_mix</code></td>
         <td><code>debug</code>, <code>errors</code>, <code>quiet</code>, <code>realistic</code></td>
         <td><code>realistic</code></td>
-        <td>Which severities appear. Only the plain and JSON Lines shapes carry one, and asking for it beside another shape is refused.</td>
+        <td>Which severities appear. Only plain and JSON Lines logs have them, and for any other kind of log this is refused.</td>
       </tr>
       <tr>
         <td><code>ip_version</code></td>
         <td><code>mixed</code>, <code>v4</code>, <code>v6</code></td>
         <td><code>v4</code></td>
-        <td>Which kind of client address appears. Choose v6 to find out whether a reader handles it.</td>
+        <td>Which kind of client address appears. Choose <code>v6</code> to find out whether a reader handles it.</td>
       </tr>
       <tr>
         <td><code>line_ending</code></td>
         <td><code>crlf</code>, <code>lf</code></td>
         <td><code>lf</code></td>
-        <td>How each line ends. Choose crlf for a log written by a Windows service.</td>
+        <td>How each line ends. Choose <code>crlf</code> for a log written by a Windows service.</td>
       </tr>
     </tbody>
   </table>
@@ -1170,7 +1170,7 @@
         <td><code>keyframe_interval</code></td>
         <td>a length of time such as <code>10s</code></td>
         <td><code>1m</code></td>
-        <td>How far apart the frames are that a player can start from. Shorter makes skipping through a long film faster and the file bigger, because each of them carries the whole picture twice.</td>
+        <td>How far apart the frames are that a player can start from. Shorter makes skipping through a long film faster and the file bigger, because each of them holds the whole picture twice.</td>
       </tr>
       <tr>
         <td><code>quality</code></td>
@@ -1193,13 +1193,13 @@
         <td><code>details</code></td>
         <td><code>caret</code>, <code>code-words</code>, <code>less-than</code>, <code>question-mark</code>, <code>text</code>, <code>tilde</code></td>
         <td><code>question-mark</code></td>
-        <td>How field 86 lays out who paid, the account and the title. Every bank does it its own way: numbered parts after a question mark, a tilde, a less-than sign or a caret, words such as /REMI/ between slashes, or plain text.</td>
+        <td>How field 86 lays out who paid, the account and the title. Every bank does it its own way. The parts can be numbered after a question mark, a tilde, a less-than sign or a caret, named by words such as /REMI/ between slashes, or written as plain text.</td>
       </tr>
       <tr>
         <td><code>envelope</code></td>
         <td><code>control-characters</code>, <code>none</code>, <code>swift</code></td>
         <td><code>none</code></td>
-        <td>What stands around every statement. Most banks put nothing there. The SWIFT blocks in braces come with files taken straight from the network, and control characters 1 and 3 with files made for a printer.</td>
+        <td>What stands around every statement. Most banks put nothing there. <code>swift</code> is blocks in braces, as in files taken straight from the network, and <code>control-characters</code> is the characters 1 and 3, as in files made for a printer.</td>
       </tr>
       <tr>
         <td><code>currency</code></td>
@@ -1217,13 +1217,13 @@
         <td><code>line_ending</code></td>
         <td><code>crlf</code>, <code>lf</code></td>
         <td><code>crlf</code></td>
-        <td>How each line ends. SWIFT writes crlf. Some banks send lf.</td>
+        <td>How each line ends. SWIFT writes <code>crlf</code>. Some banks send <code>lf</code>.</td>
       </tr>
       <tr>
         <td><code>code_page</code></td>
         <td><code>ascii</code>, <code>cp852</code>, <code>iso-8859-2</code>, <code>utf-8</code>, <code>windows-1250</code></td>
         <td><code>ascii</code></td>
-        <td>Which character set the Polish letters are written in. Every bank picks its own, and a program that takes one for another shows wrong letters. ascii writes the letters without their accents.</td>
+        <td>Which character set the Polish letters are written in. Every bank picks its own, and a program that takes one for another shows wrong letters. <code>ascii</code> writes the letters without their accents.</td>
       </tr>
       <tr>
         <td><code>pitfall</code></td>
@@ -1246,13 +1246,13 @@
         <td><code>line_endings</code></td>
         <td><code>crlf</code>, <code>lf</code></td>
         <td><code>crlf</code></td>
-        <td>How the boundary and header lines of the body end. The files inside keep their own bytes. The standard is crlf. With lf PHP, Go and Flask still read the file, Spring Boot answers 413, and multer, Starlette and ASP.NET Core answer 400. Django answers 400 too, except for a body under 1 KB, where it reads no file and answers 200.</td>
+        <td>How the boundary and header lines of the body end. The files inside keep their own bytes. The standard is <code>crlf</code>. With <code>lf</code> PHP, Go and Flask still read the file, Spring Boot answers 413, and multer, Starlette and ASP.NET Core answer 400. Django answers 400 too, except for a body under 1 KB, where it reads no file and answers 200.</td>
       </tr>
       <tr>
         <td><code>files</code></td>
         <td>0 - 10000</td>
         <td><code>1</code></td>
-        <td>How many files the body carries, each in a part of its own. 0 sends what a browser sends for a form with no file chosen - one part with an empty name and no bytes. By default PHP keeps 20 files and drops the rest without an error, and Spring Boot answers 413 past 50 parts. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe.</td>
+        <td>How many files the body holds, each in a part of its own. 0 sends what a browser sends for a form with no file chosen - one part with an empty name and no bytes. By default PHP keeps 20 files and drops the rest without an error, and Spring Boot answers 413 past 50 parts. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe.</td>
       </tr>
       <tr>
         <td><code>file_format</code></td>
@@ -1276,13 +1276,13 @@
         <td><code>filename_style</code></td>
         <td><code>both</code>, <code>browser</code>, <code>none</code>, <code>raw</code>, <code>rfc5987</code></td>
         <td><code>browser</code></td>
-        <td>How the name of each file is written in its part. browser writes it the way browsers do - a quote as %22, a line break as %0D or %0A and letters outside ASCII as they are. multer and Flask turn %22 back into a quote and the other servers tested keep it, and multer reads letters outside ASCII as Latin-1. raw writes the name exactly as it is, so a quote ends it early and a line break starts a new header line. rfc5987 writes only filename*, which RFC 7578 forbids, and PHP and Starlette then see a form field instead of a file. both writes filename with letters outside ASCII as _ and filename* with the whole name, so the name that arrives shows which one the server read. none writes no name, and every server tested then sees a form field instead of a file.</td>
+        <td>How the name of each file is written in its part. <code>browser</code> writes it the way browsers do - a quote as %22, a line break as %0D or %0A and letters outside ASCII as they are. multer and Flask turn %22 back into a quote and the other servers tested keep it, and multer reads letters outside ASCII as Latin-1. <code>raw</code> writes the name exactly as it is, so a quote ends it early and a line break starts a new header line. <code>rfc5987</code> writes only filename*, which RFC 7578 forbids, and PHP and Starlette then see a form field instead of a file. <code>both</code> writes filename with letters outside ASCII as _ and filename* with the whole name, so the name that arrives shows which one the server read. <code>none</code> writes no name, and every server tested then sees a form field instead of a file.</td>
       </tr>
       <tr>
         <td><code>part_type</code></td>
         <td><code>content</code>, <code>extension</code>, <code>none</code>, <code>octet-stream</code></td>
         <td><code>extension</code></td>
-        <td>The Content-Type line of each file&#39;s part. From the file name takes the type from the end of the name, the way a browser does, so a PDF sent as photo.jpg goes as image/jpeg. From the file format gives the type of what the file really is. application/octet-stream gives that type to every file. none leaves the line out, and RFC 7578 then reads the part as text/plain.</td>
+        <td>The Content-Type line of each file&#39;s part. <code>extension</code> takes the type from the end of the name, the way a browser does, so a PDF sent as photo.jpg goes as image/jpeg. <code>content</code> gives the type of what the file really is. <code>octet-stream</code> gives every file the same general type, application/octet-stream. <code>none</code> leaves the line out, and RFC 7578 then reads the part as text/plain.</td>
       </tr>
     </tbody>
   </table>
@@ -1299,13 +1299,13 @@
         <td><code>sec_code</code></td>
         <td><code>ccd</code>, <code>ppd</code>, <code>web</code></td>
         <td><code>ppd</code></td>
-        <td>What kind of payments the batches hold. ppd is payments with people, such as wages, ccd is payments between companies and web is payments agreed on the internet.</td>
+        <td>What kind of payments the batches hold. <code>ppd</code> is payments with people, such as wages, <code>ccd</code> is payments between companies and <code>web</code> is payments agreed on the internet.</td>
       </tr>
       <tr>
         <td><code>direction</code></td>
         <td><code>credits</code>, <code>debits</code>, <code>mixed</code></td>
         <td><code>credits</code></td>
-        <td>Which way the money goes. credits pay the people in the file, debits take money from them, and mixed picks one of the two for each payment, so a batch can hold both.</td>
+        <td>Which way the money goes. <code>credits</code> pay the people in the file, <code>debits</code> take money from them, and <code>mixed</code> picks one of the two for each payment, so a batch can hold both.</td>
       </tr>
       <tr>
         <td><code>addenda</code></td>
@@ -1329,13 +1329,13 @@
         <td><code>line_ending</code></td>
         <td><code>crlf</code>, <code>lf</code>, <code>none</code></td>
         <td><code>crlf</code></td>
-        <td>How each line ends. Banks take crlf and lf. none writes the whole file as one line, the way a mainframe does.</td>
+        <td>How each line ends. Banks take <code>crlf</code> and <code>lf</code>. <code>none</code> writes the whole file as one line, the way a mainframe does.</td>
       </tr>
       <tr>
         <td><code>pitfall</code></td>
         <td><code>no-block-padding</code>, <code>none</code>, <code>trimmed-record</code>, <code>wrong-batch-number</code>, <code>wrong-check-digit</code>, <code>wrong-hash</code>, <code>wrong-total</code></td>
         <td><code>none</code></td>
-        <td>One mistake in the file, and everything else in it is right. The wrong numbers should be refused. A file with no rows of nines at the end and one with spaces cut from line ends break the rules as well, and a lenient program still reads them.</td>
+        <td>One mistake in the file, and everything else in it is right. The wrong numbers should be refused. <code>no-block-padding</code> and <code>trimmed-record</code> break the rules as well, and a lenient program still reads the file.</td>
       </tr>
     </tbody>
   </table>
@@ -1352,13 +1352,13 @@
         <td><code>signal</code></td>
         <td><code>logs</code>, <code>metrics</code>, <code>traces</code></td>
         <td><code>traces</code></td>
-        <td>Which kind of telemetry the file holds. traces writes spans, logs writes log records and metrics writes the measurements of a service, collected every interval. A file holds one kind, as the OTLP file format asks.</td>
+        <td>Which kind of telemetry the file holds. <code>traces</code> writes spans, <code>logs</code> writes log records and <code>metrics</code> writes the measurements of a service, collected every interval. A file holds one kind, as the OTLP file format asks.</td>
       </tr>
       <tr>
         <td><code>formatting</code></td>
         <td><code>indented</code>, <code>minified</code>, <code>record-per-line</code></td>
         <td><code>record-per-line</code></td>
-        <td>How the file is laid out. Record per line puts one batch on each line, which is what the OTLP file exporter writes and the file receiver of the OpenTelemetry Collector reads, and the file name ends in .jsonl. Minified and indented make the whole file one request, the body to post to an OTLP endpoint, and the file name ends in .json. Posted as a body, a file of several lines loses every line after the first in the Collector, and its file receiver reads nothing from an indented file.</td>
+        <td>How the file is laid out. <code>record-per-line</code> puts one batch on each line, which is what the OTLP file exporter writes and the file receiver of the OpenTelemetry Collector reads, and the file name ends in .jsonl. <code>minified</code> and <code>indented</code> make the whole file one request, the body to post to an OTLP endpoint, and the file name ends in .json. A file of several lines posted as a body loses every line after the first in the Collector, and its file receiver reads nothing from an <code>indented</code> file.</td>
       </tr>
       <tr>
         <td><code>bom</code></td>
@@ -1370,7 +1370,7 @@
         <td><code>batch</code></td>
         <td>1 - 1000</td>
         <td><code>512</code></td>
-        <td>How many spans or log records each line holds. 512 is the batch an OpenTelemetry SDK sends by default. Only the formatting record per line has batches. Beside other formatting, or beside the signal metrics, where a line holds one collection, a batch is refused.</td>
+        <td>How many spans or log records each line holds. 512 is the batch an OpenTelemetry SDK sends by default. This works only with the formatting record per line. With any other, and for metrics, where a line holds one collection, it is refused.</td>
       </tr>
       <tr>
         <td><code>start</code></td>
@@ -1382,49 +1382,49 @@
         <td><code>rate</code></td>
         <td>1 - 1000000 entries per second</td>
         <td><code>1</code></td>
-        <td>How many traces or log records begin each second. Metrics are collected every interval instead, and beside signal metrics a rate is refused.</td>
+        <td>How many traces or log records begin each second. Metrics are collected every interval instead, so a rate is refused for them.</td>
       </tr>
       <tr>
         <td><code>depth</code></td>
         <td>1 - 100</td>
         <td><code>3</code></td>
-        <td>How many spans each trace has, each one the child of the one before it. 1 leaves every span without a parent. It shapes spans, and beside signal logs or metrics it is refused.</td>
+        <td>How many spans each trace has, each one the child of the one before it. 1 leaves every span without a parent. This is for spans only, and is refused for logs and metrics.</td>
       </tr>
       <tr>
         <td><code>status_mix</code></td>
         <td><code>client-errors</code>, <code>realistic</code>, <code>server-errors</code>, <code>success</code></td>
         <td><code>realistic</code></td>
-        <td>Which response codes the requests end with. A code of 500 or above marks its span as an error, as the HTTP conventions of OpenTelemetry ask, and every other code leaves the status unset. It shapes spans, and beside signal logs or metrics it is refused.</td>
+        <td>Which response codes the requests end with. A code of 500 or above marks its span as an error, as the HTTP conventions of OpenTelemetry ask, and every other code leaves the status unset. This is for spans only, and is refused for logs and metrics.</td>
       </tr>
       <tr>
         <td><code>level_mix</code></td>
         <td><code>debug</code>, <code>errors</code>, <code>quiet</code>, <code>realistic</code></td>
         <td><code>realistic</code></td>
-        <td>Which severities the log records carry. Realistic is mostly INFO with some of the others. It shapes log records, and beside signal traces or metrics it is refused.</td>
+        <td>Which severities the log records carry. <code>realistic</code> is mostly INFO with some of the others. This is for log records only, and is refused for traces and metrics.</td>
       </tr>
       <tr>
         <td><code>trace_context</code></td>
         <td><code>true</code> or <code>false</code></td>
         <td><code>true</code></td>
-        <td>Whether every log record names the trace and the span it was written in. The file holds no spans, so those ids match nothing in it. It shapes log records, and beside signal traces or metrics it is refused.</td>
+        <td>Whether every log record names the trace and the span it was written in. The file holds no spans, so those ids match nothing in it. This is for log records only, and is refused for traces and metrics.</td>
       </tr>
       <tr>
         <td><code>metric_kind</code></td>
         <td><code>exponential-histogram</code>, <code>gauge</code>, <code>histogram</code>, <code>mixed</code>, <code>sum</code>, <code>summary</code></td>
         <td><code>mixed</code></td>
-        <td>Which metrics the file holds. gauge writes jvm.cpu.recent_utilization and shop.orders.pending, sum writes jvm.cpu.time, jvm.class.loaded and jvm.memory.used, histogram writes http.server.request.duration in the buckets the OpenTelemetry conventions name, exponential histogram writes jvm.gc.duration in buckets that double every eight, and summary writes http.server.requests as three percentiles, the way Micrometer writes a timer. mixed writes all of them. gauge and sum each hold whole numbers and fractions.</td>
+        <td>Which metrics the file holds. <code>gauge</code> writes jvm.cpu.recent_utilization and shop.orders.pending, <code>sum</code> writes jvm.cpu.time, jvm.class.loaded and jvm.memory.used, <code>histogram</code> writes http.server.request.duration in the buckets the OpenTelemetry conventions name, <code>exponential-histogram</code> writes jvm.gc.duration in buckets that double every eight, and <code>summary</code> writes http.server.requests as three percentiles, the way Micrometer writes a timer. <code>mixed</code> writes all of them. <code>gauge</code> and <code>sum</code> each hold whole numbers and fractions.</td>
       </tr>
       <tr>
         <td><code>temporality</code></td>
         <td><code>cumulative</code>, <code>delta</code></td>
         <td><code>cumulative</code></td>
-        <td>Whether a sum or a histogram counts everything since the service started or only what came since the collection before. cumulative is what an SDK sends by default. delta leaves jvm.memory.used cumulative, as the delta setting of an SDK does. Beside the metric kind gauge or summary it is refused.</td>
+        <td>Whether a sum or a histogram counts everything since the service started or only what came since the collection before. <code>cumulative</code> is what an SDK sends by default. <code>delta</code> still counts jvm.memory.used from the start, as an SDK does. This is refused for the metric kinds that add nothing up, a gauge and a summary.</td>
       </tr>
       <tr>
         <td><code>exemplars</code></td>
         <td><code>true</code> or <code>false</code></td>
         <td><code>false</code></td>
-        <td>Whether the durations of requests name the trace and the span a measurement was taken in, one for each bucket a collection measured in. The file holds no spans, so those ids match nothing in it. Only http.server.request.duration has them, and beside a metric kind without it they are refused.</td>
+        <td>Whether the durations of requests name the trace and the span a measurement was taken in, one for each bucket a collection measured in. The file holds no spans, so those ids match nothing in it. Only http.server.request.duration has them, and they are refused for the kinds of metrics without it.</td>
       </tr>
       <tr>
         <td><code>interval</code></td>
@@ -1436,55 +1436,55 @@
         <td><code>id_encoding</code></td>
         <td><code>base64</code>, <code>hex</code>, <code>upper-hex</code></td>
         <td><code>hex</code></td>
-        <td>How trace and span ids are written. hex is what the OTLP specification asks for. Upper-case hex writes the same digits in capitals, which the specification allows, and the OpenTelemetry Collector writes them back in lower case. base64 writes them the way the JSON mapping of protobuf writes bytes, which the specification forbids - the file receiver of the Collector drops every batch that holds an id without a word and its HTTP receiver answers 400. A reader built on the protobuf library reads base64 ids right and hex ids as something else.</td>
+        <td>How trace and span ids are written. <code>hex</code> is what the OTLP specification asks for. <code>upper-hex</code> writes the same digits in capitals, which the specification allows, and the OpenTelemetry Collector writes them back in lower case. <code>base64</code> writes them the way the JSON mapping of protobuf writes bytes, which the specification forbids - the file receiver of the Collector drops every batch that holds an id without a word and its HTTP receiver answers 400. A reader built on the protobuf library reads base64 ids right and hex ids as something else.</td>
       </tr>
       <tr>
         <td><code>enum_encoding</code></td>
         <td><code>name</code>, <code>number</code></td>
         <td><code>number</code></td>
-        <td>How the kind of a span, the code of its status, the severity of a log record and the temporality of a sum or a histogram are written. number is what the OTLP specification asks for. name writes names such as SPAN_KIND_SERVER, which the specification forbids. The OpenTelemetry Collector reads them anyway and writes numbers back, and the Rust crate opentelemetry-proto refuses a span written that way.</td>
+        <td>How the kind of a span, the code of its status, the severity of a log record and the temporality of a sum or a histogram are written. <code>number</code> is what the OTLP specification asks for. <code>name</code> writes names such as SPAN_KIND_SERVER, which the specification forbids. The OpenTelemetry Collector reads them anyway and writes numbers back, and the Rust crate opentelemetry-proto refuses a span written that way.</td>
       </tr>
       <tr>
         <td><code>key_case</code></td>
         <td><code>camel</code>, <code>snake</code></td>
         <td><code>camel</code></td>
-        <td>How the keys of the file are written. camelCase is what the OTLP specification asks for, such as traceId. snake_case writes the names the .proto files give the fields, such as trace_id, which the specification calls not valid. The OpenTelemetry Collector reads them and writes camelCase back, and the Rust crate opentelemetry-proto refuses the file.</td>
+        <td>How the keys of the file are written. <code>camel</code> is what the OTLP specification asks for, such as traceId. <code>snake</code> writes the names the .proto files give the fields, such as trace_id, which the specification calls not valid. The OpenTelemetry Collector reads them and writes camelCase back, and the Rust crate opentelemetry-proto refuses the file.</td>
       </tr>
       <tr>
         <td><code>large_numbers</code></td>
         <td><code>number</code>, <code>text</code></td>
         <td><code>text</code></td>
-        <td>How times and the other numbers of 64 bits are written. text is what the OTLP specification asks a writer for, such as &#34;1785585600000000000&#34;. number writes them as JSON numbers, which a reader is told to take as well, and the OpenTelemetry Collector does. A reader that holds every JSON number as a double, as JavaScript does, gets every time to the nearest 256 nanoseconds.</td>
+        <td>How times and the other numbers of 64 bits are written. <code>text</code> is what the OTLP specification asks a writer for, such as &#34;1785585600000000000&#34;. <code>number</code> writes them as JSON numbers, which a reader is told to take as well, and the OpenTelemetry Collector does. A reader that holds every JSON number as a double, as JavaScript does, gets every time to the nearest 256 nanoseconds.</td>
       </tr>
       <tr>
         <td><code>time_order</code></td>
         <td><code>in-order</code>, <code>out-of-order</code></td>
         <td><code>in-order</code></td>
-        <td>Whether every trace, log record or collection is dated later than the one before it. Out of order swaps the times of every two neighbours, so every second one is dated before the one in front of it. The specification of the OTLP file promises no order, and the OpenTelemetry Collector reads the file and writes it back unchanged. What the system storing the data does with what comes late is the question this file asks.</td>
+        <td>Whether every trace, log record or collection is dated later than the one before it. <code>out-of-order</code> swaps the times of every two neighbours, so every second one is dated before the one in front of it. The specification of the OTLP file promises no order, and the OpenTelemetry Collector reads the file and writes it back unchanged. Use it to see what the system that stores the data does with entries that come late.</td>
       </tr>
       <tr>
         <td><code>end_before_start</code></td>
         <td><code>true</code> or <code>false</code></td>
         <td><code>false</code></td>
-        <td>Whether every span is dated with its end before its start, the two times changed places. The OpenTelemetry Collector reads such a span and writes it back unchanged. It shapes spans, and beside signal logs or metrics it is refused.</td>
+        <td>Whether every span is dated with its end before its start, the two times changed places. The OpenTelemetry Collector reads such a span and writes it back unchanged. This is for spans only, and is refused for logs and metrics.</td>
       </tr>
       <tr>
         <td><code>empty_envelope</code></td>
         <td><code>true</code> or <code>false</code></td>
         <td><code>false</code></td>
-        <td>Whether the file opens with a line holding a batch with nothing in it, which the OTLP specification asks senders not to write. The file receiver of the OpenTelemetry Collector reads the line and writes nothing for it. Only the formatting record per line has a line to spare, and beside other formatting it is refused.</td>
+        <td>Whether the file opens with a line holding a batch with nothing in it, which the OTLP specification asks senders not to write. The file receiver of the OpenTelemetry Collector reads the line and writes nothing for it. This works only with the formatting record per line, and is refused with any other.</td>
       </tr>
       <tr>
         <td><code>body</code></td>
         <td><code>any-value</code>, <code>text</code></td>
         <td><code>text</code></td>
-        <td>What the body of a log record holds. Text is a sentence. Every kind of value gives the seven kinds of value OTLP has in turn - text, a boolean, the whole number 2^53 + 1, a fraction, a list, a map and bytes - and the OpenTelemetry Collector reads them and writes them back unchanged. With large numbers written as JSON numbers, a reader that holds numbers as doubles reads that whole number one less. It shapes log records, and beside signal traces or metrics it is refused.</td>
+        <td>What the body of a log record holds. <code>text</code> is a sentence. <code>any-value</code> gives the seven kinds of value OTLP has in turn - text, a boolean, the whole number 2^53 + 1, a fraction, a list, a map and bytes - and the OpenTelemetry Collector reads them and writes them back unchanged. With large numbers written as JSON numbers, a reader that holds numbers as doubles reads that whole number one less. This is for log records only, and is refused for traces and metrics.</td>
       </tr>
       <tr>
         <td><code>non_finite</code></td>
         <td><code>true</code> or <code>false</code></td>
         <td><code>false</code></td>
-        <td>Whether jvm.cpu.recent_utilization reports values that are not numbers: NaN in the second of every four collections, and Infinity and -Infinity in turn in the fourth, written as text the way the JSON mapping of protobuf writes them. The OpenTelemetry Collector reads them and writes them back unchanged. Beside a metric kind without that gauge it is refused.</td>
+        <td>Whether jvm.cpu.recent_utilization reports values that are not numbers: NaN in the second of every four collections, and Infinity and -Infinity in turn in the fourth, written as text the way the JSON mapping of protobuf writes them. The OpenTelemetry Collector reads them and writes them back unchanged. It is refused for the kinds of metrics without that gauge.</td>
       </tr>
     </tbody>
   </table>
@@ -1501,7 +1501,7 @@
         <td><code>compression</code></td>
         <td><code>gzip</code>, <code>none</code>, <code>snappy</code>, <code>zstd</code></td>
         <td><code>snappy</code></td>
-        <td>Which compression the file uses, so a program without it cannot read the file. The data does not get smaller, because the file has to come out at exactly the size you ask for.</td>
+        <td>Which compression the file uses. A program that does not know it cannot read the file. The data does not get smaller, because the file has to come out at exactly the size you ask for.</td>
       </tr>
       <tr>
         <td><code>group_rows</code></td>
@@ -1513,13 +1513,13 @@
         <td><code>nulls</code></td>
         <td><code>all</code>, <code>none</code>, <code>some</code></td>
         <td><code>some</code></td>
-        <td>How many rows have no city and how many no score. some is one row in four, all leaves both columns with no value at all, and none fills every row.</td>
+        <td>How many rows have no city and how many no score. <code>some</code> is one row in four, <code>all</code> leaves both columns without a single value, and <code>none</code> fills every row.</td>
       </tr>
       <tr>
         <td><code>timestamp_type</code></td>
         <td><code>int96</code>, <code>micros</code>, <code>millis</code>, <code>nanos</code></td>
         <td><code>micros</code></td>
-        <td>How the date and time in the column named created is stored. int96 is the old way of Spark, Hive and Impala, and nothing in the file says that it is a time.</td>
+        <td>How the date and time in the column named created is stored. <code>int96</code> is the old way of Spark, Hive and Impala, and nothing in the file says that it is a time.</td>
       </tr>
       <tr>
         <td><code>dictionary</code></td>
@@ -1531,7 +1531,7 @@
         <td><code>letters</code></td>
         <td><code>ascii</code>, <code>international</code></td>
         <td><code>ascii</code></td>
-        <td>Which letters the names, cities and notes are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once.</td>
+        <td>Which letters the names, cities and notes are written in. <code>ascii</code> is plain English letters. <code>international</code> adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once.</td>
       </tr>
       <tr>
         <td><code>pitfall</code></td>
@@ -1560,13 +1560,13 @@
         <td><code>page_size</code></td>
         <td><code>a3</code>, <code>a4</code>, <code>a5</code>, <code>legal</code>, <code>letter</code>, <code>mixed</code></td>
         <td><code>a4</code></td>
-        <td>The paper size every page uses. Mixed goes through a4, letter, legal, a3 and a5 in turn, one a page, and needs at least two pages.</td>
+        <td>The paper size every page uses. <code>mixed</code> goes through <code>a4</code>, <code>letter</code>, <code>legal</code>, <code>a3</code> and <code>a5</code> in turn, one a page, and needs at least two pages.</td>
       </tr>
       <tr>
         <td><code>orientation</code></td>
         <td><code>landscape</code>, <code>mixed</code>, <code>portrait</code></td>
         <td><code>portrait</code></td>
-        <td>Whether pages stand upright or lie wide. Mixed alternates the two, starting upright, and needs at least two pages.</td>
+        <td>Whether pages stand upright or lie wide. <code>mixed</code> alternates the two, starting upright, and needs at least two pages.</td>
       </tr>
       <tr>
         <td><code>rotate</code></td>
@@ -1578,61 +1578,61 @@
         <td><code>pdf_version</code></td>
         <td><code>1.4</code>, <code>1.7</code></td>
         <td><code>1.7</code></td>
-        <td>The version written at the start of the file. AES encryption needs 1.7. Otherwise nothing else changes, because the rest of the document uses nothing newer than 1.4.</td>
+        <td>The version written at the start of the file. AES encryption needs <code>1.7</code>. Otherwise nothing else changes, because the rest of the document uses nothing newer than <code>1.4</code>.</td>
       </tr>
       <tr>
         <td><code>compression</code></td>
         <td><code>best</code>, <code>default</code>, <code>fast</code>, <code>none</code></td>
         <td><code>none</code></td>
-        <td>Compresses what the pages show, the way most PDF writers do. A page of text takes about a third of its size with none, and a scanned page of A4 about 20 KB instead of 484 KB. Attached files and pictures stay as they are. Fast leaves pages a few percent larger than default, and best is almost the same as default. The smallest size you can ask for allows for the longest page any seed can draw, so it is 20 to 40 bytes a page above what one particular file needs.</td>
+        <td>Compresses what the pages show, the way most PDF writers do. A page of text then takes about a third of the space, and a scanned page of A4 about 20 KB instead of 484 KB. Attached files and pictures stay as they are. <code>fast</code> leaves pages a few percent larger than <code>default</code>, and <code>best</code> leaves them almost the same. The smallest size you can ask for has room for the longest page, so it can be 20 to 40 bytes a page more than your file needs.</td>
       </tr>
       <tr>
         <td><code>content</code></td>
         <td><code>print-test</code>, <code>scan</code>, <code>table</code>, <code>text</code></td>
         <td><code>text</code></td>
-        <td>What every page shows under its heading. Text is lines of words. Table is items with a quantity, a unit price and an amount, and the total of the page under them. Print test is patches of the four printer inks and of red, green and blue, a ramp of greys, lines from 2 pt down to 0.1 pt and text from 6 pt to 12 pt, with a mark at each corner of the page. Scan is a black and white picture of a printed page at 200 dpi, with its heading, lines of words and label, and no text a reader can select. The manifest lists the words as ocr_text, so a test can check what OCR reads. Links, form fields and pictures are drawn over the scan, so their words can still be selected. A scanned page of A4 is 484 KB with compression none and about 20 KB compressed. A page with little room shows fewer rows or parts, down to none.</td>
+        <td>What every page shows under its heading. <code>text</code> is lines of words. <code>table</code> is items with a quantity, a unit price and an amount, and the total of the page under them. <code>print-test</code> is patches of the four printer inks and of red, green and blue, a ramp of greys, lines from 2 pt down to 0.1 pt and text from 6 pt to 12 pt, with a mark at each corner of the page. <code>scan</code> is a black and white picture of a printed page at 200 dpi, with its heading, lines of words and label, and no text a reader can select. The manifest lists the words as ocr_text, so a test can check what OCR reads. Links, form fields and pictures are drawn over the scan, so their words can still be selected. A scanned page of A4 is 484 KB without compression and about 20 KB with it. A page with little room shows fewer rows or parts, down to none.</td>
       </tr>
       <tr>
         <td><code>blank_pages</code></td>
         <td><code>all</code>, <code>even</code>, <code>last</code>, <code>none</code></td>
         <td><code>none</code></td>
-        <td>Pages that show nothing - no heading, no text and no label. All leaves every page blank. Even leaves every second page blank, starting with page 2, the way one-sided sheets come out of a two-sided scan. Last leaves the final page blank. A blank page keeps its paper size and orientation, and with content scan it is the picture of an empty sheet. The manifest lists the blank pages as blank_page_numbers. Even and last need at least two pages.</td>
+        <td>Pages that show nothing - no heading, no text and no label. <code>all</code> leaves every page blank. <code>even</code> leaves every second page blank, starting with page 2, the way one-sided sheets come out of a two-sided scan. <code>last</code> leaves the final page blank. A blank page keeps its paper size and orientation, and in a scanned document it is the picture of an empty sheet. The manifest lists the blank pages as blank_page_numbers. <code>even</code> and <code>last</code> need at least two pages.</td>
       </tr>
       <tr>
         <td><code>images</code></td>
         <td><code>jpg</code>, <code>none</code>, <code>png</code></td>
         <td><code>none</code></td>
-        <td>A picture on every page that is not blank, between the heading and what the page shows. Jpg stores it as a JPEG and png as the compressed rows of a PNG. It is the same picture of 360 by 240 pixels in every file, drawn up to 120 pt tall and smaller on a page with little room.</td>
+        <td>A picture on every page that is not blank, between the heading and what the page shows. <code>jpg</code> stores it as a JPEG and <code>png</code> as the compressed rows of a PNG. It is the same picture of 360 by 240 pixels in every file, drawn up to 120 pt tall and smaller on a page with little room.</td>
       </tr>
       <tr>
         <td><code>form_fields</code></td>
         <td><code>all</code>, <code>checkbox</code>, <code>choice</code>, <code>none</code>, <code>radio</code>, <code>signature</code>, <code>text</code></td>
         <td><code>none</code></td>
-        <td>Empty form fields on the first page, for a person or a test to fill in. Each kind gives one field: text to type in, checkbox to tick, radio to pick A or B, choice to pick from a list, signature to sign in. All gives one of each. The signature field is empty and holds no signature.</td>
+        <td>Empty form fields on the first page, for a person or a test to fill in. Each kind gives one field: <code>text</code> to type in, <code>checkbox</code> to tick, <code>radio</code> to pick A or B, <code>choice</code> to pick from a list, <code>signature</code> to sign in. <code>all</code> gives one of each. The signature field is empty and holds no signature.</td>
       </tr>
       <tr>
         <td><code>bookmarks</code></td>
         <td><code>none</code>, <code>pages</code></td>
         <td><code>none</code></td>
-        <td>Bookmarks a reader lists beside the pages. Pages gives one bookmark a page, named Page 1, Page 2 and so on, and asks the reader to open with the list showing.</td>
+        <td>Bookmarks a reader lists beside the pages. <code>pages</code> gives one bookmark a page, named Page 1, Page 2 and so on, and asks the reader to open with the list showing.</td>
       </tr>
       <tr>
         <td><code>links</code></td>
         <td><code>both</code>, <code>external</code>, <code>internal</code>, <code>none</code></td>
         <td><code>none</code></td>
-        <td>Links a person can click. Internal puts a Next page link under the heading of every page that is not blank, and needs at least two pages. On the last page it leads back to the first, unless that page is blank. External puts a link to https://example.com/ on the first page, which a reader may ask about before it opens a browser. Both does the two.</td>
+        <td>Links a person can click. <code>internal</code> puts a Next page link under the heading of every page that is not blank, and needs at least two pages. On the last page it leads back to the first, unless that page is blank. <code>external</code> puts a link to https://example.com/ on the first page, which a reader may ask about before it opens a browser. <code>both</code> does the two.</td>
       </tr>
       <tr>
         <td><code>attachments</code></td>
         <td>0 - 10000</td>
         <td><code>0</code></td>
-        <td>How many files the document carries, listed in the attachments panel of a reader. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe.</td>
+        <td>How many files are attached to the document. A reader lists them in its attachments panel. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe.</td>
       </tr>
       <tr>
         <td><code>attachment_format</code></td>
         <td>the id of a format, such as <code>png</code> or <code>csv</code></td>
         <td><code>txt</code></td>
-        <td>The format of the attached files. A pdf carries a pdf too, which carries nothing itself.</td>
+        <td>The format of the attached files. An attached PDF has no attachments of its own.</td>
       </tr>
       <tr>
         <td><code>attachment_size</code></td>
@@ -1674,7 +1674,7 @@
         <td><code>producer</code></td>
         <td>any text</td>
         <td><code>Testing Files Generator</code></td>
-        <td>The program the document says turned it into a PDF.</td>
+        <td>The program that saved the document as a PDF, as the document says.</td>
       </tr>
       <tr>
         <td><code>created</code></td>
@@ -1686,13 +1686,13 @@
         <td><code>modified</code></td>
         <td>a date such as <code>2024-02-29</code> or <code>2024-02-29T13:45:00+02:00</code>, or <code>none</code></td>
         <td></td>
-        <td>When the document says it was last changed, written the same way as created. Left empty, the document has no such date.</td>
+        <td>When the document says it was last changed, written the same way as the date it was created. Left empty, the document has no such date.</td>
       </tr>
       <tr>
         <td><code>encryption</code></td>
         <td><code>aes-128</code>, <code>aes-256</code>, <code>none</code>, <code>rc4-128</code>, <code>rc4-40</code></td>
         <td><code>none</code></td>
-        <td>Locks the document the way PDF writers do. A reader asks for the password before it shows anything, unless the password is left empty. RC4 is the old method every reader opens, and AES needs PDF 1.7. A locked document from this tool is a fixture rather than protection - the key comes from the run seed, so the same recipe gives the same document on any machine, and the passwords are written into the manifest beside it.</td>
+        <td>Locks the document the way PDF writers do. A reader asks for the password before it shows anything, unless the password is left empty. RC4 is the old method every reader opens, and AES needs PDF 1.7. The lock is for testing and not for protection - the key comes from the seed of the run, so the same recipe gives the same document on any computer, and the passwords are written into the manifest beside it.</td>
       </tr>
       <tr>
         <td><code>password</code></td>
@@ -1710,7 +1710,7 @@
         <td><code>permissions</code></td>
         <td><code>all</code>, <code>no-copy</code>, <code>no-edit</code>, <code>no-print</code>, <code>none</code></td>
         <td><code>all</code></td>
-        <td>What a reader lets a person do once the document is open. No printing stops printing, no copying stops copying text and pictures out, no editing stops changes to pages, notes and form fields, and none stops all three. They need an owner password. A reader decides itself whether to honour them, and some do not.</td>
+        <td>What a reader lets a person do once the document is open. <code>no-print</code> stops printing, <code>no-copy</code> stops copying text and pictures out, <code>no-edit</code> stops changes to pages, notes and form fields, and <code>none</code> stops all three. They need an owner password. A reader decides itself whether to honour them, and some do not.</td>
       </tr>
     </tbody>
   </table>
@@ -1780,7 +1780,7 @@
         <td><code>slides</code></td>
         <td>1 - 500 slides</td>
         <td><code>1</code></td>
-        <td>How many slides the presentation holds. The rest of the size you asked for is carried by a part of the package that is not shown.</td>
+        <td>How many slides the presentation holds. The rest of the size you asked for is filled by a part of the file that nobody sees.</td>
       </tr>
     </tbody>
   </table>
@@ -1797,7 +1797,7 @@
         <td><code>interaction</code></td>
         <td><code>choice</code>, <code>enter</code>, <code>none</code>, <code>parameter</code>, <code>text</code></td>
         <td><code>none</code></td>
-        <td>What the script waits for before it goes on: the Enter key, a name to be typed, or an answer, yes or no. A parameter has to be given when the script is started. With nobody to answer, as in CI with -NonInteractive, all of these end with an error and exit code 1.</td>
+        <td>What the script waits for before it goes on - the Enter key, a name to be typed, or an answer, yes or no. <code>parameter</code> has to be given when the script is started. With nobody to answer, as in CI with -NonInteractive, all of these end with an error and exit code 1.</td>
       </tr>
       <tr>
         <td><code>exit_code</code></td>
@@ -1815,25 +1815,25 @@
         <td><code>streams</code></td>
         <td><code>all</code>, <code>output</code></td>
         <td><code>output</code></td>
-        <td>Where the script writes. With output only it prints ordinary lines. Every stream adds an error, a warning, a verbose line, an information line and a line for the screen, so you can see which of them your tool keeps. The error does not stop the script.</td>
+        <td>Where the script writes. With <code>output</code> it prints ordinary lines. <code>all</code> adds an error, a warning, a verbose line, an information line and a line for the screen, so you can see which of them your tool keeps. The error does not stop the script.</td>
       </tr>
       <tr>
         <td><code>requires</code></td>
         <td><code>administrator</code>, <code>newer-version</code>, <code>none</code>, <code>powershell-7</code></td>
         <td><code>none</code></td>
-        <td>What the script asks for in its #Requires line. PowerShell does not start a script that asks for something this computer does not have. PowerShell 7 keeps Windows PowerShell 5.1 out, administrator rights are checked on Windows only, and nothing starts a script that asks for PowerShell 99, which does not exist.</td>
+        <td>What the script asks for in its #Requires line. PowerShell does not start a script that asks for something this computer does not have. <code>powershell-7</code> keeps Windows PowerShell 5.1 out, <code>administrator</code> is checked on Windows only, and a script with <code>newer-version</code> starts nowhere.</td>
       </tr>
       <tr>
         <td><code>letters</code></td>
         <td><code>ascii</code>, <code>international</code></td>
         <td><code>ascii</code></td>
-        <td>Which letters the customers and cities are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once.</td>
+        <td>Which letters the customers and cities are written in. <code>ascii</code> is plain English letters. <code>international</code> adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once.</td>
       </tr>
       <tr>
         <td><code>line_ending</code></td>
         <td><code>crlf</code>, <code>lf</code></td>
         <td><code>crlf</code></td>
-        <td>How each line ends. PowerShell reads both on every system. Choose lf for a script saved on Linux or macOS.</td>
+        <td>How each line ends. PowerShell reads both on every system. Choose <code>lf</code> for a script saved on Linux or macOS.</td>
       </tr>
       <tr>
         <td><code>encoding</code></td>
@@ -1851,7 +1851,7 @@
         <td><code>pitfall</code></td>
         <td><code>bidi-comment</code>, <code>broken-signature</code>, <code>long-dash</code>, <code>none</code>, <code>nul-byte</code>, <code>throws</code>, <code>unclosed-brace</code>, <code>unknown-command</code></td>
         <td><code>none</code></td>
-        <td>One thing that makes a script fail or that a scanner may miss. The script stays harmless. An unclosed brace stops PowerShell before the first line. An unknown command and an error that is thrown stop it halfway with exit code 1. A long dash in UTF-8 without a byte order mark breaks the script in Windows PowerShell 5.1 and not in PowerShell 7. A broken signature matters where only signed scripts may run.</td>
+        <td>One thing that makes a script fail or that a scanner may miss. The script stays harmless. <code>unclosed-brace</code> stops PowerShell before the first line. <code>unknown-command</code> and <code>throws</code> stop it halfway with exit code 1. <code>long-dash</code> in UTF-8 without a byte order mark breaks the script in Windows PowerShell 5.1 and not in PowerShell 7. <code>broken-signature</code> matters where only signed scripts may run.</td>
       </tr>
     </tbody>
   </table>
@@ -1868,19 +1868,19 @@
         <td><code>characters</code></td>
         <td><code>ascii</code>, <code>international</code></td>
         <td><code>ascii</code></td>
-        <td>Whether the document carries text outside ASCII. international adds paragraphs in Polish, Russian, Japanese and Arabic, the Arabic right to left, and one with emoji, a letter written as two code points, the three characters RTF escapes and the ones it names, such as the dashes and the quotes. A program without a Japanese or Arabic font shows boxes in their place.</td>
+        <td>Whether the document carries text outside ASCII. <code>international</code> adds paragraphs in Polish, Russian, Japanese and Arabic, the Arabic right to left, and one with emoji, a letter written as two code points, the three characters RTF escapes and the ones it names, such as the dashes and the quotes. A program without a Japanese or Arabic font shows boxes in their place.</td>
       </tr>
       <tr>
         <td><code>text_encoding</code></td>
         <td><code>both</code>, <code>codepage</code>, <code>literal</code>, <code>unicode</code></td>
         <td><code>unicode</code></td>
-        <td>How the letters outside ASCII are written, which changes nothing while the characters are ascii. unicode writes each one as a number with a question mark after it for a reader that does not know numbers. Unicode and code page also puts the letter in the code page of its font after the number, two bytes for Japanese, the way Word writes it. Code page writes only the code page bytes, and the emoji still as numbers, since no code page holds them. literal writes the question mark as a plain character. LibreOffice, Tika and the RichEdit control of Windows read all four. pandoc shows code page text in the wrong letters. pandoc before 3.13 also drops the character after every letter written literal, and pandoc 3.1 and 3.7 drop the emoji in all four. striprtf returns an emoji as two halves, which Python refuses to write as UTF-8.</td>
+        <td>How the letters outside ASCII are written, which changes nothing while the characters are <code>ascii</code>. <code>unicode</code> writes each one as a number with a question mark after it for a reader that does not know numbers. <code>both</code> also puts the letter in the code page of its font after the number, two bytes for Japanese, the way Word writes it. <code>codepage</code> writes only the code page bytes, and the emoji still as numbers, since no code page holds them. <code>literal</code> writes the question mark as a plain character. LibreOffice, Tika and the RichEdit control of Windows read all four. pandoc shows code page text in the wrong letters. pandoc before 3.13 also drops the character after every <code>literal</code> letter, and pandoc 3.1 and 3.7 drop the emoji in all four. striprtf returns an emoji as two halves, which Python refuses to write as UTF-8.</td>
       </tr>
       <tr>
         <td><code>elements</code></td>
         <td><code>basic</code>, <code>every</code></td>
         <td><code>basic</code></td>
-        <td>Which parts the document uses. basic is headings, paragraphs with bold and italic words, lists, tables and indented quotes. every adds document properties, a page header and footer, a footnote, a comment, hidden text, a link, a bookmark, a group every reader has to skip, a word no reader knows and line, tab, page and section breaks, and each part says where it is. Tika returns the most of them, the header, the footer and the comment among them. LibreOffice, striprtf and RichEdit return the hidden text as text, RichEdit with the address of the link, and pandoc returns the footnote and leaves the hidden text out.</td>
+        <td>Which parts the document uses. <code>basic</code> is headings, paragraphs with bold and italic words, lists, tables and indented quotes. <code>every</code> adds document properties, a page header and footer, a footnote, a comment, hidden text, a link, a bookmark, a group every reader has to skip, a word no reader knows and line, tab, page and section breaks, and each part says where it is. Tika returns the most of them, the header, the footer and the comment among them. LibreOffice, striprtf and RichEdit return the hidden text as text, RichEdit with the address of the link, and pandoc returns the footnote and leaves the hidden text out.</td>
       </tr>
       <tr>
         <td><code>nesting</code></td>
@@ -1892,7 +1892,7 @@
         <td><code>links</code></td>
         <td>0 - 1000000</td>
         <td><code>0</code></td>
-        <td>How many links the document carries, each a HYPERLINK field in a paragraph of its own, above the pictures and the blocks. They go through 17 kinds in turn and then repeat - a link to a bookmark in the document, relative, to the folder above, from the root, absolute with a query and a fragment, absolute with a location, http, without a scheme, percent encoded, an international domain, a port, mailto:, tel:, ftp:, a new window, a screen tip and data: - and the text of each says which it is. Every address is on a domain kept for examples. LibreOffice turns the link without a scheme into a file:// address and rewrites the relative ones from where it saves the document. pandoc 3.12 leaves the bookmark link without an address, pandoc 3.1 and 3.7 drop every link with its text, and RichEdit returns the address of each link in front of its text. LibreOffice took over 11 minutes over a million links. The catalogue of every part has one link of its own, which this does not count.</td>
+        <td>How many links the document has, each a HYPERLINK field in a paragraph of its own, above the pictures and the blocks. They go through 17 kinds in turn and then repeat - a link to a bookmark in the document, relative, to the folder above, from the root, absolute with a query and a fragment, absolute with a location, http, without a scheme, percent encoded, an international domain, a port, mailto:, tel:, ftp:, a new window, a screen tip and data: - and the text of each says which it is. Every address is on a domain kept for examples. LibreOffice turns the link without a scheme into a file:// address and rewrites the relative ones from where it saves the document. pandoc 3.12 leaves the bookmark link without an address, pandoc 3.1 and 3.7 drop every link with its text, and RichEdit returns the address of each link in front of its text. LibreOffice took over 11 minutes over a million links. The catalogue of every part has one link of its own, which this does not count.</td>
       </tr>
       <tr>
         <td><code>inline</code></td>
@@ -1916,7 +1916,7 @@
         <td><code>picture_data</code></td>
         <td><code>binary</code>, <code>hex</code></td>
         <td><code>hex</code></td>
-        <td>How the bytes of each picture are written, which changes nothing while the document has no pictures. hex writes them as text, twice as large, the way LibreOffice writes them. binary writes them as they are, so the document is no longer text, and a program that counts braces or reads it as text loses its place. pandoc changes the line ends inside a binary picture, so no png comes out whole, and it can lose the text after the picture or refuse the whole document. LibreOffice, Tika and RichEdit read both.</td>
+        <td>How the bytes of each picture are written, which changes nothing while the document has no pictures. <code>hex</code> writes them as text, twice as large, the way LibreOffice writes them. <code>binary</code> writes them as they are, so the document is no longer text, and a program that counts braces or reads it as text loses its place. pandoc changes the line ends inside a binary picture, so no png comes out whole, and it can lose the text after the picture or refuse the whole document. LibreOffice, Tika and RichEdit read both.</td>
       </tr>
     </tbody>
   </table>
@@ -1939,19 +1939,19 @@
         <td><code>tags</code></td>
         <td><code>basic</code>, <code>none</code>, <code>position</code></td>
         <td><code>none</code></td>
-        <td>Which markup the first line of every subtitle carries. Styles and colour are italics, bold, underline and a colour in turn, and position on the screen puts the subtitle at a place of the picture with {\an8}. A player that does not know the markup shows it as text.</td>
+        <td>Which markup the first line of every subtitle carries. <code>basic</code> is italics, bold, underline and a colour in turn, and <code>position</code> puts the subtitle at a place of the picture with {\an8}. A player that does not know the markup shows it as text.</td>
       </tr>
       <tr>
         <td><code>letters</code></td>
         <td><code>ascii</code>, <code>international</code></td>
         <td><code>ascii</code></td>
-        <td>Which letters the subtitles are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once.</td>
+        <td>Which letters the subtitles are written in. <code>ascii</code> is plain English letters. <code>international</code> adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once.</td>
       </tr>
       <tr>
         <td><code>line_ending</code></td>
         <td><code>crlf</code>, <code>lf</code></td>
         <td><code>crlf</code></td>
-        <td>How each line ends. SubRip is a Windows program and writes crlf, and other programs often write lf.</td>
+        <td>How each line ends. SubRip is a Windows program and writes <code>crlf</code>, and other programs often write <code>lf</code>.</td>
       </tr>
       <tr>
         <td><code>encoding</code></td>
@@ -1969,7 +1969,7 @@
         <td><code>pitfall</code></td>
         <td><code>dot-in-time</code>, <code>empty-cue</code>, <code>empty-line</code>, <code>end-before-start</code>, <code>no-numbers</code>, <code>none</code>, <code>overlap</code>, <code>past-99-hours</code></td>
         <td><code>none</code></td>
-        <td>One thing readers of subtitles disagree about, in the first subtitles of the file. Subtitles without numbers have none in the whole file, which ffmpeg refuses, and times past 99 hours start the whole file at the hundredth hour. At an empty line inside a subtitle some readers end it, and ffmpeg leaves out a subtitle without text.</td>
+        <td>One thing readers of subtitles disagree about, in the first subtitles of the file. <code>no-numbers</code> leaves the numbers out of the whole file, which ffmpeg refuses, and <code>past-99-hours</code> starts the whole file at the hundredth hour. With <code>empty-line</code> some readers end the subtitle there, and ffmpeg leaves out <code>empty-cue</code>.</td>
       </tr>
     </tbody>
   </table>
@@ -2057,19 +2057,19 @@
         <td><code>compression</code></td>
         <td><code>best</code>, <code>default</code>, <code>fast</code>, <code>none</code></td>
         <td><code>none</code></td>
-        <td>How hard the files inside are squeezed. The archive still comes out the size you asked for - what changes is how much of it is real content and how much is padding.</td>
+        <td>How hard the files inside are compressed. The archive still comes out the size you asked for - what changes is how much of it is real content and how much is padding.</td>
       </tr>
       <tr>
         <td><code>depth</code></td>
         <td>0 - 50</td>
         <td><code>0</code></td>
-        <td>How many directories deep the files inside sit. 0 puts them all at the top.</td>
+        <td>How many folders deep the files inside sit. 0 puts them all at the top.</td>
       </tr>
       <tr>
         <td><code>directory_entries</code></td>
         <td><code>true</code> or <code>false</code></td>
         <td><code>false</code></td>
-        <td>Whether the archive also lists the directories themselves. Most file browsers show the same folders either way, so the difference is in the entry list rather than on screen. It matters for readers that only create a directory the archive names.</td>
+        <td>Whether the archive also lists the folders themselves. Most file browsers show the same folders either way, so the difference is in the list of entries and not on the screen. It matters for programs that create only the folders the archive names.</td>
       </tr>
       <tr>
         <td><code>entry_mode</code></td>
@@ -2081,7 +2081,7 @@
         <td><code>entry_owner</code></td>
         <td><code>root</code>, <code>unset</code>, <code>user</code></td>
         <td><code>unset</code></td>
-        <td>Who each file inside belongs to. Leave it unset and the archive names nobody, which is what most archives written by a build carry.</td>
+        <td>Who each file inside belongs to. With <code>unset</code> the archive names nobody, like most archives made by build tools.</td>
       </tr>
     </tbody>
   </table>
@@ -2144,7 +2144,7 @@
         <td><code>version</code></td>
         <td><code>2.1</code>, <code>3.0</code>, <code>4.0</code></td>
         <td><code>3.0</code></td>
-        <td>Which version of vCard every contact is written in. Phones and mail programs export 3.0, old phones 2.1, and many programs still refuse 4.0 or lose part of it.</td>
+        <td>Which version of vCard every contact is written in. Phones and mail programs export <code>3.0</code>, old phones <code>2.1</code>, and many programs still refuse <code>4.0</code> or lose part of it.</td>
       </tr>
       <tr>
         <td><code>phones</code></td>
@@ -2162,19 +2162,19 @@
         <td><code>letters</code></td>
         <td><code>ascii</code>, <code>international</code></td>
         <td><code>ascii</code></td>
-        <td>Which letters the names, the towns and the job titles are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once.</td>
+        <td>Which letters the names, the towns and the job titles are written in. <code>ascii</code> is plain English letters. <code>international</code> adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once.</td>
       </tr>
       <tr>
         <td><code>line_ending</code></td>
         <td><code>crlf</code>, <code>lf</code></td>
         <td><code>crlf</code></td>
-        <td>How each line ends. The standard says crlf. Most programs read lf as well.</td>
+        <td>How each line ends. The standard says <code>crlf</code>. Most programs read <code>lf</code> as well.</td>
       </tr>
       <tr>
         <td><code>pitfall</code></td>
         <td><code>bare-comma</code>, <code>long-line</code>, <code>mixed-versions</code>, <code>no-fn</code>, <code>no-n</code>, <code>none</code></td>
         <td><code>none</code></td>
-        <td>One thing address books disagree about, in a contact of its own at the start of the file. No FN and no N leave out a name the standard requires, and with two versions in one file that contact is written in another version than the rest. A comma not escaped comes with a semicolon written the same way, and a line of 300 characters is not folded.</td>
+        <td>One thing address books disagree about, in a contact of its own at the start of the file. <code>no-fn</code> and <code>no-n</code> leave out a name the standard requires, and <code>mixed-versions</code> writes that contact in another version than the rest. <code>bare-comma</code> writes a comma and a semicolon without the backslash the standard asks for, and <code>long-line</code> is not folded, although the standard folds lines longer than 75 bytes.</td>
       </tr>
     </tbody>
   </table>
@@ -2191,7 +2191,7 @@
         <td><code>sample_rate</code></td>
         <td>8000 - 192000 hertz</td>
         <td><code>44100</code></td>
-        <td>How many samples a second the signal carries.</td>
+        <td>How many samples a second the signal has.</td>
       </tr>
       <tr>
         <td><code>bit_depth</code></td>
@@ -2209,7 +2209,7 @@
         <td><code>content</code></td>
         <td><code>noise</code>, <code>silence</code>, <code>sweep</code>, <code>tone</code></td>
         <td><code>tone</code></td>
-        <td>What the sound is. A steady tone holds one pitch between 220 and 1099 Hz, chosen by the seed. A rising tone starts at such a pitch and climbs as the file plays. Noise is random hiss, and silence is nothing at all.</td>
+        <td>What the sound is. <code>tone</code> holds one pitch between 220 and 1099 Hz, chosen by the seed. <code>sweep</code> starts at such a pitch and climbs as the file plays. <code>noise</code> is random hiss, and <code>silence</code> is nothing at all.</td>
       </tr>
     </tbody>
   </table>
@@ -2256,7 +2256,7 @@
         <td><code>keyframe_interval</code></td>
         <td>a length of time such as <code>10s</code></td>
         <td><code>1m</code></td>
-        <td>How far apart the frames are that a player can start from. Shorter makes skipping through a long film faster and the file bigger, because each of them carries the whole picture twice.</td>
+        <td>How far apart the frames are that a player can start from. Shorter makes skipping through a long film faster and the file bigger, because each of them holds the whole picture twice.</td>
       </tr>
       <tr>
         <td><code>quality</code></td>
@@ -2302,7 +2302,7 @@
         <td><code>rows</code></td>
         <td>1 - 200000 rows</td>
         <td><code>1</code></td>
-        <td>How many rows of cells the sheet holds. The rest of the size you asked for is carried by a part of the package that is not shown.</td>
+        <td>How many rows of cells the sheet holds. The rest of the size you asked for is filled by a part of the file that nobody sees.</td>
       </tr>
       <tr>
         <td><code>columns</code></td>
@@ -2366,25 +2366,25 @@
         <td><code>compression</code></td>
         <td><code>best</code>, <code>default</code>, <code>fast</code>, <code>none</code></td>
         <td><code>none</code></td>
-        <td>How hard the files inside are squeezed. The archive still comes out the size you asked for - what changes is how much of it is real content and how much is padding.</td>
+        <td>How hard the files inside are compressed. The archive still comes out the size you asked for - what changes is how much of it is real content and how much is padding.</td>
       </tr>
       <tr>
         <td><code>depth</code></td>
         <td>0 - 50</td>
         <td><code>0</code></td>
-        <td>How many directories deep the files inside sit. 0 puts them all at the top.</td>
+        <td>How many folders deep the files inside sit. 0 puts them all at the top.</td>
       </tr>
       <tr>
         <td><code>directory_entries</code></td>
         <td><code>true</code> or <code>false</code></td>
         <td><code>false</code></td>
-        <td>Whether the archive also lists the directories themselves. Most file browsers show the same folders either way, so the difference is in the entry list rather than on screen. It matters for readers that only create a directory the archive names.</td>
+        <td>Whether the archive also lists the folders themselves. Most file browsers show the same folders either way, so the difference is in the list of entries and not on the screen. It matters for programs that create only the folders the archive names.</td>
       </tr>
       <tr>
         <td><code>encryption</code></td>
         <td><code>aes-128</code>, <code>aes-192</code>, <code>aes-256</code>, <code>none</code>, <code>zipcrypto</code></td>
         <td><code>none</code></td>
-        <td>How the archive is locked. AES is the WinZip scheme, and some readers cannot open it at all. ZipCrypto is the old one every reader opens and nothing modern trusts, and some of them hand back the encrypted bytes without saying so. A locked archive from this tool is a fixture rather than protection - the key is worked out from the run seed, so the same recipe gives the same archive on any machine, and the password is written into the manifest beside it.</td>
+        <td>How the archive is locked. AES is the WinZip scheme, and some readers cannot open it at all. ZipCrypto is the old one that every reader opens and that protects nothing today, and some readers hand back the encrypted bytes without saying so. The lock is for testing and not for protection - the key comes from the seed of the run, so the same recipe gives the same archive on any computer, and the password is written into the manifest.</td>
       </tr>
       <tr>
         <td><code>password</code></td>

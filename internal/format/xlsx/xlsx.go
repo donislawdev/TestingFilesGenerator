@@ -83,7 +83,7 @@ func init() {
 				Name: "rows", Kind: format.PropertyInt,
 				Min: minRows, Max: maxRows, Unit: "rows",
 				Default: "1",
-				Detail:  "How many rows of cells the sheet holds. The rest of the size you asked for is carried by a part of the package that is not shown.",
+				Detail:  "How many rows of cells the sheet holds. The rest of the size you asked for is filled by a part of the file that nobody sees.",
 			},
 			{
 				Name: "columns", Kind: format.PropertyInt,

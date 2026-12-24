@@ -45,13 +45,7 @@ var linkKinds = []string{
 }
 
 // linksDetail is what both surfaces say about the setting.
-const linksDetail = "How many links the page carries, in a list above the pictures and the blocks. " +
-	"They go through 18 kinds in turn and then repeat - a link to the list itself, relative, to the folder above, from the root, a query alone, " +
-	"absolute with a query and a fragment, http, without a scheme, percent encoded, an international domain, a port, " +
-	"mailto:, tel:, ftp:, a download, a new window, nofollow and data: - and the text of each says which it is. " +
-	"Every address is on a domain kept for examples. DOMPurify with its defaults takes out the data: address and the target that opens a new window, " +
-	"and it ran out of 8 GB of memory over a million links, which lxml read in 3 seconds. " +
-	"The catalogue of every element has six links of its own, which this does not count."
+const linksDetail = "How many links the page has, in a list above the pictures and the blocks. They go through 18 kinds in turn and then repeat - a link to the list itself, relative, to the folder above, from the root, a query alone, absolute with a query and a fragment, http, without a scheme, percent encoded, an international domain, a port, mailto:, tel:, ftp:, a download, a new window, nofollow and data: - and the text of each says which it is. Every address is on a domain kept for examples. DOMPurify with its defaults takes out the data: address and the target that opens a new window, and it ran out of 8 GB of memory over a million links, which lxml read in 3 seconds. The catalogue of every element has six links of its own, which this does not count."
 
 // linksBytes is what the list takes, worked out without building it: the list
 // around its items, and the items, the kinds in turn.

@@ -66,7 +66,7 @@ func init() {
 				Name: "paragraphs", Kind: format.PropertyInt,
 				Min: minParagraphs, Max: maxParagraphs, Unit: "paragraphs",
 				Default: "1",
-				Detail:  "How many paragraphs of text the document holds. The rest of the size you asked for is carried by a part of the package that is not shown.",
+				Detail:  "How many paragraphs of text the document holds. The rest of the size you asked for is filled by a part of the file that nobody sees.",
 			},
 		},
 		GeneratorVersion: generatorVersion,

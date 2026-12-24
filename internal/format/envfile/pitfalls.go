@@ -26,10 +26,7 @@ var pitfalls = map[string]string{
 
 func pitfall() format.Property {
 	return entryfile.PitfallSetting(
-		"One thing readers of .env files disagree about, in variables named PITFALL at the start of the file. "+
-			"A shell refuses spaces without quotes and spaces around equals. docker run refuses spaces around equals "+
-			"and keeps only the first line of a value on two lines. Node.js cuts a bare value at # "+
-			"and leaves the ${...} of a variable inside a value as it is.",
+		"One thing readers of .env files disagree about, in variables named PITFALL at the start of the file. A shell refuses `unquoted-spaces` and `spaces-around-equals`. docker run refuses `spaces-around-equals` too, and of `two-lines` it keeps only the first line. Node.js cuts a value without quotes at #, and with `variable` it leaves the ${...} as it is.",
 		pitfalls)
 }
 

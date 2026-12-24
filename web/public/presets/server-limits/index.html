@@ -169,7 +169,7 @@
     <li>off by one errors at each limit</li>
     <li>a limit that counts the file and not the whole request, so a form just over the limit gets through</li>
     <li>a request over the limit passed on with its form emptied, and kept as an upload with no file</li>
-    <li>a file over the file limit passed on with an error beside it that the code never checks</li>
+    <li>a file over the file limit passed on together with an error that the code never checks</li>
     <li>a limit checked against the decoded file, so a JSON body with the file in base64 gets through over the limit</li>
     <li>files past the count limit dropped without a word, so fewer files are kept than were sent</li>
   </ul>
@@ -221,19 +221,19 @@
           <td><code>--body-limit</code></td>
           <td>a size such as <code>2mb</code></td>
           <td><code></code></td>
-          <td>The largest request your server takes, the form and its files together. Leave it empty for the default of the stack.</td>
+          <td>The largest request your server takes, the form and its files together. Leave it empty for the default of the server you picked.</td>
         </tr>
         <tr>
           <td><code>--file-limit</code></td>
           <td>a size such as <code>2mb</code></td>
           <td><code></code></td>
-          <td>The largest single file your server takes. Leave it empty for the default of the stack, or for no such limit where the stack has none.</td>
+          <td>The largest single file your server takes. Leave it empty for the default of the server you picked, or for no such limit where it has none.</td>
         </tr>
         <tr>
           <td><code>--max-files</code></td>
           <td>0 - 9998 files</td>
           <td><code></code></td>
-          <td>How many files your server takes in one request. Leave it empty for the default of the stack. 0 means no such limit, and leaves those files out of the set.</td>
+          <td>How many files your server takes in one request. Leave it empty for the default of the server you picked. 0 means no such limit, and leaves those files out of the set.</td>
         </tr>
         <tr>
           <td><code>--format</code></td>

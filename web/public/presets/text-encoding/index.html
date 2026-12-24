@@ -166,7 +166,7 @@
 <section class="section" id="catches">
   <h2>What does it usually find?</h2>
   <ul class="ticks">
-    <li>a reader that assumes UTF-8 and shows a UTF-16 file as one character in three, or as rows of boxes</li>
+    <li>a reader that assumes UTF-8 and shows a UTF-16 file with gaps between the letters, or as rows of boxes</li>
     <li>a byte order mark read as content, so the first field of an import starts with three stray characters</li>
     <li>an importer that guesses the encoding from the opening bytes and guesses differently for a longer file</li>
     <li>a CRLF file split into rows with an empty row after each one, or a carriage return kept inside the last field</li>

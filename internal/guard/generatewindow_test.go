@@ -150,7 +150,7 @@ func TestTheWindowDrawsAFieldForEveryDeclaredProperty(t *testing.T) {
 			if bad := wrongKindOfControl(p, control); bad != "" {
 				t.Errorf("%s.%s is %s", d.ID, p.Name, bad)
 			}
-			saysWhatItTakes(t, everythingSaid(content), d.ID, p)
+			saysWhatItTakes(t, everythingSaid(content), text.FormatOwner(d.ID), p)
 			checked++
 		}
 
@@ -200,12 +200,13 @@ func declares(d format.Descriptor, name string) bool {
 // prose the other screen had been told not to write. One rule, one place: two
 // screens drawing a field from one declaration cannot be judged by two rules
 // without one of them being wrong.
-func saysWhatItTakes(t *testing.T, shown, owner string, p format.Property) {
+func saysWhatItTakes(t *testing.T, shown string, owner text.Owner, p format.Property) {
 	t.Helper()
 
 	want := p.Allowed()
 	if p.Kind == format.PropertyChoice || p.Kind == format.PropertyBool {
-		want = p.Detail
+		// With the values of its list said by their names.
+		want = text.SettingDetail(owner, p.Name, p.Detail)
 	}
 	if want != "" && !strings.Contains(shown, want) {
 		t.Errorf("the field for %s.%s does not say %q", owner, p.Name, want)

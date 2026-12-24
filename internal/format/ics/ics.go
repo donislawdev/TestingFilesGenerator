@@ -56,14 +56,12 @@ func properties() []format.Property {
 		{
 			Name: Component, Kind: format.PropertyChoice,
 			Choices: []string{event, todo}, Default: event,
-			Detail: "What the calendar holds. An event is a meeting with a start and an end, and a task has a due time. " +
-				"Google Calendar imports events and leaves tasks out.",
+			Detail: "What the calendar holds. `event` is a meeting with a start and an end, and `todo` has a due time. Google Calendar imports events and leaves tasks out.",
 		},
 		{
 			Name: Times, Kind: format.PropertyChoice,
 			Choices: []string{"utc", "zone", "floating", "date"}, Default: "utc",
-			Detail: "How the times are written. Europe/Warsaw carries its rules for summer and winter, no time zone is the same hour everywhere, " +
-				"and whole days have no hour at all. A program that ignores the difference shows the event at another hour.",
+			Detail: "How the times are written. `zone` is the time in Warsaw with the rules of summer and winter time, `floating` is the same hour everywhere, and `date` has no hour at all. A program that ignores the difference shows the event at another hour.",
 		},
 		{
 			Name: Recurrence, Kind: format.PropertyChoice,
@@ -80,12 +78,9 @@ func properties() []format.Property {
 			Detail: "Whether every event has a reminder 15 minutes before it.",
 		},
 		entryfile.LettersSetting("the titles and the places"),
-		entryfile.LineEndingSetting(entryfile.CRLF, "The standard says crlf. Many programs read lf as well, and a strict one refuses it."),
+		entryfile.LineEndingSetting(entryfile.CRLF, "The standard says `crlf`. Many programs read `lf` as well, and a strict one refuses it."),
 		entryfile.PitfallSetting(
-			"One thing calendars disagree about, in an event of its own at the start of the file. "+
-				"No UID and no DTSTAMP leave out a line the standard requires, two entries with one UID share an identifier, "+
-				"and an unknown time zone is one nobody defined. A comma not escaped comes with a semicolon written the same way, "+
-				"and a line of 300 characters is not folded.",
+			"One thing calendars disagree about, in an event of its own at the start of the file. `no-uid` and `no-dtstamp` leave out a line the standard requires, `repeated-uid` gives two entries the same identifier, and `unknown-zone` names a zone nobody defined. `bare-comma` writes a comma and a semicolon without the backslash the standard asks for, and `long-line` is not folded, although the standard folds lines longer than 75 bytes.",
 			pitfalls),
 	}
 }

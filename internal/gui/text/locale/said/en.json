@@ -444,8 +444,8 @@
   },
   "archive.OnlyDepthHasDirectories": {
     "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-ee719d60e160",
-    "other": "a flat archive has no directories to list"
+    "hash": "sha256-3fb1bb4b2e88",
+    "other": "a flat archive has no folders to list"
   },
   "archive.WriteTrueOrFalse": {
     "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Key}}, {{.Again}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -854,13 +854,13 @@
   },
   "avif.MinimumReason": {
     "description": "Said by internal/format/avif - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Coded}}, {{.Box}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-0ce5a98f055a",
-    "other": "the smallest picture this format draws codes to {{.Coded}} B at worst, and the file always carries a padding box, which costs {{.Box}} B even when it holds nothing"
+    "hash": "sha256-e66f4cc71cf3",
+    "other": "the smallest picture this format draws takes up to {{.Coded}} B, and the file always has a part that fills it up to its size, which takes {{.Box}} B even when it is empty"
   },
   "avif.MinimumReasonOwn": {
     "description": "Said by internal/format/avif - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Width}}, {{.Height}}, {{.Quality}}, {{.Coded}}, {{.Box}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-bed39f5c0c28",
-    "other": "a {{.Width}}x{{.Height}} picture at quality {{.Quality}} codes to {{.Coded}} B, and the file always carries a padding box, which costs {{.Box}} B even when it holds nothing"
+    "hash": "sha256-0bb7b0039a31",
+    "other": "a {{.Width}}x{{.Height}} picture at quality {{.Quality}} takes {{.Coded}} B, and the file always has a part that fills it up to its size, which takes {{.Box}} B even when it is empty"
   },
   "bankdata.ItTakesADay": {
     "description": "Said by internal/format/bankdata - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -1307,8 +1307,8 @@
   },
   "damage.ConflictInstead": {
     "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-e4ac08c1d195",
-    "other": "leave expected out and get reject, or write sanitize if the system under test is meant to repair the file, or unspecified if that is the question"
+    "hash": "sha256-9b4998ebe642",
+    "other": "leave expected out and get reject, or write sanitize if the system you test is meant to repair the file, or unspecified if that is the question"
   },
   "damage.ConflictWhat": {
     "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Outcome}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -1317,8 +1317,8 @@
   },
   "damage.ConflictWhy": {
     "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-b90221bf868f",
-    "other": "a damaged file is one a judge was measured to refuse, so expecting it to be accepted is an expectation nothing could meet"
+    "hash": "sha256-5802966c7589",
+    "other": "the damage breaks the rules of the format, so expecting the file to be accepted is an expectation nothing could meet"
   },
   "damage.Eaten": {
     "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, {{.Instead}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -1568,8 +1568,8 @@
   },
   "eml.AMessageHoldsItsHeaderLines": {
     "description": "Said by internal/format/eml - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-52c1438a35eb",
-    "other": "a message holds its header lines, its parts and every file it carries in base64, which is about a third larger than the file itself"
+    "hash": "sha256-5b3dd4df2ace",
+    "other": "a message holds its header lines, its parts and every attached file in base64, which is about a third larger than the file itself"
   },
   "eml.AMessageHoldsItsHeaderLinesAndText": {
     "description": "Said by internal/format/eml - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -2234,13 +2234,13 @@
   },
   "format.AXPictureAtQualityEncodes": {
     "description": "Said by internal/format/jpg - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.W}}, {{.H}}, {{.Quality}}, {{.Bare}}, {{.ComOverhead}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-69d0bf02a8f6",
-    "other": "a {{.W}}x{{.H}} picture at quality {{.Quality}} encodes to {{.Bare}} B and always carries a comment segment, which costs {{.ComOverhead}} B even when empty"
+    "hash": "sha256-1877d9dbbb72",
+    "other": "a {{.W}}x{{.H}} picture at quality {{.Quality}} takes {{.Bare}} B, and the file always has a comment, which takes {{.ComOverhead}} B even when it is empty"
   },
   "format.AXPictureEncodesToExactly": {
     "description": "Said by internal/format/gif - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Width}}, {{.Height}}, {{.Bare}}, {{.EmptyComment}}, {{.SmallestCarryingComment}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-a13cd5c964ec",
-    "other": "a {{.Width}}x{{.Height}} picture encodes to exactly {{.Bare}} B, an empty comment adds {{.EmptyComment}} B and the smallest comment that carries any padding adds {{.SmallestCarryingComment}} B, so nothing else in between is reachable"
+    "hash": "sha256-a4e0afbd3c07",
+    "other": "a {{.Width}}x{{.Height}} picture takes exactly {{.Bare}} B, an empty comment adds {{.EmptyComment}} B and the smallest comment with anything in it adds {{.SmallestCarryingComment}} B, so no size in between can be reached"
   },
   "format.AXPictureEncodesToExactly2": {
     "description": "Said by internal/format/png - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.W}}, {{.H}}, {{.Bare}}, {{.ChunkOverhead}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -2284,8 +2284,8 @@
   },
   "format.AnArchiveHoldingNeedsThatMuch": {
     "description": "Said by internal/format/zip - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Groups}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-9d357c4329f8",
-    "other": "an archive holding {{.Groups}} needs that much before anything is squeezed, and how far it squeezes is not known until it has been"
+    "hash": "sha256-ad0af02e1dc1",
+    "other": "an archive holding {{.Groups}} needs that much before anything is compressed, and how small it gets is known only after compression"
   },
   "format.AnArchiveThisLargeWouldNeed": {
     "description": "Said by internal/format/zip - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -2459,8 +2459,8 @@
   },
   "format.BothReadersOnThisMachineRefuse": {
     "description": "Said by internal/format/tomlfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-0c8d02726af7",
-    "other": "both readers on this machine refuse a TOML file that opens with a byte order mark, even in UTF-8"
+    "hash": "sha256-7c615d65bb80",
+    "other": "some TOML readers, the one built into Python among them, refuse a file that opens with a byte order mark, even in UTF-8"
   },
   "format.CannotBe": {
     "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, {{.Key}}, {{.Value}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -2835,13 +2835,13 @@
   },
   "format.TheDrawingIsPxTallAnd": {
     "description": "Said by internal/format/svgfile - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.H}}, {{.TextBand}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-39369dd5d5ed",
-    "other": "The drawing is {{.H}} px tall and the label needs the {{.TextBand}} px strip along the bottom, so this file carries no visible label. Its name and the manifest still identify it."
+    "hash": "sha256-f94818c1802b",
+    "other": "The drawing is {{.H}} px tall and the label needs the {{.TextBand}} px strip along the bottom, so this file has no visible label. Its name and the manifest still identify it."
   },
   "format.TheIconIsPxWideAnd": {
     "description": "Said by internal/format/ico - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.W}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-aa4c94da4914",
-    "other": "The icon is {{.W}} px wide and the label needs more room, so this file carries no visible label. Its name and the manifest still identify it."
+    "hash": "sha256-c721d1588e0b",
+    "other": "The icon is {{.W}} px wide and the label needs more room, so this file has no visible label. Its name and the manifest still identify it."
   },
   "format.TheLabelCommentNeedsBAnd": {
     "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Length}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -2855,8 +2855,8 @@
   },
   "format.TheLabelNeedsBAndThe": {
     "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Length}}, {{.Bytes}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-12f3f0aa811c",
-    "other": "The label needs {{.Length}} B and the file is {{.Bytes}} B, so this file carries no label. Its name and the manifest still identify it."
+    "hash": "sha256-da49b2d8eff3",
+    "other": "The label needs {{.Length}} B and the file is {{.Bytes}} B, so this file has no label. Its name and the manifest still identify it."
   },
   "format.TheLabelNeedsBAndThis": {
     "description": "Said by internal/format/htmlfile - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Length}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -2885,8 +2885,8 @@
   },
   "format.ThePictureIsPxWideAnd": {
     "description": "Said by internal/format/imagelabel - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Width}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-5eaf84a1feb2",
-    "other": "The picture is {{.Width}} px wide and the label needs more room, so this file carries no visible label. Its name and the manifest still identify it."
+    "hash": "sha256-3da182609941",
+    "other": "The picture is {{.Width}} px wide and the label needs more room, so this file has no visible label. Its name and the manifest still identify it."
   },
   "format.TheSizeIsBeingLeftTo": {
     "description": "Said by internal/format/archive - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -2905,8 +2905,8 @@
   },
   "format.TheseContentsComeOutOfThe": {
     "description": "Said by internal/format/zip - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-10c68148e9e7",
-    "other": "these contents come out of the compressor larger than they went in, so the archive cannot be made this small once they are squeezed"
+    "hash": "sha256-40401f23578a",
+    "other": "these contents come out of the compressor larger than they went in, so the archive cannot be this small once they are compressed"
   },
   "format.ThisDocumentIsExactlyBAnd": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Bare}}, {{.MinComment}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -3010,8 +3010,8 @@
   },
   "format.ZipTheDirectoryCouldNotBe": {
     "description": "Said by internal/format/zip - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Name}}, {{.Err}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-7eb26b5ea426",
-    "other": "zip: the directory {{.Name}} could not be named: {{.Err}}"
+    "hash": "sha256-fb534ac55c22",
+    "other": "zip: the folder {{.Name}} could not be named: {{.Err}}"
   },
   "format.ZipTheFileInsideCannotBe": {
     "description": "Said by internal/format/zip - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, {{.Err}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -3150,8 +3150,8 @@
   },
   "imagelabel.ThePictureIsPxTallAnd": {
     "description": "Said by internal/format/imagelabel - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Height}}, {{.Needs}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-238ba2886f79",
-    "other": "The picture is {{.Height}} px tall and the label needs {{.Needs}} px, so its text is cut off and this file carries no readable label. Its name and the manifest still identify it."
+    "hash": "sha256-602758415f6e",
+    "other": "The picture is {{.Height}} px tall and the label needs {{.Needs}} px, so its text is cut off and this file has no readable label. Its name and the manifest still identify it."
   },
   "inifile.HoldsWholeSections": {
     "description": "Said by internal/format/inifile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -3220,13 +3220,13 @@
   },
   "jxl.MinimumReason": {
     "description": "Said by internal/format/jxl - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Coded}}, {{.Container}}, {{.Box}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-0c3cd13e8d89",
-    "other": "the smallest picture this format draws codes to {{.Coded}} B at worst, the container around it costs {{.Container}} B, and the file always carries a padding box, which costs {{.Box}} B even when it holds nothing"
+    "hash": "sha256-2ff084880a3b",
+    "other": "the smallest picture this format draws takes up to {{.Coded}} B, the container around it takes {{.Container}} B, and the file always has a part that fills it up to its size, which takes {{.Box}} B even when it is empty"
   },
   "jxl.MinimumReasonOwn": {
     "description": "Said by internal/format/jxl - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Width}}, {{.Height}}, {{.Quality}}, {{.Coded}}, {{.Container}}, {{.Box}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-1d657fb59674",
-    "other": "a {{.Width}}x{{.Height}} picture at quality {{.Quality}} codes to {{.Coded}} B, the container around it costs {{.Container}} B, and the file always carries a padding box, which costs {{.Box}} B even when it holds nothing"
+    "hash": "sha256-58ca98757812",
+    "other": "a {{.Width}}x{{.Height}} picture at quality {{.Quality}} takes {{.Coded}} B, the container around it takes {{.Container}} B, and the file always has a part that fills it up to its size, which takes {{.Box}} B even when it is empty"
   },
   "log.ARateSaysHowFast": {
     "description": "Said by internal/format/logfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -3235,23 +3235,23 @@
   },
   "log.OnlyARequestHasAMethod": {
     "description": "Said by internal/format/logfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-4f677852490a",
-    "other": "only a web server shape carries a request method"
+    "hash": "sha256-1285b69bbc25",
+    "other": "only a web server log has a request method"
   },
   "log.OnlyARequestHasAnAddress": {
     "description": "Said by internal/format/logfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-7235ef26507f",
-    "other": "only a web server shape carries a client address"
+    "hash": "sha256-e9efe5d89d2a",
+    "other": "only a web server log has a client address"
   },
   "log.OnlySomeShapesHaveACode": {
     "description": "Said by internal/format/logfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-d9413991fa66",
-    "other": "only a web server shape and JSON Lines carry a response code"
+    "hash": "sha256-f28d366c58d7",
+    "other": "only a web server log and a JSON Lines log have a response code"
   },
   "log.OnlySomeShapesHaveALevel": {
     "description": "Said by internal/format/logfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-6ac9fff72db3",
-    "other": "only the plain and JSON Lines shapes carry a severity"
+    "hash": "sha256-1cb39ec5afb8",
+    "other": "only a plain log and a JSON Lines log have a severity"
   },
   "manifest.EntryHasThePathWhichLands": {
     "description": "Said by internal/manifest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.I}}, {{.Path}}, {{.Problem}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -3361,8 +3361,8 @@
   },
   "mp4.MinimumReasonPictures": {
     "description": "Said by internal/format/mp4 - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Duration}}, {{.FPS}}, {{.Interval}}, {{.Width}}, {{.Height}}, {{.Change}}, {{.Bytes}}, {{.Free}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-0c2a2c450da2",
-    "other": "a film of {{.Duration}} at {{.FPS}} frames a second with a key frame every {{.Interval}} and a new {{.Width}}x{{.Height}} picture every {{.Change}} takes {{.Bytes}} B, and the file always carries a padding box, which costs {{.Free}} B even when it holds nothing"
+    "hash": "sha256-bd8062b5cbd8",
+    "other": "a film of {{.Duration}} at {{.FPS}} frames a second with a key frame every {{.Interval}} and a new {{.Width}}x{{.Height}} picture every {{.Change}} takes {{.Bytes}} B, and the file always has a part that fills it up to its size, which takes {{.Free}} B even when it is empty"
   },
   "mt940.BanksUseCodePages": {
     "description": "Said by internal/format/mt940 - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -3551,13 +3551,13 @@
   },
   "otlp.OnlyLinesHaveOneToSpare": {
     "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-c8039ec2d48b",
-    "other": "only record per line has a line to spare for an empty batch"
+    "hash": "sha256-b52d30c58c0e",
+    "other": "only the formatting record per line can have a line with an empty batch"
   },
   "otlp.OnlyLinesOfRecordsHaveBatches": {
     "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-a64ac232c564",
-    "other": "only record per line cuts spans and log records into batches"
+    "hash": "sha256-2950f6de0016",
+    "other": "only the formatting record per line puts spans and log records into batches"
   },
   "otlp.OnlyRequestDurationsNameTraces": {
     "description": "Said by internal/format/otlp - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -3791,8 +3791,8 @@
   },
   "pdf.ScanLabelCut": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Holds}}, {{.Has}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-ba0e84b0e8b1",
-    "other": "A line of a scanned page holds {{.Holds}} characters and the label has {{.Has}}, so the picture shows only its start and this file carries no readable label. Its name and the manifest still identify it."
+    "hash": "sha256-82dfd24a3250",
+    "other": "A line of a scanned page holds {{.Holds}} characters and the label has {{.Has}}, so the picture shows only its start and this file has no readable label. Its name and the manifest still identify it."
   },
   "pdf.ShortenOrAes256": {
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, {{.Longest}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -4158,8 +4158,8 @@
   },
   "placeholder.LabelOmitted": {
     "description": "Said by internal/format/placeholder - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Width}}, {{.Height}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-b4119aa85256",
-    "other": "The picture is {{.Width}} by {{.Height}} px and the label needs more room, so this file carries no visible label. Its name and the manifest still identify it."
+    "hash": "sha256-64a0a7861c52",
+    "other": "The picture is {{.Width}} by {{.Height}} px and the label needs more room, so this file has no visible label. Its name and the manifest still identify it."
   },
   "placeholder.NoLetterFor": {
     "description": "Said by internal/format/placeholder - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Characters}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -4249,8 +4249,8 @@
   },
   "preset.BulkNought": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-9f12af8e80c4",
-    "other": "bulk is nought, so this set holds no mass upload."
+    "hash": "sha256-682eede81f3f",
+    "other": "bulk is 0, so this set holds no mass upload."
   },
   "preset.CannotBuild": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Preset}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -4290,8 +4290,8 @@
   },
   "preset.EncodingNoGrid": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Encodings}}, {{.LineEndings}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-587807703cd8",
-    "other": "no format in this build carries an encoding and a line ending at once, so the two halves of this set are separate files rather than one grid. Encodings: {{.Encodings}}. Line endings: {{.LineEndings}}."
+    "hash": "sha256-94e4d96646b4",
+    "other": "no format in this program has both an encoding and a line ending to choose, so this set is made of two parts and not of every pair of the two. Encodings: {{.Encodings}}. Line endings: {{.LineEndings}}."
   },
   "preset.ExtendsNamesPresetWhichThisBuild": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.ID}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -4431,8 +4431,8 @@
   },
   "preset.NoCountLimit": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Stack}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-bd2b6cd67eb1",
-    "other": "{{.Stack}} has no limit on how many files one request carries, so this set holds no form at one. Give max-files if your API sets one."
+    "hash": "sha256-061fde8244ea",
+    "other": "{{.Stack}} has no limit on how many files one request holds, so this set holds no form at one. Give max-files if your API sets one."
   },
   "preset.NoDistancesWereGivenSoThere": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -4441,8 +4441,8 @@
   },
   "preset.NoEmptyForm": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Formats}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-75baf9544d6e",
-    "other": "no format in this set has a legal empty form, so the set holds no empty files - only the smallest valid one of each. The formats that go down to nought bytes in this build: {{.Formats}}."
+    "hash": "sha256-8cea26367cb5",
+    "other": "no format in this set has a legal empty form, so the set holds no empty files - only the smallest valid one of each. The formats this program can make with 0 bytes: {{.Formats}}."
   },
   "preset.NoEnvelope": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -4461,8 +4461,8 @@
   },
   "preset.NoFormatInThisBuildCarries": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-4a6750d6f63d",
-    "other": "no format in this build carries an encoding or a line ending, so there is no set to build"
+    "hash": "sha256-0d5de743dbe4",
+    "other": "no format in this program has an encoding or a line ending to choose, so there is no set to build"
   },
   "preset.NoFormatsWereGivenSoThere": {
     "description": "Said by internal/preset - a refusal under the box it is about or at the foot of the form, or a note after a run.",
@@ -5884,8 +5884,8 @@
   },
   "video.TheSquareCoversTheLabel": {
     "description": "Said by internal/format/video - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Width}}, {{.Height}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-c37dab3cb322",
-    "other": "The picture is {{.Width}}x{{.Height}} and the square that steps across it covers part of the label in every picture, so this file carries no readable label. Its name and the manifest still identify it."
+    "hash": "sha256-54d5ef1ec402",
+    "other": "The picture is {{.Width}}x{{.Height}} and the square that steps across it covers part of the label in every picture, so this file has no readable label. Its name and the manifest still identify it."
   },
   "video.TooManyChanges": {
     "description": "Said by internal/format/video - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Duration}}, {{.Interval}}, {{.Pictures}}, {{.Most}}, {{.Shortest}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -5904,8 +5904,8 @@
   },
   "webm.MinimumReasonPictures": {
     "description": "Said by internal/format/webm - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Duration}}, {{.FPS}}, {{.Interval}}, {{.Width}}, {{.Height}}, {{.Change}}, {{.Bytes}}, {{.Void}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-613f54fd8e25",
-    "other": "a film of {{.Duration}} at {{.FPS}} frames a second with a key frame every {{.Interval}} and a new {{.Width}}x{{.Height}} picture every {{.Change}} takes {{.Bytes}} B, and the file always carries a Void element, which costs {{.Void}} B even when it holds nothing"
+    "hash": "sha256-5c933d49511f",
+    "other": "a film of {{.Duration}} at {{.FPS}} frames a second with a key frame every {{.Interval}} and a new {{.Width}}x{{.Height}} picture every {{.Change}} takes {{.Bytes}} B, and the file always has a part that fills it up to its size, which takes {{.Void}} B even when it is empty"
   },
   "xlsx.Columns": {
     "description": "Said by internal/format/xlsx - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, written the way the program writes them - keep each spelled exactly that way.",

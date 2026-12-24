@@ -136,21 +136,18 @@ func init() {
 			{
 				Name: bodyLimitParam, Kind: format.PropertySize,
 				DefaultBy: stackDefaults(func(s serverStack) string { return s.bodyText }),
-				Detail: "The largest request your server takes, the form and its files together. " +
-					"Leave it empty for the default of the stack.",
+				Detail:    "The largest request your server takes, the form and its files together. Leave it empty for the default of the server you picked.",
 			},
 			{
 				Name: fileLimitParam, Kind: format.PropertySize,
 				DefaultBy: stackDefaults(func(s serverStack) string { return s.fileText }),
-				Detail: "The largest single file your server takes. Leave it empty for the default of the stack, " +
-					"or for no such limit where the stack has none.",
+				Detail:    "The largest single file your server takes. Leave it empty for the default of the server you picked, or for no such limit where it has none.",
 			},
 			{
 				Name: maxFilesParam, Kind: format.PropertyInt,
 				Min: 0, Max: mostFiles, Unit: "files",
 				DefaultBy: stackDefaults(filesText),
-				Detail: "How many files your server takes in one request. Leave it empty for the default of the stack. " +
-					"0 means no such limit, and leaves those files out of the set.",
+				Detail:    "How many files your server takes in one request. Leave it empty for the default of the server you picked. 0 means no such limit, and leaves those files out of the set.",
 			},
 		},
 		Reads:        []string{formatRead},
@@ -160,8 +157,7 @@ func init() {
 		},
 
 		SaidWhenDefaulted: map[string]string{
-			stackParam: "no stack was given, so this set is built for nginx - that is our placeholder and not your server. " +
-				"Give the stack your API runs on, or the limits in the set are nginx's.",
+			stackParam: "no server was given, so this set is built for nginx - that is our placeholder and not your server. Give the server your API runs on, or the limits in the set are nginx's.",
 		},
 
 		Requires: []string{"MVP"},
@@ -169,7 +165,7 @@ func init() {
 			"off by one errors at each limit",
 			"a limit that counts the file and not the whole request, so a form just over the limit gets through",
 			"a request over the limit passed on with its form emptied, and kept as an upload with no file",
-			"a file over the file limit passed on with an error beside it that the code never checks",
+			"a file over the file limit passed on together with an error that the code never checks",
 			"a limit checked against the decoded file, so a JSON body with the file in base64 gets through over the limit",
 			"files past the count limit dropped without a word, so fewer files are kept than were sent",
 		},
@@ -389,7 +385,7 @@ func saidAboutTheServerSet(args Args) []core.Said {
 			"max-files is 0, so this set holds no form at a limit on the number of files. Give the max-files your server sets to add them."))
 	case s.files == 0:
 		out = append(out, core.Says("preset.NoCountLimit",
-			"%s has no limit on how many files one request carries, so this set holds no form at one. Give max-files if your API sets one.", core.A("Stack", s.stack.name)))
+			"%s has no limit on how many files one request holds, so this set holds no form at one. Give max-files if your API sets one.", core.A("Stack", s.stack.name)))
 	}
 	return out
 }

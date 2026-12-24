@@ -447,13 +447,34 @@ func TestThePolishWindowSaysTheRegistriesInPolish(t *testing.T) {
 	if err := text.LoadBuiltIn("pl"); err != nil || text.Speaking() != "pl" {
 		t.Fatalf("the window would not speak Polish (%v, speaking %s)", err, text.Speaking())
 	}
+	renamed := 0
 	for _, d := range format.All() {
 		for _, p := range d.Properties {
 			key := text.DetailKey(text.FormatOwner(d.ID), p.Name)
-			if want := polish[key]["other"]; want != "" && text.SettingDetail(text.FormatOwner(d.ID), p.Name, p.Detail) != want {
-				t.Errorf("%s: the Polish window says %q", key, text.SettingDetail(text.FormatOwner(d.ID), p.Name, p.Detail))
+			written := polish[key]["other"]
+			if written == "" {
+				continue
+			}
+			// A value of the list is marked as a recipe writes it, and the
+			// window says it by the Polish name its list shows.
+			want := written
+			for _, v := range p.Choices {
+				if name := polish[text.ChoiceKey(p.Name, v)]["other"]; name != "" {
+					want = strings.ReplaceAll(want, core.Literal(v), core.Literal(name))
+				}
+			}
+			if want != written {
+				renamed++
+			}
+			if got := text.SettingDetail(text.FormatOwner(d.ID), p.Name, p.Detail); got != want {
+				t.Errorf("%s: the Polish window says %q", key, got)
 			}
 		}
+	}
+	t.Logf("%d descriptions name a value the Polish list shows under another name", renamed)
+	if renamed < 50 {
+		t.Errorf("%d descriptions name a value the Polish list shows under another name - 88 did on 2026-12-24, "+
+			"so the names were not asked about here", renamed)
 	}
 	if got := text.HumanBytes(10 << 20); got != "10,0 MB" {
 		t.Errorf("ten megabytes read %q in the Polish window", got)

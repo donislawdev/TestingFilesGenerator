@@ -197,7 +197,7 @@
 															<container pos="15,0" size="772x16">
 																<widget pos="-6,-6" size="784x28" type="*widget.Label">
 																	<widget size="784x28" type="*widget.RichText">
-																		<text pos="6,6" size="655x16">a name with a path in it, such as ../, used as given, so the file is written outside the upload directory</text>
+																		<text pos="6,6" size="634x16">a name with a path in it, such as ../, used as given, so the file is written outside the upload folder</text>
 																	</widget>
 																</widget>
 															</container>

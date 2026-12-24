@@ -94,7 +94,7 @@ func Properties() []format.Property {
 		{
 			Name: SettingKeyframeInterval, Kind: format.PropertyDuration,
 			Min: 1, Max: maxDurationMs, Default: core.FormatDuration(defaultKeyIntervalMs),
-			Detail: "How far apart the frames are that a player can start from. Shorter makes skipping through a long film faster and the file bigger, because each of them carries the whole picture twice.",
+			Detail: "How far apart the frames are that a player can start from. Shorter makes skipping through a long film faster and the file bigger, because each of them holds the whole picture twice.",
 		},
 		{
 			Name: SettingQuality, Kind: format.PropertyInt,

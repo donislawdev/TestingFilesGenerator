@@ -113,7 +113,7 @@ func TestEveryPixelOfAPictureCountsInItsPalette(t *testing.T) {
 		}
 		// The last pixel alone, on the edge that has no other beside it.
 		in.Pix[len(in.Pix)-1] = 1
-		if far := photos.Apartness(m, in); far <= 0 {
+		if photos.Apartness(m, in) <= 0 {
 			t.Errorf("%v: the last pixel is of another colour and nobody saw", size)
 		}
 	}

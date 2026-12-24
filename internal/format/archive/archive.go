@@ -124,22 +124,19 @@ var axes = map[string]format.Property{
 		Name: Compression, Kind: format.PropertyChoice,
 		Choices: []string{CompressBest, CompressDefault, CompressFast, CompressNone},
 		Default: CompressNone,
-		Detail: "How hard the files inside are squeezed. " +
-			"The archive still comes out the size you asked for - what changes is how much of it is real content and how much is padding.",
+		Detail:  "How hard the files inside are compressed. The archive still comes out the size you asked for - what changes is how much of it is real content and how much is padding.",
 	},
 	Depth: {
 		Name: Depth, Kind: format.PropertyInt,
 		Min: 0, Max: maxDepth,
 		Default: strconv.Itoa(defaultDepth),
-		Detail:  "How many directories deep the files inside sit. 0 puts them all at the top.",
+		Detail:  "How many folders deep the files inside sit. 0 puts them all at the top.",
 	},
 	DirectoryEntries: {
 		Name: DirectoryEntries, Kind: format.PropertyBool,
 		OnlyWhen: withDirectories,
 		Default:  "false",
-		Detail: "Whether the archive also lists the directories themselves. " +
-			"Most file browsers show the same folders either way, so the difference is in the entry list rather than on screen. " +
-			"It matters for readers that only create a directory the archive names.",
+		Detail:   "Whether the archive also lists the folders themselves. Most file browsers show the same folders either way, so the difference is in the list of entries and not on the screen. It matters for programs that create only the folders the archive names.",
 	},
 	Entries: {
 		Name: Entries, Kind: format.PropertyInt,
@@ -189,20 +186,14 @@ var axes = map[string]format.Property{
 		Name: EntryOwner, Kind: format.PropertyChoice,
 		Choices: []string{OwnerRoot, OwnerUnset, OwnerUser},
 		Default: OwnerUnset,
-		Detail: "Who each file inside belongs to. Leave it unset and the archive names nobody, " +
-			"which is what most archives written by a build carry.",
+		Detail:  "Who each file inside belongs to. With `unset` the archive names nobody, like most archives made by build tools.",
 	},
 	Encryption: {
 		Name: Encryption, Kind: format.PropertyChoice,
 		// Sorted, because a closed set has one order on every surface.
 		Choices: []string{AES128, AES192, AES256, NoEncryption, ZipCrypto},
 		Default: NoEncryption,
-		Detail: "How the archive is locked. AES is the WinZip scheme, and some readers cannot open it " +
-			"at all. ZipCrypto is the old one every reader opens and nothing modern trusts, and some " +
-			"of them hand back the encrypted bytes without saying so. " +
-			"A locked archive from this tool is a fixture rather than protection - the key is worked out " +
-			"from the run seed, so the same recipe gives the same archive on any machine, and the password " +
-			"is written into the manifest beside it.",
+		Detail:  "How the archive is locked. AES is the WinZip scheme, and some readers cannot open it at all. ZipCrypto is the old one that every reader opens and that protects nothing today, and some readers hand back the encrypted bytes without saying so. The lock is for testing and not for protection - the key comes from the seed of the run, so the same recipe gives the same archive on any computer, and the password is written into the manifest.",
 	},
 }
 
@@ -214,7 +205,7 @@ var axes = map[string]format.Property{
 var (
 	// A flat archive has no directories to list.
 	withDirectories = format.AtLeast(Depth, 1).
-			For(core.Says("archive.OnlyDepthHasDirectories", "a flat archive has no directories to list"))
+			For(core.Says("archive.OnlyDepthHasDirectories", "a flat archive has no folders to list"))
 	// A password locks an archive, so it says something only while a method
 	// is chosen. A menu cannot be empty - it opens on its default and sends it
 	// - so "password given, encryption none" is a person who typed a password

@@ -166,9 +166,9 @@
 <section class="section" id="catches">
   <h2>Co zwykle znajduje?</h2>
   <ul class="ticks">
-    <li>plik ze średnikami wczytany jako jedna kolumna, bo separator założono, zamiast go poszukać</li>
+    <li>plik ze średnikami wczytany jako jedna kolumna, bo program założył separator, zamiast go sprawdzić</li>
     <li>plik z CRLF podzielony na wiersze z pustym wierszem po każdym</li>
-    <li>tabela bez nagłówka, której pierwszy wiersz danych zostaje zjedzony jako nazwy kolumn</li>
+    <li>tabela bez nagłówka, której pierwszy wiersz danych zostaje wzięty za nazwy kolumn</li>
     <li>import, który zostawia kolumny, jakie umie pokazać, a resztę bez słowa porzuca</li>
     <li>czytnik, który bierze rekordy JSON po jednej linii i zatrzymuje się na pierwszym dokumencie z wcięciami</li>
   </ul>
@@ -214,13 +214,13 @@
           <td><code>--rows</code></td>
           <td>1 - 200000 wierszy</td>
           <td><code>1000</code></td>
-          <td>Ile wierszy ma arkusz. Plik ma dokładnie taki rozmiar, na jaki pakuje się tyle wierszy, więc budżet zestawu zmienia się razem z tą wartością.</td>
+          <td>Ile wierszy zawiera arkusz. Jest zapisywany dokładnie w rozmiarze, do jakiego pakuje się tyle wierszy, więc budżet powyżej zmienia się razem z tą wartością.</td>
         </tr>
         <tr>
           <td><code>--columns</code></td>
           <td>1 - 32768 kolumn</td>
           <td><code>10</code></td>
-          <td>Ile kolumn ma każdy wiersz arkusza. Iloczyn wierszy i kolumn ma sufit, a prośba ponad niego zostaje odrzucona, zanim cokolwiek powstanie.</td>
+          <td>Ile kolumn ma każdy wiersz arkusza. Liczba komórek, czyli wiersze razy kolumny, ma górną granicę, a większa jest odrzucana, zanim cokolwiek zostanie zapisane.</td>
         </tr>
       </tbody>
     </table>

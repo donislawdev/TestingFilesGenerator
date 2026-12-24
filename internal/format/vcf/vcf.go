@@ -54,8 +54,7 @@ func properties() []format.Property {
 		{
 			Name: Version, Kind: format.PropertyChoice,
 			Choices: []string{V21, V30, V40}, Default: V30,
-			Detail: "Which version of vCard every contact is written in. Phones and mail programs export 3.0, old phones 2.1, " +
-				"and many programs still refuse 4.0 or lose part of it.",
+			Detail: "Which version of vCard every contact is written in. Phones and mail programs export `3.0`, old phones `2.1`, and many programs still refuse `4.0` or lose part of it.",
 		},
 		{
 			Name: Phones, Kind: format.PropertyInt,
@@ -67,12 +66,9 @@ func properties() []format.Property {
 			Detail: "Whether every contact has a small picture inside the file, a PNG of 16 by 16 pixels in base64.",
 		},
 		entryfile.LettersSetting("the names, the towns and the job titles"),
-		entryfile.LineEndingSetting(entryfile.CRLF, "The standard says crlf. Most programs read lf as well."),
+		entryfile.LineEndingSetting(entryfile.CRLF, "The standard says `crlf`. Most programs read `lf` as well."),
 		entryfile.PitfallSetting(
-			"One thing address books disagree about, in a contact of its own at the start of the file. "+
-				"No FN and no N leave out a name the standard requires, "+
-				"and with two versions in one file that contact is written in another version than the rest. "+
-				"A comma not escaped comes with a semicolon written the same way, and a line of 300 characters is not folded.",
+			"One thing address books disagree about, in a contact of its own at the start of the file. `no-fn` and `no-n` leave out a name the standard requires, and `mixed-versions` writes that contact in another version than the rest. `bare-comma` writes a comma and a semicolon without the backslash the standard asks for, and `long-line` is not folded, although the standard folds lines longer than 75 bytes.",
 			pitfalls),
 	}
 }

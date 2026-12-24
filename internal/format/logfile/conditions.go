@@ -22,16 +22,16 @@ var (
 	onlyAdvancing = format.When("timestamps", "advancing").
 			For(core.Says("log.ARateSaysHowFast", "a rate says how fast entries arrive"))
 	onlyWeb = format.When("entry_format", shapesWhere(func(s *shape) bool { return s.web })...).
-		For(core.Says("log.OnlyARequestHasAMethod", "only a web server shape carries a request method"))
+		For(core.Says("log.OnlyARequestHasAMethod", "only a web server log has a request method"))
 	onlyWebAddress = format.When("entry_format", shapesWhere(func(s *shape) bool { return s.web })...).
-			For(core.Says("log.OnlyARequestHasAnAddress", "only a web server shape carries a client address"))
+			For(core.Says("log.OnlyARequestHasAnAddress", "only a web server log has a client address"))
 	// JSON lines carry a status of their own, so a status mix applies there
 	// too - it is the address and the method that have no place outside a
 	// web shape.
 	onlyWithAStatus = format.When("entry_format", shapesWhere(func(s *shape) bool { return s.web || s.id == "json-lines" })...).
-			For(core.Says("log.OnlySomeShapesHaveACode", "only a web server shape and JSON Lines carry a response code"))
+			For(core.Says("log.OnlySomeShapesHaveACode", "only a web server log and a JSON Lines log have a response code"))
 	onlyLevelled = format.When("entry_format", shapesWhere(func(s *shape) bool { return s.levelled })...).
-			For(core.Says("log.OnlySomeShapesHaveALevel", "only the plain and JSON Lines shapes carry a severity"))
+			For(core.Says("log.OnlySomeShapesHaveALevel", "only a plain log and a JSON Lines log have a severity"))
 )
 
 // shapesWhere is every entry format whose shape answers yes, read from the

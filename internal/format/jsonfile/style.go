@@ -160,7 +160,7 @@ func properties() []format.Property {
 			Name: Formatting, Kind: format.PropertyChoice,
 			Choices: []string{Indented, Minified, RecordPerLine},
 			Default: RecordPerLine,
-			Detail:  "How the document is laid out. Every reader accepts all three, so this changes what meets everything around the parser rather than the parser itself - minified puts the whole file on one line and ends without a newline, and indented makes the same records several times larger.",
+			Detail:  "How the document is laid out. Every reader accepts all three. `minified` puts the whole file on one line and ends without a newline, and `indented` makes the same records several times larger.",
 		},
 	}
 }

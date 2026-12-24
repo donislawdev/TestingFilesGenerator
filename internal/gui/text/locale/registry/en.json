@@ -11,13 +11,13 @@
   },
   "Catch.empty-and-minimal.3": {
     "description": "One line of what the empty-and-minimal preset typically finds, on the preset screen.",
-    "hash": "sha256-0a385c1ce8f5",
-    "other": "a picture one pixel wide that divides by zero on the way to a thumbnail"
+    "hash": "sha256-f4294ad919f4",
+    "other": "a picture one pixel wide that makes the code for thumbnails divide by zero"
   },
   "Catch.empty-and-minimal.4": {
     "description": "One line of what the empty-and-minimal preset typically finds, on the preset screen.",
-    "hash": "sha256-b62092374dc7",
-    "other": "storage that reads nought bytes as a failed upload and keeps retrying"
+    "hash": "sha256-21c139677c0d",
+    "other": "storage that reads zero bytes as a failed upload and keeps retrying"
   },
   "Catch.filename-handling.1": {
     "description": "One line of what the filename-handling preset typically finds, on the preset screen.",
@@ -96,8 +96,8 @@
   },
   "Catch.server-limits.4": {
     "description": "One line of what the server-limits preset typically finds, on the preset screen.",
-    "hash": "sha256-f49e1e986215",
-    "other": "a file over the file limit passed on with an error beside it that the code never checks"
+    "hash": "sha256-fe5417a5bfab",
+    "other": "a file over the file limit passed on together with an error that the code never checks"
   },
   "Catch.server-limits.5": {
     "description": "One line of what the server-limits preset typically finds, on the preset screen.",
@@ -116,8 +116,8 @@
   },
   "Catch.size-boundaries.2": {
     "description": "One line of what the size-boundaries preset typically finds, on the preset screen.",
-    "hash": "sha256-763425765f30",
-    "other": "MB confused with MiB, which is 4.8 per cent and enough to let a file through that should not pass"
+    "hash": "sha256-fb4d21d3e2ff",
+    "other": "MB confused with MiB, a difference of almost 5 percent and enough to let a file through that should not pass"
   },
   "Catch.size-boundaries.3": {
     "description": "One line of what the size-boundaries preset typically finds, on the preset screen.",
@@ -136,8 +136,8 @@
   },
   "Catch.tabular-import.3": {
     "description": "One line of what the tabular-import preset typically finds, on the preset screen.",
-    "hash": "sha256-d413fe6b64bb",
-    "other": "a headerless table whose first row of data is eaten as column names"
+    "hash": "sha256-e11d98cbaa89",
+    "other": "a headerless table whose first row of data is taken for the column names"
   },
   "Catch.tabular-import.4": {
     "description": "One line of what the tabular-import preset typically finds, on the preset screen.",
@@ -151,8 +151,8 @@
   },
   "Catch.text-encoding.1": {
     "description": "One line of what the text-encoding preset typically finds, on the preset screen.",
-    "hash": "sha256-0392010f72c4",
-    "other": "a reader that assumes UTF-8 and shows a UTF-16 file as one character in three, or as rows of boxes"
+    "hash": "sha256-d75081e2eb5e",
+    "other": "a reader that assumes UTF-8 and shows a UTF-16 file with gaps between the letters, or as rows of boxes"
   },
   "Catch.text-encoding.2": {
     "description": "One line of what the text-encoding preset typically finds, on the preset screen.",
@@ -201,8 +201,8 @@
   },
   "Catch.upload-validation.7": {
     "description": "One line of what the upload-validation preset typically finds, on the preset screen.",
-    "hash": "sha256-f906aaaefbdb",
-    "other": "a name with a path in it, such as ../, used as given, so the file is written outside the upload directory"
+    "hash": "sha256-11a0a0af92f6",
+    "other": "a name with a path in it, such as ../, used as given, so the file is written outside the upload folder"
   },
   "Choice.algorithm.md5": {
     "description": "One entry of the algorithm list, as the list shows it. A recipe and the command line write md5, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -1946,8 +1946,8 @@
   },
   "Choice.pitfall.letter-case": {
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write letter-case, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
-    "hash": "sha256-25d6aa097c87",
-    "other": "names apart by case only"
+    "hash": "sha256-afb2220e8354",
+    "other": "names that differ only in case"
   },
   "Choice.pitfall.long-dash": {
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write long-dash, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -2081,8 +2081,8 @@
   },
   "Choice.pitfall.quality-length": {
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write quality-length, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
-    "hash": "sha256-05b49abf74b4",
-    "other": "quality one too short"
+    "hash": "sha256-3ff233268047",
+    "other": "quality one character short"
   },
   "Choice.pitfall.quote-in-name": {
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write quote-in-name, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -2211,8 +2211,8 @@
   },
   "Choice.pitfall.zero-amount": {
     "description": "One entry of the pitfall list, as the list shows it. A recipe and the command line write zero-amount, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
-    "hash": "sha256-27fc886a080d",
-    "other": "amount of nothing"
+    "hash": "sha256-03cbd86652d6",
+    "other": "amount of zero"
   },
   "Choice.quality_scores.binned": {
     "description": "One entry of the quality_scores list, as the list shows it. A recipe and the command line write binned, so a token such as utf-8, a4, sha256 or 644 stays as it is.",
@@ -2726,8 +2726,8 @@
   },
   "Detail.format/csv.delimiter": {
     "description": "The sentence under the delimiter setting of the csv format, after what it takes.",
-    "hash": "sha256-1cc7b45d9a95",
-    "other": "What separates the fields. Choose semicolon for the shape a European spreadsheet exports."
+    "hash": "sha256-66005ba7a876",
+    "other": "What separates the fields. Choose `semicolon` for a file like the ones European spreadsheets export."
   },
   "Detail.format/csv.header": {
     "description": "The sentence under the header setting of the csv format, after what it takes.",
@@ -2736,13 +2736,13 @@
   },
   "Detail.format/csv.line_ending": {
     "description": "The sentence under the line_ending setting of the csv format, after what it takes.",
-    "hash": "sha256-d802b082ce8b",
-    "other": "How each row ends. Choose crlf for the shape RFC 4180 asks for and Excel writes."
+    "hash": "sha256-9b9ba5e9f9b8",
+    "other": "How each row ends. Choose `crlf` for the ending RFC 4180 asks for and Excel writes."
   },
   "Detail.format/csv.quote_style": {
     "description": "The sentence under the quote_style setting of the csv format, after what it takes.",
-    "hash": "sha256-a2427ed0240b",
-    "other": "Which fields carry quotes. With none the description stops carrying separators as well, because an unquoted field cannot hold one."
+    "hash": "sha256-2dbe63dcd74e",
+    "other": "Which fields stand in quotes. With `none` the description holds no separators either, because an unquoted field cannot hold one."
   },
   "Detail.format/dicom.frames": {
     "description": "The sentence under the frames setting of the dicom format, after what it takes.",
@@ -2756,18 +2756,18 @@
   },
   "Detail.format/dicom.letters": {
     "description": "The sentence under the letters setting of the dicom format, after what it takes.",
-    "hash": "sha256-6d6c2cde1c3f",
-    "other": "Which letters the names of the patient and the doctor are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
+    "hash": "sha256-ca95c5892ca9",
+    "other": "Which letters the names of the patient and the doctor are written in. `ascii` is plain English letters. `international` adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
   },
   "Detail.format/dicom.modality": {
     "description": "The sentence under the modality setting of the dicom format, after what it takes.",
-    "hash": "sha256-18d4a2d417fb",
-    "other": "What kind of examination the picture comes from. CT and MR are slices in 12-bit gray. An X-ray is 12-bit gray where the lowest value is white, ultrasound is in colour and can hold many frames, and a picture of a screen is in 8-bit gray."
+    "hash": "sha256-ddb9496778fd",
+    "other": "What kind of examination the picture comes from. `ct` and `mr` are slices in 12-bit gray. `xray` is 12-bit gray where the lowest value is white, `ultrasound` is in colour and can hold many frames, and `secondary-capture` is what a screen showed, in 8-bit gray."
   },
   "Detail.format/dicom.patient": {
     "description": "The sentence under the patient setting of the dicom format, after what it takes.",
-    "hash": "sha256-80ace6cb2b7b",
-    "other": "Whether the file says who the patient is. A made up patient has a name, a number, a birth date and a sex that belong to nobody. With the patient removed they are empty, and the file is marked as cleaned of personal data."
+    "hash": "sha256-6fac98a0ff63",
+    "other": "Whether the file says who the patient is. `made-up` gives a name, a number, a birth date and a sex that belong to nobody. `removed` leaves them empty and marks the file as cleaned of personal data."
   },
   "Detail.format/dicom.pitfall": {
     "description": "The sentence under the pitfall setting of the dicom format, after what it takes.",
@@ -2781,8 +2781,8 @@
   },
   "Detail.format/dicom.transfer_syntax": {
     "description": "The sentence under the transfer_syntax setting of the dicom format, after what it takes.",
-    "hash": "sha256-eed43b99b538",
-    "other": "How the file is written. Most programs write explicit, little-endian. Implicit leaves out the type of every value. Big-endian turns the bytes around, was retired in 2006 and is refused by many programs. RLE and JPEG Lossless compress the picture without changing it, and padding makes up the size you asked for."
+    "hash": "sha256-c434e353f0aa",
+    "other": "How the file is written. Most programs write `explicit-little`. `implicit-little` leaves out the type of every value. `explicit-big` turns the bytes around, was retired in 2006 and is refused by many programs. `rle` and `jpeg-lossless` compress the picture without changing it, and padding makes up the size you asked for."
   },
   "Detail.format/dicom.width": {
     "description": "The sentence under the width setting of the dicom format, after what it takes.",
@@ -2791,23 +2791,23 @@
   },
   "Detail.format/docx.paragraphs": {
     "description": "The sentence under the paragraphs setting of the docx format, after what it takes.",
-    "hash": "sha256-5d0141e9b1da",
-    "other": "How many paragraphs of text the document holds. The rest of the size you asked for is carried by a part of the package that is not shown."
+    "hash": "sha256-156ae365b84b",
+    "other": "How many paragraphs of text the document holds. The rest of the size you asked for is filled by a part of the file that nobody sees."
   },
   "Detail.format/elixir0.code_page": {
     "description": "The sentence under the code_page setting of the elixir0 format, after what it takes.",
-    "hash": "sha256-eee086605742",
-    "other": "Which character set the Polish letters are written in. Every bank picks its own, and a program that takes one for another shows wrong letters. ascii writes the letters without their accents."
+    "hash": "sha256-5d2d786ed4ca",
+    "other": "Which character set the Polish letters are written in. Every bank picks its own, and a program that takes one for another shows wrong letters. `ascii` writes the letters without their accents."
   },
   "Detail.format/elixir0.line_ending": {
     "description": "The sentence under the line_ending setting of the elixir0 format, after what it takes.",
-    "hash": "sha256-47c5dfc36aad",
-    "other": "How each line ends. The banks ask for crlf. lf shows whether an import takes a file saved on Linux or macOS."
+    "hash": "sha256-2bca4e498eb6",
+    "other": "How each line ends. The banks ask for `crlf`. Choose `lf` to check whether an import takes a file saved on Linux or macOS."
   },
   "Detail.format/elixir0.orders": {
     "description": "The sentence under the orders setting of the elixir0 format, after what it takes.",
-    "hash": "sha256-bad65c08e884",
-    "other": "What the orders pay. An ordinary transfer is a plain payment, a split payment has its VAT stated apart, tax goes to a tax office and social insurance (ZUS) to the Polish social insurance office, and mixed has all four. The last orders of the file are ordinary whatever you pick, because their titles fill the file to its size."
+    "hash": "sha256-82d68ad08634",
+    "other": "What the orders pay. `transfer` is a plain payment, `split-payment` has its VAT stated apart, `tax` goes to a tax office, `social-insurance` goes to the Polish social insurance office, and `mixed` has all four. The last orders of the file are plain payments whatever you pick, because their titles fill the file to its size."
   },
   "Detail.format/elixir0.payment_date": {
     "description": "The sentence under the payment_date setting of the elixir0 format, after what it takes.",
@@ -2826,38 +2826,38 @@
   },
   "Detail.format/eml.attachment_size": {
     "description": "The sentence under the attachment_size setting of the eml format, after what it takes.",
-    "hash": "sha256-c6ca8985e21d",
-    "other": "How big each attached file is. The message grows by about a third more, because attached files travel in base64."
+    "hash": "sha256-f5a51e850089",
+    "other": "How big each attached file is. In the message it takes about a third more, because attached files travel in base64."
   },
   "Detail.format/eml.attachments": {
     "description": "The sentence under the attachments setting of the eml format, after what it takes.",
-    "hash": "sha256-9eb089191964",
-    "other": "How many files the message carries. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe. mailparser refuses a message of more than 1000 MIME entities, and the manifest gives this one's count as mime_entities."
+    "hash": "sha256-fcc0ac3c1419",
+    "other": "How many files are attached to the message. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe. mailparser refuses a message of more than 1000 MIME entities, and the manifest gives this one's count as mime_entities."
   },
   "Detail.format/eml.body": {
     "description": "The sentence under the body setting of the eml format, after what it takes.",
-    "hash": "sha256-48c2cdb55b7b",
-    "other": "Which text the message carries. With plain text and HTML the same words go in both, and a mail program shows one of them."
+    "hash": "sha256-56ab95f53b30",
+    "other": "Which text the message carries. With `alternative` the same words are there as plain text and as HTML, and a mail program shows one of the two."
   },
   "Detail.format/eml.charset": {
     "description": "The sentence under the charset setting of the eml format, after what it takes.",
-    "hash": "sha256-459b6c507537",
-    "other": "The character set of the text when the text encoding is not 7bit. iso-8859-2 and windows-1250 hold Polish and no Japanese, and they write ą, ś and ź as different bytes, so a program that takes one for the other shows the wrong letters. MimeKit with no code page provider registered tries UTF-8 and then Latin-1, which shows the Polish letters of both wrong, and reads them right once one is. Go's standard library converts no character set at all. With 7bit the text is plain ASCII and says us-ascii, whatever this is set to."
+    "hash": "sha256-7550024f6533",
+    "other": "The character set of the text when the text encoding is not `7bit`. `iso-8859-2` and `windows-1250` hold Polish and no Japanese, and they write ą, ś and ź as different bytes, so a program that takes one for the other shows the wrong letters. MimeKit with no code page provider registered tries UTF-8 and then Latin-1, which shows the Polish letters of both wrong, and reads them right once one is. Go's standard library converts no character set at all. With `7bit` the text is plain ASCII and is marked as us-ascii, whatever this is set to."
   },
   "Detail.format/eml.filename_style": {
     "description": "The sentence under the filename_style setting of the eml format, after what it takes.",
-    "hash": "sha256-0314c5599751",
-    "other": "How the names of attached files and pictures are written. rfc2231 is the standard way. rfc2047 is the encoded form RFC 2047 forbids inside a name, and many readers decode it anyway. both writes the two, and content-type puts the name only where old mail programs looked for it. none writes no name at all, and a program that needs one has to make one up - Thunderbird 157 calls them Part 1.2, Part 1.3 and so on. Go's standard library reads no name from content-type and the encoded text itself from rfc2047. From Go 1.27.5 it also reads no name from rfc2231 or both when the headers are encoded and a name is long enough to be written in pieces. Unless the headers are encoded, a name is written as it is and only where it goes changes, so rfc2047 and both write the same bytes."
+    "hash": "sha256-e5f0ad7802d8",
+    "other": "How the names of attached files and pictures are written. `rfc2231` is the standard way. `rfc2047` is the encoded form RFC 2047 forbids inside a name, and many readers decode it anyway. `both` writes the two, and `content-type` puts the name only where old mail programs looked for it. `none` writes no name at all, and a program that needs one has to make one up - Thunderbird 157 calls them Part 1.2, Part 1.3 and so on. Go's standard library reads no name from `content-type` and the encoded text itself from `rfc2047`. From Go 1.27.5 it also reads no name from `rfc2231` or `both` when the headers are encoded and a name is long enough to be written in pieces. Unless the headers are encoded, a name is written as it is and only where it goes changes, so `rfc2047` and `both` write the same bytes."
   },
   "Detail.format/eml.headers": {
     "description": "The sentence under the headers setting of the eml format, after what it takes.",
-    "hash": "sha256-5002e2b42e63",
-    "other": "Whether the subject, the names of the sender and the recipient and the names of attached files carry letters outside ASCII, and how. encoded writes them the way RFC 2047 and RFC 2231 say. utf8 writes them as they are (RFC 6532), and Python's email package reads that and reports a defect in the From and To lines."
+    "hash": "sha256-93b91eca4ba4",
+    "other": "Whether the subject, the names of the sender and the recipient and the names of attached files carry letters outside ASCII, and how. `encoded` writes them the way RFC 2047 and RFC 2231 say. `utf8` writes them as they are (RFC 6532), and Python's email package reads that and reports a defect in the From and To lines."
   },
   "Detail.format/eml.inline": {
     "description": "The sentence under the inline setting of the eml format, after what it takes.",
-    "hash": "sha256-65d689f88414",
-    "other": "How many pictures the text shows. With html and alternative each one sits beside the HTML and the HTML points at it through cid:. With plain there is no HTML to point from, so they travel after the text as pictures to show inline. mailparser lists them among the attachments, and so does Python's email package when the HTML is alone. MimeKit never does."
+    "hash": "sha256-79c1eee3db2f",
+    "other": "How many pictures the text shows. In a message with HTML the pictures sit beside it and the HTML points at them through cid:. In a message of plain text there is nothing to point from, so they travel after the text as pictures to show inline. mailparser lists them among the attachments, and so does Python's email package when the HTML is alone. MimeKit never does."
   },
   "Detail.format/eml.inline_format": {
     "description": "The sentence under the inline_format setting of the eml format, after what it takes.",
@@ -2871,28 +2871,28 @@
   },
   "Detail.format/eml.layout": {
     "description": "The sentence under the layout setting of the eml format, after what it takes.",
-    "hash": "sha256-848dda056f39",
-    "other": "How the text is laid out. simple is the text alone. newsletter wraps it the way a mailing list does - a title, a Read more button and a footer with an unsubscribe link, in a table 600 pixels wide styled both by a style sheet and by style attributes, and the plain text writes out the addresses the HTML puts behind its links. It adds List-Id, List-Unsubscribe and List-Unsubscribe-Post, by which mail systems tell bulk mail apart, and the manifest gives the unsubscribe address as unsubscribe_url. The message has no DKIM signature, so a mail program that follows RFC 8058 offers no one-click unsubscribe. Messages inside stay simple."
+    "hash": "sha256-167f4812f990",
+    "other": "How the text is laid out. `simple` is the text alone. `newsletter` wraps it the way a mailing list does - a title, a Read more button and a footer with an unsubscribe link, in a table 600 pixels wide styled both by a style sheet and by style attributes, and the plain text writes out the addresses the HTML puts behind its links. It adds List-Id, List-Unsubscribe and List-Unsubscribe-Post, by which mail systems tell bulk mail apart, and the manifest gives the unsubscribe address as unsubscribe_url. The message has no DKIM signature, so a mail program that follows RFC 8058 offers no one-click unsubscribe. Messages inside stay `simple`."
   },
   "Detail.format/eml.line_endings": {
     "description": "The sentence under the line_endings setting of the eml format, after what it takes.",
-    "hash": "sha256-42b29dfbf2d1",
-    "other": "How every line of the file ends. The standard is crlf. Python, MimeKit, mailparser and Go's standard library all read lf too, so the difference shows in programs that split the lines themselves."
+    "hash": "sha256-3a77a3d29cec",
+    "other": "How every line of the file ends. The standard is `crlf`. Python, MimeKit, mailparser and Go's standard library all read `lf` too, so the difference shows in programs that split the lines themselves."
   },
   "Detail.format/eml.message_depth": {
     "description": "The sentence under the message_depth setting of the eml format, after what it takes.",
-    "hash": "sha256-4218baafacad",
-    "other": "How many messages deep the message goes. 1 is a message alone. 2 carries a forwarded message as an attachment, and each step adds one more inside the last, the smallest message each can be. Python 3.14's email package runs out of recursion at around 490, and MimeKit stops taking them apart past 513 without a word. Thunderbird 157 shows up to 32 in full. Past that the 32nd message inside shows only its headers and nothing under it appears, without a word."
+    "hash": "sha256-a1f3620eb8d3",
+    "other": "How many messages deep the message goes. 1 is a message alone. 2 holds a forwarded message as an attachment, and each step adds one more inside the last, the smallest message each can be. Python 3.14's email package runs out of recursion at around 490, and MimeKit stops taking them apart past 513 without a word. Thunderbird 157 shows up to 32 in full. Past that the 32nd message inside shows only its headers and nothing under it appears, without a word."
   },
   "Detail.format/eml.recipients": {
     "description": "The sentence under the recipients setting of the eml format, after what it takes.",
-    "hash": "sha256-1ed6b4b5d2c1",
-    "other": "How many addresses the To line carries, each on a line of its own. mailparser refuses a header of more than 1 MiB, which about 33 800 addresses reach with crlf and 34 900 with lf, and Python 3.14's email package takes minutes over tens of thousands of them."
+    "hash": "sha256-9546bae46a69",
+    "other": "How many addresses the To line has, each on a line of its own. mailparser refuses a header of more than 1 MiB, which about 33 800 addresses reach with crlf and 34 900 with lf, and Python 3.14's email package takes minutes over tens of thousands of them."
   },
   "Detail.format/eml.text_encoding": {
     "description": "The sentence under the text_encoding setting of the eml format, after what it takes.",
-    "hash": "sha256-3893e44f3c25",
-    "other": "How the text is written. 7bit keeps it to plain ASCII. quoted-printable, 8bit and base64 add a line in Polish, and in Japanese when the charset is utf-8, because that is what they are for. quoted-printable spells those letters as =C5=BC, 8bit writes them as they are, and base64 writes the whole text in base64. To reach every size base64 ends the text with empty lines, and with crlf an odd size gives the Message-ID one more digit."
+    "hash": "sha256-0039d7d079b3",
+    "other": "How the text is written. `7bit` keeps it to plain ASCII. `quoted-printable`, `8bit` and `base64` add a line in Polish, and in Japanese when the charset is utf-8, because that is what they are for. `quoted-printable` spells those letters as =C5=BC, `8bit` writes them as they are, and `base64` encodes the whole text. To reach every size `base64` ends the text with empty lines, and with crlf an odd size gives the Message-ID one more digit."
   },
   "Detail.format/env.bom": {
     "description": "The sentence under the bom setting of the env format, after what it takes.",
@@ -2906,43 +2906,43 @@
   },
   "Detail.format/env.letters": {
     "description": "The sentence under the letters setting of the env format, after what it takes.",
-    "hash": "sha256-bbabf0077c20",
-    "other": "Which letters the names of the owners are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
+    "hash": "sha256-ae566d869cb8",
+    "other": "Which letters the names of the owners are written in. `ascii` is plain English letters. `international` adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
   },
   "Detail.format/env.line_ending": {
     "description": "The sentence under the line_ending setting of the env format, after what it takes.",
-    "hash": "sha256-6568e747b6d0",
-    "other": "How each line ends. Choose crlf for a file saved on Windows. A shell then keeps a carriage return at the end of every value."
+    "hash": "sha256-1e00acb57bc2",
+    "other": "How each line ends. Choose `crlf` for a file saved on Windows. A shell then keeps a carriage return at the end of every value."
   },
   "Detail.format/env.pitfall": {
     "description": "The sentence under the pitfall setting of the env format, after what it takes.",
-    "hash": "sha256-51f84ee39fee",
-    "other": "One thing readers of .env files disagree about, in variables named PITFALL at the start of the file. A shell refuses spaces without quotes and spaces around equals. docker run refuses spaces around equals and keeps only the first line of a value on two lines. Node.js cuts a bare value at # and leaves the ${...} of a variable inside a value as it is."
+    "hash": "sha256-287d82c67aea",
+    "other": "One thing readers of .env files disagree about, in variables named PITFALL at the start of the file. A shell refuses `unquoted-spaces` and `spaces-around-equals`. docker run refuses `spaces-around-equals` too, and of `two-lines` it keeps only the first line. Node.js cuts a value without quotes at #, and with `variable` it leaves the ${...} as it is."
   },
   "Detail.format/env.quote_style": {
     "description": "The sentence under the quote_style setting of the env format, after what it takes.",
-    "hash": "sha256-ae9b2dd15818",
-    "other": "Which values stand in quotes. With minimal only a value with a space in it does. With none the words are joined by hyphens and nothing is quoted, the only style docker run reads like the others, because it keeps the quotes as part of the value."
+    "hash": "sha256-7e07c6b523f7",
+    "other": "Which values stand in quotes. With `minimal` only a value with a space in it does. With `none` the words are joined by hyphens and nothing is quoted. That is the only style docker run reads the way other programs do, because it keeps quotes as part of the value."
   },
   "Detail.format/fastq.layout": {
     "description": "The sentence under the layout setting of the fastq format, after what it takes.",
-    "hash": "sha256-4c5546c1f06f",
-    "other": "Whether the reads stand alone or in pairs. Interleaved pairs are the two ends of one fragment, written one after the other in the same file."
+    "hash": "sha256-e7c6db7fab67",
+    "other": "Whether the reads stand alone or in pairs. `interleaved` writes the two ends of one fragment one after the other in the same file."
   },
   "Detail.format/fastq.line_ending": {
     "description": "The sentence under the line_ending setting of the fastq format, after what it takes.",
-    "hash": "sha256-da036de0ecdd",
-    "other": "How each line ends. Every sequencer writes lf. Choose crlf for a file that went through a Windows editor, which some programs read with a stray character after every read."
+    "hash": "sha256-ae0e33df1160",
+    "other": "How each line ends. Every sequencer writes `lf`. Choose `crlf` for a file that went through a Windows editor. Some programs then see a stray character after every read."
   },
   "Detail.format/fastq.pitfall": {
     "description": "The sentence under the pitfall setting of the fastq format, after what it takes.",
-    "hash": "sha256-de25a781cf83",
-    "other": "One thing readers of FASTQ disagree about, in the first reads of the file. Every reader refuses a quality one too short, and Biopython also refuses another name after the plus. A quality that starts with @ opens with the sign a name starts with, bases on two lines break a read in the middle, and bases in small letters are acgt instead of ACGT."
+    "hash": "sha256-77844e91002d",
+    "other": "One thing readers of FASTQ disagree about, in the first reads of the file. Every reader refuses `quality-length`, and Biopython also refuses `other-name-after-plus`. `at-sign-quality` opens with the sign a name starts with, `many-lines` breaks a read in the middle, and `lowercase-bases` writes acgt instead of ACGT."
   },
   "Detail.format/fastq.quality_scores": {
     "description": "The sentence under the quality_scores setting of the fastq format, after what it takes.",
-    "hash": "sha256-1d1cb19184a3",
-    "other": "How the quality of every base is written. The four values are what new Illumina machines write, and 2 to 41 uses every value between the two. Phred+64 is the scale of machines before 2011, and a program that takes it for the usual one reads every base as nearly perfect."
+    "hash": "sha256-bbedd5610bef",
+    "other": "How the quality of every base is written. `binned` is what new Illumina machines write, and `full` uses every value from 2 to 41. `phred64` is the scale of machines before 2011, and a program that takes it for the usual one reads every base as nearly perfect."
   },
   "Detail.format/fastq.read_length": {
     "description": "The sentence under the read_length setting of the fastq format, after what it takes.",
@@ -2951,13 +2951,13 @@
   },
   "Detail.format/fastq.read_names": {
     "description": "The sentence under the read_names setting of the fastq format, after what it takes.",
-    "hash": "sha256-15a6f3d48172",
-    "other": "How the reads are named - as an Illumina machine names them, as the Sequence Read Archive does, or as a nanopore does."
+    "hash": "sha256-03b6c49ac7af",
+    "other": "How the reads are named - the way an Illumina machine, the Sequence Read Archive or a nanopore device names them."
   },
   "Detail.format/fastq.trimmed": {
     "description": "The sentence under the trimmed setting of the fastq format, after what it takes.",
-    "hash": "sha256-dc5ca9a2ac99",
-    "other": "Whether the reads have different lengths, from half of read_length up to all of it, as after cutting off poor ends."
+    "hash": "sha256-028d113b2cfa",
+    "other": "Whether the reads have different lengths, from half the number of bases you set up to all of it, as after cutting off poor ends."
   },
   "Detail.format/fastq.unknown_bases": {
     "description": "The sentence under the unknown_bases setting of the fastq format, after what it takes.",
@@ -2966,8 +2966,8 @@
   },
   "Detail.format/geojson.altitude": {
     "description": "The sentence under the altitude setting of the geojson format, after what it takes.",
-    "hash": "sha256-702be3958a4b",
-    "other": "Whether every position carries a third number, the height in metres from -400 to 8848. A program that reads two numbers a position has to ignore it or refuse the file."
+    "hash": "sha256-87ab61a5d5a8",
+    "other": "Whether every position has a third number, the height in metres from -400 to 8848. A program that reads two numbers a position has to ignore it or refuse the file."
   },
   "Detail.format/geojson.antimeridian": {
     "description": "The sentence under the antimeridian setting of the geojson format, after what it takes.",
@@ -2976,18 +2976,18 @@
   },
   "Detail.format/geojson.bbox": {
     "description": "The sentence under the bbox setting of the geojson format, after what it takes.",
-    "hash": "sha256-2046a38a38a9",
-    "other": "Whether the collection and every feature with a place carry a bbox, the box their coordinates lie in. The collection's bbox follows its features, because its extent is known only after the last one, and a box across the antimeridian has a west edge greater than its east edge, as RFC 7946 asks."
+    "hash": "sha256-695c842e4956",
+    "other": "Whether the collection and every feature with a place have a bbox, the box their coordinates lie in. The collection's bbox follows its features, because its extent is known only after the last one, and a box across the antimeridian has a west edge greater than its east edge, as RFC 7946 asks."
   },
   "Detail.format/geojson.formatting": {
     "description": "The sentence under the formatting setting of the geojson format, after what it takes.",
-    "hash": "sha256-ed33a04494ed",
-    "other": "How the document is laid out. Every reader accepts all three - minified puts the whole file on one line and ends without a newline, and indented puts every number on its own line, which makes the same features several times larger."
+    "hash": "sha256-e277e14aa858",
+    "other": "How the document is laid out. Every reader accepts all three. `minified` puts the whole file on one line and ends without a newline, and `indented` puts every number on a line of its own, which makes the same features several times larger."
   },
   "Detail.format/geojson.geometry": {
     "description": "The sentence under the geometry setting of the geojson format, after what it takes.",
-    "hash": "sha256-8d7e42488248",
-    "other": "Which kind of geometry each feature carries. With mixed the seven kinds take turns, so a file of seven features or more holds every one of them."
+    "hash": "sha256-ad857ca260d7",
+    "other": "Which kind of geometry each feature has. With `mixed` the seven kinds take turns, so a file of seven features or more holds every one of them."
   },
   "Detail.format/geojson.holes": {
     "description": "The sentence under the holes setting of the geojson format, after what it takes.",
@@ -2996,8 +2996,8 @@
   },
   "Detail.format/geojson.ids": {
     "description": "The sentence under the ids setting of the geojson format, after what it takes.",
-    "hash": "sha256-cc9e598ac76e",
-    "other": "Which type every feature id has. RFC 7946 allows a number or a string, mixed gives odd features a number and even ones a string such as f2, and none leaves the id out. Readers that turn the id into a key may keep only one of the two types."
+    "hash": "sha256-3fe19440c65c",
+    "other": "Which type every feature id has. RFC 7946 allows a number or a string. `mixed` gives odd features a number and even ones a string such as f2, and `none` leaves the id out. Readers that turn the id into a key may keep only one of the two types."
   },
   "Detail.format/geojson.precision": {
     "description": "The sentence under the precision setting of the geojson format, after what it takes.",
@@ -3006,8 +3006,8 @@
   },
   "Detail.format/geojson.unlocated": {
     "description": "The sentence under the unlocated setting of the geojson format, after what it takes.",
-    "hash": "sha256-d17e6159b9fe",
-    "other": "How many features have no place - RFC 7946 writes their geometry as null. some takes the place of every fifth feature, from the fifth on, and all takes it from every one, so the settings that shape a geometry change nothing."
+    "hash": "sha256-d29d66ebfbb1",
+    "other": "How many features have no place. RFC 7946 writes their geometry as null. `some` takes the place of every fifth feature, from the fifth on. `all` takes it from every one, so the settings that shape a geometry change nothing."
   },
   "Detail.format/geojson.vertices": {
     "description": "The sentence under the vertices setting of the geojson format, after what it takes.",
@@ -3016,8 +3016,8 @@
   },
   "Detail.format/geojson.winding": {
     "description": "The sentence under the winding setting of the geojson format, after what it takes.",
-    "hash": "sha256-1de3ea94a487",
-    "other": "Which way polygon outlines run - rfc7946 is counter-clockwise and reversed is clockwise, and holes always run the other way. RFC 7946 tells readers to accept both, and they disagree about which side of the outline is inside. Points and lines do not change."
+    "hash": "sha256-d3eb0c3327d1",
+    "other": "Which way polygon outlines run. `rfc7946` is counter-clockwise, `reversed` is clockwise, and holes always run the other way. RFC 7946 tells readers to accept both, and they disagree about which side of the outline is inside. Points and lines do not change."
   },
   "Detail.format/gif.frames": {
     "description": "The sentence under the frames setting of the gif format, after what it takes.",
@@ -3041,18 +3041,18 @@
   },
   "Detail.format/html.characters": {
     "description": "The sentence under the characters setting of the html format, after what it takes.",
-    "hash": "sha256-846c2063c0e0",
-    "other": "Whether the page carries text outside ASCII. international adds paragraphs in Polish, Russian, Japanese and Arabic, the Arabic right to left, with emoji, a letter written as two code points and named and numbered entities. A program without a Japanese or Arabic font shows boxes in their place."
+    "hash": "sha256-43b1a5cb87ad",
+    "other": "Whether the page carries text outside ASCII. `international` adds paragraphs in Polish, Russian, Japanese and Arabic, the Arabic right to left, with emoji, a letter written as two code points and named and numbered entities. A program without a Japanese or Arabic font shows boxes in their place."
   },
   "Detail.format/html.elements": {
     "description": "The sentence under the elements setting of the html format, after what it takes.",
-    "hash": "sha256-ad89039f3061",
-    "other": "Which elements the page uses. basic is headings, paragraphs, lists, tables and quotes. every adds a block that uses every element of the HTML standard at least once, all 22 kinds of input and small pictures and a sound inside the page, with no script and nothing fetched from a network. A fragment has no head, so it leaves out the eight elements that only a whole page holds."
+    "hash": "sha256-6d4a28e22019",
+    "other": "Which elements the page uses. `basic` is headings, paragraphs, lists, tables and quotes. `every` adds a block that uses every element of the HTML standard at least once, all 22 kinds of input and small pictures and a sound inside the page, with no script and nothing fetched from a network. A fragment has no head, so it leaves out the eight elements that only a whole page holds."
   },
   "Detail.format/html.formatting": {
     "description": "The sentence under the formatting setting of the html format, after what it takes.",
-    "hash": "sha256-6d6322985c6f",
-    "other": "How the page is laid out. minified puts the whole file on one line and ends without a newline. indented puts two spaces in front of a line for every element it sits in, and leaves the text of pre as it is. All three show the same. A program reading line by line gets a minified page as one line - Go's bufio.Scanner refuses a line past 64 KB unless given a larger buffer - and text read by joining what the elements hold runs the last word of one block into the first word of the next. Indented with nesting puts more spaces in front of every line with each level, so nesting 1000 makes a page of at least 1.9 MB."
+    "hash": "sha256-6791bef1b15d",
+    "other": "How the page is laid out. `minified` puts the whole file on one line and ends without a newline. `indented` puts two spaces in front of a line for every element it sits in, and leaves the text of pre as it is. All three show the same page. A program reading line by line gets a `minified` page as one line - Go's bufio.Scanner refuses a line past 64 KB unless given a larger buffer - and text read by joining what the elements hold runs the last word of one block into the first word of the next. With nesting, `indented` puts more spaces in front of every line with each level, so nesting 1000 makes a page of at least 1.9 MB."
   },
   "Detail.format/html.inline": {
     "description": "The sentence under the inline setting of the html format, after what it takes.",
@@ -3071,8 +3071,8 @@
   },
   "Detail.format/html.links": {
     "description": "The sentence under the links setting of the html format, after what it takes.",
-    "hash": "sha256-c07164812721",
-    "other": "How many links the page carries, in a list above the pictures and the blocks. They go through 18 kinds in turn and then repeat - a link to the list itself, relative, to the folder above, from the root, a query alone, absolute with a query and a fragment, http, without a scheme, percent encoded, an international domain, a port, mailto:, tel:, ftp:, a download, a new window, nofollow and data: - and the text of each says which it is. Every address is on a domain kept for examples. DOMPurify with its defaults takes out the data: address and the target that opens a new window, and it ran out of 8 GB of memory over a million links, which lxml read in 3 seconds. The catalogue of every element has six links of its own, which this does not count."
+    "hash": "sha256-f7eaadf543ee",
+    "other": "How many links the page has, in a list above the pictures and the blocks. They go through 18 kinds in turn and then repeat - a link to the list itself, relative, to the folder above, from the root, a query alone, absolute with a query and a fragment, http, without a scheme, percent encoded, an international domain, a port, mailto:, tel:, ftp:, a download, a new window, nofollow and data: - and the text of each says which it is. Every address is on a domain kept for examples. DOMPurify with its defaults takes out the data: address and the target that opens a new window, and it ran out of 8 GB of memory over a million links, which lxml read in 3 seconds. The catalogue of every element has six links of its own, which this does not count."
   },
   "Detail.format/html.nesting": {
     "description": "The sentence under the nesting setting of the html format, after what it takes.",
@@ -3081,18 +3081,18 @@
   },
   "Detail.format/html.structure": {
     "description": "The sentence under the structure setting of the html format, after what it takes.",
-    "hash": "sha256-40b00d44ba38",
-    "other": "Whether the file is a whole page or only the blocks that would sit inside one. A fragment has no doctype, no html element and no body, which is what a content field or the body of an email really holds. It is far smaller, so the smallest fragment sits well below the smallest page."
+    "hash": "sha256-5db12d0cc3dc",
+    "other": "Whether the file is a whole page or only the blocks that would sit inside one. `fragment` has no doctype, no html element and no body, which is what a content field or the body of an email really holds. It is far smaller, so its smallest size is well below that of a whole page."
   },
   "Detail.format/html.styles": {
     "description": "The sentence under the styles setting of the html format, after what it takes.",
-    "hash": "sha256-072a4d7b066a",
-    "other": "Whether the page carries CSS, and where. embedded puts the rules in a style element, in the head of a page and at the very start of a fragment. inline puts the same rules in a style attribute on every heading, paragraph, list, table and quote the page is filled with, and the page looks the same. DOMPurify with its defaults drops the style element without listing it as removed and keeps the attributes. lxml's text_content and BeautifulSoup on html5lib count the rules as text of the page. The catalogue of every element takes the embedded rules and no attributes."
+    "hash": "sha256-1fe49093c450",
+    "other": "Whether the page carries CSS, and where. `embedded` puts the rules in a style element, in the head of a page and at the very start of a fragment. `inline` puts the same rules in a style attribute on every heading, paragraph, list, table and quote the page is filled with, and the page looks the same. DOMPurify with its defaults drops the style element without listing it as removed and keeps the attributes. lxml's text_content and BeautifulSoup on html5lib count the rules as text of the page. The catalogue of every element takes its rules as in `embedded`, with no attributes."
   },
   "Detail.format/ico.embed": {
     "description": "The sentence under the embed setting of the ico format, after what it takes.",
-    "hash": "sha256-1578534c06bf",
-    "other": "What sits inside the icon. A bitmap is read by every version of Windows. A PNG makes the file much smaller and needs Windows Vista or newer."
+    "hash": "sha256-048bed455370",
+    "other": "What sits inside the icon. `bmp` is read by every version of Windows. `png` makes the file much smaller and needs Windows Vista or newer."
   },
   "Detail.format/ico.height": {
     "description": "The sentence under the height setting of the ico format, after what it takes.",
@@ -3116,23 +3116,23 @@
   },
   "Detail.format/ics.component": {
     "description": "The sentence under the component setting of the ics format, after what it takes.",
-    "hash": "sha256-12c1961d2616",
-    "other": "What the calendar holds. An event is a meeting with a start and an end, and a task has a due time. Google Calendar imports events and leaves tasks out."
+    "hash": "sha256-332ae14d1153",
+    "other": "What the calendar holds. `event` is a meeting with a start and an end, and `todo` has a due time. Google Calendar imports events and leaves tasks out."
   },
   "Detail.format/ics.letters": {
     "description": "The sentence under the letters setting of the ics format, after what it takes.",
-    "hash": "sha256-ddd6a37b883a",
-    "other": "Which letters the titles and the places are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
+    "hash": "sha256-5b783438f6b6",
+    "other": "Which letters the titles and the places are written in. `ascii` is plain English letters. `international` adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
   },
   "Detail.format/ics.line_ending": {
     "description": "The sentence under the line_ending setting of the ics format, after what it takes.",
-    "hash": "sha256-f57e4f243a17",
-    "other": "How each line ends. The standard says crlf. Many programs read lf as well, and a strict one refuses it."
+    "hash": "sha256-689105c8616f",
+    "other": "How each line ends. The standard says `crlf`. Many programs read `lf` as well, and a strict one refuses it."
   },
   "Detail.format/ics.pitfall": {
     "description": "The sentence under the pitfall setting of the ics format, after what it takes.",
-    "hash": "sha256-e03e2ef787a6",
-    "other": "One thing calendars disagree about, in an event of its own at the start of the file. No UID and no DTSTAMP leave out a line the standard requires, two entries with one UID share an identifier, and an unknown time zone is one nobody defined. A comma not escaped comes with a semicolon written the same way, and a line of 300 characters is not folded."
+    "hash": "sha256-60a753102a25",
+    "other": "One thing calendars disagree about, in an event of its own at the start of the file. `no-uid` and `no-dtstamp` leave out a line the standard requires, `repeated-uid` gives two entries the same identifier, and `unknown-zone` names a zone nobody defined. `bare-comma` writes a comma and a semicolon without the backslash the standard asks for, and `long-line` is not folded, although the standard folds lines longer than 75 bytes."
   },
   "Detail.format/ics.recurrence": {
     "description": "The sentence under the recurrence setting of the ics format, after what it takes.",
@@ -3141,13 +3141,13 @@
   },
   "Detail.format/ics.times": {
     "description": "The sentence under the times setting of the ics format, after what it takes.",
-    "hash": "sha256-7c32877d33da",
-    "other": "How the times are written. Europe/Warsaw carries its rules for summer and winter, no time zone is the same hour everywhere, and whole days have no hour at all. A program that ignores the difference shows the event at another hour."
+    "hash": "sha256-4a6dbb24c6bd",
+    "other": "How the times are written. `zone` is the time in Warsaw with the rules of summer and winter time, `floating` is the same hour everywhere, and `date` has no hour at all. A program that ignores the difference shows the event at another hour."
   },
   "Detail.format/ini.assignment": {
     "description": "The sentence under the assignment setting of the ini format, after what it takes.",
-    "hash": "sha256-d795534de18d",
-    "other": "What stands between a key and its value. An equals sign with spaces has one on both sides. Python reads a colon and a space as well, and Windows and PHP find no value on such a line."
+    "hash": "sha256-88f70b79c655",
+    "other": "What stands between a key and its value. `spaced` has a space on both sides of the sign. Python reads `colon` as well, and Windows and PHP find no value on such a line."
   },
   "Detail.format/ini.bom": {
     "description": "The sentence under the bom setting of the ini format, after what it takes.",
@@ -3156,8 +3156,8 @@
   },
   "Detail.format/ini.comments": {
     "description": "The sentence under the comments setting of the ini format, after what it takes.",
-    "hash": "sha256-2746662250ff",
-    "other": "What the comment above every section starts with. Windows programs write a semicolon and Unix ones often a hash sign."
+    "hash": "sha256-0cd7abcc2fa7",
+    "other": "What the comment above every section starts with. Windows programs write `semicolon` and Unix ones often `hash`."
   },
   "Detail.format/ini.encoding": {
     "description": "The sentence under the encoding setting of the ini format, after what it takes.",
@@ -3166,18 +3166,18 @@
   },
   "Detail.format/ini.letters": {
     "description": "The sentence under the letters setting of the ini format, after what it takes.",
-    "hash": "sha256-bbabf0077c20",
-    "other": "Which letters the names of the owners are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
+    "hash": "sha256-ae566d869cb8",
+    "other": "Which letters the names of the owners are written in. `ascii` is plain English letters. `international` adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
   },
   "Detail.format/ini.line_ending": {
     "description": "The sentence under the line_ending setting of the ini format, after what it takes.",
-    "hash": "sha256-8b61786bf86a",
-    "other": "How each line ends. Choose crlf for a file saved by a Windows program."
+    "hash": "sha256-572ddbdd52ad",
+    "other": "How each line ends. Choose `crlf` for a file saved by a Windows program."
   },
   "Detail.format/ini.pitfall": {
     "description": "The sentence under the pitfall setting of the ini format, after what it takes.",
-    "hash": "sha256-02b932cd0a7a",
-    "other": "One thing readers of .ini files disagree about, in a section named pitfall at the start of the file. Of a duplicate key Windows takes the first and PHP the last, and Python refuses the file. Python also refuses a key before section, and fails on a percent sign in a value when it reads it. Names apart by case only are two keys that Windows and Python take for one."
+    "hash": "sha256-23fd81219b18",
+    "other": "One thing readers of .ini files disagree about, in a section named pitfall at the start of the file. With `duplicate-key` Windows takes the first value and PHP the last, and Python refuses the file. Python also refuses `key-before-section`, and with `percent-sign` it fails when it reads the value. `letter-case` gives two keys that Windows and Python take for one."
   },
   "Detail.format/jpg.background": {
     "description": "The sentence under the background setting of the jpg format, after what it takes.",
@@ -3221,13 +3221,13 @@
   },
   "Detail.format/json-base64.field": {
     "description": "The sentence under the field setting of the json-base64 format, after what it takes.",
-    "hash": "sha256-c52d8e75bda5",
-    "other": "The key that carries the file."
+    "hash": "sha256-5024d4b53ef1",
+    "other": "The key the file is written under."
   },
   "Detail.format/json-base64.file_encoding": {
     "description": "The sentence under the file_encoding setting of the json-base64 format, after what it takes.",
-    "hash": "sha256-3405534899d5",
-    "other": "How the file is written into the JSON. base64 is the standard alphabet with = at the end (RFC 4648). base64url uses - and _ and leaves the = out, the way JWT does. data URL writes it with data:, the file's type and base64 in front of it (RFC 2397). mime breaks the base64 into lines of 76 characters with \\r\\n written into the text, the way Java's MIME encoder does. Python's b64decode, Java's MIME decoder and PHP's base64_decode can read base64url as other bytes without an error, and Node, Java's MIME decoder and PHP can do the same with a data URL. Whether a decoder errs or misreads depends on the file."
+    "hash": "sha256-352e88a355b8",
+    "other": "How the file is written into the JSON. `base64` is the standard alphabet with = at the end (RFC 4648). `base64url` uses - and _ and leaves the = out, the way JWT does. `data-uri` writes it with data:, the file's type and base64 in front of it (RFC 2397). `mime` breaks the base64 into lines of 76 characters with \\r\\n written into the text, the way Java's MIME encoder does. Python's b64decode, Java's MIME decoder and PHP's base64_decode can read `base64url` as other bytes without an error, and Node, Java's MIME decoder and PHP can do the same with `data-uri`. Whether a decoder reports an error or misreads depends on the file."
   },
   "Detail.format/json-base64.file_format": {
     "description": "The sentence under the file_format setting of the json-base64 format, after what it takes.",
@@ -3236,18 +3236,18 @@
   },
   "Detail.format/json-base64.name_field": {
     "description": "The sentence under the name_field setting of the json-base64 format, after what it takes.",
-    "hash": "sha256-9fb0f680003c",
-    "other": "The key that carries the file's name, or none to leave the name out. Send as puts its name here."
+    "hash": "sha256-2e4ca3f9762d",
+    "other": "The key the file's name is written under, or `none` to leave the name out. A name given in Send as goes here."
   },
   "Detail.format/json-base64.type_field": {
     "description": "The sentence under the type_field setting of the json-base64 format, after what it takes.",
-    "hash": "sha256-cad4af1b12ce",
-    "other": "The key that carries the file's type, taken from the end of its name the way a browser takes it, or none to leave the type out."
+    "hash": "sha256-fa519ee28832",
+    "other": "The key the file's type is written under, or `none` to leave the type out. The type is told from the end of the file's name, the way a browser does it."
   },
   "Detail.format/json.formatting": {
     "description": "The sentence under the formatting setting of the json format, after what it takes.",
-    "hash": "sha256-fc49d1b8da7d",
-    "other": "How the document is laid out. Every reader accepts all three, so this changes what meets everything around the parser rather than the parser itself - minified puts the whole file on one line and ends without a newline, and indented makes the same records several times larger."
+    "hash": "sha256-4674186b7b4d",
+    "other": "How the document is laid out. Every reader accepts all three. `minified` puts the whole file on one line and ends without a newline, and `indented` makes the same records several times larger."
   },
   "Detail.format/jxl.height": {
     "description": "The sentence under the height setting of the jxl format, after what it takes.",
@@ -3266,43 +3266,43 @@
   },
   "Detail.format/log.entry_format": {
     "description": "The sentence under the entry_format setting of the log format, after what it takes.",
-    "hash": "sha256-96bf1c74dcf1",
-    "other": "Which kind of log to write. Web server shapes carry a request and a status, the others carry a level and a message."
+    "hash": "sha256-3f504b8d8bb3",
+    "other": "Which kind of log to write. Web server logs have a request and a status, the others have a level and a message."
   },
   "Detail.format/log.ip_version": {
     "description": "The sentence under the ip_version setting of the log format, after what it takes.",
-    "hash": "sha256-870d5b20c405",
-    "other": "Which kind of client address appears. Choose v6 to find out whether a reader handles it."
+    "hash": "sha256-8cabdaeb9a22",
+    "other": "Which kind of client address appears. Choose `v6` to find out whether a reader handles it."
   },
   "Detail.format/log.level_mix": {
     "description": "The sentence under the level_mix setting of the log format, after what it takes.",
-    "hash": "sha256-0c82bcd0f561",
-    "other": "Which severities appear. Only the plain and JSON Lines shapes carry one, and asking for it beside another shape is refused."
+    "hash": "sha256-f85a9af2325c",
+    "other": "Which severities appear. Only plain and JSON Lines logs have them, and for any other kind of log this is refused."
   },
   "Detail.format/log.line_ending": {
     "description": "The sentence under the line_ending setting of the log format, after what it takes.",
-    "hash": "sha256-8595ad80ed76",
-    "other": "How each line ends. Choose crlf for a log written by a Windows service."
+    "hash": "sha256-0370d30e5fb9",
+    "other": "How each line ends. Choose `crlf` for a log written by a Windows service."
   },
   "Detail.format/log.methods": {
     "description": "The sentence under the methods setting of the log format, after what it takes.",
-    "hash": "sha256-5addc1801744",
-    "other": "Which request methods appear: GET only, GET and HEAD, or mixed, which adds POST, PUT, PATCH and DELETE to those two."
+    "hash": "sha256-bf9d3b2aef04",
+    "other": "Which request methods appear. `read` is the two that only ask for data, GET and HEAD, and `mixed` adds POST, PUT, PATCH and DELETE."
   },
   "Detail.format/log.rate": {
     "description": "The sentence under the rate setting of the log format, after what it takes.",
-    "hash": "sha256-f8f4b55f9769",
-    "other": "How fast the entries arrive. Only means anything while timestamps advance."
+    "hash": "sha256-cd49a6946fec",
+    "other": "How fast the entries arrive, which sets the time from one entry to the next."
   },
   "Detail.format/log.status_mix": {
     "description": "The sentence under the status_mix setting of the log format, after what it takes.",
-    "hash": "sha256-6555eacaebb2",
-    "other": "Which response codes appear. Realistic is mostly success with a tail of errors."
+    "hash": "sha256-494445aed5d5",
+    "other": "Which response codes appear. `realistic` is mostly successes with some errors."
   },
   "Detail.format/log.timestamps": {
     "description": "The sentence under the timestamps setting of the log format, after what it takes.",
-    "hash": "sha256-b7c69e2424bc",
-    "other": "Whether each entry happens later than the one before it. Fixed puts every entry at the same instant, which is what this format did before it could advance."
+    "hash": "sha256-99ec391fc20b",
+    "other": "Whether each entry happens later than the one before it. `fixed` gives every entry the same time."
   },
   "Detail.format/md.bom": {
     "description": "The sentence under the bom setting of the md format, after what it takes.",
@@ -3336,8 +3336,8 @@
   },
   "Detail.format/mp4.keyframe_interval": {
     "description": "The sentence under the keyframe_interval setting of the mp4 format, after what it takes.",
-    "hash": "sha256-6c717248aaaa",
-    "other": "How far apart the frames are that a player can start from. Shorter makes skipping through a long film faster and the file bigger, because each of them carries the whole picture twice."
+    "hash": "sha256-e75fc70a11bd",
+    "other": "How far apart the frames are that a player can start from. Shorter makes skipping through a long film faster and the file bigger, because each of them holds the whole picture twice."
   },
   "Detail.format/mp4.quality": {
     "description": "The sentence under the quality setting of the mp4 format, after what it takes.",
@@ -3351,8 +3351,8 @@
   },
   "Detail.format/mt940.code_page": {
     "description": "The sentence under the code_page setting of the mt940 format, after what it takes.",
-    "hash": "sha256-eee086605742",
-    "other": "Which character set the Polish letters are written in. Every bank picks its own, and a program that takes one for another shows wrong letters. ascii writes the letters without their accents."
+    "hash": "sha256-5d2d786ed4ca",
+    "other": "Which character set the Polish letters are written in. Every bank picks its own, and a program that takes one for another shows wrong letters. `ascii` writes the letters without their accents."
   },
   "Detail.format/mt940.currency": {
     "description": "The sentence under the currency setting of the mt940 format, after what it takes.",
@@ -3361,18 +3361,18 @@
   },
   "Detail.format/mt940.details": {
     "description": "The sentence under the details setting of the mt940 format, after what it takes.",
-    "hash": "sha256-01f9350310ee",
-    "other": "How field 86 lays out who paid, the account and the title. Every bank does it its own way: numbered parts after a question mark, a tilde, a less-than sign or a caret, words such as /REMI/ between slashes, or plain text."
+    "hash": "sha256-a5d11b167f6a",
+    "other": "How field 86 lays out who paid, the account and the title. Every bank does it its own way. The parts can be numbered after a question mark, a tilde, a less-than sign or a caret, named by words such as /REMI/ between slashes, or written as plain text."
   },
   "Detail.format/mt940.envelope": {
     "description": "The sentence under the envelope setting of the mt940 format, after what it takes.",
-    "hash": "sha256-79de52b623d5",
-    "other": "What stands around every statement. Most banks put nothing there. The SWIFT blocks in braces come with files taken straight from the network, and control characters 1 and 3 with files made for a printer."
+    "hash": "sha256-6fdba6cc65aa",
+    "other": "What stands around every statement. Most banks put nothing there. `swift` is blocks in braces, as in files taken straight from the network, and `control-characters` is the characters 1 and 3, as in files made for a printer."
   },
   "Detail.format/mt940.line_ending": {
     "description": "The sentence under the line_ending setting of the mt940 format, after what it takes.",
-    "hash": "sha256-fe4fd7beb61c",
-    "other": "How each line ends. SWIFT writes crlf. Some banks send lf."
+    "hash": "sha256-9644aed01317",
+    "other": "How each line ends. SWIFT writes `crlf`. Some banks send `lf`."
   },
   "Detail.format/mt940.pitfall": {
     "description": "The sentence under the pitfall setting of the mt940 format, after what it takes.",
@@ -3401,23 +3401,23 @@
   },
   "Detail.format/multipart.filename_style": {
     "description": "The sentence under the filename_style setting of the multipart format, after what it takes.",
-    "hash": "sha256-345734c01134",
-    "other": "How the name of each file is written in its part. browser writes it the way browsers do - a quote as %22, a line break as %0D or %0A and letters outside ASCII as they are. multer and Flask turn %22 back into a quote and the other servers tested keep it, and multer reads letters outside ASCII as Latin-1. raw writes the name exactly as it is, so a quote ends it early and a line break starts a new header line. rfc5987 writes only filename*, which RFC 7578 forbids, and PHP and Starlette then see a form field instead of a file. both writes filename with letters outside ASCII as _ and filename* with the whole name, so the name that arrives shows which one the server read. none writes no name, and every server tested then sees a form field instead of a file."
+    "hash": "sha256-12e8681fba0f",
+    "other": "How the name of each file is written in its part. `browser` writes it the way browsers do - a quote as %22, a line break as %0D or %0A and letters outside ASCII as they are. multer and Flask turn %22 back into a quote and the other servers tested keep it, and multer reads letters outside ASCII as Latin-1. `raw` writes the name exactly as it is, so a quote ends it early and a line break starts a new header line. `rfc5987` writes only filename*, which RFC 7578 forbids, and PHP and Starlette then see a form field instead of a file. `both` writes filename with letters outside ASCII as _ and filename* with the whole name, so the name that arrives shows which one the server read. `none` writes no name, and every server tested then sees a form field instead of a file."
   },
   "Detail.format/multipart.files": {
     "description": "The sentence under the files setting of the multipart format, after what it takes.",
-    "hash": "sha256-54bee649019e",
-    "other": "How many files the body carries, each in a part of its own. 0 sends what a browser sends for a form with no file chosen - one part with an empty name and no bytes. By default PHP keeps 20 files and drops the rest without an error, and Spring Boot answers 413 past 50 parts. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe."
+    "hash": "sha256-9ab6e33ec757",
+    "other": "How many files the body holds, each in a part of its own. 0 sends what a browser sends for a form with no file chosen - one part with an empty name and no bytes. By default PHP keeps 20 files and drops the rest without an error, and Spring Boot answers 413 past 50 parts. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe."
   },
   "Detail.format/multipart.line_endings": {
     "description": "The sentence under the line_endings setting of the multipart format, after what it takes.",
-    "hash": "sha256-54120e633118",
-    "other": "How the boundary and header lines of the body end. The files inside keep their own bytes. The standard is crlf. With lf PHP, Go and Flask still read the file, Spring Boot answers 413, and multer, Starlette and ASP.NET Core answer 400. Django answers 400 too, except for a body under 1 KB, where it reads no file and answers 200."
+    "hash": "sha256-5d68ba4116cd",
+    "other": "How the boundary and header lines of the body end. The files inside keep their own bytes. The standard is `crlf`. With `lf` PHP, Go and Flask still read the file, Spring Boot answers 413, and multer, Starlette and ASP.NET Core answer 400. Django answers 400 too, except for a body under 1 KB, where it reads no file and answers 200."
   },
   "Detail.format/multipart.part_type": {
     "description": "The sentence under the part_type setting of the multipart format, after what it takes.",
-    "hash": "sha256-f36ab908d989",
-    "other": "The Content-Type line of each file's part. From the file name takes the type from the end of the name, the way a browser does, so a PDF sent as photo.jpg goes as image/jpeg. From the file format gives the type of what the file really is. application/octet-stream gives that type to every file. none leaves the line out, and RFC 7578 then reads the part as text/plain."
+    "hash": "sha256-d1da4b4f4a13",
+    "other": "The Content-Type line of each file's part. `extension` takes the type from the end of the name, the way a browser does, so a PDF sent as photo.jpg goes as image/jpeg. `content` gives the type of what the file really is. `octet-stream` gives every file the same general type, application/octet-stream. `none` leaves the line out, and RFC 7578 then reads the part as text/plain."
   },
   "Detail.format/nacha.addenda": {
     "description": "The sentence under the addenda setting of the nacha format, after what it takes.",
@@ -3431,13 +3431,13 @@
   },
   "Detail.format/nacha.direction": {
     "description": "The sentence under the direction setting of the nacha format, after what it takes.",
-    "hash": "sha256-fe022140cc56",
-    "other": "Which way the money goes. credits pay the people in the file, debits take money from them, and mixed picks one of the two for each payment, so a batch can hold both."
+    "hash": "sha256-e28686c2e5b8",
+    "other": "Which way the money goes. `credits` pay the people in the file, `debits` take money from them, and `mixed` picks one of the two for each payment, so a batch can hold both."
   },
   "Detail.format/nacha.line_ending": {
     "description": "The sentence under the line_ending setting of the nacha format, after what it takes.",
-    "hash": "sha256-58dd264f0433",
-    "other": "How each line ends. Banks take crlf and lf. none writes the whole file as one line, the way a mainframe does."
+    "hash": "sha256-35fb8256cfec",
+    "other": "How each line ends. Banks take `crlf` and `lf`. `none` writes the whole file as one line, the way a mainframe does."
   },
   "Detail.format/nacha.payment_date": {
     "description": "The sentence under the payment_date setting of the nacha format, after what it takes.",
@@ -3446,23 +3446,23 @@
   },
   "Detail.format/nacha.pitfall": {
     "description": "The sentence under the pitfall setting of the nacha format, after what it takes.",
-    "hash": "sha256-1eed2506e955",
-    "other": "One mistake in the file, and everything else in it is right. The wrong numbers should be refused. A file with no rows of nines at the end and one with spaces cut from line ends break the rules as well, and a lenient program still reads them."
+    "hash": "sha256-f479d7066514",
+    "other": "One mistake in the file, and everything else in it is right. The wrong numbers should be refused. `no-block-padding` and `trimmed-record` break the rules as well, and a lenient program still reads the file."
   },
   "Detail.format/nacha.sec_code": {
     "description": "The sentence under the sec_code setting of the nacha format, after what it takes.",
-    "hash": "sha256-a7ee51bc9751",
-    "other": "What kind of payments the batches hold. ppd is payments with people, such as wages, ccd is payments between companies and web is payments agreed on the internet."
+    "hash": "sha256-b8c2be35dcd0",
+    "other": "What kind of payments the batches hold. `ppd` is payments with people, such as wages, `ccd` is payments between companies and `web` is payments agreed on the internet."
   },
   "Detail.format/otlp.batch": {
     "description": "The sentence under the batch setting of the otlp format, after what it takes.",
-    "hash": "sha256-86925d95718f",
-    "other": "How many spans or log records each line holds. 512 is the batch an OpenTelemetry SDK sends by default. Only the formatting record per line has batches. Beside other formatting, or beside the signal metrics, where a line holds one collection, a batch is refused."
+    "hash": "sha256-c4f7f7109092",
+    "other": "How many spans or log records each line holds. 512 is the batch an OpenTelemetry SDK sends by default. This works only with the formatting record per line. With any other, and for metrics, where a line holds one collection, it is refused."
   },
   "Detail.format/otlp.body": {
     "description": "The sentence under the body setting of the otlp format, after what it takes.",
-    "hash": "sha256-dfbf231101d0",
-    "other": "What the body of a log record holds. Text is a sentence. Every kind of value gives the seven kinds of value OTLP has in turn - text, a boolean, the whole number 2^53 + 1, a fraction, a list, a map and bytes - and the OpenTelemetry Collector reads them and writes them back unchanged. With large numbers written as JSON numbers, a reader that holds numbers as doubles reads that whole number one less. It shapes log records, and beside signal traces or metrics it is refused."
+    "hash": "sha256-787f70124f77",
+    "other": "What the body of a log record holds. `text` is a sentence. `any-value` gives the seven kinds of value OTLP has in turn - text, a boolean, the whole number 2^53 + 1, a fraction, a list, a map and bytes - and the OpenTelemetry Collector reads them and writes them back unchanged. With large numbers written as JSON numbers, a reader that holds numbers as doubles reads that whole number one less. This is for log records only, and is refused for traces and metrics."
   },
   "Detail.format/otlp.bom": {
     "description": "The sentence under the bom setting of the otlp format, after what it takes.",
@@ -3471,38 +3471,38 @@
   },
   "Detail.format/otlp.depth": {
     "description": "The sentence under the depth setting of the otlp format, after what it takes.",
-    "hash": "sha256-569c03730a30",
-    "other": "How many spans each trace has, each one the child of the one before it. 1 leaves every span without a parent. It shapes spans, and beside signal logs or metrics it is refused."
+    "hash": "sha256-967a56b6b90a",
+    "other": "How many spans each trace has, each one the child of the one before it. 1 leaves every span without a parent. This is for spans only, and is refused for logs and metrics."
   },
   "Detail.format/otlp.empty_envelope": {
     "description": "The sentence under the empty_envelope setting of the otlp format, after what it takes.",
-    "hash": "sha256-36033d02b33f",
-    "other": "Whether the file opens with a line holding a batch with nothing in it, which the OTLP specification asks senders not to write. The file receiver of the OpenTelemetry Collector reads the line and writes nothing for it. Only the formatting record per line has a line to spare, and beside other formatting it is refused."
+    "hash": "sha256-4e0a5af812e6",
+    "other": "Whether the file opens with a line holding a batch with nothing in it, which the OTLP specification asks senders not to write. The file receiver of the OpenTelemetry Collector reads the line and writes nothing for it. This works only with the formatting record per line, and is refused with any other."
   },
   "Detail.format/otlp.end_before_start": {
     "description": "The sentence under the end_before_start setting of the otlp format, after what it takes.",
-    "hash": "sha256-0a13a989796c",
-    "other": "Whether every span is dated with its end before its start, the two times changed places. The OpenTelemetry Collector reads such a span and writes it back unchanged. It shapes spans, and beside signal logs or metrics it is refused."
+    "hash": "sha256-f4b0a6522b67",
+    "other": "Whether every span is dated with its end before its start, the two times changed places. The OpenTelemetry Collector reads such a span and writes it back unchanged. This is for spans only, and is refused for logs and metrics."
   },
   "Detail.format/otlp.enum_encoding": {
     "description": "The sentence under the enum_encoding setting of the otlp format, after what it takes.",
-    "hash": "sha256-428ff808c144",
-    "other": "How the kind of a span, the code of its status, the severity of a log record and the temporality of a sum or a histogram are written. number is what the OTLP specification asks for. name writes names such as SPAN_KIND_SERVER, which the specification forbids. The OpenTelemetry Collector reads them anyway and writes numbers back, and the Rust crate opentelemetry-proto refuses a span written that way."
+    "hash": "sha256-098398f20d80",
+    "other": "How the kind of a span, the code of its status, the severity of a log record and the temporality of a sum or a histogram are written. `number` is what the OTLP specification asks for. `name` writes names such as SPAN_KIND_SERVER, which the specification forbids. The OpenTelemetry Collector reads them anyway and writes numbers back, and the Rust crate opentelemetry-proto refuses a span written that way."
   },
   "Detail.format/otlp.exemplars": {
     "description": "The sentence under the exemplars setting of the otlp format, after what it takes.",
-    "hash": "sha256-01d1085a1875",
-    "other": "Whether the durations of requests name the trace and the span a measurement was taken in, one for each bucket a collection measured in. The file holds no spans, so those ids match nothing in it. Only http.server.request.duration has them, and beside a metric kind without it they are refused."
+    "hash": "sha256-4eda8ec43994",
+    "other": "Whether the durations of requests name the trace and the span a measurement was taken in, one for each bucket a collection measured in. The file holds no spans, so those ids match nothing in it. Only http.server.request.duration has them, and they are refused for the kinds of metrics without it."
   },
   "Detail.format/otlp.formatting": {
     "description": "The sentence under the formatting setting of the otlp format, after what it takes.",
-    "hash": "sha256-2863be35bc52",
-    "other": "How the file is laid out. Record per line puts one batch on each line, which is what the OTLP file exporter writes and the file receiver of the OpenTelemetry Collector reads, and the file name ends in .jsonl. Minified and indented make the whole file one request, the body to post to an OTLP endpoint, and the file name ends in .json. Posted as a body, a file of several lines loses every line after the first in the Collector, and its file receiver reads nothing from an indented file."
+    "hash": "sha256-477ae6ab19e4",
+    "other": "How the file is laid out. `record-per-line` puts one batch on each line, which is what the OTLP file exporter writes and the file receiver of the OpenTelemetry Collector reads, and the file name ends in .jsonl. `minified` and `indented` make the whole file one request, the body to post to an OTLP endpoint, and the file name ends in .json. A file of several lines posted as a body loses every line after the first in the Collector, and its file receiver reads nothing from an `indented` file."
   },
   "Detail.format/otlp.id_encoding": {
     "description": "The sentence under the id_encoding setting of the otlp format, after what it takes.",
-    "hash": "sha256-e9a63bebedc7",
-    "other": "How trace and span ids are written. hex is what the OTLP specification asks for. Upper-case hex writes the same digits in capitals, which the specification allows, and the OpenTelemetry Collector writes them back in lower case. base64 writes them the way the JSON mapping of protobuf writes bytes, which the specification forbids - the file receiver of the Collector drops every batch that holds an id without a word and its HTTP receiver answers 400. A reader built on the protobuf library reads base64 ids right and hex ids as something else."
+    "hash": "sha256-ab9f41cc79ac",
+    "other": "How trace and span ids are written. `hex` is what the OTLP specification asks for. `upper-hex` writes the same digits in capitals, which the specification allows, and the OpenTelemetry Collector writes them back in lower case. `base64` writes them the way the JSON mapping of protobuf writes bytes, which the specification forbids - the file receiver of the Collector drops every batch that holds an id without a word and its HTTP receiver answers 400. A reader built on the protobuf library reads base64 ids right and hex ids as something else."
   },
   "Detail.format/otlp.interval": {
     "description": "The sentence under the interval setting of the otlp format, after what it takes.",
@@ -3511,38 +3511,38 @@
   },
   "Detail.format/otlp.key_case": {
     "description": "The sentence under the key_case setting of the otlp format, after what it takes.",
-    "hash": "sha256-580a9580e01d",
-    "other": "How the keys of the file are written. camelCase is what the OTLP specification asks for, such as traceId. snake_case writes the names the .proto files give the fields, such as trace_id, which the specification calls not valid. The OpenTelemetry Collector reads them and writes camelCase back, and the Rust crate opentelemetry-proto refuses the file."
+    "hash": "sha256-604da79292a3",
+    "other": "How the keys of the file are written. `camel` is what the OTLP specification asks for, such as traceId. `snake` writes the names the .proto files give the fields, such as trace_id, which the specification calls not valid. The OpenTelemetry Collector reads them and writes camelCase back, and the Rust crate opentelemetry-proto refuses the file."
   },
   "Detail.format/otlp.large_numbers": {
     "description": "The sentence under the large_numbers setting of the otlp format, after what it takes.",
-    "hash": "sha256-da573f0e1080",
-    "other": "How times and the other numbers of 64 bits are written. text is what the OTLP specification asks a writer for, such as \"1785585600000000000\". number writes them as JSON numbers, which a reader is told to take as well, and the OpenTelemetry Collector does. A reader that holds every JSON number as a double, as JavaScript does, gets every time to the nearest 256 nanoseconds."
+    "hash": "sha256-4f88f2b7840b",
+    "other": "How times and the other numbers of 64 bits are written. `text` is what the OTLP specification asks a writer for, such as \"1785585600000000000\". `number` writes them as JSON numbers, which a reader is told to take as well, and the OpenTelemetry Collector does. A reader that holds every JSON number as a double, as JavaScript does, gets every time to the nearest 256 nanoseconds."
   },
   "Detail.format/otlp.level_mix": {
     "description": "The sentence under the level_mix setting of the otlp format, after what it takes.",
-    "hash": "sha256-013335bf03aa",
-    "other": "Which severities the log records carry. Realistic is mostly INFO with some of the others. It shapes log records, and beside signal traces or metrics it is refused."
+    "hash": "sha256-1a88ad2a46dd",
+    "other": "Which severities the log records carry. `realistic` is mostly INFO with some of the others. This is for log records only, and is refused for traces and metrics."
   },
   "Detail.format/otlp.metric_kind": {
     "description": "The sentence under the metric_kind setting of the otlp format, after what it takes.",
-    "hash": "sha256-a10ffb3ec979",
-    "other": "Which metrics the file holds. gauge writes jvm.cpu.recent_utilization and shop.orders.pending, sum writes jvm.cpu.time, jvm.class.loaded and jvm.memory.used, histogram writes http.server.request.duration in the buckets the OpenTelemetry conventions name, exponential histogram writes jvm.gc.duration in buckets that double every eight, and summary writes http.server.requests as three percentiles, the way Micrometer writes a timer. mixed writes all of them. gauge and sum each hold whole numbers and fractions."
+    "hash": "sha256-6342731b2581",
+    "other": "Which metrics the file holds. `gauge` writes jvm.cpu.recent_utilization and shop.orders.pending, `sum` writes jvm.cpu.time, jvm.class.loaded and jvm.memory.used, `histogram` writes http.server.request.duration in the buckets the OpenTelemetry conventions name, `exponential-histogram` writes jvm.gc.duration in buckets that double every eight, and `summary` writes http.server.requests as three percentiles, the way Micrometer writes a timer. `mixed` writes all of them. `gauge` and `sum` each hold whole numbers and fractions."
   },
   "Detail.format/otlp.non_finite": {
     "description": "The sentence under the non_finite setting of the otlp format, after what it takes.",
-    "hash": "sha256-9982e6fbd68c",
-    "other": "Whether jvm.cpu.recent_utilization reports values that are not numbers: NaN in the second of every four collections, and Infinity and -Infinity in turn in the fourth, written as text the way the JSON mapping of protobuf writes them. The OpenTelemetry Collector reads them and writes them back unchanged. Beside a metric kind without that gauge it is refused."
+    "hash": "sha256-6f9984ed5239",
+    "other": "Whether jvm.cpu.recent_utilization reports values that are not numbers: NaN in the second of every four collections, and Infinity and -Infinity in turn in the fourth, written as text the way the JSON mapping of protobuf writes them. The OpenTelemetry Collector reads them and writes them back unchanged. It is refused for the kinds of metrics without that gauge."
   },
   "Detail.format/otlp.rate": {
     "description": "The sentence under the rate setting of the otlp format, after what it takes.",
-    "hash": "sha256-7e71b4f3b48f",
-    "other": "How many traces or log records begin each second. Metrics are collected every interval instead, and beside signal metrics a rate is refused."
+    "hash": "sha256-ccb2238e2edc",
+    "other": "How many traces or log records begin each second. Metrics are collected every interval instead, so a rate is refused for them."
   },
   "Detail.format/otlp.signal": {
     "description": "The sentence under the signal setting of the otlp format, after what it takes.",
-    "hash": "sha256-5d461667592e",
-    "other": "Which kind of telemetry the file holds. traces writes spans, logs writes log records and metrics writes the measurements of a service, collected every interval. A file holds one kind, as the OTLP file format asks."
+    "hash": "sha256-69ce1769eacf",
+    "other": "Which kind of telemetry the file holds. `traces` writes spans, `logs` writes log records and `metrics` writes the measurements of a service, collected every interval. A file holds one kind, as the OTLP file format asks."
   },
   "Detail.format/otlp.start": {
     "description": "The sentence under the start setting of the otlp format, after what it takes.",
@@ -3551,28 +3551,28 @@
   },
   "Detail.format/otlp.status_mix": {
     "description": "The sentence under the status_mix setting of the otlp format, after what it takes.",
-    "hash": "sha256-bb5ae4b2ee09",
-    "other": "Which response codes the requests end with. A code of 500 or above marks its span as an error, as the HTTP conventions of OpenTelemetry ask, and every other code leaves the status unset. It shapes spans, and beside signal logs or metrics it is refused."
+    "hash": "sha256-9cb5b1d8a654",
+    "other": "Which response codes the requests end with. A code of 500 or above marks its span as an error, as the HTTP conventions of OpenTelemetry ask, and every other code leaves the status unset. This is for spans only, and is refused for logs and metrics."
   },
   "Detail.format/otlp.temporality": {
     "description": "The sentence under the temporality setting of the otlp format, after what it takes.",
-    "hash": "sha256-fbcdfaa5a468",
-    "other": "Whether a sum or a histogram counts everything since the service started or only what came since the collection before. cumulative is what an SDK sends by default. delta leaves jvm.memory.used cumulative, as the delta setting of an SDK does. Beside the metric kind gauge or summary it is refused."
+    "hash": "sha256-20cc5c6ac307",
+    "other": "Whether a sum or a histogram counts everything since the service started or only what came since the collection before. `cumulative` is what an SDK sends by default. `delta` still counts jvm.memory.used from the start, as an SDK does. This is refused for the metric kinds that add nothing up, a gauge and a summary."
   },
   "Detail.format/otlp.time_order": {
     "description": "The sentence under the time_order setting of the otlp format, after what it takes.",
-    "hash": "sha256-a689a5471709",
-    "other": "Whether every trace, log record or collection is dated later than the one before it. Out of order swaps the times of every two neighbours, so every second one is dated before the one in front of it. The specification of the OTLP file promises no order, and the OpenTelemetry Collector reads the file and writes it back unchanged. What the system storing the data does with what comes late is the question this file asks."
+    "hash": "sha256-492283a2d8b5",
+    "other": "Whether every trace, log record or collection is dated later than the one before it. `out-of-order` swaps the times of every two neighbours, so every second one is dated before the one in front of it. The specification of the OTLP file promises no order, and the OpenTelemetry Collector reads the file and writes it back unchanged. Use it to see what the system that stores the data does with entries that come late."
   },
   "Detail.format/otlp.trace_context": {
     "description": "The sentence under the trace_context setting of the otlp format, after what it takes.",
-    "hash": "sha256-918e5211764c",
-    "other": "Whether every log record names the trace and the span it was written in. The file holds no spans, so those ids match nothing in it. It shapes log records, and beside signal traces or metrics it is refused."
+    "hash": "sha256-f0c2c2cb6d91",
+    "other": "Whether every log record names the trace and the span it was written in. The file holds no spans, so those ids match nothing in it. This is for log records only, and is refused for traces and metrics."
   },
   "Detail.format/parquet.compression": {
     "description": "The sentence under the compression setting of the parquet format, after what it takes.",
-    "hash": "sha256-3797ae2853ce",
-    "other": "Which compression the file uses, so a program without it cannot read the file. The data does not get smaller, because the file has to come out at exactly the size you ask for."
+    "hash": "sha256-4f1ee6d0e3f0",
+    "other": "Which compression the file uses. A program that does not know it cannot read the file. The data does not get smaller, because the file has to come out at exactly the size you ask for."
   },
   "Detail.format/parquet.dictionary": {
     "description": "The sentence under the dictionary setting of the parquet format, after what it takes.",
@@ -3586,13 +3586,13 @@
   },
   "Detail.format/parquet.letters": {
     "description": "The sentence under the letters setting of the parquet format, after what it takes.",
-    "hash": "sha256-6b86f55ff331",
-    "other": "Which letters the names, cities and notes are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
+    "hash": "sha256-101f2ef9ab72",
+    "other": "Which letters the names, cities and notes are written in. `ascii` is plain English letters. `international` adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
   },
   "Detail.format/parquet.nulls": {
     "description": "The sentence under the nulls setting of the parquet format, after what it takes.",
-    "hash": "sha256-934c7dc2d87e",
-    "other": "How many rows have no city and how many no score. some is one row in four, all leaves both columns with no value at all, and none fills every row."
+    "hash": "sha256-e6bf2402da46",
+    "other": "How many rows have no city and how many no score. `some` is one row in four, `all` leaves both columns without a single value, and `none` fills every row."
   },
   "Detail.format/parquet.pitfall": {
     "description": "The sentence under the pitfall setting of the parquet format, after what it takes.",
@@ -3601,13 +3601,13 @@
   },
   "Detail.format/parquet.timestamp_type": {
     "description": "The sentence under the timestamp_type setting of the parquet format, after what it takes.",
-    "hash": "sha256-267007163cf7",
-    "other": "How the date and time in the column named created is stored. int96 is the old way of Spark, Hive and Impala, and nothing in the file says that it is a time."
+    "hash": "sha256-0d58319faede",
+    "other": "How the date and time in the column named created is stored. `int96` is the old way of Spark, Hive and Impala, and nothing in the file says that it is a time."
   },
   "Detail.format/pdf.attachment_format": {
     "description": "The sentence under the attachment_format setting of the pdf format, after what it takes.",
-    "hash": "sha256-e9cf709eafb4",
-    "other": "The format of the attached files. A pdf carries a pdf too, which carries nothing itself."
+    "hash": "sha256-caf3ecb5c085",
+    "other": "The format of the attached files. An attached PDF has no attachments of its own."
   },
   "Detail.format/pdf.attachment_size": {
     "description": "The sentence under the attachment_size setting of the pdf format, after what it takes.",
@@ -3616,8 +3616,8 @@
   },
   "Detail.format/pdf.attachments": {
     "description": "The sentence under the attachments setting of the pdf format, after what it takes.",
-    "hash": "sha256-5edc9c14b24c",
-    "other": "How many files the document carries, listed in the attachments panel of a reader. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe."
+    "hash": "sha256-ab53283362ee",
+    "other": "How many files are attached to the document. A reader lists them in its attachments panel. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe."
   },
   "Detail.format/pdf.author": {
     "description": "The sentence under the author setting of the pdf format, after what it takes.",
@@ -3626,23 +3626,23 @@
   },
   "Detail.format/pdf.blank_pages": {
     "description": "The sentence under the blank_pages setting of the pdf format, after what it takes.",
-    "hash": "sha256-1289639f518f",
-    "other": "Pages that show nothing - no heading, no text and no label. All leaves every page blank. Even leaves every second page blank, starting with page 2, the way one-sided sheets come out of a two-sided scan. Last leaves the final page blank. A blank page keeps its paper size and orientation, and with content scan it is the picture of an empty sheet. The manifest lists the blank pages as blank_page_numbers. Even and last need at least two pages."
+    "hash": "sha256-7e32788e1d31",
+    "other": "Pages that show nothing - no heading, no text and no label. `all` leaves every page blank. `even` leaves every second page blank, starting with page 2, the way one-sided sheets come out of a two-sided scan. `last` leaves the final page blank. A blank page keeps its paper size and orientation, and in a scanned document it is the picture of an empty sheet. The manifest lists the blank pages as blank_page_numbers. `even` and `last` need at least two pages."
   },
   "Detail.format/pdf.bookmarks": {
     "description": "The sentence under the bookmarks setting of the pdf format, after what it takes.",
-    "hash": "sha256-6dc10157a37b",
-    "other": "Bookmarks a reader lists beside the pages. Pages gives one bookmark a page, named Page 1, Page 2 and so on, and asks the reader to open with the list showing."
+    "hash": "sha256-c81e3ebfdb2a",
+    "other": "Bookmarks a reader lists beside the pages. `pages` gives one bookmark a page, named Page 1, Page 2 and so on, and asks the reader to open with the list showing."
   },
   "Detail.format/pdf.compression": {
     "description": "The sentence under the compression setting of the pdf format, after what it takes.",
-    "hash": "sha256-d35593e06203",
-    "other": "Compresses what the pages show, the way most PDF writers do. A page of text takes about a third of its size with none, and a scanned page of A4 about 20 KB instead of 484 KB. Attached files and pictures stay as they are. Fast leaves pages a few percent larger than default, and best is almost the same as default. The smallest size you can ask for allows for the longest page any seed can draw, so it is 20 to 40 bytes a page above what one particular file needs."
+    "hash": "sha256-8487d65eda4e",
+    "other": "Compresses what the pages show, the way most PDF writers do. A page of text then takes about a third of the space, and a scanned page of A4 about 20 KB instead of 484 KB. Attached files and pictures stay as they are. `fast` leaves pages a few percent larger than `default`, and `best` leaves them almost the same. The smallest size you can ask for has room for the longest page, so it can be 20 to 40 bytes a page more than your file needs."
   },
   "Detail.format/pdf.content": {
     "description": "The sentence under the content setting of the pdf format, after what it takes.",
-    "hash": "sha256-6b96e2e1e81f",
-    "other": "What every page shows under its heading. Text is lines of words. Table is items with a quantity, a unit price and an amount, and the total of the page under them. Print test is patches of the four printer inks and of red, green and blue, a ramp of greys, lines from 2 pt down to 0.1 pt and text from 6 pt to 12 pt, with a mark at each corner of the page. Scan is a black and white picture of a printed page at 200 dpi, with its heading, lines of words and label, and no text a reader can select. The manifest lists the words as ocr_text, so a test can check what OCR reads. Links, form fields and pictures are drawn over the scan, so their words can still be selected. A scanned page of A4 is 484 KB with compression none and about 20 KB compressed. A page with little room shows fewer rows or parts, down to none."
+    "hash": "sha256-f952038771d2",
+    "other": "What every page shows under its heading. `text` is lines of words. `table` is items with a quantity, a unit price and an amount, and the total of the page under them. `print-test` is patches of the four printer inks and of red, green and blue, a ramp of greys, lines from 2 pt down to 0.1 pt and text from 6 pt to 12 pt, with a mark at each corner of the page. `scan` is a black and white picture of a printed page at 200 dpi, with its heading, lines of words and label, and no text a reader can select. The manifest lists the words as ocr_text, so a test can check what OCR reads. Links, form fields and pictures are drawn over the scan, so their words can still be selected. A scanned page of A4 is 484 KB without compression and about 20 KB with it. A page with little room shows fewer rows or parts, down to none."
   },
   "Detail.format/pdf.created": {
     "description": "The sentence under the created setting of the pdf format, after what it takes.",
@@ -3656,18 +3656,18 @@
   },
   "Detail.format/pdf.encryption": {
     "description": "The sentence under the encryption setting of the pdf format, after what it takes.",
-    "hash": "sha256-94f1286d953d",
-    "other": "Locks the document the way PDF writers do. A reader asks for the password before it shows anything, unless the password is left empty. RC4 is the old method every reader opens, and AES needs PDF 1.7. A locked document from this tool is a fixture rather than protection - the key comes from the run seed, so the same recipe gives the same document on any machine, and the passwords are written into the manifest beside it."
+    "hash": "sha256-f9598be3f34c",
+    "other": "Locks the document the way PDF writers do. A reader asks for the password before it shows anything, unless the password is left empty. RC4 is the old method every reader opens, and AES needs PDF 1.7. The lock is for testing and not for protection - the key comes from the seed of the run, so the same recipe gives the same document on any computer, and the passwords are written into the manifest beside it."
   },
   "Detail.format/pdf.form_fields": {
     "description": "The sentence under the form_fields setting of the pdf format, after what it takes.",
-    "hash": "sha256-90d5d344492e",
-    "other": "Empty form fields on the first page, for a person or a test to fill in. Each kind gives one field: text to type in, checkbox to tick, radio to pick A or B, choice to pick from a list, signature to sign in. All gives one of each. The signature field is empty and holds no signature."
+    "hash": "sha256-64a56f16589b",
+    "other": "Empty form fields on the first page, for a person or a test to fill in. Each kind gives one field: `text` to type in, `checkbox` to tick, `radio` to pick A or B, `choice` to pick from a list, `signature` to sign in. `all` gives one of each. The signature field is empty and holds no signature."
   },
   "Detail.format/pdf.images": {
     "description": "The sentence under the images setting of the pdf format, after what it takes.",
-    "hash": "sha256-34fe94b44317",
-    "other": "A picture on every page that is not blank, between the heading and what the page shows. Jpg stores it as a JPEG and png as the compressed rows of a PNG. It is the same picture of 360 by 240 pixels in every file, drawn up to 120 pt tall and smaller on a page with little room."
+    "hash": "sha256-9fbdf515c22c",
+    "other": "A picture on every page that is not blank, between the heading and what the page shows. `jpg` stores it as a JPEG and `png` as the compressed rows of a PNG. It is the same picture of 360 by 240 pixels in every file, drawn up to 120 pt tall and smaller on a page with little room."
   },
   "Detail.format/pdf.keywords": {
     "description": "The sentence under the keywords setting of the pdf format, after what it takes.",
@@ -3676,18 +3676,18 @@
   },
   "Detail.format/pdf.links": {
     "description": "The sentence under the links setting of the pdf format, after what it takes.",
-    "hash": "sha256-24d7eaaba2d3",
-    "other": "Links a person can click. Internal puts a Next page link under the heading of every page that is not blank, and needs at least two pages. On the last page it leads back to the first, unless that page is blank. External puts a link to https://example.com/ on the first page, which a reader may ask about before it opens a browser. Both does the two."
+    "hash": "sha256-2e41cef5f0ec",
+    "other": "Links a person can click. `internal` puts a Next page link under the heading of every page that is not blank, and needs at least two pages. On the last page it leads back to the first, unless that page is blank. `external` puts a link to https://example.com/ on the first page, which a reader may ask about before it opens a browser. `both` does the two."
   },
   "Detail.format/pdf.modified": {
     "description": "The sentence under the modified setting of the pdf format, after what it takes.",
-    "hash": "sha256-67960ecb9bad",
-    "other": "When the document says it was last changed, written the same way as created. Left empty, the document has no such date."
+    "hash": "sha256-0f7a61239a8c",
+    "other": "When the document says it was last changed, written the same way as the date it was created. Left empty, the document has no such date."
   },
   "Detail.format/pdf.orientation": {
     "description": "The sentence under the orientation setting of the pdf format, after what it takes.",
-    "hash": "sha256-e3b372e39fb9",
-    "other": "Whether pages stand upright or lie wide. Mixed alternates the two, starting upright, and needs at least two pages."
+    "hash": "sha256-632a2b892d86",
+    "other": "Whether pages stand upright or lie wide. `mixed` alternates the two, starting upright, and needs at least two pages."
   },
   "Detail.format/pdf.owner_password": {
     "description": "The sentence under the owner_password setting of the pdf format, after what it takes.",
@@ -3696,8 +3696,8 @@
   },
   "Detail.format/pdf.page_size": {
     "description": "The sentence under the page_size setting of the pdf format, after what it takes.",
-    "hash": "sha256-5bac95d9b758",
-    "other": "The paper size every page uses. Mixed goes through a4, letter, legal, a3 and a5 in turn, one a page, and needs at least two pages."
+    "hash": "sha256-1cd7500ac552",
+    "other": "The paper size every page uses. `mixed` goes through `a4`, `letter`, `legal`, `a3` and `a5` in turn, one a page, and needs at least two pages."
   },
   "Detail.format/pdf.pages": {
     "description": "The sentence under the pages setting of the pdf format, after what it takes.",
@@ -3711,18 +3711,18 @@
   },
   "Detail.format/pdf.pdf_version": {
     "description": "The sentence under the pdf_version setting of the pdf format, after what it takes.",
-    "hash": "sha256-3327bd11db00",
-    "other": "The version written at the start of the file. AES encryption needs 1.7. Otherwise nothing else changes, because the rest of the document uses nothing newer than 1.4."
+    "hash": "sha256-f55718e466d5",
+    "other": "The version written at the start of the file. AES encryption needs `1.7`. Otherwise nothing else changes, because the rest of the document uses nothing newer than `1.4`."
   },
   "Detail.format/pdf.permissions": {
     "description": "The sentence under the permissions setting of the pdf format, after what it takes.",
-    "hash": "sha256-adef080a806c",
-    "other": "What a reader lets a person do once the document is open. No printing stops printing, no copying stops copying text and pictures out, no editing stops changes to pages, notes and form fields, and none stops all three. They need an owner password. A reader decides itself whether to honour them, and some do not."
+    "hash": "sha256-e287889d265e",
+    "other": "What a reader lets a person do once the document is open. `no-print` stops printing, `no-copy` stops copying text and pictures out, `no-edit` stops changes to pages, notes and form fields, and `none` stops all three. They need an owner password. A reader decides itself whether to honour them, and some do not."
   },
   "Detail.format/pdf.producer": {
     "description": "The sentence under the producer setting of the pdf format, after what it takes.",
-    "hash": "sha256-d38b44bea162",
-    "other": "The program the document says turned it into a PDF."
+    "hash": "sha256-cd169aa08094",
+    "other": "The program that saved the document as a PDF, as the document says."
   },
   "Detail.format/pdf.rotate": {
     "description": "The sentence under the rotate setting of the pdf format, after what it takes.",
@@ -3776,8 +3776,8 @@
   },
   "Detail.format/pptx.slides": {
     "description": "The sentence under the slides setting of the pptx format, after what it takes.",
-    "hash": "sha256-b62241b390bf",
-    "other": "How many slides the presentation holds. The rest of the size you asked for is carried by a part of the package that is not shown."
+    "hash": "sha256-1c1342b93d6d",
+    "other": "How many slides the presentation holds. The rest of the size you asked for is filled by a part of the file that nobody sees."
   },
   "Detail.format/ps1.bom": {
     "description": "The sentence under the bom setting of the ps1 format, after what it takes.",
@@ -3796,28 +3796,28 @@
   },
   "Detail.format/ps1.interaction": {
     "description": "The sentence under the interaction setting of the ps1 format, after what it takes.",
-    "hash": "sha256-f0f1f6e25ad3",
-    "other": "What the script waits for before it goes on: the Enter key, a name to be typed, or an answer, yes or no. A parameter has to be given when the script is started. With nobody to answer, as in CI with -NonInteractive, all of these end with an error and exit code 1."
+    "hash": "sha256-197951a260af",
+    "other": "What the script waits for before it goes on - the Enter key, a name to be typed, or an answer, yes or no. `parameter` has to be given when the script is started. With nobody to answer, as in CI with -NonInteractive, all of these end with an error and exit code 1."
   },
   "Detail.format/ps1.letters": {
     "description": "The sentence under the letters setting of the ps1 format, after what it takes.",
-    "hash": "sha256-91c410d90b81",
-    "other": "Which letters the customers and cities are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
+    "hash": "sha256-67baa0c7ce82",
+    "other": "Which letters the customers and cities are written in. `ascii` is plain English letters. `international` adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
   },
   "Detail.format/ps1.line_ending": {
     "description": "The sentence under the line_ending setting of the ps1 format, after what it takes.",
-    "hash": "sha256-44ea5b973e43",
-    "other": "How each line ends. PowerShell reads both on every system. Choose lf for a script saved on Linux or macOS."
+    "hash": "sha256-c3469f3d85de",
+    "other": "How each line ends. PowerShell reads both on every system. Choose `lf` for a script saved on Linux or macOS."
   },
   "Detail.format/ps1.pitfall": {
     "description": "The sentence under the pitfall setting of the ps1 format, after what it takes.",
-    "hash": "sha256-29c1836d9b37",
-    "other": "One thing that makes a script fail or that a scanner may miss. The script stays harmless. An unclosed brace stops PowerShell before the first line. An unknown command and an error that is thrown stop it halfway with exit code 1. A long dash in UTF-8 without a byte order mark breaks the script in Windows PowerShell 5.1 and not in PowerShell 7. A broken signature matters where only signed scripts may run."
+    "hash": "sha256-f9819e65042b",
+    "other": "One thing that makes a script fail or that a scanner may miss. The script stays harmless. `unclosed-brace` stops PowerShell before the first line. `unknown-command` and `throws` stop it halfway with exit code 1. `long-dash` in UTF-8 without a byte order mark breaks the script in Windows PowerShell 5.1 and not in PowerShell 7. `broken-signature` matters where only signed scripts may run."
   },
   "Detail.format/ps1.requires": {
     "description": "The sentence under the requires setting of the ps1 format, after what it takes.",
-    "hash": "sha256-14e445eb0984",
-    "other": "What the script asks for in its #Requires line. PowerShell does not start a script that asks for something this computer does not have. PowerShell 7 keeps Windows PowerShell 5.1 out, administrator rights are checked on Windows only, and nothing starts a script that asks for PowerShell 99, which does not exist."
+    "hash": "sha256-1cff0f835356",
+    "other": "What the script asks for in its #Requires line. PowerShell does not start a script that asks for something this computer does not have. `powershell-7` keeps Windows PowerShell 5.1 out, `administrator` is checked on Windows only, and a script with `newer-version` starts nowhere."
   },
   "Detail.format/ps1.run_seconds": {
     "description": "The sentence under the run_seconds setting of the ps1 format, after what it takes.",
@@ -3826,18 +3826,18 @@
   },
   "Detail.format/ps1.streams": {
     "description": "The sentence under the streams setting of the ps1 format, after what it takes.",
-    "hash": "sha256-a818f4dc24ab",
-    "other": "Where the script writes. With output only it prints ordinary lines. Every stream adds an error, a warning, a verbose line, an information line and a line for the screen, so you can see which of them your tool keeps. The error does not stop the script."
+    "hash": "sha256-21e397a5d018",
+    "other": "Where the script writes. With `output` it prints ordinary lines. `all` adds an error, a warning, a verbose line, an information line and a line for the screen, so you can see which of them your tool keeps. The error does not stop the script."
   },
   "Detail.format/rtf.characters": {
     "description": "The sentence under the characters setting of the rtf format, after what it takes.",
-    "hash": "sha256-a66dbdb2f6f9",
-    "other": "Whether the document carries text outside ASCII. international adds paragraphs in Polish, Russian, Japanese and Arabic, the Arabic right to left, and one with emoji, a letter written as two code points, the three characters RTF escapes and the ones it names, such as the dashes and the quotes. A program without a Japanese or Arabic font shows boxes in their place."
+    "hash": "sha256-8bee0fb51b63",
+    "other": "Whether the document carries text outside ASCII. `international` adds paragraphs in Polish, Russian, Japanese and Arabic, the Arabic right to left, and one with emoji, a letter written as two code points, the three characters RTF escapes and the ones it names, such as the dashes and the quotes. A program without a Japanese or Arabic font shows boxes in their place."
   },
   "Detail.format/rtf.elements": {
     "description": "The sentence under the elements setting of the rtf format, after what it takes.",
-    "hash": "sha256-b0177e3841f3",
-    "other": "Which parts the document uses. basic is headings, paragraphs with bold and italic words, lists, tables and indented quotes. every adds document properties, a page header and footer, a footnote, a comment, hidden text, a link, a bookmark, a group every reader has to skip, a word no reader knows and line, tab, page and section breaks, and each part says where it is. Tika returns the most of them, the header, the footer and the comment among them. LibreOffice, striprtf and RichEdit return the hidden text as text, RichEdit with the address of the link, and pandoc returns the footnote and leaves the hidden text out."
+    "hash": "sha256-caf44451e24e",
+    "other": "Which parts the document uses. `basic` is headings, paragraphs with bold and italic words, lists, tables and indented quotes. `every` adds document properties, a page header and footer, a footnote, a comment, hidden text, a link, a bookmark, a group every reader has to skip, a word no reader knows and line, tab, page and section breaks, and each part says where it is. Tika returns the most of them, the header, the footer and the comment among them. LibreOffice, striprtf and RichEdit return the hidden text as text, RichEdit with the address of the link, and pandoc returns the footnote and leaves the hidden text out."
   },
   "Detail.format/rtf.inline": {
     "description": "The sentence under the inline setting of the rtf format, after what it takes.",
@@ -3856,8 +3856,8 @@
   },
   "Detail.format/rtf.links": {
     "description": "The sentence under the links setting of the rtf format, after what it takes.",
-    "hash": "sha256-9e3ca1ff09e6",
-    "other": "How many links the document carries, each a HYPERLINK field in a paragraph of its own, above the pictures and the blocks. They go through 17 kinds in turn and then repeat - a link to a bookmark in the document, relative, to the folder above, from the root, absolute with a query and a fragment, absolute with a location, http, without a scheme, percent encoded, an international domain, a port, mailto:, tel:, ftp:, a new window, a screen tip and data: - and the text of each says which it is. Every address is on a domain kept for examples. LibreOffice turns the link without a scheme into a file:// address and rewrites the relative ones from where it saves the document. pandoc 3.12 leaves the bookmark link without an address, pandoc 3.1 and 3.7 drop every link with its text, and RichEdit returns the address of each link in front of its text. LibreOffice took over 11 minutes over a million links. The catalogue of every part has one link of its own, which this does not count."
+    "hash": "sha256-f568141b5ddc",
+    "other": "How many links the document has, each a HYPERLINK field in a paragraph of its own, above the pictures and the blocks. They go through 17 kinds in turn and then repeat - a link to a bookmark in the document, relative, to the folder above, from the root, absolute with a query and a fragment, absolute with a location, http, without a scheme, percent encoded, an international domain, a port, mailto:, tel:, ftp:, a new window, a screen tip and data: - and the text of each says which it is. Every address is on a domain kept for examples. LibreOffice turns the link without a scheme into a file:// address and rewrites the relative ones from where it saves the document. pandoc 3.12 leaves the bookmark link without an address, pandoc 3.1 and 3.7 drop every link with its text, and RichEdit returns the address of each link in front of its text. LibreOffice took over 11 minutes over a million links. The catalogue of every part has one link of its own, which this does not count."
   },
   "Detail.format/rtf.nesting": {
     "description": "The sentence under the nesting setting of the rtf format, after what it takes.",
@@ -3866,13 +3866,13 @@
   },
   "Detail.format/rtf.picture_data": {
     "description": "The sentence under the picture_data setting of the rtf format, after what it takes.",
-    "hash": "sha256-3f4349029862",
-    "other": "How the bytes of each picture are written, which changes nothing while the document has no pictures. hex writes them as text, twice as large, the way LibreOffice writes them. binary writes them as they are, so the document is no longer text, and a program that counts braces or reads it as text loses its place. pandoc changes the line ends inside a binary picture, so no png comes out whole, and it can lose the text after the picture or refuse the whole document. LibreOffice, Tika and RichEdit read both."
+    "hash": "sha256-ccf7c54d835f",
+    "other": "How the bytes of each picture are written, which changes nothing while the document has no pictures. `hex` writes them as text, twice as large, the way LibreOffice writes them. `binary` writes them as they are, so the document is no longer text, and a program that counts braces or reads it as text loses its place. pandoc changes the line ends inside a binary picture, so no png comes out whole, and it can lose the text after the picture or refuse the whole document. LibreOffice, Tika and RichEdit read both."
   },
   "Detail.format/rtf.text_encoding": {
     "description": "The sentence under the text_encoding setting of the rtf format, after what it takes.",
-    "hash": "sha256-3daac818c4c7",
-    "other": "How the letters outside ASCII are written, which changes nothing while the characters are ascii. unicode writes each one as a number with a question mark after it for a reader that does not know numbers. Unicode and code page also puts the letter in the code page of its font after the number, two bytes for Japanese, the way Word writes it. Code page writes only the code page bytes, and the emoji still as numbers, since no code page holds them. literal writes the question mark as a plain character. LibreOffice, Tika and the RichEdit control of Windows read all four. pandoc shows code page text in the wrong letters. pandoc before 3.13 also drops the character after every letter written literal, and pandoc 3.1 and 3.7 drop the emoji in all four. striprtf returns an emoji as two halves, which Python refuses to write as UTF-8."
+    "hash": "sha256-c537887eaa14",
+    "other": "How the letters outside ASCII are written, which changes nothing while the characters are `ascii`. `unicode` writes each one as a number with a question mark after it for a reader that does not know numbers. `both` also puts the letter in the code page of its font after the number, two bytes for Japanese, the way Word writes it. `codepage` writes only the code page bytes, and the emoji still as numbers, since no code page holds them. `literal` writes the question mark as a plain character. LibreOffice, Tika and the RichEdit control of Windows read all four. pandoc shows code page text in the wrong letters. pandoc before 3.13 also drops the character after every `literal` letter, and pandoc 3.1 and 3.7 drop the emoji in all four. striprtf returns an emoji as two halves, which Python refuses to write as UTF-8."
   },
   "Detail.format/srt.bom": {
     "description": "The sentence under the bom setting of the srt format, after what it takes.",
@@ -3891,23 +3891,23 @@
   },
   "Detail.format/srt.letters": {
     "description": "The sentence under the letters setting of the srt format, after what it takes.",
-    "hash": "sha256-1d090622878b",
-    "other": "Which letters the subtitles are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
+    "hash": "sha256-aeb98a533e54",
+    "other": "Which letters the subtitles are written in. `ascii` is plain English letters. `international` adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
   },
   "Detail.format/srt.line_ending": {
     "description": "The sentence under the line_ending setting of the srt format, after what it takes.",
-    "hash": "sha256-98192d31e13d",
-    "other": "How each line ends. SubRip is a Windows program and writes crlf, and other programs often write lf."
+    "hash": "sha256-a19b9264a7c8",
+    "other": "How each line ends. SubRip is a Windows program and writes `crlf`, and other programs often write `lf`."
   },
   "Detail.format/srt.pitfall": {
     "description": "The sentence under the pitfall setting of the srt format, after what it takes.",
-    "hash": "sha256-0fa7098df91e",
-    "other": "One thing readers of subtitles disagree about, in the first subtitles of the file. Subtitles without numbers have none in the whole file, which ffmpeg refuses, and times past 99 hours start the whole file at the hundredth hour. At an empty line inside a subtitle some readers end it, and ffmpeg leaves out a subtitle without text."
+    "hash": "sha256-d830f8f3aa9d",
+    "other": "One thing readers of subtitles disagree about, in the first subtitles of the file. `no-numbers` leaves the numbers out of the whole file, which ffmpeg refuses, and `past-99-hours` starts the whole file at the hundredth hour. With `empty-line` some readers end the subtitle there, and ffmpeg leaves out `empty-cue`."
   },
   "Detail.format/srt.tags": {
     "description": "The sentence under the tags setting of the srt format, after what it takes.",
-    "hash": "sha256-7dc4fc01afc8",
-    "other": "Which markup the first line of every subtitle carries. Styles and colour are italics, bold, underline and a colour in turn, and position on the screen puts the subtitle at a place of the picture with {\\an8}. A player that does not know the markup shows it as text."
+    "hash": "sha256-615bf9c087c9",
+    "other": "Which markup the first line of every subtitle carries. `basic` is italics, bold, underline and a colour in turn, and `position` puts the subtitle at a place of the picture with {\\an8}. A player that does not know the markup shows it as text."
   },
   "Detail.format/svg.background": {
     "description": "The sentence under the background setting of the svg format, after what it takes.",
@@ -3946,18 +3946,18 @@
   },
   "Detail.format/targz.compression": {
     "description": "The sentence under the compression setting of the targz format, after what it takes.",
-    "hash": "sha256-82bb36e51fe2",
-    "other": "How hard the files inside are squeezed. The archive still comes out the size you asked for - what changes is how much of it is real content and how much is padding."
+    "hash": "sha256-58c7663e87ec",
+    "other": "How hard the files inside are compressed. The archive still comes out the size you asked for - what changes is how much of it is real content and how much is padding."
   },
   "Detail.format/targz.depth": {
     "description": "The sentence under the depth setting of the targz format, after what it takes.",
-    "hash": "sha256-485a554d4ae5",
-    "other": "How many directories deep the files inside sit. 0 puts them all at the top."
+    "hash": "sha256-76f6473f8583",
+    "other": "How many folders deep the files inside sit. 0 puts them all at the top."
   },
   "Detail.format/targz.directory_entries": {
     "description": "The sentence under the directory_entries setting of the targz format, after what it takes.",
-    "hash": "sha256-4602285f60ac",
-    "other": "Whether the archive also lists the directories themselves. Most file browsers show the same folders either way, so the difference is in the entry list rather than on screen. It matters for readers that only create a directory the archive names."
+    "hash": "sha256-f9a96c428ebc",
+    "other": "Whether the archive also lists the folders themselves. Most file browsers show the same folders either way, so the difference is in the list of entries and not on the screen. It matters for programs that create only the folders the archive names."
   },
   "Detail.format/targz.entries": {
     "description": "The sentence under the entries setting of the targz format, after what it takes.",
@@ -3976,8 +3976,8 @@
   },
   "Detail.format/targz.entry_owner": {
     "description": "The sentence under the entry_owner setting of the targz format, after what it takes.",
-    "hash": "sha256-e4fa8df2c217",
-    "other": "Who each file inside belongs to. Leave it unset and the archive names nobody, which is what most archives written by a build carry."
+    "hash": "sha256-aa65361d66d8",
+    "other": "Who each file inside belongs to. With `unset` the archive names nobody, like most archives made by build tools."
   },
   "Detail.format/targz.entry_size": {
     "description": "The sentence under the entry_size setting of the targz format, after what it takes.",
@@ -4006,13 +4006,13 @@
   },
   "Detail.format/vcf.letters": {
     "description": "The sentence under the letters setting of the vcf format, after what it takes.",
-    "hash": "sha256-36d93857ba46",
-    "other": "Which letters the names, the towns and the job titles are written in. ascii is plain English letters. international adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
+    "hash": "sha256-33a2d377b4d9",
+    "other": "Which letters the names, the towns and the job titles are written in. `ascii` is plain English letters. `international` adds Polish, German, Greek, Russian and Japanese ones and emoji, so a program that reads the file in the wrong encoding shows it at once."
   },
   "Detail.format/vcf.line_ending": {
     "description": "The sentence under the line_ending setting of the vcf format, after what it takes.",
-    "hash": "sha256-be73f957e4db",
-    "other": "How each line ends. The standard says crlf. Most programs read lf as well."
+    "hash": "sha256-ac92080e69b0",
+    "other": "How each line ends. The standard says `crlf`. Most programs read `lf` as well."
   },
   "Detail.format/vcf.phones": {
     "description": "The sentence under the phones setting of the vcf format, after what it takes.",
@@ -4026,13 +4026,13 @@
   },
   "Detail.format/vcf.pitfall": {
     "description": "The sentence under the pitfall setting of the vcf format, after what it takes.",
-    "hash": "sha256-121b86c0108a",
-    "other": "One thing address books disagree about, in a contact of its own at the start of the file. No FN and no N leave out a name the standard requires, and with two versions in one file that contact is written in another version than the rest. A comma not escaped comes with a semicolon written the same way, and a line of 300 characters is not folded."
+    "hash": "sha256-18fd75f72cc1",
+    "other": "One thing address books disagree about, in a contact of its own at the start of the file. `no-fn` and `no-n` leave out a name the standard requires, and `mixed-versions` writes that contact in another version than the rest. `bare-comma` writes a comma and a semicolon without the backslash the standard asks for, and `long-line` is not folded, although the standard folds lines longer than 75 bytes."
   },
   "Detail.format/vcf.version": {
     "description": "The sentence under the version setting of the vcf format, after what it takes.",
-    "hash": "sha256-94b9e19dfd9b",
-    "other": "Which version of vCard every contact is written in. Phones and mail programs export 3.0, old phones 2.1, and many programs still refuse 4.0 or lose part of it."
+    "hash": "sha256-eba913531728",
+    "other": "Which version of vCard every contact is written in. Phones and mail programs export `3.0`, old phones `2.1`, and many programs still refuse `4.0` or lose part of it."
   },
   "Detail.format/wav.bit_depth": {
     "description": "The sentence under the bit_depth setting of the wav format, after what it takes.",
@@ -4046,13 +4046,13 @@
   },
   "Detail.format/wav.content": {
     "description": "The sentence under the content setting of the wav format, after what it takes.",
-    "hash": "sha256-526b89878d2e",
-    "other": "What the sound is. A steady tone holds one pitch between 220 and 1099 Hz, chosen by the seed. A rising tone starts at such a pitch and climbs as the file plays. Noise is random hiss, and silence is nothing at all."
+    "hash": "sha256-4cd9b318d1da",
+    "other": "What the sound is. `tone` holds one pitch between 220 and 1099 Hz, chosen by the seed. `sweep` starts at such a pitch and climbs as the file plays. `noise` is random hiss, and `silence` is nothing at all."
   },
   "Detail.format/wav.sample_rate": {
     "description": "The sentence under the sample_rate setting of the wav format, after what it takes.",
-    "hash": "sha256-71e4eb77e129",
-    "other": "How many samples a second the signal carries."
+    "hash": "sha256-e4e63bbd5f7b",
+    "other": "How many samples a second the signal has."
   },
   "Detail.format/webm.change_interval": {
     "description": "The sentence under the change_interval setting of the webm format, after what it takes.",
@@ -4076,8 +4076,8 @@
   },
   "Detail.format/webm.keyframe_interval": {
     "description": "The sentence under the keyframe_interval setting of the webm format, after what it takes.",
-    "hash": "sha256-6c717248aaaa",
-    "other": "How far apart the frames are that a player can start from. Shorter makes skipping through a long film faster and the file bigger, because each of them carries the whole picture twice."
+    "hash": "sha256-e75fc70a11bd",
+    "other": "How far apart the frames are that a player can start from. Shorter makes skipping through a long film faster and the file bigger, because each of them holds the whole picture twice."
   },
   "Detail.format/webm.quality": {
     "description": "The sentence under the quality setting of the webm format, after what it takes.",
@@ -4106,8 +4106,8 @@
   },
   "Detail.format/xlsx.rows": {
     "description": "The sentence under the rows setting of the xlsx format, after what it takes.",
-    "hash": "sha256-5ea8a1ff74e7",
-    "other": "How many rows of cells the sheet holds. The rest of the size you asked for is carried by a part of the package that is not shown."
+    "hash": "sha256-d5e9679bd3b9",
+    "other": "How many rows of cells the sheet holds. The rest of the size you asked for is filled by a part of the file that nobody sees."
   },
   "Detail.format/xml.bom": {
     "description": "The sentence under the bom setting of the xml format, after what it takes.",
@@ -4121,23 +4121,23 @@
   },
   "Detail.format/zip.compression": {
     "description": "The sentence under the compression setting of the zip format, after what it takes.",
-    "hash": "sha256-82bb36e51fe2",
-    "other": "How hard the files inside are squeezed. The archive still comes out the size you asked for - what changes is how much of it is real content and how much is padding."
+    "hash": "sha256-58c7663e87ec",
+    "other": "How hard the files inside are compressed. The archive still comes out the size you asked for - what changes is how much of it is real content and how much is padding."
   },
   "Detail.format/zip.depth": {
     "description": "The sentence under the depth setting of the zip format, after what it takes.",
-    "hash": "sha256-485a554d4ae5",
-    "other": "How many directories deep the files inside sit. 0 puts them all at the top."
+    "hash": "sha256-76f6473f8583",
+    "other": "How many folders deep the files inside sit. 0 puts them all at the top."
   },
   "Detail.format/zip.directory_entries": {
     "description": "The sentence under the directory_entries setting of the zip format, after what it takes.",
-    "hash": "sha256-4602285f60ac",
-    "other": "Whether the archive also lists the directories themselves. Most file browsers show the same folders either way, so the difference is in the entry list rather than on screen. It matters for readers that only create a directory the archive names."
+    "hash": "sha256-f9a96c428ebc",
+    "other": "Whether the archive also lists the folders themselves. Most file browsers show the same folders either way, so the difference is in the list of entries and not on the screen. It matters for programs that create only the folders the archive names."
   },
   "Detail.format/zip.encryption": {
     "description": "The sentence under the encryption setting of the zip format, after what it takes.",
-    "hash": "sha256-2cdbcc794818",
-    "other": "How the archive is locked. AES is the WinZip scheme, and some readers cannot open it at all. ZipCrypto is the old one every reader opens and nothing modern trusts, and some of them hand back the encrypted bytes without saying so. A locked archive from this tool is a fixture rather than protection - the key is worked out from the run seed, so the same recipe gives the same archive on any machine, and the password is written into the manifest beside it."
+    "hash": "sha256-5bd82b744d4f",
+    "other": "How the archive is locked. AES is the WinZip scheme, and some readers cannot open it at all. ZipCrypto is the old one that every reader opens and that protects nothing today, and some readers hand back the encrypted bytes without saying so. The lock is for testing and not for protection - the key comes from the seed of the run, so the same recipe gives the same archive on any computer, and the password is written into the manifest."
   },
   "Detail.format/zip.entries": {
     "description": "The sentence under the entries setting of the zip format, after what it takes.",
@@ -4161,8 +4161,8 @@
   },
   "Detail.preset/empty-and-minimal.formats": {
     "description": "The sentence under the formats setting of the empty-and-minimal preset, after what it takes.",
-    "hash": "sha256-b8636e5b9ead",
-    "other": "Which formats the set is built from. Leave it at `all` for every format this build has, or name the ones your system accepts."
+    "hash": "sha256-1396da90a902",
+    "other": "Which formats the set is built from. Leave it at `all` for every format this program has, or name the ones your system accepts."
   },
   "Detail.preset/filename-handling.format": {
     "description": "The sentence under the format setting of the filename-handling preset, after what it takes.",
@@ -4191,13 +4191,13 @@
   },
   "Detail.preset/server-limits.body-limit": {
     "description": "The sentence under the body-limit setting of the server-limits preset, after what it takes.",
-    "hash": "sha256-b08a24d3cbe4",
-    "other": "The largest request your server takes, the form and its files together. Leave it empty for the default of the stack."
+    "hash": "sha256-f64c7fec4d78",
+    "other": "The largest request your server takes, the form and its files together. Leave it empty for the default of the server you picked."
   },
   "Detail.preset/server-limits.file-limit": {
     "description": "The sentence under the file-limit setting of the server-limits preset, after what it takes.",
-    "hash": "sha256-53f1dcb42daa",
-    "other": "The largest single file your server takes. Leave it empty for the default of the stack, or for no such limit where the stack has none."
+    "hash": "sha256-6f395ea6d687",
+    "other": "The largest single file your server takes. Leave it empty for the default of the server you picked, or for no such limit where it has none."
   },
   "Detail.preset/server-limits.format": {
     "description": "The sentence under the format setting of the server-limits preset, after what it takes.",
@@ -4206,8 +4206,8 @@
   },
   "Detail.preset/server-limits.max-files": {
     "description": "The sentence under the max-files setting of the server-limits preset, after what it takes.",
-    "hash": "sha256-5adebc0a7d57",
-    "other": "How many files your server takes in one request. Leave it empty for the default of the stack. 0 means no such limit, and leaves those files out of the set."
+    "hash": "sha256-3b66e343d921",
+    "other": "How many files your server takes in one request. Leave it empty for the default of the server you picked. 0 means no such limit, and leaves those files out of the set."
   },
   "Detail.preset/server-limits.stack": {
     "description": "The sentence under the stack setting of the server-limits preset, after what it takes.",
@@ -4231,8 +4231,8 @@
   },
   "Detail.preset/tabular-import.columns": {
     "description": "The sentence under the columns setting of the tabular-import preset, after what it takes.",
-    "hash": "sha256-de43c523ae48",
-    "other": "How many columns each row of the spreadsheet has. Rows times columns has a ceiling, and asking past it is refused before anything is written."
+    "hash": "sha256-5f9052c752b1",
+    "other": "How many columns each row of the spreadsheet has. There is an upper limit on rows times columns, and more than that is refused before anything is written."
   },
   "Detail.preset/tabular-import.rows": {
     "description": "The sentence under the rows setting of the tabular-import preset, after what it takes.",
@@ -4246,23 +4246,23 @@
   },
   "Detail.preset/upload-validation.allow": {
     "description": "The sentence under the allow setting of the upload-validation preset, after what it takes.",
-    "hash": "sha256-d8a6c0a7bd9f",
-    "other": "Which types your form is supposed to accept. Each one becomes a real file of that type, and they are the positive control of the whole set."
+    "hash": "sha256-17a4bba79202",
+    "other": "Which types your form is supposed to accept. Each one becomes a real file of that type, and the form should take every one of them."
   },
   "Detail.preset/upload-validation.bulk": {
     "description": "The sentence under the bulk setting of the upload-validation preset, after what it takes.",
-    "hash": "sha256-4dd1c4efad8d",
-    "other": "How many files the mass upload holds. Nought leaves that group out of the set altogether."
+    "hash": "sha256-bad08a653d5a",
+    "other": "How many files the mass upload holds. 0 leaves that group out of the set."
   },
   "Detail.preset/upload-validation.deny": {
     "description": "The sentence under the deny setting of the upload-validation preset, after what it takes.",
-    "hash": "sha256-f9e5c633d218",
-    "other": "Which extensions your form is supposed to turn away. An extension this build has no format for still gets a file under that name, holding plain text."
+    "hash": "sha256-521400d9272d",
+    "other": "Which extensions your form is supposed to turn away. An extension this program has no format for still gets a file that ends with it, holding plain text."
   },
   "Detail.preset/upload-validation.far-over": {
     "description": "The sentence under the far-over setting of the upload-validation preset, after what it takes.",
-    "hash": "sha256-6a0093c6d7a0",
-    "other": "How far past the limit the one big file goes. Turn it off where writing several times the limit is not worth the disk."
+    "hash": "sha256-a05f95db5b90",
+    "other": "How far past the limit the one big file goes. Turn it off where writing several times the limit is not worth the disk space."
   },
   "Detail.preset/upload-validation.limit": {
     "description": "The sentence under the limit setting of the upload-validation preset, after what it takes.",
@@ -4806,8 +4806,8 @@
   },
   "Label.alarm": {
     "description": "The name beside the box of a setting a recipe writes as alarm.",
-    "hash": "sha256-f3b679573579",
-    "other": "Alarm"
+    "hash": "sha256-31757bbfa17e",
+    "other": "Reminder"
   },
   "Label.algorithm": {
     "description": "The name beside the box of a setting a recipe writes as algorithm.",
@@ -4841,8 +4841,8 @@
   },
   "Label.at_least": {
     "description": "The name beside the box of a setting a recipe writes as at_least.",
-    "hash": "sha256-3251982cbfa9",
-    "other": "At least"
+    "hash": "sha256-91bbe1fb604d",
+    "other": "Smallest size"
   },
   "Label.attachment_format": {
     "description": "The name beside the box of a setting a recipe writes as attachment_format.",
@@ -5046,8 +5046,8 @@
   },
   "Label.directory_entries": {
     "description": "The name beside the box of a setting a recipe writes as directory_entries.",
-    "hash": "sha256-7f31f347692c",
-    "other": "Directory entries"
+    "hash": "sha256-c46cee24b625",
+    "other": "Folder entries"
   },
   "Label.duration": {
     "description": "The name beside the box of a setting a recipe writes as duration.",
@@ -5086,8 +5086,8 @@
   },
   "Label.entries": {
     "description": "The name beside the box of a setting a recipe writes as entries.",
-    "hash": "sha256-7cb76b4af12a",
-    "other": "Entries"
+    "hash": "sha256-7c8c67fb2efd",
+    "other": "Files inside"
   },
   "Label.entry_format": {
     "description": "The name beside the box of a setting a recipe writes as entry_format.",
@@ -5096,18 +5096,18 @@
   },
   "Label.entry_mode": {
     "description": "The name beside the box of a setting a recipe writes as entry_mode.",
-    "hash": "sha256-4a17440263ca",
-    "other": "Entry mode"
+    "hash": "sha256-fdfaf96c337e",
+    "other": "File permissions"
   },
   "Label.entry_owner": {
     "description": "The name beside the box of a setting a recipe writes as entry_owner.",
-    "hash": "sha256-d7bf94c5f409",
-    "other": "Entry owner"
+    "hash": "sha256-b17e0594cc83",
+    "other": "File owner"
   },
   "Label.entry_size": {
     "description": "The name beside the box of a setting a recipe writes as entry_size.",
-    "hash": "sha256-1190635edb6f",
-    "other": "Entry size"
+    "hash": "sha256-47a9d5f80cd1",
+    "other": "Size of files inside"
   },
   "Label.enum_encoding": {
     "description": "The name beside the box of a setting a recipe writes as enum_encoding.",
@@ -5266,8 +5266,8 @@
   },
   "Label.hidden": {
     "description": "The name beside the box of a setting a recipe writes as hidden.",
-    "hash": "sha256-7e6fefff0f0a",
-    "other": "Hidden"
+    "hash": "sha256-866ad5498856",
+    "other": "Hidden files"
   },
   "Label.holes": {
     "description": "The name beside the box of a setting a recipe writes as holes.",
@@ -5336,8 +5336,8 @@
   },
   "Label.kind": {
     "description": "The name beside the box of a setting a recipe writes as kind.",
-    "hash": "sha256-f5387f9bb6ed",
-    "other": "Kind"
+    "hash": "sha256-315e5e5d4838",
+    "other": "Kind of files"
   },
   "Label.large_numbers": {
     "description": "The name beside the box of a setting a recipe writes as large_numbers.",
@@ -5356,8 +5356,8 @@
   },
   "Label.level_mix": {
     "description": "The name beside the box of a setting a recipe writes as level_mix.",
-    "hash": "sha256-cc4f6ea7c7fc",
-    "other": "Level mix"
+    "hash": "sha256-3eae1fa7efca",
+    "other": "Log levels"
   },
   "Label.limit": {
     "description": "The name beside the box of a setting a recipe writes as limit.",
@@ -5656,8 +5656,8 @@
   },
   "Label.stack": {
     "description": "The name beside the box of a setting a recipe writes as stack.",
-    "hash": "sha256-e551641242ce",
-    "other": "Stack"
+    "hash": "sha256-aef7de28d529",
+    "other": "Server"
   },
   "Label.start": {
     "description": "The name beside the box of a setting a recipe writes as start.",
@@ -5671,8 +5671,8 @@
   },
   "Label.status_mix": {
     "description": "The name beside the box of a setting a recipe writes as status_mix.",
-    "hash": "sha256-e5e3006b5ecd",
-    "other": "Status mix"
+    "hash": "sha256-abe0d5821680",
+    "other": "Response codes"
   },
   "Label.streams": {
     "description": "The name beside the box of a setting a recipe writes as streams.",
@@ -5781,8 +5781,8 @@
   },
   "Label.unpacked_limit": {
     "description": "The name beside the box of a setting a recipe writes as unpacked_limit.",
-    "hash": "sha256-ea378e1bd7aa",
-    "other": "Unpacked limit"
+    "hash": "sha256-1c526c939e64",
+    "other": "Limit after unpacking"
   },
   "Label.url": {
     "description": "The name beside the box of a setting a recipe writes as url.",
@@ -5836,8 +5836,8 @@
   },
   "Note.server-limits.stack": {
     "description": "What a run of the server-limits preset says when nobody gave its stack.",
-    "hash": "sha256-f90ea8f13d3d",
-    "other": "no stack was given, so this set is built for nginx - that is our placeholder and not your server. Give the stack your API runs on, or the limits in the set are nginx's."
+    "hash": "sha256-28f9d51c2a73",
+    "other": "no server was given, so this set is built for nginx - that is our placeholder and not your server. Give the server your API runs on, or the limits in the set are nginx's."
   },
   "Note.size-boundaries.limit": {
     "description": "What a run of the size-boundaries preset says when nobody gave its limit.",

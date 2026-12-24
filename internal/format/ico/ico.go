@@ -89,7 +89,7 @@ func init() {
 				Name: "embed", Kind: format.PropertyChoice,
 				Choices: []string{embedBMP, embedPNG},
 				Default: embedBMP,
-				Detail:  "What sits inside the icon. A bitmap is read by every version of Windows. A PNG makes the file much smaller and needs Windows Vista or newer.",
+				Detail:  "What sits inside the icon. `bmp` is read by every version of Windows. `png` makes the file much smaller and needs Windows Vista or newer.",
 			},
 		},
 		GeneratorVersion: generatorVersion,
@@ -169,7 +169,7 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 	if r.Label && !labelled {
 		p.Notes = append(p.Notes, format.Note{
 			Code:   "label_omitted",
-			Detail: core.Says("format.TheIconIsPxWideAnd", "The icon is %d px wide and the label needs more room, so this file carries no visible label. Its name and the manifest still identify it.", core.A("W", w)),
+			Detail: core.Says("format.TheIconIsPxWideAnd", "The icon is %d px wide and the label needs more room, so this file has no visible label. Its name and the manifest still identify it.", core.A("W", w)),
 		})
 	}
 	labelled, p.Notes = imagelabel.Claim(labelled, w, h, len(label), p.Notes)

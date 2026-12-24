@@ -67,36 +67,30 @@ func properties() []format.Property {
 		{
 			Name: Layout, Kind: format.PropertyChoice,
 			Choices: []string{single, interleaved}, Default: single,
-			Detail: "Whether the reads stand alone or in pairs. Interleaved pairs are the two ends of one fragment, " +
-				"written one after the other in the same file.",
+			Detail: "Whether the reads stand alone or in pairs. `interleaved` writes the two ends of one fragment one after the other in the same file.",
 		},
 		{
 			Name: Scores, Kind: format.PropertyChoice,
 			Choices: []string{binned, full, phred64}, Default: binned,
-			Detail: "How the quality of every base is written. The four values are what new Illumina machines write, " +
-				"and 2 to 41 uses every value between the two. Phred+64 is the scale of machines before 2011, " +
-				"and a program that takes it for the usual one reads every base as nearly perfect.",
+			Detail: "How the quality of every base is written. `binned` is what new Illumina machines write, and `full` uses every value from 2 to 41. `phred64` is the scale of machines before 2011, and a program that takes it for the usual one reads every base as nearly perfect.",
 		},
 		{
 			Name: ReadNames, Kind: format.PropertyChoice,
 			Choices: []string{illumina, sra, nanopore}, Default: illumina,
-			Detail: "How the reads are named - as an Illumina machine names them, as the Sequence Read Archive does, or as a nanopore does.",
+			Detail: "How the reads are named - the way an Illumina machine, the Sequence Read Archive or a nanopore device names them.",
 		},
 		{
 			Name: Trimmed, Kind: format.PropertyBool, Default: "false",
-			Detail: "Whether the reads have different lengths, from half of read_length up to all of it, as after cutting off poor ends.",
+			Detail: "Whether the reads have different lengths, from half the number of bases you set up to all of it, as after cutting off poor ends.",
 		},
 		{
 			Name: Unknown, Kind: format.PropertyInt,
 			Min: 0, Max: 100, Default: "0",
 			Detail: "How many bases in a hundred the machine could not name. They are written as N with the lowest quality.",
 		},
-		entryfile.LineEndingSetting(entryfile.LF, "Every sequencer writes lf. Choose crlf for a file that went through a Windows editor, which some programs read with a stray character after every read."),
+		entryfile.LineEndingSetting(entryfile.LF, "Every sequencer writes `lf`. Choose `crlf` for a file that went through a Windows editor. Some programs then see a stray character after every read."),
 		entryfile.PitfallSetting(
-			"One thing readers of FASTQ disagree about, in the first reads of the file. "+
-				"Every reader refuses a quality one too short, and Biopython also refuses another name after the plus. "+
-				"A quality that starts with @ opens with the sign a name starts with, bases on two lines break a read in the middle, "+
-				"and bases in small letters are acgt instead of ACGT.",
+			"One thing readers of FASTQ disagree about, in the first reads of the file. Every reader refuses `quality-length`, and Biopython also refuses `other-name-after-plus`. `at-sign-quality` opens with the sign a name starts with, `many-lines` breaks a read in the middle, and `lowercase-bases` writes acgt instead of ACGT.",
 			pitfalls),
 	}
 }

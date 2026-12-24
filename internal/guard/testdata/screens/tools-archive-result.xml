@@ -196,8 +196,8 @@
 													<container pos="0,76" size="185x83">
 														<container size="185x83">
 															<container size="185x24">
-																<text color="rgba(211,211,215,255)" pos="0,3" size="98x16">Unpacked limit</text>
-																<widget pos="106,0" size="24x24" type="*parts.DetailButton">
+																<text color="rgba(211,211,215,255)" pos="0,3" size="139x16">Limit after unpacking</text>
+																<widget pos="147,0" size="24x24" type="*parts.DetailButton">
 																	<rectangle pos="-2,-2" radius="6" size="28x28" strokeColor="hyperlink"/>
 																	<rectangle radius="6" size="24x24"/>
 																	<image fillMode="contain" pos="2,2" rsc="infoIcon" size="iconInlineSize" themed="placeholder"/>

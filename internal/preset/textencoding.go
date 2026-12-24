@@ -54,7 +54,7 @@ func init() {
 
 		Requires: []string{"MVP"},
 		Catches: []string{
-			"a reader that assumes UTF-8 and shows a UTF-16 file as one character in three, or as rows of boxes",
+			"a reader that assumes UTF-8 and shows a UTF-16 file with gaps between the letters, or as rows of boxes",
 			"a byte order mark read as content, so the first field of an import starts with three stray characters",
 			"an importer that guesses the encoding from the opening bytes and guesses differently for a longer file",
 			"a CRLF file split into rows with an empty row after each one, or a carriage return kept inside the last field",
@@ -466,7 +466,7 @@ func saidAboutTheEncodingSet(Args) []core.Said {
 	}
 	if both := carrying(textenc.Setting, lineEndingSetting); len(both) == 0 {
 		out = append(out, core.Says("preset.EncodingNoGrid",
-			"no format in this build carries an encoding and a line ending at once, so the two halves of this set are separate files rather than one grid. Encodings: %s. Line endings: %s.",
+			"no format in this program has both an encoding and a line ending to choose, so this set is made of two parts and not of every pair of the two. Encodings: %s. Line endings: %s.",
 			core.A("Encodings", strings.Join(idsOf(carrying(textenc.Setting)), ", ")),
 			core.A("LineEndings", strings.Join(idsOf(carrying(lineEndingSetting)), ", "))))
 	}
@@ -497,7 +497,7 @@ func expandTextEncoding(args Args) ([]byte, error) {
 	if len(files) == 0 {
 		return nil, &ImpossibleError{
 			Preset: encodingID,
-			Detail: core.Says("preset.NoFormatInThisBuildCarries", "no format in this build carries an encoding or a line ending, so there is no set to build"),
+			Detail: core.Says("preset.NoFormatInThisBuildCarries", "no format in this program has an encoding or a line ending to choose, so there is no set to build"),
 			Hint:   core.Says("preset.RunTfgFormatsToSeeWhat", "Run \"tfg formats\" to see what this build has."),
 		}
 	}

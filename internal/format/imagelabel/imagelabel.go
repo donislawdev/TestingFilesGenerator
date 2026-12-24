@@ -126,7 +126,7 @@ func Claim(drawn bool, width, height, chars int, notes []format.Note) (bool, []f
 	}
 	return false, append(notes, format.Note{
 		Code: "label_omitted",
-		Detail: core.Says("imagelabel.ThePictureIsPxTallAnd", "The picture is %d px tall and the label needs %d px, so its text is cut off and this file carries no readable label. Its name and the manifest still identify it.",
+		Detail: core.Says("imagelabel.ThePictureIsPxTallAnd", "The picture is %d px tall and the label needs %d px, so its text is cut off and this file has no readable label. Its name and the manifest still identify it.",
 			core.A("Height", height), core.A("Needs", textHeight(width, chars))),
 	})
 }
@@ -146,7 +146,7 @@ func Tell(p *format.Plan, label string, width, height int) {
 func TooNarrow(width int) format.Note {
 	return format.Note{
 		Code:   "label_omitted",
-		Detail: core.Says("format.ThePictureIsPxWideAnd", "The picture is %d px wide and the label needs more room, so this file carries no visible label. Its name and the manifest still identify it.", core.A("Width", width)),
+		Detail: core.Says("format.ThePictureIsPxWideAnd", "The picture is %d px wide and the label needs more room, so this file has no visible label. Its name and the manifest still identify it.", core.A("Width", width)),
 	}
 }
 

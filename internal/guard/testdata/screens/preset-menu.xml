@@ -157,7 +157,7 @@
 															<container pos="15,0" size="772x16">
 																<widget pos="-6,-6" size="784x28" type="*widget.Label">
 																	<widget size="784x28" type="*widget.RichText">
-																		<text pos="6,6" size="466x16">a picture one pixel wide that divides by zero on the way to a thumbnail</text>
+																		<text pos="6,6" size="492x16">a picture one pixel wide that makes the code for thumbnails divide by zero</text>
 																	</widget>
 																</widget>
 															</container>
@@ -167,7 +167,7 @@
 															<container pos="15,0" size="772x16">
 																<widget pos="-6,-6" size="784x28" type="*widget.Label">
 																	<widget size="784x28" type="*widget.RichText">
-																		<text pos="6,6" size="459x16">storage that reads nought bytes as a failed upload and keeps retrying</text>
+																		<text pos="6,6" size="443x16">storage that reads zero bytes as a failed upload and keeps retrying</text>
 																	</widget>
 																</widget>
 															</container>

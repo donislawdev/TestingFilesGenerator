@@ -304,7 +304,7 @@ var axes = map[string]format.Property{
 	SettingPage: {
 		Name: SettingPage, Kind: format.PropertyChoice,
 		Choices: []string{ASCII, CP852, Latin2, UTF8, Windows1250}, Default: ASCII,
-		Detail: "Which character set the Polish letters are written in. Every bank picks its own, and a program that takes one for another shows wrong letters. ascii writes the letters without their accents.",
+		Detail: "Which character set the Polish letters are written in. Every bank picks its own, and a program that takes one for another shows wrong letters. `ascii` writes the letters without their accents.",
 	},
 }
 

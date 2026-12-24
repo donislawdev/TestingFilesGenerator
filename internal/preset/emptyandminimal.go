@@ -42,8 +42,7 @@ func init() {
 				Name: "formats", Kind: format.PropertyText,
 				Shape:   "format ids separated by commas, or `all`",
 				Default: everyFormat,
-				Detail: "Which formats the set is built from. Leave it at `all` for every format " +
-					"this build has, or name the ones your system accepts.",
+				Detail:  "Which formats the set is built from. Leave it at `all` for every format this program has, or name the ones your system accepts.",
 			},
 		},
 
@@ -61,8 +60,8 @@ func init() {
 		Catches: []string{
 			"a valid file turned away for being too small, where the check counts bytes instead of reading them",
 			"an empty file that brings the reader down rather than being reported",
-			"a picture one pixel wide that divides by zero on the way to a thumbnail",
-			"storage that reads nought bytes as a failed upload and keeps retrying",
+			"a picture one pixel wide that makes the code for thumbnails divide by zero",
+			"storage that reads zero bytes as a failed upload and keeps retrying",
 		},
 
 		Says:   saidAboutTheMinimalSet,
@@ -298,7 +297,7 @@ func saidAboutTheMinimalSet(args Args) []core.Said {
 		}
 	}
 	return []core.Said{core.Says("preset.NoEmptyForm",
-		"no format in this set has a legal empty form, so the set holds no empty files - only the smallest valid one of each. The formats that go down to nought bytes in this build: %s.",
+		"no format in this set has a legal empty form, so the set holds no empty files - only the smallest valid one of each. The formats this program can make with 0 bytes: %s.",
 		core.A("Formats", strings.Join(zeroCapable(), ", ")))}
 }
 

@@ -163,18 +163,18 @@
   },
   "presets": {
     "empty-and-minimal": {
-      "question": "Czy plik poprawny i najmniejszy, na jaki format pozwala, przechodzi?",
+      "question": "Czy poprawny plik, najmniejszy, na jaki pozwala format, przejdzie?",
       "title": "Pliki puste i minimalne",
       "pageTitle": "Najmniejsze poprawne i puste pliki w każdym formacie",
       "description": "Najmniejszy poprawny plik, jaki to narzędzie zapisze w każdym z {{ .Facts.FormatCount }} formatów, i plik pusty tam, gdzie format na to pozwala, każdy z oczekiwaną reakcją.",
       "catches": [
         "poprawny plik odrzucony jako za mały, bo kontrola liczy bajty, zamiast go przeczytać",
         "pusty plik, który wywraca czytnik, zamiast zostać zgłoszony",
-        "obrazek szeroki na jeden piksel, który w drodze do miniatury dzieli przez zero",
+        "obrazek szeroki na jeden piksel, przez który kod miniatur dzieli przez zero",
         "magazyn, który zero bajtów uznaje za nieudane przesłanie i ponawia je bez końca"
       ],
       "details": {
-        "formats": "Z jakich formatów powstaje zestaw. Zostaw `all`, żeby dostać każdy format tej wersji, albo wymień te, które przyjmuje Twój system."
+        "formats": "Z jakich formatów powstaje zestaw. Zostaw `all`, żeby dostać każdy format tego programu, albo wymień te, które przyjmuje Twój system."
       }
     },
     "filename-handling": {
@@ -196,12 +196,12 @@
       "description": "Pliki o bajt mniejsze od limitu rozmiaru, równe mu i o bajt większe, do tego szersze kroki w obie strony, każdy z informacją, czy system ma go przyjąć.",
       "catches": [
         "błędy o jeden na samym limicie",
-        "pomylone MB i MiB - to 4,8 procent, wystarczy, żeby przepuścić plik, który nie powinien przejść",
+        "MB pomylone z MiB, czyli różnica prawie 5 procent, wystarczająca, żeby przepuścić plik, który nie powinien przejść",
         "limit sprawdzany w przeglądarce, a nie na serwerze"
       ],
       "details": {
-        "limit": "Limit rozmiaru, który deklaruje Twój system. Wszystko inne jest liczone od niego.",
-        "spread": "Jak daleko w obie strony od limitu sięgać, jako lista rozmiarów."
+        "limit": "Limit rozmiaru, który deklaruje Twój system. Wszystko inne jest od niego odmierzane.",
+        "spread": "Jak daleko po obu stronach limitu sięgnąć, jako lista rozmiarów."
       }
     },
     "tabular-import": {
@@ -210,15 +210,15 @@
       "pageTitle": "Pliki testowe do importu CSV i Excel - separatory, nagłówki",
       "description": "Pliki CSV z innymi separatorami, końcami linii CR LF, bez nagłówka i z innym cytowaniem, tabela szersza, niż pokaże arkusz, skoroszyt Excel i JSON w kilku układach.",
       "catches": [
-        "plik ze średnikami wczytany jako jedna kolumna, bo separator założono, zamiast go poszukać",
+        "plik ze średnikami wczytany jako jedna kolumna, bo program założył separator, zamiast go sprawdzić",
         "plik z CRLF podzielony na wiersze z pustym wierszem po każdym",
-        "tabela bez nagłówka, której pierwszy wiersz danych zostaje zjedzony jako nazwy kolumn",
+        "tabela bez nagłówka, której pierwszy wiersz danych zostaje wzięty za nazwy kolumn",
         "import, który zostawia kolumny, jakie umie pokazać, a resztę bez słowa porzuca",
         "czytnik, który bierze rekordy JSON po jednej linii i zatrzymuje się na pierwszym dokumencie z wcięciami"
       ],
       "details": {
-        "rows": "Ile wierszy ma arkusz. Plik ma dokładnie taki rozmiar, na jaki pakuje się tyle wierszy, więc budżet zestawu zmienia się razem z tą wartością.",
-        "columns": "Ile kolumn ma każdy wiersz arkusza. Iloczyn wierszy i kolumn ma sufit, a prośba ponad niego zostaje odrzucona, zanim cokolwiek powstanie."
+        "rows": "Ile wierszy zawiera arkusz. Jest zapisywany dokładnie w rozmiarze, do jakiego pakuje się tyle wierszy, więc budżet powyżej zmienia się razem z tą wartością.",
+        "columns": "Ile kolumn ma każdy wiersz arkusza. Liczba komórek, czyli wiersze razy kolumny, ma górną granicę, a większa jest odrzucana, zanim cokolwiek zostanie zapisane."
       }
     },
     "text-encoding": {
@@ -227,13 +227,13 @@
       "pageTitle": "Pliki testowe kodowania - UTF-8, UTF-16, BOM, CRLF",
       "description": "Ten sam tekst w UTF-8, UTF-16LE i UTF-16BE, ze znacznikiem kolejności bajtów i bez, oraz pliki z końcami linii CR LF i LF, do testu, jak czytnik dekoduje tekst.",
       "catches": [
-        "czytnik, który zakłada UTF-8 i pokazuje plik UTF-16 jako jeden znak na trzy albo jako rzędy prostokątów",
+        "czytnik, który zakłada UTF-8 i pokazuje plik UTF-16 z odstępami między literami albo jako rzędy prostokątów",
         "znacznik kolejności bajtów wczytany jako treść, więc pierwsze pole importu zaczyna się od trzech obcych znaków",
         "import, który zgaduje kodowanie z pierwszych bajtów i dla dłuższego pliku zgaduje inaczej",
         "plik z CRLF podzielony na wiersze z pustym wierszem po każdym albo znak powrotu karetki zostawiony w ostatnim polu"
       ],
       "details": {
-        "sample": "Jak duży jest każdy plik zestawu. UTF-16 zapisuje dwa bajty na każdy znak, więc liczba nieparzysta zostaje odrzucona."
+        "sample": "Jak duży jest każdy plik zestawu. UTF-16 zapisuje dwa bajty na każdy znak, więc nieparzysta liczba jest odrzucana."
       }
     },
     "upload-validation": {
@@ -248,14 +248,14 @@
         "formularz, który wczytuje całe żądanie do pamięci, zanim sprawdzi, jak jest duże",
         "plik PHOTO.JPG odrzucony tam, gdzie photo.jpg przechodzi, albo odwrotnie",
         "nazwa ze spacjami, nawiasami albo znakami spoza ASCII zapisana na dysk bez zmian",
-        "nazwa ze ścieżką w środku, na przykład ../, użyta tak, jak przyszła, przez co plik trafia poza katalog uploadu"
+        "nazwa ze ścieżką w środku, na przykład ../, użyta tak, jak przyszła, przez co plik trafia poza folder na przesłane pliki"
       ],
       "details": {
-        "limit": "Limit rozmiaru, który deklaruje Twój formularz. Ten zestaw robi jeden krok w każdą stronę od niego - po plik w każdej odległości sięgnij po preset size-boundaries.",
-        "allow": "Które typy formularz ma przyjmować. Każdy staje się prawdziwym plikiem tego typu i to one są kontrolą pozytywną całego zestawu.",
-        "deny": "Które rozszerzenia formularz ma odrzucać. Rozszerzenie, dla którego ta wersja nie ma formatu, i tak dostaje plik pod tą nazwą, ze zwykłym tekstem w środku.",
-        "far-over": "Jak daleko za limit sięga jeden duży plik. Wyłącz go tam, gdzie zapis kilkukrotności limitu nie jest wart miejsca na dysku.",
-        "bulk": "Ile plików ma przesyłanie masowe. Zero całkiem usuwa tę grupę z zestawu."
+        "limit": "Limit rozmiaru, który deklaruje Twój formularz przesyłania. Ten zestaw robi jeden krok po obu stronach - żeby dostać plik w każdej odległości, uruchom preset size-boundaries.",
+        "allow": "Jakie typy Twój formularz ma przyjmować. Każdy staje się prawdziwym plikiem tego typu i formularz powinien przyjąć wszystkie.",
+        "deny": "Jakie rozszerzenia Twój formularz ma odrzucać. Rozszerzenie, dla którego program nie ma formatu, i tak dostaje plik z taką końcówką, ze zwykłym tekstem w środku.",
+        "far-over": "Jak daleko ponad limit sięga jeden duży plik. Wyłącz go, gdy na kilka limitów naraz szkoda miejsca na dysku.",
+        "bulk": "Ile plików zawiera przesyłanie masowe. 0 pomija tę grupę w zestawie."
       }
     },
     "picture-sizes": {
@@ -271,7 +271,7 @@
       ],
       "details": {
         "groups": "Jakie rozmiary zawiera zestaw: `screens` to rozmiary ekranów, `avatars` to zdjęcia profilowe, a `social` to okładki, banery, posty i miniatury. Zostaw `all`, żeby dostać wszystkie.",
-        "content": "Co pokazuje obrazek. Obraz testowy to wzór do sprawdzania, jak plik jest odczytywany. Obraz zastępczy to jednolity kolor z napisem na środku, do układania strony, zanim powstaną prawdziwe obrazki."
+        "content": "Co pokazuje obrazek. Obraz testowy służy do sprawdzania, jak plik jest odczytywany. Obraz zastępczy to jednolity kolor z napisem na środku, do układania strony, zanim powstaną prawdziwe obrazki."
       }
     },
     "pdf-intake": {
@@ -299,7 +299,7 @@
         "błędy o jeden przy każdym limicie",
         "limit, który liczy plik, a nie całe żądanie, więc formularz tuż ponad limitem przechodzi",
         "żądanie ponad limitem przekazane dalej z pustym formularzem i zapisane jako upload bez pliku",
-        "plik ponad limitem pliku przekazany dalej z błędem obok, którego kod nigdy nie sprawdza",
+        "plik ponad limitem przekazany dalej razem z błędem, którego kod nigdy nie sprawdza",
         "limit sprawdzany na zdekodowanym pliku, więc treść JSON z plikiem w base64 przechodzi ponad limitem",
         "pliki ponad limit liczby odrzucone bez słowa, więc zostaje mniej plików, niż wysłano"
       ],

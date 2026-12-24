@@ -225,12 +225,12 @@ var pictures = coded.Kind{
 	Around: boxHeader, Smallest: minimumBytes, HoldsPerPixel: holdsPerPixel,
 	Why: func() core.Said {
 		return core.Says("avif.MinimumReason",
-			"the smallest picture this format draws codes to %d B at worst, and the file always carries a padding box, which costs %d B even when it holds nothing",
+			"the smallest picture this format draws takes up to %d B, and the file always has a part that fills it up to its size, which takes %d B even when it is empty",
 			core.A("Coded", minimumBytes-boxHeader), core.A("Box", boxHeader))
 	},
 	WhyOwn: func(m coded.Picture) core.Said {
 		return core.Says("avif.MinimumReasonOwn",
-			"a %dx%d picture at quality %d codes to %d B, and the file always carries a padding box, which costs %d B even when it holds nothing",
+			"a %dx%d picture at quality %d takes %d B, and the file always has a part that fills it up to its size, which takes %d B even when it is empty",
 			core.A("Width", m.Width), core.A("Height", m.Height), core.A("Quality", m.Quality), core.A("Coded", len(m.Coded)), core.A("Box", boxHeader))
 	},
 }
