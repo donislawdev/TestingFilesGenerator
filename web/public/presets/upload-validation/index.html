@@ -172,7 +172,7 @@
     <li>a form that reads the whole body into memory before it looks at how big it is</li>
     <li>an upload named PHOTO.JPG turned away where photo.jpg is taken, or the other way round</li>
     <li>a name with spaces, brackets or characters outside ASCII written to disk unchanged</li>
-    <li>a name with a path in it, such as ../, used as given, so the file is written outside the upload directory</li>
+    <li>a name with a path in it, such as ../, used as given, so the file is written outside the upload folder</li>
   </ul>
 </section>
 
@@ -223,25 +223,25 @@
           <td><code>--allow</code></td>
           <td>format ids separated by commas</td>
           <td><code>jpg,png,pdf</code></td>
-          <td>Which types your form is supposed to accept. Each one becomes a real file of that type, and they are the positive control of the whole set.</td>
+          <td>Which types your form is supposed to accept. Each one becomes a real file of that type, and the form should take every one of them.</td>
         </tr>
         <tr>
           <td><code>--deny</code></td>
           <td>extensions separated by commas</td>
           <td><code>svg,html,exe,sh</code></td>
-          <td>Which extensions your form is supposed to turn away. An extension this build has no format for still gets a file under that name, holding plain text.</td>
+          <td>Which extensions your form is supposed to turn away. An extension this program has no format for still gets a file that ends with it, holding plain text.</td>
         </tr>
         <tr>
           <td><code>--far-over</code></td>
           <td><code>10x</code>, <code>2x</code>, <code>off</code></td>
           <td><code>2x</code></td>
-          <td>How far past the limit the one big file goes. Turn it off where writing several times the limit is not worth the disk.</td>
+          <td>How far past the limit the one big file goes. Turn it off where writing several times the limit is not worth the disk space.</td>
         </tr>
         <tr>
           <td><code>--bulk</code></td>
           <td>0 - 10000 files</td>
           <td><code>50</code></td>
-          <td>How many files the mass upload holds. Nought leaves that group out of the set altogether.</td>
+          <td>How many files the mass upload holds. 0 leaves that group out of the set.</td>
         </tr>
       </tbody>
     </table>

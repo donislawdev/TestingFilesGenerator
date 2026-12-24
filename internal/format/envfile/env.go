@@ -52,16 +52,14 @@ func properties() []format.Property {
 		{
 			Name: QuoteStyle, Kind: format.PropertyChoice,
 			Choices: []string{Minimal, None, Double, Single}, Default: Minimal,
-			Detail: "Which values stand in quotes. With minimal only a value with a space in it does. " +
-				"With none the words are joined by hyphens and nothing is quoted, the only style docker run reads like the others, " +
-				"because it keeps the quotes as part of the value.",
+			Detail: "Which values stand in quotes. With `minimal` only a value with a space in it does. With `none` the words are joined by hyphens and nothing is quoted. That is the only style docker run reads the way other programs do, because it keeps quotes as part of the value.",
 		},
 		{
 			Name: Export, Kind: format.PropertyBool, Default: "false",
 			Detail: "Whether every line starts with export, so a shell passes the variables on. docker run refuses such a file.",
 		},
 		entryfile.LettersSetting("the names of the owners"),
-		entryfile.LineEndingSetting(entryfile.LF, "Choose crlf for a file saved on Windows. A shell then keeps a carriage return at the end of every value."),
+		entryfile.LineEndingSetting(entryfile.LF, "Choose `crlf` for a file saved on Windows. A shell then keeps a carriage return at the end of every value."),
 	}, append(textenc.Axes(textenc.SettingBOM), pitfall())...)
 }
 

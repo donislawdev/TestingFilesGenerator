@@ -56,16 +56,7 @@ const (
 )
 
 // linksDetail is what both surfaces say about the setting.
-const linksDetail = "How many links the document carries, each a HYPERLINK field in a paragraph of its own, above the pictures and the blocks. " +
-	"They go through 17 kinds in turn and then repeat - a link to a bookmark in the document, relative, to the folder above, from the root, " +
-	"absolute with a query and a fragment, absolute with a location, http, without a scheme, percent encoded, an international domain, a port, " +
-	"mailto:, tel:, ftp:, a new window, a screen tip and data: - and the text of each says which it is. " +
-	"Every address is on a domain kept for examples. " +
-	"LibreOffice turns the link without a scheme into a file:// address and rewrites the relative ones from where it saves the document. " +
-	"pandoc 3.12 leaves the bookmark link without an address, pandoc 3.1 and 3.7 drop every link with its text, " +
-	"and RichEdit returns the address of each link in front of its text. " +
-	"LibreOffice took over 11 minutes over a million links. " +
-	"The catalogue of every part has one link of its own, which this does not count."
+const linksDetail = "How many links the document has, each a HYPERLINK field in a paragraph of its own, above the pictures and the blocks. They go through 17 kinds in turn and then repeat - a link to a bookmark in the document, relative, to the folder above, from the root, absolute with a query and a fragment, absolute with a location, http, without a scheme, percent encoded, an international domain, a port, mailto:, tel:, ftp:, a new window, a screen tip and data: - and the text of each says which it is. Every address is on a domain kept for examples. LibreOffice turns the link without a scheme into a file:// address and rewrites the relative ones from where it saves the document. pandoc 3.12 leaves the bookmark link without an address, pandoc 3.1 and 3.7 drop every link with its text, and RichEdit returns the address of each link in front of its text. LibreOffice took over 11 minutes over a million links. The catalogue of every part has one link of its own, which this does not count."
 
 // linksBytes is what the list takes, worked out without building it.
 func linksBytes(n int) int64 {

@@ -168,7 +168,7 @@
   <ul class="ticks">
     <li>a semicolon file read as one column, because the delimiter was assumed rather than looked for</li>
     <li>a CRLF file split into rows with an empty row after each one</li>
-    <li>a headerless table whose first row of data is eaten as column names</li>
+    <li>a headerless table whose first row of data is taken for the column names</li>
     <li>an import that keeps the columns it can show and drops the rest without a word</li>
     <li>a reader that takes JSON records one line at a time and stops at the first indented document</li>
   </ul>
@@ -220,7 +220,7 @@
           <td><code>--columns</code></td>
           <td>1 - 32768 columns</td>
           <td><code>10</code></td>
-          <td>How many columns each row of the spreadsheet has. Rows times columns has a ceiling, and asking past it is refused before anything is written.</td>
+          <td>How many columns each row of the spreadsheet has. There is an upper limit on rows times columns, and more than that is refused before anything is written.</td>
         </tr>
       </tbody>
     </table>

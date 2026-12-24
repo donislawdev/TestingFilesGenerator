@@ -250,7 +250,7 @@ func (m memo) reaches(want int64) error {
 			Format:    "GIF",
 			Requested: want,
 			Minimum:   bare + smallestCarryingComment,
-			Reason:    core.Says("format.AXPictureEncodesToExactly", "a %dx%d picture encodes to exactly %d B, an empty comment adds %d B and the smallest comment that carries any padding adds %d B, so nothing else in between is reachable", core.A("Width", m.width), core.A("Height", m.height), core.A("Bare", bare), core.A("EmptyComment", emptyComment), core.A("SmallestCarryingComment", smallestCarryingComment)),
+			Reason:    core.Says("format.AXPictureEncodesToExactly", "a %dx%d picture takes exactly %d B, an empty comment adds %d B and the smallest comment with anything in it adds %d B, so no size in between can be reached", core.A("Width", m.width), core.A("Height", m.height), core.A("Bare", bare), core.A("EmptyComment", emptyComment), core.A("SmallestCarryingComment", smallestCarryingComment)),
 			Hint:      core.Says("format.AskForExactlyBExactlyB", "Ask for exactly %d B, exactly %d B, or %d B or more.", core.A("Bare", bare), core.A("Bare2", bare+emptyComment), core.A("Bare3", bare+smallestCarryingComment)),
 		}
 	}

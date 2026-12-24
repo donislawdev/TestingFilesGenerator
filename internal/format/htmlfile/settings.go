@@ -85,7 +85,7 @@ func properties() []format.Property {
 		Name: settingStructure, Kind: format.PropertyChoice,
 		Choices: []string{structureDocument, structureFragment},
 		Default: structureDocument,
-		Detail:  "Whether the file is a whole page or only the blocks that would sit inside one. A fragment has no doctype, no html element and no body, which is what a content field or the body of an email really holds. It is far smaller, so the smallest fragment sits well below the smallest page.",
+		Detail:  "Whether the file is a whole page or only the blocks that would sit inside one. `fragment` has no doctype, no html element and no body, which is what a content field or the body of an email really holds. It is far smaller, so its smallest size is well below that of a whole page.",
 	}, {
 		Name: settingNesting, Kind: format.PropertyInt,
 		Min: 0, Max: maxNesting,
@@ -97,15 +97,12 @@ func properties() []format.Property {
 		Name: settingCharacters, Kind: format.PropertyChoice,
 		Choices: []string{charactersASCII, charactersInternational},
 		Default: charactersASCII,
-		Detail: "Whether the page carries text outside ASCII. international adds paragraphs in Polish, Russian, Japanese and Arabic, the Arabic right to left, " +
-			"with emoji, a letter written as two code points and named and numbered entities. A program without a Japanese or Arabic font shows boxes in their place.",
+		Detail:  "Whether the page carries text outside ASCII. `international` adds paragraphs in Polish, Russian, Japanese and Arabic, the Arabic right to left, with emoji, a letter written as two code points and named and numbered entities. A program without a Japanese or Arabic font shows boxes in their place.",
 	}, {
 		Name: settingElements, Kind: format.PropertyChoice,
 		Choices: []string{elementsBasic, elementsEvery},
 		Default: elementsBasic,
-		Detail: "Which elements the page uses. basic is headings, paragraphs, lists, tables and quotes. " +
-			"every adds a block that uses every element of the HTML standard at least once, all 22 kinds of input and small pictures and a sound inside the page, with no script and nothing fetched from a network. " +
-			"A fragment has no head, so it leaves out the eight elements that only a whole page holds.",
+		Detail:  "Which elements the page uses. `basic` is headings, paragraphs, lists, tables and quotes. `every` adds a block that uses every element of the HTML standard at least once, all 22 kinds of input and small pictures and a sound inside the page, with no script and nothing fetched from a network. A fragment has no head, so it leaves out the eight elements that only a whole page holds.",
 	}, {
 		Name: settingLinks, Kind: format.PropertyInt,
 		Min: 0, Max: maxLinks,
@@ -115,20 +112,12 @@ func properties() []format.Property {
 		Name: settingFormatting, Kind: format.PropertyChoice,
 		Choices: []string{formattingLines, formattingMinified, formattingIndented},
 		Default: formattingLines,
-		Detail: "How the page is laid out. minified puts the whole file on one line and ends without a newline. " +
-			"indented puts two spaces in front of a line for every element it sits in, and leaves the text of pre as it is. All three show the same. " +
-			"A program reading line by line gets a minified page as one line - Go's bufio.Scanner refuses a line past 64 KB unless given a larger buffer - " +
-			"and text read by joining what the elements hold runs the last word of one block into the first word of the next. " +
-			"Indented with nesting puts more spaces in front of every line with each level, so nesting 1000 makes a page of at least 1.9 MB.",
+		Detail:  "How the page is laid out. `minified` puts the whole file on one line and ends without a newline. `indented` puts two spaces in front of a line for every element it sits in, and leaves the text of pre as it is. All three show the same page. A program reading line by line gets a `minified` page as one line - Go's bufio.Scanner refuses a line past 64 KB unless given a larger buffer - and text read by joining what the elements hold runs the last word of one block into the first word of the next. With nesting, `indented` puts more spaces in front of every line with each level, so nesting 1000 makes a page of at least 1.9 MB.",
 	}, {
 		Name: settingStyles, Kind: format.PropertyChoice,
 		Choices: []string{stylesNone, stylesEmbedded, stylesInline},
 		Default: stylesNone,
-		Detail: "Whether the page carries CSS, and where. embedded puts the rules in a style element, in the head of a page and at the very start of a fragment. " +
-			"inline puts the same rules in a style attribute on every heading, paragraph, list, table and quote the page is filled with, and the page looks the same. " +
-			"DOMPurify with its defaults drops the style element without listing it as removed and keeps the attributes. " +
-			"lxml's text_content and BeautifulSoup on html5lib count the rules as text of the page. " +
-			"The catalogue of every element takes the embedded rules and no attributes.",
+		Detail:  "Whether the page carries CSS, and where. `embedded` puts the rules in a style element, in the head of a page and at the very start of a fragment. `inline` puts the same rules in a style attribute on every heading, paragraph, list, table and quote the page is filled with, and the page looks the same. DOMPurify with its defaults drops the style element without listing it as removed and keeps the attributes. lxml's text_content and BeautifulSoup on html5lib count the rules as text of the page. The catalogue of every element takes its rules as in `embedded`, with no attributes.",
 	}}
 	return append(own, pictureProperties()...)
 }

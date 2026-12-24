@@ -158,9 +158,8 @@ func writeCompressedFiller(ctx context.Context, zw *stdzip.Writer, zm *archive.S
 			Format:    "ZIP",
 			Requested: m.target,
 			Minimum:   m.target - size,
-			Reason: core.Says("format.TheseContentsComeOutOfThe", "these contents come out of the compressor larger than they went in, "+
-				"so the archive cannot be made this small once they are squeezed"),
-			Hint: core.Says("format.AskForBOrMoreOr10", "Ask for %d B or more, or ask for compression: none.", core.A("Target", m.target-size)),
+			Reason:    core.Says("format.TheseContentsComeOutOfThe", "these contents come out of the compressor larger than they went in, so the archive cannot be this small once they are compressed"),
+			Hint:      core.Says("format.AskForBOrMoreOr10", "Ask for %d B or more, or ask for compression: none.", core.A("Target", m.target-size)),
 		}
 	}
 	if err := core.WriteRandomBE(ctx, entry, m.seed, size); err != nil {

@@ -48,21 +48,17 @@ func properties() []format.Property {
 		{
 			Name: Assignment, Kind: format.PropertyChoice,
 			Choices: []string{"equals", "spaced", "colon"}, Default: "equals",
-			Detail: "What stands between a key and its value. An equals sign with spaces has one on both sides. " +
-				"Python reads a colon and a space as well, and Windows and PHP find no value on such a line.",
+			Detail: "What stands between a key and its value. `spaced` has a space on both sides of the sign. Python reads `colon` as well, and Windows and PHP find no value on such a line.",
 		},
 		{
 			Name: Comments, Kind: format.PropertyChoice,
 			Choices: []string{"semicolon", "hash"}, Default: "semicolon",
-			Detail: "What the comment above every section starts with. Windows programs write a semicolon and Unix ones often a hash sign.",
+			Detail: "What the comment above every section starts with. Windows programs write `semicolon` and Unix ones often `hash`.",
 		},
 		entryfile.LettersSetting("the names of the owners"),
-		entryfile.LineEndingSetting(entryfile.LF, "Choose crlf for a file saved by a Windows program."),
+		entryfile.LineEndingSetting(entryfile.LF, "Choose `crlf` for a file saved by a Windows program."),
 	}, append(textenc.Axes(textenc.Setting, textenc.SettingBOM), entryfile.PitfallSetting(
-		"One thing readers of .ini files disagree about, in a section named pitfall at the start of the file. "+
-			"Of a duplicate key Windows takes the first and PHP the last, and Python refuses the file. "+
-			"Python also refuses a key before section, and fails on a percent sign in a value when it reads it. "+
-			"Names apart by case only are two keys that Windows and Python take for one.",
+		"One thing readers of .ini files disagree about, in a section named pitfall at the start of the file. With `duplicate-key` Windows takes the first value and PHP the last, and Python refuses the file. Python also refuses `key-before-section`, and with `percent-sign` it fails when it reads the value. `letter-case` gives two keys that Windows and Python take for one.",
 		pitfalls))...)
 }
 

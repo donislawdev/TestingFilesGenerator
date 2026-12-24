@@ -64,8 +64,7 @@ func properties() []format.Property {
 		{
 			Name: Interaction, Kind: format.PropertyChoice,
 			Choices: []string{none, "enter", "text", "choice", "parameter"}, Default: none,
-			Detail: "What the script waits for before it goes on: the Enter key, a name to be typed, or an answer, yes or no. " +
-				"A parameter has to be given when the script is started. With nobody to answer, as in CI with -NonInteractive, all of these end with an error and exit code 1.",
+			Detail: "What the script waits for before it goes on - the Enter key, a name to be typed, or an answer, yes or no. `parameter` has to be given when the script is started. With nobody to answer, as in CI with -NonInteractive, all of these end with an error and exit code 1.",
 		},
 		{
 			Name: ExitCode, Kind: format.PropertyInt, Min: 0, Max: highestExit, Default: "0",
@@ -78,22 +77,17 @@ func properties() []format.Property {
 		{
 			Name: Streams, Kind: format.PropertyChoice,
 			Choices: []string{onlyOutput, allStreams}, Default: onlyOutput,
-			Detail: "Where the script writes. With output only it prints ordinary lines. Every stream adds an error, a warning, a verbose line, an information line and a line for the screen, " +
-				"so you can see which of them your tool keeps. The error does not stop the script.",
+			Detail: "Where the script writes. With `output` it prints ordinary lines. `all` adds an error, a warning, a verbose line, an information line and a line for the screen, so you can see which of them your tool keeps. The error does not stop the script.",
 		},
 		{
 			Name: Requires, Kind: format.PropertyChoice,
 			Choices: []string{none, "powershell-7", "administrator", "newer-version"}, Default: none,
-			Detail: "What the script asks for in its #Requires line. PowerShell does not start a script that asks for something this computer does not have. PowerShell 7 keeps Windows PowerShell 5.1 out, " +
-				"administrator rights are checked on Windows only, and nothing starts a script that asks for PowerShell 99, which does not exist.",
+			Detail: "What the script asks for in its #Requires line. PowerShell does not start a script that asks for something this computer does not have. `powershell-7` keeps Windows PowerShell 5.1 out, `administrator` is checked on Windows only, and a script with `newer-version` starts nowhere.",
 		},
 		entryfile.LettersSetting("the customers and cities"),
-		entryfile.LineEndingSetting(entryfile.CRLF, "PowerShell reads both on every system. Choose lf for a script saved on Linux or macOS."),
+		entryfile.LineEndingSetting(entryfile.CRLF, "PowerShell reads both on every system. Choose `lf` for a script saved on Linux or macOS."),
 	}, append(textenc.Axes(textenc.Setting, textenc.SettingBOM), entryfile.PitfallSetting(
-		"One thing that makes a script fail or that a scanner may miss. The script stays harmless. An unclosed brace stops PowerShell before the first line. "+
-			"An unknown command and an error that is thrown stop it halfway with exit code 1. "+
-			"A long dash in UTF-8 without a byte order mark breaks the script in Windows PowerShell 5.1 and not in PowerShell 7. "+
-			"A broken signature matters where only signed scripts may run.",
+		"One thing that makes a script fail or that a scanner may miss. The script stays harmless. `unclosed-brace` stops PowerShell before the first line. `unknown-command` and `throws` stop it halfway with exit code 1. `long-dash` in UTF-8 without a byte order mark breaks the script in Windows PowerShell 5.1 and not in PowerShell 7. `broken-signature` matters where only signed scripts may run.",
 		pitfalls))...)
 }
 

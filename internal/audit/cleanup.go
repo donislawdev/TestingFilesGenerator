@@ -234,7 +234,7 @@ func Remove(ctx context.Context, dir string, cands []Candidate, force bool) ([]O
 			out = append(out, Outcome{
 				Path:    c.Path,
 				Blocked: true,
-				Reason: fmt.Sprintf("the directory holds this as %q. This filesystem treats the two spellings "+
+				Reason: fmt.Sprintf("the folder holds this as %q. This filesystem treats the two spellings "+
 					"as one file, so removing it here would delete a name the manifest does not list - "+
 					"rename it back, or clean up against a manifest written for these names", actual),
 			})

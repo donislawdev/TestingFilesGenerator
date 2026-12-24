@@ -93,7 +93,7 @@ func fileProperties() []format.Property {
 			Name: Signal, Kind: format.PropertyChoice,
 			Choices: []string{Logs, Metrics, Traces},
 			Default: Traces,
-			Detail:  "Which kind of telemetry the file holds. traces writes spans, logs writes log records and metrics writes the measurements of a service, collected every interval. A file holds one kind, as the OTLP file format asks.",
+			Detail:  "Which kind of telemetry the file holds. `traces` writes spans, `logs` writes log records and `metrics` writes the measurements of a service, collected every interval. A file holds one kind, as the OTLP file format asks.",
 		},
 		{
 			Name: Formatting, Kind: format.PropertyChoice,
@@ -103,9 +103,7 @@ func fileProperties() []format.Property {
 			// tell a reader that picks its parser by the name to read it line
 			// by line. docs/ROZSZERZENIE-UKLADU-2026-11-11.md.
 			Extensions: map[string]string{Indented: ".json", Minified: ".json"},
-			Detail: "How the file is laid out. Record per line puts one batch on each line, which is what the OTLP file exporter writes and the file receiver of the OpenTelemetry Collector reads, and the file name ends in .jsonl. " +
-				"Minified and indented make the whole file one request, the body to post to an OTLP endpoint, and the file name ends in .json. " +
-				"Posted as a body, a file of several lines loses every line after the first in the Collector, and its file receiver reads nothing from an indented file.",
+			Detail:     "How the file is laid out. `record-per-line` puts one batch on each line, which is what the OTLP file exporter writes and the file receiver of the OpenTelemetry Collector reads, and the file name ends in .jsonl. `minified` and `indented` make the whole file one request, the body to post to an OTLP endpoint, and the file name ends in .json. A file of several lines posted as a body loses every line after the first in the Collector, and its file receiver reads nothing from an `indented` file.",
 		},
 		// The byte order mark every text format of this tool declares, in the
 		// words they all share. What the readers of OTLP do with it - the
@@ -117,8 +115,7 @@ func fileProperties() []format.Property {
 			OnlyWhen: onlyBatches,
 			Min:      1, Max: maxBatch,
 			Default: strconv.Itoa(defaultBatch),
-			Detail: "How many spans or log records each line holds. 512 is the batch an OpenTelemetry SDK sends by default. " +
-				"Only the formatting record per line has batches. Beside other formatting, or beside the signal metrics, where a line holds one collection, a batch is refused.",
+			Detail:  "How many spans or log records each line holds. 512 is the batch an OpenTelemetry SDK sends by default. This works only with the formatting record per line. With any other, and for metrics, where a line holds one collection, it is refused.",
 		},
 		{
 			Name: Start, Kind: format.PropertyText,
@@ -131,7 +128,7 @@ func fileProperties() []format.Property {
 			OnlyWhen: onlyRecordsBegin,
 			Min:      1, Max: maxRate, Unit: "entries per second",
 			Default: strconv.Itoa(defaultRate),
-			Detail:  "How many traces or log records begin each second. Metrics are collected every interval instead, and beside signal metrics a rate is refused.",
+			Detail:  "How many traces or log records begin each second. Metrics are collected every interval instead, so a rate is refused for them.",
 		},
 	}
 }
@@ -151,7 +148,7 @@ func spanAndLogProperties() []format.Property {
 			Min:      1, Max: maxDepth,
 			Default: strconv.Itoa(defaultDepth),
 			Group:   spansGroup,
-			Detail:  "How many spans each trace has, each one the child of the one before it. 1 leaves every span without a parent. It shapes spans, and beside signal logs or metrics it is refused.",
+			Detail:  "How many spans each trace has, each one the child of the one before it. 1 leaves every span without a parent. This is for spans only, and is refused for logs and metrics.",
 		},
 		{
 			Name: StatusMix, Kind: format.PropertyChoice,
@@ -159,7 +156,7 @@ func spanAndLogProperties() []format.Property {
 			Choices:  []string{"client-errors", "realistic", "server-errors", "success"},
 			Default:  "realistic",
 			Group:    spansGroup,
-			Detail:   "Which response codes the requests end with. A code of 500 or above marks its span as an error, as the HTTP conventions of OpenTelemetry ask, and every other code leaves the status unset. It shapes spans, and beside signal logs or metrics it is refused.",
+			Detail:   "Which response codes the requests end with. A code of 500 or above marks its span as an error, as the HTTP conventions of OpenTelemetry ask, and every other code leaves the status unset. This is for spans only, and is refused for logs and metrics.",
 		},
 		{
 			Name: LevelMix, Kind: format.PropertyChoice,
@@ -167,14 +164,14 @@ func spanAndLogProperties() []format.Property {
 			Choices:  []string{"debug", "errors", "quiet", "realistic"},
 			Default:  "realistic",
 			Group:    logsGroup,
-			Detail:   "Which severities the log records carry. Realistic is mostly INFO with some of the others. It shapes log records, and beside signal traces or metrics it is refused.",
+			Detail:   "Which severities the log records carry. `realistic` is mostly INFO with some of the others. This is for log records only, and is refused for traces and metrics.",
 		},
 		{
 			Name: TraceContext, Kind: format.PropertyBool,
 			OnlyWhen: onlyLogRecords,
 			Default:  "true",
 			Group:    logsGroup,
-			Detail:   "Whether every log record names the trace and the span it was written in. The file holds no spans, so those ids match nothing in it. It shapes log records, and beside signal traces or metrics it is refused.",
+			Detail:   "Whether every log record names the trace and the span it was written in. The file holds no spans, so those ids match nothing in it. This is for log records only, and is refused for traces and metrics.",
 		},
 	}
 }
@@ -188,9 +185,7 @@ func metricProperties() []format.Property {
 			Choices:  []string{ExponentialHistogram, Gauge, Histogram, Mixed, Sum, Summary},
 			Default:  Mixed,
 			Group:    metricsGroup,
-			Detail: "Which metrics the file holds. gauge writes jvm.cpu.recent_utilization and shop.orders.pending, sum writes jvm.cpu.time, jvm.class.loaded and jvm.memory.used, " +
-				"histogram writes http.server.request.duration in the buckets the OpenTelemetry conventions name, exponential histogram writes jvm.gc.duration in buckets that double every eight, " +
-				"and summary writes http.server.requests as three percentiles, the way Micrometer writes a timer. mixed writes all of them. gauge and sum each hold whole numbers and fractions.",
+			Detail:   "Which metrics the file holds. `gauge` writes jvm.cpu.recent_utilization and shop.orders.pending, `sum` writes jvm.cpu.time, jvm.class.loaded and jvm.memory.used, `histogram` writes http.server.request.duration in the buckets the OpenTelemetry conventions name, `exponential-histogram` writes jvm.gc.duration in buckets that double every eight, and `summary` writes http.server.requests as three percentiles, the way Micrometer writes a timer. `mixed` writes all of them. `gauge` and `sum` each hold whole numbers and fractions.",
 		},
 		{
 			Name: Temporality, Kind: format.PropertyChoice,
@@ -198,16 +193,14 @@ func metricProperties() []format.Property {
 			Choices:  []string{Cumulative, Delta},
 			Default:  Cumulative,
 			Group:    metricsGroup,
-			Detail: "Whether a sum or a histogram counts everything since the service started or only what came since the collection before. cumulative is what an SDK sends by default. " +
-				"delta leaves jvm.memory.used cumulative, as the delta setting of an SDK does. Beside the metric kind gauge or summary it is refused.",
+			Detail:   "Whether a sum or a histogram counts everything since the service started or only what came since the collection before. `cumulative` is what an SDK sends by default. `delta` still counts jvm.memory.used from the start, as an SDK does. This is refused for the metric kinds that add nothing up, a gauge and a summary.",
 		},
 		{
 			Name: Exemplars, Kind: format.PropertyBool,
 			OnlyWhen: onlyRequestDurations,
 			Default:  "false",
 			Group:    metricsGroup,
-			Detail: "Whether the durations of requests name the trace and the span a measurement was taken in, one for each bucket a collection measured in. " +
-				"The file holds no spans, so those ids match nothing in it. Only http.server.request.duration has them, and beside a metric kind without it they are refused.",
+			Detail:   "Whether the durations of requests name the trace and the span a measurement was taken in, one for each bucket a collection measured in. The file holds no spans, so those ids match nothing in it. Only http.server.request.duration has them, and they are refused for the kinds of metrics without it.",
 		},
 		{
 			Name: Interval, Kind: format.PropertyInt,

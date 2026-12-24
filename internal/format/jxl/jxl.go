@@ -271,12 +271,12 @@ var pictures = coded.Kind{
 	Around: int64(containerOverhead + boxHeader), Smallest: minimumBytes, HoldsPerPixel: holdsPerPixel,
 	Why: func() core.Said {
 		return core.Says("jxl.MinimumReason",
-			"the smallest picture this format draws codes to %d B at worst, the container around it costs %d B, and the file always carries a padding box, which costs %d B even when it holds nothing",
+			"the smallest picture this format draws takes up to %d B, the container around it takes %d B, and the file always has a part that fills it up to its size, which takes %d B even when it is empty",
 			core.A("Coded", minimumBytes-containerOverhead-boxHeader), core.A("Container", containerOverhead), core.A("Box", boxHeader))
 	},
 	WhyOwn: func(m coded.Picture) core.Said {
 		return core.Says("jxl.MinimumReasonOwn",
-			"a %dx%d picture at quality %d codes to %d B, the container around it costs %d B, and the file always carries a padding box, which costs %d B even when it holds nothing",
+			"a %dx%d picture at quality %d takes %d B, the container around it takes %d B, and the file always has a part that fills it up to its size, which takes %d B even when it is empty",
 			core.A("Width", m.Width), core.A("Height", m.Height), core.A("Quality", m.Quality), core.A("Coded", len(m.Coded)),
 			core.A("Container", containerOverhead), core.A("Box", boxHeader))
 	},

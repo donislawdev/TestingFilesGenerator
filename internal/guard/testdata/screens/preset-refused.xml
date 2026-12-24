@@ -147,7 +147,7 @@
 															<container pos="15,0" size="772x16">
 																<widget pos="-6,-6" size="784x28" type="*widget.Label">
 																	<widget size="784x28" type="*widget.RichText">
-																		<text pos="6,6" size="643x16">MB confused with MiB, which is 4.8 per cent and enough to let a file through that should not pass</text>
+																		<text pos="6,6" size="718x16">MB confused with MiB, a difference of almost 5 percent and enough to let a file through that should not pass</text>
 																	</widget>
 																</widget>
 															</container>

@@ -139,6 +139,14 @@ because it turns other people's test suites red.
 
 ### Changed
 
+- **Descriptions and messages are easier to read, in English and in Polish.**
+  Every text of the window and of the command line was read again, and hundreds
+  were rewritten in plainer words. A value that a description names now stands
+  between backticks, the way you type it, as in "`minified` puts the whole file
+  on one line". The window shows it by the name its list has. Some settings have
+  clearer names in the window, such as Response codes instead of Status mix.
+  The keys of recipes, manifests and JSON answers stay as they were.
+
 - **`empty-and-minimal` and `text-encoding` hold the new formats too.** Both
   presets take every format that fits their question, so their recipes are
   longer and a run of them records a different `recipe_hash`. Every file they

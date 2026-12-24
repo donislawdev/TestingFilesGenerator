@@ -50,7 +50,7 @@ func init() {
 		Requires: []string{"MVP"},
 		Catches: []string{
 			"off by one errors at the limit",
-			"MB confused with MiB, which is 4.8 per cent and enough to let a file through that should not pass",
+			"MB confused with MiB, a difference of almost 5 percent and enough to let a file through that should not pass",
 			"a limit enforced in the browser and not on the server",
 		},
 

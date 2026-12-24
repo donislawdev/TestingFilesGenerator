@@ -203,7 +203,7 @@ func TestTheWindowDrawsAFieldForEveryPresetParameter(t *testing.T) {
 			if bad := wrongKindOfControl(param, control); bad != "" {
 				t.Errorf("%s.%s is %s", p.ID, param.Name, bad)
 			}
-			saysWhatItTakes(t, everythingSaid(content), p.ID, param)
+			saysWhatItTakes(t, everythingSaid(content), text.PresetOwner(p.ID), param)
 			checked++
 		}
 	}

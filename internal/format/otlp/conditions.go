@@ -30,11 +30,11 @@ var (
 	// two signals whose records are cut into batches, and only where there
 	// are lines.
 	onlyBatches = format.When(Formatting, RecordPerLine).And(format.When(Signal, Logs, Traces)).
-			For(core.Says("otlp.OnlyLinesOfRecordsHaveBatches", "only record per line cuts spans and log records into batches"))
+			For(core.Says("otlp.OnlyLinesOfRecordsHaveBatches", "only the formatting record per line puts spans and log records into batches"))
 	onlyRecordsBegin = format.When(Signal, Logs, Traces).
 				For(core.Says("otlp.ItSetsHowOftenARecordBegins", "it sets how often a trace or a log record begins, and metrics are collected every interval"))
 	onlyLines = format.When(Formatting, RecordPerLine).
-			For(core.Says("otlp.OnlyLinesHaveOneToSpare", "only record per line has a line to spare for an empty batch"))
+			For(core.Says("otlp.OnlyLinesHaveOneToSpare", "only the formatting record per line can have a line with an empty batch"))
 	// Ids are spelled where something names them: spans always, log records
 	// while they name their trace, metrics while they carry exemplars. A test
 	// of trace_context holds only beside logs and one of exemplars only beside

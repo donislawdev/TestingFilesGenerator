@@ -109,7 +109,7 @@ func scannedLabel(m memo, asked bool) (bool, []format.Note) {
 	}
 	return false, []format.Note{{
 		Code: "label_omitted",
-		Detail: core.Says("pdf.ScanLabelCut", "A line of a scanned page holds %d characters and the label has %d, so the picture shows only its start and this file carries no readable label. Its name and the manifest still identify it.",
+		Detail: core.Says("pdf.ScanLabelCut", "A line of a scanned page holds %d characters and the label has %d, so the picture shows only its start and this file has no readable label. Its name and the manifest still identify it.",
 			core.A("Holds", holds), core.A("Has", len(m.label))),
 	}}
 }

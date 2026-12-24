@@ -407,7 +407,7 @@ func (e *ExpectationConflictError) what() core.Said {
 func (e *ExpectationConflictError) Why() string { return e.why().String() }
 
 func (e *ExpectationConflictError) why() core.Said {
-	return core.Says("damage.ConflictWhy", "a damaged file is one a judge was measured to refuse, so expecting it to be accepted is an expectation nothing could meet")
+	return core.Says("damage.ConflictWhy", "a damaged file is one that programs reading its format refuse, so expecting it to be accepted is an expectation nothing could meet")
 }
 
 // Parts is what happened, why and what to do instead, for a reader that lays
@@ -419,7 +419,7 @@ func (e *ExpectationConflictError) Parts() (what, why, instead core.Said) {
 func (e *ExpectationConflictError) Instead() string { return e.instead().String() }
 
 func (e *ExpectationConflictError) instead() core.Said {
-	return core.Says("damage.ConflictInstead", "leave expected out and get reject, or write sanitize if the system under test is meant to repair the file, or unspecified if that is the question")
+	return core.Says("damage.ConflictInstead", "leave expected out and get reject, or write sanitize if the system you test is meant to repair the file, or unspecified if that is the question")
 }
 
 func (e *ExpectationConflictError) Error() string { return e.Said().String() }

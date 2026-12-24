@@ -394,7 +394,7 @@ func Claim(drawn Drawn, label string, width, height int, notes []format.Note) (b
 	if label != "" && !drawn.Label {
 		notes = append(notes, format.Note{
 			Code: "label_omitted",
-			Detail: core.Says("placeholder.LabelOmitted", "The picture is %d by %d px and the label needs more room, so this file carries no visible label. Its name and the manifest still identify it.",
+			Detail: core.Says("placeholder.LabelOmitted", "The picture is %d by %d px and the label needs more room, so this file has no visible label. Its name and the manifest still identify it.",
 				core.A("Width", width), core.A("Height", height)),
 		})
 	}

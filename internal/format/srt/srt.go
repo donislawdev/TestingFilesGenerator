@@ -56,17 +56,12 @@ func properties() []format.Property {
 		{
 			Name: Tags, Kind: format.PropertyChoice,
 			Choices: []string{noTags, basic, position}, Default: noTags,
-			Detail: "Which markup the first line of every subtitle carries. Styles and colour are italics, bold, underline and a colour in turn, " +
-				"and position on the screen puts the subtitle at a place of the picture with {\\an8}. " +
-				"A player that does not know the markup shows it as text.",
+			Detail: "Which markup the first line of every subtitle carries. `basic` is italics, bold, underline and a colour in turn, and `position` puts the subtitle at a place of the picture with {\\an8}. A player that does not know the markup shows it as text.",
 		},
 		entryfile.LettersSetting("the subtitles"),
-		entryfile.LineEndingSetting(entryfile.CRLF, "SubRip is a Windows program and writes crlf, and other programs often write lf."),
+		entryfile.LineEndingSetting(entryfile.CRLF, "SubRip is a Windows program and writes `crlf`, and other programs often write `lf`."),
 	}, append(textenc.Axes(textenc.Setting, textenc.SettingBOM), entryfile.PitfallSetting(
-		"One thing readers of subtitles disagree about, in the first subtitles of the file. "+
-			"Subtitles without numbers have none in the whole file, which ffmpeg refuses, "+
-			"and times past 99 hours start the whole file at the hundredth hour. "+
-			"At an empty line inside a subtitle some readers end it, and ffmpeg leaves out a subtitle without text.",
+		"One thing readers of subtitles disagree about, in the first subtitles of the file. `no-numbers` leaves the numbers out of the whole file, which ffmpeg refuses, and `past-99-hours` starts the whole file at the hundredth hour. With `empty-line` some readers end the subtitle there, and ffmpeg leaves out `empty-cue`.",
 		pitfalls))...)
 }
 

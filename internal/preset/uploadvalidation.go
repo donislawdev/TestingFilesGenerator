@@ -90,29 +90,25 @@ func init() {
 				Name: allowParam, Kind: format.PropertyText,
 				Shape:   "format ids separated by commas",
 				Default: defaultAllow,
-				Detail: "Which types your form is supposed to accept. Each one becomes a real file " +
-					"of that type, and they are the positive control of the whole set.",
+				Detail:  "Which types your form is supposed to accept. Each one becomes a real file of that type, and the form should take every one of them.",
 			},
 			{
 				Name: denyParam, Kind: format.PropertyText,
 				Shape:   "extensions separated by commas",
 				Default: defaultDeny,
-				Detail: "Which extensions your form is supposed to turn away. An extension this build " +
-					"has no format for still gets a file under that name, holding plain text.",
+				Detail:  "Which extensions your form is supposed to turn away. An extension this program has no format for still gets a file that ends with it, holding plain text.",
 			},
 			{
 				Name: farOverParam, Kind: format.PropertyChoice,
 				Choices: []string{"10x", "2x", farOverOff},
 				Default: defaultFarOver,
-				Detail: "How far past the limit the one big file goes. Turn it off where writing " +
-					"several times the limit is not worth the disk.",
+				Detail:  "How far past the limit the one big file goes. Turn it off where writing several times the limit is not worth the disk space.",
 			},
 			{
 				Name: bulkParam, Kind: format.PropertyInt,
 				Min: 0, Max: mostBulk, Unit: "files",
 				Default: defaultBulk,
-				Detail: "How many files the mass upload holds. Nought leaves that group out " +
-					"of the set altogether.",
+				Detail:  "How many files the mass upload holds. 0 leaves that group out of the set.",
 			},
 		},
 
@@ -129,7 +125,7 @@ func init() {
 			"a form that reads the whole body into memory before it looks at how big it is",
 			"an upload named PHOTO.JPG turned away where photo.jpg is taken, or the other way round",
 			"a name with spaces, brackets or characters outside ASCII written to disk unchanged",
-			"a name with a path in it, such as ../, used as given, so the file is written outside the upload directory",
+			"a name with a path in it, such as ../, used as given, so the file is written outside the upload folder",
 		},
 
 		Says:   saidAboutTheUploadSet,
@@ -163,7 +159,7 @@ func saidAboutTheUploadSet(args Args) []core.Said {
 		out = append(out, core.Says("preset.FarOverOff", "far-over is off, so nothing in this set is well past the limit. The largest file is one byte over it."))
 	}
 	if s.bulk == 0 {
-		out = append(out, core.Says("preset.BulkNought", "bulk is nought, so this set holds no mass upload."))
+		out = append(out, core.Says("preset.BulkNought", "bulk is 0, so this set holds no mass upload."))
 	}
 	if len(s.allowed) < 2 {
 		out = append(out, core.Says("preset.OneAllowed", "only one type is allowed, so the set holds no file named as one allowed type and filled with another - that needs two."))

@@ -108,12 +108,7 @@ func properties() []format.Property {
 			Name: FileEncoding, Kind: format.PropertyChoice,
 			Choices: []string{Base64, Base64URL, DataURI, MIME},
 			Default: Base64,
-			Detail: "How the file is written into the JSON. base64 is the standard alphabet with = at the end (RFC 4648). " +
-				"base64url uses - and _ and leaves the = out, the way JWT does. " +
-				"data URL writes it with data:, the file's type and base64 in front of it (RFC 2397). " +
-				"mime breaks the base64 into lines of 76 characters with \\r\\n written into the text, the way Java's MIME encoder does. " +
-				"Python's b64decode, Java's MIME decoder and PHP's base64_decode can read base64url as other bytes without an error, " +
-				"and Node, Java's MIME decoder and PHP can do the same with a data URL. Whether a decoder errs or misreads depends on the file.",
+			Detail:  "How the file is written into the JSON. `base64` is the standard alphabet with = at the end (RFC 4648). `base64url` uses - and _ and leaves the = out, the way JWT does. `data-uri` writes it with data:, the file's type and base64 in front of it (RFC 2397). `mime` breaks the base64 into lines of 76 characters with \\r\\n written into the text, the way Java's MIME encoder does. Python's b64decode, Java's MIME decoder and PHP's base64_decode can read `base64url` as other bytes without an error, and Node, Java's MIME decoder and PHP can do the same with `data-uri`. Whether a decoder reports an error or misreads depends on the file.",
 		},
 		{
 			Name: FileFormat, Kind: format.PropertyText,
@@ -127,23 +122,22 @@ func properties() []format.Property {
 			Name: Field, Kind: format.PropertyText,
 			Shape:   anyText,
 			Default: "file",
-			Detail:  "The key that carries the file.",
+			Detail:  "The key the file is written under.",
 			Group:   filesGroup,
 		},
 		{
 			Name: NameField, Kind: format.PropertyText,
 			Shape:   anyText,
 			Default: "filename",
-			Detail:  "The key that carries the file's name, or none to leave the name out. Send as puts its name here.",
+			Detail:  "The key the file's name is written under, or `none` to leave the name out. A name given in Send as goes here.",
 			Group:   filesGroup,
 		},
 		{
 			Name: TypeField, Kind: format.PropertyText,
 			Shape:   anyText,
 			Default: "content_type",
-			Detail: "The key that carries the file's type, taken from the end of its name the way a browser takes it, " +
-				"or none to leave the type out.",
-			Group: filesGroup,
+			Detail:  "The key the file's type is written under, or `none` to leave the type out. The type is told from the end of the file's name, the way a browser does it.",
+			Group:   filesGroup,
 		},
 	}
 }

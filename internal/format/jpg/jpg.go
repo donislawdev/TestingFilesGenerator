@@ -238,7 +238,7 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 			Format:    "JPG",
 			Requested: r.Bytes,
 			Minimum:   floor,
-			Reason:    core.Says("format.AXPictureAtQualityEncodes", "a %dx%d picture at quality %d encodes to %d B and always carries a comment segment, which costs %d B even when empty", core.A("W", w), core.A("H", h), core.A("Quality", quality), core.A("Bare", bare), core.A("ComOverhead", comOverhead)),
+			Reason:    core.Says("format.AXPictureAtQualityEncodes", "a %dx%d picture at quality %d takes %d B, and the file always has a comment, which takes %d B even when it is empty", core.A("W", w), core.A("H", h), core.A("Quality", quality), core.A("Bare", bare), core.A("ComOverhead", comOverhead)),
 			Hint:      core.Says("format.AskForBOrMoreOr", "Ask for %d B or more, or set a smaller width and height, or a lower quality", core.A("Floor", floor)),
 		}
 	}

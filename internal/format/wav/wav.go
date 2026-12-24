@@ -98,7 +98,7 @@ func init() {
 				Name: "sample_rate", Kind: format.PropertyInt,
 				Min: 8000, Max: 192000, Unit: "hertz",
 				Default: strconv.Itoa(defaultRate),
-				Detail:  "How many samples a second the signal carries.",
+				Detail:  "How many samples a second the signal has.",
 			},
 			{
 				Name: "bit_depth", Kind: format.PropertyChoice,
@@ -119,8 +119,7 @@ func init() {
 				Name: "content", Kind: format.PropertyChoice,
 				Choices: []string{"tone", "silence", "noise", "sweep"},
 				Default: "tone",
-				Detail: "What the sound is. A steady tone holds one pitch between 220 and 1099 Hz, chosen by the seed. " +
-					"A rising tone starts at such a pitch and climbs as the file plays. Noise is random hiss, and silence is nothing at all.",
+				Detail:  "What the sound is. `tone` holds one pitch between 220 and 1099 Hz, chosen by the seed. `sweep` starts at such a pitch and climbs as the file plays. `noise` is random hiss, and `silence` is nothing at all.",
 			},
 		},
 		GeneratorVersion: generatorVersion,

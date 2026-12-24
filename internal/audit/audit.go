@@ -124,7 +124,7 @@ func (d Difference) String() string {
 		// run is holding would let a second run in behind it.
 		if core.IsRunLockName(filepath.Base(d.Path)) {
 			return fmt.Sprintf(
-				"leftover  %s\n            the mark a run holds while it writes into this directory. If a run is going "+
+				"leftover  %s\n            the mark a run holds while it writes into this folder. If a run is going "+
 					"on it will remove this itself when it ends. If none is, it was killed before it could tidy up - "+
 					"no files were lost, but no new run will start here until this is deleted by hand",
 				d.Path)
@@ -146,7 +146,7 @@ func (d Difference) String() string {
 			return fmt.Sprintf(
 				"leftover  %s\n            a record of a run that is not saved yet - its manifest or a file written "+
 					"beside it. If a run is going on it will give this its final name when it ends. If none is, that run was stopped before it could "+
-					"tidy up, and the directory may hold files that nothing lists, which cleanup cannot remove - "+
+					"tidy up, and the folder may hold files that nothing lists, which cleanup cannot remove - "+
 					"check what is here against what you expected before deleting this by hand",
 				d.Path)
 		}
@@ -162,7 +162,7 @@ func (d Difference) String() string {
 		// only useful when it says which somebody.
 		if d.Want == "" {
 			return fmt.Sprintf(
-				"another-run %s\n            the record of another run that wrote into this directory. Nothing "+
+				"another-run %s\n            the record of another run that wrote into this folder. Nothing "+
 					"described by this manifest is affected by it. Verify it on its own to check the files it lists",
 				d.Path)
 		}
@@ -197,8 +197,8 @@ type EscapeError struct {
 func (e *EscapeError) Error() string {
 	return fmt.Sprintf(
 		"the manifest lists %q, which lands outside %s once the links on the way are followed. "+
-			"This tool never reads or removes anything outside the directory it was pointed at, so it will not act on this manifest. "+
-			"Check that the directory is the one the run wrote to, and that nothing inside it points elsewhere.",
+			"This tool never reads or removes anything outside the folder it was pointed at, so it will not act on this manifest. "+
+			"Check that the folder is the one the run wrote to, and that nothing inside it points elsewhere.",
 		e.Path, core.Shown(e.Dir))
 }
 

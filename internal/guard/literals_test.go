@@ -14,11 +14,13 @@ import (
 	"fyne.io/fyne/v2/widget"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
+	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
 )
 
 // Values to type, marked with backticks in the description of a setting and
@@ -101,6 +103,67 @@ func literalDisagreements(english, other map[string]string) []string {
 		}
 	}
 	slices.Sort(out)
+	return out
+}
+
+// TestAMarkedValueOfAListIsInAList reads the description of every setting
+// picked from a list and asks each value it marks to be one of that list, or of
+// another list of the same format, preset, damage or tool.
+//
+// The window says a marked value by the name its list shows
+// (text.SettingDetail), so a value that is in no list - renamed, or mistyped -
+// would stand on the screen as a word nobody can pick.
+func TestAMarkedValueOfAListIsInAList(t *testing.T) {
+	canary := []format.Property{{Name: "x", Kind: format.PropertyChoice, Choices: []string{"mixed"}, Detail: "With `mixde` they take turns."}}
+	if got := unlistedValues(canary); len(got) != 1 {
+		t.Fatalf("canary: a description marking `mixde` beside a list of mixed gave %q", got)
+	}
+	marked := 0
+	check := func(owner string, props []format.Property) {
+		for _, p := range props {
+			if p.Kind == format.PropertyChoice {
+				marked += len(core.Literals(p.Detail))
+			}
+		}
+		for _, wrong := range unlistedValues(props) {
+			t.Errorf("%s: %s", owner, wrong)
+		}
+	}
+	for _, d := range format.All() {
+		check("format "+d.ID, d.Properties)
+	}
+	for _, p := range preset.All() {
+		check("preset "+p.ID, p.Parameters)
+	}
+	for _, d := range damage.All() {
+		check("damage "+d.ID, d.Parameters)
+	}
+	for _, d := range tool.All() {
+		check("tool "+d.ID, d.Settings)
+	}
+	t.Logf("%d marked values read in the descriptions of lists", marked)
+	if marked < 200 {
+		t.Fatalf("%d marked values read in the descriptions of lists - 306 stood there on 2026-12-24", marked)
+	}
+}
+
+// unlistedValues is every value a description of a list marks that no list of
+// these settings holds.
+func unlistedValues(props []format.Property) []string {
+	var listed, out []string
+	for _, p := range props {
+		listed = append(listed, p.Choices...)
+	}
+	for _, p := range props {
+		if p.Kind != format.PropertyChoice {
+			continue
+		}
+		for _, v := range core.Literals(p.Detail) {
+			if !slices.Contains(listed, v) {
+				out = append(out, fmt.Sprintf("%s marks %q, which is in no list", p.Name, v))
+			}
+		}
+	}
 	return out
 }
 

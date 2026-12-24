@@ -106,14 +106,12 @@ func properties() []format.Property {
 		{
 			Name: Modality, Kind: format.PropertyChoice,
 			Choices: []string{CT, MR, XRay, Ultrasound, SecondaryCapture}, Default: CT,
-			Detail: "What kind of examination the picture comes from. CT and MR are slices in 12-bit gray. An X-ray is 12-bit gray where the lowest value is white, " +
-				"ultrasound is in colour and can hold many frames, and a picture of a screen is in 8-bit gray.",
+			Detail: "What kind of examination the picture comes from. `ct` and `mr` are slices in 12-bit gray. `xray` is 12-bit gray where the lowest value is white, `ultrasound` is in colour and can hold many frames, and `secondary-capture` is what a screen showed, in 8-bit gray.",
 		},
 		{
 			Name: TransferSyntax, Kind: format.PropertyChoice,
 			Choices: []string{ExplicitLittle, ImplicitLittle, ExplicitBig, RLE, JPEGLossless}, Default: ExplicitLittle,
-			Detail: "How the file is written. Most programs write explicit, little-endian. Implicit leaves out the type of every value. Big-endian turns the bytes around, " +
-				"was retired in 2006 and is refused by many programs. RLE and JPEG Lossless compress the picture without changing it, and padding makes up the size you asked for.",
+			Detail: "How the file is written. Most programs write `explicit-little`. `implicit-little` leaves out the type of every value. `explicit-big` turns the bytes around, was retired in 2006 and is refused by many programs. `rle` and `jpeg-lossless` compress the picture without changing it, and padding makes up the size you asked for.",
 		},
 		imagedim.Width(imagedim.Side{Largest: mostSide,
 			Detail: "How wide the picture is. Left out, the picture is sized to fill the bytes you asked for, and a compressed one is at most 1024 pixels wide."}),
@@ -131,8 +129,7 @@ func properties() []format.Property {
 		{
 			Name: Patient, Kind: format.PropertyChoice,
 			Choices: []string{madeUp, removed}, Default: madeUp,
-			Detail: "Whether the file says who the patient is. A made up patient has a name, a number, a birth date and a sex that belong to nobody. " +
-				"With the patient removed they are empty, and the file is marked as cleaned of personal data.",
+			Detail: "Whether the file says who the patient is. `made-up` gives a name, a number, a birth date and a sex that belong to nobody. `removed` leaves them empty and marks the file as cleaned of personal data.",
 		},
 		entryfile.LettersSetting("the names of the patient and the doctor"),
 		entryfile.PitfallSetting("One thing that is wrong with the file or that a program may trip over. "+

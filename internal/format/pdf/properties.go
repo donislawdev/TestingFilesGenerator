@@ -126,15 +126,13 @@ var properties = []format.Property{
 		// same way round.
 		Choices: []string{"a4", "a3", "a5", "letter", "legal", mixed},
 		Default: "a4",
-		Detail: "The paper size every page uses. Mixed goes through a4, letter, legal, a3 and a5 " +
-			"in turn, one a page, and needs at least two pages.",
+		Detail:  "The paper size every page uses. `mixed` goes through `a4`, `letter`, `legal`, `a3` and `a5` in turn, one a page, and needs at least two pages.",
 	},
 	{
 		Name: "orientation", Kind: format.PropertyChoice,
 		Choices: []string{orientPortrait, orientLandscape, mixed},
 		Default: orientPortrait,
-		Detail: "Whether pages stand upright or lie wide. Mixed alternates the two, starting upright, " +
-			"and needs at least two pages.",
+		Detail:  "Whether pages stand upright or lie wide. `mixed` alternates the two, starting upright, and needs at least two pages.",
 	},
 	{
 		Name: "rotate", Kind: format.PropertyChoice,
@@ -148,8 +146,7 @@ var properties = []format.Property{
 		Choices:  []string{"1.4", defaultVersion},
 		Default:  defaultVersion,
 		Requires: []format.Requirement{aesNeedsVersion},
-		Detail: "The version written at the start of the file. AES encryption needs 1.7. " +
-			"Otherwise nothing else changes, because the rest of the document uses nothing newer than 1.4.",
+		Detail:   "The version written at the start of the file. AES encryption needs `1.7`. Otherwise nothing else changes, because the rest of the document uses nothing newer than `1.4`.",
 	},
 	{
 		// The same words as the archives, so a person choosing how hard to
@@ -157,26 +154,13 @@ var properties = []format.Property{
 		Name: archive.Compression, Kind: format.PropertyChoice,
 		Choices: []string{archive.CompressBest, archive.CompressDefault, archive.CompressFast, archive.CompressNone},
 		Default: archive.CompressNone,
-		Detail: "Compresses what the pages show, the way most PDF writers do. " +
-			"A page of text takes about a third of its size with none, and a scanned page of A4 about 20 KB instead of 484 KB. " +
-			"Attached files and pictures stay as they are. " +
-			"Fast leaves pages a few percent larger than default, and best is almost the same as default. " +
-			"The smallest size you can ask for allows for the longest page any seed can draw, " +
-			"so it is 20 to 40 bytes a page above what one particular file needs.",
+		Detail:  "Compresses what the pages show, the way most PDF writers do. A page of text then takes about a third of the space, and a scanned page of A4 about 20 KB instead of 484 KB. Attached files and pictures stay as they are. `fast` leaves pages a few percent larger than `default`, and `best` leaves them almost the same. The smallest size you can ask for has room for the longest page, so it can be 20 to 40 bytes a page more than your file needs.",
 	},
 	{
 		Name: "content", Kind: format.PropertyChoice, Group: pageContentGroup,
 		Choices: []string{contentText, contentTable, contentPrintTest, contentScan},
 		Default: contentText,
-		Detail: "What every page shows under its heading. Text is lines of words. " +
-			"Table is items with a quantity, a unit price and an amount, and the total of the page under them. " +
-			"Print test is patches of the four printer inks and of red, green and blue, a ramp of greys, " +
-			"lines from 2 pt down to 0.1 pt and text from 6 pt to 12 pt, with a mark at each corner of the page. " +
-			"Scan is a black and white picture of a printed page at 200 dpi, with its heading, lines of words and label, " +
-			"and no text a reader can select. The manifest lists the words as ocr_text, so a test can check what OCR reads. " +
-			"Links, form fields and pictures are drawn over the scan, so their words can still be selected. " +
-			"A scanned page of A4 is 484 KB with compression none and about 20 KB compressed. " +
-			"A page with little room shows fewer rows or parts, down to none.",
+		Detail:  "What every page shows under its heading. `text` is lines of words. `table` is items with a quantity, a unit price and an amount, and the total of the page under them. `print-test` is patches of the four printer inks and of red, green and blue, a ramp of greys, lines from 2 pt down to 0.1 pt and text from 6 pt to 12 pt, with a mark at each corner of the page. `scan` is a black and white picture of a printed page at 200 dpi, with its heading, lines of words and label, and no text a reader can select. The manifest lists the words as ocr_text, so a test can check what OCR reads. Links, form fields and pictures are drawn over the scan, so their words can still be selected. A scanned page of A4 is 484 KB without compression and about 20 KB with it. A page with little room shows fewer rows or parts, down to none.",
 	},
 	{
 		// Declared before the picture, the links and the form, because each of
@@ -184,56 +168,40 @@ var properties = []format.Property{
 		Name: blankPagesKey, Kind: format.PropertyChoice, Group: pageContentGroup,
 		Choices: []string{none, blankAll, blankEven, blankLast},
 		Default: none,
-		Detail: "Pages that show nothing - no heading, no text and no label. " +
-			"All leaves every page blank. Even leaves every second page blank, starting with page 2, " +
-			"the way one-sided sheets come out of a two-sided scan. Last leaves the final page blank. " +
-			"A blank page keeps its paper size and orientation, and with content scan it is the picture of an empty sheet. " +
-			"The manifest lists the blank pages as blank_page_numbers. Even and last need at least two pages.",
+		Detail:  "Pages that show nothing - no heading, no text and no label. `all` leaves every page blank. `even` leaves every second page blank, starting with page 2, the way one-sided sheets come out of a two-sided scan. `last` leaves the final page blank. A blank page keeps its paper size and orientation, and in a scanned document it is the picture of an empty sheet. The manifest lists the blank pages as blank_page_numbers. `even` and `last` need at least two pages.",
 	},
 	{
 		Name: "images", Kind: format.PropertyChoice, Group: pageContentGroup,
 		Choices:  []string{imagesNone, imagesJPG, imagesPNG},
 		Default:  imagesNone,
 		OnlyWhen: whileAPageShows,
-		Detail: "A picture on every page that is not blank, between the heading and what the page shows. " +
-			"Jpg stores it as a JPEG and png as the compressed rows of a PNG. " +
-			"It is the same picture of 360 by 240 pixels in every file, drawn up to 120 pt tall " +
-			"and smaller on a page with little room.",
+		Detail:   "A picture on every page that is not blank, between the heading and what the page shows. `jpg` stores it as a JPEG and `png` as the compressed rows of a PNG. It is the same picture of 360 by 240 pixels in every file, drawn up to 120 pt tall and smaller on a page with little room.",
 	},
 	{
 		Name: "form_fields", Kind: format.PropertyChoice, Group: formsAndLinks,
 		Choices:  append(append([]string{none}, fieldKinds...), formAll),
 		Default:  none,
 		OnlyWhen: whileAPageShows,
-		Detail: "Empty form fields on the first page, for a person or a test to fill in. " +
-			"Each kind gives one field: text to type in, checkbox to tick, radio to pick A or B, " +
-			"choice to pick from a list, signature to sign in. All gives one of each. " +
-			"The signature field is empty and holds no signature.",
+		Detail:   "Empty form fields on the first page, for a person or a test to fill in. Each kind gives one field: `text` to type in, `checkbox` to tick, `radio` to pick A or B, `choice` to pick from a list, `signature` to sign in. `all` gives one of each. The signature field is empty and holds no signature.",
 	},
 	{
 		Name: "bookmarks", Kind: format.PropertyChoice, Group: formsAndLinks,
 		Choices: []string{none, bookmarksPages},
 		Default: none,
-		Detail: "Bookmarks a reader lists beside the pages. Pages gives one bookmark a page, " +
-			"named Page 1, Page 2 and so on, and asks the reader to open with the list showing.",
+		Detail:  "Bookmarks a reader lists beside the pages. `pages` gives one bookmark a page, named Page 1, Page 2 and so on, and asks the reader to open with the list showing.",
 	},
 	{
 		Name: "links", Kind: format.PropertyChoice, Group: formsAndLinks,
 		Choices:  []string{none, linksInternal, linksExternal, linksBoth},
 		Default:  none,
 		OnlyWhen: whileAPageShows,
-		Detail: "Links a person can click. Internal puts a Next page link under the heading of every page that is not blank, " +
-			"and needs at least two pages. On the last page it leads back to the first, unless that page is blank. " +
-			"External puts a link to https://example.com/ on the first page, which a reader may ask about before " +
-			"it opens a browser. Both does the two.",
+		Detail:   "Links a person can click. `internal` puts a Next page link under the heading of every page that is not blank, and needs at least two pages. On the last page it leads back to the first, unless that page is blank. `external` puts a link to https://example.com/ on the first page, which a reader may ask about before it opens a browser. `both` does the two.",
 	},
 	{
 		Name: attachmentsKey, Kind: format.PropertyInt, Group: attachedFiles,
 		Min: 0, Max: archive.MaxMembers,
 		Default: "0",
-		Detail: "How many files the document carries, listed in the attachments panel of a reader. " +
-			"When the files are not all alike, describe each kind on its own instead - " +
-			"with Add files inside on Several batches, or contains in a recipe.",
+		Detail:  "How many files are attached to the document. A reader lists them in its attachments panel. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe.",
 	},
 	{
 		Name: attachmentFormatKey, Kind: format.PropertyText, Group: attachedFiles,
@@ -241,7 +209,7 @@ var properties = []format.Property{
 		// are whatever this build registered.
 		Shape:   archive.FormatShape,
 		Default: archive.DefaultFormat,
-		Detail:  "The format of the attached files. A pdf carries a pdf too, which carries nothing itself.",
+		Detail:  "The format of the attached files. An attached PDF has no attachments of its own.",
 	},
 	{
 		Name: attachmentSizeKey, Kind: format.PropertySize, Group: attachedFiles,
@@ -274,7 +242,7 @@ var properties = []format.Property{
 	{
 		Name: "producer", Kind: format.PropertyText, Shape: anyText, Group: documentProperties,
 		Default: defaultProducer,
-		Detail:  "The program the document says turned it into a PDF.",
+		Detail:  "The program that saved the document as a PDF, as the document says.",
 	},
 	{
 		Name: "created", Kind: format.PropertyText, Shape: dateText, Group: documentProperties,
@@ -284,8 +252,7 @@ var properties = []format.Property{
 	},
 	{
 		Name: "modified", Kind: format.PropertyText, Shape: dateText, Group: documentProperties,
-		Detail: "When the document says it was last changed, written the same way as created. " +
-			"Left empty, the document has no such date.",
+		Detail: "When the document says it was last changed, written the same way as the date it was created. Left empty, the document has no such date.",
 	},
 	{
 		// The same word and the AES words of the archives, so a person
@@ -293,10 +260,7 @@ var properties = []format.Property{
 		Name: archive.Encryption, Kind: format.PropertyChoice, Group: lockGroup,
 		Choices: append([]string{archive.NoEncryption}, lockMethods...),
 		Default: archive.NoEncryption,
-		Detail: "Locks the document the way PDF writers do. A reader asks for the password before it shows anything, " +
-			"unless the password is left empty. RC4 is the old method every reader opens, and AES needs PDF 1.7. " +
-			"A locked document from this tool is a fixture rather than protection - the key comes from the run seed, " +
-			"so the same recipe gives the same document on any machine, and the passwords are written into the manifest beside it.",
+		Detail:  "Locks the document the way PDF writers do. A reader asks for the password before it shows anything, unless the password is left empty. RC4 is the old method every reader opens, and AES needs PDF 1.7. The lock is for testing and not for protection - the key comes from the seed of the run, so the same recipe gives the same document on any computer, and the passwords are written into the manifest beside it.",
 	},
 	{
 		Name: archive.Password, Kind: format.PropertyText, Group: lockGroup,
@@ -320,9 +284,6 @@ var properties = []format.Property{
 		OnlyWhen: whileLocked,
 		Choices:  []string{permitAll, noCopy, noEdit, noPrint, none},
 		Default:  permitAll,
-		Detail: "What a reader lets a person do once the document is open. No printing stops printing, " +
-			"no copying stops copying text and pictures out, no editing stops changes to pages, notes and form fields, " +
-			"and none stops all three. They need an owner password. A reader decides itself whether to honour them, " +
-			"and some do not.",
+		Detail:   "What a reader lets a person do once the document is open. `no-print` stops printing, `no-copy` stops copying text and pictures out, `no-edit` stops changes to pages, notes and form fields, and `none` stops all three. They need an owner password. A reader decides itself whether to honour them, and some do not.",
 	},
 }

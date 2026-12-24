@@ -306,7 +306,7 @@ func (generator) Plan(r format.Request) (format.Plan, error) {
 			// by its own name and by the manifest.
 			p.Notes = append(p.Notes, format.Note{
 				Code:   "label_omitted",
-				Detail: core.Says("format.TheDrawingIsPxTallAnd", "The drawing is %d px tall and the label needs the %d px strip along the bottom, so this file carries no visible label. Its name and the manifest still identify it.", core.A("H", h), core.A("TextBand", TextBand)),
+				Detail: core.Says("format.TheDrawingIsPxTallAnd", "The drawing is %d px tall and the label needs the %d px strip along the bottom, so this file has no visible label. Its name and the manifest still identify it.", core.A("H", h), core.A("TextBand", TextBand)),
 			})
 		case int64(len(line))+least <= r.Bytes:
 			m.labelLine = line

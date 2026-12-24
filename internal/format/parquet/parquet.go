@@ -81,7 +81,7 @@ func properties() []format.Property {
 		{
 			Name: Compression, Kind: format.PropertyChoice,
 			Choices: []string{gzip, noCompression, snappy, zstd}, Default: snappy,
-			Detail: "Which compression the file uses, so a program without it cannot read the file. The data does not get smaller, because the file has to come out at exactly the size you ask for.",
+			Detail: "Which compression the file uses. A program that does not know it cannot read the file. The data does not get smaller, because the file has to come out at exactly the size you ask for.",
 		},
 		{
 			Name: GroupRows, Kind: format.PropertyInt, Min: 1, Max: mostGroupRows, Default: "10000", Unit: "rows",
@@ -90,12 +90,12 @@ func properties() []format.Property {
 		{
 			Name: Nulls, Kind: format.PropertyChoice,
 			Choices: []string{allNulls, noNulls, someNulls}, Default: someNulls,
-			Detail: "How many rows have no city and how many no score. some is one row in four, all leaves both columns with no value at all, and none fills every row.",
+			Detail: "How many rows have no city and how many no score. `some` is one row in four, `all` leaves both columns without a single value, and `none` fills every row.",
 		},
 		{
 			Name: Timestamps, Kind: format.PropertyChoice,
 			Choices: []string{Int96, Micros, Millis, Nanos}, Default: Micros,
-			Detail: "How the date and time in the column named created is stored. int96 is the old way of Spark, Hive and Impala, and nothing in the file says that it is a time.",
+			Detail: "How the date and time in the column named created is stored. `int96` is the old way of Spark, Hive and Impala, and nothing in the file says that it is a time.",
 		},
 		{
 			Name: Dictionary, Kind: format.PropertyBool, Default: "true",

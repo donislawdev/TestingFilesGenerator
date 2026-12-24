@@ -67,14 +67,12 @@ func properties() []format.Property {
 		{
 			Name: Details, Kind: format.PropertyChoice,
 			Choices: []string{Caret, CodeWords, LessThan, QuestionMark, Text, Tilde}, Default: QuestionMark,
-			Detail: "How field 86 lays out who paid, the account and the title. Every bank does it its own way: " +
-				"numbered parts after a question mark, a tilde, a less-than sign or a caret, words such as /REMI/ between slashes, or plain text.",
+			Detail: "How field 86 lays out who paid, the account and the title. Every bank does it its own way. The parts can be numbered after a question mark, a tilde, a less-than sign or a caret, named by words such as /REMI/ between slashes, or written as plain text.",
 		},
 		{
 			Name: Envelope, Kind: format.PropertyChoice,
 			Choices: []string{ControlChars, NoEnvelope, Swift}, Default: NoEnvelope,
-			Detail: "What stands around every statement. Most banks put nothing there. The SWIFT blocks in braces come with files taken " +
-				"straight from the network, and control characters 1 and 3 with files made for a printer.",
+			Detail: "What stands around every statement. Most banks put nothing there. `swift` is blocks in braces, as in files taken straight from the network, and `control-characters` is the characters 1 and 3, as in files made for a printer.",
 		},
 		{
 			Name: Currency, Kind: format.PropertyChoice,
@@ -87,7 +85,7 @@ func properties() []format.Property {
 			Min: 1, Max: mostEntries, Default: "20",
 			Detail: "How many transactions one statement holds. There is one statement a day, so a large file covers years. The last statement of the file may hold a few more.",
 		},
-		entryfile.LineEndingSetting(entryfile.CRLF, "SWIFT writes crlf. Some banks send lf."),
+		entryfile.LineEndingSetting(entryfile.CRLF, "SWIFT writes `crlf`. Some banks send `lf`."),
 	}, append(textenc.Axes(textenc.SettingPage), entryfile.PitfallSetting(
 		"One thing programs that read statements stumble over, in statements of its own at the start of the file. "+
 			"The rest of the file is what they all take the same way.",

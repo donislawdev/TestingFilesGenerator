@@ -111,8 +111,31 @@ func lookup(key, english string) string {
 }
 
 // SettingDetail is the sentence a declaration gives one of its settings.
+//
+// The sentence names a value of a list the way a recipe writes it, between
+// marks, and the list of the window shows that value under a name of its own.
+// So the marked value is said here by the name the list gives it, and no
+// translation has to repeat those names, or keep up with them.
 func SettingDetail(o Owner, name, english string) string {
-	return lookup(DetailKey(o, name), english)
+	return asListed(name, lookup(DetailKey(o, name), english))
+}
+
+// asListed is a sentence with every marked value of a list said by the name the
+// list shows. A marked word that is no value of that list stays as it is: a
+// format, a placeholder, a colour.
+func asListed(setting, said string) string {
+	if !strings.Contains(said, core.Backtick) {
+		return said
+	}
+	var b strings.Builder
+	for _, p := range core.Pieces(said) {
+		if p.Literal {
+			b.WriteString(core.Literal(ChoiceName(setting, p.Text)))
+			continue
+		}
+		b.WriteString(p.Text)
+	}
+	return b.String()
 }
 
 // SettingGroup is the name of a block of settings - see format.Property.Group.

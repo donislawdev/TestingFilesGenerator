@@ -70,7 +70,7 @@ func (r Request) LabelSized(formatID string, size int64) string {
 func NoRoomForTheLabel(cost, size int64) Note {
 	return Note{
 		Code:   "label_omitted",
-		Detail: core.Says("format.TheLabelNeedsBAndThe", "The label needs %d B and the file is %d B, so this file carries no label. Its name and the manifest still identify it.", core.A("Length", cost), core.A("Bytes", size)),
+		Detail: core.Says("format.TheLabelNeedsBAndThe", "The label needs %d B and the file is %d B, so this file has no label. Its name and the manifest still identify it.", core.A("Length", cost), core.A("Bytes", size)),
 	}
 }
 

@@ -67,7 +67,7 @@ func Plan(formatID string, r format.Request, need func(Stream) int64, refuse fun
 	if c.squareOverLabel(s.Timeline) {
 		p.Notes = append(p.Notes, format.Note{
 			Code: "label_omitted",
-			Detail: core.Says("video.TheSquareCoversTheLabel", "The picture is %dx%d and the square that steps across it covers part of the label in every picture, so this file carries no readable label. Its name and the manifest still identify it.",
+			Detail: core.Says("video.TheSquareCoversTheLabel", "The picture is %dx%d and the square that steps across it covers part of the label in every picture, so this file has no readable label. Its name and the manifest still identify it.",
 				core.A("Width", c.Width), core.A("Height", c.Height)),
 		})
 	}

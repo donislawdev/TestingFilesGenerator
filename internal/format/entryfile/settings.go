@@ -36,8 +36,8 @@ func LettersSetting(where string) format.Property {
 	return format.Property{
 		Name: Letters, Kind: format.PropertyChoice,
 		Choices: []string{ASCII, International}, Default: ASCII,
-		Detail: "Which letters " + where + " are written in. ascii is plain English letters. " +
-			"international adds Polish, German, Greek, Russian and Japanese ones and emoji, " +
+		Detail: "Which letters " + where + " are written in. `ascii` is plain English letters. " +
+			"`international` adds Polish, German, Greek, Russian and Japanese ones and emoji, " +
 			"so a program that reads the file in the wrong encoding shows it at once.",
 	}
 }

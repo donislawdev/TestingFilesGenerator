@@ -18,6 +18,9 @@ import "strings"
 // and all stood among the words describing them, and nothing said which of
 // them went into the box (docs/SIZE-FIXES-2026-11-16.md section 3.9).
 //
+// A value picked from a list is marked the same way, as a recipe writes it, and
+// the window shows it under the name its list gives it (text.SettingDetail).
+//
 // A translation keeps every value between the marks exactly as the English has
 // it, since what is typed is the same in every language -
 // TestAValueToTypeIsTheSameInEveryLanguage holds every catalogue to that.

@@ -92,9 +92,8 @@ func init() {
 				Instead: core.Says("format.UseYamlXmlTxtOrMd", "Use yaml, xml, txt or md for a file in another encoding."),
 			},
 			{
-				Name: textenc.SettingBOM,
-				Why: core.Says("format.BothReadersOnThisMachineRefuse", "both readers on this machine refuse a TOML file that opens with a "+
-					"byte order mark, even in UTF-8"),
+				Name:    textenc.SettingBOM,
+				Why:     core.Says("format.BothReadersOnThisMachineRefuse", "TOML readers refuse a file that opens with a byte order mark, even in UTF-8"),
 				Instead: core.Says("format.UseTxtOrMdForA", "Use txt or md for a file that opens with a byte order mark."),
 			},
 		},

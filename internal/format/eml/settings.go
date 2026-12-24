@@ -211,36 +211,28 @@ func textProperties() []format.Property {
 			Name: Body, Kind: format.PropertyChoice,
 			Choices: []string{Alternative, HTML, Plain},
 			Default: Plain,
-			Detail: "Which text the message carries. With plain text and HTML the same words go in both, " +
-				"and a mail program shows one of them.",
+			Detail:  "Which text the message carries. With `alternative` the same words are there as plain text and as HTML, and a mail program shows one of the two.",
 		},
 		layoutProperty(),
 		{
 			Name: TextEncoding, Kind: format.PropertyChoice,
 			Choices: []string{SevenBit, EightBit, Base64, QuotedPrintable},
 			Default: SevenBit,
-			Detail: "How the text is written. 7bit keeps it to plain ASCII. " +
-				"quoted-printable, 8bit and base64 add a line in Polish, and in Japanese when the charset is utf-8, because that is what they are for. " +
-				"quoted-printable spells those letters as =C5=BC, 8bit writes them as they are, and base64 writes the whole text in base64. " +
-				"To reach every size base64 ends the text with empty lines, and with crlf an odd size gives the Message-ID one more digit.",
+			Detail:  "How the text is written. `7bit` keeps it to plain ASCII. `quoted-printable`, `8bit` and `base64` add a line in Polish, and in Japanese when the charset is utf-8, because that is what they are for. `quoted-printable` spells those letters as =C5=BC, `8bit` writes them as they are, and `base64` encodes the whole text. To reach every size `base64` ends the text with empty lines, and with crlf an odd size gives the Message-ID one more digit.",
 		},
 		charsetProperty(),
 		{
 			Name: Headers, Kind: format.PropertyChoice,
 			Choices: []string{ASCII, Encoded, UTF8},
 			Default: ASCII,
-			Detail: "Whether the subject, the names of the sender and the recipient and the names of attached files " +
-				"carry letters outside ASCII, and how. encoded writes them the way RFC 2047 and RFC 2231 say. " +
-				"utf8 writes them as they are (RFC 6532), and Python's email package reads that and reports a defect in the From and To lines.",
+			Detail:  "Whether the subject, the names of the sender and the recipient and the names of attached files carry letters outside ASCII, and how. `encoded` writes them the way RFC 2047 and RFC 2231 say. `utf8` writes them as they are (RFC 6532), and Python's email package reads that and reports a defect in the From and To lines.",
 		},
 		recipientsProperty(),
 		{
 			Name: LineEndings, Kind: format.PropertyChoice,
 			Choices: []string{CRLF, LF},
 			Default: CRLF,
-			Detail: "How every line of the file ends. The standard is crlf. " +
-				"Python, MimeKit, mailparser and Go's standard library all read lf too, " +
-				"so the difference shows in programs that split the lines themselves.",
+			Detail:  "How every line of the file ends. The standard is `crlf`. Python, MimeKit, mailparser and Go's standard library all read `lf` too, so the difference shows in programs that split the lines themselves.",
 		},
 	}
 }
@@ -252,13 +244,7 @@ func layoutProperty() format.Property {
 		Name: Layout, Kind: format.PropertyChoice,
 		Choices: []string{Newsletter, Simple},
 		Default: Simple,
-		Detail: "How the text is laid out. simple is the text alone. " +
-			"newsletter wraps it the way a mailing list does - a title, a Read more button and a footer with an unsubscribe link, " +
-			"in a table 600 pixels wide styled both by a style sheet and by style attributes, and the plain text writes out the addresses the HTML puts behind its links. " +
-			"It adds List-Id, List-Unsubscribe and List-Unsubscribe-Post, by which mail systems tell bulk mail apart, " +
-			"and the manifest gives the unsubscribe address as unsubscribe_url. " +
-			"The message has no DKIM signature, so a mail program that follows RFC 8058 offers no one-click unsubscribe. " +
-			"Messages inside stay simple.",
+		Detail:  "How the text is laid out. `simple` is the text alone. `newsletter` wraps it the way a mailing list does - a title, a Read more button and a footer with an unsubscribe link, in a table 600 pixels wide styled both by a style sheet and by style attributes, and the plain text writes out the addresses the HTML puts behind its links. It adds List-Id, List-Unsubscribe and List-Unsubscribe-Post, by which mail systems tell bulk mail apart, and the manifest gives the unsubscribe address as unsubscribe_url. The message has no DKIM signature, so a mail program that follows RFC 8058 offers no one-click unsubscribe. Messages inside stay `simple`.",
 	}
 }
 
@@ -268,10 +254,7 @@ func charsetProperty() format.Property {
 		Name: Charset, Kind: format.PropertyChoice,
 		Choices: []string{CharsetLatin2, CharsetUTF8, CharsetWindows1250},
 		Default: CharsetUTF8,
-		Detail: "The character set of the text when the text encoding is not 7bit. iso-8859-2 and windows-1250 hold Polish and no Japanese, " +
-			"and they write ą, ś and ź as different bytes, so a program that takes one for the other shows the wrong letters. " +
-			"MimeKit with no code page provider registered tries UTF-8 and then Latin-1, which shows the Polish letters of both wrong, and reads them right once one is. Go's standard library converts no character set at all. " +
-			"With 7bit the text is plain ASCII and says us-ascii, whatever this is set to.",
+		Detail:  "The character set of the text when the text encoding is not `7bit`. `iso-8859-2` and `windows-1250` hold Polish and no Japanese, and they write ą, ś and ź as different bytes, so a program that takes one for the other shows the wrong letters. MimeKit with no code page provider registered tries UTF-8 and then Latin-1, which shows the Polish letters of both wrong, and reads them right once one is. Go's standard library converts no character set at all. With `7bit` the text is plain ASCII and is marked as us-ascii, whatever this is set to.",
 	}
 }
 
@@ -281,9 +264,7 @@ func recipientsProperty() format.Property {
 		Name: Recipients, Kind: format.PropertyInt,
 		Min: 1, Max: maxRecipients,
 		Default: "1",
-		Detail: "How many addresses the To line carries, each on a line of its own. " +
-			"mailparser refuses a header of more than 1 MiB, which about 33 800 addresses reach with crlf and 34 900 with lf, " +
-			"and Python 3.14's email package takes minutes over tens of thousands of them.",
+		Detail:  "How many addresses the To line has, each on a line of its own. mailparser refuses a header of more than 1 MiB, which about 33 800 addresses reach with crlf and 34 900 with lf, and Python 3.14's email package takes minutes over tens of thousands of them.",
 	}
 }
 
@@ -294,10 +275,8 @@ func attachmentProperties() []format.Property {
 			Name: Attachments, Kind: format.PropertyInt,
 			Min: 0, Max: archive.MaxMembers,
 			Default: strconv.Itoa(defaultAttachments),
-			Detail: "How many files the message carries. When the files are not all alike, describe each kind on its own instead - " +
-				"with Add files inside on Several batches, or contains in a recipe. " +
-				"mailparser refuses a message of more than 1000 MIME entities, and the manifest gives this one's count as mime_entities.",
-			Group: attachmentsGroup,
+			Detail:  "How many files are attached to the message. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe. mailparser refuses a message of more than 1000 MIME entities, and the manifest gives this one's count as mime_entities.",
+			Group:   attachmentsGroup,
 		},
 		{
 			Name: AttachmentFormat, Kind: format.PropertyText,
@@ -312,9 +291,8 @@ func attachmentProperties() []format.Property {
 		{
 			Name: AttachmentSize, Kind: format.PropertySize,
 			Default: archive.DefaultSizeText,
-			Detail: "How big each attached file is. The message grows by about a third more, " +
-				"because attached files travel in base64.",
-			Group: attachmentsGroup,
+			Detail:  "How big each attached file is. In the message it takes about a third more, because attached files travel in base64.",
+			Group:   attachmentsGroup,
 		},
 		filenameStyle(),
 		depthProperty(),
@@ -327,16 +305,8 @@ func filenameStyle() format.Property {
 		Name: FilenameStyle, Kind: format.PropertyChoice,
 		Choices: []string{Both, ContentType, NoName, RFC2047, RFC2231},
 		Default: RFC2231,
-		Detail: "How the names of attached files and pictures are written. rfc2231 is the standard way. " +
-			"rfc2047 is the encoded form RFC 2047 forbids inside a name, and many readers decode it anyway. " +
-			"both writes the two, and content-type puts the name only where old mail programs looked for it. " +
-			"none writes no name at all, and a program that needs one has to make one up - Thunderbird 157 calls them Part 1.2, Part 1.3 and so on. " +
-			"Go's standard library reads no name from content-type and the encoded text itself from rfc2047. " +
-			"From Go 1.27.5 it also reads no name from rfc2231 or both when the headers are encoded and a name " +
-			"is long enough to be written in pieces. " +
-			"Unless the headers are encoded, a name is written as it is and only where it goes changes, " +
-			"so rfc2047 and both write the same bytes.",
-		Group: attachmentsGroup,
+		Detail:  "How the names of attached files and pictures are written. `rfc2231` is the standard way. `rfc2047` is the encoded form RFC 2047 forbids inside a name, and many readers decode it anyway. `both` writes the two, and `content-type` puts the name only where old mail programs looked for it. `none` writes no name at all, and a program that needs one has to make one up - Thunderbird 157 calls them Part 1.2, Part 1.3 and so on. Go's standard library reads no name from `content-type` and the encoded text itself from `rfc2047`. From Go 1.27.5 it also reads no name from `rfc2231` or `both` when the headers are encoded and a name is long enough to be written in pieces. Unless the headers are encoded, a name is written as it is and only where it goes changes, so `rfc2047` and `both` write the same bytes.",
+		Group:   attachmentsGroup,
 	}
 }
 
@@ -346,10 +316,7 @@ func depthProperty() format.Property {
 		Name: MessageDepth, Kind: format.PropertyInt,
 		Min: 1, Max: maxDepth,
 		Default: "1",
-		Detail: "How many messages deep the message goes. 1 is a message alone. 2 carries a forwarded message as an attachment, " +
-			"and each step adds one more inside the last, the smallest message each can be. " +
-			"Python 3.14's email package runs out of recursion at around 490, and MimeKit stops taking them apart past 513 without a word. " +
-			"Thunderbird 157 shows up to 32 in full. Past that the 32nd message inside shows only its headers and nothing under it appears, without a word.",
-		Group: attachmentsGroup,
+		Detail:  "How many messages deep the message goes. 1 is a message alone. 2 holds a forwarded message as an attachment, and each step adds one more inside the last, the smallest message each can be. Python 3.14's email package runs out of recursion at around 490, and MimeKit stops taking them apart past 513 without a word. Thunderbird 157 shows up to 32 in full. Past that the 32nd message inside shows only its headers and nothing under it appears, without a word.",
+		Group:   attachmentsGroup,
 	}
 }

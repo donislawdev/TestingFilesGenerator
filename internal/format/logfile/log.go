@@ -83,48 +83,48 @@ func properties() []format.Property {
 		{
 			Name: "entry_format", Kind: format.PropertyChoice,
 			Choices: shapeIDs, Default: defaultShape,
-			Detail: "Which kind of log to write. Web server shapes carry a request and a status, the others carry a level and a message.",
+			Detail: "Which kind of log to write. Web server logs have a request and a status, the others have a level and a message.",
 		},
 		{
 			Name: "timestamps", Kind: format.PropertyChoice,
 			Choices: []string{"advancing", "fixed"}, Default: "advancing",
-			Detail: "Whether each entry happens later than the one before it. Fixed puts every entry at the same instant, which is what this format did before it could advance.",
+			Detail: "Whether each entry happens later than the one before it. `fixed` gives every entry the same time.",
 		},
 		{
 			Name: "rate", Kind: format.PropertyInt,
 			OnlyWhen: onlyAdvancing,
 			Min:      minRate, Max: maxRate, Unit: "entries per second",
 			Default: strconv.Itoa(defaultRate),
-			Detail:  "How fast the entries arrive. Only means anything while timestamps advance.",
+			Detail:  "How fast the entries arrive. It changes nothing when every entry has the same time.",
 		},
 		{
 			Name: "methods", Kind: format.PropertyChoice,
 			OnlyWhen: onlyWeb,
 			Choices:  []string{"get", "read", "mixed"}, Default: "get",
-			Detail: "Which request methods appear: GET only, GET and HEAD, or mixed, which adds POST, PUT, PATCH and DELETE to those two.",
+			Detail: "Which request methods appear. `read` is the two that only ask for data, GET and HEAD, and `mixed` adds POST, PUT, PATCH and DELETE.",
 		},
 		{
 			Name: "status_mix", Kind: format.PropertyChoice,
 			OnlyWhen: onlyWithAStatus,
 			Choices:  []string{"realistic", "success", "client-errors", "server-errors"}, Default: "realistic",
-			Detail: "Which response codes appear. Realistic is mostly success with a tail of errors.",
+			Detail: "Which response codes appear. `realistic` is mostly successes with some errors.",
 		},
 		{
 			Name: "level_mix", Kind: format.PropertyChoice,
 			OnlyWhen: onlyLevelled,
 			Choices:  levelMixIDs, Default: "realistic",
-			Detail: "Which severities appear. Only the plain and JSON Lines shapes carry one, and asking for it beside another shape is refused.",
+			Detail: "Which severities appear. Only plain and JSON Lines logs have them, and for any other kind of log this is refused.",
 		},
 		{
 			Name: "ip_version", Kind: format.PropertyChoice,
 			OnlyWhen: onlyWebAddress,
 			Choices:  []string{"v4", "v6", "mixed"}, Default: "v4",
-			Detail: "Which kind of client address appears. Choose v6 to find out whether a reader handles it.",
+			Detail: "Which kind of client address appears. Choose `v6` to find out whether a reader handles it.",
 		},
 		{
 			Name: "line_ending", Kind: format.PropertyChoice,
 			Choices: []string{"lf", "crlf"}, Default: "lf",
-			Detail: "How each line ends. Choose crlf for a log written by a Windows service.",
+			Detail: "How each line ends. Choose `crlf` for a log written by a Windows service.",
 		},
 	}
 }

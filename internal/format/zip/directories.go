@@ -51,7 +51,7 @@ func writeDirectory(zw *stdzip.Writer, name string) error {
 	h := &stdzip.FileHeader{Name: name, Method: stdzip.Store}
 	h.SetMode(fs.ModeDir | 0o755)
 	if _, err := zw.CreateHeader(h); err != nil {
-		return core.Refuse(core.Says("format.ZipTheDirectoryCouldNotBe", "zip: the directory %q could not be named: %w", core.A("Name", name), core.A("Err", err)))
+		return core.Refuse(core.Says("format.ZipTheDirectoryCouldNotBe", "zip: the folder %q could not be named: %w", core.A("Name", name), core.A("Err", err)))
 	}
 	return nil
 }

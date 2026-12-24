@@ -142,24 +142,15 @@ func partProperties() []format.Property {
 			Name: FilenameStyle, Kind: format.PropertyChoice,
 			Choices: []string{Both, Browser, NoName, Raw, RFC5987},
 			Default: Browser,
-			Detail: "How the name of each file is written in its part. " +
-				"browser writes it the way browsers do - a quote as %22, a line break as %0D or %0A and letters outside ASCII as they are. " +
-				"multer and Flask turn %22 back into a quote and the other servers tested keep it, and multer reads letters outside ASCII as Latin-1. " +
-				"raw writes the name exactly as it is, so a quote ends it early and a line break starts a new header line. " +
-				"rfc5987 writes only filename*, which RFC 7578 forbids, and PHP and Starlette then see a form field instead of a file. " +
-				"both writes filename with letters outside ASCII as _ and filename* with the whole name, so the name that arrives shows which one the server read. " +
-				"none writes no name, and every server tested then sees a form field instead of a file.",
-			Group: filesGroup,
+			Detail:  "How the name of each file is written in its part. `browser` writes it the way browsers do - a quote as %22, a line break as %0D or %0A and letters outside ASCII as they are. multer and Flask turn %22 back into a quote and the other servers tested keep it, and multer reads letters outside ASCII as Latin-1. `raw` writes the name exactly as it is, so a quote ends it early and a line break starts a new header line. `rfc5987` writes only filename*, which RFC 7578 forbids, and PHP and Starlette then see a form field instead of a file. `both` writes filename with letters outside ASCII as _ and filename* with the whole name, so the name that arrives shows which one the server read. `none` writes no name, and every server tested then sees a form field instead of a file.",
+			Group:   filesGroup,
 		},
 		{
 			Name: PartType, Kind: format.PropertyChoice,
 			Choices: []string{FromContent, FromExtension, NoType, OctetStream},
 			Default: FromExtension,
-			Detail: "The Content-Type line of each file's part. " +
-				"From the file name takes the type from the end of the name, the way a browser does, so a PDF sent as photo.jpg goes as image/jpeg. " +
-				"From the file format gives the type of what the file really is. application/octet-stream gives that type to every file. " +
-				"none leaves the line out, and RFC 7578 then reads the part as text/plain.",
-			Group: filesGroup,
+			Detail:  "The Content-Type line of each file's part. `extension` takes the type from the end of the name, the way a browser does, so a PDF sent as photo.jpg goes as image/jpeg. `content` gives the type of what the file really is. `octet-stream` gives every file the same general type, application/octet-stream. `none` leaves the line out, and RFC 7578 then reads the part as text/plain.",
+			Group:   filesGroup,
 		},
 	}
 }
@@ -170,9 +161,7 @@ func lineEndings() format.Property {
 		Name: LineEndings, Kind: format.PropertyChoice,
 		Choices: []string{CRLF, LF},
 		Default: CRLF,
-		Detail: "How the boundary and header lines of the body end. The files inside keep their own bytes. The standard is crlf. " +
-			"With lf PHP, Go and Flask still read the file, Spring Boot answers 413, and multer, Starlette and ASP.NET Core answer 400. " +
-			"Django answers 400 too, except for a body under 1 KB, where it reads no file and answers 200.",
+		Detail:  "How the boundary and header lines of the body end. The files inside keep their own bytes. The standard is `crlf`. With `lf` PHP, Go and Flask still read the file, Spring Boot answers 413, and multer, Starlette and ASP.NET Core answer 400. Django answers 400 too, except for a body under 1 KB, where it reads no file and answers 200.",
 	}
 }
 
@@ -183,11 +172,8 @@ func fileProperties() []format.Property {
 			Name: Files, Kind: format.PropertyInt,
 			Min: 0, Max: archive.MaxMembers,
 			Default: "1",
-			Detail: "How many files the body carries, each in a part of its own. " +
-				"0 sends what a browser sends for a form with no file chosen - one part with an empty name and no bytes. " +
-				"By default PHP keeps 20 files and drops the rest without an error, and Spring Boot answers 413 past 50 parts. " +
-				"When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe.",
-			Group: filesGroup,
+			Detail:  "How many files the body holds, each in a part of its own. 0 sends what a browser sends for a form with no file chosen - one part with an empty name and no bytes. By default PHP keeps 20 files and drops the rest without an error, and Spring Boot answers 413 past 50 parts. When the files are not all alike, describe each kind on its own instead - with Add files inside on Several batches, or contains in a recipe.",
+			Group:   filesGroup,
 		},
 		{
 			Name: FileFormat, Kind: format.PropertyText,

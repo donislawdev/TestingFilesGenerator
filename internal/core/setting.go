@@ -34,11 +34,9 @@ const SettingSlot = "{setting}"
 // in front of it.
 //
 // It exists because the two surfaces disagree about which article the same
-// sentence needs. "an id anchors the seed" is what the command line has always
-// printed and must go on printing, and the box that setting fills in a window
-// is called Group name, which takes "a". A sentence that hard codes either one
-// is wrong on the other surface, and dropping the article to sidestep that
-// would change what the command line prints.
+// sentence needs. "give it an id" is what the command line prints, and the box
+// that setting fills in a window is called Batch name, which takes "a". A
+// sentence that hard codes either one is wrong on the other surface.
 const ArticleSlot = "{a}"
 
 // InTheWordsOf puts one name into every slot of a message.
