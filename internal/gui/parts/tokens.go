@@ -322,3 +322,15 @@ const RunLines = 3
 // thousand of them - drawn whole, that is a window the desktop calls not
 // responding. The command line prints every one.
 const NoteItemsShown = 20
+
+// ResultRowsShown is how many rows of a table of a tool's result the window
+// draws, for the same reason. A row is six labels, and a folder of photos can
+// have thousands. Copy all takes every one.
+const ResultRowsShown = 50
+
+// PathRows is how many lines of a list of paths a box shows before it scrolls.
+const PathRows = 3
+
+// MostDropped is how many things may be dropped onto a list of paths at once.
+// More of them come from one folder, and the folder is one line.
+const MostDropped = 500

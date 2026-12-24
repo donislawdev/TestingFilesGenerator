@@ -224,21 +224,32 @@ func entry() Entry {
 	}}
 }
 
-// pathBox is a box for a path with Choose... beside it, in the two kinds a
-// path comes in. Disabled is both halves at once, the way a frozen form draws
-// it (Fields.Freeze walks every control of a field).
+// pathBox is a box for a path with Choose... beside it, in the kinds a path
+// comes in, and the box that holds a list of them. Disabled is every part at
+// once, the way a frozen form draws it (Fields.Freeze walks every control of a
+// field).
 func pathBox() Entry {
-	build := func(takes parts.Takes, path string) *fyne.Container {
-		e := parts.NewEntry()
+	nothing := func(string, func(string)) {}
+	into := func(e *parts.Entry, takes parts.Takes, path string) *fyne.Container {
 		e.SetText(path)
-		return parts.NewPathBox(e, takes, func(string, func(string)) {})
+		return parts.NewPathBox(e, takes, parts.Pickers{Folder: nothing, File: nothing})
 	}
-	return Entry{Name: "PathBox", Covers: []string{"Takes"}, States: []State{
+	build := func(takes parts.Takes, path string) *fyne.Container { return into(parts.NewEntry(), takes, path) }
+	list := func(takes parts.Takes, paths string) *fyne.Container { return into(parts.NewPathList(), takes, paths) }
+	return Entry{Name: "PathBox", Covers: []string{"Takes", "PathList", "Pickers"}, States: []State{
 		{"a folder, empty, with its hint", func() fyne.CanvasObject { return build(parts.TakesFolder, "") }},
 		{"a file, empty, with its hint", func() fyne.CanvasObject { return build(parts.TakesFile, "") }},
 		{"holding a path", func() fyne.CanvasObject { return build(parts.TakesFolder, "/home/someone/tfg-out") }},
 		{"long path", func() fyne.CanvasObject { return build(parts.TakesFile, "/home/someone/"+longText+"/"+longText+".zip") }},
 		{"disabled", func() fyne.CanvasObject { return disabledAll(build(parts.TakesFolder, "/home/someone/tfg-out")) }},
+		{"a list of folders, empty, with its hint", func() fyne.CanvasObject { return list(parts.TakesFolder, "") }},
+		{"a list of files and folders, empty, with its hint", func() fyne.CanvasObject { return list(parts.TakesEither, "") }},
+		{"a list longer than it shows, with a long path", func() fyne.CanvasObject {
+			return list(parts.TakesEither, "/home/someone/IMG_1.jpg\n/home/someone/"+longText+".jpg\n/home/someone/IMG_3.jpg\n/home/someone/IMG_4.jpg")
+		}},
+		{"a list, disabled", func() fyne.CanvasObject {
+			return disabledAll(list(parts.TakesEither, "/home/someone/IMG_1.jpg\n/home/someone/IMG_2.jpg"))
+		}},
 	}}
 }
 
@@ -246,8 +257,11 @@ func pathBox() Entry {
 // form does.
 func disabledAll(c *fyne.Container) *fyne.Container {
 	for _, o := range c.Objects {
-		if d, ok := o.(fyne.Disableable); ok {
-			d.Disable()
+		switch it := o.(type) {
+		case fyne.Disableable:
+			it.Disable()
+		case *fyne.Container:
+			disabledAll(it)
 		}
 	}
 	return c

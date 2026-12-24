@@ -54,8 +54,8 @@ var mayBeConcurrent = map[string]string{
 	"internal/gui/window/tools.go": "a tool reads beside the window, and closing the window waits for it",
 	// Asking the disk what a dropped path is took 21.0 s for a network path
 	// nobody answers for (measured 2026-11-14, docs/DRAG-DROP-2026-11-14.md
-	// section 12.1), and the window would stand still for all of it. One
-	// os.Stat on a worker, the answer back through fyne.Do, nothing shared but
+	// section 12.1), and the window would stand still for all of it. An
+	// os.Stat of each on a worker, the answer back through fyne.Do, nothing shared but
 	// a count read on the interface thread.
 	"internal/gui/window/dropping.go": "what a dropped path is gets asked beside the window, so a network path that does not answer cannot freeze it",
 	// The same reason for the same kind of question: Copy command asks every
@@ -157,7 +157,9 @@ var mayBeConcurrent = map[string]string{
 	// is settled before the goroutines start, so a worker answers about one
 	// file and cannot fail - which is what makes the order of the answers, and
 	// the file a refusal names, the same on every run.
-	"internal/audit/parallel.go": "hashing runs beside itself - the files a manifest claims and the files of a checksum tool - and nothing else in the package does",
+	"internal/tool/photofit/work.go": "the photos worked on beside each other count the copies they have written, and the count is what a stopped run says",
+	"internal/tool/photofit/room.go": "photos are worked on beside each other, and wait for one another when together they would not fit in memory",
+	"internal/audit/parallel.go":     "hashing runs beside itself - the files a manifest claims and the files of a checksum tool - and nothing else in the package does",
 	// Writing the files IS the run. Measured 2026-09-06, after P7 stopped
 	// planning from encoding the picture twice: planning 300 PNGs is 51 ms and
 	// writing them is 2741 ms, so the write loop is 98% of it and the plan is

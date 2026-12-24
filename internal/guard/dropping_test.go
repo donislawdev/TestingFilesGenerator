@@ -101,6 +101,10 @@ func dropCases() []dropCase {
 	upper, lower := window.Area{X: 0, Y: 100, W: 300, H: 40}, window.Area{X: 0, Y: 200, W: 300, H: 40}
 	oneFolderBox := []window.DropBox{{Takes: parts.TakesFolder}}
 	twoFolderBoxes := []window.DropBox{{Takes: parts.TakesFolder, Area: upper}, {Takes: parts.TakesFolder, Area: lower}}
+	folderList := []window.DropBox{{Takes: parts.TakesFolder, Many: true}}
+	eitherList := []window.DropBox{{Takes: parts.TakesEither, Many: true}}
+	both := append(append([]window.DroppedItem{}, aFolder...), aFile...)
+	tooMany := make([]window.DroppedItem, parts.MostDropped+1)
 	none := window.DropAnswer{Box: -1}
 	return []dropCase{
 		{"nothing dropped", nil, oneFolderBox, 0, 0, false, none},
@@ -108,6 +112,17 @@ func dropCases() []dropCase {
 		{"work owns the screen", aFolder, oneFolderBox, 0, 0, true, none},
 		{"two things", append(aFolder, aFolder...), oneFolderBox, 0, 0, false,
 			window.DropAnswer{Box: 0, Why: window.RefusedMany}},
+		{"several things onto a list", both, eitherList, 0, 0, false,
+			window.DropAnswer{Box: 0, Put: true}},
+		{"several things onto a list, one of the wrong kind", both, folderList, 0, 0, false,
+			window.DropAnswer{Box: 0, Why: window.RefusedKind, Item: 1}},
+		{"several things onto a list, one of them gone", append(append([]window.DroppedItem{}, aFolder...), window.DroppedItem{Unread: errors.New("gone")}), folderList, 0, 0, false,
+			window.DropAnswer{Box: 0, Why: window.RefusedUnread, Item: 1}},
+		{"more than a list takes at once", tooMany, folderList, 0, 0, false,
+			window.DropAnswer{Box: 0, Why: window.RefusedTooMany}},
+		{"several things, wherever they landed, into the one list", append(aFolder, aFolder...),
+			[]window.DropBox{{Takes: parts.TakesFolder, Area: upper}, {Takes: parts.TakesFolder, Many: true, Area: lower}}, 10, 110, false,
+			window.DropAnswer{Box: 1, Put: true}},
 		{"a name that is not text", []window.DroppedItem{{NotText: true}}, oneFolderBox, 0, 0, false,
 			window.DropAnswer{Box: 0, Why: window.RefusedNotText}},
 		{"a path the disk cannot read", []window.DroppedItem{{Path: "x", Unread: errors.New("gone")}}, oneFolderBox, 0, 0, false,
@@ -162,6 +177,15 @@ func TestADropGoesWhereItsRulesSay(t *testing.T) {
 				return window.DropAnswer{Box: -1}
 			}
 			return window.DropAnswer{Box: 0, Put: true}
+		},
+		"several things into a box for one": func(items []window.DroppedItem, boxes []window.DropBox, x, y float32, busy bool) window.DropAnswer {
+			if len(items) > 1 {
+				boxes = append([]window.DropBox{}, boxes...)
+				for i := range boxes {
+					boxes[i].Many = true
+				}
+			}
+			return window.AimDrop(items, boxes, x, y, busy)
 		},
 		"busy ignored": func(items []window.DroppedItem, boxes []window.DropBox, x, y float32, _ bool) window.DropAnswer {
 			return window.AimDrop(items, boxes, x, y, false)

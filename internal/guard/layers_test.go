@@ -161,7 +161,15 @@ var layer = map[string]int{
 	"internal/tool/checksum":    4,
 	"internal/tool/archivescan": 4,
 	"internal/tool/apitest":     4,
+	"internal/tool/duplicates":  4,
+	"internal/tool/photofit":    4,
 	"internal/tool/all":         4,
+
+	// Reading and writing photos somebody has, which only a tool does. It knows
+	// nothing of formats, plans or anything else of this program, and none of
+	// them may ask it: a generated picture has to come out the same for years,
+	// and a photo has to come out as good as this package gets.
+	"internal/picture": 1,
 
 	"internal/cli": 5,
 	// The server for AI assistants, a surface like the two around it. The
@@ -321,7 +329,10 @@ var sameLayerAllowed = map[string][]string{
 	"internal/tool/checksum":    {"internal/tool"},
 	"internal/tool/archivescan": {"internal/tool"},
 	"internal/tool/apitest":     {"internal/tool"},
-	"internal/tool/all":         {"internal/tool/checksum", "internal/tool/archivescan", "internal/tool/apitest"},
+	"internal/tool/duplicates":  {"internal/tool"},
+	"internal/tool/photofit":    {"internal/tool"},
+	"internal/tool/all": {"internal/tool/checksum", "internal/tool/archivescan", "internal/tool/apitest", "internal/tool/duplicates",
+		"internal/tool/photofit"},
 
 	"internal/describe": {"internal/fromrecipe", "internal/tool"},
 

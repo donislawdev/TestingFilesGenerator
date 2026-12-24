@@ -18,6 +18,15 @@ package text
 func HintDropFolder() string { return say("HintDropFolder", "Drop a folder here, or type its path") }
 func HintDropFile() string   { return say("HintDropFile", "Drop a file here, or type its path") }
 
+// HintDropFolders and HintDropEither are the same for a box that holds a list,
+// one path on a line.
+func HintDropFolders() string {
+	return say("HintDropFolders", "Drop folders here, or type their paths, one on a line")
+}
+func HintDropEither() string {
+	return say("HintDropEither", "Drop files or folders here, or type their paths, one on a line")
+}
+
 // DropTakesFolder is a file dropped where a folder goes, and DropTakesFile the
 // other way round. The box is named by the label above it and the dropped
 // thing by its name, so the sentence says which of the two was the mistake.
@@ -29,11 +38,23 @@ func DropTakesFile(box, name string) string {
 	return sayf("DropTakesFile", "{{.Box}} takes a file. {{.Name}} is a folder.", map[string]any{"Box": box, "Name": name})
 }
 
+// DropTakesFolders is the same said of a list of folders.
+func DropTakesFolders(name string) string {
+	return sayf("DropTakesFolders", "Only folders go here. {{.Name}} is a file.", map[string]any{"Name": name})
+}
+
 // DropOneAtATime is several things dropped onto a box that holds one path.
 // Nothing is taken: which of them came first is the order a file manager
 // listed them in, not a choice anybody made.
 func DropOneAtATime(count int) string {
 	return sayN("DropOneAtATime", "Drop one at a time. {{.Count}} item was dropped.", "Drop one at a time. {{.Count}} items were dropped.", count, nil)
+}
+
+// DropTooMany is more dropped onto a list than it takes at once. They came out
+// of a folder, and the folder can be dropped instead.
+func DropTooMany(count, most int) string {
+	return sayN("DropTooMany", "{{.Count}} item was dropped, and at most {{.Most}} can be at once. Drop the folder they are in instead.",
+		"{{.Count}} items were dropped, and at most {{.Most}} can be at once. Drop the folder they are in instead.", count, map[string]any{"Most": most})
 }
 
 // DropNeither is something dropped that is there and is neither a file nor a

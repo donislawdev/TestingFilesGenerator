@@ -57,6 +57,10 @@ type Entry struct {
 	// takes is the kind of path this box holds, set by NewPathBox, and nought
 	// for every box that holds something else. See PathTargets.
 	takes Takes
+	// many says the box holds a list of paths, one on a line, and done is the
+	// list the last run finished with. See PutPaths.
+	many bool
+	done string
 }
 
 // NewEntry builds one.

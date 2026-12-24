@@ -142,7 +142,7 @@ func claimsIn(ctx context.Context, opened io.Reader, path string) (manifest.Clai
 
 type toolInput struct {
 	Tool     string            `json:"tool" need:"" says:"The id of a tool, from list_catalog."`
-	Inputs   map[string]string `json:"inputs" need:"" says:"What the tool works on, by name: the paths of files or folders inside an open folder. describe names them."`
+	Inputs   map[string]string `json:"inputs" need:"" says:"What the tool works on, by name: the paths of files or folders inside an open folder. describe names them, and one it marks as many takes several paths in one text, each in double quotes with a space between."`
 	Settings map[string]loose  `json:"settings" says:"The settings of the tool, by name. describe lists them. Those left out take their defaults."`
 }
 
@@ -205,14 +205,15 @@ func (c *call) placeInputs(d tool.Descriptor, in toolInput, req tool.Request) er
 		names = append(names, i.Name)
 	}
 	for _, name := range slices.Sorted(maps.Keys(in.Inputs)) {
-		if !slices.Contains(names, name) {
+		at := slices.Index(names, name)
+		if at < 0 {
 			return fmt.Errorf("%s has no input %q. It works on: %s", d.ID, protocol.Clean(name, 64), strings.Join(names, ", "))
 		}
-		full, err := c.place(in.Inputs[name])
+		value, err := c.placeInput(d.Inputs[at], in.Inputs[name])
 		if err != nil {
 			return err
 		}
-		req.Inputs[name] = full
+		req.Inputs[name] = value
 	}
 	for _, p := range d.Settings {
 		if p.Text != format.TextFolder || req.Values[p.Name] == "" {
@@ -227,19 +228,47 @@ func (c *call) placeInputs(d tool.Descriptor, in toolInput, req tool.Request) er
 	return nil
 }
 
+// mostPaths is how many paths one input of one call holds. Every one is looked
+// up on the disk before the tool starts, and a folder names any number of files
+// in one path.
+const mostPaths = 200
+
+// placeInput is one input held to the open folders. An input that takes many is
+// one value with several paths in it, and each of them is asked about on its
+// own: a list judged as one name would carry a path out of the folder past the
+// question.
+func (c *call) placeInput(in tool.Input, value string) (string, error) {
+	if !in.Many {
+		return c.place(value)
+	}
+	given := core.SplitPaths(value)
+	if len(given) > mostPaths {
+		return "", fmt.Errorf("%s holds %d paths and one call takes %d. Name the folder they are in, or make several calls", in.Name, len(given), mostPaths)
+	}
+	placed := make([]string, 0, len(given))
+	for _, path := range given {
+		full, err := c.place(path)
+		if err != nil {
+			return "", err
+		}
+		placed = append(placed, full)
+	}
+	return core.JoinPaths(placed), nil
+}
+
 func foundOf(d tool.Descriptor, r tool.Result) Found {
 	out := Found{Tool: d.ID, Passed: !d.Failed(r), Verdict: cut(r.Verdict.Said())}
 	if len(r.Rows) > 0 {
-		out.Columns = d.Columns
+		out.Columns = d.Headings()
 	}
 	for _, row := range r.Rows[:min(len(r.Rows), mostItems)] {
-		out.Rows = append(out.Rows, short(row))
+		out.Rows = append(out.Rows, short(d.Cells(row, core.HumanBytes)))
 	}
 	if more := len(r.Rows) - len(out.Rows); more > 0 {
 		out.Notes = append(out.Notes, Said{Says: "Rows not shown:", Items: []string{fmt.Sprint(more)}})
 	}
 	for _, n := range r.Notes {
-		out.Notes = append(out.Notes, Said{Says: d.NoteSays(n.ID), Items: short(n.Items)})
+		out.Notes = append(out.Notes, Said{Says: d.NoteSays(n.ID), Items: short(d.Items(n, core.HumanBytes))})
 	}
 	if c, ok := d.Conclusion(r.Concluded); ok {
 		out.Conclusion = c.Says

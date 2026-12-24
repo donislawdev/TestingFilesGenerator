@@ -560,6 +560,20 @@ var reachableFromTheWindow = []string{
 	"tool:archive-scan",
 	"tool:archive-scan.archive",
 	"tool:archive-scan.unpacked_limit",
+	// The two that take a list of paths and answer with a table, held by
+	// TestAListOfPathsGrowsUntilARunHasReadIt and
+	// TestALongTableIsShownShortAndCopiedWhole as well.
+	"tool:duplicates",
+	"tool:duplicates.at_least",
+	"tool:duplicates.folders",
+	"tool:duplicates.hidden",
+	"tool:duplicates.kind",
+	"tool:photo-fit",
+	"tool:photo-fit.dimensions",
+	"tool:photo-fit.limit",
+	"tool:photo-fit.longest_side",
+	"tool:photo-fit.photos",
+	"tool:photo-fit.save_as",
 	// The request kits and their judge, drawn from the declaration the same
 	// way and held by the two guards above it.
 	"tool:api-requests",

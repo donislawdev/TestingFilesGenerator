@@ -1531,6 +1531,31 @@
     "one": "{{.Count}} paragraph",
     "other": "{{.Count}} paragraphs"
   },
+  "duplicates.Changed": {
+    "description": "Said by internal/tool/duplicates - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-d9d7a91b070b",
+    "other": "it changed while it was being read"
+  },
+  "duplicates.ComparesWhatIsInFolders": {
+    "description": "Said by internal/tool/duplicates - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-439a0c60df0d",
+    "other": "it compares the files in the folders it is given with each other"
+  },
+  "duplicates.IsAFile": {
+    "description": "Said by internal/tool/duplicates - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-b73972a6ba6e",
+    "other": "{{.Path}} is a file and this looks through folders"
+  },
+  "duplicates.NameTheFolder": {
+    "description": "Said by internal/tool/duplicates - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-5d038a43f10e",
+    "other": "name the folder the file is in"
+  },
+  "duplicates.NotRead": {
+    "description": "Said by internal/tool/duplicates - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, {{.Error}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-8bcdf2cccf02",
+    "other": "{{.Path}} - {{.Error}}"
+  },
   "elixir0.BanksUseCodePages": {
     "description": "Said by internal/format/elixir0 - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-5a04382d36ae",
@@ -2768,6 +2793,11 @@
     "hash": "sha256-df427136497a",
     "other": "it takes a size such as 2mb, or a plain byte count"
   },
+  "format.TakesSizeFrom": {
+    "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Least}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-feae07674115",
+    "other": "it takes a size of at least {{.Least}} B, such as 2mb"
+  },
   "format.TakesTrueOrFalse": {
     "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-20eb24e18b8f",
@@ -3853,6 +3883,248 @@
     "description": "Said by internal/format/pdf - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-0935448baa07",
     "other": "Use letters, digits, spaces and punctuation from ASCII only."
+  },
+  "photofit.CannotBeRead": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Kind}}, {{.Error}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-8040e9456fdc",
+    "other": "the {{.Kind}} in this file cannot be read, {{.Error}}"
+  },
+  "photofit.CannotGetUnder": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Limit}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-87b13a7b6e9b",
+    "other": "the photo cannot be made as small as {{.Limit}} B"
+  },
+  "photofit.Changed": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-d643c76cba8e",
+    "other": "the file changed while it was read"
+  },
+  "photofit.CheckTheFolder": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-2bc5adc0debc",
+    "other": "check that you may write to the folder of the photo. Photos on a card or a disk you may only read from have to be copied off it first"
+  },
+  "photofit.CouldNotWrite": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Error}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-3ed8275d5796",
+    "other": "the new file could not be written, {{.Error}}"
+  },
+  "photofit.CutOrDamaged": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-ee77cacc4e93",
+    "other": "the file is cut short or damaged, or uses a part of the format that is not read here"
+  },
+  "photofit.DiskFull": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-42fa18d1da90",
+    "other": "there is no room left on the disk for the new files"
+  },
+  "photofit.ExportFromRaw": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-f92e1f8b5736",
+    "other": "export it as JPG from the program you develop photos in"
+  },
+  "photofit.ExportWithoutHDR": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-4b1b431ad430",
+    "other": "export it without HDR from the program that shows it"
+  },
+  "photofit.FitsHere": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-67ab40eb2ae9",
+    "other": "give a photo of at most {{.Most}} million pixels"
+  },
+  "photofit.GetItAgain": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-e20cf331b31f",
+    "other": "copy or download the photo again"
+  },
+  "photofit.GiveAKind": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-1694a8a73a13",
+    "other": "give a JPG, PNG, WebP, AVIF, JPEG XL, TIFF, BMP or GIF file"
+  },
+  "photofit.HDRWouldLookGrey": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-7a6e2ead1122",
+    "other": "written as an ordinary photo it would come out grey and flat"
+  },
+  "photofit.HEICIsPatented": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-880f1172b910",
+    "other": "reading it needs a video decoder covered by patents, and no free one is built in"
+  },
+  "photofit.HoldsSeveral": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-708fda161d5c",
+    "other": "the file holds more than one picture"
+  },
+  "photofit.IsEmpty": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-9403afa46b69",
+    "other": "the file is empty"
+  },
+  "photofit.IsHDR": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-35ae68932c08",
+    "other": "this is an HDR photo, brighter than an ordinary screen can show"
+  },
+  "photofit.IsHEIC": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-10adea3816d7",
+    "other": "this is a HEIC photo, which is how an iPhone saves them"
+  },
+  "photofit.IsRaw": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-279cea0684b9",
+    "other": "this is a camera RAW file"
+  },
+  "photofit.LeastAtAll": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Side}}, {{.Least}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-cd482e321572",
+    "other": "even with its longer side at {{.Side}} px the file is {{.Least}} B"
+  },
+  "photofit.LeastAtItsSize": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Least}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-6cb4a6ddb0c7",
+    "other": "at its width and height the smallest file is {{.Least}} B"
+  },
+  "photofit.MakeRoom": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-c29e233d1f48",
+    "other": "free some space, or copy the photos to a disk that has it, and run the tool again"
+  },
+  "photofit.MostSide": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-40a497ec95fd",
+    "other": "no more than {{.Most}} fit in the file that would be written"
+  },
+  "photofit.MoveThemAway": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-84f9b6be7dab",
+    "other": "move the copies made earlier somewhere else"
+  },
+  "photofit.NameTaken": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-09daca755052",
+    "other": "{{.Path}} is taken, and so are the names after it"
+  },
+  "photofit.NeedsMemory": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Need}}, {{.Room}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-1600419149a6",
+    "other": "working on it takes about {{.Need}} MB of memory, and {{.Room}} MB may be used for it here"
+  },
+  "photofit.NoPhotoInside": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-0a205c275ba8",
+    "other": "there is no photo inside this file"
+  },
+  "photofit.NotDone": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, {{.Why}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-999681cb7525",
+    "other": "{{.Path}} - {{.Why}}"
+  },
+  "photofit.NothingIsReplaced": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-77561bba1a99",
+    "other": "nothing that is already there is replaced"
+  },
+  "photofit.NothingWritten": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-b5f22344d073",
+    "other": "none was written before that"
+  },
+  "photofit.OnlyOneWouldStay": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-f891f1d3d7fd",
+    "other": "an animation or a set of pages would come out as its first picture alone"
+  },
+  "photofit.OpenAndSave": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-412cd889aa9b",
+    "other": "open it in a program that shows it and save it again"
+  },
+  "photofit.RaiseOrChange": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Least}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-4069df080895",
+    "other": "ask for {{.Least}} B or more, or save it as jpg or avif"
+  },
+  "photofit.RaiseOrShrink": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Least}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-26a6c91a17d7",
+    "other": "ask for {{.Least}} B or more, or set dimensions to shrink"
+  },
+  "photofit.RaiseShrinkOrChange": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Least}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-71052804ae2e",
+    "other": "ask for {{.Least}} B or more, set dimensions to shrink, or save it as jpg or avif"
+  },
+  "photofit.RaiseTheLimit": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Least}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-33656c24de65",
+    "other": "ask for {{.Least}} B or more"
+  },
+  "photofit.RawIsNotAPicture": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-723584b9e712",
+    "other": "it holds what the sensor measured, and a picture has to be developed from it"
+  },
+  "photofit.SaveThePictureYouNeed": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-feb1bdabd6b2",
+    "other": "save the picture you need on its own first"
+  },
+  "photofit.SetCameraToJPG": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-0f80d34a2314",
+    "other": "save it as JPG on the phone or in Photos first. To take photos as JPG, set Camera, Formats to Most Compatible"
+  },
+  "photofit.SetShrink": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Most}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-13412b4ce565",
+    "other": "set dimensions to shrink, or longest_side to {{.Most}} or less"
+  },
+  "photofit.StillBeingWritten": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-91b9fdacd420",
+    "other": "something is still writing it, such as a copy or a download"
+  },
+  "photofit.Stopped": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-08824fd9ee3b",
+    "one": "Stopped. {{.Count}} new file was finished and stays",
+    "other": "Stopped. {{.Count}} new files were finished and stay"
+  },
+  "photofit.TheContentSays": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-315dc315b32d",
+    "other": "the kind of a photo is told by what is in the file, whatever its name says"
+  },
+  "photofit.TooLong": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Side}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-92141b85db3b",
+    "other": "the photo is {{.Side}} pixels long"
+  },
+  "photofit.TooManyPixels": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Width}}, {{.Height}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-2f055b6b32e0",
+    "other": "the photo is {{.Width}} by {{.Height}} pixels"
+  },
+  "photofit.WaitAndTry": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-0a0f3f691a6d",
+    "other": "wait until it is finished and run the tool again"
+  },
+  "photofit.Why": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Error}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-6dc38cd1cb85",
+    "other": "{{.Error}}"
+  },
+  "photofit.WrittenBefore": {
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-e4a9336ada9b",
+    "one": "{{.Count}} copy was written before that and is whole",
+    "other": "{{.Count}} copies were written before that and are whole"
   },
   "picture.FloorHint": {
     "description": "Said by internal/format/picture - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, {{.Size}}, {{.Floor}}, written the way the program writes them - keep each spelled exactly that way.",

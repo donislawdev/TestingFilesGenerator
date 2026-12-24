@@ -394,8 +394,12 @@ func (p Property) Allows(raw string) (bad core.Said) {
 			return core.Says("format.TakesTrueOrFalse", "it takes true or false")
 		}
 	case PropertySize:
-		if _, err := core.ParseSize(raw); err != nil {
+		n, err := core.ParseSize(raw)
+		if err != nil {
 			return core.Says("format.TakesSize", "it takes a size such as 2mb, or a plain byte count")
+		}
+		if n < p.Min {
+			return core.Says("format.TakesSizeFrom", "it takes a size of at least %d B, such as 2mb", core.A("Least", p.Min))
 		}
 	case PropertyDuration:
 		return p.allowsDuration(raw)

@@ -37,8 +37,12 @@ const (
 	// File is one existing file, read and never written.
 	File InputKind = "file"
 	// Folder is one existing folder. Every file under it is read, and a tool
-	// that writes adds one new file to it - never over one that is there.
+	// that writes adds one new file or one new folder to it - never over one
+	// that is there.
 	Folder InputKind = "folder"
+	// FileOrFolder is either of the two, for a tool that does the same thing
+	// to one photo and to a folder of them.
+	FileOrFolder InputKind = "file or folder"
 )
 
 // Input is what a tool works on, as opposed to how it works - a path, given on
@@ -49,6 +53,10 @@ type Input struct {
 	// language. Not a flag: inputs are positional.
 	Name string
 	Kind InputKind
+	// Many is an input that takes several paths at once, held in a request as
+	// one value (core.JoinPaths). It is the last input of its tool, because on the
+	// command line it takes every path that is left.
+	Many bool
 	// Detail is the one sentence beside the field.
 	Detail string
 }
@@ -121,6 +129,9 @@ type Note struct {
 	ID string
 	// Says is the sentence, in English, ending in a colon: the items follow.
 	Says string
+	// Bytes is a note about sizes. Its items are written with Size, and shown
+	// as sizes the way the cells of a column of them are (Column.Bytes).
+	Bytes bool
 }
 
 // Conclusion is one answer a tool may come to about what it read - "safe to
@@ -167,7 +178,7 @@ type Request struct {
 type Result struct {
 	// Rows are the table a person reads, one entry per declared column.
 	// Values in it are data - digests, names, numbers - and are shown as they
-	// are in every language.
+	// are in every language, except a size (Column.Bytes).
 	Rows [][]string
 	// Verdict is the comparison, when the request asked for one.
 	Verdict Verdict
@@ -180,10 +191,18 @@ type Result struct {
 	// Data is the same answer typed, for --json. A script reading a digest
 	// asks for checksums.sha256 rather than for the second cell of a row.
 	Data any
+	// Folder is where the run put what it made, when that is not the folder
+	// it worked in - what Open folder in the window leads to.
+	Folder string
+	// Partial is a run that did some of what it was asked and not all - a
+	// photo of a hundred that could not be read. What it did stands, the notes
+	// name the rest, and a script is told by the exit code.
+	Partial bool
 }
 
 // Progress is told how much of the work is done, in bytes. The total is what
-// the tool expects to read and may be zero when it does not know.
+// the tool expects to read. While it is zero the tool is still finding out what
+// there is, and done is how many files it has found so far.
 //
 // Called from one goroutine at a time, whatever the tool runs beside itself -
 // a window's bar is not written for two callers at once, and neither should
@@ -229,7 +248,7 @@ type Descriptor struct {
 	// Columns are the headings of the table in a result. A tool whose answer
 	// is a list of files too long for a table - every file of a folder - has
 	// none, and says what it found in notes.
-	Columns []string
+	Columns []Column
 	// Notes are everything the tool may say besides the table.
 	Notes []Note
 	// Conclusions are every answer the tool may come to.
@@ -279,6 +298,12 @@ func unusable(d Descriptor) string {
 	case len(d.Columns) == 0 && len(d.Notes) == 0:
 		return "declares neither columns nor notes, so a result would have nothing to say"
 	}
+	if problem := unusableInput(d.Inputs); problem != "" {
+		return problem
+	}
+	if problem := unusablePart("column", d.Columns, func(c Column) (string, string) { return c.ID, c.Says }); problem != "" {
+		return problem
+	}
 	if problem := unusablePart("note", d.Notes, func(n Note) (string, string) { return n.ID, n.Says }); problem != "" {
 		return problem
 	}
@@ -288,8 +313,18 @@ func unusable(d Descriptor) string {
 	return clashingName(d)
 }
 
-// unusablePart is what is wrong with the notes or the conclusions a tool declares,
-// or nothing. of is the key and the sentence of one.
+// unusableInput is an input no path would ever reach, or nothing.
+func unusableInput(inputs []Input) string {
+	for i, in := range inputs {
+		if in.Many && i < len(inputs)-1 {
+			return "takes many paths as " + in.Name + " and declares an input after it, which no path would reach"
+		}
+	}
+	return ""
+}
+
+// unusablePart is what is wrong with the columns, the notes or the conclusions a
+// tool declares, or nothing. of is the key and the sentence of one.
 func unusablePart[T any](kind string, declared []T, of func(T) (id, says string)) string {
 	seen := map[string]bool{}
 	for _, one := range declared {
@@ -376,7 +411,7 @@ func (d Descriptor) SettingNames() []string {
 func (d Descriptor) CheckEach(in Request) []error {
 	var bad []error
 	for _, want := range d.Inputs {
-		if in.Inputs[want.Name] == "" {
+		if len(in.Paths(want)) == 0 {
 			bad = append(bad, &MissingInputError{Tool: d.ID, Input: want})
 		}
 	}

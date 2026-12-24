@@ -10,4 +10,6 @@ import (
 	_ "github.com/donislawdev/TestingFilesGenerator/internal/tool/apitest"
 	_ "github.com/donislawdev/TestingFilesGenerator/internal/tool/archivescan"
 	_ "github.com/donislawdev/TestingFilesGenerator/internal/tool/checksum"
+	_ "github.com/donislawdev/TestingFilesGenerator/internal/tool/duplicates"
+	_ "github.com/donislawdev/TestingFilesGenerator/internal/tool/photofit"
 )

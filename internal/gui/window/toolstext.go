@@ -23,27 +23,28 @@ import (
 // line break.
 func noteLines(d tool.Descriptor, n tool.Noted, most int) []string {
 	says := text.ToolNote(d.ID, n.ID, d.NoteSays(n.ID))
-	if len(n.Items) == 1 {
-		return []string{says + " " + itemOf(n, 0)}
+	items := d.Items(n, text.HumanBytes)
+	if len(items) == 1 {
+		return []string{says + " " + itemOf(n, items, 0)}
 	}
 	out := []string{says}
-	for i := range n.Items {
+	for i := range items {
 		if most > 0 && i == most {
-			out = append(out, text.ToolMoreItems(len(n.Items)-i, d.ID))
+			out = append(out, text.ToolMoreItems(len(items)-i, d.ID))
 			break
 		}
-		out = append(out, itemOf(n, i))
+		out = append(out, itemOf(n, items, i))
 	}
 	return out
 }
 
 // itemOf is one item of a note: in the window's words where the tool gave
 // some, and as the data it is otherwise.
-func itemOf(n tool.Noted, i int) string {
-	if len(n.Words) == len(n.Items) {
+func itemOf(n tool.Noted, items []string, i int) string {
+	if len(n.Words) == len(items) {
 		return core.ShownText(text.Sentence(n.Words[i]))
 	}
-	return core.Shown(n.Items[i])
+	return core.Shown(items[i])
 }
 
 // verdictSaid is tool.Verdict.Said in the window's language.
@@ -77,8 +78,17 @@ func rowLine(row []string) string {
 // copies is one they want whole.
 func resultText(d tool.Descriptor, r tool.Result) string {
 	lines := make([]string, 0, len(r.Rows)+len(r.Notes)+1)
-	for _, row := range r.Rows {
-		lines = append(lines, rowLine(row))
+	if d.Tabled() && len(r.Rows) > 0 {
+		// With a tab between two cells, which is what a spreadsheet puts in
+		// two columns, and every path whole.
+		lines = append(lines, strings.Join(headingsOf(d), "\t"))
+		for _, row := range r.Rows {
+			lines = append(lines, strings.Join(cellsOf(d, row), "\t"))
+		}
+	} else {
+		for _, row := range r.Rows {
+			lines = append(lines, rowLine(row))
+		}
 	}
 	for _, n := range r.Notes {
 		lines = append(lines, noteLines(d, n, 0)...)
@@ -105,22 +115,27 @@ func conclusionSaid(d tool.Descriptor, r tool.Result) (string, bool) {
 // ranIn is the folder a run of a tool worked in, for Open folder: the folder
 // it was given, or the folder of the file it was given - the first thing the
 // tool works on, which is the one its question is about. Empty when it was
-// given nothing to work on.
+// given nothing to work on, and where it takes a file or a folder, which only
+// the run finds out about - tool.Result.Folder is the answer there.
 func ranIn(d tool.Descriptor, in tool.Request) string {
-	if len(d.Inputs) == 0 {
+	if len(d.Inputs) == 0 || d.Inputs[0].Kind == tool.FileOrFolder {
 		return ""
 	}
-	first := d.Inputs[0]
-	named := in.Inputs[first.Name]
-	if named == "" {
+	named := in.Paths(d.Inputs[0])
+	if len(named) == 0 {
 		return ""
 	}
-	folder := named
-	if first.Kind != tool.Folder {
-		folder = filepath.Dir(named)
+	if d.Inputs[0].Kind != tool.Folder {
+		return fromHere(filepath.Dir(named[0]))
 	}
+	return fromHere(named[0])
+}
+
+// fromHere is a folder by its whole path, which is what the system is asked to
+// open.
+func fromHere(folder string) string {
 	if abs, err := filepath.Abs(folder); err == nil {
-		folder = abs
+		return abs
 	}
 	return folder
 }

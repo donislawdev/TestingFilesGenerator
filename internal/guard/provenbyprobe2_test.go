@@ -282,4 +282,18 @@ var probedPart2 = map[string]string{
 		"one byte too many: red both times.",
 	"TestTheAssistantPagesShowWhatTheServerOffers": "broken on 2026-12-22 by renaming a tool in the server and not on the " +
 		"page, by a recipe with a key it does not have, and by a row left out of one tool while another has the same: red each time.",
+	"TestAPathListComesBackAsItWasWritten":                   "its own canary - paths joined with line breaks alone, which have to come back otherwise.",
+	"TestAListOfPathsGrowsUntilARunHasReadIt":                "its own canaries - a drop that adds, one that is refused and one that begins a new list, each asked of the same box, so a box that never changed or always changed is red.",
+	"TestALongTableIsShownShortAndCopiedWhole":               "its own canary - more rows than the window draws, which it has to say and the clipboard has to hold.",
+	"TestDuplicatesFindsWhatReadingEveryFileFinds":           "its own canaries - the right answer with a group taken out and with one that is not there, both of which have to differ. Red on 2026-12-24 over empty files in a folder there twice, where the search it is held to was wrong.",
+	"TestDuplicatesSaysWhatItLeftOut":                        "red on 2026-12-24 when the copies under the size asked for were counted one short of the table.",
+	"TestDuplicatesConcludesOnlyWhatItLookedAt":              "its own canary - three folders whose sentences have to differ.",
+	"TestAFileOnlyInTheCloudIsNotRead":                       "its own canary - the same file without the mark, which is a copy.",
+	"TestAJPGThisProgramWritesOpensElsewhereAsThePhotoItWas": "its own canary - another scene, which has to be further away than any copy may be.",
+	"TestAPhotoIsTurnedTheWayItWasTaken":                     "its own canary - the photo as it lies, which only one of the eight ways may look like.",
+	"TestAPhotoCutShortIsNeverTakenForAWhole":                "its own canary - the same files whole, each of which has to be read.",
+	"TestPhotosComeOutUnderTheLimitAndTheirOriginalsStay":    "its own canary - a new file said to be a byte larger than it is, over a limit of a byte.",
+	"TestPhotosAreNeverWrittenOverAndABadOneStopsNobody":     "its own canary - four bad photos among good ones, all of which have to be named and none made.",
+	"TestTheSizeARefusalOffersIsOneThePhotoFits":             "red on 2026-12-24, when 343 B were offered for an AVIF that came out as 351. Broken by hand that day by keeping a file whatever its size: red.",
+	"TestAStoppedPhotoRunLeavesWholeFilesOnly":               "its own canary - the run stopped before it began, which may make nothing.",
 }

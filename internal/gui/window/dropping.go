@@ -108,8 +108,8 @@ func (d *dropping) Settled() { d.reading.Wait() }
 //
 // The disk is asked on a worker, and that is a measurement rather than care:
 // os.Stat on a network path nobody answers for took 21.0 s on this machine on
-// 2026-11-14, and the window would have stood still for all of it. More than
-// one thing is refused without asking the disk at all.
+// 2026-11-14, and the window would have stood still for all of it. More things
+// than any box of the screen takes are refused without asking the disk at all.
 func (d *dropping) dropped(at fyne.Position, uris []fyne.URI) {
 	screen, takes := d.screens[*d.looking]
 	if !takes || len(uris) == 0 {
@@ -123,12 +123,16 @@ func (d *dropping) dropped(at fyne.Position, uris []fyne.URI) {
 	if screen.busy.occupied {
 		return
 	}
-	if len(uris) > 1 {
+	if tooManyFor(len(uris), boxesOf(parts.PathTargets(screen.fields), screen.scroll)) != 0 {
 		d.land(screen, make([]DroppedItem, len(uris)), at)
 		return
 	}
+	paths := make([]string, 0, len(uris))
+	for _, u := range uris {
+		paths = append(paths, PathOf(u))
+	}
 	d.read(dropWaiting{mine: d.latest, aimed: *d.looking, screen: screen, at: at,
-		typed: pathTexts(screen.fields)}, PathOf(uris[0]))
+		typed: pathTexts(screen.fields)}, paths)
 }
 
 // PathOf is the path a toolkit address names, written the way the system
@@ -153,29 +157,32 @@ type dropWaiting struct {
 }
 
 // read asks the disk on a worker and answers on the interface thread.
-func (d *dropping) read(drop dropWaiting, path string) {
+func (d *dropping) read(drop dropWaiting, paths []string) {
 	d.reading.Add(1)
 	go func() {
 		defer d.reading.Done()
-		item := readDropped(path)
-		fyne.Do(func() { d.answered(drop, item) })
+		items := make([]DroppedItem, 0, len(paths))
+		for _, path := range paths {
+			items = append(items, readDropped(path))
+		}
+		fyne.Do(func() { d.answered(drop, items) })
 	}()
 }
 
 // answered hands what the disk said to answer, on the interface thread.
-func (d *dropping) answered(drop dropWaiting, item DroppedItem) {
-	d.answer(func() { d.arrived(drop, item) })
+func (d *dropping) answered(drop dropWaiting, items []DroppedItem) {
+	d.answer(func() { d.arrived(drop, items) })
 }
 
 // arrived lands a drop the disk has answered about, unless something since
 // has made it an answer nobody is waiting for: a newer drop, another tab, or
 // a path box typed into while the disk was asked - what was typed last is
 // what the person means, and the drop does not get to write over it.
-func (d *dropping) arrived(drop dropWaiting, item DroppedItem) {
+func (d *dropping) arrived(drop dropWaiting, items []DroppedItem) {
 	if drop.mine != d.latest || *d.looking != drop.aimed || retyped(drop.typed) {
 		return
 	}
-	d.land(drop.screen, []DroppedItem{item}, drop.at)
+	d.land(drop.screen, items, drop.at)
 }
 
 // pathTexts is what every path box of a screen holds now.
@@ -230,9 +237,13 @@ func (d *dropping) land(screen dropScreen, items []DroppedItem, at fyne.Position
 	if answer.Put {
 		// What the box said about its last value is not about this one.
 		target.Field.Clear()
-		target.Box.SetText(items[0].Path)
+		paths := make([]string, 0, len(items))
+		for _, item := range items {
+			paths = append(paths, item.Path)
+		}
+		parts.PutPaths(target.Box, paths)
 	} else {
-		target.Field.Say(dropSentence(answer.Why, target, items))
+		target.Field.Say(dropSentence(answer, target, items))
 	}
 	if screen.unfold != nil {
 		screen.unfold(target.Field.Setting)
@@ -249,7 +260,7 @@ func (d *dropping) land(screen dropScreen, items []DroppedItem, at fyne.Position
 func boxesOf(targets []parts.PathTarget, scroll *parts.Scroll) []DropBox {
 	boxes := make([]DropBox, len(targets))
 	for i, t := range targets {
-		boxes[i].Takes = t.Takes
+		boxes[i].Takes, boxes[i].Many = t.Takes, t.Many
 		if len(targets) > 1 {
 			boxes[i].Area = areaOf(t.Field.Control, scroll)
 		}
@@ -279,20 +290,23 @@ func areaOf(o fyne.CanvasObject, scroll *parts.Scroll) Area {
 }
 
 // dropSentence is what goes under a box a drop did not go into.
-func dropSentence(why DropRefusal, target parts.PathTarget, items []DroppedItem) string {
-	switch why {
+func dropSentence(answer DropAnswer, target parts.PathTarget, items []DroppedItem) string {
+	about := items[answer.Item]
+	switch answer.Why {
 	case RefusedMany:
 		return text.DropOneAtATime(len(items))
+	case RefusedTooMany:
+		return text.DropTooMany(len(items), parts.MostDropped)
 	case RefusedNotText:
 		return text.DropNotText()
 	case RefusedAimless:
 		return text.DropAimless()
 	case RefusedUnread:
-		return text.Refusal(items[0].Unread, target.Field.Label)
+		return text.Refusal(about.Unread, target.Field.Label)
 	case RefusedNeither:
-		return text.DropNeither(droppedName(items[0].Path))
+		return text.DropNeither(droppedName(about.Path))
 	case RefusedKind:
-		return wrongKind(target, items[0])
+		return wrongKind(target, about)
 	}
 	return ""
 }
@@ -300,10 +314,14 @@ func dropSentence(why DropRefusal, target parts.PathTarget, items []DroppedItem)
 // wrongKind is a folder where a file goes, or a file where a folder goes,
 // named by the box it was refused under.
 func wrongKind(target parts.PathTarget, item DroppedItem) string {
-	if target.Takes == parts.TakesFolder {
-		return text.DropTakesFolder(target.Field.Label, droppedName(item.Path))
+	name := droppedName(item.Path)
+	switch {
+	case target.Many:
+		return text.DropTakesFolders(name)
+	case target.Takes == parts.TakesFolder:
+		return text.DropTakesFolder(target.Field.Label, name)
 	}
-	return text.DropTakesFile(target.Field.Label, droppedName(item.Path))
+	return text.DropTakesFile(target.Field.Label, name)
 }
 
 // droppedName is the name a sentence calls a dropped path by: the last part of

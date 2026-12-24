@@ -97,7 +97,7 @@ func init() {
 					"and worked out even when it is not chosen above.",
 			},
 		},
-		Columns: []string{"Algorithm", "Checksum"},
+		Columns: []tool.Column{{ID: "algorithm", Says: "Algorithm"}, {ID: "checksum", Says: "Checksum"}},
 		Run:     run,
 	})
 }

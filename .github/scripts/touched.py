@@ -76,6 +76,8 @@ internal/mcp/protocol/server.go
 internal/mcp/protocol/wire.go
 internal/mcp/session.go
 internal/mcp/tidy.go
+internal/tool/photofit/room.go
+internal/tool/photofit/work.go
 """.split()
 
 # What decides how CI itself runs: a change here asks every job.

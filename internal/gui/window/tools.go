@@ -112,7 +112,7 @@ type toolForm struct {
 func (f toolForm) request() tool.Request {
 	in := tool.Request{Inputs: map[string]string{}, Values: map[string]string{}}
 	for name, box := range f.inputs {
-		in.Inputs[name] = box.Text
+		in.Inputs[name] = core.JoinPaths(parts.PathsIn(box))
 	}
 	for _, field := range f.settings {
 		in.Values[field.Name] = field.Value()
@@ -245,10 +245,13 @@ func (t *Tools) onChosen(choice string) {
 	t.work.RemoveAll()
 	t.form.inputs = map[string]*parts.Entry{}
 	for _, in := range d.Inputs {
-		box := entry("", "")
+		box, written := parts.NewEntry(), text.ToolInputWrittenAs(d.ID)
+		if in.Many {
+			box, written = parts.NewPathList(), text.ToolInputsWrittenAs(d.ID)
+		}
 		t.form.inputs[in.Name] = box
 		t.work.Add(parts.Wide(t.fields.Add(in.Name, text.SettingLabel(in.Name), text.ToolInput(d.ID, in.Name, in.Detail),
-			t.tips.Say(text.ToolInputWrittenAs(d.ID)), pathBox(t.host, box, takesOf(in.Kind)))))
+			t.tips.Say(written), pathBox(t.host, box, takesOf(in.Kind)))))
 	}
 	settings, objects := parts.DeclaredFields(text.ToolOwner(d.ID), d.Settings, t.fields, t.tips)
 	t.form.settings = settings
@@ -260,11 +263,15 @@ func (t *Tools) onChosen(choice string) {
 }
 
 // takesOf is the kind of path box for what an input names: a folder for a
-// folder, a file for everything else - the engine's declaration, so the box,
-// its picker and what may be dropped on it follow the tool and nothing here.
+// folder, either where a tool takes either, a file for everything else - the
+// engine's declaration, so the box, its picker and what may be dropped on it
+// follow the tool and nothing here.
 func takesOf(kind tool.InputKind) parts.Takes {
-	if kind == tool.Folder {
+	switch kind {
+	case tool.Folder:
 		return parts.TakesFolder
+	case tool.FileOrFolder:
+		return parts.TakesEither
 	}
 	return parts.TakesFile
 }
@@ -288,8 +295,15 @@ func (t *Tools) PressGenerate() {
 // interface thread and through the work they are about - see work.go. The
 // work is handed over rather than read off the screen, because the screen is
 // given it only once startTool returns, after the worker has started.
+//
+// A total of nought is a tool still looking for what it will read, and done is
+// how many files it has found.
 func (t *Tools) progressed(job *work, done, total int64) {
 	job.news(func() {
+		if total <= 0 {
+			showOn(t.status, text.ToolFinding(int(done)))
+			return
+		}
 		t.busy.bar.SetValue(float64(core.Percent(done, total)))
 		showOn(t.status, text.ToolReading(text.HumanBytes(done), text.HumanBytes(total)))
 	})
@@ -304,6 +318,12 @@ func (t *Tools) finished(job *work, d tool.Descriptor, r tool.Result, err error)
 			t.refuse(err)
 			return
 		}
+		for _, box := range t.form.inputs {
+			parts.PathsDone(box)
+		}
+		if r.Folder != "" {
+			t.offer.folder = fromHere(r.Folder)
+		}
 		t.showResult(d, &r)
 		t.offer.show(t.busy.relay)
 	})
@@ -313,6 +333,12 @@ func (t *Tools) finished(job *work, d tool.Descriptor, r tool.Result, err error)
 // screen when it is about none - the same two places every screen uses.
 func (t *Tools) refuse(err error) {
 	if errors.Is(err, context.Canceled) {
+		// A tool that had already written something says what.
+		var stopped interface{ Said() core.Said }
+		if errors.As(err, &stopped) {
+			showOn(t.status, core.ShownText(text.Sentence(stopped.Said())))
+			return
+		}
 		showOn(t.status, text.ToolStopped())
 		return
 	}

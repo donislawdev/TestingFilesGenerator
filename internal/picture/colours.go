@@ -1,0 +1,328 @@
+package picture
+
+import (
+	"encoding/binary"
+	"image"
+	"math"
+)
+
+// Colours meant for another screen.
+//
+// A phone writes its photos in Display P3 and says so in a profile beside them.
+// The numbers are worked out for sRGB here and the profile is left behind: the
+// photo then looks right in a program that never heard of profiles, and the
+// three kilobytes of the profile do not come out of a limit of twenty.
+
+// space is a way of writing colours: what each stored number means as light, and
+// what each of the three lights is in sRGB's own.
+type space struct {
+	curve [3][256]float32
+	mix   [3][3]float64
+}
+
+// The parts of a profile read (ICC.1:2022, sections 7 to 10).
+const (
+	profileHead   = 128
+	mostTags      = 200
+	spaceRGB      = "RGB "
+	spaceGrey     = "GRAY"
+	profileSignAt = 36
+)
+
+// spaceOf reads a profile that is three lights and a curve for each. known is
+// false for a profile of another make - a table of colours, mostly from a
+// scanner - which is then kept beside the photo as it is.
+func spaceOf(profile []byte) (s *space, known bool) {
+	if len(profile) < profileHead+4 || string(profile[profileSignAt:profileSignAt+4]) != "acsp" {
+		return nil, true // not a profile at all, so there is nothing to keep
+	}
+	switch string(profile[16:20]) {
+	case spaceRGB:
+	case spaceGrey:
+		return nil, true
+	default:
+		// Inks. The decoder has turned them into red, green and blue already, and
+		// the profile would be about numbers that are no longer there.
+		return nil, true
+	}
+	tags := tagsOf(profile)
+	out := &space{}
+	var lights [3][3]float64
+	for i, c := range []string{"r", "g", "b"} {
+		light, curve := tags[c+"XYZ"], tags[c+"TRC"]
+		if len(light) < 20 {
+			return nil, false
+		}
+		for j := range 3 {
+			lights[j][i] = fixed(light[8+4*j:])
+		}
+		at, ok := curveOf(curve)
+		if !ok {
+			return nil, false
+		}
+		for v := range 256 {
+			out.curve[i][v] = float32(at(float64(v) / 255))
+		}
+	}
+	out.mix = times(toScreen, lights)
+	if out.isScreen() {
+		return nil, true
+	}
+	return out, true
+}
+
+// tagsOf is the parts of a profile by their names.
+func tagsOf(profile []byte) map[string][]byte {
+	out := map[string][]byte{}
+	n := min(int(binary.BigEndian.Uint32(profile[profileHead:])), mostTags)
+	for i := range n {
+		at := profileHead + 4 + 12*i
+		if at+12 > len(profile) {
+			break
+		}
+		from := int64(binary.BigEndian.Uint32(profile[at+4:]))
+		size := int64(binary.BigEndian.Uint32(profile[at+8:]))
+		if from+size <= int64(len(profile)) {
+			out[string(profile[at:at+4])] = profile[from : from+size]
+		}
+	}
+	return out
+}
+
+func fixed(b []byte) float64 { return float64(int32(binary.BigEndian.Uint32(b))) / 65536 }
+
+// curveOf is a curve of a profile: what share of full light a stored value is.
+func curveOf(tag []byte) (func(float64) float64, bool) {
+	if len(tag) < 12 {
+		return nil, false
+	}
+	switch string(tag[:4]) {
+	case "curv":
+		n := int64(binary.BigEndian.Uint32(tag[8:]))
+		if 12+2*n > int64(len(tag)) {
+			return nil, false
+		}
+		return pointsCurve(tag[12 : 12+2*n]), true
+	case "para":
+		return formulaCurve(int(binary.BigEndian.Uint16(tag[8:])), tag[12:])
+	}
+	return nil, false
+}
+
+// pointsCurve is a straight line, a power, or points with straight lines
+// between, by how many numbers there are.
+func pointsCurve(points []byte) func(float64) float64 {
+	switch n := len(points) / 2; n {
+	case 0:
+		return func(v float64) float64 { return v }
+	case 1:
+		power := float64(binary.BigEndian.Uint16(points)) / 256
+		return func(v float64) float64 { return math.Pow(v, power) }
+	default:
+		at := func(i int) float64 { return float64(binary.BigEndian.Uint16(points[2*i:])) / 65535 }
+		return func(v float64) float64 {
+			place := v * float64(n-1)
+			i := min(int(place), n-2)
+			return at(i) + (place-float64(i))*(at(i+1)-at(i))
+		}
+	}
+}
+
+// formulaNumbers is how many numbers each formula of a parametric curve takes.
+var formulaNumbers = map[int]int{0: 1, 1: 3, 2: 4, 3: 5, 4: 7}
+
+// formulaCurve is one of the five formulas of a parametric curve (ICC.1:2022,
+// table 68): a power above d and a straight line under it, with what is not
+// given left at nought.
+func formulaCurve(kind int, numbers []byte) (func(float64) float64, bool) {
+	count, known := formulaNumbers[kind]
+	if !known || len(numbers) < 4*count {
+		return nil, false
+	}
+	var p [7]float64
+	for i := range min(count, len(p)) {
+		p[i] = fixed(numbers[4*i:])
+	}
+	g, a, b, c, d, e, f := p[0], p[1], p[2], p[3], p[4], p[5], p[6]
+	switch kind {
+	case 0:
+		a, b, c, d = 1, 0, 0, 0
+	case 1, 2:
+		if a == 0 {
+			return nil, false
+		}
+		// The third is not a slope here but what is added on both sides of d.
+		c, d, e, f = 0, -b/a, p[3], p[3]
+	}
+	return func(v float64) float64 {
+		if v >= d {
+			return math.Pow(max(a*v+b, 0), g) + e
+		}
+		return c*v + f
+	}, true
+}
+
+// spaceByNumber is a way of writing colours said by number (ITU-T H.273), which
+// is how AVIF, JPEG XL and some PNG say it.
+func spaceByNumber(primaries, transfer int) *space {
+	var corners [3][2]float64
+	switch primaries {
+	case 9: // of wide television
+		corners = [3][2]float64{{0.708, 0.292}, {0.170, 0.797}, {0.131, 0.046}}
+	case 12: // Display P3
+		corners = [3][2]float64{{0.680, 0.320}, {0.265, 0.690}, {0.150, 0.060}}
+	default:
+		return nil
+	}
+	out := &space{mix: times(inverse(lightsOf(screenCorners)), lightsOf(corners))}
+	for v := range 256 {
+		light := toLight(float64(v) / 255)
+		switch transfer {
+		case 4:
+			light = math.Pow(float64(v)/255, 2.2)
+		case 8:
+			light = float64(v) / 255
+		}
+		for i := range out.curve {
+			out.curve[i][v] = float32(light)
+		}
+	}
+	return out
+}
+
+// farBrighter says whether the numbers mean light brighter than a screen's
+// white (ITU-R BT.2100), which cannot be written for one by a change of colours.
+func farBrighter(transfer int) bool { return transfer == 16 || transfer == 18 }
+
+var screenCorners = [3][2]float64{{0.640, 0.330}, {0.300, 0.600}, {0.150, 0.060}}
+
+// lightsOf is what each of the three lights is as X, Y and Z, when together they
+// make the white of daylight (D65).
+func lightsOf(corners [3][2]float64) [3][3]float64 {
+	var m [3][3]float64
+	for i, c := range corners {
+		m[0][i], m[1][i], m[2][i] = c[0]/c[1], 1, (1-c[0]-c[1])/c[1]
+	}
+	const x, y = 0.3127, 0.3290
+	white := [3]float64{x / y, 1, (1 - x - y) / y}
+	inv := inverse(m)
+	for i := range 3 {
+		share := inv[i][0]*white[0] + inv[i][1]*white[1] + inv[i][2]*white[2]
+		for j := range 3 {
+			m[j][i] *= share
+		}
+	}
+	return m
+}
+
+func times(a, b [3][3]float64) (out [3][3]float64) {
+	for i := range 3 {
+		for j := range 3 {
+			out[i][j] = a[i][0]*b[0][j] + a[i][1]*b[1][j] + a[i][2]*b[2][j]
+		}
+	}
+	return out
+}
+
+func inverse(m [3][3]float64) (out [3][3]float64) {
+	minor := func(i, j int) float64 {
+		a, b, c, d := (i+1)%3, (i+2)%3, (j+1)%3, (j+2)%3
+		return m[a][c]*m[b][d] - m[a][d]*m[b][c]
+	}
+	whole := m[0][0]*minor(0, 0) + m[0][1]*minor(0, 1) + m[0][2]*minor(0, 2)
+	for i := range 3 {
+		for j := range 3 {
+			out[j][i] = minor(i, j) / whole
+		}
+	}
+	return out
+}
+
+// toScreen takes the X, Y and Z of a profile, which are those under the light of
+// a print (D50), to the three lights of sRGB. It is the other way round from the
+// lights the sRGB profile itself holds.
+var toScreen = inverse([3][3]float64{
+	{0.43607, 0.38515, 0.14307},
+	{0.22249, 0.71687, 0.06061},
+	{0.01392, 0.09708, 0.71410},
+})
+
+// toLight and fromLight are the curve of sRGB (IEC 61966-2-1).
+func toLight(v float64) float64 {
+	if v <= 0.04045 {
+		return v / 12.92
+	}
+	return math.Pow((v+0.055)/1.055, 2.4)
+}
+
+func fromLight(v float64) float64 {
+	if v <= 0.0031308 {
+		return v * 12.92
+	}
+	return 1.055*math.Pow(v, 1/2.4) - 0.055
+}
+
+// isScreen says whether a space is sRGB within what a stored number can say, so
+// that a photo already in it is not worked through for nothing.
+func (s *space) isScreen() bool {
+	for at := range 9 {
+		want := 0.0
+		if at/3 == at%3 {
+			want = 1
+		}
+		if math.Abs(s.mix[at/3][at%3]-want) > 0.005 {
+			return false
+		}
+	}
+	for i := range s.curve {
+		if !isScreenCurve(&s.curve[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+func isScreenCurve(curve *[256]float32) bool {
+	for v, light := range curve {
+		if math.Abs(fromLight(float64(light))-float64(v)/255) > 1.0/255 {
+			return false
+		}
+	}
+	return true
+}
+
+// lightSteps is how finely light is cut up on the way back to a stored number.
+// Near black one step of the number is one part in 3295 of the light.
+const lightSteps = 16384
+
+var stored = func() (out [lightSteps + 1]uint8) {
+	for i := range out {
+		out[i] = uint8(math.Round(fromLight(float64(i)/lightSteps) * 255))
+	}
+	return out
+}()
+
+// apply writes the colours of a picture for sRGB, in place. What such a screen
+// cannot show becomes the nearest it can.
+func (s *space) apply(m *image.NRGBA) {
+	var mix [3][3]float32
+	for i := range 3 {
+		for j := range 3 {
+			mix[i][j] = float32(s.mix[i][j] * lightSteps)
+		}
+	}
+	out := func(row *[3]float32, r, g, b float32) uint8 {
+		v := row[0]*r + row[1]*g + row[2]*b
+		return stored[int(min(max(v, 0), lightSteps)+0.5)]
+	}
+	var last, made [3]uint8
+	made = [3]uint8{out(&mix[0], s.curve[0][0], s.curve[1][0], s.curve[2][0]), out(&mix[1], s.curve[0][0], s.curve[1][0], s.curve[2][0]), out(&mix[2], s.curve[0][0], s.curve[1][0], s.curve[2][0])}
+	for i := 0; i+4 <= len(m.Pix); i += 4 {
+		c := [3]uint8(m.Pix[i : i+3])
+		if c != last {
+			r, g, b := s.curve[0][c[0]], s.curve[1][c[1]], s.curve[2][c[2]]
+			last, made = c, [3]uint8{out(&mix[0], r, g, b), out(&mix[1], r, g, b), out(&mix[2], r, g, b)}
+		}
+		copy(m.Pix[i:i+3], made[:])
+	}
+}

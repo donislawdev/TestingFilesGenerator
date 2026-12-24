@@ -63,34 +63,15 @@ type Found struct {
 // directory somebody pointed at. Until 2026-08-25 only the loop asked, so
 // Ctrl+C during the walk of a large tree did nothing until the walk was over.
 func Walk(ctx context.Context, dir string) (Found, error) {
-	// The root is resolved first, because WalkDir does not follow links and a
-	// directory that is itself one would be handed to the callback as a single
-	// entry that is not a directory. Found on 2026-08-03 by the guard for
-	// generating into a linked directory: verify reported "extra ." and called
-	// the whole run a mismatch. People keep fixtures on redirected paths, so
-	// this is an ordinary setup rather than a corner.
-	if resolved, err := filepath.EvalSymlinks(dir); err == nil {
-		dir = resolved
-	}
-
 	var found Found
-	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
-		if err != nil {
-			found.Unreadable = append(found.Unreadable, err)
-			return pastIt(d)
-		}
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		if d.IsDir() {
-			return nil
-		}
-		rel, relErr := filepath.Rel(dir, p)
-		if relErr != nil {
-			return relErr
-		}
-		found.Entries = append(found.Entries, Entry{Path: filepath.ToSlash(rel), Kind: kindOf(d), found: d})
-		return nil
+	err := WalkEach(ctx, dir, Visitor{
+		Each: func(rel string, d fs.DirEntry) bool {
+			if !d.IsDir() {
+				found.Entries = append(found.Entries, Entry{Path: rel, Kind: kindOf(d), found: d})
+			}
+			return true
+		},
+		Unread: func(_ string, err error) { found.Unreadable = append(found.Unreadable, err) },
 	})
 	// A walk stopped half way says only that it stopped. What it found by then
 	// - a directory it could not list, say - would otherwise be the answer of a
@@ -102,9 +83,56 @@ func Walk(ctx context.Context, dir string) (Found, error) {
 	return found, nil
 }
 
-// pastIt is how the walk carries on after a directory it could not list: it
-// leaves that directory and goes on with the rest. A root that could not be
-// looked at has no entry, and then there is nothing to go on with.
+// Visitor is told about the names under a directory as a walk meets them. Every
+// path is relative to the directory walked and slash separated, as in an Entry.
+type Visitor struct {
+	// Each is told every name, directories included, and says whether to look
+	// into it - which is asked of a directory alone. So a directory nobody
+	// wants read is not read.
+	Each func(path string, d fs.DirEntry) bool
+	// Unread is told a directory that could not be listed. The walk goes on.
+	Unread func(path string, err error)
+}
+
+// WalkEach is Walk for somebody who keeps something else about a name than an
+// Entry - a million of those is a quarter of a gigabyte - or who leaves whole
+// directories out.
+func WalkEach(ctx context.Context, dir string, v Visitor) error {
+	// The root is resolved first, because WalkDir does not follow links and a
+	// directory that is itself one would be handed to the callback as a single
+	// entry that is not a directory. Found on 2026-08-03 by the guard for
+	// generating into a linked directory: verify reported "extra ." and called
+	// the whole run a mismatch. People keep fixtures on redirected paths, so
+	// this is an ordinary setup rather than a corner.
+	if resolved, err := filepath.EvalSymlinks(dir); err == nil {
+		dir = resolved
+	}
+
+	return filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		rel, relErr := filepath.Rel(dir, p)
+		if relErr != nil {
+			return relErr
+		}
+		rel = filepath.ToSlash(rel)
+		if err != nil {
+			v.Unread(rel, err)
+			return pastIt(d)
+		}
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		// The directory walked is not one of the names under it.
+		if rel == "." || v.Each(rel, d) {
+			return nil
+		}
+		return pastIt(d)
+	})
+}
+
+// pastIt is how the walk carries on after a directory it could not list, or one
+// nobody wants looked into: it leaves that directory and goes on with the rest.
+// A root that could not be looked at has no entry, and then there is nothing to
+// go on with.
 func pastIt(d fs.DirEntry) error {
 	if d != nil && d.IsDir() {
 		return fs.SkipDir

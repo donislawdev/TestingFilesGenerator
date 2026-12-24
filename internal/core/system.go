@@ -3,6 +3,7 @@ package core
 import (
 	"errors"
 	"io/fs"
+	"runtime"
 	"syscall"
 )
 
@@ -36,4 +37,24 @@ func SystemKindOf(errno syscall.Errno) SystemKind {
 		return SystemAlreadyThere
 	}
 	return SystemRefusedIt
+}
+
+// The two answers Windows gives for a disk without room (System Error Codes,
+// ERROR_HANDLE_DISK_FULL and ERROR_DISK_FULL). syscall names neither.
+const (
+	windowsHandleDiskFull = syscall.Errno(39)
+	windowsDiskFull       = syscall.Errno(112)
+)
+
+// DiskFull says whether an error is a disk without room left, or a person who
+// has used up theirs.
+func DiskFull(err error) bool {
+	var errno syscall.Errno
+	if !errors.As(err, &errno) {
+		return false
+	}
+	if runtime.GOOS == "windows" {
+		return errno == windowsDiskFull || errno == windowsHandleDiskFull
+	}
+	return errno == syscall.ENOSPC || errno == syscall.EDQUOT
 }

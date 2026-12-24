@@ -171,7 +171,7 @@ func TestEveryCommandHasItsPlaceOnTheSideOfAnAssistant(t *testing.T) {
 
 // mcpWords is the digest of every word the server puts in front of a model
 // before anybody asks it anything.
-const mcpWords = "8febeabbb528ec1f"
+const mcpWords = "cc863d59503c1cfc"
 
 // TestTheWordsAModelReadsChangeOnlyOnPurpose holds a digest of the instructions,
 // the tools, the prompts and the fields. These words decide what a model does on

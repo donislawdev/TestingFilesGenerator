@@ -91,10 +91,11 @@ func ChoiceKey(of, value string) string { return core.ChoiceKey(of, value) }
 // The words of a tool, under keys of their own rather than beside a preset's:
 // a tool and a preset may one day share a name, and "Question.<id>" would then
 // be one key for two sentences.
-func ToolQuestionKey(id string) string   { return "Tool." + id + ".Question" }
-func ToolDetailKey(id string) string     { return "Tool." + id + ".Detail" }
-func InputKey(id, name string) string    { return "Input." + id + "." + name }
-func ToolNoteKey(id, note string) string { return "Tool." + id + ".Note." + note }
+func ToolQuestionKey(id string) string       { return "Tool." + id + ".Question" }
+func ToolDetailKey(id string) string         { return "Tool." + id + ".Detail" }
+func InputKey(id, name string) string        { return "Input." + id + "." + name }
+func ToolNoteKey(id, note string) string     { return "Tool." + id + ".Note." + note }
+func ToolColumnKey(id, column string) string { return "Tool." + id + ".Column." + column }
 func ToolConclusionKey(id, conclusion string) string {
 	return "Tool." + id + ".Conclusion." + conclusion
 }
@@ -208,6 +209,9 @@ func ToolInput(id, name, english string) string { return lookup(InputKey(id, nam
 
 // ToolNote is a line a tool's result may carry, before its items.
 func ToolNote(id, note, english string) string { return lookup(ToolNoteKey(id, note), english) }
+
+// ToolColumn is the heading of a column of a tool's result.
+func ToolColumn(id, column, english string) string { return lookup(ToolColumnKey(id, column), english) }
 
 // ToolConclusion is the answer a run of a tool came to.
 func ToolConclusion(id, conclusion, english string) string {

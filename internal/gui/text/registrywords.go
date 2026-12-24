@@ -112,6 +112,11 @@ func (w registryWords) tool(d tool.Descriptor) {
 	for _, n := range d.Notes {
 		w.add(ToolNoteKey(d.ID, n.ID), n.Says, "A line of the result of "+whose+", ending in a colon - what follows it is a list of names or one number.")
 	}
+	if d.Tabled() {
+		for _, c := range d.Columns {
+			w.add(ToolColumnKey(d.ID, c.ID), c.Says, "The heading of a column in the table of results of "+whose+". Short, the table is narrow.")
+		}
+	}
 	for _, c := range d.Conclusions {
 		w.add(ToolConclusionKey(d.ID, c.ID), c.Says, "The answer a run of "+whose+" comes to, shown under the lines of its result.")
 	}

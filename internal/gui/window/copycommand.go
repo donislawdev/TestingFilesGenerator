@@ -402,7 +402,9 @@ func toolsCommandLine(t *Tools) (commandline.Command, error) {
 	}
 	l := commandline.New(commandline.Tool, d.ID)
 	for _, input := range d.Inputs {
-		l.Argument(absolute(in.Inputs[input.Name]), input.Name)
+		for _, path := range in.Paths(input) {
+			l.Argument(absolute(path), input.Name)
+		}
 	}
 	for _, f := range t.form.settings {
 		l.Flag(commandline.Named(f.Name), f.Value(), f.Name)
