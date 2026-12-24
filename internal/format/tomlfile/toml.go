@@ -93,7 +93,7 @@ func init() {
 			},
 			{
 				Name:    textenc.SettingBOM,
-				Why:     core.Says("format.BothReadersOnThisMachineRefuse", "TOML readers refuse a file that opens with a byte order mark, even in UTF-8"),
+				Why:     core.Says("format.BothReadersOnThisMachineRefuse", "some TOML readers, the one built into Python among them, refuse a file that opens with a byte order mark, even in UTF-8"),
 				Instead: core.Says("format.UseTxtOrMdForA", "Use txt or md for a file that opens with a byte order mark."),
 			},
 		},

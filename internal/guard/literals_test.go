@@ -14,13 +14,11 @@ import (
 	"fyne.io/fyne/v2/widget"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
-	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
-	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
 )
 
 // Values to type, marked with backticks in the description of a setting and
@@ -119,27 +117,15 @@ func TestAMarkedValueOfAListIsInAList(t *testing.T) {
 		t.Fatalf("canary: a description marking `mixde` beside a list of mixed gave %q", got)
 	}
 	marked := 0
-	check := func(owner string, props []format.Property) {
-		for _, p := range props {
+	for _, d := range declarations() {
+		for _, p := range d.props {
 			if p.Kind == format.PropertyChoice {
 				marked += len(core.Literals(p.Detail))
 			}
 		}
-		for _, wrong := range unlistedValues(props) {
-			t.Errorf("%s: %s", owner, wrong)
+		for _, wrong := range unlistedValues(d.props) {
+			t.Errorf("%s: %s", d.owner, wrong)
 		}
-	}
-	for _, d := range format.All() {
-		check("format "+d.ID, d.Properties)
-	}
-	for _, p := range preset.All() {
-		check("preset "+p.ID, p.Parameters)
-	}
-	for _, d := range damage.All() {
-		check("damage "+d.ID, d.Parameters)
-	}
-	for _, d := range tool.All() {
-		check("tool "+d.ID, d.Settings)
 	}
 	t.Logf("%d marked values read in the descriptions of lists", marked)
 	if marked < 200 {

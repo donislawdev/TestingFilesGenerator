@@ -407,7 +407,7 @@ func (e *ExpectationConflictError) what() core.Said {
 func (e *ExpectationConflictError) Why() string { return e.why().String() }
 
 func (e *ExpectationConflictError) why() core.Said {
-	return core.Says("damage.ConflictWhy", "a damaged file is one that programs reading its format refuse, so expecting it to be accepted is an expectation nothing could meet")
+	return core.Says("damage.ConflictWhy", "the damage breaks the rules of the format, so expecting the file to be accepted is an expectation nothing could meet")
 }
 
 // Parts is what happened, why and what to do instead, for a reader that lays

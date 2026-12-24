@@ -80,7 +80,7 @@ func properties() []format.Property {
 		entryfile.LettersSetting("the titles and the places"),
 		entryfile.LineEndingSetting(entryfile.CRLF, "The standard says `crlf`. Many programs read `lf` as well, and a strict one refuses it."),
 		entryfile.PitfallSetting(
-			"One thing calendars disagree about, in an event of its own at the start of the file. `no-uid` and `no-dtstamp` leave out a line the standard requires, `repeated-uid` gives two entries the same identifier, and `unknown-zone` names a zone nobody defined. `bare-comma` comes with a semicolon written the same way, and `long-line` is not folded.",
+			"One thing calendars disagree about, in an event of its own at the start of the file. `no-uid` and `no-dtstamp` leave out a line the standard requires, `repeated-uid` gives two entries the same identifier, and `unknown-zone` names a zone nobody defined. `bare-comma` writes a comma and a semicolon without the backslash the standard asks for, and `long-line` is not folded, although the standard folds lines longer than 75 bytes.",
 			pitfalls),
 	}
 }

@@ -3131,8 +3131,8 @@
   },
   "Detail.format/ics.pitfall": {
     "description": "The sentence under the pitfall setting of the ics format, after what it takes.",
-    "hash": "sha256-2c582ec73c73",
-    "other": "One thing calendars disagree about, in an event of its own at the start of the file. `no-uid` and `no-dtstamp` leave out a line the standard requires, `repeated-uid` gives two entries the same identifier, and `unknown-zone` names a zone nobody defined. `bare-comma` comes with a semicolon written the same way, and `long-line` is not folded."
+    "hash": "sha256-60a753102a25",
+    "other": "One thing calendars disagree about, in an event of its own at the start of the file. `no-uid` and `no-dtstamp` leave out a line the standard requires, `repeated-uid` gives two entries the same identifier, and `unknown-zone` names a zone nobody defined. `bare-comma` writes a comma and a semicolon without the backslash the standard asks for, and `long-line` is not folded, although the standard folds lines longer than 75 bytes."
   },
   "Detail.format/ics.recurrence": {
     "description": "The sentence under the recurrence setting of the ics format, after what it takes.",
@@ -3291,8 +3291,8 @@
   },
   "Detail.format/log.rate": {
     "description": "The sentence under the rate setting of the log format, after what it takes.",
-    "hash": "sha256-4f785916e245",
-    "other": "How fast the entries arrive. It changes nothing when every entry has the same time."
+    "hash": "sha256-cd49a6946fec",
+    "other": "How fast the entries arrive, which sets the time from one entry to the next."
   },
   "Detail.format/log.status_mix": {
     "description": "The sentence under the status_mix setting of the log format, after what it takes.",
@@ -4026,8 +4026,8 @@
   },
   "Detail.format/vcf.pitfall": {
     "description": "The sentence under the pitfall setting of the vcf format, after what it takes.",
-    "hash": "sha256-31a70f6141e7",
-    "other": "One thing address books disagree about, in a contact of its own at the start of the file. `no-fn` and `no-n` leave out a name the standard requires, and `mixed-versions` writes that contact in another version than the rest. `bare-comma` comes with a semicolon written the same way, and `long-line` is not folded."
+    "hash": "sha256-18fd75f72cc1",
+    "other": "One thing address books disagree about, in a contact of its own at the start of the file. `no-fn` and `no-n` leave out a name the standard requires, and `mixed-versions` writes that contact in another version than the rest. `bare-comma` writes a comma and a semicolon without the backslash the standard asks for, and `long-line` is not folded, although the standard folds lines longer than 75 bytes."
   },
   "Detail.format/vcf.version": {
     "description": "The sentence under the version setting of the vcf format, after what it takes.",

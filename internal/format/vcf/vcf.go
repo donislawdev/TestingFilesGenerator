@@ -68,7 +68,7 @@ func properties() []format.Property {
 		entryfile.LettersSetting("the names, the towns and the job titles"),
 		entryfile.LineEndingSetting(entryfile.CRLF, "The standard says `crlf`. Most programs read `lf` as well."),
 		entryfile.PitfallSetting(
-			"One thing address books disagree about, in a contact of its own at the start of the file. `no-fn` and `no-n` leave out a name the standard requires, and `mixed-versions` writes that contact in another version than the rest. `bare-comma` comes with a semicolon written the same way, and `long-line` is not folded.",
+			"One thing address books disagree about, in a contact of its own at the start of the file. `no-fn` and `no-n` leave out a name the standard requires, and `mixed-versions` writes that contact in another version than the rest. `bare-comma` writes a comma and a semicolon without the backslash the standard asks for, and `long-line` is not folded, although the standard folds lines longer than 75 bytes.",
 			pitfalls),
 	}
 }

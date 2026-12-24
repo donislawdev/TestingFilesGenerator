@@ -95,7 +95,7 @@ func properties() []format.Property {
 			OnlyWhen: onlyAdvancing,
 			Min:      minRate, Max: maxRate, Unit: "entries per second",
 			Default: strconv.Itoa(defaultRate),
-			Detail:  "How fast the entries arrive. It changes nothing when every entry has the same time.",
+			Detail:  "How fast the entries arrive, which sets the time from one entry to the next.",
 		},
 		{
 			Name: "methods", Kind: format.PropertyChoice,

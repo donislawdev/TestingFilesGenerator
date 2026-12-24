@@ -1317,8 +1317,8 @@
   },
   "damage.ConflictWhy": {
     "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-b2b1ea47549e",
-    "other": "a damaged file is one that programs reading its format refuse, so expecting it to be accepted is an expectation nothing could meet"
+    "hash": "sha256-5802966c7589",
+    "other": "the damage breaks the rules of the format, so expecting the file to be accepted is an expectation nothing could meet"
   },
   "damage.Eaten": {
     "description": "Said by internal/damage - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, {{.Instead}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -2459,8 +2459,8 @@
   },
   "format.BothReadersOnThisMachineRefuse": {
     "description": "Said by internal/format/tomlfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",
-    "hash": "sha256-eeb38a8df482",
-    "other": "TOML readers refuse a file that opens with a byte order mark, even in UTF-8"
+    "hash": "sha256-7c615d65bb80",
+    "other": "some TOML readers, the one built into Python among them, refuse a file that opens with a byte order mark, even in UTF-8"
   },
   "format.CannotBe": {
     "description": "Said by internal/format - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Format}}, {{.Key}}, {{.Value}}, written the way the program writes them - keep each spelled exactly that way.",

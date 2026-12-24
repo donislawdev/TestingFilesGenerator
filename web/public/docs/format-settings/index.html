@@ -842,7 +842,7 @@
         <td><code>pitfall</code></td>
         <td><code>bare-comma</code>, <code>end-before-start</code>, <code>long-line</code>, <code>no-dtstamp</code>, <code>no-uid</code>, <code>none</code>, <code>repeated-uid</code>, <code>unknown-zone</code></td>
         <td><code>none</code></td>
-        <td>One thing calendars disagree about, in an event of its own at the start of the file. <code>no-uid</code> and <code>no-dtstamp</code> leave out a line the standard requires, <code>repeated-uid</code> gives two entries the same identifier, and <code>unknown-zone</code> names a zone nobody defined. <code>bare-comma</code> comes with a semicolon written the same way, and <code>long-line</code> is not folded.</td>
+        <td>One thing calendars disagree about, in an event of its own at the start of the file. <code>no-uid</code> and <code>no-dtstamp</code> leave out a line the standard requires, <code>repeated-uid</code> gives two entries the same identifier, and <code>unknown-zone</code> names a zone nobody defined. <code>bare-comma</code> writes a comma and a semicolon without the backslash the standard asks for, and <code>long-line</code> is not folded, although the standard folds lines longer than 75 bytes.</td>
       </tr>
     </tbody>
   </table>
@@ -1070,7 +1070,7 @@
         <td><code>rate</code></td>
         <td>1 - 1000000 entries per second</td>
         <td><code>1</code></td>
-        <td>How fast the entries arrive. It changes nothing when every entry has the same time.</td>
+        <td>How fast the entries arrive, which sets the time from one entry to the next.</td>
       </tr>
       <tr>
         <td><code>methods</code></td>
@@ -2174,7 +2174,7 @@
         <td><code>pitfall</code></td>
         <td><code>bare-comma</code>, <code>long-line</code>, <code>mixed-versions</code>, <code>no-fn</code>, <code>no-n</code>, <code>none</code></td>
         <td><code>none</code></td>
-        <td>One thing address books disagree about, in a contact of its own at the start of the file. <code>no-fn</code> and <code>no-n</code> leave out a name the standard requires, and <code>mixed-versions</code> writes that contact in another version than the rest. <code>bare-comma</code> comes with a semicolon written the same way, and <code>long-line</code> is not folded.</td>
+        <td>One thing address books disagree about, in a contact of its own at the start of the file. <code>no-fn</code> and <code>no-n</code> leave out a name the standard requires, and <code>mixed-versions</code> writes that contact in another version than the rest. <code>bare-comma</code> writes a comma and a semicolon without the backslash the standard asks for, and <code>long-line</code> is not folded, although the standard folds lines longer than 75 bytes.</td>
       </tr>
     </tbody>
   </table>
