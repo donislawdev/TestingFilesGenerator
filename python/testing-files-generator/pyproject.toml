@@ -15,7 +15,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "DonislawDev" }]
 keywords = ["pytest", "playwright", "test files", "fixtures", "file upload", "upload testing", "test data", "boundary testing", "qa"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Framework :: Pytest",
     "Intended Audience :: Developers",
     "Operating System :: Microsoft :: Windows",
