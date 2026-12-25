@@ -163,6 +163,12 @@ because it turns other people's test suites red.
   `id`. `text-encoding` says `unspecified` for a line ending that is not the
   usual one of its format, such as LF in a calendar.
 
+- **WinGet and Chocolatey say what the program does today.** The description of
+  the four packages had stayed the same since 0.4.0. It now names the formats,
+  the files broken on purpose, the ready-made sets, the requests for your API,
+  the tools for files you already have and the AI assistants, and the tags help
+  you find the packages by those words.
+
 - **The limit boxes of `server-limits` say the default of the stack you
   chose.** In the window an empty request, file or file count limit now reads
   `default: 1mb` for nginx and `default: 8mb` once you choose PHP, or

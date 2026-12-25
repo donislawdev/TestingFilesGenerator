@@ -297,6 +297,33 @@ func TestARaceTestMissingFromTheWeightsFailsItsPartWhenItRunsLong(t *testing.T) 
 	}
 }
 
+// TestTheGuardsAreBuiltWithACoverageGoTakes asks the script for the flags of a
+// build with and without the race detector. Go refuses -race beside any coverage
+// mode but atomic, before it starts a test, and set is what makes the build with
+// coverage alone three times shorter.
+func TestTheGuardsAreBuiltWithACoverageGoTakes(t *testing.T) {
+	driver := writeLines(t, "flags.py",
+		"import sys, types",
+		"sys.path.insert(0, sys.argv[1])",
+		"import race_parts",
+		"def answer(command, **kw):",
+		"    if 'test' in command:",
+		"        print('ANSWER', *[f for f in command if f == '-race' or f.startswith('-covermode')])",
+		"    return types.SimpleNamespace(stdout='TestOne')",
+		"race_parts.subprocess.run = answer",
+		"for race in (False, True):",
+		"    for cover in (False, True):",
+		"        race_parts.build('tag', race, cover)")
+	out, err := exec.Command(pythonForGate(t), "-B", driver, filepath.Dir(racePartsScript(t))).CombinedOutput()
+	if err != nil {
+		t.Fatalf("driving race_parts.py: %v\n%s", err, out)
+	}
+	want := []string{"ANSWER", "ANSWER -covermode=set", "ANSWER -race", "ANSWER -race -covermode=atomic"}
+	if got := strings.Split(strings.ReplaceAll(strings.TrimSpace(string(out)), "\r", ""), "\n"); !slices.Equal(got, want) {
+		t.Errorf("the guards are built with %q, and Go takes and the time allows %q", got, want)
+	}
+}
+
 // TestARunOfTheGuardsFailsWhenATestFailsOrNeverRuns drives the part of the
 // script that runs a share, with a program of a few lines in place of the test
 // binary. The first share has to pass, so the refusals are not the script

@@ -83,21 +83,38 @@ PACKAGES = (
             APP_NAME + " CLI", "tfg", "tfg_{version}_windows_{arch}.zip", ("amd64", "arm64"), "tfg"),
 )
 
-DESCRIPTION = (
-    "Testing Files Generator makes real files to test against - an upload form, a parser, "
-    "anything that takes a file. Pick a format and a size and you get a file of exactly "
-    "that size, to the byte, that a real reader opens. Every run also writes a manifest "
-    "saying what your system should do with each file. It runs entirely on your machine."
-)
+# What the program does, for somebody who meets it in the feed. Both feeds show
+# the lines that start with a hyphen as a list. A guard holds the counts to the
+# program and every text to the limits of the feeds (packagingtext_test.go).
+DESCRIPTION = """\
+Testing Files Generator makes real files for testing anything that takes a file, such as an upload form, a parser, an import or an API. Pick a format and a size, and you get a file of exactly that size, to the byte, that a real reader opens.
 
+What it does:
+
+- Makes 46 formats: documents, pictures, medical images, text, scripts, archives, mail, calendars, subtitles, bank files, data tables, telemetry, sound, video and the bodies of upload requests.
+- Breaks files on purpose. It cuts off the end, overwrites the first bytes, adds junk after the end or damages one part of a PDF.
+- Has ready-made sets for common questions: size limits, the upload limits of a server, unexpected file names, the PDFs people send, text encodings, table imports and picture sizes.
+- Says what should happen. Every run writes a manifest with the reaction your system should have to each file, and says so where that depends on your setup.
+- Repeats itself. The same recipe and seed give the same bytes on every machine, so a small recipe can stand in your repository instead of large files.
+- Helps you test an API. It writes the requests that upload the files, for curl, Postman, Bruno, k6 or JMeter, and checks each answer against the manifest.
+- Works with files you already have. It checks an archive before you unpack it, checks and writes checksums, finds files you have more than once and makes photos small enough to send.
+- Lets AI assistants such as Claude, Copilot and Codex make the files, through a local MCP server in the command line, tfg. It is off until you allow it, and it works only in the folders you open.
+
+Everything runs on your machine, with no account, no telemetry and no update check. It is free and open source."""
+
+# Also the tooltip of the Start menu shortcut (build_msi.py), so it stays short.
 SHORT = {
-    "window": "Real test files at any exact size, with a manifest saying how your system "
-              "should react. The desktop window.",
-    "cli": "Real test files at any exact size, with a manifest saying how your system "
-           "should react. The command line, for scripts and pipelines.",
+    "window": "Real test files in 46 formats at any exact size, whole or broken on purpose, "
+              "with a manifest saying how your system should react. The desktop window.",
+    "cli": "Real test files in 46 formats at any exact size, whole or broken on purpose, "
+           "with a manifest saying how your system should react. The command line, for "
+           "scripts, pipelines and AI assistants.",
 }
 
-TAGS = ("qa", "testing", "test-data", "test-files", "file-generator", "fixtures")
+# WinGet takes 16 tags and one of them is the kind of package, so this list is full.
+TAGS = ("qa", "testing", "test-automation", "test-data", "test-files", "file-generator", "fixtures",
+        "file-upload", "boundary-testing", "corrupt-files", "api-testing", "mcp", "checksum",
+        "duplicate-finder", "image-compression")
 KIND_TAG = {"window": "gui", "cli": "cli"}
 
 
@@ -130,9 +147,9 @@ def how_to_start(package, feed):
         # Two installers, so two shapes to describe. The archive is what
         # --scope user gets, and what an install made before the package had
         # the installer keeps: WinGet upgrades only within the kind installed.
-        return ("This package is the desktop window. WinGet installs it with the Windows "
-                "installer, for every account on the machine, and asks for administrator "
-                "rights. That puts it in the Start menu and puts both tfg-gui and the command "
+        return ("This package is the desktop window, which speaks 19 languages. WinGet installs "
+                "it with the Windows installer, for every account on the machine, and asks for "
+                "administrator rights. That puts it in the Start menu and puts both tfg-gui and the command "
                 "line tfg on PATH, so the package %s is not needed beside it. Started from "
                 "the Start menu, the window offers a tfg-out folder in your user profile. "
                 "With --scope user it needs no administrator rights, but WinGet installs the "
@@ -143,11 +160,12 @@ def how_to_start(package, feed):
                 "get one. Close the window before you upgrade. Without the installer WinGet "
                 "cannot replace a running program, so it stops half way, and the package "
                 "works again once the upgrade runs with the window closed." % other_id)
-    return ("This package is the desktop window. The command line is the package %s. It "
-            "adds a Start menu shortcut and the tfg-gui command. Started from the shortcut, "
-            "the window offers a tfg-out folder in your user profile. With the Windows "
-            "installer of the program installed as well, the Start menu keeps the "
-            "installer's shortcut." % other_id)
+    # The assistant apps start tfg, and this archive holds the window alone.
+    return ("This package is the desktop window, which speaks 19 languages. It adds a Start "
+            "menu shortcut and the tfg-gui command. Started from the shortcut, the window "
+            "offers a tfg-out folder in your user profile. With the Windows installer of the "
+            "program installed as well, the Start menu keeps the installer's shortcut. The "
+            "command line is the package %s, and AI assistants need it." % other_id)
 
 
 def refuse(message):

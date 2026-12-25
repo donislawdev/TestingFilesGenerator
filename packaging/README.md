@@ -43,6 +43,11 @@ window, and one package waiting in moderation does not hold the other.
 A template named `name.<kind>.ext.in` belongs to one kind of package only
 (`window` or `cli`). One named `name.ext.in` belongs to every package.
 
+What the packages say about the program stands once, in `build_packages.py`, and
+both feeds get it. A guard holds its counts of formats and languages to the
+program, and its length and tags to what each feed takes. The rest is prose, so
+read it again before a release that adds something people would look for.
+
 ## What each package has to get right
 
 **WinGet.** `ArchiveBinariesDependOnPath: true`, in both. Without it WinGet reaches
