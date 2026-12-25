@@ -108,7 +108,7 @@ jobs:
               binary="tfg.exe"
             fi
 
-            GOOS="$os" GOARCH="$arch" go build -tags "$(cat .github/build-tags)" -trimpath -o "${work}/${binary}" ./cmd/tfg
+            GOOS="$os" GOARCH="$arch" go build -tags "$(cat .github/build-tags)" -gcflags="$(cat .github/build-gcflags)" -trimpath -o "${work}/${binary}" ./cmd/tfg
 
             cp LICENSE THIRD-PARTY-NOTICES.md README.md "${work}/"
             .github/scripts/unofficial_note.sh "${work}/UNOFFICIAL-BUILD.txt" "${short}"
@@ -193,10 +193,10 @@ jobs:
             # The linker flags come from the file and nowhere else, so a build
             # from here and a release cannot drift. Without them Windows hangs a
             # black console window behind the program.
-            go build -tags "$(cat .github/build-tags)" -trimpath -ldflags="$(cat .github/gui-ldflags)" \
+            go build -tags "$(cat .github/build-tags)" -gcflags="$(cat .github/build-gcflags)" -trimpath -ldflags="$(cat .github/gui-ldflags)" \
               -o "${work}/tfg-gui.exe" ./cmd/tfg-gui
           else
-            go build -tags "$(cat .github/build-tags)" -trimpath -o "${work}/tfg-gui" ./cmd/tfg-gui
+            go build -tags "$(cat .github/build-tags)" -gcflags="$(cat .github/build-gcflags)" -trimpath -o "${work}/tfg-gui" ./cmd/tfg-gui
           fi
 
           # A bundle on macOS even though nothing here is signed. Without one

@@ -66,6 +66,7 @@ func TestAChangeRunsTheJobsItNeeds(t *testing.T) {
 		{"go.sum", []string{"go", "modules", "formats"}},
 		{"go.mod", []string{"go", "modules", "formats", "race"}},
 		{".github/race-weights", []string{"race"}},
+		{".github/build-gcflags", []string{"modules"}},
 		{"packaging/chocolatey/gui.nuspec", []string{"packages"}},
 		{".github/scripts/build_msi.py", []string{"packages"}},
 		{"python/testing-files-generator/README.md", []string{"wrappers"}},

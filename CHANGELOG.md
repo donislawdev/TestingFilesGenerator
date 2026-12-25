@@ -14,6 +14,16 @@ because it turns other people's test suites red.
 
 ## [Unreleased]
 
+### Breaking
+
+- **A few JPEG XL files made on ARM computers change.** On a Mac with Apple
+  silicon, and on ARM machines with Linux or Windows, the same recipe and seed
+  could write a JPEG XL that differed from the one made on an Intel or AMD
+  machine. It was about one file in seventy, mostly at `quality` above 95. Now
+  the files are the same everywhere. Files made on Intel and AMD machines keep
+  their bytes. If you keep checksums of JPEG XL files made on an ARM computer,
+  make them again.
+
 ### Added
 
 - **Six formats made of whole entries: `env`, `ini`, `srt`, `ics`, `vcf` and

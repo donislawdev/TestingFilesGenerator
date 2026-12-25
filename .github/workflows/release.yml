@@ -207,7 +207,7 @@ jobs:
             # -trimpath keeps the build machine's directory names out of the
             # binary. On a public release that is a privacy line as much as a
             # reproducibility one.
-            GOOS="$os" GOARCH="$arch" go build -tags "$(cat .github/build-tags)" -trimpath -o "${work}/${binary}" ./cmd/tfg
+            GOOS="$os" GOARCH="$arch" go build -tags "$(cat .github/build-tags)" -gcflags="$(cat .github/build-gcflags)" -trimpath -o "${work}/${binary}" ./cmd/tfg
 
             # The notices travel with the binary because their licences require
             # it - see THIRD-PARTY-NOTICES.md, which says so itself. The licence
@@ -316,10 +316,10 @@ jobs:
             # release and a local build cannot drift. Without them Windows
             # hangs a black console window behind the program. Windows only:
             # the flag names a Windows subsystem and means nothing elsewhere.
-            go build -tags "$(cat .github/build-tags)" -trimpath -ldflags="$(cat .github/gui-ldflags)" \
+            go build -tags "$(cat .github/build-tags)" -gcflags="$(cat .github/build-gcflags)" -trimpath -ldflags="$(cat .github/gui-ldflags)" \
               -o "${work}/tfg-gui.exe" ./cmd/tfg-gui
           else
-            go build -tags "$(cat .github/build-tags)" -trimpath -o "${work}/tfg-gui" ./cmd/tfg-gui
+            go build -tags "$(cat .github/build-tags)" -gcflags="$(cat .github/build-gcflags)" -trimpath -o "${work}/tfg-gui" ./cmd/tfg-gui
           fi
 
           # Same reason as the command line archives: on macOS the ticket has

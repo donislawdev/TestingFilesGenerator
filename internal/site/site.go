@@ -174,6 +174,9 @@ type Facts struct {
 	// about them cannot leave one out.
 	Tools []string
 
+	// WindowLanguages is how many languages the desktop window speaks.
+	WindowLanguages int
+
 	// Docs is what the documentation lists: every command tfg --help prints
 	// and its own help, the keys of a recipe, the fields of a manifest, the
 	// recipes of the gallery and what tfg mcp offers (reference.go).
@@ -185,6 +188,11 @@ type Facts struct {
 	// reason nobody could find.
 	Year int
 
+	Links
+}
+
+// Links are the addresses the pages lead to. Origin is the site's own.
+type Links struct {
 	Repo     string
 	Releases string
 	Issues   string

@@ -1119,8 +1119,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          CGO_ENABLED=0 go build -tags "$(cat .github/build-tags)" -trimpath -o dist/tfg ./cmd/tfg
-          CGO_ENABLED=1 go build -tags "$(cat .github/build-tags)" -trimpath -o dist/tfg-gui ./cmd/tfg-gui
+          CGO_ENABLED=0 go build -tags "$(cat .github/build-tags)" -gcflags="$(cat .github/build-gcflags)" -trimpath -o dist/tfg ./cmd/tfg
+          CGO_ENABLED=1 go build -tags "$(cat .github/build-tags)" -gcflags="$(cat .github/build-gcflags)" -trimpath -o dist/tfg-gui ./cmd/tfg-gui
           ls -l dist
 
       - name: the document we would publish

@@ -6,6 +6,18 @@
 <meta name="robots" content="noindex, nofollow">
 <style>
  
+:root {
+  --text: #E8EAED;
+  --soft: #B9C0CA;
+  --faint: #949CA8;
+  --blue: #6FB7F0;
+  --amber: #F0B45A;
+  --edge: #343943;
+  --panel: #1B1D21;
+  --raised: #22252A;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body {
@@ -19,10 +31,10 @@ body {
   background-image:
     radial-gradient(900px 460px at 90% 10%, rgba(111, 183, 240, 0.13), transparent 62%),
     radial-gradient(700px 380px at 4% 100%, rgba(111, 207, 127, 0.09), transparent 60%);
-  color: #E8EAED;
+  color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   display: grid;
-  grid-template-columns: 650px 630px;
+  grid-template-columns: 680px 600px;
   align-items: center;
 }
 
@@ -34,158 +46,152 @@ body {
   gap: 15px;
 }
 
-.brand img { width: 50px; height: 50px; }
+.brand img { width: 52px; height: 52px; }
 
 .brand span {
-  font-size: 27px;
+  font-size: 29px;
   font-weight: 650;
 }
 
 h1 {
-  margin-top: 26px;
-  font-size: 66px;
-  line-height: 1.02;
-  letter-spacing: -0.034em;
+  margin-top: 24px;
+  font-size: 58px;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
   font-weight: 750;
 }
 
-h1 .accent { color: #6FB7F0; }
+h1 .accent { color: var(--blue); }
 
-ul {
+.lead {
+  margin-top: 20px;
+  font-size: 24px;
+  line-height: 1.35;
+  color: var(--soft);
+}
+
+.pills {
   margin-top: 26px;
-  list-style: none;
-  max-width: 560px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
 }
 
-li {
-  font-size: 23px;
-  line-height: 1.3;
-  color: #B9C0CA;
-  margin-top: 14px;
-  padding-left: 22px;
-  position: relative;
+.pill {
+  font-size: 21px;
+  line-height: 1;
+  padding: 10px 17px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: var(--raised);
+  color: #DDE1E7;
 }
 
-li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 11px;
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: #6FB7F0;
-}
+.pill b { color: var(--amber); font-weight: 700; }
 
-li b { color: #E8EAED; font-weight: 650; }
+.pill.lit {
+  border-color: var(--blue);
+  background: rgba(111, 183, 240, 0.16);
+}
 
 .foot {
   margin-top: 26px;
   font-size: 19px;
-  color: #949CA8;
+  color: var(--faint);
 }
 
  
-.brand .surfaces {
-  margin-left: 4px;
-  font-size: 17px;
-  font-weight: 650;
-  color: #6FB7F0;
-  border: 1px solid rgba(111, 183, 240, 0.5);
-  background: rgba(111, 183, 240, 0.10);
-  border-radius: 999px;
-  padding: 4px 12px;
+.right {
+  position: relative;
+  width: 600px;
+  height: 640px;
 }
 
- 
-.panel { width: 560px; }
-
-.presets {
-  background: #1B1D21;
-  border: 1px solid #343943;
-  border-radius: 16px;
-  padding: 16px 20px 18px;
-  margin-bottom: 16px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+.window {
+  position: absolute;
+  left: 20px;
+  top: 40px;
+  width: 545px;
+  height: 480px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #1D1D1F;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
 }
 
-.label {
-  font-size: 17px;
-  color: #949CA8;
-  margin-bottom: 12px;
-}
-
-.chips {
+.bar {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 9px;
+  height: 34px;
+  padding: 0 13px;
+  background: var(--raised);
+  font-size: 14px;
+  color: var(--soft);
 }
 
-.chip {
-  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: 18px;
-  padding: 7px 12px;
-  border-radius: 9px;
-  border: 1px solid #343943;
-  color: #C9CFD8;
-  background: #22252A;
-}
+.bar img { width: 18px; height: 18px; }
 
-.chip.picked {
-  border-color: #6FB7F0;
-  color: #0F1115;
-  background: #6FB7F0;
-  font-weight: 700;
+ 
+.shot {
+  display: block;
+  width: 715px;
+  margin-left: -84px;
 }
 
 .card {
-  background: #1B1D21;
-  border: 1px solid #343943;
-  border-radius: 16px;
+  position: absolute;
+  left: 82px;
+  top: 384px;
+  width: 498px;
+  background: var(--panel);
+  border: 1px solid #454C58;
+  border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.75);
 }
 
 .head {
-  padding: 13px 20px;
-  background: #22252A;
+  padding: 11px 18px;
+  background: var(--raised);
   border-bottom: 1px solid #2E3238;
-  font-size: 17px;
-  color: #949CA8;
+  font-size: 16px;
+  color: var(--faint);
   display: flex;
   justify-content: space-between;
 }
 
-.head span:last-child { color: #6FB7F0; }
+.head span:last-child { color: var(--blue); }
 
 .row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 15px 20px;
+  padding: 10px 18px;
   border-bottom: 1px solid #26292E;
 }
 
 .row:last-child { border-bottom: 0; }
 
 .file {
-  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: 21px;
+  font-family: var(--mono);
+  font-size: 20px;
   color: #DCE6F2;
 }
 
 .bytes {
-  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: 15px;
-  color: #949CA8;
-  margin-left: 12px;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--faint);
+  margin-left: 11px;
 }
 
 .tag {
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 700;
   border-radius: 9px;
-  padding: 5px 14px;
+  padding: 4px 13px 5px;
 }
 
 .accept { background: rgba(111, 207, 127, 0.17); color: #6FCF7F; }
@@ -197,31 +203,26 @@ li b { color: #E8EAED; font-weight: 650; }
     <div class="brand">
       <img src="/assets/icon.png" alt="">
       <span>Testing Files Generator</span>
-      <span class="surfaces">GUI + CLI</span>
     </div>
-    <h1>Test sets,<br><span class="accent">not just files.</span></h1>
-    <ul>
-      <li><b>Presets</b> - ready test sets for size limits, file names, encodings and imports</li>
-      <li><b>Recipes</b> - one YAML file, same bytes in every CI run</li>
-      <li><b>46 formats</b> with their own settings - pages, pixels, rows, archive contents</li>
-    </ul>
-    <p class="foot">Free and open source &middot; works offline &middot; Windows &middot; macOS &middot; Linux</p>
+    <h1>Make real test files.<br><span class="accent">Or break them.</span></h1>
+    <p class="lead">Exact to the byte, with a list of the ones your app<br>should accept and the ones it should reject.</p>
+    <div class="pills">
+      <span class="pill"><b>46</b> formats</span>
+      <span class="pill"><b>9</b> ready-made test sets</span>
+      <span class="pill"><b>8</b> ways to break a file</span>
+      <span class="pill"><b>8</b> file tools</span>
+      <span class="pill"><b>19</b> languages</span>
+      <span class="pill">GUI + CLI</span>
+      <span class="pill">pytest + Playwright</span>
+      <span class="pill lit">MCP for AI assistants</span>
+    </div>
+    <p class="foot">Windows &middot; macOS &middot; Linux &middot; free, GPL-3.0 &middot; works offline</p>
   </div>
 
-  <div class="panel">
-    <div class="presets">
-      <p class="label">presets</p>
-      <div class="chips">
-        <span class="chip">empty-and-minimal</span>
-        <span class="chip">filename-handling</span>
-        <span class="chip">pdf-intake</span>
-        <span class="chip">picture-sizes</span>
-        <span class="chip">server-limits</span>
-        <span class="chip picked">size-boundaries</span>
-        <span class="chip">tabular-import</span>
-        <span class="chip">text-encoding</span>
-        <span class="chip">upload-validation</span>
-      </div>
+  <div class="right">
+    <div class="window">
+      <div class="bar"><img src="/assets/icon.png" alt=""><span>Testing Files Generator</span></div>
+      <img class="shot" src="/assets/window/single-batch.png" alt="">
     </div>
     <div class="card">
       <div class="head"><span>manifest.json</span><span>your app should</span></div>

@@ -319,4 +319,8 @@ var probedPart2 = map[string]string{
 	"TestThePackageTextsAreTrueAndFitTheFeeds": "its own canary - a package with an old count, a text over every limit and tags the feeds refuse, each of which has to be named.",
 
 	"TestTheGuardsAreBuiltWithACoverageGoTakes": "red on 2026-12-25 with the script as it was: -race beside -covermode=set, which Go refuses to build.",
+
+	"TestEveryProgramWePublishIsBuiltWithTheSameArithmetic": "its own canary - a build line without the flags and one with them typed by hand, each of which has to be named.",
+
+	"TestTheCompilerFlagsStopFusedArithmetic": "its own canary - the same function built for arm64 without the flags has to hold a fused instruction.",
 }
