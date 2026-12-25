@@ -253,7 +253,7 @@
   "csv.MinimumHeader": { "hash": "sha256-002d78cd1305", "other": "uma tabela contém um cabeçalho e linhas inteiras, e um de cada ocupa esse espaço" },
   "csv.MinimumRows": { "hash": "sha256-8feb9483f089", "other": "uma tabela contém linhas inteiras, e uma delas ocupa esse espaço" },
   "damage.Conflict": { "hash": "sha256-6749ebcea05d", "other": "{{.What}}. {{.Instead}}" },
-  "damage.ConflictInstead": { "hash": "sha256-9b4998ebe642", "other": "deixe expected de fora e o resultado será reject, ou escreva sanitize se o sistema que você testa deve reparar o arquivo, ou unspecified se a pergunta é essa" },
+  "damage.ConflictInstead": { "hash": "sha256-9b4998ebe642", "other": "deixe Resultado esperado vazio e ele será recusar, ou escolha limpar se o sistema que você testa deve reparar o arquivo, ou não especificado se a pergunta é essa" },
   "damage.ConflictWhat": { "hash": "sha256-a9099dc25467", "other": "este lote danifica o arquivo e espera {{.Outcome}}" },
   "damage.ConflictWhy": { "hash": "sha256-5802966c7589", "other": "o dano quebra as regras do formato, então esperar que o arquivo seja aceito é uma expectativa que nada poderia cumprir" },
   "damage.Eaten": { "hash": "sha256-6749ebcea05d", "other": "{{.What}}. {{.Instead}}" },

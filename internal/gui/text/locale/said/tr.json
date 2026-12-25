@@ -1107,7 +1107,7 @@
   "recipe.Unreadable": { "hash": "sha256-6db3546dfc2c", "other": "{{.Name}} tarif olarak okunamıyor:\n{{.Detail}}" },
   "recipe.UnspecifiedExpectationsAreLeftInThe": { "hash": "sha256-94e9e4b033f1", "other": "unspecified beklentiler, onlara tüketicisi karar versin diye manifestte bırakılır" },
   "recipe.UpgradeTheToolOrWriteThe": { "hash": "sha256-191faed33769", "other": "aracı yükseltin veya tarifi yukarıdaki sürüme göre yazın" },
-  "recipe.UseAcceptRejectSanitizeOrUnspecified": { "hash": "sha256-85d365e7de8c", "other": "kabul et, reddet, temizle veya belirsiz kullanın" },
+  "recipe.UseAcceptRejectSanitizeOrUnspecified": { "hash": "sha256-85d365e7de8c", "other": "accept, reject, sanitize veya unspecified kullanın" },
   "recipe.UseBoundary10mbOrAPlain": { "hash": "sha256-82fc57a9cff3", "other": "10mb gibi bir sınır veya yalnızca bayt sayısı kullanın" },
   "recipe.UseCount0ForAGroup": { "hash": "sha256-de61b29c39d0", "other": "0 veya daha fazlasını isteyin ya da girdiyi kaldırın" },
   "recipe.UseCount50": { "hash": "sha256-ec6634fce2c2", "other": "50 gibi bir tam sayı kullanın" },

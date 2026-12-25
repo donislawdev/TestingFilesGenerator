@@ -722,7 +722,7 @@
   "pdf.BlankEvenOrLastNeedsTwo": { "hash": "sha256-184ed43ac875", "other": "для пустых чётных или последних страниц нужно не меньше двух страниц" },
   "pdf.BlankPagesHaveNothingToCompress": { "hash": "sha256-3148d05a62d0", "other": "в пустых страницах нечего сжимать, если это не сканы" },
   "pdf.BlankPagesShowNoLabel": { "hash": "sha256-bd32b6190bea", "other": "В этом файле пусты все страницы, поэтому ни на одной нет метки. Его по-прежнему можно узнать по имени и манифесту." },
-  "pdf.Carrying": { "hash": "sha256-83e9af0cb805", "other": " (внутри {{.What}})" },
+  "pdf.Carrying": { "hash": "sha256-83e9af0cb805", "other": " (внутри: {{.What}})" },
   "pdf.Document": { "hash": "sha256-17da9045f3c4", "other": "документ {{.Size}}, страниц: {{.Pages}}" },
   "pdf.DocumentLandscape": { "hash": "sha256-46b233374a70", "other": "альбомный документ {{.Size}}, страниц: {{.Pages}}" },
   "pdf.DocumentMixed": { "hash": "sha256-5f511b4e2ed1", "other": "документ {{.Size}} с книжными и альбомными страницами, страниц: {{.Pages}}" },

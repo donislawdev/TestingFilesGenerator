@@ -138,7 +138,7 @@
   "archivescan.StreamBroken": { "hash": "sha256-afe268a16a8f", "other": "končí předčasně, nebo se jeho obsah nedá rozbalit" },
   "archivescan.TarHeader": { "hash": "sha256-0350e128590c", "other": "má rozbitou hlavičku, nebo uprostřed některé končí" },
   "archivescan.TheFileInside": { "hash": "sha256-aa69584a8a46", "other": "soubor, na který se rozbalí" },
-  "archivescan.TooDeep": { "hash": "sha256-d1630ce6d4a7", "other": "je to archiv hlouběji než {{.Depth}} archivů, a tak hluboko se tento nástroj nedívá" },
+  "archivescan.TooDeep": { "hash": "sha256-d1630ce6d4a7", "other": "je to archiv zanořený hlouběji než {{.Depth}} archivů, a tak hluboko se tento nástroj nedívá" },
   "archivescan.TooLarge": { "hash": "sha256-faafd3b56469", "other": "je to archiv větší než {{.Most}} paměti, které tento nástroj k prohlížení používá" },
   "archivescan.TwoNames": { "hash": "sha256-8816d7bc260e", "other": "{{.Listed}} v seznamu, {{.Local}} u položky" },
   "archivescan.Type": { "hash": "sha256-ea85c62d6ca3", "other": "je to položka typu {{.Type}}, kterou většina programů nerozbaluje" },

@@ -845,7 +845,7 @@
   "Detail.preset/size-boundaries.format": { "hash": "sha256-30738a4e7806", "other": "Din ce fel de fișier este făcut tot setul." },
   "Detail.preset/size-boundaries.limit": { "hash": "sha256-b43eca6d1365", "other": "Limita de dimensiune pe care o declară sistemul tău. Tot restul se măsoară de la ea." },
   "Detail.preset/size-boundaries.spread": { "hash": "sha256-149b17db988d", "other": "Cât de departe se merge de fiecare parte a limitei, ca listă de dimensiuni." },
-  "Detail.preset/tabular-import.columns": { "hash": "sha256-5f9052c752b1", "other": "Câte coloane are fiecare rând al foii de calcul. Rânduri înmulțit cu coloane are o limită de sus, iar ce trece de ea este refuzat înainte să se scrie ceva." },
+  "Detail.preset/tabular-import.columns": { "hash": "sha256-5f9052c752b1", "other": "Câte coloane are fiecare rând al foii de calcul. Numărul de rânduri înmulțit cu cel de coloane are o limită de sus, iar ce trece de ea este refuzat înainte să se scrie ceva." },
   "Detail.preset/tabular-import.rows": { "hash": "sha256-46b383ddf143", "other": "Câte rânduri are foaia de calcul. Se scrie exact la dimensiunea pe care o ocupă atâtea rânduri după împachetare, așa că bugetul de mai sus se schimbă odată cu ele." },
   "Detail.preset/text-encoding.sample": { "hash": "sha256-dcd4f143702e", "other": "Cât de mare este fiecare fișier din set. UTF-16 stochează doi octeți pentru fiecare caracter, așa că un număr impar este refuzat." },
   "Detail.preset/upload-validation.allow": { "hash": "sha256-17a4bba79202", "other": "Ce tipuri ar trebui să accepte formularul tău. Fiecare devine un fișier adevărat de acel tip, iar formularul ar trebui să le accepte pe toate." },
