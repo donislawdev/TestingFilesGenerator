@@ -100,7 +100,7 @@ func TestAFilmCodedBySeveralGoroutinesHasTheBytesOfOne(t *testing.T) {
 	}
 	tiled := 0
 	for _, target := range targets {
-		alone, helped := filmUnder(t, 1, target), filmUnder(t, 8, target)
+		alone, helped := filmUnder(t, 1, target), filmHelped(t, target)
 		if filmTileCount(t, target.Format, alone.bytes) > 1 {
 			tiled++
 		}
@@ -108,7 +108,7 @@ func TestAFilmCodedBySeveralGoroutinesHasTheBytesOfOne(t *testing.T) {
 			t.Errorf("%v: under one thread helpers coded %d pictures, so there is no film of one goroutine to compare with", target.Properties, alone.coded)
 		}
 		if helped.coded == 0 {
-			t.Errorf("%v: under eight threads no helper coded anything, so the film of several goroutines was never made", target.Properties)
+			t.Errorf("%v: under eight threads no helper coded anything in %d films, so the film of several goroutines was never made", target.Properties, helpedTries)
 		}
 		if !bytes.Equal(alone.bytes, helped.bytes) {
 			t.Errorf("%v: the film coded with helpers differs from the film coded by one goroutine (%d B and %d B)", target.Properties, len(helped.bytes), len(alone.bytes))
@@ -125,6 +125,24 @@ func TestAFilmCodedBySeveralGoroutinesHasTheBytesOfOne(t *testing.T) {
 type filmRun struct {
 	bytes []byte
 	coded int64
+}
+
+// helpedTries is how many times a film is made before the guard says that no
+// helper codes it.
+const helpedTries = 20
+
+// filmHelped is the film under eight threads, made again until a helper coded
+// some of it. Which goroutine gets a processor is the system's to say: the
+// smallest film here is over in a moment, and a busy windows-latest gave its
+// helpers none of it on 2026-12-25, on a change to the website.
+func filmHelped(t *testing.T, target engine.Target) filmRun {
+	t.Helper()
+	for range helpedTries - 1 {
+		if made := filmUnder(t, 8, target); made.coded > 0 {
+			return made
+		}
+	}
+	return filmUnder(t, 8, target)
 }
 
 func filmUnder(t *testing.T, threads int, target engine.Target) filmRun {
