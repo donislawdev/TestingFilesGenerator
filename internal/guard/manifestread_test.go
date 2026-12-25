@@ -165,6 +165,47 @@ func TestAManifestIsReadTheSameWhateverCaseItsKeysAreIn(t *testing.T) {
 	}
 }
 
+// TestAFileThatIsNoManifestIsRefusedInPlainWords gives verify and cleanup files
+// that are not JSON, and a manifest with a value of the wrong kind. The refusal
+// has to say so without the words of the library that reads JSON.
+//
+// The canary is that library, asked about the same bytes: it has to use the words
+// this test looks for.
+func TestAFileThatIsNoManifestIsRefusedInPlainWords(t *testing.T) {
+	library := []string{"invalid character", "cannot unmarshal", "json:", "Go "}
+	var into struct{ Files []struct{ Bytes int64 } }
+	for i, body := range []string{"\x00\x00", `{"files":[{"bytes":"many"}]}`} {
+		if err := json.Unmarshal([]byte(body), &into); err == nil || !strings.Contains(err.Error(), library[i]) {
+			t.Fatalf("the canary: encoding/json answers %v, and this test looks for %q", err, library[i])
+		}
+	}
+	for body, says := range map[string]string{
+		"\x00\x00\x00":         "it is not JSON",
+		"\ufeff{}":             "it is not JSON",
+		"\xff\xfe{\x00}\x00":   "it is not JSON",
+		"{'manifest_version'}": "it is not JSON",
+		`{"manifest_version":"1.0","files":[{"path":"a.txt","bytes":"many"}]}`: "bytes holds a JSON string",
+		`{"manifest_version":"1.0","files":["a.txt"]}`:                         "files holds a JSON string",
+		`{"manifest_version":1,"files":[]}`:                                    "manifest_version holds a JSON number",
+	} {
+		path := filepath.Join(t.TempDir(), "manifest.json")
+		if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		for _, command := range []string{"verify", "cleanup"} {
+			code, stdout, errOut := run(t, command, path)
+			if code != cli.ExitIO || stdout != "" || !strings.Contains(errOut, says) {
+				t.Errorf("%s on %q ended %d and said %q, expected %d and %q", command, body, code, errOut, cli.ExitIO, says)
+			}
+			for _, words := range library {
+				if strings.Contains(strings.ReplaceAll(errOut, path, ""), words) {
+					t.Errorf("%s on %q answers in the words of the library, %q: %q", command, body, words, errOut)
+				}
+			}
+		}
+	}
+}
+
 // Nothing may follow a manifest but white space.
 //
 // Two documents in one file are not a manifest, and a reader that stopped
@@ -290,7 +331,7 @@ var twoFaultDocuments = []struct {
 	{"cut short after an entry that escapes", `{"manifest_version":"1.0","files":[` + escaping + `,`,
 		nil, []string{"escaped", "manifest_version"}},
 	{"a version of the wrong type after an entry that escapes", `{"files":[` + escaping + `],"manifest_version":1}`,
-		[]string{"cannot unmarshal"}, []string{"escaped"}},
+		[]string{"manifest_version holds a JSON"}, []string{"escaped"}},
 	{"no version and an entry that escapes", `{"files":[` + escaping + `]}`,
 		[]string{"no manifest_version"}, []string{"escaped"}},
 	{"a future version after an entry that escapes", `{"files":[` + escaping + `],"manifest_version":"9.0"}`,

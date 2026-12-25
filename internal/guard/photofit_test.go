@@ -229,6 +229,9 @@ func TestPhotosAreNeverWrittenOverAndABadOneStopsNobody(t *testing.T) {
 		if code == cli.ExitOK || code == cli.ExitPartial || out != "" || !strings.Contains(errOut, " - ") {
 			t.Errorf("%s on its own ended with %d and said %q%q", name, code, out, errOut)
 		}
+		if name == "cut.jpg" && !strings.Contains(errOut, "the jpg in this file cannot be read - the file is cut short") {
+			t.Errorf("a photo cut in half is refused with %q", errOut)
+		}
 		if len(everyFile(t, dir)) != before {
 			t.Errorf("%s was refused and a file was made", name)
 		}

@@ -223,6 +223,8 @@ var probedPart2 = map[string]string{
 	"TestAChangeThatWasNotSavedKeepsTheWindowOpen": "its own canary, the file must still allow what it allowed - and broken on 2026-12-22 by letting the " +
 		"window go all the same, by asking for the restart before the end, by leaving the screen where it was and by " +
 		"reading the file while the window starts: red each time.",
+	"TestAFlagThatCannotBeReadIsRefusedInPlainWords":  "its own canary, the flag package asked about the same number has to use the words the test looks for.",
+	"TestAFileThatIsNoManifestIsRefusedInPlainWords":  "its own canary, encoding/json asked about the same bytes has to use the words the test looks for.",
 	"TestAFlagTypedWithAHiddenCharacterIsShownWithIt": "its own canary, the flag package alone repeats such a flag as it was typed.",
 	"TestTheSetupCopiedInTheWindowStartsTheTfgOfThisComputer": "broken on 2026-12-22 by naming tfg without its path: red " +
 		"at the first app. The last press, with no tfg to find, must leave the clipboard empty.",

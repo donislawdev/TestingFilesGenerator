@@ -173,7 +173,7 @@ func toolRun(ctx context.Context, id string, args []string, out, errOut io.Write
 		}
 		fs.String(p.Name, "", parameterUsage(p))
 	}
-	given, err := parseAround(fs.FlagSet, args)
+	given, err := parseAround(fs, args)
 	if err != nil {
 		return ExitUsage
 	}
@@ -273,7 +273,7 @@ func toolInstead(kind tool.InputKind) string {
 // takes it for the other commands. Until 2026-09-30 it was handed back to the
 // flag package, which left it again, for ever: "tfg tool checksum -" never
 // returned (a review of #157 found it).
-func parseAround(fs *flag.FlagSet, args []string) ([]string, error) {
+func parseAround(fs *opening, args []string) ([]string, error) {
 	var paths []string
 	for {
 		for len(args) > 0 && (args[0] == "-" || !strings.HasPrefix(args[0], "-")) {

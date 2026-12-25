@@ -167,10 +167,24 @@ func (rd *reading) unreadable(err error) error {
 		return &ValueTooLargeError{Path: rd.path, At: rd.in.limit - MaxValueBytes}
 	case errors.Is(err, io.ErrUnexpectedEOF):
 		return &SchemaError{Path: rd.path, Detail: core.Says("manifest.ItEndsPartWay", "it ends part way through the document, so it was cut short")}
-	case errors.As(err, &syntax), errors.As(err, &mistyped):
-		return &SchemaError{Path: rd.path, Detail: core.SaidOf(err)}
+	case errors.As(err, &syntax):
+		return &SchemaError{Path: rd.path, Detail: core.Says("manifest.ItIsNotJSON", "it is not JSON, so it is another file or it was changed after the run. Give the manifest.json that the run wrote")}
+	case errors.As(err, &mistyped):
+		return &SchemaError{Path: rd.path, Detail: core.Says("manifest.HoldsAnotherKind",
+			"%s holds a JSON %s, which is not what this tool writes there, so the file was changed after the run or written by something else",
+			core.A("Key", keyOf(mistyped)), core.A("Kind", mistyped.Value))}
 	}
 	return err
+}
+
+// keyOf is the key a value of the wrong kind is under. The error names none for
+// an entry of the list of files that is no object, and only for that, because
+// every other key is read together with its name - see field.
+func keyOf(mistyped *json.UnmarshalTypeError) string {
+	if mistyped.Field == "" {
+		return filesKey
+	}
+	return mistyped.Field
 }
 
 // document reads the one value a manifest is, and asks that nothing follows it.

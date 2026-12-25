@@ -103,7 +103,9 @@ func (e *UnreadableError) Said() core.Said {
 			core.Says("photofit.RawIsNotAPicture", "it holds what the sensor measured, and a picture has to be developed from it"),
 			core.Says("photofit.ExportFromRaw", "export it as JPG from the program you develop photos in"))
 	}
-	return tool.Said(core.Says("photofit.CannotBeRead", "the %s in this file cannot be read, %v", core.A("Kind", string(e.Kind)), core.A("Error", e.Err)),
+	// What the decoder said is left out. It is "short Huffman data" or "EOF", and
+	// the two halves below already say what happened and what to do.
+	return tool.Said(core.Says("photofit.CannotBeRead", "the %s in this file cannot be read", core.A("Kind", string(e.Kind))),
 		core.Says("photofit.CutOrDamaged", "the file is cut short or damaged, or uses a part of the format that is not read here"),
 		core.Says("photofit.OpenAndSave", "open it in a program that shows it and save it again"))
 }

@@ -3296,7 +3296,7 @@ MUTATIONS = [
     ),
     (
         "a recipe stops being checked for how deeply it nests, so 40 kB can ask for as much heap as the machine has",
-        "internal/recipe/recipe.go",
+        "internal/recipe/canonical.go",
         "if depth := nestingDepth(src); depth > MaxNestingDepth {",
         "if depth := nestingDepth(src); false && depth > MaxNestingDepth {",
         "TestAHostileRecipeCannotHangTheReader",
