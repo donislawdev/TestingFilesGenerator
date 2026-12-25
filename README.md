@@ -37,38 +37,38 @@ needs it finds out it exists.
 - **Hit an exact size** - ask for 10485761 bytes and get exactly that.
 - **Write 46 real formats** - PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet and more, each opening in
   its own program.
-- **Set up each format** - [293 settings in all](#per-format-settings): pages, pixels, rows, JPEG
-  quality, PDF passwords and forms, what is inside an archive.
-- **Break files on purpose** - cut short, overwritten, with junk at the end, or with
-  [one part of a PDF damaged](#tfg-damage).
-- **Start from a preset** - [ready-made sets](#-presets) for size limits, upload forms, file names,
-  text encodings, PDFs and table imports.
+- **Set up each format** - 293 settings in all: pages, pixels, rows, JPEG quality, PDF passwords
+  and forms, what is inside an archive.
+- **Break files on purpose** - cut short, overwritten, with junk at the end, or with one part of a
+  PDF damaged.
+- **Start from a preset** - ready-made sets for size limits, upload forms, file names, text
+  encodings, PDFs and table imports.
 - **Help your AI assistant (MCP)** - Claude, Copilot, Codex and others can make the files for you
-  through [a local MCP server](#-ai-assistants-mcp), once you allow it.
+  through a local MCP server, once you allow it.
 - **Test your API** - ready requests for curl, Postman, Bruno, k6 and JMeter that upload the files
   and check the answers.
 - **Test around a limit** - one byte under it, the limit itself and one byte over.
-- **Say what should happen** - [the manifest](#-the-manifest) of each run tells which files your
-  system should accept and which it should reject.
+- **Say what should happen** - the manifest of each run tells which files your system should
+  accept and which it should reject.
 - **Try difficult file names** - spaces, emoji, other alphabets, very long names and names that
   pretend to be another file.
-- **Keep a whole test set in one recipe** - commit [a small YAML file](#-recipes) instead of the
-  files. The same recipe and seed give the same bytes on any machine.
-- **Fit into tests and CI** - pytest, Playwright, Vitest, Docker and
-  [GitHub Actions](#in-github-actions), with exit codes and JSON output.
+- **Keep a whole test set in one recipe** - commit a small YAML file instead of the files. The
+  same recipe and seed give the same bytes on any machine.
+- **Fit into tests and CI** - pytest, Playwright, Vitest, Docker and GitHub Actions, with exit
+  codes and JSON output.
 - **Make huge files, or thousands of small ones** - one 20 GB log, or 10,000 files of different
   formats and sizes in one run.
-- **Make photos smaller** - [under the size you set](#tfg-tool), or as small as they go without a
-  difference you would see. The originals stay as they are.
-- **Check files you already have** - [find duplicates, compare checksums](#tfg-tool) and see if an
-  archive is safe to unpack.
-- **Use a window or the command line** - both make the same files. The window copies the
-  command for what you set up and speaks 19 languages.
+- **Make photos smaller** - under the size you set, or as small as they go without a difference
+  you would see. The originals stay as they are.
+- **Check files you already have** - find duplicates, compare checksums and see if an archive is
+  safe to unpack.
+- **Use a window or the command line** - both make the same files. The window copies the command
+  for what you set up and speaks 19 languages.
 - **Check and clean up after a run** - `tfg verify` names every file that changed or is gone, and
   `tfg cleanup` removes the files it made and nothing else.
 - **Work offline, for free** - no account, no telemetry, open source under GPL-3.0.
 
-![The desktop window of Testing Files Generator setting up a batch of log files and picking a format, then the size-boundaries and filename-handling presets writing their files into a folder beside it](.github/tfg-in-work.gif)
+![The desktop window of Testing Files Generator showing the list of formats and the PDF settings, then the size-boundaries and filename-handling presets writing their files into a folder beside it, and the list of tools](.github/tfg-in-work.gif)
 
 ![The Star button at the top of this page, with a cursor pressing it](.github/star-the-repo.gif)
 
