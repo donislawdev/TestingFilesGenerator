@@ -291,7 +291,7 @@
       }
     },
     "server-limits": {
-      "question": "Lehnt mein Server eine Anfrage genau an dem Limit ab, das er nennt, und zählt er das Formular um die Datei mit?",
+      "question": "Lehnt mein Server eine Anfrage ab, sobald sie sein Limit überschreitet, und zählt er das Formular um die Datei mit?",
       "title": "Server-Limits",
       "pageTitle": "Testanfragen für Upload-Limits - Anfragegröße, Dateigröße und Dateianzahl",
       "description": "Anfragen genau an den Upload-Limits deines Servers und knapp darüber - für die ganze Anfrage, eine Datei und die Zahl der Dateien - als Formular oder als JSON mit der Datei in Base64. Das Set beginnt mit den Standardwerten von nginx, PHP, Spring oder ASP.NET.",

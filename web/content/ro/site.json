@@ -218,7 +218,7 @@
       ],
       "details": {
         "rows": "Câte rânduri are foaia de calcul. Se scrie exact la dimensiunea pe care o ocupă atâtea rânduri după împachetare, așa că bugetul de mai sus se schimbă odată cu ele.",
-        "columns": "Câte coloane are fiecare rând al foii de calcul. Rânduri înmulțit cu coloane are o limită de sus, iar ce trece de ea este refuzat înainte să se scrie ceva."
+        "columns": "Câte coloane are fiecare rând al foii de calcul. Numărul de rânduri înmulțit cu cel de coloane are o limită de sus, iar ce trece de ea este refuzat înainte să se scrie ceva."
       }
     },
     "text-encoding": {
@@ -291,7 +291,7 @@
       }
     },
     "server-limits": {
-      "question": "Refuză serverul meu o cerere acolo unde spune limita lui și numără și formularul din jurul fișierului?",
+      "question": "Refuză serverul meu o cerere de îndată ce aceasta îi depășește limita și numără și formularul din jurul fișierului?",
       "title": "Limitele serverului",
       "pageTitle": "Cereri de test pentru limitele de încărcare - dimensiunea cererii, a fișierului și numărul de fișiere",
       "description": "Corpuri de cerere exact la limitele de încărcare ale serverului tău și imediat peste ele - pentru cererea întreagă, un fișier și numărul de fișiere - trimise ca formular sau ca JSON cu fișierul în base64. Pornește de la valorile implicite din nginx, PHP, Spring sau ASP.NET.",

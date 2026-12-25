@@ -291,7 +291,7 @@
       }
     },
     "server-limits": {
-      "question": "Odmítne můj server požadavek tam, kde to uvádí jeho limit, a počítá i formulář kolem souboru?",
+      "question": "Odmítne můj server požadavek, jakmile překročí jeho limit, a počítá i formulář kolem souboru?",
       "title": "Limity serveru",
       "pageTitle": "Testovací požadavky na limity nahrávání - velikost požadavku, velikost souboru a počet souborů",
       "description": "Těla požadavků přesně na limitech nahrávání vašeho serveru a těsně za nimi - pro celý požadavek, jeden soubor a počet souborů - odeslaná jako formulář nebo jako JSON se souborem v base64. Sada vychází z výchozích hodnot nginx, PHP, Spring nebo ASP.NET.",

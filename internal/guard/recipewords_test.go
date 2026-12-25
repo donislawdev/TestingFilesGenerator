@@ -118,21 +118,24 @@ func TestTheWindowSaysNoWordOfTheRecipe(t *testing.T) {
 	if len(translations) < 2 {
 		t.Fatal("no language but English has the engine's sentences, so no translation is asked")
 	}
+	// The canary: the sentences of a language none of the words below is
+	// written for are not taken for ones whose words are found.
+	if n := words.ownInTheFileSentences(translations["cs"], "a language without words"); n >= fewestOwnWords {
+		t.Fatalf("%d word(s) of a language without any were found, so a language missing from recipeWordsIn would pass", n)
+	}
 	for tag, entries := range translations {
 		if tag == text.English {
 			continue
 		}
-		theFiles := 0
 		for _, id := range sortedIDs(sentences) {
-			_, fileOnly := notOnAScreen[id]
+			if _, fileOnly := notOnAScreen[id]; fileOnly {
+				continue
+			}
 			for form, said := range entries[id] {
 				if form == "hash" || form == "description" {
 					continue
 				}
-				found := words.in(said, tag)
-				if fileOnly {
-					theFiles += len(found)
-				} else if len(found) > 0 {
+				if found := words.in(said, tag); len(found) > 0 {
 					t.Errorf("%s %s (%s) says %q, which carries %v", tag, id, form, said, found)
 				}
 			}
@@ -140,9 +143,11 @@ func TestTheWindowSaysNoWordOfTheRecipe(t *testing.T) {
 		// The sentences only a recipe file brings about do speak of a recipe,
 		// so a language in which none of them is caught has the wrong words
 		// written for it below, or none.
-		if theFiles < 10 {
-			t.Errorf("%s: the words of a recipe were found %d time(s) in the sentences about the file itself, "+
-				"so a sentence of the window carrying one would pass - see recipeWordsIn", tag, theFiles)
+		n := words.ownInTheFileSentences(entries, tag)
+		t.Logf("%s says %d of its own words for a recipe about the file itself", tag, n)
+		if n < fewestOwnWords {
+			t.Errorf("%s: its own words for a recipe were found %d time(s) in the sentences about the file itself, "+
+				"so a sentence of the window carrying one would pass - see recipeWordsIn", tag, n)
 		}
 	}
 }
@@ -322,10 +327,39 @@ func (w recipeWords) in(said, lang string) []string {
 			out = append(out, m[0])
 		}
 	}
-	for _, rx := range append(w.words["*"], w.words[lang]...) {
+	for _, rx := range w.words["*"] {
+		out = append(out, rx.FindAllString(said, -1)...)
+	}
+	return append(out, w.own(said, lang)...)
+}
+
+// own is the words of the language itself: what it calls a recipe and a line
+// of the file taken out, without the keys and the program's name every
+// language shares.
+func (w recipeWords) own(said, lang string) []string {
+	var out []string
+	for _, rx := range w.words[lang] {
 		out = append(out, rx.FindAllString(said, -1)...)
 	}
 	return out
+}
+
+// fewestOwnWords is how many of its own words a language says in the sentences
+// about the file itself. The fewest any of them said was 21, on 2026-12-25.
+const fewestOwnWords = 10
+
+// ownInTheFileSentences counts the words of one language in the sentences only
+// a recipe file brings about, which do speak of a recipe.
+func (w recipeWords) ownInTheFileSentences(entries map[string]map[string]string, lang string) int {
+	n := 0
+	for id := range notOnAScreen {
+		for form, said := range entries[id] {
+			if form != "hash" && form != "description" {
+				n += len(w.own(said, lang))
+			}
+		}
+	}
+	return n
 }
 
 // isAValue is whether what stands after a key is a value written for it: a

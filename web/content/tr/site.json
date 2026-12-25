@@ -291,7 +291,7 @@
       }
     },
     "server-limits": {
-      "question": "Sunucum bir isteği tam sınırının söylediği yerde reddediyor mu, dosyanın çevresindeki formu da sayıyor mu?",
+      "question": "Sunucum bir isteği sınırını aştığı anda reddediyor mu, dosyanın çevresindeki formu da sayıyor mu?",
       "title": "Sunucu sınırları",
       "pageTitle": "Yükleme sınırları için test istekleri - istek boyutu, dosya boyutu ve dosya sayısı",
       "description": "Sunucunuzun yükleme sınırlarında ve hemen üstünde istek gövdeleri - tüm istek, tek dosya ve dosya sayısı için - form olarak ya da dosya base64 ile içinde olan JSON olarak gönderilir. nginx, PHP, Spring veya ASP.NET varsayılanlarından başlar.",

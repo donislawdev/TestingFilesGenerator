@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/nl/presets/">Presets</a></p>
 <h1>Serverlimieten</h1>
-<p class="lead">Weigert mijn server een verzoek waar zijn limiet dat zegt, en telt hij het formulier rond het bestand mee?</p>
+<p class="lead">Weigert mijn server een verzoek zodra het zijn limiet overschrijdt, en telt hij het formulier rond het bestand mee?</p>
 <p>
   De preset <code>server-limits</code> bouwt met één opdracht een hele set echte testbestanden voor deze
   vraag, en een <code>manifest.json</code> ernaast dat zegt hoe je systeem op elk bestand moet
@@ -167,7 +167,7 @@
 <section class="section" id="catches">
   <h2>Wat vindt hij meestal?</h2>
   <ul class="ticks">
-    <li>fouten van één byte ernaast bij elke limiet</li>
+    <li>fouten van één te veel of te weinig bij elke limiet</li>
     <li>een limiet die het bestand telt en niet het hele verzoek, zodat een formulier net boven de limiet erdoor komt</li>
     <li>een verzoek boven de limiet dat met een leeg formulier wordt doorgegeven en als upload zonder bestand wordt bewaard</li>
     <li>een bestand boven de bestandslimiet dat wordt doorgegeven met een fout die de code nooit controleert</li>

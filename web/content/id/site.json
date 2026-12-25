@@ -291,7 +291,7 @@
       }
     },
     "server-limits": {
-      "question": "Apakah server saya menolak permintaan tepat di batas yang dinyatakannya, dan apakah ia ikut menghitung formulir di sekitar file?",
+      "question": "Apakah server saya menolak permintaan begitu melewati batasnya, dan apakah ia ikut menghitung formulir di sekitar file?",
       "title": "Batas server",
       "pageTitle": "Permintaan uji untuk batas unggahan - ukuran permintaan, ukuran file, dan jumlah file",
       "description": "Body permintaan tepat di batas unggahan server Anda dan sedikit melewatinya - untuk seluruh permintaan, satu file, dan jumlah file - dikirim sebagai formulir atau sebagai JSON dengan file dalam base64. Dimulai dari nilai bawaan nginx, PHP, Spring, atau ASP.NET.",

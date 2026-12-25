@@ -232,6 +232,17 @@ func kitOf(values map[string]string) (*target, kit, error) {
 	return t, k, nil
 }
 
+// judgeCommand is the command that checks the answers of a kit, for the head
+// of a file whose comments end at the end of the line. The settings keep both
+// their hyphens, which commentSafe would take, so that the line runs as it is.
+func (k kit) judgeCommand() string {
+	line := "tfg tool " + JudgeID + " " + commentSafe(quotedArg(k.manifest)) + " results.txt"
+	if own := k.ownStatuses(); own != nil {
+		line += " " + strings.Join(own, " ")
+	}
+	return line
+}
+
 // ownStatuses is the statuses of a kit as settings to give the judge, or
 // nothing when they are the ones the judge takes by itself. The judge cannot
 // read them from what the requests print - a line there could come from the
@@ -242,7 +253,7 @@ func (k kit) ownStatuses() []string {
 	if slices.Equal(k.accept.ranges, accept.ranges) && slices.Equal(k.reject.ranges, reject.ranges) {
 		return nil
 	}
-	return []string{SettingAccept + " " + k.accept.written, SettingReject + " " + k.reject.written}
+	return []string{"--" + SettingAccept + " " + quotedArg(k.accept.written), "--" + SettingReject + " " + quotedArg(k.reject.written)}
 }
 
 // codesOf reads the two settings of statuses, which may not share one.

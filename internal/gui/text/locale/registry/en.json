@@ -3726,8 +3726,8 @@
   },
   "Detail.format/pdf.rotate": {
     "description": "The sentence under the rotate setting of the pdf format, after what it takes.",
-    "hash": "sha256-954a63b2b503",
-    "other": "Asks the reader to turn every page clockwise by this many degrees when it shows it. The page itself stays upright, so a reader that ignores the request shows it unturned."
+    "hash": "sha256-0df17c65ceda",
+    "other": "Asks the reader to turn every page clockwise by this many degrees when it shows it. The page keeps its own orientation, so a reader that ignores the request shows it unturned."
   },
   "Detail.format/pdf.subject": {
     "description": "The sentence under the subject setting of the pdf format, after what it takes.",

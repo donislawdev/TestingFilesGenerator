@@ -291,7 +291,7 @@
       }
     },
     "server-limits": {
-      "question": "¿Rechaza mi servidor una petición justo donde dice su límite, y cuenta el formulario que rodea al archivo?",
+      "question": "¿Rechaza mi servidor una petición en cuanto supera su límite, y cuenta también el formulario que rodea al archivo?",
       "title": "Límites del servidor",
       "pageTitle": "Peticiones de prueba para límites de subida - tamaño de la petición, del archivo y número de archivos",
       "description": "Cuerpos de petición justo en los límites de subida de tu servidor y apenas por encima - para la petición entera, un archivo y el número de archivos - enviados como formulario o como JSON con el archivo en base64. Parte de los valores por defecto de nginx, PHP, Spring o ASP.NET.",

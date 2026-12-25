@@ -110,15 +110,15 @@ func TestEveryListSaysEachValueOnceInEveryLanguage(t *testing.T) {
 // valueWord is a value written on its own in a sentence, not part of a longer
 // word, a key, a flag or a path, and not the front half of an elided word, as
 // in the Italian all'inizio. It is written as the list writes it, and with a
-// capital where it opens a sentence (the first version matched lower case only
-// and passed four Polish sentences opening with Mixed, Fixed and Realistic,
-// 2026-10-06). A capital anywhere else is another word: SWIFT is the network
-// and Enter the key, beside the values swift and enter.
+// capital where it opens a sentence, in quotes or not (the first version
+// matched lower case only and passed four Polish sentences opening with Mixed,
+// Fixed and Realistic, 2026-10-06). A capital anywhere else is another word:
+// SWIFT is the network and Enter the key, beside the values swift and enter.
 func valueWord(value string) *regexp.Regexp {
 	const after = `(?:$|[^\w\-=:/']|'(?:$|\W))`
 	opening := strings.ToUpper(value[:1]) + value[1:]
 	return regexp.MustCompile(`(?:^|[^\w.\-=:/])` + regexp.QuoteMeta(value) + after +
-		`|(?:^|[.?!:-]\s+)` + regexp.QuoteMeta(opening) + after)
+		`|(?:^|[.?!:-]\s+)['"„“«「]?` + regexp.QuoteMeta(opening) + after)
 }
 
 // TestNoTranslationNamesAListValueTheListCallsOtherwise holds the sentence
@@ -180,6 +180,7 @@ func TestNoTranslationNamesAListValueTheListCallsOtherwise(t *testing.T) {
 	for sentence, found := range map[string]bool{
 		"What the picture shows. Test checks a reader.":        true,
 		"What the picture shows - 'test' checks a reader.":     true,
+		"What the picture shows. 'Test' checks a reader.":      true,
 		"What the picture shows. The TEST network reads it.":   false,
 		"What the picture shows, on the Test key.":             false,
 		"What the picture shows. A mark test'inizio is there.": false,

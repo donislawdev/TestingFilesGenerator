@@ -139,7 +139,7 @@ var properties = []format.Property{
 		Choices: []string{"0", "90", "180", "270"},
 		Default: "0",
 		Detail: "Asks the reader to turn every page clockwise by this many degrees when it shows it. " +
-			"The page itself stays upright, so a reader that ignores the request shows it unturned.",
+			"The page keeps its own orientation, so a reader that ignores the request shows it unturned.",
 	},
 	{
 		Name: "pdf_version", Kind: format.PropertyChoice,
