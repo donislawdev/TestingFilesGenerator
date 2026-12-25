@@ -31,7 +31,8 @@ import (
 // chose the picture with no plate behind it on 2026-08-13, and a plate is
 // exactly the change that would arrive later as "while I was in there".
 //
-// What this does NOT check. That the picture looks like a chickpea, and that a
+// What this does NOT check. That the picture looks like a file with chickpeas
+// on it and a torn file behind, which it shows since 2026-12-25, and that a
 // running window shows it. The first is a judgement and it was made by the
 // owner looking at tools/appicon.py --sheet. The second needs a window on a
 // screen, so this reads the wiring instead - a window nobody opened cannot be

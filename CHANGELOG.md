@@ -158,6 +158,10 @@ because it turns other people's test suites red.
 
 ### Changed
 
+- **The program has a new icon.** A file with our three chickpeas on it and a
+  torn red one behind it, because this program makes test files and breaks
+  them. Look for it on the taskbar, in the Start menu and in the Dock.
+
 - **Descriptions and messages are easier to read, in English and in Polish.**
   Every text of the window and of the command line was read again, and hundreds
   were rewritten in plainer words. A value that a description names now stands
