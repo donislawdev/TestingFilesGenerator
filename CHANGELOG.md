@@ -14,6 +14,8 @@ because it turns other people's test suites red.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-25
+
 ### Breaking
 
 - **A few JPEG XL files made on ARM computers change.** On a Mac with Apple
@@ -3759,7 +3761,8 @@ because it turns other people's test suites red.
 
 Initial release.
 
-[Unreleased]: https://github.com/donislawdev/TestingFilesGenerator/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/donislawdev/TestingFilesGenerator/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/donislawdev/TestingFilesGenerator/compare/v0.7.0...v1.0.0
 [0.7.0]: https://github.com/donislawdev/TestingFilesGenerator/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/donislawdev/TestingFilesGenerator/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/donislawdev/TestingFilesGenerator/compare/v0.4.0...v0.5.0

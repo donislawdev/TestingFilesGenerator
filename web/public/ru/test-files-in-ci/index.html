@@ -225,7 +225,7 @@ targets:
   test:
     runs-on: ubuntu-latest
     env:
-      TFG_VERSION: "0.7.0"
+      TFG_VERSION: "1.0.0"
     steps:
       - uses: actions/checkout@v4
 
@@ -258,7 +258,7 @@ targets:
   <pre><code>fixtures:
   image: ubuntu:24.04
   variables:
-    TFG_VERSION: "0.7.0"
+    TFG_VERSION: "1.0.0"
   script:
     - apt-get update -qq &amp;&amp; apt-get install -y -qq curl ca-certificates
     - base=https://github.com/donislawdev/TestingFilesGenerator/releases/download/v$TFG_VERSION
@@ -343,7 +343,7 @@ exit $LASTEXITCODE</code></pre>
 <footer class="footer">
   <div class="wrap footer-inner">
     <div class="footer-col">
-      <p class="footer-brand">Testing Files Generator 0.7.0</p>
+      <p class="footer-brand">Testing Files Generator 1.0.0</p>
       <p class="muted">Тестовые файлы для QA точного размера и манифест с ожидаемой реакцией вашей системы на каждый из них.</p>
     </div>
     <div class="footer-col">
