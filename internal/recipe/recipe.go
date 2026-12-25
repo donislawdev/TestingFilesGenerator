@@ -227,14 +227,6 @@ func decode(src []byte, name string) (rawRecipe, error) {
 	// readers below, so both see the same bytes.
 	src = withoutBOM(src)
 
-	// Asked before the parser sees any of it, because the parser is where the
-	// cost is and no amount of it can be given back afterwards. See limits.go
-	// for the two shapes this and the budget below answer, and why one number
-	// cannot answer both.
-	if depth := nestingDepth(src); depth > MaxNestingDepth {
-		return raw, &TooDeepError{Name: name, Depth: depth}
-	}
-
 	// One file is one recipe. Everything after a document separator would be
 	// dropped by the decoder, which means somebody gets half the fixtures they
 	// asked for and a run that says it went fine.

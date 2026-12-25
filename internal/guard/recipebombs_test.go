@@ -41,6 +41,10 @@ func TestAHostileRecipeCannotHangTheReader(t *testing.T) {
 		if !errors.As(err, &deep) {
 			t.Fatalf("a recipe nesting 20000 deep was answered with %v, expected a refusal about its depth", err)
 		}
+		// recipe fmt lays a file out without Parse, and took over 2 GB here.
+		if _, err := recipe.Canonical(src, "bomb.yaml"); !errors.As(err, &deep) {
+			t.Errorf("the formatter answered the same file with %v", err)
+		}
 	})
 
 	t.Run("a legal recipe at nearly the size limit is read", func(t *testing.T) {

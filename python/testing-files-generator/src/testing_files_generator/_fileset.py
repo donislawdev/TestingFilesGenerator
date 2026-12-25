@@ -410,7 +410,8 @@ def _refused_plan(shown: str, preset: str | None, err: TfgError) -> TfgError:
     flag behind a dash, where one sentence names the mistake. Everything tfg
     said stays on the error, in stderr.
     """
-    unknown = re.search(r"^flag provided but not defined: -+(\S+)", err.stderr, re.M)
+    # The second wording is the one of tfg 0.7.0 and older, which TFG_BINARY can name.
+    unknown = re.search(r"^(?:tfg: there is no flag |flag provided but not defined: )-+(\S+)", err.stderr, re.M)
     known = [name for name in re.findall(r"^\s+-([a-z][a-z0-9-]*)\b", err.stderr, re.M) if name not in RESERVED]
     if unknown and known:
         help_ = (f"tfg preset show {preset} says what the preset's own options do, and tfg generate --help "

@@ -3244,6 +3244,11 @@
     "hash": "sha256-45d3b81b6af0",
     "other": "files is a JSON {{.Kind}} rather than a list"
   },
+  "manifest.HoldsAnotherKind": {
+    "description": "Said by internal/manifest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Key}}, {{.Kind}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-6321e3306a57",
+    "other": "{{.Key}} holds a JSON {{.Kind}}, which is not what this tool writes there, so the file was changed after the run or written by something else. Give the manifest.json that the run wrote"
+  },
   "manifest.ItCarriesNoManifestVersionSo": {
     "description": "Said by internal/manifest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-00841a615039",
@@ -3273,6 +3278,11 @@
     "description": "Said by internal/manifest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Kind}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-1bd780d90f55",
     "other": "it is a JSON {{.Kind}} rather than an object, so it is not a manifest this tool wrote"
+  },
+  "manifest.ItIsNotJSON": {
+    "description": "Said by internal/manifest - a refusal under the box it is about or at the foot of the form, or a note after a run.",
+    "hash": "sha256-2d976b0e5431",
+    "other": "it is not JSON, so it is another file or it was changed after the run. Give the manifest.json that the run wrote"
   },
   "manifest.ItIsSchemaVersionAndThis": {
     "description": "Said by internal/manifest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.ManifestVersion}}, {{.Version}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -3860,9 +3870,9 @@
     "other": "Use letters, digits, spaces and punctuation from ASCII only."
   },
   "photofit.CannotBeRead": {
-    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Kind}}, {{.Error}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-8040e9456fdc",
-    "other": "the {{.Kind}} in this file cannot be read, {{.Error}}"
+    "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Kind}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-b668d8bbd416",
+    "other": "the {{.Kind}} in this file cannot be read"
   },
   "photofit.CannotGetUnder": {
     "description": "Said by internal/tool/photofit - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Limit}}, written the way the program writes them - keep each spelled exactly that way.",

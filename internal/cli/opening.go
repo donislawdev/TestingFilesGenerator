@@ -52,7 +52,8 @@ func open(name, text string, out, errOut io.Writer) *opening {
 	return o
 }
 
-// inSight writes what the flag package says with every character shown.
+// inSight writes what the flag package says in the words of this tool, with every
+// character shown.
 //
 // That package repeats a flag it does not know as it was typed. A flag copied
 // from a page can hold a character of no width, and then the answer was that
@@ -62,7 +63,7 @@ func open(name, text string, out, errOut io.Writer) *opening {
 type inSight struct{ to io.Writer }
 
 func (s inSight) Write(p []byte) (int, error) {
-	if _, err := fmt.Fprintln(s.to, core.Shown(strings.TrimSuffix(string(p), "\n"))); err != nil {
+	if _, err := fmt.Fprintln(s.to, "tfg: "+core.Shown(plainly(strings.TrimSuffix(string(p), "\n")))); err != nil {
 		return 0, err
 	}
 	return len(p), nil

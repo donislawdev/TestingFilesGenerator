@@ -223,6 +223,8 @@ var probedPart2 = map[string]string{
 	"TestAChangeThatWasNotSavedKeepsTheWindowOpen": "its own canary, the file must still allow what it allowed - and broken on 2026-12-22 by letting the " +
 		"window go all the same, by asking for the restart before the end, by leaving the screen where it was and by " +
 		"reading the file while the window starts: red each time.",
+	"TestAFlagThatCannotBeReadIsRefusedInPlainWords":  "its own canary, the flag package asked about the same number has to use the words the test looks for.",
+	"TestAFileThatIsNoManifestIsRefusedInPlainWords":  "its own canary, encoding/json asked about the same bytes has to use the words the test looks for.",
 	"TestAFlagTypedWithAHiddenCharacterIsShownWithIt": "its own canary, the flag package alone repeats such a flag as it was typed.",
 	"TestTheSetupCopiedInTheWindowStartsTheTfgOfThisComputer": "broken on 2026-12-22 by naming tfg without its path: red " +
 		"at the first app. The last press, with no tfg to find, must leave the clipboard empty.",
@@ -295,6 +297,7 @@ var probedPart2 = map[string]string{
 	"TestAPhotoIsTurnedTheWayItWasTaken":                     "its own canary - the photo as it lies, which only one of the eight ways may look like.",
 	"TestAPhotoCutShortIsNeverTakenForAWhole":                "its own canary - the same files whole, each of which has to be read.",
 	"TestPhotosComeOutUnderTheLimitAndTheirOriginalsStay":    "its own canary - a new file said to be a byte larger than it is, over a limit of a byte.",
+	"TestAPhotoSomebodyHoldsIsNotCalledDamaged":              "its own canary - the same photos once nobody holds them, all of which are read",
 	"TestPhotosAreNeverWrittenOverAndABadOneStopsNobody":     "its own canary - four bad photos among good ones, all of which have to be named and none made.",
 	"TestTheSizeARefusalOffersIsOneThePhotoFits":             "red on 2026-12-24, when 343 B were offered for an AVIF that came out as 351. Broken by hand that day by keeping a file whatever its size: red.",
 	"TestAStoppedPhotoRunLeavesWholeFilesOnly":               "its own canary - the run stopped before it began, which may make nothing.",

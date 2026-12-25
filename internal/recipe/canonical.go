@@ -125,7 +125,15 @@ func Canonical(src []byte, name string) ([]byte, error) {
 //
 // This is the single place that decides how many recipes a file holds, so the
 // reading path and the formatting path cannot drift into disagreeing.
+//
+// How deep a file nests is asked here for the same reason, and before the
+// parser sees any of it, because the parser is where the cost is (limits.go).
+// Asked on the reading path alone, "recipe fmt" took over 2 GB of memory for
+// a file of 200 kB that validate refused at once (measured 2026-12-25).
 func oneDocument(src []byte, name string) (*ast.File, error) {
+	if depth := nestingDepth(src); depth > MaxNestingDepth {
+		return nil, &TooDeepError{Name: name, Depth: depth}
+	}
 	f, err := parser.ParseBytes(src, parser.ParseComments)
 	if err != nil {
 		return nil, &SyntaxError{Name: name, Detail: strings.TrimRight(err.Error(), "\n")}
