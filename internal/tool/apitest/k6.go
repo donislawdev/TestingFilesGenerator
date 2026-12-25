@@ -44,9 +44,9 @@ func (s *k6Writer) begin() error {
 	// Measured on k6 2.4.0 (2026-12-16): a second run adds its lines to
 	// the file, and the judge then finds every file twice.
 	fmt.Fprintf(s.w, "// k6 adds to results.txt rather than starting it again, so remove it before running them again.\n")
-	fmt.Fprintf(s.w, "// Then judge the answers: tfg tool api-judge %s results.txt\n", commentSafe(quotedArg(s.k.manifest)))
+	fmt.Fprintf(s.w, "// Then check the answers: tfg tool api-judge %s results.txt\n", commentSafe(quotedArg(s.k.manifest)))
 	if own := s.k.ownStatuses(); own != nil {
-		fmt.Fprintf(s.w, "// Give the judge these statuses as well: %s.\n", commentSafe(strings.Join(own, ", ")))
+		fmt.Fprintf(s.w, "// Add these statuses to that command too: %s.\n", commentSafe(strings.Join(own, ", ")))
 	}
 	if s.k.bearer {
 		fmt.Fprintf(s.w, "// The token is read from the environment variable %s.\n", tokenVariable)

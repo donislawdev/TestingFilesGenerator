@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/id/preset/">Preset</a></p>
 <h1>Batas server</h1>
-<p class="lead">Apakah server saya menolak permintaan begitu melewati batasnya, dan apakah ia ikut menghitung formulir di sekitar file?</p>
+<p class="lead">Apakah server saya menolak permintaan tepat di batas yang dinyatakannya, dan apakah ia ikut menghitung formulir di sekitar file?</p>
 <p>
   Preset <code>server-limits</code> membuat satu set lengkap file uji asli untuk pertanyaan ini dengan
   satu perintah, dan <code>manifest.json</code> di sampingnya yang menyatakan bagaimana sistem Anda
@@ -169,8 +169,8 @@
   <ul class="ticks">
     <li>kesalahan selisih satu di setiap batas</li>
     <li>batas yang menghitung file dan bukan seluruh permintaan, sehingga formulir yang sedikit melewati batas tetap lolos</li>
-    <li>permintaan di atas batas yang diteruskan dengan formulir kosong dan disimpan sebagai unggahan tanpa file</li>
-    <li>file di atas batas file yang diteruskan dengan galat di sampingnya yang tidak pernah diperiksa kode</li>
+    <li>permintaan di atas batas yang diteruskan dengan formulir dikosongkan, lalu disimpan sebagai unggahan tanpa file</li>
+    <li>file di atas batas file yang diteruskan bersama kesalahan yang tidak pernah diperiksa kode</li>
     <li>batas yang diperiksa pada file hasil dekode, sehingga body JSON dengan file dalam base64 lolos di atas batas</li>
     <li>file yang melewati batas jumlah dibuang tanpa pemberitahuan, sehingga file yang tersimpan lebih sedikit daripada yang dikirim</li>
   </ul>
@@ -216,25 +216,25 @@
           <td><code>--stack</code></td>
           <td><code>aspnet</code>, <code>nginx</code>, <code>php</code>, <code>spring</code></td>
           <td><code>nginx</code></td>
-          <td>Server tempat API Anda berjalan. Set ini dimulai dari batas yang dimiliki server itu ketika tidak ada yang mengubahnya, dan tiga pengaturan di bawah menggantikan yang mana pun. <strong>Nilai bawaan ini adalah nilai sementara dari kami, bukan nilai sistem Anda. Berikan nilai Anda sendiri.</strong></td>
+          <td>Server tempat API Anda berjalan. Set ini berawal dari batas yang dimiliki server itu ketika tidak ada yang mengubahnya, dan tiga pengaturan di bawah dapat menggantikan yang mana pun. <strong>Nilai bawaan ini adalah nilai sementara dari kami, bukan nilai sistem Anda. Berikan nilai Anda sendiri.</strong></td>
         </tr>
         <tr>
           <td><code>--body-limit</code></td>
           <td>ukuran seperti <code>2mb</code></td>
           <td><code></code></td>
-          <td>Permintaan terbesar yang diterima server Anda, formulir beserta file-filenya. Biarkan kosong untuk nilai bawaan server yang dipilih.</td>
+          <td>Permintaan terbesar yang diterima server Anda, formulir beserta file-filenya. Biarkan kosong untuk nilai bawaan server yang Anda pilih.</td>
         </tr>
         <tr>
           <td><code>--file-limit</code></td>
           <td>ukuran seperti <code>2mb</code></td>
           <td><code></code></td>
-          <td>File tunggal terbesar yang diterima server Anda. Biarkan kosong untuk nilai bawaan server yang dipilih, atau tanpa batas seperti itu jika servernya tidak punya.</td>
+          <td>File tunggal terbesar yang diterima server Anda. Biarkan kosong untuk nilai bawaan server yang Anda pilih, atau tanpa batas seperti itu jika server tersebut tidak memilikinya.</td>
         </tr>
         <tr>
           <td><code>--max-files</code></td>
           <td>0 - 9998 file</td>
           <td><code></code></td>
-          <td>Berapa banyak file yang diterima server Anda dalam satu permintaan. Biarkan kosong untuk nilai bawaan server yang dipilih. Nol berarti tanpa batas seperti itu, dan file-file tersebut dikeluarkan dari set.</td>
+          <td>Berapa banyak file yang diterima server Anda dalam satu permintaan. Biarkan kosong untuk nilai bawaan server yang Anda pilih. 0 berarti tanpa batas seperti itu, dan file-file tersebut tidak dimasukkan ke set.</td>
         </tr>
         <tr>
           <td><code>--format</code></td>

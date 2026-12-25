@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/zh-hans/presets/">预设</a></p>
 <h1>上传校验</h1>
-<p class="lead">我的上传表单是否接受该接受的，并拒绝其余的？</p>
+<p class="lead">我的上传表单会接受该接受的文件，并拒绝其余的文件吗？</p>
 <p>
   <code>upload-validation</code> 预设用一条命令为这个问题构建出整套真实测试文件，并在旁边放一个
   <code>manifest.json</code>，说明你的系统应如何响应每个文件。以下所有内容都按此版本的默认值从程序中读取。
@@ -165,13 +165,13 @@
 <section class="section" id="catches">
   <h2>它通常能发现什么？</h2>
   <ul class="ticks">
-    <li>限制只在浏览器中生效，而不在服务器上</li>
-    <li>SVG 或 HTML 文件被当成图片或纯文本，这是让脚本绕过表单的一种办法</li>
-    <li>只按扩展名检查而从不打开文件，于是名为 .jpg 的 PDF 蒙混过关</li>
-    <li>表单在查看大小之前就把整个请求体读进内存</li>
-    <li>名为 PHOTO.JPG 的上传被拒绝，而 photo.jpg 被接受，或者相反</li>
-    <li>含空格、括号或非 ASCII 字符的文件名被原样写入磁盘</li>
-    <li>文件名中带有路径（如 ../）却被原样使用，导致文件被写到上传目录之外</li>
+    <li>上限只在浏览器中生效，而不在服务器上生效</li>
+    <li>SVG 或 HTML 文件被当作图片或纯文本，这是让脚本通过表单的一种手段</li>
+    <li>只按扩展名检查而从不打开文件，因此名为 .jpg 的 PDF 能通过</li>
+    <li>表单在查看大小之前，就把整个正文读入内存</li>
+    <li>接受 photo.jpg 却拒绝名为 PHOTO.JPG 的上传，或者相反</li>
+    <li>包含空格、括号或 ASCII 以外字符的名称被原样写入磁盘</li>
+    <li>包含 ../ 等路径的名称被原样使用，因此文件写到了上传文件夹之外</li>
   </ul>
 </section>
 
@@ -216,31 +216,31 @@
           <td><code>--limit</code></td>
           <td>形如 <code>2mb</code> 的大小</td>
           <td><code>10mb</code></td>
-          <td>你的上传表单声明的大小限制。这个集合在限制两侧各取一步，若要覆盖任意距离的文件，请运行 size-boundaries 预设。 <strong>这个默认值是我们的占位值，不是你的系统的值。请传入你自己的值。</strong></td>
+          <td>你的上传表单声明的大小上限。这组文件只在上限两侧各取一步，如果需要各种距离的文件，请运行 size-boundaries 预设。 <strong>这个默认值是我们的占位值，不是你的系统的值。请传入你自己的值。</strong></td>
         </tr>
         <tr>
           <td><code>--allow</code></td>
           <td>以逗号分隔的格式 id</td>
           <td><code>jpg,png,pdf</code></td>
-          <td>你的表单应该接受哪些类型。每种类型都会变成该类型的真实文件，它们构成整个集合的阳性对照。</td>
+          <td>你的表单应该接受哪些类型。每种类型都会生成一个真实的文件，表单应该全部接受。</td>
         </tr>
         <tr>
           <td><code>--deny</code></td>
           <td>以逗号分隔的扩展名</td>
           <td><code>svg,html,exe,sh</code></td>
-          <td>你的表单应该拒绝哪些扩展名。此版本没有对应格式的扩展名，仍会得到一个同名文件，内容为纯文本。</td>
+          <td>你的表单应该拒绝哪些扩展名。即使本程序没有对应的格式，也会生成以该扩展名结尾的文件，内容为纯文本。</td>
         </tr>
         <tr>
           <td><code>--far-over</code></td>
           <td><code>10x</code>, <code>2x</code>, <code>off</code></td>
           <td><code>2x</code></td>
-          <td>那个超大文件超出限制多少。如果写入限制数倍大小的文件不值得占用磁盘，可以关闭。</td>
+          <td>那个大文件超过上限多少。如果不值得为写入数倍于上限的内容占用磁盘空间，请关闭此项。</td>
         </tr>
         <tr>
           <td><code>--bulk</code></td>
           <td>0 - 10000 个文件</td>
           <td><code>50</code></td>
-          <td>批量上传包含多少个文件。设为零则完全不包含这一组。</td>
+          <td>批量上传包含多少个文件。0 表示这组文件中不包含该部分。</td>
         </tr>
       </tbody>
     </table>

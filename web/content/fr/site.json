@@ -170,11 +170,11 @@
       "catches": [
         "un fichier valide refusé parce que trop petit, quand le contrôle compte les octets au lieu de les lire",
         "un fichier vide qui fait tomber le lecteur au lieu d'être signalé",
-        "une image d'un pixel de large qui divise par zéro en route vers la miniature",
+        "une image d'un pixel de large qui provoque une division par zéro dans le code des miniatures",
         "un stockage qui lit zéro octet comme un envoi échoué et recommence sans fin"
       ],
       "details": {
-        "formats": "Les formats dont le jeu est fait. Laissez `all` pour tous les formats de cette version, ou nommez ceux que votre système accepte."
+        "formats": "Les formats dont le jeu est fait. Laissez `all` pour tous les formats de ce programme, ou nommez ceux que votre système accepte."
       }
     },
     "filename-handling": {
@@ -195,8 +195,8 @@
       "pageTitle": "Tester une limite de taille d'envoi - fichiers à la limite exacte",
       "description": "Des fichiers un octet sous, pile sur et un octet au-dessus de la limite de taille de votre système, plus des paliers plus larges, chacun marqué accepté ou refusé.",
       "catches": [
-        "des erreurs d'un à la limite",
-        "Mo confondu avec Mio, soit 4,8 pour cent, assez pour laisser passer un fichier qui ne devrait pas passer",
+        "des erreurs d'une unité à la limite",
+        "Mo confondu avec Mio, un écart de près de 5 pour cent, assez pour laisser passer un fichier qui ne devrait pas passer",
         "une limite appliquée dans le navigateur et pas sur le serveur"
       ],
       "details": {
@@ -212,13 +212,13 @@
       "catches": [
         "un fichier à point-virgule lu comme une seule colonne, parce que le séparateur a été supposé au lieu d'être cherché",
         "un fichier CRLF découpé en lignes avec une ligne vide après chacune",
-        "un tableau sans en-tête dont la première ligne de données est avalée comme noms de colonnes",
+        "un tableau sans en-tête dont la première ligne de données est prise pour les noms de colonnes",
         "un import qui garde les colonnes qu'il peut afficher et abandonne le reste sans un mot",
         "un lecteur qui prend les enregistrements JSON une ligne à la fois et s'arrête au premier document indenté"
       ],
       "details": {
-        "rows": "Le nombre de lignes du tableur. Il est écrit exactement à la taille que font autant de lignes, donc le budget ci-dessus bouge avec cette valeur.",
-        "columns": "Le nombre de colonnes de chaque ligne du tableur. Lignes fois colonnes a un plafond, et le dépasser est refusé avant que rien ne soit écrit."
+        "rows": "Le nombre de lignes du tableur. Il est écrit exactement à la taille que font autant de lignes une fois empaquetées, donc le budget ci-dessus change avec ce nombre.",
+        "columns": "Le nombre de colonnes de chaque ligne du tableur. Le nombre de lignes fois le nombre de colonnes a un plafond, et le dépasser est refusé avant que rien ne soit écrit."
       }
     },
     "text-encoding": {
@@ -227,7 +227,7 @@
       "pageTitle": "Fichiers de test d'encodage de texte - UTF-8, UTF-16, BOM, CRLF",
       "description": "Le même texte en UTF-8, UTF-16LE et UTF-16BE, avec et sans BOM, et des fins de ligne CR LF et LF, pour tester le décodage d'un lecteur.",
       "catches": [
-        "un lecteur qui suppose de l'UTF-8 et montre un fichier UTF-16 avec un caractère sur trois, ou en rangées de carrés",
+        "un lecteur qui suppose de l'UTF-8 et montre un fichier UTF-16 avec des trous entre les lettres, ou en rangées de carrés",
         "une marque d'ordre des octets lue comme du contenu, si bien que le premier champ d'un import commence par trois caractères parasites",
         "un importeur qui devine l'encodage d'après les premiers octets et devine autrement pour un fichier plus long",
         "un fichier CRLF découpé en lignes avec une ligne vide après chacune, ou un retour chariot resté dans le dernier champ"
@@ -248,14 +248,14 @@
         "un formulaire qui lit tout le corps en mémoire avant de regarder sa taille",
         "un envoi nommé PHOTO.JPG refusé là où photo.jpg est accepté, ou l'inverse",
         "un nom avec des espaces, des parenthèses ou des caractères hors ASCII écrit sur le disque tel quel",
-        "un nom contenant un chemin, comme ../, utilisé tel quel, si bien que le fichier est écrit hors du répertoire d'envoi"
+        "un nom contenant un chemin, comme ../, utilisé tel quel, si bien que le fichier est écrit hors du dossier d'envoi"
       ],
       "details": {
         "limit": "La limite de taille que déclare votre formulaire d'envoi. Ce jeu fait un pas de chaque côté - pour un fichier à chaque distance, lancez le préréglage size-boundaries.",
-        "allow": "Les types que votre formulaire doit accepter. Chacun devient un vrai fichier de ce type, et ils forment le témoin positif de tout le jeu.",
-        "deny": "Les extensions que votre formulaire doit refuser. Une extension pour laquelle cette version n'a pas de format reçoit quand même un fichier à ce nom, contenant du texte brut.",
-        "far-over": "Jusqu'où le grand fichier dépasse la limite. Désactivez-le là où écrire plusieurs fois la limite ne vaut pas le disque.",
-        "bulk": "Le nombre de fichiers de l'envoi en masse. Zéro retire complètement ce groupe du jeu."
+        "allow": "Les types que votre formulaire doit accepter. Chacun devient un vrai fichier de ce type, et le formulaire devrait tous les accepter.",
+        "deny": "Les extensions que votre formulaire doit refuser. Une extension pour laquelle ce programme n'a pas de format reçoit quand même un fichier qui finit par elle et contient du texte brut.",
+        "far-over": "Jusqu'où le grand fichier dépasse la limite. Désactivez ce réglage là où écrire plusieurs fois la limite ne vaut pas la place sur le disque.",
+        "bulk": "Le nombre de fichiers de l'envoi en masse. 0 laisse ce groupe hors du jeu."
       }
     },
     "picture-sizes": {
@@ -296,18 +296,18 @@
       "pageTitle": "Requêtes de test pour les limites d'envoi - taille de requête, taille de fichier et nombre de fichiers",
       "description": "Des corps de requête exactement aux limites d'envoi de votre serveur et juste au-delà - pour la requête entière, un fichier et le nombre de fichiers - envoyés comme formulaire ou comme JSON avec le fichier en base64. Le jeu part des valeurs par défaut de nginx, PHP, Spring ou ASP.NET.",
       "catches": [
-        "des erreurs d'un à chaque limite",
+        "des erreurs d'une unité à chaque limite",
         "une limite qui compte le fichier et non la requête entière, si bien qu'un formulaire juste au-dessus de la limite passe",
         "une requête au-dessus de la limite transmise avec son formulaire vidé, puis gardée comme un envoi sans fichier",
-        "un fichier au-dessus de la limite de fichier transmis avec, à côté, une erreur que le code ne vérifie jamais",
+        "un fichier au-dessus de la limite par fichier transmis avec une erreur que le code ne vérifie jamais",
         "une limite vérifiée sur le fichier décodé, si bien qu'un corps JSON avec le fichier en base64 passe au-dessus de la limite",
-        "des fichiers au-delà de la limite de nombre écartés sans un mot, si bien qu'il reste moins de fichiers qu'il n'en a été envoyé"
+        "des fichiers au-delà de la limite de nombre écartés sans un mot, si bien qu'il en reste moins qu'il n'en a été envoyé"
       ],
       "details": {
         "stack": "Le serveur sur lequel tourne votre API. Le jeu part des limites qu'a ce serveur quand personne ne les a changées, et les trois réglages ci-dessous remplacent n'importe laquelle d'entre elles.",
         "body-limit": "La plus grande requête que votre serveur accepte, le formulaire et ses fichiers ensemble. Laissez vide pour la valeur par défaut du serveur choisi.",
         "file-limit": "Le plus grand fichier seul que votre serveur accepte. Laissez vide pour la valeur par défaut du serveur choisi, ou pour aucune limite de ce genre là où le serveur n'en a pas.",
-        "max-files": "Combien de fichiers votre serveur accepte dans une requête. Laissez vide pour la valeur par défaut du serveur choisi. Zéro signifie aucune limite de ce genre, et laisse ces fichiers hors du jeu.",
+        "max-files": "Combien de fichiers votre serveur accepte dans une requête. Laissez vide pour la valeur par défaut du serveur choisi. 0 signifie aucune limite de ce genre, et laisse ces fichiers hors du jeu.",
         "format": "Le type de fichier dans les requêtes. Les requêtes sont des formulaires, et pour nginx et ASP.NET aussi des corps JSON."
       }
     }

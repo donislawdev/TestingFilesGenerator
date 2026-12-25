@@ -167,9 +167,9 @@
   <h2>Nó thường tìm thấy gì?</h2>
   <ul class="ticks">
     <li>tệp hợp lệ bị từ chối vì quá nhỏ, khi bước kiểm tra đếm byte thay vì đọc chúng</li>
-    <li>tệp rỗng làm trình đọc sập thay vì được báo cáo</li>
-    <li>ảnh rộng một pixel chia cho không trên đường tạo ảnh thu nhỏ</li>
-    <li>bộ lưu trữ đọc không byte như một lần tải lên thất bại và cứ thử lại mãi</li>
+    <li>tệp rỗng làm trình đọc sập thay vì được báo lỗi</li>
+    <li>ảnh rộng một pixel khiến mã tạo hình thu nhỏ chia cho không</li>
+    <li>bộ lưu trữ hiểu không byte là một lần tải lên thất bại và cứ thử lại mãi</li>
   </ul>
 </section>
 
@@ -213,7 +213,7 @@
           <td><code>--formats</code></td>
           <td>các id định dạng cách nhau bằng dấu phẩy, hoặc <code>all</code></td>
           <td><code>all</code></td>
-          <td>Bộ được dựng từ những định dạng nào. Để <code>all</code> cho mọi định dạng của bản dựng này, hoặc nêu những định dạng hệ thống của bạn chấp nhận.</td>
+          <td>Bộ được dựng từ những định dạng nào. Để <code>all</code> cho mọi định dạng mà chương trình này có, hoặc nêu những định dạng hệ thống của bạn chấp nhận.</td>
         </tr>
       </tbody>
     </table>

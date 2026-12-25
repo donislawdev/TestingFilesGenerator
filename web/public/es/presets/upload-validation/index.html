@@ -173,7 +173,7 @@
     <li>un formulario que lee todo el cuerpo en memoria antes de mirar su tamaño</li>
     <li>una subida llamada PHOTO.JPG rechazada donde photo.jpg se acepta, o al revés</li>
     <li>un nombre con espacios, paréntesis o caracteres fuera de ASCII escrito en disco sin cambios</li>
-    <li>un nombre con una ruta dentro, como ../, usado tal cual, de modo que el archivo se escribe fuera del directorio de subida</li>
+    <li>un nombre con una ruta dentro, como ../, usado tal cual, de modo que el archivo se escribe fuera de la carpeta de subida</li>
   </ul>
 </section>
 
@@ -224,25 +224,25 @@
           <td><code>--allow</code></td>
           <td>ids de formato separados por comas</td>
           <td><code>jpg,png,pdf</code></td>
-          <td>Qué tipos debe aceptar tu formulario. Cada uno se convierte en un archivo real de ese tipo, y son el control positivo de todo el conjunto.</td>
+          <td>Qué tipos debe aceptar tu formulario. Cada uno se convierte en un archivo real de ese tipo, y el formulario debería aceptarlos todos.</td>
         </tr>
         <tr>
           <td><code>--deny</code></td>
           <td>extensiones separadas por comas</td>
           <td><code>svg,html,exe,sh</code></td>
-          <td>Qué extensiones debe rechazar tu formulario. Una extensión para la que esta versión no tiene formato recibe igualmente un archivo con ese nombre, con texto plano.</td>
+          <td>Qué extensiones debe rechazar tu formulario. Una extensión para la que este programa no tiene formato recibe igualmente un archivo que termina en ella y contiene texto plano.</td>
         </tr>
         <tr>
           <td><code>--far-over</code></td>
           <td><code>10x</code>, <code>2x</code>, <code>off</code></td>
           <td><code>2x</code></td>
-          <td>Cuánto se pasa del límite el único archivo grande. Desactívalo donde escribir varias veces el límite no compense el disco.</td>
+          <td>Cuánto se pasa del límite el único archivo grande. Desactívalo donde escribir varias veces el límite no compense el espacio en disco.</td>
         </tr>
         <tr>
           <td><code>--bulk</code></td>
           <td>0 - 10000 archivos</td>
           <td><code>50</code></td>
-          <td>Cuántos archivos contiene la subida masiva. Cero deja ese grupo fuera del conjunto por completo.</td>
+          <td>Cuántos archivos contiene la subida masiva. 0 deja ese grupo fuera del conjunto.</td>
         </tr>
       </tbody>
     </table>

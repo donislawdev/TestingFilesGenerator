@@ -122,18 +122,27 @@ func TestTheWindowSaysNoWordOfTheRecipe(t *testing.T) {
 		if tag == text.English {
 			continue
 		}
+		theFiles := 0
 		for _, id := range sortedIDs(sentences) {
-			if _, fileOnly := notOnAScreen[id]; fileOnly {
-				continue
-			}
+			_, fileOnly := notOnAScreen[id]
 			for form, said := range entries[id] {
 				if form == "hash" || form == "description" {
 					continue
 				}
-				if found := words.in(said, tag); len(found) > 0 {
+				found := words.in(said, tag)
+				if fileOnly {
+					theFiles += len(found)
+				} else if len(found) > 0 {
 					t.Errorf("%s %s (%s) says %q, which carries %v", tag, id, form, said, found)
 				}
 			}
+		}
+		// The sentences only a recipe file brings about do speak of a recipe,
+		// so a language in which none of them is caught has the wrong words
+		// written for it below, or none.
+		if theFiles < 10 {
+			t.Errorf("%s: the words of a recipe were found %d time(s) in the sentences about the file itself, "+
+				"so a sentence of the window carrying one would pass - see recipeWordsIn", tag, theFiles)
 		}
 	}
 }
@@ -368,26 +377,45 @@ func recipeWordsOf(t *testing.T) recipeWords {
 		quoted = append(quoted, regexp.QuoteMeta(k))
 	}
 	sort.Slice(quoted, func(i, j int) bool { return len(quoted[i]) > len(quoted[j]) })
+	inEach := map[string][]*regexp.Regexp{}
+	for tag, patterns := range recipeWordsIn {
+		for _, p := range patterns {
+			inEach[tag] = append(inEach[tag], regexp.MustCompile(p))
+		}
+	}
 	return recipeWords{
 		keyed:  regexp.MustCompile(`\b(` + strings.Join(quoted, "|") + `)(?:: |=)(\S+)`),
 		values: values,
-		words: map[string][]*regexp.Regexp{
-			"*": {regexp.MustCompile(`\btfg\b`)},
-			text.English: {
-				regexp.MustCompile(`(?i)\btargets?\b`),
-				regexp.MustCompile(`(?i)\brecipes?\b`),
-				regexp.MustCompile(`(?i)\bthe line\b|\b(remove|leave) the \w+ line\b`),
-				regexp.MustCompile(`(?i)\bdry[ -]run\b`),
-			},
-			// Go's \b is a boundary of ASCII words, and these end in a letter
-			// outside it.
-			"pl": {
-				regexp.MustCompile(`(?i)\bprzepis\p{L}*`),
-				regexp.MustCompile(`(?i)\b(usuń|pomiń) (ten |tę )?(wiersz|linię)`),
-				regexp.MustCompile(`(?i)\bprzebieg\p{L}* próbn`),
-			},
-		},
+		words:  inEach,
 	}
+}
+
+// recipeWordsIn is the words themselves, by language: what it calls a recipe,
+// and a line of the file taken out. "*" is asked in every language.
+//
+// Go's \b is a boundary of ASCII words, so a word ending or beginning in a
+// letter outside it is written without one.
+var recipeWordsIn = map[string][]string{
+	"*":          {`\btfg\b`},
+	text.English: {`(?i)\btargets?\b`, `(?i)\brecipes?\b`, `(?i)\bthe line\b|\b(remove|leave) the \w+ line\b`, `(?i)\bdry[ -]run\b`},
+	"cs":         {`(?i)recept`, `(?i)(odstraňte|smažte|vynechte) (tento |ten )?řádek`},
+	"de":         {`(?i)rezept`, `(?i)(entferne|lösche) (die|diese) Zeile`},
+	"es":         {`(?i)receta`, `(?i)(quita|elimina|borra) (la|esta) línea`},
+	"fr":         {`(?i)recette`, `(?i)(supprimez|retirez) (la|cette) ligne`},
+	"id":         {`(?i)resep`, `(?i)hapus baris`},
+	"it":         {`(?i)ricett`, `(?i)(rimuovi|togli|elimina) (la|questa) riga`},
+	"ja":         {`レシピ`, `行を(削除|取り除|消)`},
+	"ko":         {`레시피`, `(줄|행)을 (지우|삭제|제거)`},
+	"nl":         {`(?i)recept`, `(?i)verwijder (de|deze) regel`},
+	"pl":         {`(?i)\bprzepis\p{L}*`, `(?i)\b(usuń|pomiń) (ten |tę )?(wiersz|linię)`, `(?i)\bprzebieg\p{L}* próbn`},
+	"pt-BR":      {`(?i)receita`, `(?i)(remova|retire|apague|exclua) (a|esta|essa) linha`},
+	"ro":         {`(?i)rețet`, `(?i)(elimină|șterge) (rândul|linia)`},
+	"ru":         {`(?i)рецепт`, `(?i)(удалите|уберите) (эту )?строку`},
+	"tr":         {`(?i)tarif`, `(?i)satırı (kaldır|sil|çıkar)`},
+	"uk":         {`(?i)рецепт`, `(?i)(видаліть|вилучіть|приберіть) (цей )?рядок`},
+	"vi":         {`(?i)công thức`, `(?i)(xóa|bỏ) dòng`},
+	"zh-Hans":    {`配方`, `(删除|删掉|去掉|移除)(该|这一?)?行`},
+	"zh-Hant":    {`配方`, `(刪除|刪掉|去掉|移除)(該|這一?)?行`},
 }
 
 // standsWhole is whether phrase stands in layout with no letter or digit right

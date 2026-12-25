@@ -169,7 +169,7 @@
     <li>lỗi lệch một ở mỗi giới hạn</li>
     <li>giới hạn chỉ tính tệp chứ không tính cả yêu cầu, nên biểu mẫu vượt giới hạn một chút vẫn lọt qua</li>
     <li>yêu cầu vượt giới hạn được chuyển tiếp với biểu mẫu trống và được lưu như một lần tải lên không có tệp</li>
-    <li>tệp vượt giới hạn tệp được chuyển tiếp kèm một lỗi bên cạnh mà mã không bao giờ kiểm tra</li>
+    <li>tệp vượt giới hạn tệp được chuyển tiếp kèm một lỗi mà mã không bao giờ kiểm tra</li>
     <li>giới hạn được kiểm tra trên tệp đã giải mã, nên thân JSON chứa tệp ở dạng base64 vượt giới hạn vẫn lọt qua</li>
     <li>các tệp vượt giới hạn số lượng bị bỏ đi mà không báo gì, nên số tệp được giữ ít hơn số đã gửi</li>
   </ul>
@@ -233,7 +233,7 @@
           <td><code>--max-files</code></td>
           <td>0 - 9998 tệp</td>
           <td><code></code></td>
-          <td>Số tệp máy chủ của bạn nhận trong một yêu cầu. Để trống để dùng giá trị mặc định của máy chủ đã chọn. Số không nghĩa là không có giới hạn này, và các tệp đó bị loại khỏi bộ.</td>
+          <td>Máy chủ của bạn nhận bao nhiêu tệp trong một yêu cầu. Để trống để dùng giá trị mặc định của máy chủ đã chọn. 0 nghĩa là không có giới hạn này, và các tệp đó bị loại khỏi bộ.</td>
         </tr>
         <tr>
           <td><code>--format</code></td>

@@ -170,11 +170,11 @@
       "catches": [
         "un file valido respinto perché troppo piccolo, quando il controllo conta i byte invece di leggerli",
         "un file vuoto che manda in crash il lettore invece di essere segnalato",
-        "un'immagine larga un pixel che divide per zero lungo la strada verso la miniatura",
+        "un'immagine larga un pixel che fa dividere per zero il codice delle miniature",
         "uno storage che legge zero byte come un upload fallito e continua a riprovare"
       ],
       "details": {
-        "formats": "Da quali formati è composto il set. Lascia `all` per tutti i formati di questa versione, oppure indica quelli che il tuo sistema accetta."
+        "formats": "Da quali formati è composto il set. Lascia `all` per tutti i formati di questo programma, oppure indica quelli che il tuo sistema accetta."
       }
     },
     "filename-handling": {
@@ -196,7 +196,7 @@
       "description": "File un byte sotto, esattamente al limite e un byte sopra il limite dichiarato dal tuo sistema, più passi più ampi ai due lati, ognuno marcato se va accettato.",
       "catches": [
         "errori di uno in più o in meno al limite",
-        "MB confuso con MiB, che fa il 4,8 per cento e basta a far passare un file che non dovrebbe passare",
+        "MB confuso con MiB, una differenza di quasi il 5 per cento che basta a far passare un file che non dovrebbe passare",
         "un limite applicato nel browser e non sul server"
       ],
       "details": {
@@ -212,13 +212,13 @@
       "catches": [
         "un file con punto e virgola letto come una sola colonna, perché il delimitatore è stato dato per scontato invece di cercarlo",
         "un file CRLF diviso in righe con una riga vuota dopo ciascuna",
-        "una tabella senza intestazione la cui prima riga di dati viene mangiata come nomi di colonna",
+        "una tabella senza intestazione la cui prima riga di dati viene presa per i nomi delle colonne",
         "un'importazione che tiene le colonne che sa mostrare e scarta il resto senza dire nulla",
         "un lettore che prende i record JSON una riga alla volta e si ferma al primo documento indentato"
       ],
       "details": {
-        "rows": "Quante righe contiene il foglio di calcolo. Viene scritto esattamente alla dimensione che occupano tante righe, quindi il budget qui sopra si sposta con questo valore.",
-        "columns": "Quante colonne ha ogni riga del foglio di calcolo. Righe per colonne ha un tetto, e chiedere oltre viene rifiutato prima di scrivere qualsiasi cosa."
+        "rows": "Quante righe contiene il foglio di calcolo. Viene scritto esattamente alla dimensione che occupano tante righe, quindi il budget qui sopra cambia con questo valore.",
+        "columns": "Quante colonne ha ogni riga del foglio di calcolo. C'è un limite massimo per righe per colonne, e una richiesta più grande viene rifiutata prima di scrivere qualsiasi cosa."
       }
     },
     "text-encoding": {
@@ -227,7 +227,7 @@
       "pageTitle": "File di test per la codifica del testo - UTF-8, UTF-16, BOM, CRLF",
       "description": "Lo stesso testo in UTF-8, UTF-16LE e UTF-16BE, con e senza byte order mark, e fine riga CR LF e LF, per testare come un lettore decodifica il testo.",
       "catches": [
-        "un lettore che presume UTF-8 e mostra un file UTF-16 con un carattere ogni tre, o come file di quadratini",
+        "un lettore che presume UTF-8 e mostra un file UTF-16 con spazi vuoti tra le lettere, o come file di quadratini",
         "un byte order mark letto come contenuto, così il primo campo di un'importazione inizia con tre caratteri estranei",
         "un importatore che indovina la codifica dai primi byte e indovina in modo diverso con un file più lungo",
         "un file CRLF diviso in righe con una riga vuota dopo ciascuna, o un ritorno a capo rimasto nell'ultimo campo"
@@ -248,14 +248,14 @@
         "un modulo che legge l'intero corpo in memoria prima di guardare quanto è grande",
         "un upload chiamato PHOTO.JPG respinto dove photo.jpg viene accettato, o il contrario",
         "un nome con spazi, parentesi o caratteri fuori dall'ASCII scritto su disco senza modifiche",
-        "un nome con un percorso al suo interno, come ../, usato così com'è, per cui il file viene scritto fuori dalla directory di upload"
+        "un nome con un percorso al suo interno, come ../, usato così com'è, per cui il file viene scritto fuori dalla cartella di upload"
       ],
       "details": {
         "limit": "Il limite di dimensione dichiarato dal tuo modulo di upload. Questo set fa un passo per lato - per un file a ogni distanza, esegui il preset size-boundaries.",
-        "allow": "Quali tipi il tuo modulo deve accettare. Ognuno diventa un file reale di quel tipo, e sono il controllo positivo dell'intero set.",
-        "deny": "Quali estensioni il tuo modulo deve respingere. Un'estensione per cui questa versione non ha un formato riceve comunque un file con quel nome, contenente testo semplice.",
-        "far-over": "Quanto oltre il limite arriva l'unico file grande. Disattivalo dove scrivere diverse volte il limite non vale il disco.",
-        "bulk": "Quanti file contiene l'upload di massa. Zero lascia del tutto fuori dal set quel gruppo."
+        "allow": "Quali tipi il tuo modulo dovrebbe accettare. Ognuno diventa un file reale di quel tipo, e il modulo dovrebbe accettarli tutti.",
+        "deny": "Quali estensioni il tuo modulo dovrebbe respingere. Un'estensione per cui questo programma non ha un formato riceve comunque un file che finisce così, contenente testo semplice.",
+        "far-over": "Quanto oltre il limite arriva l'unico file grande. Disattivalo dove scrivere diverse volte il limite non vale lo spazio su disco.",
+        "bulk": "Quanti file contiene l'upload di massa. 0 lascia quel gruppo fuori dal set."
       }
     },
     "picture-sizes": {
@@ -267,11 +267,11 @@
         "un limite di larghezza o di altezza pensato per una forma che ne rifiuta un'altra, come uno sfondo del profilo largo 1584 px",
         "una miniatura tagliata o schiacciata perché il codice si aspetta un'immagine orizzontale e ne arriva una verticale",
         "un'immagine di altezza dispari, come 1200 x 627, rifiutata da un passaggio che accetta solo dimensioni pari",
-        "un'immagine 4K che esaurisce tempo o memoria mentre diventa una miniatura, anche se il file è piccolo"
+        "un'immagine 4K che esaurisce il tempo o la memoria mentre diventa una miniatura, anche se il file è piccolo"
       ],
       "details": {
         "groups": "Quali dimensioni contiene il set: `screens` per le dimensioni degli schermi, `avatars` per le foto profilo e `social` per copertine, banner, post e miniature. Lascia `all` per averle tutte.",
-        "content": "Cosa mostra l'immagine. Un'immagine di prova serve a controllare come viene letto un file. Un segnaposto è un colore uniforme con un testo al centro, per impaginare prima che esistano le immagini vere."
+        "content": "Che cosa mostra l'immagine. Un'immagine di prova serve a controllare come viene letto un file. Un segnaposto è un colore uniforme con un testo al centro, per impaginare prima che esistano le immagini vere."
       }
     },
     "pdf-intake": {
@@ -283,7 +283,7 @@
         "una scansione senza testo selezionabile, salvata come documento vuoto o rifiutata come illeggibile",
         "una pagina che il documento chiede di ruotare mostrata dritta, o una pagina orizzontale tagliata alla larghezza di una verticale",
         "un documento protetto che manda in errore l'estrazione del testo invece di essere rifiutato con un motivo",
-        "un caricamento interrotto da una connessione caduta, salvato come se fosse completo",
+        "un upload interrotto da una connessione caduta, salvato come se fosse completo",
         "un documento lungo che fa scadere l'anteprima, o di cui si tengono solo le prime pagine"
       ],
       "details": {
@@ -291,7 +291,7 @@
       }
     },
     "server-limits": {
-      "question": "Il mio server rifiuta una richiesta appena supera il suo limite, e conta anche il modulo attorno al file?",
+      "question": "Il mio server rifiuta una richiesta appena supera il suo limite, e conta anche il modulo intorno al file?",
       "title": "Limiti del server",
       "pageTitle": "Richieste di test per i limiti di upload - dimensione della richiesta, del file e numero di file",
       "description": "Corpi di richiesta esattamente ai limiti di upload del tuo server e appena oltre - per la richiesta intera, un file e il numero di file - inviati come modulo o come JSON con il file in base64. Parte dai valori predefiniti di nginx, PHP, Spring o ASP.NET.",
@@ -299,15 +299,15 @@
         "errori di uno in più o in meno a ogni limite",
         "un limite che conta il file e non l'intera richiesta, così un modulo appena oltre il limite passa",
         "una richiesta oltre il limite passata avanti con il modulo svuotato e salvata come un upload senza file",
-        "un file oltre il limite del file passato avanti con un errore accanto che il codice non controlla mai",
+        "un file oltre il limite per file passato avanti insieme a un errore che il codice non controlla mai",
         "un limite controllato sul file decodificato, così un corpo JSON con il file in base64 passa oltre il limite",
         "file oltre il limite di numero scartati senza avviso, così se ne conservano meno di quanti ne sono stati inviati"
       ],
       "details": {
-        "stack": "Il server su cui gira la tua API. Il set parte dai limiti che quel server ha quando nessuno li ha cambiati, e le tre impostazioni qui sotto sostituiscono uno qualsiasi di essi.",
-        "body-limit": "La richiesta più grande che il tuo server accetta, modulo e file insieme. Lascialo vuoto per il valore predefinito del server scelto.",
-        "file-limit": "Il singolo file più grande che il tuo server accetta. Lascialo vuoto per il valore predefinito del server scelto, o per nessun limite del genere dove il server non ne ha.",
-        "max-files": "Quanti file il tuo server accetta in una richiesta. Lascialo vuoto per il valore predefinito del server scelto. Zero significa nessun limite del genere, e lascia quei file fuori dal set.",
+        "stack": "Il server su cui gira la tua API. Il set parte dai limiti che quel server ha quando nessuno li ha cambiati, e le tre impostazioni qui sotto possono sostituirli.",
+        "body-limit": "La richiesta più grande che il tuo server accetta, modulo e file insieme. Lascia vuoto per il valore predefinito del server scelto.",
+        "file-limit": "Il singolo file più grande che il tuo server accetta. Lascia vuoto per il valore predefinito del server scelto, o per nessun limite del genere dove il server non ne ha.",
+        "max-files": "Quanti file il tuo server accetta in una richiesta. Lascia vuoto per il valore predefinito del server scelto. 0 significa nessun limite del genere, e lascia quei file fuori dal set.",
         "format": "Il tipo di file dentro le richieste. Le richieste sono moduli, e per nginx e ASP.NET anche corpi JSON."
       }
     }

@@ -163,18 +163,18 @@
   },
   "presets": {
     "empty-and-minimal": {
-      "question": "Trece un fișier valid, cât de mic permite formatul?",
+      "question": "Trece un fișier valid și atât de mic cât permite formatul?",
       "title": "Gol și minimal",
       "pageTitle": "Cele mai mici fișiere de test valide și goale, în fiecare format",
       "description": "Cel mai mic fișier valid scris în fiecare dintre cele {{ .Facts.FormatCount }} formate, plus un fișier gol acolo unde formatul permite, fiecare cu reacția așteptată.",
       "catches": [
-        "un fișier valid respins pentru că e prea mic, când verificarea numără octeți în loc să îi citească",
+        "un fișier valid respins pentru că este prea mic, acolo unde verificarea numără octeții în loc să îi citească",
         "un fișier gol care prăbușește cititorul în loc să fie raportat",
-        "o imagine lată de un pixel care împarte la zero pe drumul spre miniatură",
-        "un depozit care citește zero octeți ca pe o încărcare eșuată și tot reîncearcă"
+        "o imagine lată de un pixel din cauza căreia codul pentru miniaturi împarte la zero",
+        "un spațiu de stocare care ia zero octeți drept o încărcare eșuată și tot reîncearcă"
       ],
       "details": {
-        "formats": "Din ce formate este alcătuit setul. Lasă `all` pentru toate formatele acestei versiuni sau numește-le pe cele pe care le acceptă sistemul tău."
+        "formats": "Din ce formate este construit setul. Lasă `all` pentru toate formatele acestui program sau numește-le pe cele acceptate de sistemul tău."
       }
     },
     "filename-handling": {
@@ -185,7 +185,7 @@
       "catches": [
         "un nume care arată ca altul pe ecran, într-un jurnal sau într-o listă",
         "un nume tăiat, scurtat sau rescris între încărcare și stocare",
-        "o limită de lungime numărată în caractere acolo unde depozitul numără octeți"
+        "o limită de lungime numărată în caractere acolo unde stocarea numără octeți"
       ],
       "details": {}
     },
@@ -196,29 +196,29 @@
       "description": "Fișiere cu un octet sub, exact la și cu un octet peste limita declarată de sistemul tău, plus trepte mai largi de ambele părți, fiecare marcat dacă trebuie acceptat.",
       "catches": [
         "erori de unu în plus sau în minus la limită",
-        "MB confundat cu MiB, adică 4,8 la sută, suficient cât să treacă un fișier care n-ar trebui să treacă",
+        "MB confundat cu MiB, o diferență de aproape 5 la sută, suficientă ca să treacă un fișier care nu ar trebui să treacă",
         "o limită aplicată în browser și nu pe server"
       ],
       "details": {
-        "limit": "Limita de dimensiune declarată de sistemul tău. Tot restul se măsoară pornind de la ea.",
-        "spread": "Cât de departe să se meargă de ambele părți ale limitei, ca listă de dimensiuni."
+        "limit": "Limita de dimensiune pe care o declară sistemul tău. Tot restul se măsoară de la ea.",
+        "spread": "Cât de departe se merge de fiecare parte a limitei, ca listă de dimensiuni."
       }
     },
     "tabular-import": {
-      "question": "Supraviețuiește importul meu de tabele la ce exportă instrumentele reale?",
+      "question": "Rezistă importul meu de tabele la ce exportă instrumentele reale?",
       "title": "Import de tabele",
       "pageTitle": "Fișiere de test pentru import CSV și Excel - delimitatori",
       "description": "CSV cu alți delimitatori, sfârșituri de linie CR LF, fără antet și cu alte ghilimele, un tabel foarte lat, un registru Excel și JSON în mai multe forme.",
       "catches": [
-        "un fișier cu punct și virgulă citit ca o singură coloană, pentru că delimitatorul a fost presupus în loc să fie căutat",
-        "un fișier CRLF împărțit în rânduri cu un rând gol după fiecare",
-        "un tabel fără antet al cărui prim rând de date este înghițit drept nume de coloane",
-        "un import care păstrează coloanele pe care le poate arăta și aruncă restul fără o vorbă",
-        "un cititor care ia înregistrările JSON câte o linie și se oprește la primul document indentat"
+        "un fișier cu punct și virgulă citit ca o singură coloană, pentru că delimitatorul a fost presupus, nu căutat",
+        "un fișier CRLF împărțit în rânduri cu câte un rând gol după fiecare",
+        "un tabel fără antet al cărui prim rând de date este luat drept nume de coloane",
+        "un import care păstrează coloanele pe care le poate arăta și aruncă restul fără niciun mesaj",
+        "un cititor care ia înregistrările JSON linie cu linie și se oprește la primul document indentat"
       ],
       "details": {
-        "rows": "Câte rânduri are foaia de calcul. Se scrie exact la dimensiunea pe care o ocupă atâtea rânduri, așa că bugetul de mai sus se mută odată cu această valoare.",
-        "columns": "Câte coloane are fiecare rând al foii de calcul. Rânduri înmulțit cu coloane are un plafon, iar cererea peste el este refuzată înainte de a se scrie ceva."
+        "rows": "Câte rânduri are foaia de calcul. Se scrie exact la dimensiunea pe care o ocupă atâtea rânduri după împachetare, așa că bugetul de mai sus se schimbă odată cu ele.",
+        "columns": "Câte coloane are fiecare rând al foii de calcul. Rânduri înmulțit cu coloane are o limită de sus, iar ce trece de ea este refuzat înainte să se scrie ceva."
       }
     },
     "text-encoding": {
@@ -227,10 +227,10 @@
       "pageTitle": "Fișiere de test pentru codarea textului - UTF-8, UTF-16, BOM, CRLF",
       "description": "Același text în UTF-8, UTF-16LE și UTF-16BE, cu și fără marcă de ordine a octeților, și sfârșituri de linie CR LF și LF, pentru a testa cum decodează un cititor textul.",
       "catches": [
-        "un cititor care presupune UTF-8 și arată un fișier UTF-16 cu un caracter din trei sau ca rânduri de pătrățele",
-        "o marcă de ordine a octeților citită ca și conținut, astfel încât primul câmp al unui import începe cu trei caractere străine",
+        "un cititor care presupune UTF-8 și arată un fișier UTF-16 cu goluri între litere sau ca șiruri de pătrățele",
+        "o marcă de ordine a octeților citită drept conținut, așa că primul câmp al unui import începe cu trei caractere străine",
         "un importator care ghicește codarea din primii octeți și ghicește altfel pentru un fișier mai lung",
-        "un fișier CRLF împărțit în rânduri cu un rând gol după fiecare sau un retur de car rămas în ultimul câmp"
+        "un fișier CRLF împărțit în rânduri cu câte un rând gol după fiecare sau un retur de car rămas în ultimul câmp"
       ],
       "details": {
         "sample": "Cât de mare este fiecare fișier din set. UTF-16 stochează doi octeți pentru fiecare caracter, așa că un număr impar este refuzat."
@@ -243,19 +243,19 @@
       "description": "Fișiere pentru testarea unui formular de încărcare: tipuri permise și interzise, conținut ce nu se potrivește cu extensia, limită de dimensiune, nume ostile.",
       "catches": [
         "o limită aplicată în browser și nu pe server",
-        "un SVG sau un HTML luat drept imagine sau text simplu, o cale de a strecura un script printr-un formular",
-        "un fișier verificat după extensie și niciodată deschis, așa că un PDF numit .jpg trece",
-        "un formular care citește tot corpul în memorie înainte să vadă cât de mare e",
-        "o încărcare numită PHOTO.JPG respinsă acolo unde photo.jpg e acceptată, sau invers",
-        "un nume cu spații, paranteze sau caractere în afara ASCII scris pe disc neschimbat",
-        "un nume cu o cale în el, cum ar fi ../, folosit așa cum a venit, astfel că fișierul este scris în afara directorului de încărcare"
+        "un fișier SVG sau HTML luat drept imagine sau text simplu, ceea ce este o cale de a strecura un script printr-un formular",
+        "un fișier verificat după extensie și niciodată deschis, așa că trece un PDF cu numele .jpg",
+        "un formular care citește tot corpul în memorie înainte să vadă cât de mare este",
+        "o încărcare cu numele PHOTO.JPG respinsă acolo unde photo.jpg este acceptată, sau invers",
+        "un nume cu spații, paranteze sau caractere din afara ASCII scris pe disc neschimbat",
+        "un nume cu o cale în el, cum ar fi ../, folosit așa cum a venit, astfel că fișierul este scris în afara folderului de încărcare"
       ],
       "details": {
-        "limit": "Limita de dimensiune declarată de formularul tău de încărcare. Acest set face câte un pas de fiecare parte - pentru un fișier la orice distanță rulează presetarea size-boundaries.",
-        "allow": "Ce tipuri trebuie să accepte formularul tău. Fiecare devine un fișier real de acel tip și ele formează controlul pozitiv al întregului set.",
-        "deny": "Ce extensii trebuie să respingă formularul tău. O extensie pentru care această versiune nu are format primește totuși un fișier cu acel nume, conținând text simplu.",
-        "far-over": "Cât de mult peste limită ajunge singurul fișier mare. Oprește-l unde scrierea de mai multe ori limita nu merită discul.",
-        "bulk": "Câte fișiere conține încărcarea în masă. Zero scoate acel grup complet din set."
+        "limit": "Limita de dimensiune pe care o declară formularul tău de încărcare. Acest set face câte un pas de fiecare parte a ei - pentru câte un fișier la fiecare distanță, rulează presetarea size-boundaries.",
+        "allow": "Ce tipuri ar trebui să accepte formularul tău. Fiecare devine un fișier adevărat de acel tip, iar formularul ar trebui să le accepte pe toate.",
+        "deny": "Ce extensii ar trebui să respingă formularul tău. O extensie pentru care acest program nu are un format primește totuși un fișier care se termină cu ea și conține text simplu.",
+        "far-over": "Cât de mult trece de limită singurul fișier mare. Oprește-l acolo unde nu merită spațiul pe disc să scrii de mai multe ori limita.",
+        "bulk": "Câte fișiere conține încărcarea în masă. 0 lasă acel grup în afara setului."
       }
     },
     "picture-sizes": {
@@ -264,51 +264,51 @@
       "pageTitle": "Imagini de test la dimensiuni uzuale - ecrane și rețele sociale",
       "description": "Imagini la dimensiunile ecranelor HD, Full HD, QHD și 4K, ale fotografiilor de profil și ale copertelor, postărilor și miniaturilor cerute de rețelele sociale.",
       "catches": [
-        "o limită de lățime sau de înălțime gândită pentru o formă care respinge alta, de exemplu un fundal de profil lat de 1584 px",
-        "o miniatură tăiată sau turtită pentru că codul așteaptă o imagine orizontală și sosește una verticală",
-        "o imagine cu înălțime impară, de exemplu 1200 x 627, respinsă de un pas care acceptă doar dimensiuni pare",
+        "o limită de lățime sau de înălțime gândită pentru o formă, care respinge alta, de exemplu un fundal de profil lat de 1584 px",
+        "o miniatură tăiată sau turtită, pentru că codul așteaptă o imagine orizontală și primește una verticală",
+        "o imagine cu înălțime impară, de exemplu 1200 x 627, refuzată de un pas care acceptă numai dimensiuni pare",
         "o imagine 4K care rămâne fără timp sau fără memorie în drum spre o miniatură, deși fișierul în sine este mic"
       ],
       "details": {
-        "groups": "Ce dimensiuni conține setul: `screens` pentru dimensiunile ecranelor, `avatars` pentru fotografiile de profil și `social` pentru coperte, bannere, postări și miniaturi. Lasă `all` pentru toate.",
-        "content": "Ce arată imaginea. Un model de test servește la verificarea felului în care este citit un fișier. Un substituent este o culoare uniformă cu text în mijloc, pentru a așeza o pagină înainte să existe imaginile reale."
+        "groups": "Ce dimensiuni conține setul: `screens` pentru dimensiunile ecranelor, `avatars` pentru imagini de profil și `social` pentru coperte, bannere, postări și miniaturi. Lasă `all` pentru toate.",
+        "content": "Ce arată imaginea. Un model de test servește la verificarea felului în care este citit un fișier. Un substituent este o culoare uniformă cu text în mijloc, pentru așezarea unei pagini înainte să existe imaginile reale."
       }
     },
     "pdf-intake": {
       "question": "Se descurcă sistemul meu cu PDF-urile pe care oamenii le trimit cu adevărat?",
-      "title": "Primire PDF",
+      "title": "Primirea PDF-urilor",
       "pageTitle": "Fișiere PDF de test - scanări, formulare, blocate și corupte",
       "description": "PDF-uri așa cum le trimit oamenii: de la o pagină la 500, cu o scanare, un formular, o pagină rotită, un atașament, două blocate și șapte deteriorate, fiecare cu ce ar trebui să se întâmple.",
       "catches": [
-        "o scanare fără text de selectat, salvată ca document gol sau respinsă ca ilizibilă",
-        "o pagină pe care documentul cere să fie rotită afișată dreaptă, sau o pagină orizontală tăiată la lățimea uneia verticale",
-        "un document blocat care strică extragerea textului în loc să fie respins cu un motiv",
-        "o încărcare întreruptă de o conexiune căzută, salvată ca și cum ar fi întreagă",
-        "un document lung care depășește timpul previzualizării, sau din care se păstrează doar primele pagini"
+        "o scanare fără text de selectat, stocată ca document gol sau refuzată ca ilizibilă",
+        "o pagină pe care documentul cere să fie rotită, afișată nerotită, sau o pagină orizontală tăiată la lățimea uneia verticale",
+        "un document blocat care strică extragerea textului în loc să fie refuzat cu un motiv",
+        "o încărcare întreruptă de o conexiune căzută, stocată ca și cum ar fi întreagă",
+        "un document lung care depășește timpul previzualizării sau din care se păstrează primele pagini, iar restul se pierde"
       ],
       "details": {
-        "pages": "Câte pagini are documentul lung. Numele fișierului poartă numărul, iar bugetul de mai sus se schimbă odată cu el."
+        "pages": "Câte pagini are documentul lung. Numele fișierului lui conține numărul, iar bugetul de mai sus se schimbă odată cu el."
       }
     },
     "server-limits": {
-      "question": "Îmi refuză serverul o cerere imediat ce depășește limita lui, și numără și formularul din jurul fișierului?",
+      "question": "Refuză serverul meu o cerere acolo unde spune limita lui și numără și formularul din jurul fișierului?",
       "title": "Limitele serverului",
       "pageTitle": "Cereri de test pentru limitele de încărcare - dimensiunea cererii, a fișierului și numărul de fișiere",
       "description": "Corpuri de cerere exact la limitele de încărcare ale serverului tău și imediat peste ele - pentru cererea întreagă, un fișier și numărul de fișiere - trimise ca formular sau ca JSON cu fișierul în base64. Pornește de la valorile implicite din nginx, PHP, Spring sau ASP.NET.",
       "catches": [
         "erori de unu în plus sau în minus la fiecare limită",
-        "o limită care numără fișierul și nu cererea întreagă, așa că un formular puțin peste limită trece",
+        "o limită care numără fișierul, nu întreaga cerere, așa că trece un formular puțin peste limită",
         "o cerere peste limită transmisă mai departe cu formularul golit și păstrată ca o încărcare fără fișier",
-        "un fișier peste limita de fișier transmis mai departe cu o eroare alături pe care codul n-o verifică niciodată",
-        "o limită verificată pe fișierul decodat, așa că un corp JSON cu fișierul în base64 trece peste limită",
-        "fișiere peste limita de număr aruncate fără niciun avertisment, așa că rămân mai puține fișiere decât s-au trimis"
+        "un fișier peste limita de fișier transmis mai departe împreună cu o eroare pe care codul nu o verifică niciodată",
+        "o limită verificată pe fișierul decodat, așa că trece peste limită un corp JSON cu fișierul în base64",
+        "fișiere peste limita de număr aruncate fără niciun mesaj, așa că se păstrează mai puține fișiere decât s-au trimis"
       ],
       "details": {
-        "stack": "Serverul pe care rulează API-ul tău. Setul pornește de la limitele pe care serverul le are când nimeni nu le-a schimbat, iar cele trei setări de mai jos înlocuiesc oricare dintre ele.",
-        "body-limit": "Cea mai mare cerere pe care o acceptă serverul tău, formularul împreună cu fișierele. Lasă gol pentru valoarea implicită a serverului ales.",
-        "file-limit": "Cel mai mare fișier individual pe care îl acceptă serverul tău. Lasă gol pentru valoarea implicită a serverului ales, sau pentru nicio astfel de limită acolo unde serverul nu are una.",
-        "max-files": "Câte fișiere acceptă serverul tău într-o cerere. Lasă gol pentru valoarea implicită a serverului ales. Zero înseamnă nicio astfel de limită și lasă acele fișiere în afara setului.",
-        "format": "Tipul de fișier din cereri. Cererile sunt formulare, iar pentru nginx și ASP.NET și corpuri JSON."
+        "stack": "Serverul pe care rulează API-ul tău. Setul pornește de la limitele pe care le are acel server când nu le-a schimbat nimeni, iar cele trei setări de mai jos înlocuiesc oricare dintre ele.",
+        "body-limit": "Cea mai mare cerere pe care o acceptă serverul tău, formularul împreună cu fișierele lui. Lasă gol pentru valoarea implicită a serverului ales.",
+        "file-limit": "Cel mai mare fișier individual pe care îl acceptă serverul tău. Lasă gol pentru valoarea implicită a serverului ales sau pentru nicio astfel de limită, acolo unde serverul nu are una.",
+        "max-files": "Câte fișiere acceptă serverul tău într-o cerere. Lasă gol pentru valoarea implicită a serverului ales. 0 înseamnă nicio astfel de limită și lasă acele fișiere în afara setului.",
+        "format": "Felul fișierului din cereri. Cererile sunt formulare, iar pentru nginx și ASP.NET și corpuri JSON."
       }
     }
   },

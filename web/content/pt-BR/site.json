@@ -169,12 +169,12 @@
       "description": "O menor arquivo válido que a ferramenta escreve em cada um dos seus {{ .Facts.FormatCount }} formatos, mais um arquivo vazio onde o formato permite, cada um com a reação esperada.",
       "catches": [
         "um arquivo válido recusado por ser pequeno demais, porque a verificação conta bytes em vez de lê-los",
-        "um arquivo vazio que derruba o leitor em vez de ser reportado",
-        "uma imagem de um pixel de largura que divide por zero a caminho da miniatura",
-        "um armazenamento que lê zero byte como upload com falha e fica tentando de novo"
+        "um arquivo vazio que derruba o leitor em vez de ser relatado",
+        "uma imagem de um pixel de largura que faz o código das miniaturas dividir por zero",
+        "um armazenamento que lê zero byte como um upload que falhou e fica tentando de novo"
       ],
       "details": {
-        "formats": "De quais formatos o conjunto é feito. Deixe em `all` para todos os formatos desta versão, ou nomeie os que o seu sistema aceita."
+        "formats": "De quais formatos o conjunto é feito. Deixe em `all` para todos os formatos deste programa, ou informe os que o seu sistema aceita."
       }
     },
     "filename-handling": {
@@ -185,7 +185,7 @@
       "catches": [
         "um nome que parece outro na tela, em um log ou em uma lista",
         "um nome cortado, aparado ou reescrito entre o upload e o armazenamento",
-        "um limite de tamanho contado em caracteres onde o armazenamento conta bytes"
+        "um limite de comprimento contado em caracteres onde o armazenamento conta bytes"
       ],
       "details": {}
     },
@@ -196,7 +196,7 @@
       "description": "Arquivos um byte abaixo, exatamente no e um byte acima do limite que seu sistema declara, mais degraus maiores dos dois lados, cada um marcado se deve ser aceito.",
       "catches": [
         "erros de um a mais ou a menos no limite",
-        "MB confundido com MiB, que dá 4,8 por cento e basta para deixar passar um arquivo que não deveria passar",
+        "MB confundido com MiB, uma diferença de quase 5 por cento que basta para deixar passar um arquivo que não deveria passar",
         "um limite aplicado no navegador e não no servidor"
       ],
       "details": {
@@ -205,15 +205,15 @@
       }
     },
     "tabular-import": {
-      "question": "A minha importação de tabelas sobrevive ao que ferramentas reais exportam?",
+      "question": "Minha importação de tabelas resiste ao que as ferramentas reais exportam?",
       "title": "Importação de tabelas",
       "pageTitle": "Arquivos de teste para importar CSV e Excel - delimitadores",
       "description": "CSV com outros delimitadores, quebras de linha CR LF, sem cabeçalho e com outras aspas, uma tabela larga demais, uma planilha Excel e JSON em vários formatos.",
       "catches": [
-        "um arquivo com ponto e vírgula lido como uma coluna só, porque o delimitador foi presumido em vez de procurado",
+        "um arquivo com ponto e vírgula lido como uma só coluna, porque o delimitador foi presumido em vez de procurado",
         "um arquivo CRLF dividido em linhas com uma linha vazia depois de cada uma",
-        "uma tabela sem cabeçalho cuja primeira linha de dados é engolida como nomes de coluna",
-        "uma importação que mantém as colunas que consegue mostrar e descarta o resto sem dizer nada",
+        "uma tabela sem cabeçalho cuja primeira linha de dados é tomada pelos nomes das colunas",
+        "uma importação que mantém as colunas que consegue mostrar e descarta o resto sem aviso",
         "um leitor que lê registros JSON uma linha por vez e para no primeiro documento indentado"
       ],
       "details": {
@@ -223,14 +223,14 @@
     },
     "text-encoding": {
       "question": "Meu leitor sabe em que codificação um arquivo está, ou está adivinhando?",
-      "title": "Codificação de texto",
+      "title": "Codificação do texto",
       "pageTitle": "Arquivos de teste de codificação - UTF-8, UTF-16, BOM, CRLF",
       "description": "O mesmo texto em UTF-8, UTF-16LE e UTF-16BE, com e sem marca de ordem de bytes, e quebras de linha CR LF e LF, para testar como um leitor decodifica texto.",
       "catches": [
-        "um leitor que presume UTF-8 e mostra um arquivo UTF-16 com um caractere a cada três, ou como fileiras de quadradinhos",
-        "uma marca de ordem de bytes lida como conteúdo, de modo que o primeiro campo de uma importação começa com três caracteres estranhos",
-        "um importador que adivinha a codificação pelos primeiros bytes e adivinha diferente num arquivo mais longo",
-        "um arquivo CRLF dividido em linhas com uma linha vazia depois de cada uma, ou um retorno de carro que sobra dentro do último campo"
+        "um leitor que presume UTF-8 e mostra um arquivo UTF-16 com espaços entre as letras, ou como fileiras de quadradinhos",
+        "uma marca de ordem de bytes lida como conteúdo, então o primeiro campo de uma importação começa com três caracteres estranhos",
+        "um importador que adivinha a codificação pelos primeiros bytes e adivinha outra em um arquivo mais longo",
+        "um arquivo CRLF dividido em linhas com uma linha vazia depois de cada uma, ou um retorno de carro que sobra no último campo"
       ],
       "details": {
         "sample": "O tamanho de cada arquivo do conjunto. UTF-16 guarda dois bytes por caractere, então um número ímpar é recusado."
@@ -243,19 +243,19 @@
       "description": "Arquivos para testar um formulário de upload: tipos permitidos e negados, conteúdo que não bate com a extensão, limite de tamanho, nomes hostis e upload em massa.",
       "catches": [
         "um limite aplicado no navegador e não no servidor",
-        "um SVG ou HTML tomado por imagem ou por texto simples, que é um jeito de passar um script por um formulário",
-        "um arquivo verificado pela extensão e nunca aberto, de modo que um PDF chamado .jpg passa",
-        "um formulário que lê o corpo inteiro na memória antes de olhar o tamanho",
+        "um SVG ou um HTML tomado por uma imagem ou por texto simples, que é um jeito de passar um script por um formulário",
+        "um arquivo verificado pela extensão e nunca aberto, então um PDF chamado .jpg passa",
+        "um formulário que lê o corpo inteiro na memória antes de ver o tamanho dele",
         "um upload chamado PHOTO.JPG recusado onde photo.jpg é aceito, ou o contrário",
-        "um nome com espaços, parênteses ou caracteres fora do ASCII gravado em disco sem alteração",
-        "um nome com um caminho dentro, como ../, usado como veio, de modo que o arquivo é gravado fora do diretório de upload"
+        "um nome com espaços, colchetes ou caracteres fora do ASCII gravado no disco sem alteração",
+        "um nome com um caminho dentro, como ../, usado como veio, então o arquivo é gravado fora da pasta de upload"
       ],
       "details": {
-        "limit": "O limite de tamanho que seu formulário de upload declara. Este conjunto dá um passo para cada lado - para um arquivo em cada distância, rode o preset size-boundaries.",
-        "allow": "Quais tipos seu formulário deve aceitar. Cada um vira um arquivo real desse tipo, e eles são o controle positivo do conjunto todo.",
-        "deny": "Quais extensões seu formulário deve recusar. Uma extensão para a qual esta versão não tem formato ainda recebe um arquivo com esse nome, com texto simples.",
-        "far-over": "O quanto acima do limite vai o único arquivo grande. Desligue onde escrever várias vezes o limite não vale o disco.",
-        "bulk": "Quantos arquivos o upload em massa contém. Zero deixa esse grupo totalmente fora do conjunto."
+        "limit": "O limite de tamanho que seu formulário de upload declara. Este conjunto dá um passo de cada lado dele - para um arquivo em cada distância, execute o preset size-boundaries.",
+        "allow": "Quais tipos seu formulário deve aceitar. Cada um vira um arquivo real desse tipo, e o formulário deve aceitar todos eles.",
+        "deny": "Quais extensões seu formulário deve recusar. Uma extensão para a qual este programa não tem formato ainda recebe um arquivo que termina com ela, com texto simples dentro.",
+        "far-over": "Quanto acima do limite vai o único arquivo grande. Desligue onde escrever várias vezes o limite não vale o espaço em disco.",
+        "bulk": "Quantos arquivos o upload em massa contém. 0 deixa esse grupo fora do conjunto."
       }
     },
     "picture-sizes": {
@@ -264,13 +264,13 @@
       "pageTitle": "Imagens de teste em tamanhos comuns - telas e redes sociais",
       "description": "Imagens nos tamanhos de telas HD, Full HD, QHD e 4K, de fotos de perfil e das capas, publicações e miniaturas que as redes sociais pedem.",
       "catches": [
-        "um limite de largura ou altura pensado para um formato de imagem que recusa outro, como um fundo de perfil com 1584 px de largura",
+        "um limite de largura ou de altura pensado para uma forma de imagem que recusa outra, como um fundo de perfil com 1584 px de largura",
         "uma miniatura cortada ou achatada porque o código espera uma imagem horizontal e chega uma vertical",
         "uma imagem de altura ímpar, como 1200 x 627, recusada por uma etapa que só aceita tamanhos pares",
         "uma imagem 4K que fica sem tempo ou sem memória a caminho de uma miniatura, embora o arquivo seja pequeno"
       ],
       "details": {
-        "groups": "Quais tamanhos o conjunto contém: `screens` para tamanhos de tela, `avatars` para fotos de perfil e `social` para capas, banners, publicações e miniaturas. Deixe em `all` para ter todos.",
+        "groups": "Quais tamanhos o conjunto contém: `screens` para tamanhos de tela, `avatars` para fotos de perfil e `social` para capas, banners, publicações e miniaturas. Deixe em `all` para ter todos eles.",
         "content": "O que a imagem mostra. Um padrão de teste serve para verificar como um arquivo é lido. Um espaço reservado é uma cor lisa com texto no meio, para montar uma página antes de existirem as imagens reais."
       }
     },
@@ -280,10 +280,10 @@
       "pageTitle": "PDFs de teste - escaneados, formulários, bloqueados, corrompidos",
       "description": "PDFs como os que as pessoas enviam: de uma página a 500, com um escaneado, um formulário, uma página girada, um anexo, dois bloqueados e sete danificados, cada um com o que deve acontecer.",
       "catches": [
-        "um documento escaneado sem texto selecionável, salvo como vazio ou recusado como ilegível",
+        "um documento escaneado sem texto selecionável, salvo como documento vazio ou recusado como ilegível",
         "uma página que o documento pede para girar mostrada em pé, ou uma página paisagem cortada na largura de uma retrato",
         "um documento bloqueado que derruba a extração de texto em vez de ser recusado com um motivo",
-        "um envio cortado por uma conexão perdida, salvo como se estivesse completo",
+        "um upload cortado por uma conexão perdida, salvo como se estivesse completo",
         "um documento longo que estoura o tempo da pré-visualização, ou do qual só as primeiras páginas são mantidas"
       ],
       "details": {
@@ -291,7 +291,7 @@
       }
     },
     "server-limits": {
-      "question": "Meu servidor recusa uma requisição assim que ela passa do seu limite, e conta o formulário em volta do arquivo?",
+      "question": "Meu servidor recusa uma requisição assim que ela passa do limite dele, e conta o formulário em volta do arquivo?",
       "title": "Limites do servidor",
       "pageTitle": "Requisições de teste para limites de upload - tamanho da requisição, do arquivo e número de arquivos",
       "description": "Corpos de requisição exatamente nos limites de upload do seu servidor e logo acima deles - para a requisição inteira, um arquivo e o número de arquivos - enviados como formulário ou como JSON com o arquivo em base64. Começa pelos padrões de nginx, PHP, Spring ou ASP.NET.",
@@ -299,15 +299,15 @@
         "erros de um a mais ou a menos em cada limite",
         "um limite que conta o arquivo e não a requisição inteira, então um formulário logo acima do limite passa",
         "uma requisição acima do limite repassada com o formulário vazio e guardada como um upload sem arquivo",
-        "um arquivo acima do limite de arquivo repassado com um erro ao lado que o código nunca verifica",
+        "um arquivo acima do limite por arquivo repassado junto com um erro que o código nunca verifica",
         "um limite verificado no arquivo decodificado, então um corpo JSON com o arquivo em base64 passa acima do limite",
         "arquivos além do limite de quantidade descartados sem aviso, então ficam menos arquivos do que foram enviados"
       ],
       "details": {
         "stack": "O servidor em que sua API roda. O conjunto parte dos limites que esse servidor tem quando ninguém os mudou, e as três configurações abaixo substituem qualquer um deles.",
         "body-limit": "A maior requisição que seu servidor aceita, o formulário e seus arquivos juntos. Deixe vazio para usar o padrão do servidor escolhido.",
-        "file-limit": "O maior arquivo individual que seu servidor aceita. Deixe vazio para usar o padrão do servidor escolhido, ou para nenhum limite desse tipo quando o servidor não tem.",
-        "max-files": "Quantos arquivos seu servidor aceita em uma requisição. Deixe vazio para usar o padrão do servidor escolhido. Zero significa nenhum limite desse tipo, e deixa esses arquivos fora do conjunto.",
+        "file-limit": "O maior arquivo individual que seu servidor aceita. Deixe vazio para usar o padrão do servidor escolhido, ou para nenhum limite desse tipo quando ele não tem um.",
+        "max-files": "Quantos arquivos seu servidor aceita em uma requisição. Deixe vazio para usar o padrão do servidor escolhido. 0 significa nenhum limite desse tipo, e deixa esses arquivos fora do conjunto.",
         "format": "O tipo de arquivo dentro das requisições. As requisições são formulários e, para nginx e ASP.NET, também corpos JSON."
       }
     }

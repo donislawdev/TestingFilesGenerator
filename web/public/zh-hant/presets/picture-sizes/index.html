@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/zh-hant/presets/">預設集</a></p>
 <h1>圖片尺寸</h1>
-<p class="lead">我的系統能接受螢幕和平台所用尺寸的圖片嗎？</p>
+<p class="lead">我的系統能接收螢幕和平台所用尺寸的圖片嗎？</p>
 <p>
   <code>picture-sizes</code> 預設集用一個指令為這個問題建立出整組真實測試檔案，並在旁邊放一個
   <code>manifest.json</code>，說明你的系統應如何回應每個檔案。以下所有內容都依此版本的預設值從程式中讀取。
@@ -165,10 +165,10 @@
 <section class="section" id="catches">
   <h2>它通常能發現什麼？</h2>
   <ul class="ticks">
-    <li>依一種形狀設定的寬度或高度上限拒絕了另一種形狀，例如寬 1584 px 的個人檔案背景</li>
-    <li>程式碼以為是橫向圖片，來的卻是直向圖片，於是縮圖被裁切或壓扁</li>
+    <li>依某一種形狀設定的寬度或高度上限，拒絕了另一種形狀的圖片，例如寬 1584 px 的個人檔案背景</li>
+    <li>程式碼以為是橫向圖片，收到的卻是直向圖片，導致縮圖被裁切或壓扁</li>
     <li>高度為奇數的圖片，例如 1200 x 627，被只接受偶數尺寸的步驟拒絕</li>
-    <li>檔案本身很小，產生縮圖時卻耗盡時間或記憶體的 4K 圖片</li>
+    <li>檔案本身很小的 4K 圖片，在產生縮圖的過程中耗盡時間或記憶體</li>
   </ul>
 </section>
 
@@ -211,13 +211,13 @@
           <td><code>--groups</code></td>
           <td>以逗號分隔的組名，或 <code>all</code></td>
           <td><code>all</code></td>
-          <td>組合包含哪些尺寸：<code>screens</code> 代表螢幕尺寸，<code>avatars</code> 代表頭像，<code>social</code> 代表封面、橫幅、貼文和縮圖。填 <code>all</code> 代表全部。</td>
+          <td>這組檔案包含哪些尺寸：<code>screens</code> 是螢幕尺寸，<code>avatars</code> 是大頭貼，<code>social</code> 是封面、橫幅、貼文和縮圖。保持 <code>all</code> 可使用全部尺寸。</td>
         </tr>
         <tr>
           <td><code>--content</code></td>
           <td><code>placeholder</code>, <code>test</code></td>
           <td><code>test</code></td>
-          <td>圖片顯示什麼。測試圖樣用來檢查檔案如何被讀取。佔位圖是中間有文字的純色圖片，用來在真實圖片出現之前排版頁面。</td>
+          <td>圖片顯示的內容。測試圖樣用於檢查檔案的讀取方式。佔位圖是中間帶文字的純色圖片，用於在真實圖片準備好之前排布頁面。</td>
         </tr>
         <tr>
           <td><code>--format</code></td>

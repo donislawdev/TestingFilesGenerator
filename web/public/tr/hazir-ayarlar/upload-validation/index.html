@@ -168,12 +168,12 @@
   <h2>Genelde ne bulur?</h2>
   <ul class="ticks">
     <li>tarayıcıda uygulanan ama sunucuda uygulanmayan bir sınır</li>
-    <li>resim veya düz metin sanılan bir SVG ya da HTML dosyası, yani bir betiği formdan geçirmenin yolu</li>
+    <li>resim veya düz metin sanılan bir SVG ya da HTML dosyası, yani bir betiği formdan geçirmenin bir yolu</li>
     <li>uzantısına bakılıp hiç açılmayan bir dosya, böylece .jpg adlı bir PDF geçer</li>
-    <li>ne kadar büyük olduğuna bakmadan önce tüm gövdeyi belleğe okuyan bir form</li>
+    <li>ne kadar büyük olduğuna bakmadan önce gövdenin tamamını belleğe okuyan bir form</li>
     <li>photo.jpg kabul edilirken reddedilen PHOTO.JPG adlı bir yükleme veya tersi</li>
-    <li>boşluk, parantez veya ASCII dışı karakter içeren bir adın diske değişmeden yazılması</li>
-    <li>içinde yol bulunan, örneğin ../ ile başlayan bir adın olduğu gibi kullanılması ve dosyanın yükleme dizininin dışına yazılması</li>
+    <li>boşluk, parantez veya ASCII dışı karakter içeren bir adın diske değiştirilmeden yazılması</li>
+    <li>içinde ../ gibi bir yol bulunan bir adın olduğu gibi kullanılması, böylece dosyanın yükleme klasörünün dışına yazılması</li>
   </ul>
 </section>
 
@@ -218,31 +218,31 @@
           <td><code>--limit</code></td>
           <td><code>2mb</code> gibi bir boyut</td>
           <td><code>10mb</code></td>
-          <td>Yükleme formunuzun bildirdiği boyut sınırı. Bu set her iki yanda birer adım atar - her uzaklıktaki dosya için size-boundaries hazır ayarını çalıştırın. <strong>Bu varsayılan sizin sisteminizin değeri değil, bizim geçici değerimizdir. Kendinizinkini verin.</strong></td>
+          <td>Yükleme formunuzun bildirdiği boyut sınırı. Bu set onun iki yanında birer adım atar - her uzaklıkta bir dosya için size-boundaries hazır ayarını çalıştırın. <strong>Bu varsayılan sizin sisteminizin değeri değil, bizim geçici değerimizdir. Kendinizinkini verin.</strong></td>
         </tr>
         <tr>
           <td><code>--allow</code></td>
           <td>virgülle ayrılmış biçim kimlikleri</td>
           <td><code>jpg,png,pdf</code></td>
-          <td>Formunuzun hangi türleri kabul etmesi gerektiği. Her biri o türden gerçek bir dosya olur ve tüm setin pozitif kontrolünü oluşturur.</td>
+          <td>Formunuzun hangi türleri kabul etmesi gerektiği. Her biri o türden gerçek bir dosya olur ve formun hepsini alması gerekir.</td>
         </tr>
         <tr>
           <td><code>--deny</code></td>
           <td>virgülle ayrılmış uzantılar</td>
           <td><code>svg,html,exe,sh</code></td>
-          <td>Formunuzun hangi uzantıları reddetmesi gerektiği. Bu sürümde biçimi olmayan bir uzantı yine de o adla, düz metin içeren bir dosya alır.</td>
+          <td>Formunuzun hangi uzantıları reddetmesi gerektiği. Bu programda biçimi olmayan bir uzantı için de o uzantıyla biten, içinde düz metin olan bir dosya oluşturulur.</td>
         </tr>
         <tr>
           <td><code>--far-over</code></td>
           <td><code>10x</code>, <code>2x</code>, <code>off</code></td>
           <td><code>2x</code></td>
-          <td>Tek büyük dosyanın sınırın ne kadar ötesine geçtiği. Sınırın birkaç katını yazmak diske değmiyorsa kapatın.</td>
+          <td>Tek büyük dosyanın sınırı ne kadar aştığı. Sınırın birkaç katını yazmak diskte kaplayacağı yere değmiyorsa kapatın.</td>
         </tr>
         <tr>
           <td><code>--bulk</code></td>
           <td>0 - 10000 dosya</td>
           <td><code>50</code></td>
-          <td>Toplu yüklemenin kaç dosya içerdiği. Sıfır, bu grubu setten tamamen çıkarır.</td>
+          <td>Toplu yüklemenin kaç dosya içerdiği. 0 bu bölümü setin dışında bırakır.</td>
         </tr>
       </tbody>
     </table>

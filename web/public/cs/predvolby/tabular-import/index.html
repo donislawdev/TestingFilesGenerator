@@ -167,8 +167,8 @@
   <h2>Co obvykle najde?</h2>
   <ul class="ticks">
     <li>soubor se středníky přečtený jako jediný sloupec, protože oddělovač se předpokládal, místo aby se hledal</li>
-    <li>soubor CRLF rozdělený na řádky s prázdným řádkem za každým</li>
-    <li>tabulka bez hlavičky, jejíž první datový řádek se spolkne jako názvy sloupců</li>
+    <li>soubor CRLF rozdělený na řádky s prázdným řádkem za každým z nich</li>
+    <li>tabulka bez hlavičky, jejíž první datový řádek se považuje za názvy sloupců</li>
     <li>import, který ponechá sloupce, které umí zobrazit, a zbytek beze slova zahodí</li>
     <li>čtečka, která bere záznamy JSON po jednom řádku a zastaví se u prvního odsazeného dokumentu</li>
   </ul>
@@ -214,13 +214,13 @@
           <td><code>--rows</code></td>
           <td>1 - 200000 řádků</td>
           <td><code>1000</code></td>
-          <td>Kolik řádků tabulka obsahuje. Zapisuje se přesně v takové velikosti, jakou tolik řádků zabere, takže rozpočet výše se s touto hodnotou posouvá.</td>
+          <td>Kolik řádků tabulka obsahuje. Zapíše se přesně v té velikosti, na kterou tolik řádků vyjde, takže se s tím mění i místo na disku uvedené výše.</td>
         </tr>
         <tr>
           <td><code>--columns</code></td>
           <td>1 - 32768 sloupců</td>
           <td><code>10</code></td>
-          <td>Kolik sloupců má každý řádek tabulky. Řádky krát sloupce mají strop a požadavek nad ním je odmítnut dříve, než se cokoli zapíše.</td>
+          <td>Kolik sloupců má každý řádek tabulky. Počet řádků krát počet sloupců má horní limit a víc se odmítne dřív, než se cokoli zapíše.</td>
         </tr>
       </tbody>
     </table>

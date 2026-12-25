@@ -90,7 +90,7 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "Validace nahrávání",
+      "name": "Ověření nahrávání",
       "item": "https:\/\/testingfilesgenerator.donislawdev.com\/cs\/predvolby\/upload-validation\/"
     }
   ]
@@ -154,7 +154,7 @@
 <main id="main" class="wrap">
 
 <p class="eyebrow"><a href="/cs/predvolby/">Předvolby</a></p>
-<h1>Validace nahrávání</h1>
+<h1>Ověření nahrávání</h1>
 <p class="lead">Přijme můj formulář pro nahrávání to, co má, a zbytek odmítne?</p>
 <p>
   Předvolba <code>upload-validation</code> sestaví jediným příkazem celou sadu skutečných testovacích souborů
@@ -166,13 +166,13 @@
 <section class="section" id="catches">
   <h2>Co obvykle najde?</h2>
   <ul class="ticks">
-    <li>limit vynucovaný v prohlížeči a ne na serveru</li>
-    <li>SVG nebo HTML považované za obrázek či prostý text, což je způsob, jak protlačit skript formulářem</li>
+    <li>limit vynucovaný v prohlížeči, a ne na serveru</li>
+    <li>soubor SVG nebo HTML považovaný za obrázek nebo prostý text, což je způsob, jak formulářem propašovat skript</li>
     <li>soubor kontrolovaný podle přípony a nikdy neotevřený, takže PDF s názvem .jpg projde</li>
-    <li>formulář, který načte celé tělo do paměti, než se podívá, jak je velké</li>
+    <li>formulář, který načte celé tělo do paměti dřív, než se podívá, jak je velké</li>
     <li>nahrání s názvem PHOTO.JPG odmítnuté tam, kde se photo.jpg přijme, nebo naopak</li>
     <li>název s mezerami, závorkami nebo znaky mimo ASCII zapsaný na disk beze změny</li>
-    <li>název s cestou, například ../, použitý tak, jak přišel, takže se soubor zapíše mimo adresář pro nahrávání</li>
+    <li>název obsahující cestu, například ../, použitý tak, jak přišel, takže se soubor zapíše mimo složku pro nahrávání</li>
   </ul>
 </section>
 
@@ -217,31 +217,31 @@
           <td><code>--limit</code></td>
           <td>velikost, například <code>2mb</code></td>
           <td><code>10mb</code></td>
-          <td>Limit velikosti, který váš formulář pro nahrávání deklaruje. Tato sada udělá jeden krok na každou stranu - pro soubor v každé vzdálenosti spusťte předvolbu size-boundaries. <strong>Tato výchozí hodnota je náš zástupný údaj, ne hodnota vašeho systému. Zadejte vlastní.</strong></td>
+          <td>Limit velikosti, který váš formulář pro nahrávání deklaruje. Tato sada udělá jeden krok na každou stranu od něj - pro soubor v každé vzdálenosti spusťte předvolbu size-boundaries. <strong>Tato výchozí hodnota je náš zástupný údaj, ne hodnota vašeho systému. Zadejte vlastní.</strong></td>
         </tr>
         <tr>
           <td><code>--allow</code></td>
           <td>id formátů oddělená čárkami</td>
           <td><code>jpg,png,pdf</code></td>
-          <td>Které typy má váš formulář přijímat. Každý se stane skutečným souborem toho typu a tvoří pozitivní kontrolu celé sady.</td>
+          <td>Které typy má váš formulář přijmout. Z každého vznikne skutečný soubor toho typu a formulář by měl přijmout všechny.</td>
         </tr>
         <tr>
           <td><code>--deny</code></td>
           <td>přípony oddělené čárkami</td>
           <td><code>svg,html,exe,sh</code></td>
-          <td>Které přípony má váš formulář odmítat. Přípona, pro kterou tato verze nemá formát, přesto dostane soubor s tímto názvem, obsahující prostý text.</td>
+          <td>Které přípony má váš formulář odmítnout. I přípona, pro kterou tento program nemá formát, dostane soubor, který na ni končí a obsahuje prostý text.</td>
         </tr>
         <tr>
           <td><code>--far-over</code></td>
           <td><code>10x</code>, <code>2x</code>, <code>off</code></td>
           <td><code>2x</code></td>
-          <td>Jak daleko za limit sahá jediný velký soubor. Vypněte, kde zapsání několikanásobku limitu nestojí za místo na disku.</td>
+          <td>Jak daleko za limit sahá ten jeden velký soubor. Vypněte to tam, kde několikanásobek limitu nestojí za místo na disku.</td>
         </tr>
         <tr>
           <td><code>--bulk</code></td>
           <td>0 - 10000 souborů</td>
           <td><code>50</code></td>
-          <td>Kolik souborů obsahuje hromadné nahrání. Nula tuto skupinu ze sady úplně vynechá.</td>
+          <td>Kolik souborů má hromadné nahrání. 0 tuto skupinu v sadě vynechá.</td>
         </tr>
       </tbody>
     </table>

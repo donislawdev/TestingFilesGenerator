@@ -90,7 +90,7 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "Primire PDF",
+      "name": "Primirea PDF-urilor",
       "item": "https:\/\/testingfilesgenerator.donislawdev.com\/ro\/presetari\/pdf-intake\/"
     }
   ]
@@ -154,7 +154,7 @@
 <main id="main" class="wrap">
 
 <p class="eyebrow"><a href="/ro/presetari/">Presetări</a></p>
-<h1>Primire PDF</h1>
+<h1>Primirea PDF-urilor</h1>
 <p class="lead">Se descurcă sistemul meu cu PDF-urile pe care oamenii le trimit cu adevărat?</p>
 <p>
   Presetarea <code>pdf-intake</code> construiește cu o singură comandă un set întreg de fișiere de test
@@ -167,11 +167,11 @@
 <section class="section" id="catches">
   <h2>Ce găsește de obicei?</h2>
   <ul class="ticks">
-    <li>o scanare fără text de selectat, salvată ca document gol sau respinsă ca ilizibilă</li>
-    <li>o pagină pe care documentul cere să fie rotită afișată dreaptă, sau o pagină orizontală tăiată la lățimea uneia verticale</li>
-    <li>un document blocat care strică extragerea textului în loc să fie respins cu un motiv</li>
-    <li>o încărcare întreruptă de o conexiune căzută, salvată ca și cum ar fi întreagă</li>
-    <li>un document lung care depășește timpul previzualizării, sau din care se păstrează doar primele pagini</li>
+    <li>o scanare fără text de selectat, stocată ca document gol sau refuzată ca ilizibilă</li>
+    <li>o pagină pe care documentul cere să fie rotită, afișată nerotită, sau o pagină orizontală tăiată la lățimea uneia verticale</li>
+    <li>un document blocat care strică extragerea textului în loc să fie refuzat cu un motiv</li>
+    <li>o încărcare întreruptă de o conexiune căzută, stocată ca și cum ar fi întreagă</li>
+    <li>un document lung care depășește timpul previzualizării sau din care se păstrează primele pagini, iar restul se pierde</li>
   </ul>
 </section>
 
@@ -216,7 +216,7 @@
           <td><code>--pages</code></td>
           <td>2 - 5000 pagini</td>
           <td><code>500</code></td>
-          <td>Câte pagini are documentul lung. Numele fișierului poartă numărul, iar bugetul de mai sus se schimbă odată cu el.</td>
+          <td>Câte pagini are documentul lung. Numele fișierului lui conține numărul, iar bugetul de mai sus se schimbă odată cu el.</td>
         </tr>
       </tbody>
     </table>

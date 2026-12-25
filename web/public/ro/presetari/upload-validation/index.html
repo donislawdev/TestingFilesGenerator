@@ -168,12 +168,12 @@
   <h2>Ce găsește de obicei?</h2>
   <ul class="ticks">
     <li>o limită aplicată în browser și nu pe server</li>
-    <li>un SVG sau un HTML luat drept imagine sau text simplu, o cale de a strecura un script printr-un formular</li>
-    <li>un fișier verificat după extensie și niciodată deschis, așa că un PDF numit .jpg trece</li>
-    <li>un formular care citește tot corpul în memorie înainte să vadă cât de mare e</li>
-    <li>o încărcare numită PHOTO.JPG respinsă acolo unde photo.jpg e acceptată, sau invers</li>
-    <li>un nume cu spații, paranteze sau caractere în afara ASCII scris pe disc neschimbat</li>
-    <li>un nume cu o cale în el, cum ar fi ../, folosit așa cum a venit, astfel că fișierul este scris în afara directorului de încărcare</li>
+    <li>un fișier SVG sau HTML luat drept imagine sau text simplu, ceea ce este o cale de a strecura un script printr-un formular</li>
+    <li>un fișier verificat după extensie și niciodată deschis, așa că trece un PDF cu numele .jpg</li>
+    <li>un formular care citește tot corpul în memorie înainte să vadă cât de mare este</li>
+    <li>o încărcare cu numele PHOTO.JPG respinsă acolo unde photo.jpg este acceptată, sau invers</li>
+    <li>un nume cu spații, paranteze sau caractere din afara ASCII scris pe disc neschimbat</li>
+    <li>un nume cu o cale în el, cum ar fi ../, folosit așa cum a venit, astfel că fișierul este scris în afara folderului de încărcare</li>
   </ul>
 </section>
 
@@ -218,31 +218,31 @@
           <td><code>--limit</code></td>
           <td>o dimensiune precum <code>2mb</code></td>
           <td><code>10mb</code></td>
-          <td>Limita de dimensiune declarată de formularul tău de încărcare. Acest set face câte un pas de fiecare parte - pentru un fișier la orice distanță rulează presetarea size-boundaries. <strong>Această valoare implicită este valoarea noastră provizorie, nu valoarea sistemului tău. Dă-o pe a ta.</strong></td>
+          <td>Limita de dimensiune pe care o declară formularul tău de încărcare. Acest set face câte un pas de fiecare parte a ei - pentru câte un fișier la fiecare distanță, rulează presetarea size-boundaries. <strong>Această valoare implicită este valoarea noastră provizorie, nu valoarea sistemului tău. Dă-o pe a ta.</strong></td>
         </tr>
         <tr>
           <td><code>--allow</code></td>
           <td>id-uri de format separate prin virgule</td>
           <td><code>jpg,png,pdf</code></td>
-          <td>Ce tipuri trebuie să accepte formularul tău. Fiecare devine un fișier real de acel tip și ele formează controlul pozitiv al întregului set.</td>
+          <td>Ce tipuri ar trebui să accepte formularul tău. Fiecare devine un fișier adevărat de acel tip, iar formularul ar trebui să le accepte pe toate.</td>
         </tr>
         <tr>
           <td><code>--deny</code></td>
           <td>extensii separate prin virgule</td>
           <td><code>svg,html,exe,sh</code></td>
-          <td>Ce extensii trebuie să respingă formularul tău. O extensie pentru care această versiune nu are format primește totuși un fișier cu acel nume, conținând text simplu.</td>
+          <td>Ce extensii ar trebui să respingă formularul tău. O extensie pentru care acest program nu are un format primește totuși un fișier care se termină cu ea și conține text simplu.</td>
         </tr>
         <tr>
           <td><code>--far-over</code></td>
           <td><code>10x</code>, <code>2x</code>, <code>off</code></td>
           <td><code>2x</code></td>
-          <td>Cât de mult peste limită ajunge singurul fișier mare. Oprește-l unde scrierea de mai multe ori limita nu merită discul.</td>
+          <td>Cât de mult trece de limită singurul fișier mare. Oprește-l acolo unde nu merită spațiul pe disc să scrii de mai multe ori limita.</td>
         </tr>
         <tr>
           <td><code>--bulk</code></td>
           <td>0 - 10000 fișiere</td>
           <td><code>50</code></td>
-          <td>Câte fișiere conține încărcarea în masă. Zero scoate acel grup complet din set.</td>
+          <td>Câte fișiere conține încărcarea în masă. 0 lasă acel grup în afara setului.</td>
         </tr>
       </tbody>
     </table>

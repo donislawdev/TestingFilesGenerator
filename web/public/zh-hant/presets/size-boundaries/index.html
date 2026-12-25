@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/zh-hant/presets/">預設集</a></p>
 <h1>大小邊界</h1>
-<p class="lead">大小限制是否恰好在宣告的位置生效？</p>
+<p class="lead">大小上限是否恰好在規定的數值處生效？</p>
 <p>
   <code>size-boundaries</code> 預設集用一個指令為這個問題建立出整組真實測試檔案，並在旁邊放一個
   <code>manifest.json</code>，說明你的系統應如何回應每個檔案。以下所有內容都依此版本的預設值從程式中讀取。
@@ -165,9 +165,9 @@
 <section class="section" id="catches">
   <h2>它通常能發現什麼？</h2>
   <ul class="ticks">
-    <li>限制處的差一錯誤</li>
-    <li>把 MB 與 MiB 搞混，相差 4.8%，足以放過本不該通過的檔案</li>
-    <li>限制只在瀏覽器中生效，而不在伺服器上</li>
+    <li>上限處的差一錯誤</li>
+    <li>混淆 MB 與 MiB，相差近 5%，足以讓不該通過的檔案通過</li>
+    <li>上限只在瀏覽器中生效，而不在伺服器上生效</li>
   </ul>
 </section>
 
@@ -211,13 +211,13 @@
           <td><code>--limit</code></td>
           <td>形如 <code>2mb</code> 的大小</td>
           <td><code>10mb</code></td>
-          <td>你的系統宣告的大小限制。其他一切都以它為基準測量。 <strong>這個預設值是我們的預留值，不是你的系統的值。請傳入你自己的值。</strong></td>
+          <td>你的系統宣告的大小上限。其他所有大小都從它開始計算。 <strong>這個預設值是我們的預留值，不是你的系統的值。請傳入你自己的值。</strong></td>
         </tr>
         <tr>
           <td><code>--spread</code></td>
           <td>以逗號分隔的大小</td>
           <td><code>1B,1kb,1mb</code></td>
-          <td>在限制兩側各延伸多遠，以大小清單表示。</td>
+          <td>在上限兩側延伸多遠，以大小列表填寫。</td>
         </tr>
         <tr>
           <td><code>--format</code></td>

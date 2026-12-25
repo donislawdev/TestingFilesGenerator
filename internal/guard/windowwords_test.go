@@ -108,12 +108,17 @@ func TestEveryListSaysEachValueOnceInEveryLanguage(t *testing.T) {
 }
 
 // valueWord is a value written on its own in a sentence, not part of a longer
-// word, a key, a flag or a path - in any case, because a value opening a
-// sentence is written with a capital (the first version matched lower case
-// only and passed four Polish sentences opening with Mixed, Fixed and
-// Realistic, 2026-10-06).
+// word, a key, a flag or a path, and not the front half of an elided word, as
+// in the Italian all'inizio. It is written as the list writes it, and with a
+// capital where it opens a sentence (the first version matched lower case only
+// and passed four Polish sentences opening with Mixed, Fixed and Realistic,
+// 2026-10-06). A capital anywhere else is another word: SWIFT is the network
+// and Enter the key, beside the values swift and enter.
 func valueWord(value string) *regexp.Regexp {
-	return regexp.MustCompile(`(?i)(?:^|[^\w.\-=:/])` + regexp.QuoteMeta(value) + `(?:$|[^\w\-=:/])`)
+	const after = `(?:$|[^\w\-=:/']|'(?:$|\W))`
+	opening := strings.ToUpper(value[:1]) + value[1:]
+	return regexp.MustCompile(`(?:^|[^\w.\-=:/])` + regexp.QuoteMeta(value) + after +
+		`|(?:^|[.?!:-]\s+)` + regexp.QuoteMeta(opening) + after)
 }
 
 // TestNoTranslationNamesAListValueTheListCallsOtherwise holds the sentence
@@ -171,6 +176,17 @@ func TestNoTranslationNamesAListValueTheListCallsOtherwise(t *testing.T) {
 	}
 	if wrong, _ := valuesNamedOtherwise(said("What the picture shows. A test pattern checks a reader."), byOwner, true); len(wrong) != 0 {
 		t.Errorf("canary: a sentence saying the name was taken for one saying the value: %v", wrong)
+	}
+	for sentence, found := range map[string]bool{
+		"What the picture shows. Test checks a reader.":        true,
+		"What the picture shows - 'test' checks a reader.":     true,
+		"What the picture shows. The TEST network reads it.":   false,
+		"What the picture shows, on the Test key.":             false,
+		"What the picture shows. A mark test'inizio is there.": false,
+	} {
+		if wrong, _ := valuesNamedOtherwise(said(sentence), byOwner, true); (len(wrong) != 0) != found {
+			t.Errorf("canary: %q says the value: %v, wanted %v", sentence, len(wrong) != 0, found)
+		}
 	}
 
 	// The value between backticks is named by the window, in the sentence of
@@ -290,28 +306,38 @@ func ownerOfDetail(key string) string {
 
 // TestThePresetTitlesInTheWindowAreTheSites holds the window's titles of the
 // presets to the ones the site already says, the way the questions are held -
-// one Polish title in two files that nothing compared would drift.
+// one title in two files that nothing compared would drift. In every language
+// of the window, each of which is a language of the site.
 func TestThePresetTitlesInTheWindowAreTheSites(t *testing.T) {
-	raw, err := os.ReadFile(repoRoot(t) + "/web/content/pl/site.json")
-	if err != nil {
-		t.Fatalf("reading the Polish site: %v", err)
-	}
-	var site struct {
-		Presets map[string]struct {
-			Title string `json:"title"`
-		} `json:"presets"`
-	}
-	if err := json.Unmarshal(raw, &site); err != nil {
-		t.Fatal(err)
-	}
-	window := registryFiles(t)["pl"]
 	ids := preset.IDs()
 	sort.Strings(ids)
-	for _, id := range ids {
-		said := window[text.TitleKey(id)]["other"]
-		if said == "" || said != site.Presets[id].Title {
-			t.Errorf("the window calls the %s preset %q and the site calls it %q", id, said, site.Presets[id].Title)
+	compared := 0
+	for tag, window := range registryFiles(t) {
+		if tag == text.English {
+			continue
 		}
+		raw, err := os.ReadFile(repoRoot(t) + "/web/content/" + tag + "/site.json")
+		if err != nil {
+			t.Fatalf("reading the %s site: %v", tag, err)
+		}
+		var site struct {
+			Presets map[string]struct {
+				Title string `json:"title"`
+			} `json:"presets"`
+		}
+		if err := json.Unmarshal(raw, &site); err != nil {
+			t.Fatalf("the %s site file is not readable: %v", tag, err)
+		}
+		for _, id := range ids {
+			said := window[text.TitleKey(id)]["other"]
+			if said == "" || said != site.Presets[id].Title {
+				t.Errorf("%s: the window calls the %s preset %q and the site calls it %q", tag, id, said, site.Presets[id].Title)
+			}
+			compared++
+		}
+	}
+	if compared == 0 {
+		t.Fatal("no language but English has words for the presets, so this compared nothing")
 	}
 }
 

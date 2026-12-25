@@ -169,12 +169,12 @@
       "description": "Tệp hợp lệ nhỏ nhất mà công cụ ghi ở mỗi trong {{ .Facts.FormatCount }} định dạng, cộng tệp rỗng nơi định dạng cho phép, mỗi tệp kèm phản ứng cần có.",
       "catches": [
         "tệp hợp lệ bị từ chối vì quá nhỏ, khi bước kiểm tra đếm byte thay vì đọc chúng",
-        "tệp rỗng làm trình đọc sập thay vì được báo cáo",
-        "ảnh rộng một pixel chia cho không trên đường tạo ảnh thu nhỏ",
-        "bộ lưu trữ đọc không byte như một lần tải lên thất bại và cứ thử lại mãi"
+        "tệp rỗng làm trình đọc sập thay vì được báo lỗi",
+        "ảnh rộng một pixel khiến mã tạo hình thu nhỏ chia cho không",
+        "bộ lưu trữ hiểu không byte là một lần tải lên thất bại và cứ thử lại mãi"
       ],
       "details": {
-        "formats": "Bộ được dựng từ những định dạng nào. Để `all` cho mọi định dạng của bản dựng này, hoặc nêu những định dạng hệ thống của bạn chấp nhận."
+        "formats": "Bộ được dựng từ những định dạng nào. Để `all` cho mọi định dạng mà chương trình này có, hoặc nêu những định dạng hệ thống của bạn chấp nhận."
       }
     },
     "filename-handling": {
@@ -196,12 +196,12 @@
       "description": "Tệp thấp hơn một byte, đúng bằng và cao hơn một byte so với giới hạn hệ thống bạn khai báo, cùng các bước rộng hơn hai phía, mỗi tệp đánh dấu có nên được chấp nhận.",
       "catches": [
         "lỗi lệch một ở giới hạn",
-        "nhầm MB với MiB, tức 4,8 phần trăm và đủ để lọt một tệp lẽ ra không được qua",
+        "nhầm MB với MiB, chênh lệch gần 5 phần trăm và đủ để lọt một tệp lẽ ra không được qua",
         "giới hạn được áp dụng ở trình duyệt chứ không phải ở máy chủ"
       ],
       "details": {
         "limit": "Giới hạn kích thước mà hệ thống của bạn khai báo. Mọi thứ khác được đo từ đó.",
-        "spread": "Vươn ra xa bao nhiêu về hai phía của giới hạn, dưới dạng danh sách kích thước."
+        "spread": "Đi xa bao nhiêu về hai phía của giới hạn, dưới dạng danh sách kích thước."
       }
     },
     "tabular-import": {
@@ -212,25 +212,25 @@
       "catches": [
         "tệp dùng dấu chấm phẩy bị đọc thành một cột, vì dấu phân cách được giả định thay vì được dò tìm",
         "tệp CRLF bị tách thành các dòng với một dòng trống sau mỗi dòng",
-        "bảng không có tiêu đề mà dòng dữ liệu đầu bị nuốt làm tên cột",
-        "lần nhập giữ các cột nó hiển thị được và lặng lẽ bỏ phần còn lại",
+        "bảng không có dòng tiêu đề mà dòng dữ liệu đầu tiên bị lấy làm tên cột",
+        "lần nhập giữ các cột nó hiển thị được và bỏ phần còn lại mà không báo gì",
         "trình đọc lấy bản ghi JSON từng dòng một và dừng ở tài liệu thụt lề đầu tiên"
       ],
       "details": {
-        "rows": "Bảng tính có bao nhiêu dòng. Tệp được ghi đúng bằng kích thước mà chừng đó dòng đóng gói thành, nên ngân sách ở trên dịch chuyển theo giá trị này.",
-        "columns": "Mỗi dòng của bảng tính có bao nhiêu cột. Số dòng nhân số cột có trần, và yêu cầu vượt trần sẽ bị từ chối trước khi ghi bất cứ thứ gì."
+        "rows": "Bảng tính có bao nhiêu dòng. Tệp được ghi đúng bằng kích thước mà chừng đó dòng đóng gói thành, nên tổng dung lượng ở trên thay đổi theo giá trị này.",
+        "columns": "Mỗi dòng của bảng tính có bao nhiêu cột. Số dòng nhân số cột có mức trần, và yêu cầu vượt mức đó bị từ chối trước khi ghi bất cứ thứ gì."
       }
     },
     "text-encoding": {
-      "question": "Trình đọc của tôi có biết tệp ở mã hóa nào, hay chỉ đoán?",
+      "question": "Trình đọc của tôi có biết tệp ở mã hóa ký tự nào, hay chỉ đoán?",
       "title": "Mã hóa văn bản",
       "pageTitle": "Tệp kiểm thử mã hóa văn bản - UTF-8, UTF-16, BOM, CRLF",
       "description": "Cùng một văn bản ở UTF-8, UTF-16LE và UTF-16BE, có và không có dấu thứ tự byte, cùng kết thúc dòng CR LF và LF, để kiểm thử cách trình đọc giải mã.",
       "catches": [
-        "trình đọc giả định UTF-8 và hiện tệp UTF-16 thành cứ ba ký tự mới có một, hoặc thành hàng ô vuông",
+        "trình đọc giả định UTF-8 và hiện tệp UTF-16 với khoảng trống giữa các chữ, hoặc thành các hàng ô vuông",
         "dấu thứ tự byte bị đọc như nội dung, nên trường đầu tiên của lần nhập bắt đầu bằng ba ký tự lạ",
-        "trình nhập đoán mã hóa từ các byte đầu và đoán khác đi với tệp dài hơn",
-        "tệp CRLF bị tách thành các dòng với một dòng trống sau mỗi dòng, hoặc ký tự xuống dòng còn sót trong trường cuối"
+        "trình nhập đoán mã hóa ký tự từ các byte đầu và đoán khác đi với tệp dài hơn",
+        "tệp CRLF bị tách thành các dòng với một dòng trống sau mỗi dòng, hoặc ký tự về đầu dòng còn sót trong trường cuối"
       ],
       "details": {
         "sample": "Mỗi tệp trong bộ lớn bao nhiêu. UTF-16 lưu hai byte cho mỗi ký tự, nên số lẻ bị từ chối."
@@ -243,19 +243,19 @@
       "description": "Tệp để kiểm thử biểu mẫu tải lên: loại được phép và bị cấm, nội dung không khớp phần mở rộng, giới hạn kích thước, tên độc hại và tải lên hàng loạt.",
       "catches": [
         "giới hạn được áp dụng ở trình duyệt chứ không phải ở máy chủ",
-        "tệp SVG hoặc HTML bị tưởng là ảnh hay văn bản thuần, một cách để lách tập lệnh qua biểu mẫu",
-        "tệp chỉ được kiểm bằng phần mở rộng mà không bao giờ mở, nên PDF đặt tên .jpg vẫn qua",
+        "tệp SVG hoặc HTML bị tưởng là ảnh hay văn bản thuần, một cách để đưa tập lệnh lọt qua biểu mẫu",
+        "tệp chỉ được kiểm tra bằng phần mở rộng mà không bao giờ mở, nên PDF đặt tên .jpg vẫn qua",
         "biểu mẫu đọc cả phần thân vào bộ nhớ trước khi xem nó lớn đến đâu",
         "lần tải lên tên PHOTO.JPG bị từ chối trong khi photo.jpg được nhận, hoặc ngược lại",
         "tên có dấu cách, ngoặc hoặc ký tự ngoài ASCII được ghi xuống đĩa không thay đổi",
         "tên có chứa đường dẫn, chẳng hạn ../, được dùng nguyên như vậy nên tệp bị ghi ra ngoài thư mục tải lên"
       ],
       "details": {
-        "limit": "Giới hạn kích thước mà biểu mẫu tải lên của bạn khai báo. Bộ này đi một bước về mỗi phía - muốn tệp ở mọi khoảng cách, hãy chạy preset size-boundaries.",
-        "allow": "Biểu mẫu của bạn nên chấp nhận những loại nào. Mỗi loại trở thành một tệp thật thuộc loại đó, và chúng là đối chứng dương của cả bộ.",
-        "deny": "Biểu mẫu của bạn nên từ chối những phần mở rộng nào. Phần mở rộng mà bản dựng này không có định dạng vẫn nhận một tệp mang tên đó, chứa văn bản thuần.",
+        "limit": "Giới hạn kích thước mà biểu mẫu tải lên của bạn khai báo. Bộ này đi một bước về mỗi phía - muốn có tệp ở mọi khoảng cách, hãy chạy preset size-boundaries.",
+        "allow": "Biểu mẫu của bạn phải chấp nhận những loại nào. Mỗi loại trở thành một tệp thật thuộc loại đó, và biểu mẫu nên nhận tất cả.",
+        "deny": "Biểu mẫu của bạn phải từ chối những phần mở rộng nào. Phần mở rộng mà chương trình này không có định dạng vẫn nhận một tệp có đuôi đó, chứa văn bản thuần.",
         "far-over": "Tệp lớn duy nhất vượt giới hạn bao xa. Tắt đi nếu ghi gấp nhiều lần giới hạn không đáng với dung lượng đĩa.",
-        "bulk": "Số tệp trong lần tải lên hàng loạt. Bằng không thì bỏ hẳn nhóm đó khỏi bộ."
+        "bulk": "Lần tải lên hàng loạt chứa bao nhiêu tệp. 0 bỏ nhóm đó khỏi bộ."
       }
     },
     "picture-sizes": {
@@ -271,7 +271,7 @@
       ],
       "details": {
         "groups": "Bộ chứa những kích thước nào: `screens` cho kích thước màn hình, `avatars` cho ảnh đại diện và `social` cho ảnh bìa, biểu ngữ, bài đăng và hình thu nhỏ. Để `all` để có tất cả.",
-        "content": "Hình ảnh hiển thị gì. Mẫu thử dùng để kiểm tra cách một tệp được đọc. Ảnh giữ chỗ là một màu trơn có chữ ở giữa, để dàn trang trước khi có ảnh thật."
+        "content": "Ảnh hiển thị gì. Mẫu thử dùng để kiểm tra cách một tệp được đọc. Ảnh giữ chỗ là một màu trơn có chữ ở giữa, để dàn trang trước khi có ảnh thật."
       }
     },
     "pdf-intake": {
@@ -287,7 +287,7 @@
         "một tài liệu dài khiến bản xem trước hết thời gian chờ, hoặc chỉ được giữ lại vài trang đầu"
       ],
       "details": {
-        "pages": "Tài liệu dài có bao nhiêu trang. Tên tệp chứa con số này, và ngân sách ở trên thay đổi theo nó."
+        "pages": "Tài liệu dài có bao nhiêu trang. Tên tệp của nó chứa con số này, và tổng dung lượng ở trên thay đổi theo."
       }
     },
     "server-limits": {
@@ -299,7 +299,7 @@
         "lỗi lệch một ở mỗi giới hạn",
         "giới hạn chỉ tính tệp chứ không tính cả yêu cầu, nên biểu mẫu vượt giới hạn một chút vẫn lọt qua",
         "yêu cầu vượt giới hạn được chuyển tiếp với biểu mẫu trống và được lưu như một lần tải lên không có tệp",
-        "tệp vượt giới hạn tệp được chuyển tiếp kèm một lỗi bên cạnh mà mã không bao giờ kiểm tra",
+        "tệp vượt giới hạn tệp được chuyển tiếp kèm một lỗi mà mã không bao giờ kiểm tra",
         "giới hạn được kiểm tra trên tệp đã giải mã, nên thân JSON chứa tệp ở dạng base64 vượt giới hạn vẫn lọt qua",
         "các tệp vượt giới hạn số lượng bị bỏ đi mà không báo gì, nên số tệp được giữ ít hơn số đã gửi"
       ],
@@ -307,7 +307,7 @@
         "stack": "Máy chủ chạy API của bạn. Bộ này bắt đầu từ các giới hạn máy chủ đó có khi chưa ai thay đổi, và ba thiết lập bên dưới thay thế bất kỳ giới hạn nào trong số đó.",
         "body-limit": "Yêu cầu lớn nhất mà máy chủ của bạn nhận, gồm cả biểu mẫu và các tệp. Để trống để dùng giá trị mặc định của máy chủ đã chọn.",
         "file-limit": "Tệp đơn lớn nhất mà máy chủ của bạn nhận. Để trống để dùng giá trị mặc định của máy chủ đã chọn, hoặc không có giới hạn này nếu máy chủ không có.",
-        "max-files": "Số tệp máy chủ của bạn nhận trong một yêu cầu. Để trống để dùng giá trị mặc định của máy chủ đã chọn. Số không nghĩa là không có giới hạn này, và các tệp đó bị loại khỏi bộ.",
+        "max-files": "Máy chủ của bạn nhận bao nhiêu tệp trong một yêu cầu. Để trống để dùng giá trị mặc định của máy chủ đã chọn. 0 nghĩa là không có giới hạn này, và các tệp đó bị loại khỏi bộ.",
         "format": "Loại tệp bên trong các yêu cầu. Các yêu cầu là biểu mẫu, và với nginx và ASP.NET còn có thân JSON."
       }
     }

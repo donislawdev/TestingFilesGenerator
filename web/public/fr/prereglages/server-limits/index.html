@@ -167,12 +167,12 @@
 <section class="section" id="catches">
   <h2>Que trouve-t-il d'habitude&nbsp;?</h2>
   <ul class="ticks">
-    <li>des erreurs d&#39;un à chaque limite</li>
+    <li>des erreurs d&#39;une unité à chaque limite</li>
     <li>une limite qui compte le fichier et non la requête entière, si bien qu&#39;un formulaire juste au-dessus de la limite passe</li>
     <li>une requête au-dessus de la limite transmise avec son formulaire vidé, puis gardée comme un envoi sans fichier</li>
-    <li>un fichier au-dessus de la limite de fichier transmis avec, à côté, une erreur que le code ne vérifie jamais</li>
+    <li>un fichier au-dessus de la limite par fichier transmis avec une erreur que le code ne vérifie jamais</li>
     <li>une limite vérifiée sur le fichier décodé, si bien qu&#39;un corps JSON avec le fichier en base64 passe au-dessus de la limite</li>
-    <li>des fichiers au-delà de la limite de nombre écartés sans un mot, si bien qu&#39;il reste moins de fichiers qu&#39;il n&#39;en a été envoyé</li>
+    <li>des fichiers au-delà de la limite de nombre écartés sans un mot, si bien qu&#39;il en reste moins qu&#39;il n&#39;en a été envoyé</li>
   </ul>
 </section>
 
@@ -234,7 +234,7 @@
           <td><code>--max-files</code></td>
           <td>0 - 9998 fichiers</td>
           <td><code></code></td>
-          <td>Combien de fichiers votre serveur accepte dans une requête. Laissez vide pour la valeur par défaut du serveur choisi. Zéro signifie aucune limite de ce genre, et laisse ces fichiers hors du jeu.</td>
+          <td>Combien de fichiers votre serveur accepte dans une requête. Laissez vide pour la valeur par défaut du serveur choisi. 0 signifie aucune limite de ce genre, et laisse ces fichiers hors du jeu.</td>
         </tr>
         <tr>
           <td><code>--format</code></td>

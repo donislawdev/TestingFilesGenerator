@@ -167,10 +167,10 @@
 <section class="section" id="catches">
   <h2>Apa yang biasanya ditemukan?</h2>
   <ul class="ticks">
-    <li>pembaca yang mengasumsikan UTF-8 dan menampilkan file UTF-16 sebagai satu karakter dari tiga, atau sebagai deretan kotak</li>
-    <li>byte order mark terbaca sebagai isi, sehingga kolom pertama impor dimulai dengan tiga karakter asing</li>
-    <li>importer yang menebak enkoding dari byte pembuka dan menebak berbeda untuk file yang lebih panjang</li>
-    <li>file CRLF yang terpecah menjadi baris dengan baris kosong setelah masing-masing, atau carriage return yang tertinggal di kolom terakhir</li>
+    <li>pembaca yang mengandaikan UTF-8 dan menampilkan file UTF-16 dengan jarak di antara huruf, atau sebagai deretan kotak</li>
+    <li>byte order mark yang terbaca sebagai isi, sehingga bidang pertama impor dimulai dengan tiga karakter asing</li>
+    <li>pengimpor yang menebak enkoding dari byte pembuka dan menebak berbeda untuk file yang lebih panjang</li>
+    <li>file CRLF yang terpecah menjadi baris dengan baris kosong setelah masing-masing, atau carriage return yang tertinggal di dalam bidang terakhir</li>
   </ul>
 </section>
 
@@ -214,7 +214,7 @@
           <td><code>--sample</code></td>
           <td>ukuran seperti <code>2mb</code></td>
           <td><code>4kb</code></td>
-          <td>Seberapa besar setiap file dalam set. UTF-16 menyimpan dua byte untuk setiap karakter, sehingga angka ganjil ditolak.</td>
+          <td>Seberapa besar setiap file di dalam set. UTF-16 menyimpan dua byte untuk setiap karakter, jadi angka ganjil ditolak.</td>
         </tr>
       </tbody>
     </table>

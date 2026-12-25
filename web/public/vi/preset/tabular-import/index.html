@@ -168,8 +168,8 @@
   <ul class="ticks">
     <li>tệp dùng dấu chấm phẩy bị đọc thành một cột, vì dấu phân cách được giả định thay vì được dò tìm</li>
     <li>tệp CRLF bị tách thành các dòng với một dòng trống sau mỗi dòng</li>
-    <li>bảng không có tiêu đề mà dòng dữ liệu đầu bị nuốt làm tên cột</li>
-    <li>lần nhập giữ các cột nó hiển thị được và lặng lẽ bỏ phần còn lại</li>
+    <li>bảng không có dòng tiêu đề mà dòng dữ liệu đầu tiên bị lấy làm tên cột</li>
+    <li>lần nhập giữ các cột nó hiển thị được và bỏ phần còn lại mà không báo gì</li>
     <li>trình đọc lấy bản ghi JSON từng dòng một và dừng ở tài liệu thụt lề đầu tiên</li>
   </ul>
 </section>
@@ -214,13 +214,13 @@
           <td><code>--rows</code></td>
           <td>1 - 200000 dòng</td>
           <td><code>1000</code></td>
-          <td>Bảng tính có bao nhiêu dòng. Tệp được ghi đúng bằng kích thước mà chừng đó dòng đóng gói thành, nên ngân sách ở trên dịch chuyển theo giá trị này.</td>
+          <td>Bảng tính có bao nhiêu dòng. Tệp được ghi đúng bằng kích thước mà chừng đó dòng đóng gói thành, nên tổng dung lượng ở trên thay đổi theo giá trị này.</td>
         </tr>
         <tr>
           <td><code>--columns</code></td>
           <td>1 - 32768 cột</td>
           <td><code>10</code></td>
-          <td>Mỗi dòng của bảng tính có bao nhiêu cột. Số dòng nhân số cột có trần, và yêu cầu vượt trần sẽ bị từ chối trước khi ghi bất cứ thứ gì.</td>
+          <td>Mỗi dòng của bảng tính có bao nhiêu cột. Số dòng nhân số cột có mức trần, và yêu cầu vượt mức đó bị từ chối trước khi ghi bất cứ thứ gì.</td>
         </tr>
       </tbody>
     </table>

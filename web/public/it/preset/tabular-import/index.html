@@ -169,7 +169,7 @@
   <ul class="ticks">
     <li>un file con punto e virgola letto come una sola colonna, perché il delimitatore è stato dato per scontato invece di cercarlo</li>
     <li>un file CRLF diviso in righe con una riga vuota dopo ciascuna</li>
-    <li>una tabella senza intestazione la cui prima riga di dati viene mangiata come nomi di colonna</li>
+    <li>una tabella senza intestazione la cui prima riga di dati viene presa per i nomi delle colonne</li>
     <li>un&#39;importazione che tiene le colonne che sa mostrare e scarta il resto senza dire nulla</li>
     <li>un lettore che prende i record JSON una riga alla volta e si ferma al primo documento indentato</li>
   </ul>
@@ -215,13 +215,13 @@
           <td><code>--rows</code></td>
           <td>1 - 200000 righe</td>
           <td><code>1000</code></td>
-          <td>Quante righe contiene il foglio di calcolo. Viene scritto esattamente alla dimensione che occupano tante righe, quindi il budget qui sopra si sposta con questo valore.</td>
+          <td>Quante righe contiene il foglio di calcolo. Viene scritto esattamente alla dimensione che occupano tante righe, quindi il budget qui sopra cambia con questo valore.</td>
         </tr>
         <tr>
           <td><code>--columns</code></td>
           <td>1 - 32768 colonne</td>
           <td><code>10</code></td>
-          <td>Quante colonne ha ogni riga del foglio di calcolo. Righe per colonne ha un tetto, e chiedere oltre viene rifiutato prima di scrivere qualsiasi cosa.</td>
+          <td>Quante colonne ha ogni riga del foglio di calcolo. C&#39;è un limite massimo per righe per colonne, e una richiesta più grande viene rifiutata prima di scrivere qualsiasi cosa.</td>
         </tr>
       </tbody>
     </table>

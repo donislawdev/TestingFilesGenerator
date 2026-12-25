@@ -92,6 +92,15 @@ because it turns other people's test suites red.
   switches and the list of open folders. Copy setup puts the text for your app
   on the clipboard and says where it goes.
 
+- **The window in 19 languages.** Beside English and Polish it now speaks
+  Brazilian Portuguese, Czech, Dutch, French, German, Indonesian, Italian,
+  Japanese, Korean, Romanian, Russian, Simplified and Traditional Chinese,
+  Spanish, Turkish, Ukrainian and Vietnamese - the labels, the explanations and
+  the messages about what went wrong. It opens in the language of your system,
+  and Preferences lets you choose another. The files, recipes, manifests and the
+  command line stay as they are. Japanese, Korean and Chinese need a font for
+  them on your system, which Windows, macOS and most Linux desktops have.
+
 - **Photos small enough to send: `tfg tool photo-fit`.** It writes a smaller
   copy of each photo, as small as it goes without a difference you would see,
   or under a limit: `tfg tool photo-fit holiday --limit 2mb`. It takes files

@@ -167,12 +167,12 @@
   <h2>O que ele costuma encontrar?</h2>
   <ul class="ticks">
     <li>um limite aplicado no navegador e não no servidor</li>
-    <li>um SVG ou HTML tomado por imagem ou por texto simples, que é um jeito de passar um script por um formulário</li>
-    <li>um arquivo verificado pela extensão e nunca aberto, de modo que um PDF chamado .jpg passa</li>
-    <li>um formulário que lê o corpo inteiro na memória antes de olhar o tamanho</li>
+    <li>um SVG ou um HTML tomado por uma imagem ou por texto simples, que é um jeito de passar um script por um formulário</li>
+    <li>um arquivo verificado pela extensão e nunca aberto, então um PDF chamado .jpg passa</li>
+    <li>um formulário que lê o corpo inteiro na memória antes de ver o tamanho dele</li>
     <li>um upload chamado PHOTO.JPG recusado onde photo.jpg é aceito, ou o contrário</li>
-    <li>um nome com espaços, parênteses ou caracteres fora do ASCII gravado em disco sem alteração</li>
-    <li>um nome com um caminho dentro, como ../, usado como veio, de modo que o arquivo é gravado fora do diretório de upload</li>
+    <li>um nome com espaços, colchetes ou caracteres fora do ASCII gravado no disco sem alteração</li>
+    <li>um nome com um caminho dentro, como ../, usado como veio, então o arquivo é gravado fora da pasta de upload</li>
   </ul>
 </section>
 
@@ -217,31 +217,31 @@
           <td><code>--limit</code></td>
           <td>um tamanho como <code>2mb</code></td>
           <td><code>10mb</code></td>
-          <td>O limite de tamanho que seu formulário de upload declara. Este conjunto dá um passo para cada lado - para um arquivo em cada distância, rode o preset size-boundaries. <strong>Este valor padrão é o nosso provisório, não o valor do seu sistema. Passe o seu.</strong></td>
+          <td>O limite de tamanho que seu formulário de upload declara. Este conjunto dá um passo de cada lado dele - para um arquivo em cada distância, execute o preset size-boundaries. <strong>Este valor padrão é o nosso provisório, não o valor do seu sistema. Passe o seu.</strong></td>
         </tr>
         <tr>
           <td><code>--allow</code></td>
           <td>ids de formato separados por vírgulas</td>
           <td><code>jpg,png,pdf</code></td>
-          <td>Quais tipos seu formulário deve aceitar. Cada um vira um arquivo real desse tipo, e eles são o controle positivo do conjunto todo.</td>
+          <td>Quais tipos seu formulário deve aceitar. Cada um vira um arquivo real desse tipo, e o formulário deve aceitar todos eles.</td>
         </tr>
         <tr>
           <td><code>--deny</code></td>
           <td>extensões separadas por vírgulas</td>
           <td><code>svg,html,exe,sh</code></td>
-          <td>Quais extensões seu formulário deve recusar. Uma extensão para a qual esta versão não tem formato ainda recebe um arquivo com esse nome, com texto simples.</td>
+          <td>Quais extensões seu formulário deve recusar. Uma extensão para a qual este programa não tem formato ainda recebe um arquivo que termina com ela, com texto simples dentro.</td>
         </tr>
         <tr>
           <td><code>--far-over</code></td>
           <td><code>10x</code>, <code>2x</code>, <code>off</code></td>
           <td><code>2x</code></td>
-          <td>O quanto acima do limite vai o único arquivo grande. Desligue onde escrever várias vezes o limite não vale o disco.</td>
+          <td>Quanto acima do limite vai o único arquivo grande. Desligue onde escrever várias vezes o limite não vale o espaço em disco.</td>
         </tr>
         <tr>
           <td><code>--bulk</code></td>
           <td>0 - 10000 arquivos</td>
           <td><code>50</code></td>
-          <td>Quantos arquivos o upload em massa contém. Zero deixa esse grupo totalmente fora do conjunto.</td>
+          <td>Quantos arquivos o upload em massa contém. 0 deixa esse grupo fora do conjunto.</td>
         </tr>
       </tbody>
     </table>

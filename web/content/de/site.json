@@ -169,16 +169,16 @@
       "description": "Die kleinste gültige Datei in jedem der {{ .Facts.FormatCount }} Formate, dazu eine leere Datei, wo das Format sie erlaubt, jeweils mit der erwarteten Reaktion.",
       "catches": [
         "eine gültige Datei, die als zu klein abgewiesen wird, weil die Prüfung Bytes zählt, statt sie zu lesen",
-        "eine leere Datei, die den Leser zum Absturz bringt, statt gemeldet zu werden",
-        "ein Bild mit einem Pixel Breite, das auf dem Weg zur Vorschau durch null teilt",
-        "ein Speicher, der null Bytes als fehlgeschlagenen Upload liest und immer wieder neu versucht"
+        "eine leere Datei, die das Leseprogramm zum Absturz bringt, statt gemeldet zu werden",
+        "ein Bild mit einem Pixel Breite, bei dem der Code für Vorschaubilder durch null teilt",
+        "ein Speicher, der null Bytes als fehlgeschlagenen Upload liest und es immer wieder versucht"
       ],
       "details": {
-        "formats": "Aus welchen Formaten das Set besteht. Mit `all` werden alle Formate dieses Builds verwendet, oder du nennst die, die dein System akzeptiert."
+        "formats": "Aus welchen Formaten das Set gebaut wird. Lass es bei `all` für jedes Format dieses Programms oder nenne die, die dein System akzeptiert."
       }
     },
     "filename-handling": {
-      "question": "Speichert, zeigt und liefert mein System einen Dateinamen korrekt, mit dem es nicht gerechnet hat?",
+      "question": "Speichert, zeigt und liefert mein System einen Dateinamen, mit dem es nicht gerechnet hat?",
       "title": "Umgang mit Dateinamen",
       "pageTitle": "Problematische Dateinamen zum Testen - Unicode und Länge",
       "description": "Dateinamen, die Uploads und Speicher aus dem Tritt bringen: andere Schriften, Emoji, Rechts-nach-links-Override, Steuerzeichen, Shell- und SQL-Syntax, Längenlimits.",
@@ -196,7 +196,7 @@
       "description": "Dateien ein Byte unter, auf und über dem Größenlimit deines Systems, dazu weitere Stufen auf beiden Seiten, jeweils mit der Angabe, ob sie akzeptiert werden sollen.",
       "catches": [
         "Off-by-one-Fehler am Limit",
-        "MB mit MiB verwechselt, was 4,8 Prozent ausmacht und reicht, um eine Datei durchzulassen, die nicht durchkommen dürfte",
+        "MB mit MiB verwechselt, ein Unterschied von fast 5 Prozent, der reicht, um eine Datei durchzulassen, die nicht durchkommen dürfte",
         "ein Limit, das im Browser durchgesetzt wird und nicht auf dem Server"
       ],
       "details": {
@@ -205,35 +205,35 @@
       }
     },
     "tabular-import": {
-      "question": "Übersteht mein Tabellenimport das, was echte Tools exportieren?",
+      "question": "Übersteht mein Tabellenimport das, was echte Programme exportieren?",
       "title": "Tabellenimport",
       "pageTitle": "Testdateien für CSV- und Excel-Import - Trennzeichen, Kopfzeilen",
       "description": "CSV mit anderen Trennzeichen, CR-LF, ohne Kopfzeile und mit anderer Quotierung, eine sehr breite Tabelle, eine Excel-Arbeitsmappe und JSON in mehreren Layouts.",
       "catches": [
         "eine CSV-Datei mit Semikolon, die als eine Spalte gelesen wird, weil das Trennzeichen angenommen statt gesucht wurde",
         "eine CRLF-Datei, die in Zeilen mit einer leeren Zeile nach jeder zerlegt wird",
-        "eine Tabelle ohne Kopfzeile, deren erste Datenzeile als Spaltennamen verschluckt wird",
+        "eine Tabelle ohne Kopfzeile, deren erste Datenzeile für die Spaltennamen gehalten wird",
         "ein Import, der die Spalten behält, die er anzeigen kann, und den Rest kommentarlos verwirft",
-        "ein Leser, der JSON-Datensätze Zeile für Zeile liest und beim ersten eingerückten Dokument aufgibt"
+        "ein Leseprogramm, das JSON-Datensätze Zeile für Zeile liest und beim ersten eingerückten Dokument aufgibt"
       ],
       "details": {
-        "rows": "Wie viele Zeilen die Tabelle enthält. Die Datei wird in genau der Größe geschrieben, auf die sich so viele Zeilen verpacken lassen, daher verschiebt sich das Budget oben mit diesem Wert.",
-        "columns": "Wie viele Spalten jede Zeile der Tabelle hat. Zeilen mal Spalten hat eine Obergrenze, und wer darüber hinausgeht, wird abgewiesen, bevor etwas geschrieben wird."
+        "rows": "Wie viele Zeilen die Tabelle enthält. Sie wird genau in der Größe geschrieben, die so viele Zeilen verpackt ergeben, deshalb ändert sich das Budget oben mit diesem Wert.",
+        "columns": "Wie viele Spalten jede Zeile der Tabelle hat. Für Zeilen mal Spalten gibt es eine Obergrenze, und mehr wird abgelehnt, bevor etwas geschrieben wird."
       }
     },
     "text-encoding": {
-      "question": "Weiß mein Leser, in welcher Kodierung eine Datei vorliegt, oder rät er?",
+      "question": "Weiß mein Leseprogramm, in welcher Kodierung eine Datei vorliegt, oder rät es?",
       "title": "Textkodierung",
       "pageTitle": "Testdateien für Textkodierung - UTF-8, UTF-16, BOM, CRLF",
       "description": "Derselbe Text in UTF-8, UTF-16LE und UTF-16BE, mit und ohne Byte Order Mark, dazu Zeilenenden in CR LF und LF, um zu testen, wie ein Leser Text dekodiert.",
       "catches": [
-        "ein Leser, der UTF-8 annimmt und eine UTF-16-Datei als jedes dritte Zeichen oder als Reihen von Kästchen anzeigt",
+        "ein Leseprogramm, das UTF-8 annimmt und eine UTF-16-Datei mit Lücken zwischen den Buchstaben oder als Reihen von Kästchen anzeigt",
         "eine Byte Order Mark, die als Inhalt gelesen wird, sodass das erste Feld eines Imports mit drei fremden Zeichen beginnt",
         "ein Importer, der die Kodierung aus den ersten Bytes errät und bei einer längeren Datei anders rät",
         "eine CRLF-Datei, die in Zeilen mit einer leeren Zeile nach jeder zerlegt wird, oder ein Wagenrücklauf, der im letzten Feld stehen bleibt"
       ],
       "details": {
-        "sample": "Wie groß jede Datei des Sets ist. UTF-16 speichert zwei Bytes pro Zeichen, daher wird eine ungerade Zahl abgewiesen."
+        "sample": "Wie groß jede Datei des Sets ist. UTF-16 speichert zwei Bytes für jedes Zeichen, deshalb wird eine ungerade Zahl abgelehnt."
       }
     },
     "upload-validation": {
@@ -247,15 +247,15 @@
         "eine Datei, die nur an der Endung geprüft und nie geöffnet wird, sodass ein PDF namens .jpg durchgeht",
         "ein Formular, das den ganzen Body in den Speicher liest, bevor es nachsieht, wie groß er ist",
         "ein Upload namens PHOTO.JPG, der abgewiesen wird, während photo.jpg durchkommt, oder umgekehrt",
-        "ein Name mit Leerzeichen, Klammern oder Zeichen außerhalb von ASCII, der unverändert auf die Platte geschrieben wird",
-        "ein Name mit einem Pfad darin, etwa ../, der unverändert übernommen wird, sodass die Datei außerhalb des Upload-Verzeichnisses landet"
+        "ein Name mit Leerzeichen, Klammern oder Zeichen außerhalb von ASCII, der unverändert auf den Datenträger geschrieben wird",
+        "ein Name mit einem Pfad darin, etwa ../, der unverändert übernommen wird, sodass die Datei außerhalb des Upload-Ordners landet"
       ],
       "details": {
         "limit": "Das Größenlimit, das dein Upload-Formular angibt. Dieses Set geht je einen Schritt auf beiden Seiten davon - für eine Datei in jedem Abstand führe das Preset size-boundaries aus.",
-        "allow": "Welche Typen dein Formular akzeptieren soll. Jeder wird zu einer echten Datei dieses Typs, und sie sind die positive Kontrolle des ganzen Sets.",
-        "deny": "Welche Endungen dein Formular abweisen soll. Für eine Endung, zu der dieser Build kein Format hat, wird trotzdem eine Datei mit diesem Namen geschrieben, die einfachen Text enthält.",
-        "far-over": "Wie weit über dem Limit die eine große Datei liegt. Schalte sie ab, wo es das Vielfache des Limits auf der Platte nicht wert ist.",
-        "bulk": "Wie viele Dateien der Massen-Upload enthält. Bei null fällt diese Gruppe ganz aus dem Set."
+        "allow": "Welche Typen dein Formular annehmen soll. Jeder wird zu einer echten Datei dieses Typs, und das Formular sollte alle davon annehmen.",
+        "deny": "Welche Endungen dein Formular abweisen soll. Auch für eine Endung, zu der dieses Programm kein Format hat, gibt es eine Datei mit dieser Endung, die einfachen Text enthält.",
+        "far-over": "Wie weit über dem Limit die eine große Datei liegt. Schalte sie aus, wo ein Vielfaches des Limits den Speicherplatz nicht wert ist.",
+        "bulk": "Wie viele Dateien der Massen-Upload enthält. 0 lässt diese Gruppe aus dem Set weg."
       }
     },
     "picture-sizes": {
@@ -270,7 +270,7 @@
         "ein 4K-Bild, dem auf dem Weg zum Vorschaubild Zeit oder Speicher ausgeht, obwohl die Datei selbst klein ist"
       ],
       "details": {
-        "groups": "Welche Größen das Set enthält: `screens` für Bildschirmgrößen, `avatars` für Profilbilder und `social` für Titelbilder, Banner, Beiträge und Vorschaubilder. Mit `all` bekommst du alle.",
+        "groups": "Welche Größen das Set enthält: `screens` für Bildschirmgrößen, `avatars` für Profilbilder und `social` für Titelbilder, Banner, Beiträge und Vorschaubilder. Lass es bei `all` für alle davon.",
         "content": "Was das Bild zeigt. Ein Testmuster dient dazu, zu prüfen, wie eine Datei gelesen wird. Ein Platzhalter ist eine einfarbige Fläche mit Text in der Mitte, um eine Seite zu gestalten, bevor es die echten Bilder gibt."
       }
     },
@@ -280,18 +280,18 @@
       "pageTitle": "PDF-Testdateien - Scans, Formulare, gesperrt und beschädigt",
       "description": "PDFs, wie Menschen sie senden: von einer Seite bis 500, mit Scan, Formular, gedrehter Seite, Anhang, zwei gesperrten und sieben beschädigten, jede mit dem erwarteten Ergebnis.",
       "catches": [
-        "ein Scan ohne auswählbaren Text, als leeres Dokument gespeichert oder als unlesbar abgelehnt",
-        "eine Seite, die das Dokument drehen lassen will, aufrecht angezeigt, oder eine Querformatseite auf die Breite einer Hochformatseite beschnitten",
+        "ein Scan ohne auswählbaren Text, der als leeres Dokument gespeichert oder als unlesbar abgelehnt wird",
+        "eine Seite, die das Dokument drehen lassen will, aufrecht angezeigt, oder eine Querformatseite, auf die Breite einer Hochformatseite beschnitten",
         "ein gesperrtes Dokument, das die Textextraktion abstürzen lässt, statt mit Begründung abgelehnt zu werden",
         "ein durch eine abgebrochene Verbindung unvollständiger Upload, gespeichert, als wäre er vollständig",
-        "ein langes Dokument, bei dem die Vorschau in ein Timeout läuft oder nur die ersten Seiten behalten werden"
+        "ein langes Dokument, bei dem die Vorschau in ein Timeout läuft oder von dem nur die ersten Seiten behalten werden"
       ],
       "details": {
-        "pages": "Wie viele Seiten das lange Dokument hat. Die Zahl steht im Dateinamen, und das Budget oben ändert sich mit ihr."
+        "pages": "Wie viele Seiten das lange Dokument hat. Die Zahl steht in seinem Dateinamen, und das Budget oben ändert sich mit ihr."
       }
     },
     "server-limits": {
-      "question": "Lehnt mein Server eine Anfrage ab, sobald sie sein Limit überschreitet, und zählt er das Formular um die Datei mit?",
+      "question": "Lehnt mein Server eine Anfrage genau an dem Limit ab, das er nennt, und zählt er das Formular um die Datei mit?",
       "title": "Server-Limits",
       "pageTitle": "Testanfragen für Upload-Limits - Anfragegröße, Dateigröße und Dateianzahl",
       "description": "Anfragen genau an den Upload-Limits deines Servers und knapp darüber - für die ganze Anfrage, eine Datei und die Zahl der Dateien - als Formular oder als JSON mit der Datei in Base64. Das Set beginnt mit den Standardwerten von nginx, PHP, Spring oder ASP.NET.",
@@ -299,15 +299,15 @@
         "Off-by-one-Fehler an jedem Limit",
         "ein Limit, das die Datei zählt und nicht die ganze Anfrage, sodass ein Formular knapp über dem Limit durchkommt",
         "eine Anfrage über dem Limit, die mit geleertem Formular weitergereicht und als Upload ohne Datei gespeichert wird",
-        "eine Datei über dem Dateilimit, die mit einem Fehler daneben weitergereicht wird, den der Code nie prüft",
+        "eine Datei über dem Dateilimit, die zusammen mit einem Fehler weitergereicht wird, den der Code nie prüft",
         "ein Limit, das an der dekodierten Datei geprüft wird, sodass ein JSON-Body mit der Datei in Base64 über dem Limit durchkommt",
         "Dateien über dem Anzahllimit, die kommentarlos verworfen werden, sodass weniger Dateien ankommen, als gesendet wurden"
       ],
       "details": {
         "stack": "Der Server, auf dem deine API läuft. Das Set beginnt mit den Limits, die dieser Server hat, wenn niemand sie geändert hat, und die drei Einstellungen darunter ersetzen jedes davon.",
-        "body-limit": "Die größte Anfrage, die dein Server annimmt, Formular und Dateien zusammen. Leer lassen für den Standardwert des gewählten Servers.",
-        "file-limit": "Die größte einzelne Datei, die dein Server annimmt. Leer lassen für den Standardwert des gewählten Servers oder für kein solches Limit, wo der Server keines hat.",
-        "max-files": "Wie viele Dateien dein Server in einer Anfrage annimmt. Leer lassen für den Standardwert des gewählten Servers. Null bedeutet kein solches Limit und lässt diese Dateien aus dem Set weg.",
+        "body-limit": "Die größte Anfrage, die dein Server annimmt, das Formular und seine Dateien zusammen. Lass es leer für den Standardwert des gewählten Servers.",
+        "file-limit": "Die größte einzelne Datei, die dein Server annimmt. Lass es leer für den Standardwert des gewählten Servers oder für kein solches Limit, wo der Server keines hat.",
+        "max-files": "Wie viele Dateien dein Server in einer Anfrage annimmt. Lass es leer für den Standardwert des gewählten Servers. 0 bedeutet kein solches Limit und lässt diese Dateien aus dem Set weg.",
         "format": "Welche Art von Datei in den Anfragen steckt. Die Anfragen sind Formulare, bei nginx und ASP.NET auch JSON-Bodys."
       }
     }

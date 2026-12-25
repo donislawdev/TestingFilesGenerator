@@ -74,14 +74,20 @@ func TestOpeningPreferencesChangesNothingSaved(t *testing.T) {
 	host := newFakeHost(t)
 	// A real language this build does not carry, so it is parsed and matched
 	// rather than rejected as a malformed tag.
-	host.Remembered().RememberLanguage("de")
+	const missing = "sv"
+	for _, l := range text.Languages() {
+		if l.Tag == missing {
+			t.Fatalf("this build speaks %s, so choose another language it does not carry", missing)
+		}
+	}
+	host.Remembered().RememberLanguage(missing)
 	window.Open(host)
 	prefs := selectTab(t, host.content, text.TabPreferences())
 
-	if got := host.Remembered().Language(); got != "de" {
-		t.Errorf("a saved choice of de became %q by opening the window", got)
+	if got := host.Remembered().Language(); got != missing {
+		t.Errorf("a saved choice of %s became %q by opening the window", missing, got)
 	}
-	if said := textIn(prefs); !strings.Contains(said, text.PreferencesMissing("de")) {
+	if said := textIn(prefs); !strings.Contains(said, text.PreferencesMissing(missing)) {
 		t.Errorf("the screen does not say the saved language is missing from this version:\n%s", said)
 	}
 	if got, want := chooserUnder(t, prefs, text.FieldLanguage()).Selected, text.ChoiceSameAsSystem(text.LanguageName()); got != want {

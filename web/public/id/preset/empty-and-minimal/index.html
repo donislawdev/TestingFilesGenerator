@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/id/preset/">Preset</a></p>
 <h1>Kosong dan minimal</h1>
-<p class="lead">Apakah file valid yang sekecil yang diizinkan format dapat lolos?</p>
+<p class="lead">Apakah file valid yang sekecil yang diizinkan formatnya dapat lolos?</p>
 <p>
   Preset <code>empty-and-minimal</code> membuat satu set lengkap file uji asli untuk pertanyaan ini dengan
   satu perintah, dan <code>manifest.json</code> di sampingnya yang menyatakan bagaimana sistem Anda
@@ -168,8 +168,8 @@
   <h2>Apa yang biasanya ditemukan?</h2>
   <ul class="ticks">
     <li>file valid yang ditolak karena terlalu kecil, ketika pemeriksaan menghitung byte alih-alih membacanya</li>
-    <li>file kosong yang membuat pembaca crash alih-alih dilaporkan</li>
-    <li>gambar selebar satu piksel yang membagi dengan nol dalam perjalanan ke thumbnail</li>
+    <li>file kosong yang membuat pembaca berhenti bekerja alih-alih dilaporkan</li>
+    <li>gambar selebar satu piksel yang membuat kode pembuat thumbnail membagi dengan nol</li>
     <li>penyimpanan yang membaca nol byte sebagai unggahan gagal dan terus mencoba ulang</li>
   </ul>
 </section>
@@ -214,7 +214,7 @@
           <td><code>--formats</code></td>
           <td>id format dipisahkan koma, atau <code>all</code></td>
           <td><code>all</code></td>
-          <td>Dari format apa set dibuat. Biarkan <code>all</code> untuk setiap format build ini, atau sebutkan format yang diterima sistem Anda.</td>
+          <td>Dari format apa set dibuat. Biarkan <code>all</code> untuk setiap format yang dimiliki program ini, atau sebutkan format yang diterima sistem Anda.</td>
         </tr>
       </tbody>
     </table>

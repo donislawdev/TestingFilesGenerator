@@ -107,7 +107,7 @@ needs it finds out it exists.
 
 - **Use a window or the command line** - the same engine in both. The window
   has the presets, several batches at once and the tools, opens a recipe file,
-  and speaks English or Polish.
+  and speaks 19 languages.
 - **Ask your AI assistant for the files** - Claude, Copilot, Codex and others
   can plan and make them, or write you a recipe. Off until you allow it, and
   only in the folders you open. See
@@ -1031,10 +1031,17 @@ justified rather than quietly drifting apart.
 Six screens - one batch, presets, several batches at once, tools, preferences,
 and about. It shows what a run would cost before writing anything, reports progress
 while it runs, and can be cancelled part way without leaving a half written file
-behind. The window speaks your system's language when it has it (English and
-Polish today) and English otherwise. Preferences lets you choose another,
-says what the window keeps between runs, and has the switches for
-[AI assistants](#-ai-assistants-mcp).
+behind. Preferences says what the window keeps between runs, and has the
+switches for [AI assistants](#-ai-assistants-mcp).
+
+The window speaks 19 languages: Brazilian Portuguese, Czech, Dutch, English,
+French, German, Indonesian, Italian, Japanese, Korean, Polish, Romanian,
+Russian, Simplified Chinese, Spanish, Traditional Chinese, Turkish, Ukrainian
+and Vietnamese. It opens in the language of your system when that is one of
+them, and in English otherwise. Preferences lets you choose another. Only the
+window changes language - the files, recipes, manifests and the command line do
+not. Japanese, Korean and Chinese are drawn with a font of your system, so a
+system without one shows question marks in place of the letters.
 
 A folder dropped onto the window becomes the output folder, and on the
 Tools screen a file or a folder dropped onto it goes into the box of the chosen

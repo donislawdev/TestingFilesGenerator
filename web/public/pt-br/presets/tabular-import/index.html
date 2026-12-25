@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/pt-br/presets/">Presets</a></p>
 <h1>Importação de tabelas</h1>
-<p class="lead">A minha importação de tabelas sobrevive ao que ferramentas reais exportam?</p>
+<p class="lead">Minha importação de tabelas resiste ao que as ferramentas reais exportam?</p>
 <p>
   O preset <code>tabular-import</code> monta com um único comando um conjunto inteiro de arquivos de teste
   reais para esta pergunta, e um <code>manifest.json</code> ao lado dizendo como seu sistema deve
@@ -166,10 +166,10 @@
 <section class="section" id="catches">
   <h2>O que ele costuma encontrar?</h2>
   <ul class="ticks">
-    <li>um arquivo com ponto e vírgula lido como uma coluna só, porque o delimitador foi presumido em vez de procurado</li>
+    <li>um arquivo com ponto e vírgula lido como uma só coluna, porque o delimitador foi presumido em vez de procurado</li>
     <li>um arquivo CRLF dividido em linhas com uma linha vazia depois de cada uma</li>
-    <li>uma tabela sem cabeçalho cuja primeira linha de dados é engolida como nomes de coluna</li>
-    <li>uma importação que mantém as colunas que consegue mostrar e descarta o resto sem dizer nada</li>
+    <li>uma tabela sem cabeçalho cuja primeira linha de dados é tomada pelos nomes das colunas</li>
+    <li>uma importação que mantém as colunas que consegue mostrar e descarta o resto sem aviso</li>
     <li>um leitor que lê registros JSON uma linha por vez e para no primeiro documento indentado</li>
   </ul>
 </section>

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io/fs"
 	"path"
+	"slices"
 	"strings"
 	// Window labels and tooltips, which are never HTML. The rule is about
 	// rendering user content into a page, and this package renders neither.
@@ -205,7 +206,8 @@ func localise(id, english string) string {
 //
 // Languages are tried in the order given and English is always last, so a
 // catalogue that carries half a language leaves English sentences rather than
-// empty ones.
+// empty ones. Only the files of those languages are read: there are nineteen of
+// them, nine megabytes together, and a window speaks one.
 //
 // The words of the registries are read from the folder beside the window's own,
 // into the same language - see registry.go for why they are a file of their
@@ -215,7 +217,8 @@ func Load(fsys fs.FS, dir string, prefer ...string) error {
 	bundle := i18n.NewBundle(language.English)
 	bundle.RegisterUnmarshalFunc("json", json.Unmarshal)
 
-	if err := loadFiles(bundle, fsys, dir, ""); err != nil {
+	spoken := append(slices.Clone(prefer), English)
+	if err := loadFiles(bundle, fsys, dir, spoken); err != nil {
 		return err
 	}
 	// Not the English copy of the registries' words: it is written for a
@@ -226,14 +229,15 @@ func Load(fsys fs.FS, dir string, prefer ...string) error {
 	// The engine's sentences the same way, and for the same reason: their
 	// English is in the code that refuses, and en.json beside them is a copy for
 	// a translator - see said.go.
+	translated := slices.DeleteFunc(slices.Clone(prefer), func(tag string) bool { return tag == English })
 	for _, folder := range []string{RegistryFolder, SaidFolder} {
-		err := loadFiles(bundle, fsys, path.Join(dir, folder), English+".json")
+		err := loadFiles(bundle, fsys, path.Join(dir, folder), translated)
 		if err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return err
 		}
 	}
 
-	localiser = i18n.NewLocalizer(bundle, append(prefer, English)...)
+	localiser = i18n.NewLocalizer(bundle, spoken...)
 	speaking = English
 	for _, asked := range prefer {
 		if carries(bundle, asked) {
@@ -244,19 +248,16 @@ func Load(fsys fs.FS, dir string, prefer ...string) error {
 	return nil
 }
 
-// loadFiles puts every catalogue file of one folder into the bundle, but the
-// one named in except. Folders inside it are left to the caller, so the
-// registry folder is not read as a language of the window.
-func loadFiles(bundle *i18n.Bundle, fsys fs.FS, dir, except string) error {
-	entries, err := fs.ReadDir(fsys, dir)
-	if err != nil {
+// loadFiles puts the files of these languages from one folder into the bundle.
+// A language with no file there is left out rather than refused, and answers in
+// English. A folder that is not there is an error, which the caller weighs.
+func loadFiles(bundle *i18n.Bundle, fsys fs.FS, dir string, tags []string) error {
+	if _, err := fs.Stat(fsys, dir); err != nil {
 		return err
 	}
-	for _, entry := range entries {
-		if entry.IsDir() || path.Ext(entry.Name()) != ".json" || entry.Name() == except {
-			continue
-		}
-		if _, err := bundle.LoadMessageFileFS(fsys, path.Join(dir, entry.Name())); err != nil {
+	for _, tag := range tags {
+		_, err := bundle.LoadMessageFileFS(fsys, path.Join(dir, tag+".json"))
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return err
 		}
 	}

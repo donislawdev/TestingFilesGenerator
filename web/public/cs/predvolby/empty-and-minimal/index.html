@@ -166,10 +166,10 @@
 <section class="section" id="catches">
   <h2>Co obvykle najde?</h2>
   <ul class="ticks">
-    <li>platný soubor odmítnutý jako příliš malý, protože kontrola počítá bajty místo toho, aby je četla</li>
+    <li>platný soubor odmítnutý jako příliš malý tam, kde kontrola bajty počítá, místo aby je četla</li>
     <li>prázdný soubor, který shodí čtečku, místo aby byl nahlášen</li>
-    <li>obrázek široký jeden pixel, který cestou k náhledu dělí nulou</li>
-    <li>úložiště, které čte nula bajtů jako selhané nahrání a stále to opakuje</li>
+    <li>obrázek široký jeden pixel, kvůli kterému kód pro náhledy dělí nulou</li>
+    <li>úložiště, které nula bajtů bere jako nezdařené nahrání a stále to zkouší znovu</li>
   </ul>
 </section>
 
@@ -213,7 +213,7 @@
           <td><code>--formats</code></td>
           <td>id formátů oddělená čárkami, nebo <code>all</code></td>
           <td><code>all</code></td>
-          <td>Z jakých formátů se sada skládá. Ponechte <code>all</code> pro všechny formáty této verze, nebo uveďte ty, které váš systém přijímá.</td>
+          <td>Z kterých formátů je sada sestavená. Nechte <code>all</code> pro všechny formáty, které tento program má, nebo uveďte ty, které váš systém přijímá.</td>
         </tr>
       </tbody>
     </table>

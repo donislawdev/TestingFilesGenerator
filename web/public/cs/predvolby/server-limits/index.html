@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/cs/predvolby/">Předvolby</a></p>
 <h1>Limity serveru</h1>
-<p class="lead">Odmítne můj server požadavek, jakmile překročí jeho limit, a počítá i formulář kolem souboru?</p>
+<p class="lead">Odmítne můj server požadavek tam, kde to uvádí jeho limit, a počítá i formulář kolem souboru?</p>
 <p>
   Předvolba <code>server-limits</code> sestaví jediným příkazem celou sadu skutečných testovacích souborů
   pro tuto otázku a vedle nich <code>manifest.json</code>, který říká, jak má váš systém na každý
@@ -166,11 +166,11 @@
 <section class="section" id="catches">
   <h2>Co obvykle najde?</h2>
   <ul class="ticks">
-    <li>chyby o jedna na každém limitu</li>
+    <li>chyby o jedničku na každém limitu</li>
     <li>limit, který počítá soubor, a ne celý požadavek, takže formulář těsně nad limitem projde</li>
-    <li>požadavek nad limitem předaný dál s prázdným formulářem a uložený jako nahrání bez souboru</li>
-    <li>soubor nad limitem souboru předaný dál s chybou vedle sebe, kterou kód nikdy nekontroluje</li>
-    <li>limit kontrolovaný na dekódovaném souboru, takže tělo JSON se souborem v base64 projde nad limitem</li>
+    <li>požadavek nad limitem předaný dál s vyprázdněným formulářem a uložený jako nahrání bez souboru</li>
+    <li>soubor nad limitem velikosti souboru předaný dál spolu s chybou, kterou kód nikdy nekontroluje</li>
+    <li>limit kontrolovaný na dekódovaném souboru, takže tělo JSON se souborem v base64 projde i nad limitem</li>
     <li>soubory nad limitem počtu zahozené bez jediného slova, takže se uloží méně souborů, než bylo odesláno</li>
   </ul>
 </section>
@@ -215,31 +215,31 @@
           <td><code>--stack</code></td>
           <td><code>aspnet</code>, <code>nginx</code>, <code>php</code>, <code>spring</code></td>
           <td><code>nginx</code></td>
-          <td>Server, na kterém běží vaše API. Sada vychází z limitů, které tento server má, když je nikdo nezměnil, a tři nastavení níže kterýkoli z nich nahradí. <strong>Tato výchozí hodnota je náš zástupný údaj, ne hodnota vašeho systému. Zadejte vlastní.</strong></td>
+          <td>Server, na kterém běží vaše API. Sada vychází z limitů, které ten server má, když je nikdo nezměnil, a tři nastavení níže kterýkoli z nich nahradí. <strong>Tato výchozí hodnota je náš zástupný údaj, ne hodnota vašeho systému. Zadejte vlastní.</strong></td>
         </tr>
         <tr>
           <td><code>--body-limit</code></td>
           <td>velikost, například <code>2mb</code></td>
           <td><code></code></td>
-          <td>Největší požadavek, který váš server přijme, formulář i se soubory. Nechte prázdné pro výchozí hodnotu zvoleného serveru.</td>
+          <td>Největší požadavek, který váš server přijme, formulář a jeho soubory dohromady. Když zůstane prázdné, použije se výchozí hodnota vybraného serveru.</td>
         </tr>
         <tr>
           <td><code>--file-limit</code></td>
           <td>velikost, například <code>2mb</code></td>
           <td><code></code></td>
-          <td>Největší jednotlivý soubor, který váš server přijme. Nechte prázdné pro výchozí hodnotu zvoleného serveru, nebo pro žádný takový limit, pokud ho server nemá.</td>
+          <td>Největší jednotlivý soubor, který váš server přijme. Když zůstane prázdné, použije se výchozí hodnota vybraného serveru, nebo žádný takový limit, pokud ho nemá.</td>
         </tr>
         <tr>
           <td><code>--max-files</code></td>
           <td>0 - 9998 souborů</td>
           <td><code></code></td>
-          <td>Kolik souborů váš server přijme v jednom požadavku. Nechte prázdné pro výchozí hodnotu zvoleného serveru. Nula znamená žádný takový limit a tyto soubory ze sady vynechá.</td>
+          <td>Kolik souborů váš server přijme v jednom požadavku. Když zůstane prázdné, použije se výchozí hodnota vybraného serveru. 0 znamená, že takový limit není, a ty soubory v sadě vynechá.</td>
         </tr>
         <tr>
           <td><code>--format</code></td>
           <td>id formátu ze stránky formátů</td>
           <td><code>jpg</code></td>
-          <td>Jaký druh souboru je uvnitř požadavků. Požadavky jsou formuláře, u nginx a ASP.NET také těla JSON.</td>
+          <td>Druh souboru uvnitř požadavků. Požadavky jsou formuláře a u nginx a ASP.NET také těla JSON.</td>
         </tr>
       </tbody>
     </table>

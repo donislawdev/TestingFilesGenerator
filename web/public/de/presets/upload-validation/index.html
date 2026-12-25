@@ -171,8 +171,8 @@
     <li>eine Datei, die nur an der Endung geprüft und nie geöffnet wird, sodass ein PDF namens .jpg durchgeht</li>
     <li>ein Formular, das den ganzen Body in den Speicher liest, bevor es nachsieht, wie groß er ist</li>
     <li>ein Upload namens PHOTO.JPG, der abgewiesen wird, während photo.jpg durchkommt, oder umgekehrt</li>
-    <li>ein Name mit Leerzeichen, Klammern oder Zeichen außerhalb von ASCII, der unverändert auf die Platte geschrieben wird</li>
-    <li>ein Name mit einem Pfad darin, etwa ../, der unverändert übernommen wird, sodass die Datei außerhalb des Upload-Verzeichnisses landet</li>
+    <li>ein Name mit Leerzeichen, Klammern oder Zeichen außerhalb von ASCII, der unverändert auf den Datenträger geschrieben wird</li>
+    <li>ein Name mit einem Pfad darin, etwa ../, der unverändert übernommen wird, sodass die Datei außerhalb des Upload-Ordners landet</li>
   </ul>
 </section>
 
@@ -223,25 +223,25 @@
           <td><code>--allow</code></td>
           <td>Format-IDs, durch Kommas getrennt</td>
           <td><code>jpg,png,pdf</code></td>
-          <td>Welche Typen dein Formular akzeptieren soll. Jeder wird zu einer echten Datei dieses Typs, und sie sind die positive Kontrolle des ganzen Sets.</td>
+          <td>Welche Typen dein Formular annehmen soll. Jeder wird zu einer echten Datei dieses Typs, und das Formular sollte alle davon annehmen.</td>
         </tr>
         <tr>
           <td><code>--deny</code></td>
           <td>Endungen, durch Kommas getrennt</td>
           <td><code>svg,html,exe,sh</code></td>
-          <td>Welche Endungen dein Formular abweisen soll. Für eine Endung, zu der dieser Build kein Format hat, wird trotzdem eine Datei mit diesem Namen geschrieben, die einfachen Text enthält.</td>
+          <td>Welche Endungen dein Formular abweisen soll. Auch für eine Endung, zu der dieses Programm kein Format hat, gibt es eine Datei mit dieser Endung, die einfachen Text enthält.</td>
         </tr>
         <tr>
           <td><code>--far-over</code></td>
           <td><code>10x</code>, <code>2x</code>, <code>off</code></td>
           <td><code>2x</code></td>
-          <td>Wie weit über dem Limit die eine große Datei liegt. Schalte sie ab, wo es das Vielfache des Limits auf der Platte nicht wert ist.</td>
+          <td>Wie weit über dem Limit die eine große Datei liegt. Schalte sie aus, wo ein Vielfaches des Limits den Speicherplatz nicht wert ist.</td>
         </tr>
         <tr>
           <td><code>--bulk</code></td>
           <td>0 - 10000 Dateien</td>
           <td><code>50</code></td>
-          <td>Wie viele Dateien der Massen-Upload enthält. Bei null fällt diese Gruppe ganz aus dem Set.</td>
+          <td>Wie viele Dateien der Massen-Upload enthält. 0 lässt diese Gruppe aus dem Set weg.</td>
         </tr>
       </tbody>
     </table>

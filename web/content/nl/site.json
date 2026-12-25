@@ -170,22 +170,22 @@
       "catches": [
         "een geldig bestand dat als te klein wordt geweigerd, omdat de controle bytes telt in plaats van ze te lezen",
         "een leeg bestand dat de lezer laat crashen in plaats van gemeld te worden",
-        "een afbeelding van één pixel breed die op weg naar het miniatuur door nul deelt",
-        "opslag die nul bytes als een mislukte upload leest en blijft opnieuw proberen"
+        "een afbeelding van één pixel breed waardoor de code voor miniaturen door nul deelt",
+        "opslag die nul bytes als een mislukte upload leest en het blijft proberen"
       ],
       "details": {
-        "formats": "Uit welke formaten de set is opgebouwd. Laat het op `all` staan voor elk formaat van deze build, of noem de formaten die je systeem accepteert."
+        "formats": "Uit welke formaten de set is opgebouwd. Laat dit op `all` staan voor elk formaat dat dit programma heeft, of noem de formaten die je systeem accepteert."
       }
     },
     "filename-handling": {
-      "question": "Slaat mijn systeem een bestandsnaam op, toont en geeft het die terug, ook als het die niet verwachtte?",
+      "question": "Kan mijn systeem een onverwachte bestandsnaam opslaan, tonen en teruggeven?",
       "title": "Omgaan met bestandsnamen",
       "pageTitle": "Lastige bestandsnamen om te testen - Unicode en lengte",
       "description": "Testbestanden met namen die uploads en opslag laten haperen: andere schriften, emoji, omgekeerde schrijfrichting, onzichtbare tekens, shell- en SQL-syntaxis.",
       "catches": [
-        "een naam die er op het scherm, in een log of in een lijst als een andere uitziet",
+        "een naam die er op het scherm, in een log of in een lijst als een andere naam uitziet",
         "een naam die tussen upload en opslag wordt afgekapt, ingekort of herschreven",
-        "een lengtelimiet die in tekens wordt geteld waar de opslag bytes telt"
+        "een lengtelimiet die in tekens telt waar de opslag bytes telt"
       ],
       "details": {}
     },
@@ -195,13 +195,13 @@
       "pageTitle": "Een uploadlimiet testen - bestanden precies op de grens",
       "description": "Bestanden één byte onder, precies op en één byte boven de limiet van je systeem, plus bredere stappen aan beide kanten, elk gemarkeerd of het geaccepteerd moet worden.",
       "catches": [
-        "off-by-one-fouten bij de limiet",
-        "MB verward met MiB, wat 4,8 procent is en genoeg om een bestand door te laten dat niet door zou mogen",
+        "fouten van één byte ernaast bij de limiet",
+        "MB verward met MiB, een verschil van bijna 5 procent en genoeg om een bestand door te laten dat niet door zou mogen",
         "een limiet die in de browser wordt afgedwongen en niet op de server"
       ],
       "details": {
         "limit": "De groottelimiet die je systeem opgeeft. Al het andere wordt hiervan afgemeten.",
-        "spread": "Hoe ver aan beide kanten van de limiet te gaan, als een lijst met groottes."
+        "spread": "Hoe ver de set aan beide kanten van de limiet gaat, als een lijst met groottes."
       }
     },
     "tabular-import": {
@@ -212,13 +212,13 @@
       "catches": [
         "een bestand met puntkomma's dat als één kolom wordt gelezen, omdat het scheidingsteken is aangenomen in plaats van gezocht",
         "een CRLF-bestand dat in rijen wordt gesplitst met na elke rij een lege rij",
-        "een tabel zonder koprij waarvan de eerste gegevensrij als kolomnamen wordt opgegeten",
-        "een import die de kolommen houdt die hij kan tonen en de rest zonder een woord weggooit",
+        "een tabel zonder koprij waarvan de eerste gegevensrij als kolomnamen wordt gelezen",
+        "een import die de kolommen houdt die hij kan tonen en de rest zonder melding weggooit",
         "een lezer die JSON-records regel voor regel leest en stopt bij het eerste ingesprongen document"
       ],
       "details": {
-        "rows": "Hoeveel rijen de spreadsheet bevat. Het bestand wordt precies zo groot geschreven als zoveel rijen verpakt worden, dus het budget hierboven verschuift met deze waarde.",
-        "columns": "Hoeveel kolommen elke rij van de spreadsheet heeft. Rijen maal kolommen heeft een plafond, en erboven vragen wordt geweigerd voordat er iets geschreven wordt."
+        "rows": "Hoeveel rijen de spreadsheet bevat. Het bestand wordt precies zo groot als zoveel rijen ingepakt worden, dus het budget hierboven verandert mee.",
+        "columns": "Hoeveel kolommen elke rij van de spreadsheet heeft. Er is een bovengrens voor rijen maal kolommen, en meer dan dat wordt geweigerd voordat er iets is geschreven."
       }
     },
     "text-encoding": {
@@ -227,9 +227,9 @@
       "pageTitle": "Testbestanden voor tekencodering - UTF-8, UTF-16, BOM, CRLF",
       "description": "Dezelfde tekst in UTF-8, UTF-16LE en UTF-16BE, met en zonder byte order mark, en regeleinden in CR LF en LF, om te testen hoe een lezer tekst decodeert.",
       "catches": [
-        "een lezer die UTF-8 aanneemt en een UTF-16-bestand toont als één teken op de drie, of als rijen vakjes",
+        "een lezer die UTF-8 aanneemt en een UTF-16-bestand toont met gaten tussen de letters, of als rijen vakjes",
         "een byte order mark die als inhoud wordt gelezen, zodat het eerste veld van een import met drie vreemde tekens begint",
-        "een importeur die de codering uit de eerste bytes raadt en bij een langer bestand anders raadt",
+        "een import die de codering uit de eerste bytes raadt en bij een langer bestand anders raadt",
         "een CRLF-bestand dat in rijen wordt gesplitst met na elke rij een lege rij, of een regelterugloop die in het laatste veld blijft staan"
       ],
       "details": {
@@ -243,19 +243,19 @@
       "description": "Bestanden om een uploadformulier te testen: toegestane en geweigerde typen, inhoud die niet bij de extensie past, groottelimiet, vijandige namen en een bulkupload.",
       "catches": [
         "een limiet die in de browser wordt afgedwongen en niet op de server",
-        "een SVG- of HTML-bestand dat voor een afbeelding of platte tekst wordt aangezien, een manier om een script langs een formulier te smokkelen",
-        "een bestand dat op extensie wordt gecontroleerd en nooit geopend, zodat een PDF met de naam .jpg erdoor komt",
-        "een formulier dat de hele body in het geheugen leest voordat het kijkt hoe groot hij is",
+        "een SVG- of HTML-bestand dat voor een afbeelding of platte tekst wordt aangezien, een manier om een script langs een formulier te krijgen",
+        "een bestand dat op extensie wordt gecontroleerd en nooit wordt geopend, zodat een PDF met de naam .jpg erdoor komt",
+        "een formulier dat de hele body in het geheugen leest voordat het kijkt hoe groot die is",
         "een upload met de naam PHOTO.JPG die wordt geweigerd terwijl photo.jpg wordt aangenomen, of andersom",
-        "een naam met spaties, haakjes of tekens buiten ASCII die ongewijzigd naar schijf wordt geschreven",
+        "een naam met spaties, haakjes of tekens buiten ASCII die ongewijzigd naar de schijf wordt geschreven",
         "een naam met een pad erin, zoals ../, die ongewijzigd wordt gebruikt, waardoor het bestand buiten de uploadmap wordt geschreven"
       ],
       "details": {
-        "limit": "De groottelimiet die je uploadformulier opgeeft. Deze set zet één stap aan beide kanten - voor een bestand op elke afstand draai je de preset size-boundaries.",
-        "allow": "Welke typen je formulier moet accepteren. Elk wordt een echt bestand van dat type, en ze vormen de positieve controle van de hele set.",
-        "deny": "Welke extensies je formulier moet weigeren. Een extensie waarvoor deze build geen formaat heeft, krijgt toch een bestand met die naam, met platte tekst erin.",
-        "far-over": "Hoe ver boven de limiet het ene grote bestand komt. Zet het uit waar het schrijven van een veelvoud van de limiet de schijfruimte niet waard is.",
-        "bulk": "Hoeveel bestanden de bulkupload bevat. Nul laat die groep helemaal uit de set."
+        "limit": "De groottelimiet die je uploadformulier opgeeft. Deze set zet één stap aan beide kanten - gebruik voor een bestand op elke afstand de preset size-boundaries.",
+        "allow": "Welke typen je formulier hoort te accepteren. Elk wordt een echt bestand van dat type, en het formulier moet ze allemaal aannemen.",
+        "deny": "Welke extensies je formulier hoort te weigeren. Een extensie waarvoor dit programma geen formaat heeft, krijgt toch een bestand dat erop eindigt, met platte tekst erin.",
+        "far-over": "Hoe ver boven de limiet het ene grote bestand komt. Zet dit uit als een veelvoud van de limiet de schijfruimte niet waard is.",
+        "bulk": "Hoeveel bestanden de bulkupload bevat. 0 laat die groep uit de set."
       }
     },
     "picture-sizes": {
@@ -264,50 +264,50 @@
       "pageTitle": "Testafbeeldingen in gangbare formaten - schermen en social",
       "description": "Afbeeldingen in de formaten van HD-, Full HD-, QHD- en 4K-schermen, van profielfoto's en van de omslagfoto's, berichten en miniaturen die sociale platforms vragen.",
       "catches": [
-        "een grens voor breedte of hoogte die voor één vorm bedoeld was en een andere weigert, zoals een profielachtergrond van 1584 px breed",
+        "een grens voor breedte of hoogte die voor één vorm is bedacht en een andere weigert, zoals een profielachtergrond van 1584 px breed",
         "een miniatuur die wordt bijgesneden of platgedrukt omdat de code een liggende afbeelding verwacht en er een staande binnenkomt",
-        "een afbeelding met een oneven hoogte, zoals 1200 x 627, geweigerd door een stap die alleen even formaten aanneemt",
-        "een 4K-afbeelding die op weg naar een miniatuur zonder tijd of geheugen komt, hoewel het bestand zelf klein is"
+        "een afbeelding met een oneven hoogte, zoals 1200 x 627, die wordt geweigerd door een stap die alleen even maten aanneemt",
+        "een 4K-afbeelding die op weg naar een miniatuur te weinig tijd of geheugen heeft, hoewel het bestand zelf klein is"
       ],
       "details": {
-        "groups": "Welke formaten de set bevat: `screens` voor schermformaten, `avatars` voor profielfoto's en `social` voor omslagfoto's, banners, berichten en miniaturen. Laat het op `all` staan voor allemaal.",
+        "groups": "Welke formaten de set bevat: `screens` voor schermformaten, `avatars` voor profielfoto's en `social` voor omslagfoto's, banners, berichten en miniaturen. Laat dit op `all` staan voor allemaal.",
         "content": "Wat de afbeelding toont. Een testpatroon is om te controleren hoe een bestand wordt gelezen. Een placeholder is een egale kleur met tekst in het midden, om een pagina op te maken voordat de echte afbeeldingen er zijn."
       }
     },
     "pdf-intake": {
-      "question": "Verwerkt mijn systeem de pdf's die mensen echt versturen?",
-      "title": "Pdf-ontvangst",
+      "question": "Verwerkt mijn systeem de PDF's die mensen echt versturen?",
+      "title": "PDF-ontvangst",
       "pageTitle": "Pdf-testbestanden - scans, formulieren, beveiligd en beschadigd",
       "description": "Pdf's zoals mensen ze versturen: van één pagina tot 500, met een scan, een formulier, een gedraaide pagina, een bijlage, twee beveiligde en zeven beschadigde, elk met wat er moet gebeuren.",
       "catches": [
         "een scan zonder selecteerbare tekst, opgeslagen als leeg document of geweigerd als onleesbaar",
-        "een pagina die het document wil laten draaien rechtop getoond, of een liggende pagina afgesneden op de breedte van een staande",
-        "een beveiligd document dat de tekstextractie laat vastlopen in plaats van met een reden te worden geweigerd",
-        "een upload die door een verbroken verbinding is afgebroken, opgeslagen alsof hij compleet is",
-        "een lang document waarbij het voorbeeld een time-out krijgt, of waarvan alleen de eerste pagina's worden bewaard"
+        "een pagina die gedraaid hoort te worden, maar rechtop wordt getoond, of een liggende pagina die is afgesneden op de breedte van een staande",
+        "een vergrendeld document dat de tekstextractie laat vastlopen in plaats van met een reden te worden geweigerd",
+        "een upload die door een verbroken verbinding is afgebroken en toch als compleet wordt opgeslagen",
+        "een lang document waarvan het voorbeeld een time-out geeft, of waarvan alleen de eerste pagina's worden bewaard"
       ],
       "details": {
         "pages": "Hoeveel pagina's het lange document heeft. De bestandsnaam bevat het getal, en het budget hierboven verandert mee."
       }
     },
     "server-limits": {
-      "question": "Weigert mijn server een verzoek zodra het zijn limiet overschrijdt, en telt hij het formulier rond het bestand mee?",
+      "question": "Weigert mijn server een verzoek waar zijn limiet dat zegt, en telt hij het formulier rond het bestand mee?",
       "title": "Serverlimieten",
       "pageTitle": "Testverzoeken voor uploadlimieten - verzoekgrootte, bestandsgrootte en aantal bestanden",
       "description": "Verzoeken precies op de uploadlimieten van je server en er net boven - voor het hele verzoek, één bestand en het aantal bestanden - verstuurd als formulier of als JSON met het bestand in base64. De set begint bij de standaardwaarden van nginx, PHP, Spring of ASP.NET.",
       "catches": [
-        "off-by-one-fouten bij elke limiet",
+        "fouten van één byte ernaast bij elke limiet",
         "een limiet die het bestand telt en niet het hele verzoek, zodat een formulier net boven de limiet erdoor komt",
         "een verzoek boven de limiet dat met een leeg formulier wordt doorgegeven en als upload zonder bestand wordt bewaard",
-        "een bestand boven de bestandslimiet dat wordt doorgegeven met een fout ernaast die de code nooit controleert",
+        "een bestand boven de bestandslimiet dat wordt doorgegeven met een fout die de code nooit controleert",
         "een limiet die op het gedecodeerde bestand wordt gecontroleerd, zodat een JSON-body met het bestand in base64 boven de limiet erdoor komt",
         "bestanden boven de aantallimiet die zonder melding worden weggegooid, zodat er minder bestanden blijven dan er zijn verstuurd"
       ],
       "details": {
-        "stack": "De server waarop je API draait. De set begint bij de limieten die die server heeft als niemand ze heeft veranderd, en de drie instellingen hieronder vervangen elk daarvan.",
-        "body-limit": "Het grootste verzoek dat je server aanneemt, formulier en bestanden samen. Laat leeg voor de standaardwaarde van de gekozen server.",
-        "file-limit": "Het grootste losse bestand dat je server aanneemt. Laat leeg voor de standaardwaarde van de gekozen server, of voor geen limiet als de server er geen heeft.",
-        "max-files": "Hoeveel bestanden je server in één verzoek aanneemt. Laat leeg voor de standaardwaarde van de gekozen server. Nul betekent geen limiet, en laat die bestanden uit de set.",
+        "stack": "De server waarop je API draait. De set begint bij de limieten die die server heeft als niemand ze heeft veranderd, en de drie instellingen hieronder kunnen elk daarvan vervangen.",
+        "body-limit": "Het grootste verzoek dat je server aanneemt, formulier en bestanden samen. Laat dit leeg voor de standaardwaarde van de gekozen server.",
+        "file-limit": "Het grootste losse bestand dat je server aanneemt. Laat dit leeg voor de standaardwaarde van de gekozen server, of voor geen limiet als die server er geen heeft.",
+        "max-files": "Hoeveel bestanden je server in één verzoek aanneemt. Laat dit leeg voor de standaardwaarde van de gekozen server. 0 betekent geen limiet en laat die bestanden uit de set.",
         "format": "Wat voor bestand er in de verzoeken zit. De verzoeken zijn formulieren, en voor nginx en ASP.NET ook JSON-bodies."
       }
     }

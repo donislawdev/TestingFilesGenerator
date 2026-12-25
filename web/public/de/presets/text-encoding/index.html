@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/de/presets/">Presets</a></p>
 <h1>Textkodierung</h1>
-<p class="lead">Weiß mein Leser, in welcher Kodierung eine Datei vorliegt, oder rät er?</p>
+<p class="lead">Weiß mein Leseprogramm, in welcher Kodierung eine Datei vorliegt, oder rät es?</p>
 <p>
   Das Preset <code>text-encoding</code> baut mit einem Befehl ein ganzes Set echter Testdateien für diese
   Frage und ein <code>manifest.json</code> daneben, das beschreibt, wie dein System auf jede Datei
@@ -166,7 +166,7 @@
 <section class="section" id="catches">
   <h2>Was findet es meistens?</h2>
   <ul class="ticks">
-    <li>ein Leser, der UTF-8 annimmt und eine UTF-16-Datei als jedes dritte Zeichen oder als Reihen von Kästchen anzeigt</li>
+    <li>ein Leseprogramm, das UTF-8 annimmt und eine UTF-16-Datei mit Lücken zwischen den Buchstaben oder als Reihen von Kästchen anzeigt</li>
     <li>eine Byte Order Mark, die als Inhalt gelesen wird, sodass das erste Feld eines Imports mit drei fremden Zeichen beginnt</li>
     <li>ein Importer, der die Kodierung aus den ersten Bytes errät und bei einer längeren Datei anders rät</li>
     <li>eine CRLF-Datei, die in Zeilen mit einer leeren Zeile nach jeder zerlegt wird, oder ein Wagenrücklauf, der im letzten Feld stehen bleibt</li>
@@ -213,7 +213,7 @@
           <td><code>--sample</code></td>
           <td>eine Größe wie <code>2mb</code></td>
           <td><code>4kb</code></td>
-          <td>Wie groß jede Datei des Sets ist. UTF-16 speichert zwei Bytes pro Zeichen, daher wird eine ungerade Zahl abgewiesen.</td>
+          <td>Wie groß jede Datei des Sets ist. UTF-16 speichert zwei Bytes für jedes Zeichen, deshalb wird eine ungerade Zahl abgelehnt.</td>
         </tr>
       </tbody>
     </table>

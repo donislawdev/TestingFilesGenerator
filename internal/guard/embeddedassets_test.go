@@ -137,26 +137,28 @@ var ownWork = map[string]bool{
 	// Drawn from two circles and a point, the geometry written beside it in
 	// heart.go. The owner's choice over an icon set's heart. docs/LICENSING.md.
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts heart.svg": true,
-	// The window's own words.
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text locale/en.json": true,
-	// The same words in Polish, translated for this project on 2026-09-29 -
-	// the first language the Preferences screen offers beside English.
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text locale/pl.json": true,
-	// The registries' own sentences, written out of them for a translator, and
-	// the same sentences in Polish, translated for this project on 2026-09-29.
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text locale/registry/en.json": true,
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text locale/registry/pl.json": true,
-	// The engine's sentences, written out of its code for a translator, and
-	// the same sentences in Polish, translated for this project on 2026-10-05.
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text locale/said/en.json": true,
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text locale/said/pl.json": true,
-	// The words the toolkit asks for, given back in the window's language. A
-	// key is the id the toolkit's code passes to lang.L - an interface's name,
-	// the way a setting's key is - and nothing is taken from the toolkit's own
-	// translation files: the descriptions and the Polish were written for this
-	// project on 2026-10-05.
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text locale/toolkit/en.json": true,
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text locale/toolkit/pl.json": true,
+}
+
+// translatedHere are the languages whose words were written for this project:
+// English on the way, Polish on 2026-09-29, and the other seventeen on
+// 2026-12-24. Named by hand rather than asked of text.Languages, because
+// whose a file is has to be said by the person who adds it.
+var translatedHere = []string{
+	"cs", "de", "en", "es", "fr", "id", "it", "ja", "ko", "nl", "pl",
+	"pt-BR", "ro", "ru", "tr", "uk", "vi", "zh-Hans", "zh-Hant",
+}
+
+// A language is four files: the window's own words, the sentences of the
+// registries, those of the engine, and the words the toolkit asks for. A key
+// of the last is the id the toolkit's code passes to lang.L - an interface's
+// name, the way a setting's key is - and nothing is taken from the toolkit's
+// own translation files.
+func init() {
+	for _, tag := range translatedHere {
+		for _, folder := range []string{"", "registry/", "said/", "toolkit/"} {
+			ownWork["github.com/donislawdev/TestingFilesGenerator/internal/gui/text locale/"+folder+tag+".json"] = true
+		}
+	}
 }
 
 // accountFor requires exactly one registry entry to claim a file. None means

@@ -167,10 +167,10 @@
 <section class="section" id="catches">
   <h2>Apa yang biasanya ditemukan?</h2>
   <ul class="ticks">
-    <li>file titik koma yang terbaca sebagai satu kolom, karena pemisah diasumsikan alih-alih dicari</li>
+    <li>file titik koma yang terbaca sebagai satu kolom, karena pemisahnya diandaikan alih-alih dicari</li>
     <li>file CRLF yang terpecah menjadi baris dengan baris kosong setelah masing-masing</li>
-    <li>tabel tanpa header yang baris data pertamanya termakan sebagai nama kolom</li>
-    <li>impor yang mempertahankan kolom yang bisa ditampilkan dan membuang sisanya tanpa kata</li>
+    <li>tabel tanpa header yang baris data pertamanya dikira nama kolom</li>
+    <li>impor yang mempertahankan kolom yang bisa ditampilkannya dan membuang sisanya tanpa pemberitahuan</li>
     <li>pembaca yang mengambil record JSON satu baris sekaligus dan berhenti di dokumen berindentasi pertama</li>
   </ul>
 </section>
@@ -215,13 +215,13 @@
           <td><code>--rows</code></td>
           <td>1 - 200000 baris</td>
           <td><code>1000</code></td>
-          <td>Berapa banyak baris yang dimuat spreadsheet. File ditulis tepat pada ukuran sebanyak itu baris, sehingga anggaran di atas bergeser mengikuti nilai ini.</td>
+          <td>Berapa banyak baris yang dimuat spreadsheet. File ditulis persis pada ukuran hasil kemasan baris sebanyak itu, jadi total ukuran di atas ikut berubah.</td>
         </tr>
         <tr>
           <td><code>--columns</code></td>
           <td>1 - 32768 kolom</td>
           <td><code>10</code></td>
-          <td>Berapa banyak kolom di setiap baris spreadsheet. Baris kali kolom memiliki batas atas, dan meminta melebihinya ditolak sebelum apa pun ditulis.</td>
+          <td>Berapa banyak kolom di setiap baris spreadsheet. Ada batas atas untuk baris kali kolom, dan permintaan yang melebihinya ditolak sebelum apa pun ditulis.</td>
         </tr>
       </tbody>
     </table>
