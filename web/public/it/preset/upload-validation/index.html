@@ -173,7 +173,7 @@
     <li>un modulo che legge l&#39;intero corpo in memoria prima di guardare quanto è grande</li>
     <li>un upload chiamato PHOTO.JPG respinto dove photo.jpg viene accettato, o il contrario</li>
     <li>un nome con spazi, parentesi o caratteri fuori dall&#39;ASCII scritto su disco senza modifiche</li>
-    <li>un nome con un percorso al suo interno, come ../, usato così com&#39;è, per cui il file viene scritto fuori dalla directory di upload</li>
+    <li>un nome con un percorso al suo interno, come ../, usato così com&#39;è, per cui il file viene scritto fuori dalla cartella di upload</li>
   </ul>
 </section>
 
@@ -224,25 +224,25 @@
           <td><code>--allow</code></td>
           <td>id di formato separati da virgole</td>
           <td><code>jpg,png,pdf</code></td>
-          <td>Quali tipi il tuo modulo deve accettare. Ognuno diventa un file reale di quel tipo, e sono il controllo positivo dell&#39;intero set.</td>
+          <td>Quali tipi il tuo modulo dovrebbe accettare. Ognuno diventa un file reale di quel tipo, e il modulo dovrebbe accettarli tutti.</td>
         </tr>
         <tr>
           <td><code>--deny</code></td>
           <td>estensioni separate da virgole</td>
           <td><code>svg,html,exe,sh</code></td>
-          <td>Quali estensioni il tuo modulo deve respingere. Un&#39;estensione per cui questa versione non ha un formato riceve comunque un file con quel nome, contenente testo semplice.</td>
+          <td>Quali estensioni il tuo modulo dovrebbe respingere. Un&#39;estensione per cui questo programma non ha un formato riceve comunque un file che finisce così, contenente testo semplice.</td>
         </tr>
         <tr>
           <td><code>--far-over</code></td>
           <td><code>10x</code>, <code>2x</code>, <code>off</code></td>
           <td><code>2x</code></td>
-          <td>Quanto oltre il limite arriva l&#39;unico file grande. Disattivalo dove scrivere diverse volte il limite non vale il disco.</td>
+          <td>Quanto oltre il limite arriva l&#39;unico file grande. Disattivalo dove scrivere diverse volte il limite non vale lo spazio su disco.</td>
         </tr>
         <tr>
           <td><code>--bulk</code></td>
           <td>0 - 10000 file</td>
           <td><code>50</code></td>
-          <td>Quanti file contiene l&#39;upload di massa. Zero lascia del tutto fuori dal set quel gruppo.</td>
+          <td>Quanti file contiene l&#39;upload di massa. 0 lascia quel gruppo fuori dal set.</td>
         </tr>
       </tbody>
     </table>

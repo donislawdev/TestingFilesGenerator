@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/zh-hant/presets/">預設集</a></p>
 <h1>上傳驗證</h1>
-<p class="lead">我的上傳表單是否接受該接受的，並拒絕其餘的？</p>
+<p class="lead">我的上傳表單會接受該接受的檔案，並拒絕其餘的檔案嗎？</p>
 <p>
   <code>upload-validation</code> 預設集用一個指令為這個問題建立出整組真實測試檔案，並在旁邊放一個
   <code>manifest.json</code>，說明你的系統應如何回應每個檔案。以下所有內容都依此版本的預設值從程式中讀取。
@@ -165,13 +165,13 @@
 <section class="section" id="catches">
   <h2>它通常能發現什麼？</h2>
   <ul class="ticks">
-    <li>限制只在瀏覽器中生效，而不在伺服器上</li>
-    <li>SVG 或 HTML 檔案被當成圖片或純文字，這是讓指令碼繞過表單的一種辦法</li>
-    <li>只依副檔名檢查而從不開啟檔案，於是名為 .jpg 的 PDF 蒙混過關</li>
-    <li>表單在查看大小之前就把整個請求本文讀進記憶體</li>
-    <li>名為 PHOTO.JPG 的上傳被拒絕，而 photo.jpg 被接受，或者相反</li>
-    <li>含空格、括號或非 ASCII 字元的檔名被原封不動寫入磁碟</li>
-    <li>檔名中帶有路徑（如 ../）卻被原樣使用，導致檔案被寫到上傳目錄之外</li>
+    <li>上限只在瀏覽器中生效，而不在伺服器上生效</li>
+    <li>SVG 或 HTML 檔案被當作圖片或純文字，這是讓指令碼繞過表單的一種手段</li>
+    <li>只依副檔名檢查而從不開啟檔案，因此名為 .jpg 的 PDF 能通過</li>
+    <li>表單在檢視大小之前，就把整個本文讀入記憶體</li>
+    <li>接受 photo.jpg 卻拒絕名為 PHOTO.JPG 的上傳，或者相反</li>
+    <li>包含空格、括號或 ASCII 以外字元的名稱被原樣寫入磁碟</li>
+    <li>包含 ../ 等路徑的名稱被原樣使用，因此檔案寫到了上傳資料夾之外</li>
   </ul>
 </section>
 
@@ -216,31 +216,31 @@
           <td><code>--limit</code></td>
           <td>形如 <code>2mb</code> 的大小</td>
           <td><code>10mb</code></td>
-          <td>你的上傳表單宣告的大小限制。這個組合在限制兩側各取一步，若要涵蓋任意距離的檔案，請執行 size-boundaries 預設集。 <strong>這個預設值是我們的預留值，不是你的系統的值。請傳入你自己的值。</strong></td>
+          <td>你的上傳表單宣告的大小上限。這組檔案只在上限兩側各取一步，如果需要各種距離的檔案，請執行 size-boundaries 預設集。 <strong>這個預設值是我們的預留值，不是你的系統的值。請傳入你自己的值。</strong></td>
         </tr>
         <tr>
           <td><code>--allow</code></td>
           <td>以逗號分隔的格式 id</td>
           <td><code>jpg,png,pdf</code></td>
-          <td>你的表單應該接受哪些類型。每種類型都會變成該類型的真實檔案，它們構成整個組合的陽性對照。</td>
+          <td>你的表單應該接受哪些類型。每種類型都會產生一個真實的檔案，表單應該全部接受。</td>
         </tr>
         <tr>
           <td><code>--deny</code></td>
           <td>以逗號分隔的副檔名</td>
           <td><code>svg,html,exe,sh</code></td>
-          <td>你的表單應該拒絕哪些副檔名。此版本沒有對應格式的副檔名，仍會得到一個同名檔案，內容為純文字。</td>
+          <td>你的表單應該拒絕哪些副檔名。即使本程式沒有對應的格式，也會產生以該副檔名結尾的檔案，內容為純文字。</td>
         </tr>
         <tr>
           <td><code>--far-over</code></td>
           <td><code>10x</code>, <code>2x</code>, <code>off</code></td>
           <td><code>2x</code></td>
-          <td>那個超大檔案超出限制多少。如果寫入限制數倍大小的檔案不值得占用磁碟，可以關閉。</td>
+          <td>那個大檔案超過上限多少。如果不值得為寫入數倍於上限的內容佔用磁碟空間，請關閉此項。</td>
         </tr>
         <tr>
           <td><code>--bulk</code></td>
           <td>0 - 10000 個檔案</td>
           <td><code>50</code></td>
-          <td>大量上傳包含多少個檔案。設為零則完全不包含這一組。</td>
+          <td>大量上傳包含多少個檔案。0 表示這組檔案中不包含該部分。</td>
         </tr>
       </tbody>
     </table>

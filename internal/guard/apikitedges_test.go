@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
+	"github.com/donislawdev/TestingFilesGenerator/internal/shellquote"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool/apitest"
 )
@@ -55,7 +56,10 @@ func TestAKitWithStatusesOfItsOwnSaysThemForTheJudge(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"accept 2xx", "reject 400,409"}
+	// In quotes where the terminal needs them: PowerShell takes a bare
+	// 400,409 for two arguments.
+	refused := "--reject " + shellquote.Quote("400,409", shellquote.For(runtime.GOOS))
+	want := []string{"--accept 2xx", refused}
 	if items := noteItems(r, "statuses"); !slices.Equal(items, want) {
 		t.Errorf("a kit with 409 among its refusals names %v for the judge, want %v", items, want)
 	}
@@ -63,7 +67,7 @@ func TestAKitWithStatusesOfItsOwnSaysThemForTheJudge(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(kit), "# Give the judge these statuses as well: accept 2xx, reject 400,409.\n") {
+	if !strings.Contains(string(kit), " results.txt --accept 2xx "+refused+"\n") {
 		t.Errorf("the head of the curl kit does not name its statuses for the judge:\n%s", kit)
 	}
 }

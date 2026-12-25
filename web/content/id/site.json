@@ -163,18 +163,18 @@
   },
   "presets": {
     "empty-and-minimal": {
-      "question": "Apakah file valid yang sekecil yang diizinkan format dapat lolos?",
+      "question": "Apakah file valid yang sekecil yang diizinkan formatnya dapat lolos?",
       "title": "Kosong dan minimal",
       "pageTitle": "File Uji Valid Terkecil dan Kosong di Setiap Format",
       "description": "File valid terkecil yang ditulis alat ini di setiap dari {{ .Facts.FormatCount }} formatnya, plus file kosong bila format mengizinkan, masing-masing dengan reaksi yang diharapkan.",
       "catches": [
         "file valid yang ditolak karena terlalu kecil, ketika pemeriksaan menghitung byte alih-alih membacanya",
-        "file kosong yang membuat pembaca crash alih-alih dilaporkan",
-        "gambar selebar satu piksel yang membagi dengan nol dalam perjalanan ke thumbnail",
+        "file kosong yang membuat pembaca berhenti bekerja alih-alih dilaporkan",
+        "gambar selebar satu piksel yang membuat kode pembuat thumbnail membagi dengan nol",
         "penyimpanan yang membaca nol byte sebagai unggahan gagal dan terus mencoba ulang"
       ],
       "details": {
-        "formats": "Dari format apa set dibuat. Biarkan `all` untuk setiap format build ini, atau sebutkan format yang diterima sistem Anda."
+        "formats": "Dari format apa set dibuat. Biarkan `all` untuk setiap format yang dimiliki program ini, atau sebutkan format yang diterima sistem Anda."
       }
     },
     "filename-handling": {
@@ -183,9 +183,9 @@
       "pageTitle": "Nama File Bermasalah untuk Pengujian - Unicode dan Panjang",
       "description": "File dengan nama yang merusak unggahan dan penyimpanan: aksara lain dan emoji, pembalikan arah tulisan, karakter tak terlihat, sintaks shell dan SQL, batas panjang.",
       "catches": [
-        "nama yang tampak seperti nama lain di layar, di log, atau dalam daftar",
+        "nama yang tampak seperti nama lain di layar, di log, atau di dalam daftar",
         "nama yang dipotong, dipangkas, atau ditulis ulang antara unggahan dan penyimpanan",
-        "batas panjang yang dihitung dalam karakter padahal penyimpanan menghitung byte"
+        "batas panjang yang dihitung dalam karakter, padahal penyimpanan menghitung byte"
       ],
       "details": {}
     },
@@ -196,7 +196,7 @@
       "description": "File satu byte di bawah, tepat di, dan satu byte di atas batas ukuran sistem Anda, plus langkah lebih lebar di kedua sisi, masing-masing ditandai apakah harus diterima.",
       "catches": [
         "kesalahan selisih satu di batas",
-        "MB tertukar dengan MiB, yaitu 4,8 persen dan cukup untuk meloloskan file yang seharusnya tidak lolos",
+        "MB tertukar dengan MiB, selisih hampir 5 persen dan cukup untuk meloloskan file yang seharusnya tidak lolos",
         "batas yang ditegakkan di browser dan tidak di server"
       ],
       "details": {
@@ -210,15 +210,15 @@
       "pageTitle": "File Uji Impor CSV dan Excel - Pemisah, Header",
       "description": "CSV dengan pemisah lain, akhir baris CR LF, tanpa header, dan kutipan lain, tabel yang sangat lebar, buku kerja Excel, dan JSON dalam beberapa tata letak.",
       "catches": [
-        "file titik koma yang terbaca sebagai satu kolom, karena pemisah diasumsikan alih-alih dicari",
+        "file titik koma yang terbaca sebagai satu kolom, karena pemisahnya diandaikan alih-alih dicari",
         "file CRLF yang terpecah menjadi baris dengan baris kosong setelah masing-masing",
-        "tabel tanpa header yang baris data pertamanya termakan sebagai nama kolom",
-        "impor yang mempertahankan kolom yang bisa ditampilkan dan membuang sisanya tanpa kata",
+        "tabel tanpa header yang baris data pertamanya dikira nama kolom",
+        "impor yang mempertahankan kolom yang bisa ditampilkannya dan membuang sisanya tanpa pemberitahuan",
         "pembaca yang mengambil record JSON satu baris sekaligus dan berhenti di dokumen berindentasi pertama"
       ],
       "details": {
-        "rows": "Berapa banyak baris yang dimuat spreadsheet. File ditulis tepat pada ukuran sebanyak itu baris, sehingga anggaran di atas bergeser mengikuti nilai ini.",
-        "columns": "Berapa banyak kolom di setiap baris spreadsheet. Baris kali kolom memiliki batas atas, dan meminta melebihinya ditolak sebelum apa pun ditulis."
+        "rows": "Berapa banyak baris yang dimuat spreadsheet. File ditulis persis pada ukuran hasil kemasan baris sebanyak itu, jadi total ukuran di atas ikut berubah.",
+        "columns": "Berapa banyak kolom di setiap baris spreadsheet. Ada batas atas untuk baris kali kolom, dan permintaan yang melebihinya ditolak sebelum apa pun ditulis."
       }
     },
     "text-encoding": {
@@ -227,13 +227,13 @@
       "pageTitle": "File Uji Enkoding Teks - UTF-8, UTF-16, BOM, CRLF",
       "description": "Teks yang sama dalam UTF-8, UTF-16LE, dan UTF-16BE, dengan dan tanpa byte order mark, serta akhir baris CR LF dan LF, untuk menguji cara pembaca mendekode teks.",
       "catches": [
-        "pembaca yang mengasumsikan UTF-8 dan menampilkan file UTF-16 sebagai satu karakter dari tiga, atau sebagai deretan kotak",
-        "byte order mark terbaca sebagai isi, sehingga kolom pertama impor dimulai dengan tiga karakter asing",
-        "importer yang menebak enkoding dari byte pembuka dan menebak berbeda untuk file yang lebih panjang",
-        "file CRLF yang terpecah menjadi baris dengan baris kosong setelah masing-masing, atau carriage return yang tertinggal di kolom terakhir"
+        "pembaca yang mengandaikan UTF-8 dan menampilkan file UTF-16 dengan jarak di antara huruf, atau sebagai deretan kotak",
+        "byte order mark yang terbaca sebagai isi, sehingga bidang pertama impor dimulai dengan tiga karakter asing",
+        "pengimpor yang menebak enkoding dari byte pembuka dan menebak berbeda untuk file yang lebih panjang",
+        "file CRLF yang terpecah menjadi baris dengan baris kosong setelah masing-masing, atau carriage return yang tertinggal di dalam bidang terakhir"
       ],
       "details": {
-        "sample": "Seberapa besar setiap file dalam set. UTF-16 menyimpan dua byte untuk setiap karakter, sehingga angka ganjil ditolak."
+        "sample": "Seberapa besar setiap file di dalam set. UTF-16 menyimpan dua byte untuk setiap karakter, jadi angka ganjil ditolak."
       }
     },
     "upload-validation": {
@@ -244,18 +244,18 @@
       "catches": [
         "batas yang ditegakkan di browser dan tidak di server",
         "file SVG atau HTML yang dikira gambar atau teks biasa, yang merupakan cara meloloskan skrip lewat formulir",
-        "file yang diperiksa dari ekstensinya dan tak pernah dibuka, sehingga PDF bernama .jpg lolos",
+        "file yang diperiksa dari ekstensinya dan tidak pernah dibuka, sehingga PDF bernama .jpg lolos",
         "formulir yang membaca seluruh isi ke memori sebelum melihat seberapa besar isinya",
         "unggahan bernama PHOTO.JPG yang ditolak sementara photo.jpg diterima, atau sebaliknya",
         "nama dengan spasi, tanda kurung, atau karakter di luar ASCII yang ditulis ke disk tanpa perubahan",
-        "nama yang memuat path, seperti ../, dipakai apa adanya sehingga file ditulis di luar direktori unggahan"
+        "nama yang memuat path, seperti ../, dipakai apa adanya sehingga file ditulis di luar folder unggahan"
       ],
       "details": {
         "limit": "Batas ukuran yang dinyatakan formulir unggah Anda. Set ini mengambil satu langkah di tiap sisinya - untuk file di setiap jarak, jalankan preset size-boundaries.",
-        "allow": "Tipe apa yang seharusnya diterima formulir Anda. Masing-masing menjadi file asli bertipe itu, dan menjadi kontrol positif bagi seluruh set.",
-        "deny": "Ekstensi apa yang seharusnya ditolak formulir Anda. Ekstensi yang tidak punya format di build ini tetap mendapat file bernama itu, berisi teks biasa.",
-        "far-over": "Seberapa jauh di atas batas file besar tunggal itu. Matikan bila menulis beberapa kali batas tidak sepadan dengan disknya.",
-        "bulk": "Berapa banyak file dalam unggahan massal. Nol membuang kelompok itu dari set sepenuhnya."
+        "allow": "Tipe apa saja yang seharusnya diterima formulir Anda. Masing-masing menjadi file asli bertipe itu, dan formulir harus menerima semuanya.",
+        "deny": "Ekstensi apa saja yang seharusnya ditolak formulir Anda. Ekstensi yang formatnya tidak ada di program ini tetap mendapat file dengan akhiran itu, berisi teks biasa.",
+        "far-over": "Seberapa jauh di atas batas satu file besar itu. Matikan jika menulis beberapa kali lipat batas tidak sepadan dengan ruang disknya.",
+        "bulk": "Berapa banyak file yang dimuat unggahan massal. 0 mengeluarkan bagian itu dari set."
       }
     },
     "picture-sizes": {
@@ -265,12 +265,12 @@
       "description": "Gambar dalam ukuran layar HD, Full HD, QHD, dan 4K, foto profil, serta sampul, postingan, dan thumbnail yang diminta platform media sosial.",
       "catches": [
         "batas lebar atau tinggi yang dibuat untuk satu bentuk dan menolak bentuk lain, misalnya latar profil selebar 1584 px",
-        "thumbnail terpotong atau tergencet karena kode mengharapkan gambar mendatar dan yang datang gambar tegak",
+        "thumbnail terpotong atau tergencet karena kode mengharapkan gambar lanskap dan yang datang gambar potret",
         "gambar dengan tinggi ganjil, misalnya 1200 x 627, ditolak oleh langkah yang hanya menerima ukuran genap",
         "gambar 4K yang kehabisan waktu atau memori dalam perjalanan menjadi thumbnail, padahal filenya sendiri kecil"
       ],
       "details": {
-        "groups": "Ukuran yang ada di set: `screens` untuk ukuran layar, `avatars` untuk foto profil, dan `social` untuk sampul, banner, postingan, dan thumbnail. Biarkan `all` untuk semuanya.",
+        "groups": "Ukuran mana yang dimuat set: `screens` untuk ukuran layar, `avatars` untuk foto profil, dan `social` untuk sampul, banner, postingan, dan thumbnail. Biarkan `all` untuk semuanya.",
         "content": "Apa yang ditampilkan gambar. Pola uji dipakai untuk memeriksa cara file dibaca. Placeholder adalah warna polos dengan tulisan di tengah, untuk menata halaman sebelum gambar aslinya ada."
       }
     },
@@ -281,13 +281,13 @@
       "description": "PDF seperti yang dikirim orang: dari satu halaman sampai 500, dengan pindaian, formulir, halaman diputar, lampiran, dua yang terkunci dan tujuh yang rusak, masing-masing dengan apa yang seharusnya terjadi.",
       "catches": [
         "pindaian tanpa teks yang bisa dipilih, disimpan sebagai dokumen kosong atau ditolak karena tidak terbaca",
-        "halaman yang diminta dokumen untuk diputar ditampilkan tegak, atau halaman lanskap terpotong selebar halaman potret",
+        "halaman yang menurut dokumen harus diputar tetapi ditampilkan tegak, atau halaman lanskap yang terpotong selebar halaman tegak",
         "dokumen terkunci yang merusak ekstraksi teks alih-alih ditolak dengan alasan",
         "unggahan yang terputus karena koneksi hilang, disimpan seolah-olah utuh",
-        "dokumen panjang yang membuat pratinjau kehabisan waktu, atau hanya disimpan halaman-halaman pertamanya"
+        "dokumen panjang yang membuat pratinjau kehabisan waktu, atau hanya disimpan halaman-halaman pertamanya dan sisanya dibuang"
       ],
       "details": {
-        "pages": "Berapa halaman dokumen panjang itu. Nama filenya memuat angka tersebut, dan anggaran di atas ikut berubah."
+        "pages": "Berapa banyak halaman yang dimiliki dokumen panjang itu. Nama filenya memuat angka tersebut, dan total ukuran di atas ikut berubah."
       }
     },
     "server-limits": {
@@ -298,16 +298,16 @@
       "catches": [
         "kesalahan selisih satu di setiap batas",
         "batas yang menghitung file dan bukan seluruh permintaan, sehingga formulir yang sedikit melewati batas tetap lolos",
-        "permintaan di atas batas yang diteruskan dengan formulir kosong dan disimpan sebagai unggahan tanpa file",
-        "file di atas batas file yang diteruskan dengan galat di sampingnya yang tidak pernah diperiksa kode",
+        "permintaan di atas batas yang diteruskan dengan formulir dikosongkan, lalu disimpan sebagai unggahan tanpa file",
+        "file di atas batas file yang diteruskan bersama kesalahan yang tidak pernah diperiksa kode",
         "batas yang diperiksa pada file hasil dekode, sehingga body JSON dengan file dalam base64 lolos di atas batas",
         "file yang melewati batas jumlah dibuang tanpa pemberitahuan, sehingga file yang tersimpan lebih sedikit daripada yang dikirim"
       ],
       "details": {
-        "stack": "Server tempat API Anda berjalan. Set ini dimulai dari batas yang dimiliki server itu ketika tidak ada yang mengubahnya, dan tiga pengaturan di bawah menggantikan yang mana pun.",
-        "body-limit": "Permintaan terbesar yang diterima server Anda, formulir beserta file-filenya. Biarkan kosong untuk nilai bawaan server yang dipilih.",
-        "file-limit": "File tunggal terbesar yang diterima server Anda. Biarkan kosong untuk nilai bawaan server yang dipilih, atau tanpa batas seperti itu jika servernya tidak punya.",
-        "max-files": "Berapa banyak file yang diterima server Anda dalam satu permintaan. Biarkan kosong untuk nilai bawaan server yang dipilih. Nol berarti tanpa batas seperti itu, dan file-file tersebut dikeluarkan dari set.",
+        "stack": "Server tempat API Anda berjalan. Set ini berawal dari batas yang dimiliki server itu ketika tidak ada yang mengubahnya, dan tiga pengaturan di bawah dapat menggantikan yang mana pun.",
+        "body-limit": "Permintaan terbesar yang diterima server Anda, formulir beserta file-filenya. Biarkan kosong untuk nilai bawaan server yang Anda pilih.",
+        "file-limit": "File tunggal terbesar yang diterima server Anda. Biarkan kosong untuk nilai bawaan server yang Anda pilih, atau tanpa batas seperti itu jika server tersebut tidak memilikinya.",
+        "max-files": "Berapa banyak file yang diterima server Anda dalam satu permintaan. Biarkan kosong untuk nilai bawaan server yang Anda pilih. 0 berarti tanpa batas seperti itu, dan file-file tersebut tidak dimasukkan ke set.",
         "format": "Jenis file di dalam permintaan. Permintaannya berupa formulir, dan untuk nginx dan ASP.NET juga body JSON."
       }
     }

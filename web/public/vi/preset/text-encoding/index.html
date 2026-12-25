@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/vi/preset/">Preset</a></p>
 <h1>Mã hóa văn bản</h1>
-<p class="lead">Trình đọc của tôi có biết tệp ở mã hóa nào, hay chỉ đoán?</p>
+<p class="lead">Trình đọc của tôi có biết tệp ở mã hóa ký tự nào, hay chỉ đoán?</p>
 <p>
   Preset <code>text-encoding</code> dựng bằng một lệnh cả một bộ tệp kiểm thử thật cho câu hỏi này, kèm
   một <code>manifest.json</code> bên cạnh nêu cách hệ thống của bạn cần phản ứng với từng tệp. Mọi
@@ -166,10 +166,10 @@
 <section class="section" id="catches">
   <h2>Nó thường tìm thấy gì?</h2>
   <ul class="ticks">
-    <li>trình đọc giả định UTF-8 và hiện tệp UTF-16 thành cứ ba ký tự mới có một, hoặc thành hàng ô vuông</li>
+    <li>trình đọc giả định UTF-8 và hiện tệp UTF-16 với khoảng trống giữa các chữ, hoặc thành các hàng ô vuông</li>
     <li>dấu thứ tự byte bị đọc như nội dung, nên trường đầu tiên của lần nhập bắt đầu bằng ba ký tự lạ</li>
-    <li>trình nhập đoán mã hóa từ các byte đầu và đoán khác đi với tệp dài hơn</li>
-    <li>tệp CRLF bị tách thành các dòng với một dòng trống sau mỗi dòng, hoặc ký tự xuống dòng còn sót trong trường cuối</li>
+    <li>trình nhập đoán mã hóa ký tự từ các byte đầu và đoán khác đi với tệp dài hơn</li>
+    <li>tệp CRLF bị tách thành các dòng với một dòng trống sau mỗi dòng, hoặc ký tự về đầu dòng còn sót trong trường cuối</li>
   </ul>
 </section>
 

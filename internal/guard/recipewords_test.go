@@ -118,6 +118,11 @@ func TestTheWindowSaysNoWordOfTheRecipe(t *testing.T) {
 	if len(translations) < 2 {
 		t.Fatal("no language but English has the engine's sentences, so no translation is asked")
 	}
+	// The canary: the sentences of a language none of the words below is
+	// written for are not taken for ones whose words are found.
+	if n := words.ownInTheFileSentences(translations["cs"], "a language without words"); n >= fewestOwnWords {
+		t.Fatalf("%d word(s) of a language without any were found, so a language missing from recipeWordsIn would pass", n)
+	}
 	for tag, entries := range translations {
 		if tag == text.English {
 			continue
@@ -134,6 +139,15 @@ func TestTheWindowSaysNoWordOfTheRecipe(t *testing.T) {
 					t.Errorf("%s %s (%s) says %q, which carries %v", tag, id, form, said, found)
 				}
 			}
+		}
+		// The sentences only a recipe file brings about do speak of a recipe,
+		// so a language in which none of them is caught has the wrong words
+		// written for it below, or none.
+		n := words.ownInTheFileSentences(entries, tag)
+		t.Logf("%s says %d of its own words for a recipe about the file itself", tag, n)
+		if n < fewestOwnWords {
+			t.Errorf("%s: its own words for a recipe were found %d time(s) in the sentences about the file itself, "+
+				"so a sentence of the window carrying one would pass - see recipeWordsIn", tag, n)
 		}
 	}
 }
@@ -313,10 +327,39 @@ func (w recipeWords) in(said, lang string) []string {
 			out = append(out, m[0])
 		}
 	}
-	for _, rx := range append(w.words["*"], w.words[lang]...) {
+	for _, rx := range w.words["*"] {
+		out = append(out, rx.FindAllString(said, -1)...)
+	}
+	return append(out, w.own(said, lang)...)
+}
+
+// own is the words of the language itself: what it calls a recipe and a line
+// of the file taken out, without the keys and the program's name every
+// language shares.
+func (w recipeWords) own(said, lang string) []string {
+	var out []string
+	for _, rx := range w.words[lang] {
 		out = append(out, rx.FindAllString(said, -1)...)
 	}
 	return out
+}
+
+// fewestOwnWords is how many of its own words a language says in the sentences
+// about the file itself. The fewest any of them said was 21, on 2026-12-25.
+const fewestOwnWords = 10
+
+// ownInTheFileSentences counts the words of one language in the sentences only
+// a recipe file brings about, which do speak of a recipe.
+func (w recipeWords) ownInTheFileSentences(entries map[string]map[string]string, lang string) int {
+	n := 0
+	for id := range notOnAScreen {
+		for form, said := range entries[id] {
+			if form != "hash" && form != "description" {
+				n += len(w.own(said, lang))
+			}
+		}
+	}
+	return n
 }
 
 // isAValue is whether what stands after a key is a value written for it: a
@@ -368,26 +411,45 @@ func recipeWordsOf(t *testing.T) recipeWords {
 		quoted = append(quoted, regexp.QuoteMeta(k))
 	}
 	sort.Slice(quoted, func(i, j int) bool { return len(quoted[i]) > len(quoted[j]) })
+	inEach := map[string][]*regexp.Regexp{}
+	for tag, patterns := range recipeWordsIn {
+		for _, p := range patterns {
+			inEach[tag] = append(inEach[tag], regexp.MustCompile(p))
+		}
+	}
 	return recipeWords{
 		keyed:  regexp.MustCompile(`\b(` + strings.Join(quoted, "|") + `)(?:: |=)(\S+)`),
 		values: values,
-		words: map[string][]*regexp.Regexp{
-			"*": {regexp.MustCompile(`\btfg\b`)},
-			text.English: {
-				regexp.MustCompile(`(?i)\btargets?\b`),
-				regexp.MustCompile(`(?i)\brecipes?\b`),
-				regexp.MustCompile(`(?i)\bthe line\b|\b(remove|leave) the \w+ line\b`),
-				regexp.MustCompile(`(?i)\bdry[ -]run\b`),
-			},
-			// Go's \b is a boundary of ASCII words, and these end in a letter
-			// outside it.
-			"pl": {
-				regexp.MustCompile(`(?i)\bprzepis\p{L}*`),
-				regexp.MustCompile(`(?i)\b(usuń|pomiń) (ten |tę )?(wiersz|linię)`),
-				regexp.MustCompile(`(?i)\bprzebieg\p{L}* próbn`),
-			},
-		},
+		words:  inEach,
 	}
+}
+
+// recipeWordsIn is the words themselves, by language: what it calls a recipe,
+// and a line of the file taken out. "*" is asked in every language.
+//
+// Go's \b is a boundary of ASCII words, so a word ending or beginning in a
+// letter outside it is written without one.
+var recipeWordsIn = map[string][]string{
+	"*":          {`\btfg\b`},
+	text.English: {`(?i)\btargets?\b`, `(?i)\brecipes?\b`, `(?i)\bthe line\b|\b(remove|leave) the \w+ line\b`, `(?i)\bdry[ -]run\b`},
+	"cs":         {`(?i)recept`, `(?i)(odstraňte|smažte|vynechte) (tento |ten )?řádek`},
+	"de":         {`(?i)rezept`, `(?i)(entferne|lösche) (die|diese) Zeile`},
+	"es":         {`(?i)receta`, `(?i)(quita|elimina|borra) (la|esta) línea`},
+	"fr":         {`(?i)recette`, `(?i)(supprimez|retirez) (la|cette) ligne`},
+	"id":         {`(?i)resep`, `(?i)hapus baris`},
+	"it":         {`(?i)ricett`, `(?i)(rimuovi|togli|elimina) (la|questa) riga`},
+	"ja":         {`レシピ`, `行を(削除|取り除|消)`},
+	"ko":         {`레시피`, `(줄|행)을 (지우|삭제|제거)`},
+	"nl":         {`(?i)recept`, `(?i)verwijder (de|deze) regel`},
+	"pl":         {`(?i)\bprzepis\p{L}*`, `(?i)\b(usuń|pomiń) (ten |tę )?(wiersz|linię)`, `(?i)\bprzebieg\p{L}* próbn`},
+	"pt-BR":      {`(?i)receita`, `(?i)(remova|retire|apague|exclua) (a|esta|essa) linha`},
+	"ro":         {`(?i)rețet`, `(?i)(elimină|șterge) (rândul|linia)`},
+	"ru":         {`(?i)рецепт`, `(?i)(удалите|уберите) (эту )?строку`},
+	"tr":         {`(?i)tarif`, `(?i)satırı (kaldır|sil|çıkar)`},
+	"uk":         {`(?i)рецепт`, `(?i)(видаліть|вилучіть|приберіть) (цей )?рядок`},
+	"vi":         {`(?i)công thức`, `(?i)(xóa|bỏ) dòng`},
+	"zh-Hans":    {`配方`, `(删除|删掉|去掉|移除)(该|这一?)?行`},
+	"zh-Hant":    {`配方`, `(刪除|刪掉|去掉|移除)(該|這一?)?行`},
 }
 
 // standsWhole is whether phrase stands in layout with no letter or digit right

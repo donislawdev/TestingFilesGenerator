@@ -168,11 +168,11 @@
   <h2>Wat vindt hij meestal?</h2>
   <ul class="ticks">
     <li>een limiet die in de browser wordt afgedwongen en niet op de server</li>
-    <li>een SVG- of HTML-bestand dat voor een afbeelding of platte tekst wordt aangezien, een manier om een script langs een formulier te smokkelen</li>
-    <li>een bestand dat op extensie wordt gecontroleerd en nooit geopend, zodat een PDF met de naam .jpg erdoor komt</li>
-    <li>een formulier dat de hele body in het geheugen leest voordat het kijkt hoe groot hij is</li>
+    <li>een SVG- of HTML-bestand dat voor een afbeelding of platte tekst wordt aangezien, een manier om een script langs een formulier te krijgen</li>
+    <li>een bestand dat op extensie wordt gecontroleerd en nooit wordt geopend, zodat een PDF met de naam .jpg erdoor komt</li>
+    <li>een formulier dat de hele body in het geheugen leest voordat het kijkt hoe groot die is</li>
     <li>een upload met de naam PHOTO.JPG die wordt geweigerd terwijl photo.jpg wordt aangenomen, of andersom</li>
-    <li>een naam met spaties, haakjes of tekens buiten ASCII die ongewijzigd naar schijf wordt geschreven</li>
+    <li>een naam met spaties, haakjes of tekens buiten ASCII die ongewijzigd naar de schijf wordt geschreven</li>
     <li>een naam met een pad erin, zoals ../, die ongewijzigd wordt gebruikt, waardoor het bestand buiten de uploadmap wordt geschreven</li>
   </ul>
 </section>
@@ -218,31 +218,31 @@
           <td><code>--limit</code></td>
           <td>een grootte zoals <code>2mb</code></td>
           <td><code>10mb</code></td>
-          <td>De groottelimiet die je uploadformulier opgeeft. Deze set zet één stap aan beide kanten - voor een bestand op elke afstand draai je de preset size-boundaries. <strong>Deze standaardwaarde is onze tijdelijke waarde, niet de waarde van je systeem. Geef je eigen op.</strong></td>
+          <td>De groottelimiet die je uploadformulier opgeeft. Deze set zet één stap aan beide kanten - gebruik voor een bestand op elke afstand de preset size-boundaries. <strong>Deze standaardwaarde is onze tijdelijke waarde, niet de waarde van je systeem. Geef je eigen op.</strong></td>
         </tr>
         <tr>
           <td><code>--allow</code></td>
           <td>formaat-id&#39;s gescheiden door komma&#39;s</td>
           <td><code>jpg,png,pdf</code></td>
-          <td>Welke typen je formulier moet accepteren. Elk wordt een echt bestand van dat type, en ze vormen de positieve controle van de hele set.</td>
+          <td>Welke typen je formulier hoort te accepteren. Elk wordt een echt bestand van dat type, en het formulier moet ze allemaal aannemen.</td>
         </tr>
         <tr>
           <td><code>--deny</code></td>
           <td>extensies gescheiden door komma&#39;s</td>
           <td><code>svg,html,exe,sh</code></td>
-          <td>Welke extensies je formulier moet weigeren. Een extensie waarvoor deze build geen formaat heeft, krijgt toch een bestand met die naam, met platte tekst erin.</td>
+          <td>Welke extensies je formulier hoort te weigeren. Een extensie waarvoor dit programma geen formaat heeft, krijgt toch een bestand dat erop eindigt, met platte tekst erin.</td>
         </tr>
         <tr>
           <td><code>--far-over</code></td>
           <td><code>10x</code>, <code>2x</code>, <code>off</code></td>
           <td><code>2x</code></td>
-          <td>Hoe ver boven de limiet het ene grote bestand komt. Zet het uit waar het schrijven van een veelvoud van de limiet de schijfruimte niet waard is.</td>
+          <td>Hoe ver boven de limiet het ene grote bestand komt. Zet dit uit als een veelvoud van de limiet de schijfruimte niet waard is.</td>
         </tr>
         <tr>
           <td><code>--bulk</code></td>
           <td>0 - 10000 bestanden</td>
           <td><code>50</code></td>
-          <td>Hoeveel bestanden de bulkupload bevat. Nul laat die groep helemaal uit de set.</td>
+          <td>Hoeveel bestanden de bulkupload bevat. 0 laat die groep uit de set.</td>
         </tr>
       </tbody>
     </table>

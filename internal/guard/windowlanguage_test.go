@@ -3,6 +3,7 @@ package guard
 import (
 	"encoding/binary"
 	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -14,6 +15,7 @@ import (
 
 	"github.com/nicksnyder/go-i18n/v2/i18n"
 	"golang.org/x/text/language"
+	"golang.org/x/text/language/display"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/font"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
@@ -52,6 +54,19 @@ func TestTheWindowSpeaksTheLanguageItWasToldTo(t *testing.T) {
 		if got.Tag != c.speaks || got.Missing != c.missing {
 			t.Errorf("%s: the window speaks %q and says %q is missing, and it should speak %q and say %q",
 				c.why, got.Tag, got.Missing, c.speaks, c.missing)
+		}
+	}
+
+	// And with the languages this build really carries, for the systems whose
+	// answer is not the first two letters: two scripts of one language, and a
+	// country whose own way of writing it is not carried.
+	for system, speaks := range map[string]string{
+		"zh-CN": "zh-Hans", "zh-SG": "zh-Hans", "zh-TW": "zh-Hant", "zh-HK": "zh-Hant", "zh-MO": "zh-Hant",
+		"pt-PT": "pt-BR", "es-MX": "es", "fr-CA": "fr", "de-AT": "de", "uk-UA": "uk", "ru-RU": "ru",
+		"sv-SE": "en", "th-TH": "en",
+	} {
+		if got := text.Resolve("", system, text.Languages()).Tag; got != speaks {
+			t.Errorf("on a %s system the window opens in %s, and it should in %s", system, got, speaks)
 		}
 	}
 }
@@ -155,8 +170,10 @@ func TestEveryLanguageSaysEverythingTheWindowSays(t *testing.T) {
 	}
 }
 
-// everyNumberHasItsForm asks go-i18n for the entry at every count up to 125,
-// which covers every rule CLDR has for the languages this window may speak.
+// everyNumberHasItsForm asks go-i18n for the entry at every count up to 125, and
+// at the millions, which French, Spanish, Italian and Portuguese say in a form of
+// their own - 1000000 de archivos. That covers every rule CLDR has for the
+// languages this window may speak.
 func everyNumberHasItsForm(t *testing.T, tag, id string, entry map[string]string) {
 	t.Helper()
 	raw, err := json.Marshal(map[string]map[string]string{id: entry})
@@ -170,7 +187,11 @@ func everyNumberHasItsForm(t *testing.T, tag, id string, entry map[string]string
 		return
 	}
 	localizer := i18n.NewLocalizer(bundle, tag)
-	for n := 0; n <= 125; n++ {
+	counts := []int{1_000_000, 2_000_000}
+	for n := range 126 {
+		counts = append(counts, n)
+	}
+	for _, n := range counts {
 		_, err := localizer.Localize(&i18n.LocalizeConfig{
 			MessageID: id, PluralCount: n, TemplateData: map[string]any{"Count": n},
 		})
@@ -189,6 +210,10 @@ func everyNumberHasItsForm(t *testing.T, tag, id string, entry map[string]string
 // discovered on somebody's screen. Measured on 2026-09-29: Inter carries the
 // Latin, Cyrillic and Greek scripts and none of Chinese, Japanese, Korean,
 // Arabic, Hebrew or Devanagari (docs/USTAWIENIA-2026-09-29.md section 1.1).
+//
+// The decision for the first three was taken on 2026-12-24: their letters come
+// from the system, in the languages of drawnBySystem and in no other. Everything
+// else those languages say has to be in the face as everywhere.
 func TestEveryLetterEveryLanguageSaysIsInTheTypeface(t *testing.T) {
 	faces := map[string]map[rune]bool{
 		"Inter-Regular": charactersIn(t, "Inter-Regular", font.Regular),
@@ -211,7 +236,7 @@ func TestEveryLetterEveryLanguageSaysIsInTheTypeface(t *testing.T) {
 					continue
 				}
 				for _, r := range sentence {
-					if unicode.IsSpace(r) {
+					if unicode.IsSpace(r) || drawnBySystem[strings.Fields(tag)[0]] && isEastAsian(r) {
 						continue
 					}
 					for face, carries := range faces {
@@ -227,6 +252,68 @@ func TestEveryLetterEveryLanguageSaysIsInTheTypeface(t *testing.T) {
 			t.Errorf("%s has no glyph for what %s.json says: %s", face, tag, strings.Join(where, ", "))
 		}
 	}
+}
+
+// TestTheReadmeNamesEveryLanguageOfTheWindow holds the list in the README, and
+// the number said twice there, to the languages the build carries. Said by hand
+// and compared with nothing, it went on saying "English and Polish" beside
+// seventeen new files.
+func TestTheReadmeNamesEveryLanguageOfTheWindow(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join(repoRoot(t), "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, l := range text.Languages() {
+		tag := language.MustParse(l.Tag)
+		names = append(names, display.English.Tags().Name(tag))
+	}
+	sort.Strings(names)
+	if len(names) < 2 {
+		t.Fatalf("the build carries %v, so there is no list to hold the README to", names)
+	}
+	readme := strings.Join(strings.Fields(string(raw)), " ")
+	for _, missing := range languageSentencesMissing(readme, names) {
+		t.Errorf("the README does not say %q", missing)
+	}
+
+	// The canary: a language of the build that the README leaves out, and one
+	// it names that the build lost, both have to be found.
+	if len(languageSentencesMissing(readme, append(names, "Volapük"))) == 0 {
+		t.Error("a language more in the build went unnoticed, so the README is held to nothing")
+	}
+	if len(languageSentencesMissing(readme, names[1:])) == 0 {
+		t.Error("a language gone from the build went unnoticed, so the README is held to nothing")
+	}
+}
+
+// languageSentencesMissing is every sentence about these languages that the
+// README does not carry: the whole list, and the number said in the overview.
+func languageSentencesMissing(readme string, names []string) []string {
+	last := len(names) - 1
+	var missing []string
+	for _, sentence := range []string{
+		fmt.Sprintf("The window speaks %d languages: %s and %s.", len(names), strings.Join(names[:last], ", "), names[last]),
+		fmt.Sprintf("and speaks %d languages.", len(names)),
+	} {
+		if !strings.Contains(readme, sentence) {
+			missing = append(missing, sentence)
+		}
+	}
+	return missing
+}
+
+// drawnBySystem are the languages whose letters the window takes from the fonts
+// of the system.
+var drawnBySystem = map[string]bool{"ja": true, "ko": true, "zh-Hans": true, "zh-Hant": true}
+
+// isEastAsian says whether r is a letter of one of those languages, or one of
+// the marks only they write: the block of marks, the two blocks of Japanese
+// syllables - whose long vowel sign and middle dot belong to no one script, so
+// the tables of scripts leave them out - and the full width forms.
+func isEastAsian(r rune) bool {
+	return unicode.In(r, unicode.Han, unicode.Hiragana, unicode.Katakana, unicode.Hangul) ||
+		r >= 0x3000 && r <= 0x30FF || r >= 0xFF00 && r <= 0xFFEF
 }
 
 // charactersIn reads the characters a TrueType face maps, from its format 12

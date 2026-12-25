@@ -163,18 +163,18 @@
   },
   "presets": {
     "empty-and-minimal": {
-      "question": "Biçimin izin verdiği kadar küçük, geçerli bir dosya geçer mi?",
+      "question": "Geçerli ve biçimin izin verdiği kadar küçük bir dosya kabul ediliyor mu?",
       "title": "Boş ve asgari",
       "pageTitle": "Her biçimde en küçük geçerli ve boş test dosyaları",
       "description": "Aracın {{ .Facts.FormatCount }} biçiminin her birinde yazdığı en küçük geçerli dosya, biçim izin veriyorsa bir de boş dosya, her biri beklenen tepkiyle.",
       "catches": [
-        "kontrol baytları okumak yerine saydığı için çok küçük diye reddedilen geçerli bir dosya",
+        "denetim baytları okumak yerine saydığı için çok küçük diye reddedilen geçerli bir dosya",
         "bildirilmek yerine okuyucuyu çökerten boş bir dosya",
-        "küçük resme giderken sıfıra bölen bir piksel genişliğinde görüntü",
+        "küçük resim kodunun sıfıra bölmesine yol açan, bir piksel genişliğinde bir resim",
         "sıfır baytı başarısız yükleme sayıp durmadan yeniden deneyen depolama"
       ],
       "details": {
-        "formats": "Setin hangi biçimlerden oluştuğu. Bu sürümdeki tüm biçimler için `all` bırakın veya sisteminizin kabul ettiklerini yazın."
+        "formats": "Setin hangi biçimlerden oluşturulduğu. Bu programdaki her biçim için `all` bırakın veya sisteminizin kabul ettiklerini yazın."
       }
     },
     "filename-handling": {
@@ -195,13 +195,13 @@
       "pageTitle": "Yükleme boyut sınırını test etme - tam sınırdaki dosyalar",
       "description": "Sisteminizin bildirdiği sınırın bir bayt altında, tam üzerinde ve bir bayt üstünde dosyalar, iki yanda daha geniş adımlar, her biri kabul bilgisiyle işaretli.",
       "catches": [
-        "sınırda bir eksik veya fazla hataları",
-        "MB ile MiB'in karıştırılması, yani yüzde 4,8, geçmemesi gereken bir dosyayı geçirmeye yeter",
+        "sınırda bir eksik veya bir fazla hataları",
+        "MB ile MiB'in karıştırılması, neredeyse yüzde 5'lik bir fark, geçmemesi gereken bir dosyayı geçirmeye yeter",
         "tarayıcıda uygulanan ama sunucuda uygulanmayan bir sınır"
       ],
       "details": {
-        "limit": "Sisteminizin bildirdiği boyut sınırı. Geri kalan her şey buradan ölçülür.",
-        "spread": "Sınırın iki yanında ne kadar uzağa gidileceği, boyutlar listesi olarak."
+        "limit": "Sisteminizin bildirdiği boyut sınırı. Geri kalan her şey ondan ölçülür.",
+        "spread": "Sınırın iki yanında ne kadar uzağa gidileceği, bir boyut listesi olarak."
       }
     },
     "tabular-import": {
@@ -210,27 +210,27 @@
       "pageTitle": "CSV ve Excel içe aktarma test dosyaları - ayırıcılar, başlıklar",
       "description": "Başka ayırıcılı, CR LF satır sonlu, başlıksız ve başka tırnaklı CSV, çok geniş bir tablo, bir Excel çalışma kitabı ve birkaç düzende JSON.",
       "catches": [
-        "ayırıcı aranmak yerine varsayıldığı için tek sütun olarak okunan noktalı virgüllü dosya",
-        "her satırdan sonra boş bir satırla satırlara bölünen CRLF dosyası",
-        "ilk veri satırı sütun adı diye yutulan başlıksız bir tablo",
-        "gösterebildiği sütunları tutup geri kalanını tek söz etmeden atan bir içe aktarma",
+        "ayırıcı aranmak yerine varsayıldığı için tek sütun olarak okunan noktalı virgüllü bir dosya",
+        "her satırdan sonra boş bir satırla satırlara bölünen bir CRLF dosyası",
+        "ilk veri satırı sütun adları sanılan başlıksız bir tablo",
+        "gösterebildiği sütunları tutup geri kalanını haber vermeden atan bir içe aktarma",
         "JSON kayıtlarını satır satır alıp ilk girintili belgede duran bir okuyucu"
       ],
       "details": {
-        "rows": "Elektronik tablonun kaç satır içerdiği. O kadar satırın paketlendiği tam boyutta yazılır, bu yüzden yukarıdaki bütçe bu değerle kayar.",
-        "columns": "Elektronik tablonun her satırında kaç sütun olduğu. Satır çarpı sütunun bir tavanı vardır ve aşılması bir şey yazılmadan önce reddedilir."
+        "rows": "Elektronik tablonun kaç satır içerdiği. Tam o kadar satırın paketlendiği boyutta yazılır, bu yüzden yukarıdaki toplam bununla birlikte değişir.",
+        "columns": "Elektronik tablonun her satırında kaç sütun olduğu. Satır çarpı sütun için bir üst sınır vardır ve bundan fazlası hiçbir şey yazılmadan reddedilir."
       }
     },
     "text-encoding": {
       "question": "Okuyucum bir dosyanın hangi kodlamada olduğunu biliyor mu, yoksa tahmin mi ediyor?",
-      "title": "Metin kodlaması",
+      "title": "Metnin kodlaması",
       "pageTitle": "Metin kodlaması test dosyaları - UTF-8, UTF-16, BOM, CRLF",
       "description": "Aynı metin UTF-8, UTF-16LE ve UTF-16BE olarak, bayt sırası işaretiyle ve işaretsiz, ayrıca CR LF ve LF satır sonlarıyla, okuyucunun metni nasıl çözdüğünü sınamak için.",
       "catches": [
-        "UTF-8 varsayıp bir UTF-16 dosyasını üç karakterde bir karakter olarak veya kutu sıraları olarak gösteren okuyucu",
+        "UTF-8 varsayıp bir UTF-16 dosyasını harflerin arasında boşluklarla veya kutu sıraları olarak gösteren bir okuyucu",
         "içerik olarak okunan bir bayt sırası işareti, böylece bir içe aktarmanın ilk alanı üç yabancı karakterle başlar",
-        "kodlamayı ilk baytlardan tahmin edip daha uzun bir dosyada farklı tahmin eden bir içe aktarıcı",
-        "her satırdan sonra boş bir satırla satırlara bölünen CRLF dosyası veya son alanda kalan bir satır başı karakteri"
+        "kodlamayı ilk baytlardan tahmin eden ve daha uzun bir dosyada farklı tahmin eden bir içe aktarıcı",
+        "her satırdan sonra boş bir satırla satırlara bölünen bir CRLF dosyası veya son alanın içinde kalan bir satır başı karakteri"
       ],
       "details": {
         "sample": "Setteki her dosyanın büyüklüğü. UTF-16 her karakter için iki bayt saklar, bu yüzden tek sayı reddedilir."
@@ -243,19 +243,19 @@
       "description": "Yükleme formunu test etmek için dosyalar: izinli ve yasaklı türler, uzantıyla uyuşmayan içerik, boyut sınırı, düşmanca adlar ve toplu yükleme.",
       "catches": [
         "tarayıcıda uygulanan ama sunucuda uygulanmayan bir sınır",
-        "resim veya düz metin sanılan bir SVG ya da HTML dosyası, yani bir betiği formdan geçirmenin yolu",
+        "resim veya düz metin sanılan bir SVG ya da HTML dosyası, yani bir betiği formdan geçirmenin bir yolu",
         "uzantısına bakılıp hiç açılmayan bir dosya, böylece .jpg adlı bir PDF geçer",
-        "ne kadar büyük olduğuna bakmadan önce tüm gövdeyi belleğe okuyan bir form",
+        "ne kadar büyük olduğuna bakmadan önce gövdenin tamamını belleğe okuyan bir form",
         "photo.jpg kabul edilirken reddedilen PHOTO.JPG adlı bir yükleme veya tersi",
-        "boşluk, parantez veya ASCII dışı karakter içeren bir adın diske değişmeden yazılması",
-        "içinde yol bulunan, örneğin ../ ile başlayan bir adın olduğu gibi kullanılması ve dosyanın yükleme dizininin dışına yazılması"
+        "boşluk, parantez veya ASCII dışı karakter içeren bir adın diske değiştirilmeden yazılması",
+        "içinde ../ gibi bir yol bulunan bir adın olduğu gibi kullanılması, böylece dosyanın yükleme klasörünün dışına yazılması"
       ],
       "details": {
-        "limit": "Yükleme formunuzun bildirdiği boyut sınırı. Bu set her iki yanda birer adım atar - her uzaklıktaki dosya için size-boundaries hazır ayarını çalıştırın.",
-        "allow": "Formunuzun hangi türleri kabul etmesi gerektiği. Her biri o türden gerçek bir dosya olur ve tüm setin pozitif kontrolünü oluşturur.",
-        "deny": "Formunuzun hangi uzantıları reddetmesi gerektiği. Bu sürümde biçimi olmayan bir uzantı yine de o adla, düz metin içeren bir dosya alır.",
-        "far-over": "Tek büyük dosyanın sınırın ne kadar ötesine geçtiği. Sınırın birkaç katını yazmak diske değmiyorsa kapatın.",
-        "bulk": "Toplu yüklemenin kaç dosya içerdiği. Sıfır, bu grubu setten tamamen çıkarır."
+        "limit": "Yükleme formunuzun bildirdiği boyut sınırı. Bu set onun iki yanında birer adım atar - her uzaklıkta bir dosya için size-boundaries hazır ayarını çalıştırın.",
+        "allow": "Formunuzun hangi türleri kabul etmesi gerektiği. Her biri o türden gerçek bir dosya olur ve formun hepsini alması gerekir.",
+        "deny": "Formunuzun hangi uzantıları reddetmesi gerektiği. Bu programda biçimi olmayan bir uzantı için de o uzantıyla biten, içinde düz metin olan bir dosya oluşturulur.",
+        "far-over": "Tek büyük dosyanın sınırı ne kadar aştığı. Sınırın birkaç katını yazmak diskte kaplayacağı yere değmiyorsa kapatın.",
+        "bulk": "Toplu yüklemenin kaç dosya içerdiği. 0 bu bölümü setin dışında bırakır."
       }
     },
     "picture-sizes": {
@@ -264,14 +264,14 @@
       "pageTitle": "Yaygın boyutlarda test resimleri - ekranlar ve sosyal medya",
       "description": "HD, Full HD, QHD ve 4K ekranların, profil fotoğraflarının ve sosyal platformların istediği kapak, gönderi ve küçük resimlerin boyutlarında resimler.",
       "catches": [
-        "bir şekil düşünülerek konmuş ve başka bir şekli reddeden genişlik ya da yükseklik sınırı, örneğin 1584 px genişliğinde bir profil arka planı",
-        "kod yatay bir resim beklediği hâlde dikey bir resim geldiği için kırpılan ya da ezilen küçük resim",
-        "yalnızca çift boyutları kabul eden bir adımın reddettiği tek yükseklikli bir resim, örneğin 1200 x 627",
-        "dosyanın kendisi küçük olsa da küçük resme dönüşürken zamanı ya da belleği tükenen bir 4K resim"
+        "tek bir şekil düşünülerek konmuş ve başka bir şekli reddeden genişlik ya da yükseklik sınırı, örneğin 1584 px genişliğinde bir profil arka planı",
+        "kod yatay bir resim beklerken dikey bir resim geldiği için kırpılan ya da ezilen küçük resim",
+        "yalnızca çift sayılı boyutları kabul eden bir adımın reddettiği, yüksekliği tek sayı olan bir resim, örneğin 1200 x 627",
+        "dosyanın kendisi küçük olsa da küçük resme dönüşürken zamanı ya da belleği tüketen bir 4K resim"
       ],
       "details": {
-        "groups": "Setin hangi boyutları içerdiği: ekran boyutları için `screens`, profil fotoğrafları için `avatars` ve kapaklar, afişler, gönderiler ve küçük resimler için `social`. Hepsi için `all` bırakın.",
-        "content": "Resmin ne gösterdiği. Test deseni bir dosyanın nasıl okunduğunu denetlemek içindir. Yer tutucu, ortasında yazı olan düz bir renktir ve gerçek resimler hazır olmadan sayfayı düzenlemeye yarar."
+        "groups": "Setin hangi boyutları içerdiği: ekran boyutları için `screens`, profil resimleri için `avatars`, kapaklar, afişler, gönderiler ve küçük resimler için `social`. Hepsi için `all` bırakın.",
+        "content": "Resmin ne gösterdiği. Test deseni bir dosyanın nasıl okunduğunu denetlemek içindir. Yer tutucu, ortasında yazı olan düz bir renktir ve gerçek resimler hazır olmadan bir sayfayı düzenlemeye yarar."
       }
     },
     "pdf-intake": {
@@ -281,34 +281,34 @@
       "description": "İnsanların gönderdiği gibi PDF'ler: bir sayfadan 500'e, tarama, form, döndürülmüş sayfa, ek, iki kilitli ve yedi bozuk dosya, her biri ne olması gerektiğiyle.",
       "catches": [
         "seçilebilir metni olmayan bir taramanın boş belge olarak kaydedilmesi ya da okunamaz diye reddedilmesi",
-        "belgenin döndürülmesini istediği bir sayfanın dik gösterilmesi ya da yatay bir sayfanın dikey sayfa genişliğine kırpılması",
+        "belgenin döndürülmesini istediği bir sayfanın döndürülmeden gösterilmesi ya da yatay bir sayfanın dikey sayfa genişliğine kırpılması",
         "gerekçeyle reddedilmek yerine metin çıkarmayı çökerten kilitli bir belge",
         "kopan bağlantı yüzünden yarım kalmış bir yüklemenin tamammış gibi kaydedilmesi",
-        "önizlemenin zaman aşımına uğradığı ya da yalnızca ilk sayfaları saklanan uzun bir belge"
+        "önizlemeyi zaman aşımına uğratan ya da yalnızca ilk sayfaları saklanan uzun bir belge"
       ],
       "details": {
-        "pages": "Uzun belgenin kaç sayfası olduğu. Sayı dosya adında yer alır ve yukarıdaki bütçe onunla birlikte değişir."
+        "pages": "Uzun belgenin kaç sayfası olduğu. Sayı dosya adında yer alır ve yukarıdaki toplam onunla birlikte değişir."
       }
     },
     "server-limits": {
-      "question": "Sunucum isteği sınırını aştığı anda reddediyor mu, dosyanın etrafındaki formu da sayıyor mu?",
+      "question": "Sunucum bir isteği sınırını aştığı anda reddediyor mu, dosyanın çevresindeki formu da sayıyor mu?",
       "title": "Sunucu sınırları",
       "pageTitle": "Yükleme sınırları için test istekleri - istek boyutu, dosya boyutu ve dosya sayısı",
       "description": "Sunucunuzun yükleme sınırlarında ve hemen üstünde istek gövdeleri - tüm istek, tek dosya ve dosya sayısı için - form olarak ya da dosya base64 ile içinde olan JSON olarak gönderilir. nginx, PHP, Spring veya ASP.NET varsayılanlarından başlar.",
       "catches": [
-        "her sınırda bir eksik veya fazla hataları",
-        "tüm isteği değil yalnızca dosyayı sayan bir sınır, bu yüzden sınırı biraz aşan bir form geçer",
-        "sınırı aşan bir istek boşaltılmış formla iletilir ve dosyasız bir yükleme olarak saklanır",
-        "dosya sınırını aşan bir dosya, kodun hiç kontrol etmediği bir hatayla birlikte iletilir",
-        "çözülmüş dosyaya göre denetlenen bir sınır, bu yüzden dosya base64 ile içinde olan bir JSON gövdesi sınırın üstünde geçer",
-        "sayı sınırını aşan dosyalar hiç uyarı vermeden atılır, bu yüzden gönderilenden daha az dosya saklanır"
+        "her sınırda bir eksik veya bir fazla hataları",
+        "isteğin tamamını değil yalnızca dosyayı sayan bir sınır, bu yüzden sınırı biraz aşan bir form geçer",
+        "sınırı aşan bir isteğin boşaltılmış formla iletilmesi ve dosyasız bir yükleme olarak saklanması",
+        "dosya sınırını aşan bir dosyanın, kodun hiç denetlemediği bir hatayla birlikte iletilmesi",
+        "çözülmüş dosyaya göre denetlenen bir sınır, bu yüzden dosyayı base64 ile taşıyan bir JSON gövdesi sınırı aşsa da geçer",
+        "sayı sınırını aşan dosyaların uyarı verilmeden atılması, bu yüzden gönderilenden daha az dosya saklanması"
       ],
       "details": {
         "stack": "API'nizin çalıştığı sunucu. Set, kimse değiştirmediğinde bu sunucunun sahip olduğu sınırlardan başlar ve aşağıdaki üç ayar bunlardan herhangi birinin yerini alır.",
-        "body-limit": "Sunucunuzun kabul ettiği en büyük istek, form ve dosyaları birlikte. Seçilen sunucunun varsayılanı için boş bırakın.",
-        "file-limit": "Sunucunuzun kabul ettiği en büyük tek dosya. Seçilen sunucunun varsayılanı için ya da sunucuda böyle bir sınır yoksa sınırsız kalması için boş bırakın.",
-        "max-files": "Sunucunuzun tek bir istekte kabul ettiği dosya sayısı. Seçilen sunucunun varsayılanı için boş bırakın. Sıfır böyle bir sınır olmadığı anlamına gelir ve bu dosyaları setin dışında bırakır.",
-        "format": "İsteklerin içindeki dosya türü. İstekler formdur, nginx ve ASP.NET için ayrıca JSON gövdeleridir."
+        "body-limit": "Sunucunuzun aldığı en büyük istek, form ve dosyaları birlikte. Seçtiğiniz sunucunun varsayılanı için boş bırakın.",
+        "file-limit": "Sunucunuzun aldığı en büyük tek dosya. Seçtiğiniz sunucunun varsayılanı için veya sunucuda böyle bir sınır yoksa sınırsız olması için boş bırakın.",
+        "max-files": "Sunucunuzun tek bir istekte kaç dosya aldığı. Seçtiğiniz sunucunun varsayılanı için boş bırakın. 0 böyle bir sınır olmadığı anlamına gelir ve bu dosyaları setin dışında bırakır.",
+        "format": "İsteklerin içindeki dosyanın türü. İstekler formdur, nginx ve ASP.NET için ayrıca JSON gövdeleridir."
       }
     }
   },

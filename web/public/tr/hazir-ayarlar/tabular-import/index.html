@@ -167,10 +167,10 @@
 <section class="section" id="catches">
   <h2>Genelde ne bulur?</h2>
   <ul class="ticks">
-    <li>ayırıcı aranmak yerine varsayıldığı için tek sütun olarak okunan noktalı virgüllü dosya</li>
-    <li>her satırdan sonra boş bir satırla satırlara bölünen CRLF dosyası</li>
-    <li>ilk veri satırı sütun adı diye yutulan başlıksız bir tablo</li>
-    <li>gösterebildiği sütunları tutup geri kalanını tek söz etmeden atan bir içe aktarma</li>
+    <li>ayırıcı aranmak yerine varsayıldığı için tek sütun olarak okunan noktalı virgüllü bir dosya</li>
+    <li>her satırdan sonra boş bir satırla satırlara bölünen bir CRLF dosyası</li>
+    <li>ilk veri satırı sütun adları sanılan başlıksız bir tablo</li>
+    <li>gösterebildiği sütunları tutup geri kalanını haber vermeden atan bir içe aktarma</li>
     <li>JSON kayıtlarını satır satır alıp ilk girintili belgede duran bir okuyucu</li>
   </ul>
 </section>
@@ -215,13 +215,13 @@
           <td><code>--rows</code></td>
           <td>1 - 200000 satır</td>
           <td><code>1000</code></td>
-          <td>Elektronik tablonun kaç satır içerdiği. O kadar satırın paketlendiği tam boyutta yazılır, bu yüzden yukarıdaki bütçe bu değerle kayar.</td>
+          <td>Elektronik tablonun kaç satır içerdiği. Tam o kadar satırın paketlendiği boyutta yazılır, bu yüzden yukarıdaki toplam bununla birlikte değişir.</td>
         </tr>
         <tr>
           <td><code>--columns</code></td>
           <td>1 - 32768 sütun</td>
           <td><code>10</code></td>
-          <td>Elektronik tablonun her satırında kaç sütun olduğu. Satır çarpı sütunun bir tavanı vardır ve aşılması bir şey yazılmadan önce reddedilir.</td>
+          <td>Elektronik tablonun her satırında kaç sütun olduğu. Satır çarpı sütun için bir üst sınır vardır ve bundan fazlası hiçbir şey yazılmadan reddedilir.</td>
         </tr>
       </tbody>
     </table>

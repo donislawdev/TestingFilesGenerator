@@ -380,6 +380,9 @@ func languageSaysTheEngine(t *testing.T, tag string, entries map[string]map[stri
 					t.Errorf("%s %s (%s): %s\n  %q", tag, id, form, problem, said)
 				}
 			}
+			if c.plural {
+				everyNumberHasItsForm(t, tag, id, entry)
+			}
 		}
 	}
 	for id := range entries {

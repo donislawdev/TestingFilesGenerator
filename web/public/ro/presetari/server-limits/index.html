@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/ro/presetari/">Presetări</a></p>
 <h1>Limitele serverului</h1>
-<p class="lead">Îmi refuză serverul o cerere imediat ce depășește limita lui, și numără și formularul din jurul fișierului?</p>
+<p class="lead">Refuză serverul meu o cerere de îndată ce aceasta îi depășește limita și numără și formularul din jurul fișierului?</p>
 <p>
   Presetarea <code>server-limits</code> construiește cu o singură comandă un set întreg de fișiere de test
   reale pentru această întrebare, și un <code>manifest.json</code> alături care spune cum trebuie să
@@ -168,11 +168,11 @@
   <h2>Ce găsește de obicei?</h2>
   <ul class="ticks">
     <li>erori de unu în plus sau în minus la fiecare limită</li>
-    <li>o limită care numără fișierul și nu cererea întreagă, așa că un formular puțin peste limită trece</li>
+    <li>o limită care numără fișierul, nu întreaga cerere, așa că trece un formular puțin peste limită</li>
     <li>o cerere peste limită transmisă mai departe cu formularul golit și păstrată ca o încărcare fără fișier</li>
-    <li>un fișier peste limita de fișier transmis mai departe cu o eroare alături pe care codul n-o verifică niciodată</li>
-    <li>o limită verificată pe fișierul decodat, așa că un corp JSON cu fișierul în base64 trece peste limită</li>
-    <li>fișiere peste limita de număr aruncate fără niciun avertisment, așa că rămân mai puține fișiere decât s-au trimis</li>
+    <li>un fișier peste limita de fișier transmis mai departe împreună cu o eroare pe care codul nu o verifică niciodată</li>
+    <li>o limită verificată pe fișierul decodat, așa că trece peste limită un corp JSON cu fișierul în base64</li>
+    <li>fișiere peste limita de număr aruncate fără niciun mesaj, așa că se păstrează mai puține fișiere decât s-au trimis</li>
   </ul>
 </section>
 
@@ -216,31 +216,31 @@
           <td><code>--stack</code></td>
           <td><code>aspnet</code>, <code>nginx</code>, <code>php</code>, <code>spring</code></td>
           <td><code>nginx</code></td>
-          <td>Serverul pe care rulează API-ul tău. Setul pornește de la limitele pe care serverul le are când nimeni nu le-a schimbat, iar cele trei setări de mai jos înlocuiesc oricare dintre ele. <strong>Această valoare implicită este valoarea noastră provizorie, nu valoarea sistemului tău. Dă-o pe a ta.</strong></td>
+          <td>Serverul pe care rulează API-ul tău. Setul pornește de la limitele pe care le are acel server când nu le-a schimbat nimeni, iar cele trei setări de mai jos înlocuiesc oricare dintre ele. <strong>Această valoare implicită este valoarea noastră provizorie, nu valoarea sistemului tău. Dă-o pe a ta.</strong></td>
         </tr>
         <tr>
           <td><code>--body-limit</code></td>
           <td>o dimensiune precum <code>2mb</code></td>
           <td><code></code></td>
-          <td>Cea mai mare cerere pe care o acceptă serverul tău, formularul împreună cu fișierele. Lasă gol pentru valoarea implicită a serverului ales.</td>
+          <td>Cea mai mare cerere pe care o acceptă serverul tău, formularul împreună cu fișierele lui. Lasă gol pentru valoarea implicită a serverului ales.</td>
         </tr>
         <tr>
           <td><code>--file-limit</code></td>
           <td>o dimensiune precum <code>2mb</code></td>
           <td><code></code></td>
-          <td>Cel mai mare fișier individual pe care îl acceptă serverul tău. Lasă gol pentru valoarea implicită a serverului ales, sau pentru nicio astfel de limită acolo unde serverul nu are una.</td>
+          <td>Cel mai mare fișier individual pe care îl acceptă serverul tău. Lasă gol pentru valoarea implicită a serverului ales sau pentru nicio astfel de limită, acolo unde serverul nu are una.</td>
         </tr>
         <tr>
           <td><code>--max-files</code></td>
           <td>0 - 9998 fișiere</td>
           <td><code></code></td>
-          <td>Câte fișiere acceptă serverul tău într-o cerere. Lasă gol pentru valoarea implicită a serverului ales. Zero înseamnă nicio astfel de limită și lasă acele fișiere în afara setului.</td>
+          <td>Câte fișiere acceptă serverul tău într-o cerere. Lasă gol pentru valoarea implicită a serverului ales. 0 înseamnă nicio astfel de limită și lasă acele fișiere în afara setului.</td>
         </tr>
         <tr>
           <td><code>--format</code></td>
           <td>un id de format din pagina de formate</td>
           <td><code>jpg</code></td>
-          <td>Tipul de fișier din cereri. Cererile sunt formulare, iar pentru nginx și ASP.NET și corpuri JSON.</td>
+          <td>Felul fișierului din cereri. Cererile sunt formulare, iar pentru nginx și ASP.NET și corpuri JSON.</td>
         </tr>
       </tbody>
     </table>

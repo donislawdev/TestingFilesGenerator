@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/tr/hazir-ayarlar/">Hazır ayarlar</a></p>
 <h1>Sunucu sınırları</h1>
-<p class="lead">Sunucum isteği sınırını aştığı anda reddediyor mu, dosyanın etrafındaki formu da sayıyor mu?</p>
+<p class="lead">Sunucum bir isteği sınırını aştığı anda reddediyor mu, dosyanın çevresindeki formu da sayıyor mu?</p>
 <p>
   <code>server-limits</code> hazır ayarı, bu soru için tek komutla gerçek test dosyalarından oluşan bütün
   bir set ve yanında sisteminizin her dosyaya nasıl tepki vermesi gerektiğini söyleyen bir
@@ -167,12 +167,12 @@
 <section class="section" id="catches">
   <h2>Genelde ne bulur?</h2>
   <ul class="ticks">
-    <li>her sınırda bir eksik veya fazla hataları</li>
-    <li>tüm isteği değil yalnızca dosyayı sayan bir sınır, bu yüzden sınırı biraz aşan bir form geçer</li>
-    <li>sınırı aşan bir istek boşaltılmış formla iletilir ve dosyasız bir yükleme olarak saklanır</li>
-    <li>dosya sınırını aşan bir dosya, kodun hiç kontrol etmediği bir hatayla birlikte iletilir</li>
-    <li>çözülmüş dosyaya göre denetlenen bir sınır, bu yüzden dosya base64 ile içinde olan bir JSON gövdesi sınırın üstünde geçer</li>
-    <li>sayı sınırını aşan dosyalar hiç uyarı vermeden atılır, bu yüzden gönderilenden daha az dosya saklanır</li>
+    <li>her sınırda bir eksik veya bir fazla hataları</li>
+    <li>isteğin tamamını değil yalnızca dosyayı sayan bir sınır, bu yüzden sınırı biraz aşan bir form geçer</li>
+    <li>sınırı aşan bir isteğin boşaltılmış formla iletilmesi ve dosyasız bir yükleme olarak saklanması</li>
+    <li>dosya sınırını aşan bir dosyanın, kodun hiç denetlemediği bir hatayla birlikte iletilmesi</li>
+    <li>çözülmüş dosyaya göre denetlenen bir sınır, bu yüzden dosyayı base64 ile taşıyan bir JSON gövdesi sınırı aşsa da geçer</li>
+    <li>sayı sınırını aşan dosyaların uyarı verilmeden atılması, bu yüzden gönderilenden daha az dosya saklanması</li>
   </ul>
 </section>
 
@@ -222,25 +222,25 @@
           <td><code>--body-limit</code></td>
           <td><code>2mb</code> gibi bir boyut</td>
           <td><code></code></td>
-          <td>Sunucunuzun kabul ettiği en büyük istek, form ve dosyaları birlikte. Seçilen sunucunun varsayılanı için boş bırakın.</td>
+          <td>Sunucunuzun aldığı en büyük istek, form ve dosyaları birlikte. Seçtiğiniz sunucunun varsayılanı için boş bırakın.</td>
         </tr>
         <tr>
           <td><code>--file-limit</code></td>
           <td><code>2mb</code> gibi bir boyut</td>
           <td><code></code></td>
-          <td>Sunucunuzun kabul ettiği en büyük tek dosya. Seçilen sunucunun varsayılanı için ya da sunucuda böyle bir sınır yoksa sınırsız kalması için boş bırakın.</td>
+          <td>Sunucunuzun aldığı en büyük tek dosya. Seçtiğiniz sunucunun varsayılanı için veya sunucuda böyle bir sınır yoksa sınırsız olması için boş bırakın.</td>
         </tr>
         <tr>
           <td><code>--max-files</code></td>
           <td>0 - 9998 dosya</td>
           <td><code></code></td>
-          <td>Sunucunuzun tek bir istekte kabul ettiği dosya sayısı. Seçilen sunucunun varsayılanı için boş bırakın. Sıfır böyle bir sınır olmadığı anlamına gelir ve bu dosyaları setin dışında bırakır.</td>
+          <td>Sunucunuzun tek bir istekte kaç dosya aldığı. Seçtiğiniz sunucunun varsayılanı için boş bırakın. 0 böyle bir sınır olmadığı anlamına gelir ve bu dosyaları setin dışında bırakır.</td>
         </tr>
         <tr>
           <td><code>--format</code></td>
           <td>biçimler sayfasındaki bir biçim kimliği</td>
           <td><code>jpg</code></td>
-          <td>İsteklerin içindeki dosya türü. İstekler formdur, nginx ve ASP.NET için ayrıca JSON gövdeleridir.</td>
+          <td>İsteklerin içindeki dosyanın türü. İstekler formdur, nginx ve ASP.NET için ayrıca JSON gövdeleridir.</td>
         </tr>
       </tbody>
     </table>

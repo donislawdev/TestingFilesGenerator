@@ -263,12 +263,12 @@ for entry in manifest["files"]:
   <ul class="cards">
   <li class="card">
     <p class="card-title"><a href="/zh-hant/presets/empty-and-minimal/">空檔案與最小檔案</a></p>
-    <p class="muted">一個合法且達到格式允許最小大小的檔案能通過嗎？</p>
+    <p class="muted">一個有效且小到格式允許極限的檔案能通過嗎？</p>
     <p><code>empty-and-minimal</code></p>
   </li>
   <li class="card">
     <p class="card-title"><a href="/zh-hant/presets/filename-handling/">檔名處理</a></p>
-    <p class="muted">我的系統能否正確儲存、顯示並傳回它沒料到的檔名？</p>
+    <p class="muted">我的系統能儲存、顯示並傳回它沒有預料到的檔名嗎？</p>
     <p><code>filename-handling</code></p>
   </li>
   <li class="card">
@@ -278,17 +278,17 @@ for entry in manifest["files"]:
   </li>
   <li class="card">
     <p class="card-title"><a href="/zh-hant/presets/picture-sizes/">圖片尺寸</a></p>
-    <p class="muted">我的系統能接受螢幕和平台所用尺寸的圖片嗎？</p>
+    <p class="muted">我的系統能接收螢幕和平台所用尺寸的圖片嗎？</p>
     <p><code>picture-sizes</code></p>
   </li>
   <li class="card">
     <p class="card-title"><a href="/zh-hant/presets/server-limits/">伺服器限制</a></p>
-    <p class="muted">我的伺服器會在請求超過限制時拒絕它，並把檔案外面的表單也算進去嗎？</p>
+    <p class="muted">我的伺服器會在請求超過規定的上限時拒絕它嗎，會把包裹檔案的表單也算進去嗎？</p>
     <p><code>server-limits</code></p>
   </li>
   <li class="card">
     <p class="card-title"><a href="/zh-hant/presets/size-boundaries/">大小邊界</a></p>
-    <p class="muted">大小限制是否恰好在宣告的位置生效？</p>
+    <p class="muted">大小上限是否恰好在規定的數值處生效？</p>
     <p><code>size-boundaries</code></p>
   </li>
   <li class="card">
@@ -298,12 +298,12 @@ for entry in manifest["files"]:
   </li>
   <li class="card">
     <p class="card-title"><a href="/zh-hant/presets/text-encoding/">文字編碼</a></p>
-    <p class="muted">我的讀取器知道檔案是什麼編碼，還是在猜？</p>
+    <p class="muted">我的讀取器知道檔案的編碼嗎，還是在猜？</p>
     <p><code>text-encoding</code></p>
   </li>
   <li class="card">
     <p class="card-title"><a href="/zh-hant/presets/upload-validation/">上傳驗證</a></p>
-    <p class="muted">我的上傳表單是否接受該接受的，並拒絕其餘的？</p>
+    <p class="muted">我的上傳表單會接受該接受的檔案，並拒絕其餘的檔案嗎？</p>
     <p><code>upload-validation</code></p>
   </li>
 </ul>
@@ -323,7 +323,7 @@ for entry in manifest["files"]:
       <h3>產生大量檔案</h3>
       <p>
         一萬個記錄檔，每個介於 1 到 8 KB
-        之間，大小由種子抽取，因此明天會得到同樣的檔案組。<strong>給每次執行一個獨立的目錄</strong>，清單是一次執行所寫內容的唯一記錄，所以工具拒絕在其上再寫第二份：
+        之間，大小由種子抽取，因此明天會得到同樣的檔案組。<strong>給每次執行一個獨立的資料夾</strong>，清單是一次執行所寫內容的唯一記錄，所以工具拒絕在其上再寫第二份：
       </p>
       <pre><code>tfg generate --format log --size-range 1kb-8kb --count 10000 --out ./logs</code></pre>
     </li>

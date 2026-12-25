@@ -168,13 +168,13 @@
       "pageTitle": "Nejmenší platné a prázdné testovací soubory v každém formátu",
       "description": "Nejmenší platný soubor, který nástroj zapíše v každém ze svých {{ .Facts.FormatCount }} formátů, a prázdný soubor tam, kde to formát dovolí, vždy s očekávanou reakcí.",
       "catches": [
-        "platný soubor odmítnutý jako příliš malý, protože kontrola počítá bajty místo toho, aby je četla",
+        "platný soubor odmítnutý jako příliš malý tam, kde kontrola bajty počítá, místo aby je četla",
         "prázdný soubor, který shodí čtečku, místo aby byl nahlášen",
-        "obrázek široký jeden pixel, který cestou k náhledu dělí nulou",
-        "úložiště, které čte nula bajtů jako selhané nahrání a stále to opakuje"
+        "obrázek široký jeden pixel, kvůli kterému kód pro náhledy dělí nulou",
+        "úložiště, které nula bajtů bere jako nezdařené nahrání a stále to zkouší znovu"
       ],
       "details": {
-        "formats": "Z jakých formátů se sada skládá. Ponechte `all` pro všechny formáty této verze, nebo uveďte ty, které váš systém přijímá."
+        "formats": "Z kterých formátů je sada sestavená. Nechte `all` pro všechny formáty, které tento program má, nebo uveďte ty, které váš systém přijímá."
       }
     },
     "filename-handling": {
@@ -190,18 +190,18 @@
       "details": {}
     },
     "size-boundaries": {
-      "question": "Je limit velikosti vynucován přesně tam, kde je deklarován?",
+      "question": "Vynucuje se limit velikosti přesně tam, kde je deklarován?",
       "title": "Hranice velikosti",
       "pageTitle": "Test limitu velikosti nahrávání - soubory přesně na hranici",
       "description": "Soubory o bajt pod, přesně na a o bajt nad limitem, který váš systém deklaruje, a širší kroky na obě strany, každý označený, zda má být přijat.",
       "catches": [
-        "chyby o jedna na hranici limitu",
-        "MB zaměněné za MiB, což je 4,8 procenta a stačí to k propuštění souboru, který projít neměl",
-        "limit vynucovaný v prohlížeči a ne na serveru"
+        "chyby o jedničku na limitu",
+        "MB zaměněné za MiB, rozdíl téměř 5 procent, který stačí k propuštění souboru, jenž projít neměl",
+        "limit vynucovaný v prohlížeči, a ne na serveru"
       ],
       "details": {
         "limit": "Limit velikosti, který váš systém deklaruje. Vše ostatní se měří od něj.",
-        "spread": "Jak daleko na obě strany od limitu zajít, jako seznam velikostí."
+        "spread": "Jak daleko od limitu na obě strany jít, jako seznam velikostí."
       }
     },
     "tabular-import": {
@@ -211,14 +211,14 @@
       "description": "CSV s jinými oddělovači, konci řádků CR LF, bez hlavičky a s jinými uvozovkami, velmi široká tabulka, sešit Excelu a JSON v několika rozloženích.",
       "catches": [
         "soubor se středníky přečtený jako jediný sloupec, protože oddělovač se předpokládal, místo aby se hledal",
-        "soubor CRLF rozdělený na řádky s prázdným řádkem za každým",
-        "tabulka bez hlavičky, jejíž první datový řádek se spolkne jako názvy sloupců",
+        "soubor CRLF rozdělený na řádky s prázdným řádkem za každým z nich",
+        "tabulka bez hlavičky, jejíž první datový řádek se považuje za názvy sloupců",
         "import, který ponechá sloupce, které umí zobrazit, a zbytek beze slova zahodí",
         "čtečka, která bere záznamy JSON po jednom řádku a zastaví se u prvního odsazeného dokumentu"
       ],
       "details": {
-        "rows": "Kolik řádků tabulka obsahuje. Zapisuje se přesně v takové velikosti, jakou tolik řádků zabere, takže rozpočet výše se s touto hodnotou posouvá.",
-        "columns": "Kolik sloupců má každý řádek tabulky. Řádky krát sloupce mají strop a požadavek nad ním je odmítnut dříve, než se cokoli zapíše."
+        "rows": "Kolik řádků tabulka obsahuje. Zapíše se přesně v té velikosti, na kterou tolik řádků vyjde, takže se s tím mění i místo na disku uvedené výše.",
+        "columns": "Kolik sloupců má každý řádek tabulky. Počet řádků krát počet sloupců má horní limit a víc se odmítne dřív, než se cokoli zapíše."
       }
     },
     "text-encoding": {
@@ -227,35 +227,35 @@
       "pageTitle": "Testovací soubory kódování textu - UTF-8, UTF-16, BOM, CRLF",
       "description": "Stejný text v UTF-8, UTF-16LE a UTF-16BE, s označením pořadí bajtů i bez něj, a konce řádků CR LF a LF, k ověření, jak čtečka dekóduje text.",
       "catches": [
-        "čtečka, která předpokládá UTF-8 a zobrazí soubor UTF-16 jako každý třetí znak nebo jako řady čtverečků",
+        "čtečka, která předpokládá UTF-8 a soubor UTF-16 zobrazí s mezerami mezi písmeny nebo jako řady čtverečků",
         "označení pořadí bajtů přečtené jako obsah, takže první pole importu začíná třemi cizími znaky",
         "importér, který hádá kódování z prvních bajtů a u delšího souboru hádá jinak",
-        "soubor CRLF rozdělený na řádky s prázdným řádkem za každým, nebo návrat vozíku zůstávající v posledním poli"
+        "soubor CRLF rozdělený na řádky s prázdným řádkem za každým z nich, nebo návrat vozíku, který zůstane v posledním poli"
       ],
       "details": {
-        "sample": "Jak velký je každý soubor sady. UTF-16 ukládá dva bajty na znak, takže lichý počet je odmítnut."
+        "sample": "Jak velký je každý soubor sady. UTF-16 ukládá dva bajty na každý znak, takže se liché číslo odmítne."
       }
     },
     "upload-validation": {
       "question": "Přijme můj formulář pro nahrávání to, co má, a zbytek odmítne?",
-      "title": "Validace nahrávání",
+      "title": "Ověření nahrávání",
       "pageTitle": "Testovací soubory validace nahrávání - typ, velikost a název",
       "description": "Soubory k testu formuláře pro nahrávání: povolené a zakázané typy, obsah neodpovídající příponě, limit velikosti, nepřátelské názvy a hromadné nahrání.",
       "catches": [
-        "limit vynucovaný v prohlížeči a ne na serveru",
-        "SVG nebo HTML považované za obrázek či prostý text, což je způsob, jak protlačit skript formulářem",
+        "limit vynucovaný v prohlížeči, a ne na serveru",
+        "soubor SVG nebo HTML považovaný za obrázek nebo prostý text, což je způsob, jak formulářem propašovat skript",
         "soubor kontrolovaný podle přípony a nikdy neotevřený, takže PDF s názvem .jpg projde",
-        "formulář, který načte celé tělo do paměti, než se podívá, jak je velké",
+        "formulář, který načte celé tělo do paměti dřív, než se podívá, jak je velké",
         "nahrání s názvem PHOTO.JPG odmítnuté tam, kde se photo.jpg přijme, nebo naopak",
         "název s mezerami, závorkami nebo znaky mimo ASCII zapsaný na disk beze změny",
-        "název s cestou, například ../, použitý tak, jak přišel, takže se soubor zapíše mimo adresář pro nahrávání"
+        "název obsahující cestu, například ../, použitý tak, jak přišel, takže se soubor zapíše mimo složku pro nahrávání"
       ],
       "details": {
-        "limit": "Limit velikosti, který váš formulář pro nahrávání deklaruje. Tato sada udělá jeden krok na každou stranu - pro soubor v každé vzdálenosti spusťte předvolbu size-boundaries.",
-        "allow": "Které typy má váš formulář přijímat. Každý se stane skutečným souborem toho typu a tvoří pozitivní kontrolu celé sady.",
-        "deny": "Které přípony má váš formulář odmítat. Přípona, pro kterou tato verze nemá formát, přesto dostane soubor s tímto názvem, obsahující prostý text.",
-        "far-over": "Jak daleko za limit sahá jediný velký soubor. Vypněte, kde zapsání několikanásobku limitu nestojí za místo na disku.",
-        "bulk": "Kolik souborů obsahuje hromadné nahrání. Nula tuto skupinu ze sady úplně vynechá."
+        "limit": "Limit velikosti, který váš formulář pro nahrávání deklaruje. Tato sada udělá jeden krok na každou stranu od něj - pro soubor v každé vzdálenosti spusťte předvolbu size-boundaries.",
+        "allow": "Které typy má váš formulář přijmout. Z každého vznikne skutečný soubor toho typu a formulář by měl přijmout všechny.",
+        "deny": "Které přípony má váš formulář odmítnout. I přípona, pro kterou tento program nemá formát, dostane soubor, který na ni končí a obsahuje prostý text.",
+        "far-over": "Jak daleko za limit sahá ten jeden velký soubor. Vypněte to tam, kde několikanásobek limitu nestojí za místo na disku.",
+        "bulk": "Kolik souborů má hromadné nahrání. 0 tuto skupinu v sadě vynechá."
       }
     },
     "picture-sizes": {
@@ -264,13 +264,13 @@
       "pageTitle": "Testovací obrázky v běžných velikostech - obrazovky a sítě",
       "description": "Obrázky ve velikostech obrazovek HD, Full HD, QHD a 4K, profilových fotek a titulních obrázků, příspěvků a náhledů, které chtějí sociální sítě.",
       "catches": [
-        "limit šířky nebo výšky nastavený pro jeden tvar, který odmítne jiný, například pozadí profilu široké 1584 px",
+        "limit šířky nebo výšky nastavený s ohledem na jeden tvar, který odmítne jiný, například pozadí profilu široké 1584 px",
         "náhled oříznutý nebo zploštělý, protože kód čeká obrázek na šířku a přijde obrázek na výšku",
         "obrázek s lichou výškou, například 1200 x 627, odmítnutý krokem, který bere jen sudé rozměry",
         "obrázek 4K, kterému cestou k náhledu dojde čas nebo paměť, i když je samotný soubor malý"
       ],
       "details": {
-        "groups": "Jaké velikosti sada obsahuje: `screens` pro velikosti obrazovek, `avatars` pro profilové fotky a `social` pro titulní obrázky, bannery, příspěvky a náhledy. Ponechte `all` pro všechny.",
+        "groups": "Které velikosti sada obsahuje: `screens` jsou velikosti obrazovek, `avatars` profilové obrázky a `social` úvodní obrázky, bannery, příspěvky a náhledy. Nechte `all` pro všechny.",
         "content": "Co obrázek ukazuje. Testovací obrazec slouží ke kontrole, jak se soubor čte. Zástupný obrázek je jednolitá barva s textem uprostřed, pro rozvržení stránky dřív, než existují skutečné obrázky."
       }
     },
@@ -281,13 +281,13 @@
       "description": "PDF, jaká lidé posílají: od jedné stránky po 500, se skenem, formulářem, otočenou stránkou, přílohou, dvěma zamčenými a sedmi poškozenými, každé s tím, co se má stát.",
       "catches": [
         "sken bez textu k označení, uložený jako prázdný dokument nebo odmítnutý jako nečitelný",
-        "stránka, kterou dokument žádá otočit, zobrazená rovně, nebo stránka na šířku oříznutá na šířku stránky na výšku",
-        "zamčený dokument, který shodí extrakci textu, místo aby byl odmítnut s důvodem",
+        "stránka, kterou dokument žádá otočit, zobrazená neotočená, nebo stránka na šířku oříznutá na šířku stránky na výšku",
+        "zamčený dokument, který shodí extrakci textu, místo aby byl odmítnut s uvedením důvodu",
         "nahrávání přerušené výpadkem spojení, uložené, jako by bylo celé",
-        "dlouhý dokument, u kterého náhledu vyprší čas, nebo se uloží jen jeho první stránky"
+        "dlouhý dokument, u kterého vyprší čas náhledu, nebo se uloží jen první stránky a zbytek se zahodí"
       ],
       "details": {
-        "pages": "Kolik stránek má dlouhý dokument. Číslo je v názvu souboru a rozpočet nahoře se s ním mění."
+        "pages": "Kolik stránek má dlouhý dokument. Číslo je v názvu jeho souboru a mění se s ním i místo na disku uvedené výše."
       }
     },
     "server-limits": {
@@ -296,19 +296,19 @@
       "pageTitle": "Testovací požadavky na limity nahrávání - velikost požadavku, velikost souboru a počet souborů",
       "description": "Těla požadavků přesně na limitech nahrávání vašeho serveru a těsně za nimi - pro celý požadavek, jeden soubor a počet souborů - odeslaná jako formulář nebo jako JSON se souborem v base64. Sada vychází z výchozích hodnot nginx, PHP, Spring nebo ASP.NET.",
       "catches": [
-        "chyby o jedna na každém limitu",
+        "chyby o jedničku na každém limitu",
         "limit, který počítá soubor, a ne celý požadavek, takže formulář těsně nad limitem projde",
-        "požadavek nad limitem předaný dál s prázdným formulářem a uložený jako nahrání bez souboru",
-        "soubor nad limitem souboru předaný dál s chybou vedle sebe, kterou kód nikdy nekontroluje",
-        "limit kontrolovaný na dekódovaném souboru, takže tělo JSON se souborem v base64 projde nad limitem",
+        "požadavek nad limitem předaný dál s vyprázdněným formulářem a uložený jako nahrání bez souboru",
+        "soubor nad limitem velikosti souboru předaný dál spolu s chybou, kterou kód nikdy nekontroluje",
+        "limit kontrolovaný na dekódovaném souboru, takže tělo JSON se souborem v base64 projde i nad limitem",
         "soubory nad limitem počtu zahozené bez jediného slova, takže se uloží méně souborů, než bylo odesláno"
       ],
       "details": {
-        "stack": "Server, na kterém běží vaše API. Sada vychází z limitů, které tento server má, když je nikdo nezměnil, a tři nastavení níže kterýkoli z nich nahradí.",
-        "body-limit": "Největší požadavek, který váš server přijme, formulář i se soubory. Nechte prázdné pro výchozí hodnotu zvoleného serveru.",
-        "file-limit": "Největší jednotlivý soubor, který váš server přijme. Nechte prázdné pro výchozí hodnotu zvoleného serveru, nebo pro žádný takový limit, pokud ho server nemá.",
-        "max-files": "Kolik souborů váš server přijme v jednom požadavku. Nechte prázdné pro výchozí hodnotu zvoleného serveru. Nula znamená žádný takový limit a tyto soubory ze sady vynechá.",
-        "format": "Jaký druh souboru je uvnitř požadavků. Požadavky jsou formuláře, u nginx a ASP.NET také těla JSON."
+        "stack": "Server, na kterém běží vaše API. Sada vychází z limitů, které ten server má, když je nikdo nezměnil, a tři nastavení níže kterýkoli z nich nahradí.",
+        "body-limit": "Největší požadavek, který váš server přijme, formulář a jeho soubory dohromady. Když zůstane prázdné, použije se výchozí hodnota vybraného serveru.",
+        "file-limit": "Největší jednotlivý soubor, který váš server přijme. Když zůstane prázdné, použije se výchozí hodnota vybraného serveru, nebo žádný takový limit, pokud ho nemá.",
+        "max-files": "Kolik souborů váš server přijme v jednom požadavku. Když zůstane prázdné, použije se výchozí hodnota vybraného serveru. 0 znamená, že takový limit není, a ty soubory v sadě vynechá.",
+        "format": "Druh souboru uvnitř požadavků. Požadavky jsou formuláře a u nginx a ASP.NET také těla JSON."
       }
     }
   },

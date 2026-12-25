@@ -167,8 +167,8 @@
   <h2>Nó thường tìm thấy gì?</h2>
   <ul class="ticks">
     <li>giới hạn được áp dụng ở trình duyệt chứ không phải ở máy chủ</li>
-    <li>tệp SVG hoặc HTML bị tưởng là ảnh hay văn bản thuần, một cách để lách tập lệnh qua biểu mẫu</li>
-    <li>tệp chỉ được kiểm bằng phần mở rộng mà không bao giờ mở, nên PDF đặt tên .jpg vẫn qua</li>
+    <li>tệp SVG hoặc HTML bị tưởng là ảnh hay văn bản thuần, một cách để đưa tập lệnh lọt qua biểu mẫu</li>
+    <li>tệp chỉ được kiểm tra bằng phần mở rộng mà không bao giờ mở, nên PDF đặt tên .jpg vẫn qua</li>
     <li>biểu mẫu đọc cả phần thân vào bộ nhớ trước khi xem nó lớn đến đâu</li>
     <li>lần tải lên tên PHOTO.JPG bị từ chối trong khi photo.jpg được nhận, hoặc ngược lại</li>
     <li>tên có dấu cách, ngoặc hoặc ký tự ngoài ASCII được ghi xuống đĩa không thay đổi</li>
@@ -217,19 +217,19 @@
           <td><code>--limit</code></td>
           <td>kích thước như <code>2mb</code></td>
           <td><code>10mb</code></td>
-          <td>Giới hạn kích thước mà biểu mẫu tải lên của bạn khai báo. Bộ này đi một bước về mỗi phía - muốn tệp ở mọi khoảng cách, hãy chạy preset size-boundaries. <strong>Giá trị mặc định này là giá trị tạm của chúng tôi, không phải giá trị của hệ thống bạn. Hãy truyền giá trị của riêng bạn.</strong></td>
+          <td>Giới hạn kích thước mà biểu mẫu tải lên của bạn khai báo. Bộ này đi một bước về mỗi phía - muốn có tệp ở mọi khoảng cách, hãy chạy preset size-boundaries. <strong>Giá trị mặc định này là giá trị tạm của chúng tôi, không phải giá trị của hệ thống bạn. Hãy truyền giá trị của riêng bạn.</strong></td>
         </tr>
         <tr>
           <td><code>--allow</code></td>
           <td>các id định dạng cách nhau bằng dấu phẩy</td>
           <td><code>jpg,png,pdf</code></td>
-          <td>Biểu mẫu của bạn nên chấp nhận những loại nào. Mỗi loại trở thành một tệp thật thuộc loại đó, và chúng là đối chứng dương của cả bộ.</td>
+          <td>Biểu mẫu của bạn phải chấp nhận những loại nào. Mỗi loại trở thành một tệp thật thuộc loại đó, và biểu mẫu nên nhận tất cả.</td>
         </tr>
         <tr>
           <td><code>--deny</code></td>
           <td>các phần mở rộng cách nhau bằng dấu phẩy</td>
           <td><code>svg,html,exe,sh</code></td>
-          <td>Biểu mẫu của bạn nên từ chối những phần mở rộng nào. Phần mở rộng mà bản dựng này không có định dạng vẫn nhận một tệp mang tên đó, chứa văn bản thuần.</td>
+          <td>Biểu mẫu của bạn phải từ chối những phần mở rộng nào. Phần mở rộng mà chương trình này không có định dạng vẫn nhận một tệp có đuôi đó, chứa văn bản thuần.</td>
         </tr>
         <tr>
           <td><code>--far-over</code></td>
@@ -241,7 +241,7 @@
           <td><code>--bulk</code></td>
           <td>0 - 10000 tệp</td>
           <td><code>50</code></td>
-          <td>Số tệp trong lần tải lên hàng loạt. Bằng không thì bỏ hẳn nhóm đó khỏi bộ.</td>
+          <td>Lần tải lên hàng loạt chứa bao nhiêu tệp. 0 bỏ nhóm đó khỏi bộ.</td>
         </tr>
       </tbody>
     </table>

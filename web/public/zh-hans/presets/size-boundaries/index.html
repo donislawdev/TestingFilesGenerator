@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/zh-hans/presets/">预设</a></p>
 <h1>大小边界</h1>
-<p class="lead">大小限制是否恰好在声明的位置生效？</p>
+<p class="lead">大小上限是否恰好在规定的数值处生效？</p>
 <p>
   <code>size-boundaries</code> 预设用一条命令为这个问题构建出整套真实测试文件，并在旁边放一个
   <code>manifest.json</code>，说明你的系统应如何响应每个文件。以下所有内容都按此版本的默认值从程序中读取。
@@ -165,9 +165,9 @@
 <section class="section" id="catches">
   <h2>它通常能发现什么？</h2>
   <ul class="ticks">
-    <li>限制处的差一错误</li>
-    <li>把 MB 与 MiB 混淆，相差 4.8%，足以放过本不该通过的文件</li>
-    <li>限制只在浏览器中生效，而不在服务器上</li>
+    <li>上限处的差一错误</li>
+    <li>混淆 MB 与 MiB，相差近 5%，足以让本不该通过的文件通过</li>
+    <li>上限只在浏览器中生效，而不在服务器上生效</li>
   </ul>
 </section>
 
@@ -211,13 +211,13 @@
           <td><code>--limit</code></td>
           <td>形如 <code>2mb</code> 的大小</td>
           <td><code>10mb</code></td>
-          <td>你的系统声明的大小限制。其他一切都以它为基准测量。 <strong>这个默认值是我们的占位值，不是你的系统的值。请传入你自己的值。</strong></td>
+          <td>你的系统声明的大小上限。其他所有大小都从它开始计算。 <strong>这个默认值是我们的占位值，不是你的系统的值。请传入你自己的值。</strong></td>
         </tr>
         <tr>
           <td><code>--spread</code></td>
           <td>以逗号分隔的大小</td>
           <td><code>1B,1kb,1mb</code></td>
-          <td>在限制两侧各延伸多远，以大小列表表示。</td>
+          <td>在上限两侧延伸多远，以大小列表填写。</td>
         </tr>
         <tr>
           <td><code>--format</code></td>

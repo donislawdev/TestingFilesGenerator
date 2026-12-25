@@ -116,7 +116,7 @@ for entry in manifest["files"]:
       <h3>產生大量檔案</h3>
       <p>
         一萬個記錄檔，每個介於 1 到 8 KB
-        之間，大小由種子抽取，因此明天會得到同樣的檔案組。<strong>給每次執行一個獨立的目錄</strong>，清單是一次執行所寫內容的唯一記錄，所以工具拒絕在其上再寫第二份：
+        之間，大小由種子抽取，因此明天會得到同樣的檔案組。<strong>給每次執行一個獨立的資料夾</strong>，清單是一次執行所寫內容的唯一記錄，所以工具拒絕在其上再寫第二份：
       </p>
       <pre><code>tfg generate --format log --size-range 1kb-8kb --count 10000 --out ./logs</code></pre>
     </li>

@@ -169,7 +169,7 @@
   <ul class="ticks">
     <li>un file valido respinto perché troppo piccolo, quando il controllo conta i byte invece di leggerli</li>
     <li>un file vuoto che manda in crash il lettore invece di essere segnalato</li>
-    <li>un&#39;immagine larga un pixel che divide per zero lungo la strada verso la miniatura</li>
+    <li>un&#39;immagine larga un pixel che fa dividere per zero il codice delle miniature</li>
     <li>uno storage che legge zero byte come un upload fallito e continua a riprovare</li>
   </ul>
 </section>
@@ -214,7 +214,7 @@
           <td><code>--formats</code></td>
           <td>id di formato separati da virgole, oppure <code>all</code></td>
           <td><code>all</code></td>
-          <td>Da quali formati è composto il set. Lascia <code>all</code> per tutti i formati di questa versione, oppure indica quelli che il tuo sistema accetta.</td>
+          <td>Da quali formati è composto il set. Lascia <code>all</code> per tutti i formati di questo programma, oppure indica quelli che il tuo sistema accetta.</td>
         </tr>
       </tbody>
     </table>

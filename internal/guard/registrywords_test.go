@@ -514,10 +514,13 @@ func TestTheEnglishCopyOfTheRegistriesNeverAnswersForThem(t *testing.T) {
 		"locale/" + text.RegistryFolder + "/en.json": &fstest.MapFile{
 			Data: []byte(`{"Detail.format/pdf.pages": {"other": "a sentence the registry no longer says"}}`)},
 	}
-	if err := text.Load(made, "locale"); err != nil {
-		t.Fatalf("the catalogue would not load: %v", err)
-	}
-	if got := text.SettingDetail(text.FormatOwner("pdf"), "pages", "today's sentence"); got != "today's sentence" {
-		t.Errorf("the English window said %q where the registry says today's sentence", got)
+	// Nothing chosen and English chosen are two ways into the same window.
+	for _, chosen := range [][]string{nil, {text.English}} {
+		if err := text.Load(made, "locale", chosen...); err != nil {
+			t.Fatalf("the catalogue would not load: %v", err)
+		}
+		if got := text.SettingDetail(text.FormatOwner("pdf"), "pages", "today's sentence"); got != "today's sentence" {
+			t.Errorf("with %q chosen the English window said %q where the registry says today's sentence", chosen, got)
+		}
 	}
 }

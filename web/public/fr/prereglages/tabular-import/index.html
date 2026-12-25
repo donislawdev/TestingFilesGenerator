@@ -169,7 +169,7 @@
   <ul class="ticks">
     <li>un fichier à point-virgule lu comme une seule colonne, parce que le séparateur a été supposé au lieu d&#39;être cherché</li>
     <li>un fichier CRLF découpé en lignes avec une ligne vide après chacune</li>
-    <li>un tableau sans en-tête dont la première ligne de données est avalée comme noms de colonnes</li>
+    <li>un tableau sans en-tête dont la première ligne de données est prise pour les noms de colonnes</li>
     <li>un import qui garde les colonnes qu&#39;il peut afficher et abandonne le reste sans un mot</li>
     <li>un lecteur qui prend les enregistrements JSON une ligne à la fois et s&#39;arrête au premier document indenté</li>
   </ul>
@@ -215,13 +215,13 @@
           <td><code>--rows</code></td>
           <td>1 - 200000 lignes</td>
           <td><code>1000</code></td>
-          <td>Le nombre de lignes du tableur. Il est écrit exactement à la taille que font autant de lignes, donc le budget ci-dessus bouge avec cette valeur.</td>
+          <td>Le nombre de lignes du tableur. Il est écrit exactement à la taille que font autant de lignes une fois empaquetées, donc le budget ci-dessus change avec ce nombre.</td>
         </tr>
         <tr>
           <td><code>--columns</code></td>
           <td>1 - 32768 colonnes</td>
           <td><code>10</code></td>
-          <td>Le nombre de colonnes de chaque ligne du tableur. Lignes fois colonnes a un plafond, et le dépasser est refusé avant que rien ne soit écrit.</td>
+          <td>Le nombre de colonnes de chaque ligne du tableur. Le nombre de lignes fois le nombre de colonnes a un plafond, et le dépasser est refusé avant que rien ne soit écrit.</td>
         </tr>
       </tbody>
     </table>

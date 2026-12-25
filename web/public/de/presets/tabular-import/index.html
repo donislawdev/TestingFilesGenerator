@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/de/presets/">Presets</a></p>
 <h1>Tabellenimport</h1>
-<p class="lead">Übersteht mein Tabellenimport das, was echte Tools exportieren?</p>
+<p class="lead">Übersteht mein Tabellenimport das, was echte Programme exportieren?</p>
 <p>
   Das Preset <code>tabular-import</code> baut mit einem Befehl ein ganzes Set echter Testdateien für diese
   Frage und ein <code>manifest.json</code> daneben, das beschreibt, wie dein System auf jede Datei
@@ -168,9 +168,9 @@
   <ul class="ticks">
     <li>eine CSV-Datei mit Semikolon, die als eine Spalte gelesen wird, weil das Trennzeichen angenommen statt gesucht wurde</li>
     <li>eine CRLF-Datei, die in Zeilen mit einer leeren Zeile nach jeder zerlegt wird</li>
-    <li>eine Tabelle ohne Kopfzeile, deren erste Datenzeile als Spaltennamen verschluckt wird</li>
+    <li>eine Tabelle ohne Kopfzeile, deren erste Datenzeile für die Spaltennamen gehalten wird</li>
     <li>ein Import, der die Spalten behält, die er anzeigen kann, und den Rest kommentarlos verwirft</li>
-    <li>ein Leser, der JSON-Datensätze Zeile für Zeile liest und beim ersten eingerückten Dokument aufgibt</li>
+    <li>ein Leseprogramm, das JSON-Datensätze Zeile für Zeile liest und beim ersten eingerückten Dokument aufgibt</li>
   </ul>
 </section>
 
@@ -214,13 +214,13 @@
           <td><code>--rows</code></td>
           <td>1 - 200000 Zeilen</td>
           <td><code>1000</code></td>
-          <td>Wie viele Zeilen die Tabelle enthält. Die Datei wird in genau der Größe geschrieben, auf die sich so viele Zeilen verpacken lassen, daher verschiebt sich das Budget oben mit diesem Wert.</td>
+          <td>Wie viele Zeilen die Tabelle enthält. Sie wird genau in der Größe geschrieben, die so viele Zeilen verpackt ergeben, deshalb ändert sich das Budget oben mit diesem Wert.</td>
         </tr>
         <tr>
           <td><code>--columns</code></td>
           <td>1 - 32768 Spalten</td>
           <td><code>10</code></td>
-          <td>Wie viele Spalten jede Zeile der Tabelle hat. Zeilen mal Spalten hat eine Obergrenze, und wer darüber hinausgeht, wird abgewiesen, bevor etwas geschrieben wird.</td>
+          <td>Wie viele Spalten jede Zeile der Tabelle hat. Für Zeilen mal Spalten gibt es eine Obergrenze, und mehr wird abgelehnt, bevor etwas geschrieben wird.</td>
         </tr>
       </tbody>
     </table>

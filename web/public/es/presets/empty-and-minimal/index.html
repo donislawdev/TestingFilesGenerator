@@ -169,7 +169,7 @@
   <ul class="ticks">
     <li>un archivo válido rechazado por ser demasiado pequeño, porque la comprobación cuenta bytes en lugar de leerlos</li>
     <li>un archivo vacío que hace caer al lector en vez de ser notificado</li>
-    <li>una imagen de un píxel de ancho que divide entre cero de camino a la miniatura</li>
+    <li>una imagen de un píxel de ancho que hace que el código de las miniaturas divida entre cero</li>
     <li>un almacenamiento que lee cero bytes como una subida fallida y sigue reintentando</li>
   </ul>
 </section>
@@ -214,7 +214,7 @@
           <td><code>--formats</code></td>
           <td>ids de formato separados por comas, o <code>all</code></td>
           <td><code>all</code></td>
-          <td>De qué formatos se compone el conjunto. Déjalo en <code>all</code> para todos los formatos de esta versión, o nombra los que acepta tu sistema.</td>
+          <td>De qué formatos se compone el conjunto. Déjalo en <code>all</code> para todos los formatos de este programa, o nombra los que acepta tu sistema.</td>
         </tr>
       </tbody>
     </table>

@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/it/preset/">Preset</a></p>
 <h1>Limiti del server</h1>
-<p class="lead">Il mio server rifiuta una richiesta appena supera il suo limite, e conta anche il modulo attorno al file?</p>
+<p class="lead">Il mio server rifiuta una richiesta appena supera il suo limite, e conta anche il modulo intorno al file?</p>
 <p>
   Il preset <code>server-limits</code> costruisce con un solo comando un intero set di file di test reali
   per questa domanda, e un <code>manifest.json</code> accanto che dice come il tuo sistema deve
@@ -170,7 +170,7 @@
     <li>errori di uno in più o in meno a ogni limite</li>
     <li>un limite che conta il file e non l&#39;intera richiesta, così un modulo appena oltre il limite passa</li>
     <li>una richiesta oltre il limite passata avanti con il modulo svuotato e salvata come un upload senza file</li>
-    <li>un file oltre il limite del file passato avanti con un errore accanto che il codice non controlla mai</li>
+    <li>un file oltre il limite per file passato avanti insieme a un errore che il codice non controlla mai</li>
     <li>un limite controllato sul file decodificato, così un corpo JSON con il file in base64 passa oltre il limite</li>
     <li>file oltre il limite di numero scartati senza avviso, così se ne conservano meno di quanti ne sono stati inviati</li>
   </ul>
@@ -216,25 +216,25 @@
           <td><code>--stack</code></td>
           <td><code>aspnet</code>, <code>nginx</code>, <code>php</code>, <code>spring</code></td>
           <td><code>nginx</code></td>
-          <td>Il server su cui gira la tua API. Il set parte dai limiti che quel server ha quando nessuno li ha cambiati, e le tre impostazioni qui sotto sostituiscono uno qualsiasi di essi. <strong>Questo valore predefinito è un nostro segnaposto, non il valore del tuo sistema. Passa il tuo.</strong></td>
+          <td>Il server su cui gira la tua API. Il set parte dai limiti che quel server ha quando nessuno li ha cambiati, e le tre impostazioni qui sotto possono sostituirli. <strong>Questo valore predefinito è un nostro segnaposto, non il valore del tuo sistema. Passa il tuo.</strong></td>
         </tr>
         <tr>
           <td><code>--body-limit</code></td>
           <td>una dimensione come <code>2mb</code></td>
           <td><code></code></td>
-          <td>La richiesta più grande che il tuo server accetta, modulo e file insieme. Lascialo vuoto per il valore predefinito del server scelto.</td>
+          <td>La richiesta più grande che il tuo server accetta, modulo e file insieme. Lascia vuoto per il valore predefinito del server scelto.</td>
         </tr>
         <tr>
           <td><code>--file-limit</code></td>
           <td>una dimensione come <code>2mb</code></td>
           <td><code></code></td>
-          <td>Il singolo file più grande che il tuo server accetta. Lascialo vuoto per il valore predefinito del server scelto, o per nessun limite del genere dove il server non ne ha.</td>
+          <td>Il singolo file più grande che il tuo server accetta. Lascia vuoto per il valore predefinito del server scelto, o per nessun limite del genere dove il server non ne ha.</td>
         </tr>
         <tr>
           <td><code>--max-files</code></td>
           <td>0 - 9998 file</td>
           <td><code></code></td>
-          <td>Quanti file il tuo server accetta in una richiesta. Lascialo vuoto per il valore predefinito del server scelto. Zero significa nessun limite del genere, e lascia quei file fuori dal set.</td>
+          <td>Quanti file il tuo server accetta in una richiesta. Lascia vuoto per il valore predefinito del server scelto. 0 significa nessun limite del genere, e lascia quei file fuori dal set.</td>
         </tr>
         <tr>
           <td><code>--format</code></td>

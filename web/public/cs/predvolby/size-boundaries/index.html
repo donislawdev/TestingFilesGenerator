@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/cs/predvolby/">Předvolby</a></p>
 <h1>Hranice velikosti</h1>
-<p class="lead">Je limit velikosti vynucován přesně tam, kde je deklarován?</p>
+<p class="lead">Vynucuje se limit velikosti přesně tam, kde je deklarován?</p>
 <p>
   Předvolba <code>size-boundaries</code> sestaví jediným příkazem celou sadu skutečných testovacích souborů
   pro tuto otázku a vedle nich <code>manifest.json</code>, který říká, jak má váš systém na každý
@@ -166,9 +166,9 @@
 <section class="section" id="catches">
   <h2>Co obvykle najde?</h2>
   <ul class="ticks">
-    <li>chyby o jedna na hranici limitu</li>
-    <li>MB zaměněné za MiB, což je 4,8 procenta a stačí to k propuštění souboru, který projít neměl</li>
-    <li>limit vynucovaný v prohlížeči a ne na serveru</li>
+    <li>chyby o jedničku na limitu</li>
+    <li>MB zaměněné za MiB, rozdíl téměř 5 procent, který stačí k propuštění souboru, jenž projít neměl</li>
+    <li>limit vynucovaný v prohlížeči, a ne na serveru</li>
   </ul>
 </section>
 
@@ -218,7 +218,7 @@
           <td><code>--spread</code></td>
           <td>velikosti oddělené čárkami</td>
           <td><code>1B,1kb,1mb</code></td>
-          <td>Jak daleko na obě strany od limitu zajít, jako seznam velikostí.</td>
+          <td>Jak daleko od limitu na obě strany jít, jako seznam velikostí.</td>
         </tr>
         <tr>
           <td><code>--format</code></td>

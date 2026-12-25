@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/zh-hans/presets/">预设</a></p>
 <h1>图片尺寸</h1>
-<p class="lead">我的系统能接受屏幕和平台所用尺寸的图片吗？</p>
+<p class="lead">我的系统能接收屏幕和平台所用尺寸的图片吗？</p>
 <p>
   <code>picture-sizes</code> 预设用一条命令为这个问题构建出整套真实测试文件，并在旁边放一个
   <code>manifest.json</code>，说明你的系统应如何响应每个文件。以下所有内容都按此版本的默认值从程序中读取。
@@ -165,10 +165,10 @@
 <section class="section" id="catches">
   <h2>它通常能发现什么？</h2>
   <ul class="ticks">
-    <li>按一种形状设定的宽度或高度上限拒绝了另一种形状，例如宽 1584 px 的个人资料背景</li>
-    <li>代码以为是横向图片，来的却是纵向图片，于是缩略图被裁切或压扁</li>
+    <li>按某一种形状设定的宽度或高度上限，拒绝了另一种形状的图片，例如宽 1584 px 的个人资料背景</li>
+    <li>代码以为是横向图片，收到的却是纵向图片，导致缩略图被裁切或压扁</li>
     <li>高度为奇数的图片，例如 1200 x 627，被只接受偶数尺寸的步骤拒绝</li>
-    <li>文件本身很小，生成缩略图时却耗尽时间或内存的 4K 图片</li>
+    <li>文件本身很小的 4K 图片，在生成缩略图的过程中耗尽时间或内存</li>
   </ul>
 </section>
 
@@ -211,13 +211,13 @@
           <td><code>--groups</code></td>
           <td>以逗号分隔的组名，或 <code>all</code></td>
           <td><code>all</code></td>
-          <td>集合包含哪些尺寸：<code>screens</code> 表示屏幕尺寸，<code>avatars</code> 表示头像，<code>social</code> 表示封面、横幅、帖子和缩略图。填 <code>all</code> 表示全部。</td>
+          <td>这组文件包含哪些尺寸：<code>screens</code> 是屏幕尺寸，<code>avatars</code> 是个人资料图片，<code>social</code> 是封面、横幅、帖子和缩略图。保持 <code>all</code> 可使用全部尺寸。</td>
         </tr>
         <tr>
           <td><code>--content</code></td>
           <td><code>placeholder</code>, <code>test</code></td>
           <td><code>test</code></td>
-          <td>图片显示什么。测试图案用于检查文件如何被读取。占位图是中间有文字的纯色图片，用于在真实图片出现之前排版页面。</td>
+          <td>图片显示的内容。测试图案用于检查文件的读取方式。占位图是中间带文字的纯色图片，用于在真实图片准备好之前排布页面。</td>
         </tr>
         <tr>
           <td><code>--format</code></td>

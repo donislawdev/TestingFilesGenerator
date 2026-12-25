@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/ro/presetari/">Presetări</a></p>
 <h1>Import de tabele</h1>
-<p class="lead">Supraviețuiește importul meu de tabele la ce exportă instrumentele reale?</p>
+<p class="lead">Rezistă importul meu de tabele la ce exportă instrumentele reale?</p>
 <p>
   Presetarea <code>tabular-import</code> construiește cu o singură comandă un set întreg de fișiere de test
   reale pentru această întrebare, și un <code>manifest.json</code> alături care spune cum trebuie să
@@ -167,11 +167,11 @@
 <section class="section" id="catches">
   <h2>Ce găsește de obicei?</h2>
   <ul class="ticks">
-    <li>un fișier cu punct și virgulă citit ca o singură coloană, pentru că delimitatorul a fost presupus în loc să fie căutat</li>
-    <li>un fișier CRLF împărțit în rânduri cu un rând gol după fiecare</li>
-    <li>un tabel fără antet al cărui prim rând de date este înghițit drept nume de coloane</li>
-    <li>un import care păstrează coloanele pe care le poate arăta și aruncă restul fără o vorbă</li>
-    <li>un cititor care ia înregistrările JSON câte o linie și se oprește la primul document indentat</li>
+    <li>un fișier cu punct și virgulă citit ca o singură coloană, pentru că delimitatorul a fost presupus, nu căutat</li>
+    <li>un fișier CRLF împărțit în rânduri cu câte un rând gol după fiecare</li>
+    <li>un tabel fără antet al cărui prim rând de date este luat drept nume de coloane</li>
+    <li>un import care păstrează coloanele pe care le poate arăta și aruncă restul fără niciun mesaj</li>
+    <li>un cititor care ia înregistrările JSON linie cu linie și se oprește la primul document indentat</li>
   </ul>
 </section>
 
@@ -215,13 +215,13 @@
           <td><code>--rows</code></td>
           <td>1 - 200000 rânduri</td>
           <td><code>1000</code></td>
-          <td>Câte rânduri are foaia de calcul. Se scrie exact la dimensiunea pe care o ocupă atâtea rânduri, așa că bugetul de mai sus se mută odată cu această valoare.</td>
+          <td>Câte rânduri are foaia de calcul. Se scrie exact la dimensiunea pe care o ocupă atâtea rânduri după împachetare, așa că bugetul de mai sus se schimbă odată cu ele.</td>
         </tr>
         <tr>
           <td><code>--columns</code></td>
           <td>1 - 32768 coloane</td>
           <td><code>10</code></td>
-          <td>Câte coloane are fiecare rând al foii de calcul. Rânduri înmulțit cu coloane are un plafon, iar cererea peste el este refuzată înainte de a se scrie ceva.</td>
+          <td>Câte coloane are fiecare rând al foii de calcul. Numărul de rânduri înmulțit cu cel de coloane are o limită de sus, iar ce trece de ea este refuzat înainte să se scrie ceva.</td>
         </tr>
       </tbody>
     </table>

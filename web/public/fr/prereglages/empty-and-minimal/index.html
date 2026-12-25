@@ -169,7 +169,7 @@
   <ul class="ticks">
     <li>un fichier valide refusé parce que trop petit, quand le contrôle compte les octets au lieu de les lire</li>
     <li>un fichier vide qui fait tomber le lecteur au lieu d&#39;être signalé</li>
-    <li>une image d&#39;un pixel de large qui divise par zéro en route vers la miniature</li>
+    <li>une image d&#39;un pixel de large qui provoque une division par zéro dans le code des miniatures</li>
     <li>un stockage qui lit zéro octet comme un envoi échoué et recommence sans fin</li>
   </ul>
 </section>
@@ -214,7 +214,7 @@
           <td><code>--formats</code></td>
           <td>identifiants de format séparés par des virgules, ou <code>all</code></td>
           <td><code>all</code></td>
-          <td>Les formats dont le jeu est fait. Laissez <code>all</code> pour tous les formats de cette version, ou nommez ceux que votre système accepte.</td>
+          <td>Les formats dont le jeu est fait. Laissez <code>all</code> pour tous les formats de ce programme, ou nommez ceux que votre système accepte.</td>
         </tr>
       </tbody>
     </table>

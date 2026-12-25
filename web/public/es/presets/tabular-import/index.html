@@ -169,7 +169,7 @@
   <ul class="ticks">
     <li>un archivo con punto y coma leído como una sola columna, porque el delimitador se supuso en lugar de buscarse</li>
     <li>un archivo CRLF partido en filas con una fila vacía después de cada una</li>
-    <li>una tabla sin cabecera cuya primera fila de datos se come como nombres de columna</li>
+    <li>una tabla sin cabecera cuya primera fila de datos se toma por los nombres de las columnas</li>
     <li>una importación que conserva las columnas que puede mostrar y descarta el resto sin decir nada</li>
     <li>un lector que toma los registros JSON de uno en uno por línea y se detiene en el primer documento con sangría</li>
   </ul>
@@ -215,13 +215,13 @@
           <td><code>--rows</code></td>
           <td>1 - 200000 filas</td>
           <td><code>1000</code></td>
-          <td>Cuántas filas contiene la hoja de cálculo. Se escribe exactamente con el tamaño que ocupan tantas filas, así que el presupuesto de arriba se mueve con este valor.</td>
+          <td>Cuántas filas contiene la hoja de cálculo. Se escribe exactamente con el tamaño que ocupan empaquetadas tantas filas, así que el presupuesto de arriba cambia con esto.</td>
         </tr>
         <tr>
           <td><code>--columns</code></td>
           <td>1 - 32768 columnas</td>
           <td><code>10</code></td>
-          <td>Cuántas columnas tiene cada fila de la hoja de cálculo. Filas por columnas tiene un techo, y pedir más se rechaza antes de escribir nada.</td>
+          <td>Cuántas columnas tiene cada fila de la hoja de cálculo. Hay un límite superior para filas por columnas, y más que eso se rechaza antes de escribir nada.</td>
         </tr>
       </tbody>
     </table>

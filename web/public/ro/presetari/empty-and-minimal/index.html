@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/ro/presetari/">Presetări</a></p>
 <h1>Gol și minimal</h1>
-<p class="lead">Trece un fișier valid, cât de mic permite formatul?</p>
+<p class="lead">Trece un fișier valid și atât de mic cât permite formatul?</p>
 <p>
   Presetarea <code>empty-and-minimal</code> construiește cu o singură comandă un set întreg de fișiere de test
   reale pentru această întrebare, și un <code>manifest.json</code> alături care spune cum trebuie să
@@ -167,10 +167,10 @@
 <section class="section" id="catches">
   <h2>Ce găsește de obicei?</h2>
   <ul class="ticks">
-    <li>un fișier valid respins pentru că e prea mic, când verificarea numără octeți în loc să îi citească</li>
+    <li>un fișier valid respins pentru că este prea mic, acolo unde verificarea numără octeții în loc să îi citească</li>
     <li>un fișier gol care prăbușește cititorul în loc să fie raportat</li>
-    <li>o imagine lată de un pixel care împarte la zero pe drumul spre miniatură</li>
-    <li>un depozit care citește zero octeți ca pe o încărcare eșuată și tot reîncearcă</li>
+    <li>o imagine lată de un pixel din cauza căreia codul pentru miniaturi împarte la zero</li>
+    <li>un spațiu de stocare care ia zero octeți drept o încărcare eșuată și tot reîncearcă</li>
   </ul>
 </section>
 
@@ -214,7 +214,7 @@
           <td><code>--formats</code></td>
           <td>id-uri de format separate prin virgule, sau <code>all</code></td>
           <td><code>all</code></td>
-          <td>Din ce formate este alcătuit setul. Lasă <code>all</code> pentru toate formatele acestei versiuni sau numește-le pe cele pe care le acceptă sistemul tău.</td>
+          <td>Din ce formate este construit setul. Lasă <code>all</code> pentru toate formatele acestui program sau numește-le pe cele acceptate de sistemul tău.</td>
         </tr>
       </tbody>
     </table>

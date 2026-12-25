@@ -90,7 +90,7 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "Codificação de texto",
+      "name": "Codificação do texto",
       "item": "https:\/\/testingfilesgenerator.donislawdev.com\/pt-br\/presets\/text-encoding\/"
     }
   ]
@@ -154,7 +154,7 @@
 <main id="main" class="wrap">
 
 <p class="eyebrow"><a href="/pt-br/presets/">Presets</a></p>
-<h1>Codificação de texto</h1>
+<h1>Codificação do texto</h1>
 <p class="lead">Meu leitor sabe em que codificação um arquivo está, ou está adivinhando?</p>
 <p>
   O preset <code>text-encoding</code> monta com um único comando um conjunto inteiro de arquivos de teste
@@ -166,10 +166,10 @@
 <section class="section" id="catches">
   <h2>O que ele costuma encontrar?</h2>
   <ul class="ticks">
-    <li>um leitor que presume UTF-8 e mostra um arquivo UTF-16 com um caractere a cada três, ou como fileiras de quadradinhos</li>
-    <li>uma marca de ordem de bytes lida como conteúdo, de modo que o primeiro campo de uma importação começa com três caracteres estranhos</li>
-    <li>um importador que adivinha a codificação pelos primeiros bytes e adivinha diferente num arquivo mais longo</li>
-    <li>um arquivo CRLF dividido em linhas com uma linha vazia depois de cada uma, ou um retorno de carro que sobra dentro do último campo</li>
+    <li>um leitor que presume UTF-8 e mostra um arquivo UTF-16 com espaços entre as letras, ou como fileiras de quadradinhos</li>
+    <li>uma marca de ordem de bytes lida como conteúdo, então o primeiro campo de uma importação começa com três caracteres estranhos</li>
+    <li>um importador que adivinha a codificação pelos primeiros bytes e adivinha outra em um arquivo mais longo</li>
+    <li>um arquivo CRLF dividido em linhas com uma linha vazia depois de cada uma, ou um retorno de carro que sobra no último campo</li>
   </ul>
 </section>
 

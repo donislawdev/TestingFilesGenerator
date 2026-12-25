@@ -167,10 +167,10 @@
 <section class="section" id="catches">
   <h2>Wat vindt hij meestal?</h2>
   <ul class="ticks">
-    <li>off-by-one-fouten bij elke limiet</li>
+    <li>fouten van één te veel of te weinig bij elke limiet</li>
     <li>een limiet die het bestand telt en niet het hele verzoek, zodat een formulier net boven de limiet erdoor komt</li>
     <li>een verzoek boven de limiet dat met een leeg formulier wordt doorgegeven en als upload zonder bestand wordt bewaard</li>
-    <li>een bestand boven de bestandslimiet dat wordt doorgegeven met een fout ernaast die de code nooit controleert</li>
+    <li>een bestand boven de bestandslimiet dat wordt doorgegeven met een fout die de code nooit controleert</li>
     <li>een limiet die op het gedecodeerde bestand wordt gecontroleerd, zodat een JSON-body met het bestand in base64 boven de limiet erdoor komt</li>
     <li>bestanden boven de aantallimiet die zonder melding worden weggegooid, zodat er minder bestanden blijven dan er zijn verstuurd</li>
   </ul>
@@ -216,25 +216,25 @@
           <td><code>--stack</code></td>
           <td><code>aspnet</code>, <code>nginx</code>, <code>php</code>, <code>spring</code></td>
           <td><code>nginx</code></td>
-          <td>De server waarop je API draait. De set begint bij de limieten die die server heeft als niemand ze heeft veranderd, en de drie instellingen hieronder vervangen elk daarvan. <strong>Deze standaardwaarde is onze tijdelijke waarde, niet de waarde van je systeem. Geef je eigen op.</strong></td>
+          <td>De server waarop je API draait. De set begint bij de limieten die die server heeft als niemand ze heeft veranderd, en de drie instellingen hieronder kunnen elk daarvan vervangen. <strong>Deze standaardwaarde is onze tijdelijke waarde, niet de waarde van je systeem. Geef je eigen op.</strong></td>
         </tr>
         <tr>
           <td><code>--body-limit</code></td>
           <td>een grootte zoals <code>2mb</code></td>
           <td><code></code></td>
-          <td>Het grootste verzoek dat je server aanneemt, formulier en bestanden samen. Laat leeg voor de standaardwaarde van de gekozen server.</td>
+          <td>Het grootste verzoek dat je server aanneemt, formulier en bestanden samen. Laat dit leeg voor de standaardwaarde van de gekozen server.</td>
         </tr>
         <tr>
           <td><code>--file-limit</code></td>
           <td>een grootte zoals <code>2mb</code></td>
           <td><code></code></td>
-          <td>Het grootste losse bestand dat je server aanneemt. Laat leeg voor de standaardwaarde van de gekozen server, of voor geen limiet als de server er geen heeft.</td>
+          <td>Het grootste losse bestand dat je server aanneemt. Laat dit leeg voor de standaardwaarde van de gekozen server, of voor geen limiet als die server er geen heeft.</td>
         </tr>
         <tr>
           <td><code>--max-files</code></td>
           <td>0 - 9998 bestanden</td>
           <td><code></code></td>
-          <td>Hoeveel bestanden je server in één verzoek aanneemt. Laat leeg voor de standaardwaarde van de gekozen server. Nul betekent geen limiet, en laat die bestanden uit de set.</td>
+          <td>Hoeveel bestanden je server in één verzoek aanneemt. Laat dit leeg voor de standaardwaarde van de gekozen server. 0 betekent geen limiet en laat die bestanden uit de set.</td>
         </tr>
         <tr>
           <td><code>--format</code></td>

@@ -261,47 +261,47 @@ for entry in manifest["files"]:
   <ul class="cards">
   <li class="card">
     <p class="card-title"><a href="/ja/presets/empty-and-minimal/">空ファイルと最小ファイル</a></p>
-    <p class="muted">形式が許す最小サイズの有効なファイルは通るでしょうか。</p>
+    <p class="muted">形式が許す最小サイズの有効なファイルは通るでしょうか？</p>
     <p><code>empty-and-minimal</code></p>
   </li>
   <li class="card">
     <p class="card-title"><a href="/ja/presets/filename-handling/">ファイル名の扱い</a></p>
-    <p class="muted">想定外のファイル名を、システムは保存し、表示し、返せるでしょうか。</p>
+    <p class="muted">想定外のファイル名を、システムは保存し、表示し、返せるでしょうか？</p>
     <p><code>filename-handling</code></p>
   </li>
   <li class="card">
     <p class="card-title"><a href="/ja/presets/pdf-intake/">PDFの受け付け</a></p>
-    <p class="muted">実際に送られてくるPDFを、システムは正しく扱えるでしょうか。</p>
+    <p class="muted">実際に送られてくるPDFを、システムは正しく扱えるでしょうか？</p>
     <p><code>pdf-intake</code></p>
   </li>
   <li class="card">
     <p class="card-title"><a href="/ja/presets/picture-sizes/">画像サイズ</a></p>
-    <p class="muted">画面やプラットフォームが使うサイズの画像を、システムは受け付けるでしょうか。</p>
+    <p class="muted">画面やプラットフォームで使われるサイズの画像を、システムは受け付けるでしょうか？</p>
     <p><code>picture-sizes</code></p>
   </li>
   <li class="card">
     <p class="card-title"><a href="/ja/presets/server-limits/">サーバーの制限</a></p>
-    <p class="muted">サーバーは制限を超えたリクエストを拒否し、ファイルを包むフォーム部分まで数えているでしょうか。</p>
+    <p class="muted">サーバーは上限を超えたリクエストを拒否し、ファイルを包むフォームの分まで数えているでしょうか？</p>
     <p><code>server-limits</code></p>
   </li>
   <li class="card">
     <p class="card-title"><a href="/ja/presets/size-boundaries/">サイズの境界</a></p>
-    <p class="muted">サイズ制限は、宣言された位置ちょうどで適用されているでしょうか。</p>
+    <p class="muted">サイズの上限は、定められた値ちょうどで適用されているでしょうか？</p>
     <p><code>size-boundaries</code></p>
   </li>
   <li class="card">
     <p class="card-title"><a href="/ja/presets/tabular-import/">表の取り込み</a></p>
-    <p class="muted">実際のツールが出力する表を、取り込みは正しく処理できるでしょうか。</p>
+    <p class="muted">実際のツールが出力した表を、取り込み機能は正しく処理できるでしょうか？</p>
     <p><code>tabular-import</code></p>
   </li>
   <li class="card">
-    <p class="card-title"><a href="/ja/presets/text-encoding/">文字コード</a></p>
-    <p class="muted">読み取り側はファイルの文字コードを知っているのでしょうか。それとも推測でしょうか。</p>
+    <p class="card-title"><a href="/ja/presets/text-encoding/">テキストのエンコード</a></p>
+    <p class="muted">読み取る側はファイルの文字コードを知っているのでしょうか、それとも推測しているのでしょうか？</p>
     <p><code>text-encoding</code></p>
   </li>
   <li class="card">
     <p class="card-title"><a href="/ja/presets/upload-validation/">アップロードの検証</a></p>
-    <p class="muted">アップロードフォームは、受け入れるべきものを受け入れ、それ以外を拒否できるでしょうか。</p>
+    <p class="muted">アップロードフォームは、受け入れるべきものを受け入れ、それ以外を拒否するでしょうか？</p>
     <p><code>upload-validation</code></p>
   </li>
 </ul>
@@ -320,7 +320,7 @@ for entry in manifest["files"]:
     <li>
       <h3>たくさんのファイルを作る</h3>
       <p>
-        1KBから8KBの間で、シードから決めたサイズのログファイルを1万個。明日も同じセットになります。<strong>実行ごとに専用のディレクトリを使ってください</strong>。マニフェストは実行が書いた内容の唯一の記録なので、ツールはその上に2つ目を書くことを拒否します。
+        1KBから8KBの間で、シードから決めたサイズのログファイルを1万個。明日も同じセットになります。<strong>実行ごとに専用のフォルダーを使ってください</strong>。マニフェストは実行が書いた内容の唯一の記録なので、ツールはその上に2つ目を書くことを拒否します。
       </p>
       <pre><code>tfg generate --format log --size-range 1kb-8kb --count 10000 --out ./logs</code></pre>
     </li>

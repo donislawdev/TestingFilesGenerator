@@ -155,7 +155,7 @@
 
 <p class="eyebrow"><a href="/es/presets/">Presets</a></p>
 <h1>Límites del servidor</h1>
-<p class="lead">¿Rechaza mi servidor una petición en cuanto supera su límite, y cuenta el formulario que rodea al archivo?</p>
+<p class="lead">¿Rechaza mi servidor una petición en cuanto supera su límite, y cuenta también el formulario que rodea al archivo?</p>
 <p>
   El preset <code>server-limits</code> construye con un solo comando un conjunto entero de archivos de
   prueba reales para esta pregunta, y un <code>manifest.json</code> a su lado que dice cómo debe
@@ -169,8 +169,8 @@
   <ul class="ticks">
     <li>errores de uno en cada límite</li>
     <li>un límite que cuenta el archivo y no la petición entera, así que un formulario apenas por encima del límite pasa</li>
-    <li>una petición por encima del límite que se pasa con el formulario vacío y se guarda como una subida sin archivo</li>
-    <li>un archivo por encima del límite de archivo que se pasa con un error al lado que el código nunca comprueba</li>
+    <li>una petición por encima del límite que se deja pasar con el formulario vacío y se guarda como una subida sin archivo</li>
+    <li>un archivo por encima del límite de archivo que se deja pasar junto con un error que el código nunca comprueba</li>
     <li>un límite comprobado sobre el archivo decodificado, así que un cuerpo JSON con el archivo en base64 pasa por encima del límite</li>
     <li>archivos por encima del límite de cantidad descartados sin aviso, así que se guardan menos archivos de los que se enviaron</li>
   </ul>
@@ -216,7 +216,7 @@
           <td><code>--stack</code></td>
           <td><code>aspnet</code>, <code>nginx</code>, <code>php</code>, <code>spring</code></td>
           <td><code>nginx</code></td>
-          <td>El servidor en el que corre tu API. El conjunto parte de los límites que tiene ese servidor cuando nadie los cambió, y los tres ajustes de abajo sustituyen cualquiera de ellos. <strong>Este valor por defecto es nuestro marcador, no el valor de tu sistema. Pasa el tuyo.</strong></td>
+          <td>El servidor en el que corre tu API. El conjunto parte de los límites que tiene ese servidor cuando nadie los ha cambiado, y los tres ajustes de abajo sustituyen a cualquiera de ellos. <strong>Este valor por defecto es nuestro marcador, no el valor de tu sistema. Pasa el tuyo.</strong></td>
         </tr>
         <tr>
           <td><code>--body-limit</code></td>
@@ -228,13 +228,13 @@
           <td><code>--file-limit</code></td>
           <td>un tamaño como <code>2mb</code></td>
           <td><code></code></td>
-          <td>El archivo individual más grande que acepta tu servidor. Déjalo vacío para usar el valor por defecto del servidor elegido, o para no tener ese límite si el servidor no lo tiene.</td>
+          <td>El archivo individual más grande que acepta tu servidor. Déjalo vacío para usar el valor por defecto del servidor elegido, o para no poner ese límite donde el servidor no lo tiene.</td>
         </tr>
         <tr>
           <td><code>--max-files</code></td>
           <td>0 - 9998 archivos</td>
           <td><code></code></td>
-          <td>Cuántos archivos acepta tu servidor en una sola petición. Déjalo vacío para usar el valor por defecto del servidor elegido. Cero significa sin ese límite, y deja esos archivos fuera del conjunto.</td>
+          <td>Cuántos archivos acepta tu servidor en una sola petición. Déjalo vacío para usar el valor por defecto del servidor elegido. 0 significa que no hay tal límite y deja esos archivos fuera del conjunto.</td>
         </tr>
         <tr>
           <td><code>--format</code></td>
