@@ -67,7 +67,8 @@
 <meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Testing Files Generator - skutečné testovací soubory v přesné velikosti s manifestem, který říká, jak má váš systém na každý z nich reagovat">
 <meta name="theme-color" content="#131417">
-<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="256x256">
 <link rel="apple-touch-icon" href="/assets/icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">
@@ -87,6 +88,26 @@
   "softwareHelp": "https:\/\/github.com\/donislawdev\/TestingFilesGenerator",
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "isAccessibleForFree": true,
+  "featureList": [
+    "Přesná velikost - Požádejte o 10485761 bajtů a dostanete přesně tolik.",
+    "Skutečné soubory v 46 formátech - PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet a další, a každý se otevře ve svém programu.",
+    "Nastavení každého formátu - Celkem jich je 293: stránky, pixely, řádky, kvalita JPEG, hesla a formuláře v PDF, obsah archivu.",
+    "Záměrně poškozené soubory - Zkrácené, přepsané, s nesmyslnými daty na konci nebo s jednou poškozenou částí PDF.",
+    "Začněte předvolbou - Hotové sady pro limity velikosti, nahrávací formuláře, názvy souborů, kódování textu, PDF a import tabulek.",
+    "Pomoc pro vašeho AI asistenta (MCP) - Claude, Copilot, Codex a další vytvoří soubory za vás přes místní MCP server, jakmile to povolíte.",
+    "Testování vašeho API - Hotové požadavky pro curl, Postman, Bruno, k6 a JMeter, které soubory nahrají a zkontrolují odpovědi.",
+    "Testy kolem limitu - O jeden bajt méně, přesně limit a o jeden bajt více.",
+    "Co se má stát - Manifest každého běhu říká, které soubory má váš systém přijmout a které odmítnout.",
+    "Obtížné názvy souborů - Mezery, emoji, jiné abecedy, velmi dlouhé názvy a názvy, které se vydávají za jiný soubor.",
+    "Celá testovací sada v jednom receptu - Commitujte malý soubor YAML místo samotných souborů. Stejný recept a stejný seed dají stejné bajty na jakémkoli počítači.",
+    "Zapadne do testů a CI - pytest, Playwright, Vitest, Docker a GitHub Actions, s návratovými kódy a výstupem v JSON.",
+    "Obrovské soubory, nebo tisíce malých - Jeden log o velikosti 20 GB, nebo 10 000 souborů různých formátů a velikostí v jednom běhu.",
+    "Zmenšení fotek - Pod velikost, kterou zadáte, nebo co nejmenší bez viditelného rozdílu. Originály zůstanou, jak jsou.",
+    "Kontrola souborů, které už máte - Najděte duplicity, porovnejte kontrolní součty a zjistěte, zda je bezpečné archiv rozbalit.",
+    "Okno nebo příkazový řádek - Obojí vytváří stejné soubory. Okno mluví 19 jazyky a zkopíruje příkaz pro to, co jste nastavili.",
+    "Kontrola a úklid po běhu - tfg verify vyjmenuje každý soubor, který se změnil nebo chybí, a tfg cleanup odstraní vytvořené soubory a nic jiného.",
+    "Offline a zdarma - Žádný účet, žádná telemetrie, otevřený kód pod licencí GPL-3.0."
+  ],
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -193,6 +214,85 @@
       <p class="fact-label">spojení kamkoli - žádný účet, žádná telemetrie, žádná kontrola aktualizací</p>
     </li>
 </ul>
+
+<section class="section" id="features">
+  <p class="eyebrow">Funkce</p>
+  <h2>Co umí</h2>
+  <ul class="cards">
+  <li class="card">
+    <h3 class="card-title"><a href="/cs/vytvoreni-souboru-presne-velikosti/">Přesná velikost</a></h3>
+    <p class="muted">Požádejte o 10485761 bajtů a dostanete přesně tolik.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/cs/formaty/">Skutečné soubory v 46 formátech</a></h3>
+    <p class="muted">PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet a další, a každý se otevře ve svém programu.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/cs/formaty/">Nastavení každého formátu</a></h3>
+    <p class="muted">Celkem jich je 293: stránky, pixely, řádky, kvalita JPEG, hesla a formuláře v PDF, obsah archivu.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/cs/poskozene-testovaci-soubory/">Záměrně poškozené soubory</a></h3>
+    <p class="muted">Zkrácené, přepsané, s nesmyslnými daty na konci nebo s jednou poškozenou částí PDF.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/cs/predvolby/">Začněte předvolbou</a></h3>
+    <p class="muted">Hotové sady pro limity velikosti, nahrávací formuláře, názvy souborů, kódování textu, PDF a import tabulek.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/cs/mcp-server-pro-testovani/">Pomoc pro vašeho AI asistenta (MCP)</a></h3>
+    <p class="muted">Claude, Copilot, Codex a další vytvoří soubory za vás přes místní MCP server, jakmile to povolíte.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/cs/nastroje/">Testování vašeho API</a></h3>
+    <p class="muted">Hotové požadavky pro curl, Postman, Bruno, k6 a JMeter, které soubory nahrají a zkontrolují odpovědi.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/cs/testovaci-pripady-nahravani-souboru/">Testy kolem limitu</a></h3>
+    <p class="muted">O jeden bajt méně, přesně limit a o jeden bajt více.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/cs/dokumentace/">Co se má stát</a></h3>
+    <p class="muted">Manifest každého běhu říká, které soubory má váš systém přijmout a které odmítnout.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/cs/predvolby/">Obtížné názvy souborů</a></h3>
+    <p class="muted">Mezery, emoji, jiné abecedy, velmi dlouhé názvy a názvy, které se vydávají za jiný soubor.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/cs/dokumentace/">Celá testovací sada v jednom receptu</a></h3>
+    <p class="muted">Commitujte malý soubor YAML místo samotných souborů. Stejný recept a stejný seed dají stejné bajty na jakémkoli počítači.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/cs/testovaci-soubory-v-ci/">Zapadne do testů a CI</a></h3>
+    <p class="muted">pytest, Playwright, Vitest, Docker a GitHub Actions, s návratovými kódy a výstupem v JSON.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Obrovské soubory, nebo tisíce malých</h3>
+    <p class="muted">Jeden log o velikosti 20 GB, nebo 10 000 souborů různých formátů a velikostí v jednom běhu.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/cs/nastroje/">Zmenšení fotek</a></h3>
+    <p class="muted">Pod velikost, kterou zadáte, nebo co nejmenší bez viditelného rozdílu. Originály zůstanou, jak jsou.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/cs/nastroje/">Kontrola souborů, které už máte</a></h3>
+    <p class="muted">Najděte duplicity, porovnejte kontrolní součty a zjistěte, zda je bezpečné archiv rozbalit.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Okno nebo příkazový řádek</h3>
+    <p class="muted">Obojí vytváří stejné soubory. Okno mluví 19 jazyky a zkopíruje příkaz pro to, co jste nastavili.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Kontrola a úklid po běhu</h3>
+    <p class="muted">tfg verify vyjmenuje každý soubor, který se změnil nebo chybí, a tfg cleanup odstraní vytvořené soubory a nic jiného.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Offline a zdarma</h3>
+    <p class="muted">Žádný účet, žádná telemetrie, otevřený kód pod licencí GPL-3.0.</p>
+  </li>
+</ul>
+</section>
 
 <section class="section" id="problem">
   <p class="eyebrow">Problém</p>
@@ -353,43 +453,14 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">Co získáte</p>
-  <h2>Vytvořeno pro sadu testů, která běží bez dozoru</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">Přesná velikost, na bajt</p>
-      <p class="muted">Požádejte o 10485761 bajtů a dostanete přesně tolik. Velikost, které formát nedosáhne, je chyba s důvodem, nikdy soubor špatné velikosti.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">46 skutečných formátů</p>
-      <p class="muted">Ne vycpávkové nuly s příponou. Vygenerované PNG se otevře v prohlížeči obrázků, DOCX ve Wordu, ZIP se rozbalí. Každý formát je před vydáním ověřen nezávislými čtečkami.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Manifest, který je testovací orákulum</p>
-      <p class="muted">Cesta, velikost, SHA-256, formát, seed, verze nástroje - a co má váš systém se souborem udělat.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Opakovatelné</p>
-      <p class="muted">Stejný recept a stejný seed, stejné bajty, na jakémkoli počítači. Commitujte malý recept YAML místo velkých binárních fixtures.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Dvě rozhraní, jeden motor</p>
-      <p class="muted">Příkazový řádek vytvořený pro CI a desktopové okno pro průzkumné testování. Ani jedno není osekanou verzí druhého a test je porovnává schopnost po schopnosti.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Zcela offline</p>
-      <p class="muted">Žádný účet, žádný cloud, žádná telemetrie, žádná kontrola aktualizací. V binárce příkazového řádku není zkompilován vůbec žádný síťový zásobník.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">Stažení</p>
   <h2>Vyberte verzi pro svůj systém</h2>
   <p>
     Rozbalte archiv a spusťte ho. <code>tfg</code> je příkazový řádek a <code>tfg-gui</code> je
-    desktopové okno. Není tu instalátor a nic, co by se do vašeho počítače přidávalo.
+    desktopové okno. Není potřeba nic instalovat. Pokud dáváte přednost instalátoru, pro Windows je
+    k dispozici <code>.msi</code>, který přidá okno do nabídky Start a <code>tfg</code> do proměnné
+    <code>PATH</code>.
   </p>
   <div class="tablewrap">
 <table class="data">

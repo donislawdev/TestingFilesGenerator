@@ -33,6 +33,12 @@
     </li>
 </ul>
 
+<section class="section" id="features">
+  <p class="eyebrow">विशेषताएँ</p>
+  <h2>यह क्या कर सकता है</h2>
+  {{ template "featuresList" . }}
+</section>
+
 <section class="section" id="problem">
   <p class="eyebrow">समस्या</p>
   <h2>एक टेस्ट फ़ाइल बनाना आसान है। सही हज़ार बनाना थकाऊ हिस्सा है</h2>
@@ -146,43 +152,14 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">आपको क्या मिलता है</p>
-  <h2>बिना निगरानी के चलने वाले सूट के लिए बना</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">सटीक आकार, बाइट तक</p>
-      <p class="muted">10485761 बाइट माँगें और ठीक वही पाएँ। जिस आकार तक कोई फ़ॉर्मैट नहीं पहुँच सकता, वह कारण सहित त्रुटि है, गलत आकार की फ़ाइल कभी नहीं।</p>
-    </li>
-    <li class="card">
-      <p class="card-title">{{ .Facts.FormatCount }} असली फ़ॉर्मैट</p>
-      <p class="muted">एक्सटेंशन वाले भराव के शून्य नहीं। बनाई गई PNG इमेज व्यूअर में खुलती है, DOCX Word में खुलता है, ZIP खुल जाता है। हर एक को भेजने से पहले स्वतंत्र रीडरों से जाँचा जाता है।</p>
-    </li>
-    <li class="card">
-      <p class="card-title">टेस्ट ऑरेकल जैसा मैनिफ़ेस्ट</p>
-      <p class="muted">पाथ, आकार, SHA-256, फ़ॉर्मैट, सीड, टूल का संस्करण - और आपके सिस्टम को फ़ाइल के साथ क्या करना चाहिए।</p>
-    </li>
-    <li class="card">
-      <p class="card-title">दोहराए जा सकने वाला</p>
-      <p class="muted">वही रेसिपी और वही सीड, वही बाइट, किसी भी मशीन पर। बड़े बाइनरी फ़िक्स्चर की जगह एक छोटी YAML रेसिपी कमिट करें।</p>
-    </li>
-    <li class="card">
-      <p class="card-title">दो इंटरफ़ेस, एक इंजन</p>
-      <p class="muted">CI के लिए बनी कमांड लाइन और खोजपरक टेस्टिंग के लिए डेस्कटॉप विंडो। कोई भी दूसरे का घटाया हुआ रूप नहीं है, और एक टेस्ट दोनों की क्षमता-दर-क्षमता तुलना करता है।</p>
-    </li>
-    <li class="card">
-      <p class="card-title">पूरी तरह ऑफ़लाइन</p>
-      <p class="muted">कोई खाता नहीं, कोई क्लाउड नहीं, कोई टेलीमेट्री नहीं, कोई अपडेट जाँच नहीं। कमांड लाइन बाइनरी में नेटवर्क स्टैक कंपाइल ही नहीं किया गया है।</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">डाउनलोड</p>
   <h2>अपने सिस्टम का बिल्ड चुनें</h2>
   <p>
-    आर्काइव खोलें और चलाएँ। <code>tfg</code> कमांड लाइन है और <code>tfg-gui</code> डेस्कटॉप विंडो। कोई
-    इंस्टॉलर नहीं और आपकी मशीन पर जोड़ने को कुछ नहीं।
+    आर्काइव खोलें और चलाएँ। <code>tfg</code> कमांड लाइन है और <code>tfg-gui</code> डेस्कटॉप विंडो।
+    कुछ भी इंस्टॉल करना ज़रूरी नहीं है। अगर आप इंस्टॉलर पसंद करते हैं, तो Windows के लिए एक
+    <code>.msi</code> है, जो विंडो को Start मेनू में और <code>tfg</code> को <code>PATH</code> में
+    जोड़ता है।
   </p>
   {{ template "downloadsTable" . }}
   <div class="note">

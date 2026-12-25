@@ -381,6 +381,98 @@
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "形如 `2026-08-01T12:00:00Z` 的 UTC 时刻",
     "a day such as `2027-01-04`": "形如 `2027-01-04` 的日期"
   },
+  "features": [
+    {
+      "id": "exact-size",
+      "title": "精确大小",
+      "text": "要 10485761 字节，得到的就正好是这么多。"
+    },
+    {
+      "id": "formats",
+      "title": "{{ .Facts.FormatCount }} 种真实格式",
+      "text": "PDF、DOCX、PNG、ZIP、MP4、DICOM、Parquet 等，每个文件都能在对应的软件中打开。"
+    },
+    {
+      "id": "settings",
+      "title": "每种格式都可设置",
+      "text": "一共 {{ .Facts.SettingCount }} 项设置：页数、像素、行数、JPEG 质量、PDF 密码和表单、压缩包里的内容。"
+    },
+    {
+      "id": "damage",
+      "title": "故意损坏文件",
+      "text": "被截断、被覆盖、末尾带垃圾数据，或者 PDF 的某一部分损坏。"
+    },
+    {
+      "id": "presets",
+      "title": "从预设开始",
+      "text": "现成的文件组，适用于大小限制、上传表单、文件名、文本编码、PDF 和表格导入。"
+    },
+    {
+      "id": "assistants",
+      "title": "帮助你的 AI 助手 (MCP)",
+      "text": "在你允许之后，Claude、Copilot、Codex 等可以通过本地 MCP 服务器替你生成文件。"
+    },
+    {
+      "id": "api",
+      "title": "测试你的 API",
+      "text": "为 curl、Postman、Bruno、k6 和 JMeter 准备好的请求，会上传文件并检查响应。"
+    },
+    {
+      "id": "limits",
+      "title": "围绕限制测试",
+      "text": "少一个字节、正好等于限制、多一个字节。"
+    },
+    {
+      "id": "outcome",
+      "title": "说明应该发生什么",
+      "text": "每次运行的清单都会说明你的系统应该接受哪些文件、拒绝哪些文件。"
+    },
+    {
+      "id": "names",
+      "title": "尝试棘手的文件名",
+      "text": "空格、表情符号、其他文字、超长的名称，以及伪装成另一个文件的名称。"
+    },
+    {
+      "id": "recipe",
+      "title": "一个配方装下整套测试文件",
+      "text": "提交一个小小的 YAML 文件，而不是文件本身。配方和种子相同，在任何机器上字节都相同。"
+    },
+    {
+      "id": "ci",
+      "title": "适合测试和 CI",
+      "text": "支持 pytest、Playwright、Vitest、Docker 和 GitHub Actions，带有退出码和 JSON 输出。"
+    },
+    {
+      "id": "many",
+      "title": "超大文件，或成千上万个小文件",
+      "text": "一次运行就能生成一个 20 GB 的日志，或 10,000 个格式和大小各不相同的文件。"
+    },
+    {
+      "id": "photos",
+      "title": "缩小照片",
+      "text": "小于你设定的大小，或者在看不出差别的前提下尽可能小。原图保持不变。"
+    },
+    {
+      "id": "own-files",
+      "title": "检查你已有的文件",
+      "text": "查找重复文件、比较校验和，并查看压缩包能否安全解压。"
+    },
+    {
+      "id": "window",
+      "title": "窗口或命令行",
+      "text": "两者生成的文件相同。窗口支持 {{ .Facts.WindowLanguages }} 种语言，还能把你的设置复制成命令。"
+    },
+    {
+      "id": "after",
+      "title": "运行后检查和清理",
+      "text": "tfg verify 会列出每个被改动或丢失的文件，tfg cleanup 只删除它生成的文件。"
+    },
+    {
+      "id": "offline",
+      "title": "离线且免费",
+      "text": "没有账号，没有遥测，基于 GPL-3.0 开源。"
+    }
+  ],
   "faq": [
     {
       "q": "这与 dd、fsutil 或 truncate 有何不同？",
@@ -432,7 +524,7 @@
     },
     {
       "q": "我需要安装什么吗？",
-      "a": "不需要。下载适合你系统的压缩包，解压后运行二进制文件即可。没有安装程序，没有需要添加的运行时，也没有需要解决的依赖。如果你装有 Go，一条 go install 命令同样可用。",
+      "a": "不需要。下载适合你系统的压缩包，解压后运行二进制文件即可。没有需要添加的运行时，也没有需要解决的依赖。如果你更喜欢安装程序，Windows 有一个 .msi。如果你装有 Go，一条 go install 命令同样可用。",
       "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
     },
     {

@@ -33,6 +33,12 @@
     </li>
 </ul>
 
+<section class="section" id="features">
+  <p class="eyebrow">Tính năng</p>
+  <h2>Chương trình làm được gì</h2>
+  {{ template "featuresList" . }}
+</section>
+
 <section class="section" id="problem">
   <p class="eyebrow">Vấn đề</p>
   <h2>Làm một tệp kiểm thử thì dễ. Làm đúng một nghìn tệp mới là phần mệt mỏi</h2>
@@ -146,43 +152,13 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">Bạn nhận được gì</p>
-  <h2>Làm cho bộ kiểm thử chạy không cần người trông</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">Kích thước chính xác, đến từng byte</p>
-      <p class="muted">Yêu cầu 10485761 byte và nhận đúng như vậy. Kích thước mà định dạng không thể đạt là một lỗi có lý do, không bao giờ là tệp sai kích thước.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">{{ .Facts.FormatCount }} định dạng thật</p>
-      <p class="muted">Không phải số không độn kèm một phần mở rộng. PNG được tạo mở trong trình xem ảnh, DOCX mở trong Word, ZIP giải nén được. Mỗi định dạng được kiểm tra bằng các trình đọc độc lập trước khi phát hành.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Một manifest là một oracle kiểm thử</p>
-      <p class="muted">Đường dẫn, kích thước, SHA-256, định dạng, seed, phiên bản công cụ - và việc hệ thống của bạn cần làm với tệp.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Tái lập được</p>
-      <p class="muted">Cùng công thức và cùng seed, cùng các byte, trên mọi máy. Hãy commit một công thức YAML nhỏ thay vì các fixture nhị phân lớn.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Hai giao diện, một động cơ</p>
-      <p class="muted">Một dòng lệnh làm cho CI và một cửa sổ desktop cho kiểm thử khám phá. Cái nào cũng không phải bản cắt giảm của cái kia, và một bài kiểm thử so sánh chúng từng khả năng một.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Hoàn toàn ngoại tuyến</p>
-      <p class="muted">Không tài khoản, không đám mây, không telemetry, không kiểm tra cập nhật. Bản nhị phân dòng lệnh hoàn toàn không biên dịch sẵn ngăn xếp mạng.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">Tải xuống</p>
   <h2>Chọn bản dựng cho hệ thống của bạn</h2>
   <p>
     Giải nén kho lưu trữ rồi chạy. <code>tfg</code> là dòng lệnh và <code>tfg-gui</code> là cửa sổ
-    desktop. Không có trình cài đặt và không có gì phải thêm vào máy của bạn.
+    desktop. Bạn không cần cài đặt gì. Nếu bạn thích dùng trình cài đặt, có tệp <code>.msi</code>
+    cho Windows, thêm cửa sổ vào menu Start và <code>tfg</code> vào <code>PATH</code>.
   </p>
   {{ template "downloadsTable" . }}
   <div class="note">

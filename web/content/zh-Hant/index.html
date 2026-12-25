@@ -31,6 +31,12 @@
     </li>
 </ul>
 
+<section class="section" id="features">
+  <p class="eyebrow">功能</p>
+  <h2>它能做什麼</h2>
+  {{ template "featuresList" . }}
+</section>
+
 <section class="section" id="problem">
   <p class="eyebrow">問題所在</p>
   <h2>做一個測試檔案很容易，做出對的一千個才是麻煩所在</h2>
@@ -137,42 +143,11 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">你將得到什麼</p>
-  <h2>為無人看管的測試套件而生</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">精確大小，精確到位元組</p>
-      <p class="muted">要求 10485761 位元組，就得到恰好這麼多。格式無法達到的大小會得到附上原因的錯誤，絕不會得到大小錯誤的檔案。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">{{ .Facts.FormatCount }} 種真實格式</p>
-      <p class="muted">不是帶副檔名的填充零。產生的 PNG 能在圖片檢視器中開啟，DOCX 能在 Word 中開啟，ZIP 能解壓縮。每種格式在發布前都經過獨立讀取器驗證。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">本身就是測試依據的清單</p>
-      <p class="muted">路徑、大小、SHA-256、格式、種子、工具版本，以及你的系統應該如何處理該檔案。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">可重現</p>
-      <p class="muted">配方與種子相同，位元組就相同，在任何電腦上都一樣。提交一個小小的 YAML 配方，而不是龐大的二進位 fixture。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">兩種介面，一個引擎</p>
-      <p class="muted">一個為 CI 打造的命令列，和一個用於探索式測試的桌面視窗。兩者都不是對方的縮水版，並且有測試逐項比對它們的功能。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">完全離線</p>
-      <p class="muted">沒有帳號，沒有雲端，沒有遙測，沒有更新檢查。命令列執行檔裡根本沒有編譯進網路堆疊。</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">下載</p>
   <h2>選擇適合你系統的版本</h2>
   <p>
-    解壓縮後執行即可。<code>tfg</code> 是命令列，<code>tfg-gui</code> 是桌面視窗。沒有安裝程式，也無需向你的電腦新增任何東西。
+    解壓縮後執行即可。<code>tfg</code> 是命令列，<code>tfg-gui</code> 是桌面視窗。無需安裝。如果你偏好安裝程式，Windows 有一個 <code>.msi</code>，它會把視窗加入「開始」功能表，並把 <code>tfg</code> 加入 <code>PATH</code>。
   </p>
   {{ template "downloadsTable" . }}
   <div class="note">

@@ -381,6 +381,98 @@
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "waktu dalam UTC seperti `2026-08-01T12:00:00Z`",
     "a day such as `2027-01-04`": "hari seperti `2027-01-04`"
   },
+  "features": [
+    {
+      "id": "exact-size",
+      "title": "Ukuran yang tepat",
+      "text": "Minta 10485761 byte dan dapatkan persis sebanyak itu."
+    },
+    {
+      "id": "formats",
+      "title": "{{ .Facts.FormatCount }} format asli",
+      "text": "PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet, dan lainnya, dan setiap file terbuka di programnya sendiri."
+    },
+    {
+      "id": "settings",
+      "title": "Pengaturan untuk setiap format",
+      "text": "Total {{ .Facts.SettingCount }} pengaturan: halaman, piksel, baris, kualitas JPEG, kata sandi dan formulir PDF, isi sebuah arsip."
+    },
+    {
+      "id": "damage",
+      "title": "File yang sengaja dirusak",
+      "text": "Terpotong, tertimpa, dengan data sampah di akhir, atau dengan satu bagian PDF yang rusak."
+    },
+    {
+      "id": "presets",
+      "title": "Mulai dari preset",
+      "text": "Kumpulan siap pakai untuk batas ukuran, formulir unggah, nama file, pengodean teks, PDF, dan impor tabel."
+    },
+    {
+      "id": "assistants",
+      "title": "Bantu asisten AI Anda (MCP)",
+      "text": "Claude, Copilot, Codex, dan lainnya bisa membuat file untuk Anda melalui server MCP lokal, setelah Anda mengizinkannya."
+    },
+    {
+      "id": "api",
+      "title": "Uji API Anda",
+      "text": "Permintaan siap pakai untuk curl, Postman, Bruno, k6, dan JMeter yang mengunggah file dan memeriksa jawabannya."
+    },
+    {
+      "id": "limits",
+      "title": "Uji di sekitar batas",
+      "text": "Satu byte di bawahnya, tepat di batas, dan satu byte di atasnya."
+    },
+    {
+      "id": "outcome",
+      "title": "Menyebutkan apa yang seharusnya terjadi",
+      "text": "Manifes setiap proses menyebutkan file mana yang harus diterima sistem Anda dan mana yang harus ditolak."
+    },
+    {
+      "id": "names",
+      "title": "Coba nama file yang sulit",
+      "text": "Spasi, emoji, aksara lain, nama yang sangat panjang, dan nama yang menyamar sebagai file lain."
+    },
+    {
+      "id": "recipe",
+      "title": "Seluruh set pengujian dalam satu resep",
+      "text": "Commit satu file YAML kecil sebagai ganti file-filenya. Resep dan seed yang sama menghasilkan byte yang sama di mesin mana pun."
+    },
+    {
+      "id": "ci",
+      "title": "Cocok untuk pengujian dan CI",
+      "text": "pytest, Playwright, Vitest, Docker, dan GitHub Actions, dengan kode keluar dan keluaran JSON."
+    },
+    {
+      "id": "many",
+      "title": "File raksasa, atau ribuan file kecil",
+      "text": "Satu log 20 GB, atau 10.000 file dengan format dan ukuran berbeda dalam satu proses."
+    },
+    {
+      "id": "photos",
+      "title": "Perkecil foto",
+      "text": "Di bawah ukuran yang Anda tentukan, atau sekecil mungkin tanpa perbedaan yang terlihat. File aslinya tetap seperti semula."
+    },
+    {
+      "id": "own-files",
+      "title": "Periksa file yang sudah Anda miliki",
+      "text": "Temukan duplikat, bandingkan checksum, dan lihat apakah sebuah arsip aman untuk diekstrak."
+    },
+    {
+      "id": "window",
+      "title": "Jendela atau baris perintah",
+      "text": "Keduanya membuat file yang sama. Jendelanya tersedia dalam {{ .Facts.WindowLanguages }} bahasa dan menyalin perintah untuk yang Anda atur."
+    },
+    {
+      "id": "after",
+      "title": "Periksa dan bersihkan setelahnya",
+      "text": "tfg verify menyebutkan setiap file yang berubah atau hilang, dan tfg cleanup menghapus file yang dibuatnya saja."
+    },
+    {
+      "id": "offline",
+      "title": "Offline dan gratis",
+      "text": "Tanpa akun, tanpa telemetri, sumber terbuka di bawah GPL-3.0."
+    }
+  ],
   "faq": [
     {
       "q": "Apa bedanya dengan dd, fsutil, atau truncate?",
@@ -432,7 +524,7 @@
     },
     {
       "q": "Apakah saya harus menginstal sesuatu?",
-      "a": "Tidak. Unduh arsip untuk sistem Anda, ekstrak, dan jalankan binernya. Tidak ada installer, tidak ada runtime yang harus ditambahkan, dan tidak ada dependensi yang harus diselesaikan. Bila Anda punya Go, satu perintah go install juga bisa.",
+      "a": "Tidak. Unduh arsip untuk sistem Anda, ekstrak, dan jalankan binernya. Tidak ada runtime yang harus ditambahkan dan tidak ada dependensi yang harus diselesaikan. Bila lebih suka memakai installer, tersedia .msi untuk Windows. Bila Anda punya Go, satu perintah go install juga bisa.",
       "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
     },
     {

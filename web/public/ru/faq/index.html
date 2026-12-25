@@ -67,7 +67,8 @@
 <meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Testing Files Generator - настоящие тестовые файлы точного размера и манифест с ожидаемой реакцией вашей системы на каждый из них">
 <meta name="theme-color" content="#131417">
-<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="256x256">
 <link rel="apple-touch-icon" href="/assets/icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">
@@ -228,7 +229,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
   <details class="qa">
     <summary><h2>Нужно ли что-нибудь устанавливать?</h2></summary>
     <div class="qa-body">
-      <p>Нет. Скачайте архив для своей системы, распакуйте и запустите бинарный файл. Нет установщика, среды выполнения, которую нужно добавлять, и зависимостей, которые нужно разрешать. Если у вас есть Go, подойдёт и одна команда go install.</p>
+      <p>Нет. Скачайте архив для своей системы, распакуйте и запустите бинарный файл. Нет среды выполнения, которую нужно добавлять, и зависимостей, которые нужно разрешать. Если вам удобнее установщик, для Windows есть .msi. Если у вас есть Go, подойдёт и одна команда go install.</p>
       <pre><code>go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest</code></pre>
     </div>
   </details>
@@ -302,7 +303,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "Нужно ли что-нибудь устанавливать?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Нет. Скачайте архив для своей системы, распакуйте и запустите бинарный файл. Нет установщика, среды выполнения, которую нужно добавлять, и зависимостей, которые нужно разрешать. Если у вас есть Go, подойдёт и одна команда go install." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Нет. Скачайте архив для своей системы, распакуйте и запустите бинарный файл. Нет среды выполнения, которую нужно добавлять, и зависимостей, которые нужно разрешать. Если вам удобнее установщик, для Windows есть .msi. Если у вас есть Go, подойдёт и одна команда go install." }
     },
     {
       "@type": "Question",

@@ -461,6 +461,98 @@
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "a moment in UTC such as `2026-08-01T12:00:00Z`",
     "a day such as `2027-01-04`": "a day such as `2027-01-04`"
   },
+  "features": [
+    {
+      "id": "exact-size",
+      "title": "Hit an exact size",
+      "text": "Ask for 10485761 bytes and get exactly that."
+    },
+    {
+      "id": "formats",
+      "title": "Write {{ .Facts.FormatCount }} real formats",
+      "text": "PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet and more, each opening in its own program."
+    },
+    {
+      "id": "settings",
+      "title": "Set up each format",
+      "text": "{{ .Facts.SettingCount }} settings in all: pages, pixels, rows, JPEG quality, PDF passwords and forms, what is inside an archive."
+    },
+    {
+      "id": "damage",
+      "title": "Break files on purpose",
+      "text": "Cut short, overwritten, with junk at the end, or with one part of a PDF damaged."
+    },
+    {
+      "id": "presets",
+      "title": "Start from a preset",
+      "text": "Ready-made sets for size limits, upload forms, file names, text encodings, PDFs and table imports."
+    },
+    {
+      "id": "assistants",
+      "title": "Help your AI assistant (MCP)",
+      "text": "Claude, Copilot, Codex and others can make the files for you through a local MCP server, once you allow it."
+    },
+    {
+      "id": "api",
+      "title": "Test your API",
+      "text": "Ready requests for curl, Postman, Bruno, k6 and JMeter that upload the files and check the answers."
+    },
+    {
+      "id": "limits",
+      "title": "Test around a limit",
+      "text": "One byte under it, the limit itself and one byte over."
+    },
+    {
+      "id": "outcome",
+      "title": "Say what should happen",
+      "text": "The manifest of each run tells which files your system should accept and which it should reject."
+    },
+    {
+      "id": "names",
+      "title": "Try difficult file names",
+      "text": "Spaces, emoji, other alphabets, very long names and names that pretend to be another file."
+    },
+    {
+      "id": "recipe",
+      "title": "Keep a whole test set in one recipe",
+      "text": "Commit a small YAML file instead of the files. The same recipe and seed give the same bytes on any machine."
+    },
+    {
+      "id": "ci",
+      "title": "Fit into tests and CI",
+      "text": "pytest, Playwright, Vitest, Docker and GitHub Actions, with exit codes and JSON output."
+    },
+    {
+      "id": "many",
+      "title": "Make huge files, or thousands of small ones",
+      "text": "One 20 GB log, or 10,000 files of different formats and sizes in one run."
+    },
+    {
+      "id": "photos",
+      "title": "Make photos smaller",
+      "text": "Under the size you set, or as small as they go without a difference you would see. The originals stay as they are."
+    },
+    {
+      "id": "own-files",
+      "title": "Check files you already have",
+      "text": "Find duplicates, compare checksums and see if an archive is safe to unpack."
+    },
+    {
+      "id": "window",
+      "title": "Use a window or the command line",
+      "text": "Both make the same files. The window copies the command for what you set up and speaks {{ .Facts.WindowLanguages }} languages."
+    },
+    {
+      "id": "after",
+      "title": "Check and clean up after a run",
+      "text": "tfg verify names every file that changed or is gone, and tfg cleanup removes the files it made and nothing else."
+    },
+    {
+      "id": "offline",
+      "title": "Work offline, for free",
+      "text": "No account, no telemetry, open source under GPL-3.0."
+    }
+  ],
   "faq": [
     {
       "q": "How is this different from dd, fsutil or truncate?",
@@ -512,7 +604,7 @@
     },
     {
       "q": "Do I have to install anything?",
-      "a": "No. Download the archive for your system, unpack it and run the binary. There is no installer, no runtime to add and no dependency to resolve. If you have Go, a single go install command works as well.",
+      "a": "No. Download the archive for your system, unpack it and run the binary. There is no runtime to add and no dependency to resolve. If you prefer an installer, there is an .msi for Windows. If you have Go, a single go install command works as well.",
       "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
     },
     {

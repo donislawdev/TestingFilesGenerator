@@ -33,6 +33,12 @@
     </li>
 </ul>
 
+<section class="section" id="features">
+  <p class="eyebrow">Funkce</p>
+  <h2>Co umí</h2>
+  {{ template "featuresList" . }}
+</section>
+
 <section class="section" id="problem">
   <p class="eyebrow">Problém</p>
   <h2>Vytvořit jeden testovací soubor je snadné. Vytvořit těch správných tisíc je ta únavná část</h2>
@@ -146,43 +152,14 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">Co získáte</p>
-  <h2>Vytvořeno pro sadu testů, která běží bez dozoru</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">Přesná velikost, na bajt</p>
-      <p class="muted">Požádejte o 10485761 bajtů a dostanete přesně tolik. Velikost, které formát nedosáhne, je chyba s důvodem, nikdy soubor špatné velikosti.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">{{ .Facts.FormatCount }} skutečných formátů</p>
-      <p class="muted">Ne vycpávkové nuly s příponou. Vygenerované PNG se otevře v prohlížeči obrázků, DOCX ve Wordu, ZIP se rozbalí. Každý formát je před vydáním ověřen nezávislými čtečkami.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Manifest, který je testovací orákulum</p>
-      <p class="muted">Cesta, velikost, SHA-256, formát, seed, verze nástroje - a co má váš systém se souborem udělat.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Opakovatelné</p>
-      <p class="muted">Stejný recept a stejný seed, stejné bajty, na jakémkoli počítači. Commitujte malý recept YAML místo velkých binárních fixtures.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Dvě rozhraní, jeden motor</p>
-      <p class="muted">Příkazový řádek vytvořený pro CI a desktopové okno pro průzkumné testování. Ani jedno není osekanou verzí druhého a test je porovnává schopnost po schopnosti.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Zcela offline</p>
-      <p class="muted">Žádný účet, žádný cloud, žádná telemetrie, žádná kontrola aktualizací. V binárce příkazového řádku není zkompilován vůbec žádný síťový zásobník.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">Stažení</p>
   <h2>Vyberte verzi pro svůj systém</h2>
   <p>
     Rozbalte archiv a spusťte ho. <code>tfg</code> je příkazový řádek a <code>tfg-gui</code> je
-    desktopové okno. Není tu instalátor a nic, co by se do vašeho počítače přidávalo.
+    desktopové okno. Není potřeba nic instalovat. Pokud dáváte přednost instalátoru, pro Windows je
+    k dispozici <code>.msi</code>, který přidá okno do nabídky Start a <code>tfg</code> do proměnné
+    <code>PATH</code>.
   </p>
   {{ template "downloadsTable" . }}
   <div class="note">

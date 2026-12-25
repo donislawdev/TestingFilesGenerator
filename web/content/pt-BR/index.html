@@ -34,6 +34,12 @@
     </li>
 </ul>
 
+<section class="section" id="features">
+  <p class="eyebrow">Recursos</p>
+  <h2>O que ele faz</h2>
+  {{ template "featuresList" . }}
+</section>
+
 <section class="section" id="problem">
   <p class="eyebrow">O problema</p>
   <h2>Fazer um arquivo de teste é fácil. Fazer os mil certos é a parte tediosa</h2>
@@ -151,43 +157,14 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">O que você recebe</p>
-  <h2>Feito para uma suíte que roda sem supervisão</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">Tamanho exato, ao byte</p>
-      <p class="muted">Peça 10485761 bytes e receba exatamente isso. Um tamanho que um formato não alcança é um erro com um motivo, nunca um arquivo de tamanho errado.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">{{ .Facts.FormatCount }} formatos reais</p>
-      <p class="muted">Não são zeros de preenchimento com uma extensão. Um PNG gerado abre em um visualizador de imagens, um DOCX abre no Word, um ZIP extrai. Cada um é verificado com leitores independentes antes de ser liberado.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Um manifesto que é um oráculo de teste</p>
-      <p class="muted">Caminho, tamanho, SHA-256, formato, seed, versão da ferramenta - e o que seu sistema deve fazer com o arquivo.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Reproduzível</p>
-      <p class="muted">Mesma receita e mesmo seed, mesmos bytes, em qualquer máquina. Versione uma pequena receita YAML em vez de fixtures binárias grandes.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Duas interfaces, um motor</p>
-      <p class="muted">Uma linha de comando feita para CI e uma janela de desktop para testes exploratórios. Nenhuma é uma versão reduzida da outra, e um teste compara as duas capacidade por capacidade.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Totalmente offline</p>
-      <p class="muted">Sem conta, sem nuvem, sem telemetria, sem verificação de atualizações. O binário da linha de comando não tem nenhuma pilha de rede compilada nele.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">Download</p>
   <h2>Escolha a versão para o seu sistema</h2>
   <p>
-    Descompacte o arquivo e execute. <code>tfg</code> é a linha de comando e <code>tfg-gui</code> é a
-    janela de desktop. Não há instalador e nada para adicionar à sua máquina.
+    Descompacte o arquivo e execute. <code>tfg</code> é a linha de comando e <code>tfg-gui</code> é
+    a janela de desktop. Não é preciso instalar nada. Se você preferir um instalador, há um
+    <code>.msi</code> para Windows que adiciona a janela ao menu Iniciar e o <code>tfg</code> ao
+    <code>PATH</code>.
   </p>
   {{ template "downloadsTable" . }}
   <div class="note">

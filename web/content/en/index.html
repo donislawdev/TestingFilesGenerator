@@ -33,6 +33,12 @@
     </li>
 </ul>
 
+<section class="section" id="features">
+  <p class="eyebrow">Features</p>
+  <h2>What it can do</h2>
+  {{ template "featuresList" . }}
+</section>
+
 <section class="section" id="problem">
   <p class="eyebrow">The problem</p>
   <h2>Making one test file is easy. Making the right thousand is the tedious part</h2>
@@ -147,43 +153,14 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">What you get</p>
-  <h2>Built for a suite that runs unattended</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">Exact size, to the byte</p>
-      <p class="muted">Ask for 10485761 bytes and get exactly that. A size a format cannot reach is an error with a reason, never a file of the wrong size.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">{{ .Facts.FormatCount }} real formats</p>
-      <p class="muted">Not padded zeros with an extension. A generated PNG opens in an image viewer, a DOCX opens in Word, a ZIP extracts. Each one is checked against independent readers before it ships.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">A manifest that is a test oracle</p>
-      <p class="muted">Path, size, SHA-256, format, seed, tool version - and what your system should do with the file.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Reproducible</p>
-      <p class="muted">Same recipe and seed, same bytes, on any machine. Commit a small YAML recipe instead of large binary fixtures.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Two interfaces, one engine</p>
-      <p class="muted">A command line built for CI and a desktop window for exploratory testing. Neither is a cut down version of the other, and a test compares them capability by capability.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Completely offline</p>
-      <p class="muted">No account, no cloud, no telemetry, no update check. The command line binary has no network stack compiled into it at all.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">Download</p>
   <h2>Pick the build for your system</h2>
   <p>
-    Unpack the archive and run it. <code>tfg</code> is the command line and <code>tfg-gui</code> is the
-    desktop window. There is no installer and nothing to add to your machine.
+    Unpack the archive and run it. <code>tfg</code> is the command line and <code>tfg-gui</code> is
+    the desktop window. You do not have to install anything. If you prefer an installer, there is an
+    <code>.msi</code> for Windows, which adds the window to the Start menu and <code>tfg</code> to
+    the <code>PATH</code>.
   </p>
   {{ template "downloadsTable" . }}
   <div class="note">

@@ -67,7 +67,8 @@
 <meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Testing Files Generator - tệp kiểm thử thật đúng kích thước, kèm manifest nêu cách hệ thống của bạn cần phản ứng với từng tệp">
 <meta name="theme-color" content="#131417">
-<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="256x256">
 <link rel="apple-touch-icon" href="/assets/icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">
@@ -87,6 +88,26 @@
   "softwareHelp": "https:\/\/github.com\/donislawdev\/TestingFilesGenerator",
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "isAccessibleForFree": true,
+  "featureList": [
+    "Kích thước chính xác - Yêu cầu 10485761 byte và nhận đúng chừng đó.",
+    "46 định dạng thật - PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet và nhiều loại khác, mỗi tệp mở được trong chương trình của nó.",
+    "Thiết lập cho từng định dạng - Tổng cộng 293 thiết lập: số trang, số pixel, số hàng, chất lượng JPEG, mật khẩu và biểu mẫu PDF, nội dung của tệp nén.",
+    "Cố ý làm hỏng tệp - Bị cắt cụt, bị ghi đè, có dữ liệu rác ở cuối, hoặc có một phần của PDF bị hỏng.",
+    "Bắt đầu từ một preset - Bộ tệp dựng sẵn cho giới hạn kích thước, biểu mẫu tải lên, tên tệp, mã hóa văn bản, PDF và nhập bảng.",
+    "Hỗ trợ trợ lý AI của bạn (MCP) - Claude, Copilot, Codex và các trợ lý khác có thể tạo tệp cho bạn qua một máy chủ MCP cục bộ, khi bạn cho phép.",
+    "Kiểm thử API của bạn - Yêu cầu dựng sẵn cho curl, Postman, Bruno, k6 và JMeter để tải tệp lên và kiểm tra câu trả lời.",
+    "Kiểm thử quanh một giới hạn - Ít hơn một byte, đúng giới hạn và nhiều hơn một byte.",
+    "Nói rõ điều gì phải xảy ra - Manifest của mỗi lần chạy cho biết hệ thống của bạn cần chấp nhận tệp nào và từ chối tệp nào.",
+    "Thử những tên tệp khó - Khoảng trắng, emoji, bảng chữ cái khác, tên rất dài và tên giả làm một tệp khác.",
+    "Cả bộ kiểm thử trong một công thức - Hãy commit một tệp YAML nhỏ thay cho các tệp. Cùng công thức và cùng seed cho ra cùng các byte trên mọi máy.",
+    "Hợp với kiểm thử và CI - pytest, Playwright, Vitest, Docker và GitHub Actions, có mã thoát và đầu ra JSON.",
+    "Tệp khổng lồ, hoặc hàng nghìn tệp nhỏ - Một tệp log 20 GB, hoặc 10.000 tệp với nhiều định dạng và kích thước trong một lần chạy.",
+    "Thu nhỏ ảnh - Dưới kích thước bạn đặt, hoặc nhỏ nhất có thể mà không thấy khác biệt. Ảnh gốc vẫn giữ nguyên.",
+    "Kiểm tra những tệp bạn đã có - Tìm tệp trùng lặp, so sánh mã kiểm tra và xem một tệp nén có an toàn để giải nén không.",
+    "Cửa sổ hoặc dòng lệnh - Cả hai tạo ra những tệp giống nhau. Cửa sổ có 19 ngôn ngữ và sao chép được lệnh cho những gì bạn đã thiết lập.",
+    "Kiểm tra và dọn dẹp sau khi chạy - tfg verify nêu tên từng tệp đã thay đổi hoặc bị mất, còn tfg cleanup chỉ xóa những tệp mà nó đã tạo.",
+    "Ngoại tuyến và miễn phí - Không tài khoản, không telemetry, mã nguồn mở theo giấy phép GPL-3.0."
+  ],
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -193,6 +214,85 @@
       <p class="fact-label">kết nối đến bất cứ đâu - không tài khoản, không telemetry, không kiểm tra cập nhật</p>
     </li>
 </ul>
+
+<section class="section" id="features">
+  <p class="eyebrow">Tính năng</p>
+  <h2>Chương trình làm được gì</h2>
+  <ul class="cards">
+  <li class="card">
+    <h3 class="card-title"><a href="/vi/tao-tep-kich-thuoc-chinh-xac/">Kích thước chính xác</a></h3>
+    <p class="muted">Yêu cầu 10485761 byte và nhận đúng chừng đó.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/vi/dinh-dang/">46 định dạng thật</a></h3>
+    <p class="muted">PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet và nhiều loại khác, mỗi tệp mở được trong chương trình của nó.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/vi/dinh-dang/">Thiết lập cho từng định dạng</a></h3>
+    <p class="muted">Tổng cộng 293 thiết lập: số trang, số pixel, số hàng, chất lượng JPEG, mật khẩu và biểu mẫu PDF, nội dung của tệp nén.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/vi/tep-kiem-thu-bi-hong/">Cố ý làm hỏng tệp</a></h3>
+    <p class="muted">Bị cắt cụt, bị ghi đè, có dữ liệu rác ở cuối, hoặc có một phần của PDF bị hỏng.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/vi/preset/">Bắt đầu từ một preset</a></h3>
+    <p class="muted">Bộ tệp dựng sẵn cho giới hạn kích thước, biểu mẫu tải lên, tên tệp, mã hóa văn bản, PDF và nhập bảng.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/vi/may-chu-mcp-cho-kiem-thu/">Hỗ trợ trợ lý AI của bạn (MCP)</a></h3>
+    <p class="muted">Claude, Copilot, Codex và các trợ lý khác có thể tạo tệp cho bạn qua một máy chủ MCP cục bộ, khi bạn cho phép.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/vi/cong-cu/">Kiểm thử API của bạn</a></h3>
+    <p class="muted">Yêu cầu dựng sẵn cho curl, Postman, Bruno, k6 và JMeter để tải tệp lên và kiểm tra câu trả lời.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/vi/truong-hop-kiem-thu-tai-len/">Kiểm thử quanh một giới hạn</a></h3>
+    <p class="muted">Ít hơn một byte, đúng giới hạn và nhiều hơn một byte.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/vi/tai-lieu/">Nói rõ điều gì phải xảy ra</a></h3>
+    <p class="muted">Manifest của mỗi lần chạy cho biết hệ thống của bạn cần chấp nhận tệp nào và từ chối tệp nào.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/vi/preset/">Thử những tên tệp khó</a></h3>
+    <p class="muted">Khoảng trắng, emoji, bảng chữ cái khác, tên rất dài và tên giả làm một tệp khác.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/vi/tai-lieu/">Cả bộ kiểm thử trong một công thức</a></h3>
+    <p class="muted">Hãy commit một tệp YAML nhỏ thay cho các tệp. Cùng công thức và cùng seed cho ra cùng các byte trên mọi máy.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/vi/tep-kiem-thu-trong-ci/">Hợp với kiểm thử và CI</a></h3>
+    <p class="muted">pytest, Playwright, Vitest, Docker và GitHub Actions, có mã thoát và đầu ra JSON.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Tệp khổng lồ, hoặc hàng nghìn tệp nhỏ</h3>
+    <p class="muted">Một tệp log 20 GB, hoặc 10.000 tệp với nhiều định dạng và kích thước trong một lần chạy.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/vi/cong-cu/">Thu nhỏ ảnh</a></h3>
+    <p class="muted">Dưới kích thước bạn đặt, hoặc nhỏ nhất có thể mà không thấy khác biệt. Ảnh gốc vẫn giữ nguyên.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/vi/cong-cu/">Kiểm tra những tệp bạn đã có</a></h3>
+    <p class="muted">Tìm tệp trùng lặp, so sánh mã kiểm tra và xem một tệp nén có an toàn để giải nén không.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Cửa sổ hoặc dòng lệnh</h3>
+    <p class="muted">Cả hai tạo ra những tệp giống nhau. Cửa sổ có 19 ngôn ngữ và sao chép được lệnh cho những gì bạn đã thiết lập.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Kiểm tra và dọn dẹp sau khi chạy</h3>
+    <p class="muted">tfg verify nêu tên từng tệp đã thay đổi hoặc bị mất, còn tfg cleanup chỉ xóa những tệp mà nó đã tạo.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Ngoại tuyến và miễn phí</h3>
+    <p class="muted">Không tài khoản, không telemetry, mã nguồn mở theo giấy phép GPL-3.0.</p>
+  </li>
+</ul>
+</section>
 
 <section class="section" id="problem">
   <p class="eyebrow">Vấn đề</p>
@@ -353,43 +453,13 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">Bạn nhận được gì</p>
-  <h2>Làm cho bộ kiểm thử chạy không cần người trông</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">Kích thước chính xác, đến từng byte</p>
-      <p class="muted">Yêu cầu 10485761 byte và nhận đúng như vậy. Kích thước mà định dạng không thể đạt là một lỗi có lý do, không bao giờ là tệp sai kích thước.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">46 định dạng thật</p>
-      <p class="muted">Không phải số không độn kèm một phần mở rộng. PNG được tạo mở trong trình xem ảnh, DOCX mở trong Word, ZIP giải nén được. Mỗi định dạng được kiểm tra bằng các trình đọc độc lập trước khi phát hành.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Một manifest là một oracle kiểm thử</p>
-      <p class="muted">Đường dẫn, kích thước, SHA-256, định dạng, seed, phiên bản công cụ - và việc hệ thống của bạn cần làm với tệp.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Tái lập được</p>
-      <p class="muted">Cùng công thức và cùng seed, cùng các byte, trên mọi máy. Hãy commit một công thức YAML nhỏ thay vì các fixture nhị phân lớn.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Hai giao diện, một động cơ</p>
-      <p class="muted">Một dòng lệnh làm cho CI và một cửa sổ desktop cho kiểm thử khám phá. Cái nào cũng không phải bản cắt giảm của cái kia, và một bài kiểm thử so sánh chúng từng khả năng một.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Hoàn toàn ngoại tuyến</p>
-      <p class="muted">Không tài khoản, không đám mây, không telemetry, không kiểm tra cập nhật. Bản nhị phân dòng lệnh hoàn toàn không biên dịch sẵn ngăn xếp mạng.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">Tải xuống</p>
   <h2>Chọn bản dựng cho hệ thống của bạn</h2>
   <p>
     Giải nén kho lưu trữ rồi chạy. <code>tfg</code> là dòng lệnh và <code>tfg-gui</code> là cửa sổ
-    desktop. Không có trình cài đặt và không có gì phải thêm vào máy của bạn.
+    desktop. Bạn không cần cài đặt gì. Nếu bạn thích dùng trình cài đặt, có tệp <code>.msi</code>
+    cho Windows, thêm cửa sổ vào menu Start và <code>tfg</code> vào <code>PATH</code>.
   </p>
   <div class="tablewrap">
 <table class="data">

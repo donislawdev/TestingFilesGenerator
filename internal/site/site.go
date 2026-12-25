@@ -174,6 +174,9 @@ type Facts struct {
 	// about them cannot leave one out.
 	Tools []string
 
+	// WindowLanguages is how many languages the desktop window speaks.
+	WindowLanguages int
+
 	// Docs is what the documentation lists: every command tfg --help prints
 	// and its own help, the keys of a recipe, the fields of a manifest, the
 	// recipes of the gallery and what tfg mcp offers (reference.go).
@@ -301,11 +304,7 @@ type Page struct {
 // Damages by the identifier of the damage and Tools by the identifier of the
 // tool.
 type Language struct {
-	Code     string                `json:"code"`
-	Locale   string                `json:"locale"`
-	Name     string                `json:"name"`
-	Dir      string                `json:"dir"`
-	RTL      bool                  `json:"rtl,omitempty"`
+	Identity
 	Words    map[string]string     `json:"words"`
 	Endings  map[string]string     `json:"endings"`
 	Terms    map[string]string     `json:"terms"`
@@ -317,8 +316,20 @@ type Language struct {
 	Pages    []Page                `json:"pages"`
 	Faq      []QA                  `json:"faq"`
 
+	// Features is what the program does, for the home page (features.go).
+	Features []Feature `json:"features"`
+
 	// Docs is the text of the documentation in this language (reference.go).
 	Docs *DocsText `json:"docs,omitempty"`
+}
+
+// Identity is which language it is and where its pages live.
+type Identity struct {
+	Code   string `json:"code"`
+	Locale string `json:"locale"`
+	Name   string `json:"name"`
+	Dir    string `json:"dir"`
+	RTL    bool   `json:"rtl,omitempty"`
 }
 
 // Site is everything needed to render.

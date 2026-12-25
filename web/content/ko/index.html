@@ -32,6 +32,12 @@
     </li>
 </ul>
 
+<section class="section" id="features">
+  <p class="eyebrow">기능</p>
+  <h2>할 수 있는 일</h2>
+  {{ template "featuresList" . }}
+</section>
+
 <section class="section" id="problem">
   <p class="eyebrow">문제</p>
   <h2>테스트 파일 하나를 만드는 것은 쉽습니다. 알맞은 천 개를 만드는 것이 번거로운 부분입니다</h2>
@@ -140,43 +146,13 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">얻는 것</p>
-  <h2>무인으로 실행되는 테스트 묶음을 위해 만들었습니다</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">정확한 크기, 바이트 단위까지</p>
-      <p class="muted">10485761바이트를 요청하면 정확히 그 크기가 나옵니다. 형식이 도달할 수 없는 크기는 이유가 붙은 오류가 되며, 크기가 틀린 파일이 되는 일은 없습니다.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">실제 형식 {{ .Facts.FormatCount }}가지</p>
-      <p class="muted">확장자만 붙인 채운 0이 아닙니다. 생성된 PNG는 이미지 뷰어에서 열리고, DOCX는 Word에서 열리며, ZIP은 풀립니다. 모든 형식은 출시 전에 독립적인 리더로 검증됩니다.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">테스트 오라클이 되는 매니페스트</p>
-      <p class="muted">경로, 크기, SHA-256, 형식, 시드, 도구 버전, 그리고 시스템이 그 파일을 어떻게 처리해야 하는지.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">재현 가능</p>
-      <p class="muted">같은 레시피와 같은 시드라면 어느 컴퓨터에서나 바이트까지 같습니다. 큰 바이너리 픽스처 대신 작은 YAML 레시피를 커밋하세요.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">두 가지 인터페이스, 하나의 엔진</p>
-      <p class="muted">CI를 위해 만든 명령줄과 탐색적 테스트를 위한 데스크톱 창. 어느 쪽도 다른 쪽의 축소판이 아니며, 테스트가 두 인터페이스를 기능별로 비교합니다.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">완전한 오프라인</p>
-      <p class="muted">계정도, 클라우드도, 텔레메트리도, 업데이트 확인도 없습니다. 명령줄 바이너리에는 네트워크 스택이 아예 컴파일되어 있지 않습니다.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">다운로드</p>
   <h2>시스템에 맞는 빌드를 고르세요</h2>
   <p>
-    압축 파일을 풀고 실행하세요. <code>tfg</code>는 명령줄이고 <code>tfg-gui</code>는 데스크톱 창입니다. 설치 프로그램은 없으며 컴퓨터에 추가할 것도
-    없습니다.
+    압축 파일을 풀고 실행하세요. <code>tfg</code>는 명령줄이고 <code>tfg-gui</code>는 데스크톱 창입니다. 아무것도 설치할 필요가 없습니다. 설치
+    프로그램이 더 편하다면 Windows용 <code>.msi</code> 파일이 있습니다. 창을 시작 메뉴에, <code>tfg</code>를
+    <code>PATH</code>에 추가합니다.
   </p>
   {{ template "downloadsTable" . }}
   <div class="note">

@@ -34,6 +34,12 @@
     </li>
 </ul>
 
+<section class="section" id="features">
+  <p class="eyebrow">Fonctionnalités</p>
+  <h2>Ce que le programme sait faire</h2>
+  {{ template "featuresList" . }}
+</section>
+
 <section class="section" id="problem">
   <p class="eyebrow">Le problème</p>
   <h2>Fabriquer un fichier de test est facile. Fabriquer les mille bons est la partie fastidieuse</h2>
@@ -150,44 +156,14 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">Ce que vous obtenez</p>
-  <h2>Conçu pour une suite qui tourne sans surveillance</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">Taille exacte, à l'octet près</p>
-      <p class="muted">Demandez 10485761 octets et obtenez exactement cela. Une taille qu'un format ne peut pas atteindre est une erreur avec une raison, jamais un fichier de mauvaise taille.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">{{ .Facts.FormatCount }} vrais formats</p>
-      <p class="muted">Pas des zéros de remplissage avec une extension. Un PNG généré s'ouvre dans une visionneuse d'images, un DOCX s'ouvre dans Word, un ZIP se décompresse. Chacun est vérifié avec des lecteurs indépendants avant d'être livré.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Un manifeste qui fait office d'oracle de test</p>
-      <p class="muted">Chemin, taille, SHA-256, format, graine, version de l'outil - et ce que votre système doit faire du fichier.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Reproductible</p>
-      <p class="muted">Même recette et même graine, mêmes octets, sur n'importe quelle machine. Commitez une petite recette YAML plutôt que de gros fixtures binaires.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Deux interfaces, un seul moteur</p>
-      <p class="muted">Une ligne de commande conçue pour la CI et une fenêtre de bureau pour les tests exploratoires. Aucune n'est une version amputée de l'autre, et un test les compare fonctionnalité par fonctionnalité.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Entièrement hors ligne</p>
-      <p class="muted">Pas de compte, pas de cloud, pas de télémétrie, pas de vérification de mises à jour. Le binaire en ligne de commande n'a aucune pile réseau compilée dedans.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">Téléchargement</p>
   <h2>Choisissez la version pour votre système</h2>
   <p>
     Décompressez l'archive et lancez-la. <code>tfg</code> est la ligne de commande et
-    <code>tfg-gui</code> est la fenêtre de bureau. Il n'y a pas d'installateur et rien à ajouter à
-    votre machine.
+    <code>tfg-gui</code> est la fenêtre de bureau. Il n'y a rien à installer. Si vous préférez un
+    installateur, il existe un <code>.msi</code> pour Windows, qui ajoute la fenêtre au menu
+    Démarrer et <code>tfg</code> au <code>PATH</code>.
   </p>
   {{ template "downloadsTable" . }}
   <div class="note">

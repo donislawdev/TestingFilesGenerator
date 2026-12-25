@@ -67,7 +67,8 @@
 <meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Testing Files Generator - prawdziwe pliki testowe o dokładnym rozmiarze, z manifestem mówiącym, jak system ma na nie zareagować">
 <meta name="theme-color" content="#131417">
-<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="256x256">
 <link rel="apple-touch-icon" href="/assets/icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">
@@ -87,6 +88,26 @@
   "softwareHelp": "https:\/\/github.com\/donislawdev\/TestingFilesGenerator",
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "isAccessibleForFree": true,
+  "featureList": [
+    "Dokładny rozmiar - Poproś o 10485761 bajtów i dostaniesz dokładnie tyle.",
+    "Prawdziwe pliki w 46 formatach - PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet i inne, a każdy otwiera się w swoim programie.",
+    "Ustawienia każdego formatu - Łącznie jest ich 293: strony, piksele, wiersze, jakość JPEG, hasła i formularze w PDF, zawartość archiwum.",
+    "Pliki uszkodzone celowo - Ucięte, nadpisane, ze śmieciami na końcu albo z jedną uszkodzoną częścią PDF.",
+    "Gotowe presety - Zestawy do limitów rozmiaru, formularzy wysyłania, nazw plików, kodowań tekstu, plików PDF i importu tabel.",
+    "Pomoc dla asystenta AI (MCP) - Claude, Copilot, Codex i inne zrobią pliki za Ciebie przez lokalny serwer MCP, gdy im na to pozwolisz.",
+    "Testy API - Gotowe żądania dla curl, Postmana, Bruno, k6 i JMetera, które wysyłają pliki i sprawdzają odpowiedzi.",
+    "Testy wokół limitu - Jeden bajt poniżej, sam limit i jeden bajt powyżej.",
+    "Oczekiwany wynik - Manifest każdego przebiegu mówi, które pliki system powinien przyjąć, a które odrzucić.",
+    "Trudne nazwy plików - Spacje, emoji, inne alfabety, bardzo długie nazwy i nazwy, które udają inny plik.",
+    "Cały zestaw testowy w jednym przepisie - Commituj mały plik YAML zamiast samych plików. Ten sam przepis i ziarno dają te same bajty na każdej maszynie.",
+    "Pasuje do testów i CI - pytest, Playwright, Vitest, Docker i GitHub Actions, z kodami wyjścia i wynikiem w JSON.",
+    "Ogromne pliki albo tysiące małych - Jeden log 20 GB albo 10 000 plików w różnych formatach i rozmiarach w jednym przebiegu.",
+    "Zmniejszanie zdjęć - Poniżej podanego rozmiaru albo tak małe, jak się da bez widocznej różnicy. Oryginały zostają bez zmian.",
+    "Sprawdzanie plików, które już masz - Znajdź duplikaty, porównaj sumy kontrolne i sprawdź, czy archiwum można bezpiecznie rozpakować.",
+    "Okno albo wiersz poleceń - Oba robią te same pliki. Okno działa w 19 językach i kopiuje komendę dla tego, co w nim ustawisz.",
+    "Kontrola i sprzątanie po przebiegu - tfg verify wymienia każdy plik, który się zmienił albo zniknął, a tfg cleanup usuwa pliki, które program zrobił, i nic więcej.",
+    "Offline i za darmo - Bez konta, bez telemetrii, otwarty kod na licencji GPL-3.0."
+  ],
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -193,6 +214,85 @@
       <p class="fact-label">połączeń z siecią - bez konta, bez telemetrii, bez sprawdzania aktualizacji</p>
     </li>
 </ul>
+
+<section class="section" id="features">
+  <p class="eyebrow">Funkcje</p>
+  <h2>Co potrafi</h2>
+  <ul class="cards">
+  <li class="card">
+    <h3 class="card-title"><a href="/pl/plik-o-zadanym-rozmiarze/">Dokładny rozmiar</a></h3>
+    <p class="muted">Poproś o 10485761 bajtów i dostaniesz dokładnie tyle.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pl/formaty/">Prawdziwe pliki w 46 formatach</a></h3>
+    <p class="muted">PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet i inne, a każdy otwiera się w swoim programie.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pl/formaty/">Ustawienia każdego formatu</a></h3>
+    <p class="muted">Łącznie jest ich 293: strony, piksele, wiersze, jakość JPEG, hasła i formularze w PDF, zawartość archiwum.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pl/uszkodzone-pliki-testowe/">Pliki uszkodzone celowo</a></h3>
+    <p class="muted">Ucięte, nadpisane, ze śmieciami na końcu albo z jedną uszkodzoną częścią PDF.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pl/presety/">Gotowe presety</a></h3>
+    <p class="muted">Zestawy do limitów rozmiaru, formularzy wysyłania, nazw plików, kodowań tekstu, plików PDF i importu tabel.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pl/serwer-mcp-do-testow/">Pomoc dla asystenta AI (MCP)</a></h3>
+    <p class="muted">Claude, Copilot, Codex i inne zrobią pliki za Ciebie przez lokalny serwer MCP, gdy im na to pozwolisz.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pl/narzedzia/">Testy API</a></h3>
+    <p class="muted">Gotowe żądania dla curl, Postmana, Bruno, k6 i JMetera, które wysyłają pliki i sprawdzają odpowiedzi.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pl/przypadki-testowe-uploadu/">Testy wokół limitu</a></h3>
+    <p class="muted">Jeden bajt poniżej, sam limit i jeden bajt powyżej.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pl/dokumentacja/">Oczekiwany wynik</a></h3>
+    <p class="muted">Manifest każdego przebiegu mówi, które pliki system powinien przyjąć, a które odrzucić.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pl/presety/">Trudne nazwy plików</a></h3>
+    <p class="muted">Spacje, emoji, inne alfabety, bardzo długie nazwy i nazwy, które udają inny plik.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pl/dokumentacja/">Cały zestaw testowy w jednym przepisie</a></h3>
+    <p class="muted">Commituj mały plik YAML zamiast samych plików. Ten sam przepis i ziarno dają te same bajty na każdej maszynie.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pl/pliki-testowe-w-ci/">Pasuje do testów i CI</a></h3>
+    <p class="muted">pytest, Playwright, Vitest, Docker i GitHub Actions, z kodami wyjścia i wynikiem w JSON.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Ogromne pliki albo tysiące małych</h3>
+    <p class="muted">Jeden log 20 GB albo 10 000 plików w różnych formatach i rozmiarach w jednym przebiegu.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pl/narzedzia/">Zmniejszanie zdjęć</a></h3>
+    <p class="muted">Poniżej podanego rozmiaru albo tak małe, jak się da bez widocznej różnicy. Oryginały zostają bez zmian.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pl/narzedzia/">Sprawdzanie plików, które już masz</a></h3>
+    <p class="muted">Znajdź duplikaty, porównaj sumy kontrolne i sprawdź, czy archiwum można bezpiecznie rozpakować.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Okno albo wiersz poleceń</h3>
+    <p class="muted">Oba robią te same pliki. Okno działa w 19 językach i kopiuje komendę dla tego, co w nim ustawisz.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Kontrola i sprzątanie po przebiegu</h3>
+    <p class="muted">tfg verify wymienia każdy plik, który się zmienił albo zniknął, a tfg cleanup usuwa pliki, które program zrobił, i nic więcej.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Offline i za darmo</h3>
+    <p class="muted">Bez konta, bez telemetrii, otwarty kod na licencji GPL-3.0.</p>
+  </li>
+</ul>
+</section>
 
 <section class="section" id="problem">
   <p class="eyebrow">Problem</p>
@@ -354,43 +454,13 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">Co dostajesz</p>
-  <h2>Zbudowane pod zestaw, który chodzi bez nadzoru</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">Dokładny rozmiar, co do bajta</p>
-      <p class="muted">Poproś o 10485761 bajtów i tyle dostaniesz. Rozmiar nieosiągalny dla formatu to błąd z powodem, nigdy plik o innym rozmiarze.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">46 prawdziwych formatów</p>
-      <p class="muted">Nie zera z doklejonym rozszerzeniem. Wygenerowany PNG otwiera się w przeglądarce obrazów, DOCX w Wordzie, a ZIP się rozpakowuje. Każdy format jest sprawdzany niezależnym czytnikiem, zanim trafi do wydania.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Manifest, który jest wyrocznią testu</p>
-      <p class="muted">Ścieżka, rozmiar, SHA-256, format, ziarno, wersja narzędzia - i to, co system ma z plikiem zrobić.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Powtarzalność</p>
-      <p class="muted">Ten sam przepis i ziarno dają te same bajty na każdej maszynie. Commituj mały przepis YAML zamiast dużych plików binarnych.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Dwie powierzchnie, jeden silnik</p>
-      <p class="muted">Wiersz poleceń zrobiony pod CI i okno do testów eksploracyjnych. Żadne nie jest okrojoną wersją drugiego, a test porównuje je możliwość po możliwości.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Całkowicie offline</p>
-      <p class="muted">Bez konta, bez chmury, bez telemetrii, bez sprawdzania aktualizacji. Binarka wiersza poleceń nie ma w ogóle wkompilowanej obsługi sieci.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">Pobieranie</p>
   <h2>Wybierz wersję dla swojego systemu</h2>
   <p>
     Rozpakuj archiwum i uruchom. <code>tfg</code> to wiersz poleceń, a <code>tfg-gui</code> to okno.
-    Nie ma instalatora i nie trzeba niczego dokładać do systemu.
+    Niczego nie trzeba instalować. Jeśli wolisz instalator, dla Windows jest <code>.msi</code>,
+    który dodaje okno do menu Start, a <code>tfg</code> do zmiennej <code>PATH</code>.
   </p>
   <div class="tablewrap">
 <table class="data">

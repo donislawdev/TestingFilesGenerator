@@ -33,6 +33,12 @@
     </li>
 </ul>
 
+<section class="section" id="features">
+  <p class="eyebrow">Funkcje</p>
+  <h2>Co potrafi</h2>
+  {{ template "featuresList" . }}
+</section>
+
 <section class="section" id="problem">
   <p class="eyebrow">Problem</p>
   <h2>Zrobić jeden plik testowy jest łatwo. Zrobić właściwy tysiąc to już robota</h2>
@@ -147,43 +153,13 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">Co dostajesz</p>
-  <h2>Zbudowane pod zestaw, który chodzi bez nadzoru</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">Dokładny rozmiar, co do bajta</p>
-      <p class="muted">Poproś o 10485761 bajtów i tyle dostaniesz. Rozmiar nieosiągalny dla formatu to błąd z powodem, nigdy plik o innym rozmiarze.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">{{ .Facts.FormatCount }} prawdziwych formatów</p>
-      <p class="muted">Nie zera z doklejonym rozszerzeniem. Wygenerowany PNG otwiera się w przeglądarce obrazów, DOCX w Wordzie, a ZIP się rozpakowuje. Każdy format jest sprawdzany niezależnym czytnikiem, zanim trafi do wydania.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Manifest, który jest wyrocznią testu</p>
-      <p class="muted">Ścieżka, rozmiar, SHA-256, format, ziarno, wersja narzędzia - i to, co system ma z plikiem zrobić.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Powtarzalność</p>
-      <p class="muted">Ten sam przepis i ziarno dają te same bajty na każdej maszynie. Commituj mały przepis YAML zamiast dużych plików binarnych.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Dwie powierzchnie, jeden silnik</p>
-      <p class="muted">Wiersz poleceń zrobiony pod CI i okno do testów eksploracyjnych. Żadne nie jest okrojoną wersją drugiego, a test porównuje je możliwość po możliwości.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Całkowicie offline</p>
-      <p class="muted">Bez konta, bez chmury, bez telemetrii, bez sprawdzania aktualizacji. Binarka wiersza poleceń nie ma w ogóle wkompilowanej obsługi sieci.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">Pobieranie</p>
   <h2>Wybierz wersję dla swojego systemu</h2>
   <p>
     Rozpakuj archiwum i uruchom. <code>tfg</code> to wiersz poleceń, a <code>tfg-gui</code> to okno.
-    Nie ma instalatora i nie trzeba niczego dokładać do systemu.
+    Niczego nie trzeba instalować. Jeśli wolisz instalator, dla Windows jest <code>.msi</code>,
+    który dodaje okno do menu Start, a <code>tfg</code> do zmiennej <code>PATH</code>.
   </p>
   {{ template "downloadsTable" . }}
   <div class="note">

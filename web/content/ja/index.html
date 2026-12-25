@@ -30,6 +30,12 @@
     </li>
 </ul>
 
+<section class="section" id="features">
+  <p class="eyebrow">機能</p>
+  <h2>できること</h2>
+  {{ template "featuresList" . }}
+</section>
+
 <section class="section" id="problem">
   <p class="eyebrow">課題</p>
   <h2>テストファイルを1つ作るのは簡単です。適切な1000個を作るのが面倒な部分です</h2>
@@ -132,42 +138,11 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">得られるもの</p>
-  <h2>無人で動くテストスイートのために作られています</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">正確なサイズ、1バイト単位で</p>
-      <p class="muted">10485761バイトを要求すれば、ちょうどその大きさになります。形式が到達できないサイズは理由付きのエラーになり、サイズの違うファイルが作られることはありません。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">{{ .Facts.FormatCount }}種類の本物の形式</p>
-      <p class="muted">拡張子を付けただけのゼロ埋めではありません。生成したPNGは画像ビューアーで開け、DOCXはWordで開け、ZIPは展開できます。どれも出荷前に独立したリーダーで検証されます。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">テストオラクルとしてのマニフェスト</p>
-      <p class="muted">パス、サイズ、SHA-256、形式、シード、ツールのバージョン、そしてシステムがそのファイルをどう扱うべきか。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">再現可能</p>
-      <p class="muted">レシピとシードが同じなら、どのマシンでもバイトまで同じです。大きなバイナリのフィクスチャの代わりに、小さなYAMLレシピをコミットしてください。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">2つのインターフェース、1つのエンジン</p>
-      <p class="muted">CI向けに作られたコマンドラインと、探索的テスト向けのデスクトップウィンドウ。どちらも一方の機能削減版ではなく、テストが機能ごとに両者を比較しています。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">完全オフライン</p>
-      <p class="muted">アカウント、クラウド、テレメトリ、更新確認はありません。コマンドラインのバイナリには、ネットワークスタックがそもそもコンパイルされていません。</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">ダウンロード</p>
   <h2>お使いのOS向けのビルドを選んでください</h2>
   <p>
-    アーカイブを展開して実行します。<code>tfg</code>がコマンドライン、<code>tfg-gui</code>がデスクトップウィンドウです。インストーラーはなく、マシンに追加するものもありません。
+    アーカイブを展開して実行します。<code>tfg</code>がコマンドライン、<code>tfg-gui</code>がデスクトップウィンドウです。インストールは不要です。インストーラーを使いたい場合は、Windows向けに<code>.msi</code>があります。ウィンドウをスタートメニューに、<code>tfg</code>を<code>PATH</code>に追加します。
   </p>
   {{ template "downloadsTable" . }}
   <div class="note">

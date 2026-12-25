@@ -381,6 +381,98 @@
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "形如 `2026-08-01T12:00:00Z` 的 UTC 時刻",
     "a day such as `2027-01-04`": "形如 `2027-01-04` 的日期"
   },
+  "features": [
+    {
+      "id": "exact-size",
+      "title": "精確大小",
+      "text": "要 10485761 位元組，得到的就正好是這麼多。"
+    },
+    {
+      "id": "formats",
+      "title": "{{ .Facts.FormatCount }} 種真實格式",
+      "text": "PDF、DOCX、PNG、ZIP、MP4、DICOM、Parquet 等，每個檔案都能在對應的軟體中開啟。"
+    },
+    {
+      "id": "settings",
+      "title": "每種格式都可設定",
+      "text": "一共 {{ .Facts.SettingCount }} 項設定：頁數、像素、列數、JPEG 品質、PDF 密碼和表單、壓縮檔裡的內容。"
+    },
+    {
+      "id": "damage",
+      "title": "故意損毀檔案",
+      "text": "被截斷、被覆寫、結尾帶有垃圾資料，或者 PDF 的某一部分損毀。"
+    },
+    {
+      "id": "presets",
+      "title": "從預設集開始",
+      "text": "現成的檔案組，適用於大小限制、上傳表單、檔案名稱、文字編碼、PDF 和表格匯入。"
+    },
+    {
+      "id": "assistants",
+      "title": "協助你的 AI 助理 (MCP)",
+      "text": "在你允許之後，Claude、Copilot、Codex 等可以透過本機 MCP 伺服器替你產生檔案。"
+    },
+    {
+      "id": "api",
+      "title": "測試你的 API",
+      "text": "為 curl、Postman、Bruno、k6 和 JMeter 準備好的請求，會上傳檔案並檢查回應。"
+    },
+    {
+      "id": "limits",
+      "title": "圍繞限制測試",
+      "text": "少一個位元組、正好等於限制、多一個位元組。"
+    },
+    {
+      "id": "outcome",
+      "title": "說明應該發生什麼",
+      "text": "每次執行的清單都會說明你的系統應該接受哪些檔案、拒絕哪些檔案。"
+    },
+    {
+      "id": "names",
+      "title": "嘗試棘手的檔案名稱",
+      "text": "空格、表情符號、其他文字、超長的名稱，以及偽裝成另一個檔案的名稱。"
+    },
+    {
+      "id": "recipe",
+      "title": "一個配方裝下整套測試檔案",
+      "text": "提交一個小小的 YAML 檔案，而不是檔案本身。配方與種子相同，在任何電腦上位元組都相同。"
+    },
+    {
+      "id": "ci",
+      "title": "適合測試和 CI",
+      "text": "支援 pytest、Playwright、Vitest、Docker 和 GitHub Actions，具備結束代碼和 JSON 輸出。"
+    },
+    {
+      "id": "many",
+      "title": "超大檔案，或成千上萬個小檔案",
+      "text": "一次執行就能產生一個 20 GB 的記錄檔，或 10,000 個格式和大小各不相同的檔案。"
+    },
+    {
+      "id": "photos",
+      "title": "縮小照片",
+      "text": "小於你設定的大小，或者在看不出差別的前提下盡可能小。原圖保持不變。"
+    },
+    {
+      "id": "own-files",
+      "title": "檢查你已有的檔案",
+      "text": "尋找重複檔案、比對總和檢查碼，並查看壓縮檔能否安全解壓縮。"
+    },
+    {
+      "id": "window",
+      "title": "視窗或命令列",
+      "text": "兩者產生的檔案相同。視窗支援 {{ .Facts.WindowLanguages }} 種語言，還能把你的設定複製成命令。"
+    },
+    {
+      "id": "after",
+      "title": "執行後檢查和清理",
+      "text": "tfg verify 會列出每個被更動或遺失的檔案，tfg cleanup 只刪除它產生的檔案。"
+    },
+    {
+      "id": "offline",
+      "title": "離線且免費",
+      "text": "沒有帳號，沒有遙測，以 GPL-3.0 開放原始碼。"
+    }
+  ],
   "faq": [
     {
       "q": "這與 dd、fsutil 或 truncate 有何不同？",
@@ -432,7 +524,7 @@
     },
     {
       "q": "我需要安裝什麼嗎？",
-      "a": "不需要。下載適合你系統的壓縮檔，解壓縮後執行執行檔即可。沒有安裝程式，沒有需要新增的執行階段，也沒有需要解決的相依套件。如果你裝有 Go，一個 go install 指令同樣可用。",
+      "a": "不需要。下載適合你系統的壓縮檔，解壓縮後執行執行檔即可。沒有需要新增的執行階段，也沒有需要解決的相依套件。如果你偏好安裝程式，Windows 有一個 .msi。如果你裝有 Go，一個 go install 指令同樣可用。",
       "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
     },
     {

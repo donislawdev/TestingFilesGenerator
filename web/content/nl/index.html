@@ -33,6 +33,12 @@
     </li>
 </ul>
 
+<section class="section" id="features">
+  <p class="eyebrow">Functies</p>
+  <h2>Wat het kan</h2>
+  {{ template "featuresList" . }}
+</section>
+
 <section class="section" id="problem">
   <p class="eyebrow">Het probleem</p>
   <h2>Eén testbestand maken is makkelijk. De juiste duizend maken is het vervelende deel</h2>
@@ -147,43 +153,14 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">Wat je krijgt</p>
-  <h2>Gebouwd voor een suite die onbeheerd draait</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">Exacte grootte, tot op de byte</p>
-      <p class="muted">Vraag 10485761 bytes en krijg precies dat. Een grootte die een formaat niet kan halen is een fout met een reden, nooit een bestand van de verkeerde grootte.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">{{ .Facts.FormatCount }} echte formaten</p>
-      <p class="muted">Geen opgevulde nullen met een extensie. Een gegenereerde PNG opent in een afbeeldingsviewer, een DOCX opent in Word, een ZIP pakt uit. Elk wordt vóór levering gecontroleerd met onafhankelijke lezers.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Een manifest dat een testorakel is</p>
-      <p class="muted">Pad, grootte, SHA-256, formaat, seed, toolversie - en wat je systeem met het bestand moet doen.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Reproduceerbaar</p>
-      <p class="muted">Hetzelfde recept en dezelfde seed, dezelfde bytes, op elke machine. Commit een klein YAML-recept in plaats van grote binaire fixtures.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Twee interfaces, één engine</p>
-      <p class="muted">Een opdrachtregel gebouwd voor CI en een bureaubladvenster voor verkennend testen. Geen van beide is een uitgeklede versie van de ander, en een test vergelijkt ze mogelijkheid voor mogelijkheid.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Volledig offline</p>
-      <p class="muted">Geen account, geen cloud, geen telemetrie, geen updatecontrole. In de opdrachtregel-binary is helemaal geen netwerkstack gecompileerd.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">Download</p>
   <h2>Kies de build voor je systeem</h2>
   <p>
-    Pak het archief uit en start het. <code>tfg</code> is de opdrachtregel en <code>tfg-gui</code> is
-    het bureaubladvenster. Er is geen installatieprogramma en niets om aan je machine toe te voegen.
+    Pak het archief uit en start het. <code>tfg</code> is de opdrachtregel en <code>tfg-gui</code>
+    is het bureaubladvenster. Je hoeft niets te installeren. Heb je liever een installatieprogramma,
+    dan is er voor Windows een <code>.msi</code>, die het venster aan het startmenu toevoegt en
+    <code>tfg</code> aan <code>PATH</code>.
   </p>
   {{ template "downloadsTable" . }}
   <div class="note">

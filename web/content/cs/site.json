@@ -381,6 +381,98 @@
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "okamžik v UTC, například `2026-08-01T12:00:00Z`",
     "a day such as `2027-01-04`": "den, například `2027-01-04`"
   },
+  "features": [
+    {
+      "id": "exact-size",
+      "title": "Přesná velikost",
+      "text": "Požádejte o 10485761 bajtů a dostanete přesně tolik."
+    },
+    {
+      "id": "formats",
+      "title": "Skutečné soubory v {{ .Facts.FormatCount }} formátech",
+      "text": "PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet a další, a každý se otevře ve svém programu."
+    },
+    {
+      "id": "settings",
+      "title": "Nastavení každého formátu",
+      "text": "Celkem jich je {{ .Facts.SettingCount }}: stránky, pixely, řádky, kvalita JPEG, hesla a formuláře v PDF, obsah archivu."
+    },
+    {
+      "id": "damage",
+      "title": "Záměrně poškozené soubory",
+      "text": "Zkrácené, přepsané, s nesmyslnými daty na konci nebo s jednou poškozenou částí PDF."
+    },
+    {
+      "id": "presets",
+      "title": "Začněte předvolbou",
+      "text": "Hotové sady pro limity velikosti, nahrávací formuláře, názvy souborů, kódování textu, PDF a import tabulek."
+    },
+    {
+      "id": "assistants",
+      "title": "Pomoc pro vašeho AI asistenta (MCP)",
+      "text": "Claude, Copilot, Codex a další vytvoří soubory za vás přes místní MCP server, jakmile to povolíte."
+    },
+    {
+      "id": "api",
+      "title": "Testování vašeho API",
+      "text": "Hotové požadavky pro curl, Postman, Bruno, k6 a JMeter, které soubory nahrají a zkontrolují odpovědi."
+    },
+    {
+      "id": "limits",
+      "title": "Testy kolem limitu",
+      "text": "O jeden bajt méně, přesně limit a o jeden bajt více."
+    },
+    {
+      "id": "outcome",
+      "title": "Co se má stát",
+      "text": "Manifest každého běhu říká, které soubory má váš systém přijmout a které odmítnout."
+    },
+    {
+      "id": "names",
+      "title": "Obtížné názvy souborů",
+      "text": "Mezery, emoji, jiné abecedy, velmi dlouhé názvy a názvy, které se vydávají za jiný soubor."
+    },
+    {
+      "id": "recipe",
+      "title": "Celá testovací sada v jednom receptu",
+      "text": "Commitujte malý soubor YAML místo samotných souborů. Stejný recept a stejný seed dají stejné bajty na jakémkoli počítači."
+    },
+    {
+      "id": "ci",
+      "title": "Zapadne do testů a CI",
+      "text": "pytest, Playwright, Vitest, Docker a GitHub Actions, s návratovými kódy a výstupem v JSON."
+    },
+    {
+      "id": "many",
+      "title": "Obrovské soubory, nebo tisíce malých",
+      "text": "Jeden log o velikosti 20 GB, nebo 10 000 souborů různých formátů a velikostí v jednom běhu."
+    },
+    {
+      "id": "photos",
+      "title": "Zmenšení fotek",
+      "text": "Pod velikost, kterou zadáte, nebo co nejmenší bez viditelného rozdílu. Originály zůstanou, jak jsou."
+    },
+    {
+      "id": "own-files",
+      "title": "Kontrola souborů, které už máte",
+      "text": "Najděte duplicity, porovnejte kontrolní součty a zjistěte, zda je bezpečné archiv rozbalit."
+    },
+    {
+      "id": "window",
+      "title": "Okno nebo příkazový řádek",
+      "text": "Obojí vytváří stejné soubory. Okno mluví {{ .Facts.WindowLanguages }} jazyky a zkopíruje příkaz pro to, co jste nastavili."
+    },
+    {
+      "id": "after",
+      "title": "Kontrola a úklid po běhu",
+      "text": "tfg verify vyjmenuje každý soubor, který se změnil nebo chybí, a tfg cleanup odstraní vytvořené soubory a nic jiného."
+    },
+    {
+      "id": "offline",
+      "title": "Offline a zdarma",
+      "text": "Žádný účet, žádná telemetrie, otevřený kód pod licencí GPL-3.0."
+    }
+  ],
   "faq": [
     {
       "q": "Čím se to liší od dd, fsutil nebo truncate?",
@@ -432,7 +524,7 @@
     },
     {
       "q": "Musím něco instalovat?",
-      "a": "Ne. Stáhněte archiv pro svůj systém, rozbalte ho a spusťte binárku. Není tu instalátor, běhové prostředí k doplnění ani závislost k vyřešení. Pokud máte Go, funguje i jediný příkaz go install.",
+      "a": "Ne. Stáhněte archiv pro svůj systém, rozbalte ho a spusťte binárku. Není tu běhové prostředí k doplnění ani závislost k vyřešení. Pokud dáváte přednost instalátoru, pro Windows je k dispozici .msi. Pokud máte Go, funguje i jediný příkaz go install.",
       "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
     },
     {

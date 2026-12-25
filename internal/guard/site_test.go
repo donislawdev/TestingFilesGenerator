@@ -130,7 +130,10 @@ func factsFromTheProgram(t *testing.T) site.Facts {
 		Damages:   damagesTheProgramHas(),
 		Samples:   samplesFromTheRecipe(t),
 		Tools:     toolsTheProgramHas(),
-		Presets:   presets,
+
+		WindowLanguages: windowLanguages(),
+
+		Presets: presets,
 		Docs: site.DocsFacts{Commands: docs, RecipeKeys: recipeKeyTexts(), Outcomes: recipe.Outcomes(),
 			Reasons: recipe.Reasons(), ManifestFields: manifestFieldsOf(), Recipes: recipes, Assistants: assistantFacts(t)},
 		Downloads: declaredDownloads(),
@@ -210,6 +213,9 @@ func siteUnderTest(t *testing.T) site.Site {
 		Extra: map[string]string{
 			"assets/window.png": filepath.Join(repoRoot(t), ".github", "window.png"),
 			"assets/icon.png":   filepath.Join(repoRoot(t), "internal", "gui", "icon", "chickpea.png"),
+			// Every size drawn on its own, and the small ones are a plainer
+			// drawing. That is the one a browser tab shows.
+			"favicon.ico": filepath.Join(repoRoot(t), "internal", "gui", "icon", "chickpea.ico"),
 			// The screens of the desktop app page are the references the
 			// window guards render with the real toolkit, so a change to a
 			// screen is a change to the page and turns the site guard red.

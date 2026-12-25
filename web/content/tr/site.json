@@ -381,6 +381,98 @@
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "`2026-08-01T12:00:00Z` gibi UTC'de bir an",
     "a day such as `2027-01-04`": "`2027-01-04` gibi bir gün"
   },
+  "features": [
+    {
+      "id": "exact-size",
+      "title": "Tam istenen boyut",
+      "text": "10485761 bayt isteyin, tam olarak o kadar alın."
+    },
+    {
+      "id": "formats",
+      "title": "{{ .Facts.FormatCount }} gerçek biçim",
+      "text": "PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet ve daha fazlası, her dosya kendi programında açılır."
+    },
+    {
+      "id": "settings",
+      "title": "Her biçim için ayarlar",
+      "text": "Toplam {{ .Facts.SettingCount }} ayar: sayfalar, pikseller, satırlar, JPEG kalitesi, PDF parolaları ve formları, bir arşivin içeriği."
+    },
+    {
+      "id": "damage",
+      "title": "Bilerek bozulan dosyalar",
+      "text": "Kesilmiş, üzerine yazılmış, sonunda çöp veri olan ya da bir PDF'in tek parçası bozulmuş dosyalar."
+    },
+    {
+      "id": "presets",
+      "title": "Hazır bir ayarla başlayın",
+      "text": "Boyut sınırları, yükleme formları, dosya adları, metin kodlamaları, PDF'ler ve tablo içe aktarımları için hazır kümeler."
+    },
+    {
+      "id": "assistants",
+      "title": "Yapay zeka asistanınıza yardım (MCP)",
+      "text": "İzin verdiğinizde Claude, Copilot, Codex ve diğerleri dosyaları yerel bir MCP sunucusu üzerinden sizin için oluşturur."
+    },
+    {
+      "id": "api",
+      "title": "API'nizi test edin",
+      "text": "curl, Postman, Bruno, k6 ve JMeter için dosyaları yükleyen ve yanıtları denetleyen hazır istekler."
+    },
+    {
+      "id": "limits",
+      "title": "Bir sınırın çevresini test edin",
+      "text": "Bir bayt altı, sınırın kendisi ve bir bayt üstü."
+    },
+    {
+      "id": "outcome",
+      "title": "Ne olması gerektiğini söyler",
+      "text": "Her çalıştırmanın manifesti, sisteminizin hangi dosyaları kabul etmesi ve hangilerini reddetmesi gerektiğini söyler."
+    },
+    {
+      "id": "names",
+      "title": "Zor dosya adlarını deneyin",
+      "text": "Boşluklar, emojiler, başka alfabeler, çok uzun adlar ve başka bir dosya gibi görünen adlar."
+    },
+    {
+      "id": "recipe",
+      "title": "Bütün test kümesi tek tarifte",
+      "text": "Dosyalar yerine küçük bir YAML dosyasını commit edin. Aynı tarif ve aynı seed her makinede aynı baytları verir."
+    },
+    {
+      "id": "ci",
+      "title": "Testlere ve CI'ye uyar",
+      "text": "pytest, Playwright, Vitest, Docker ve GitHub Actions, çıkış kodları ve JSON çıktısıyla."
+    },
+    {
+      "id": "many",
+      "title": "Dev dosyalar ya da binlerce küçük dosya",
+      "text": "Tek çalıştırmada 20 GB'lık bir günlük ya da farklı biçim ve boyutlarda 10.000 dosya."
+    },
+    {
+      "id": "photos",
+      "title": "Fotoğrafları küçültün",
+      "text": "Belirlediğiniz boyutun altına ya da gözle görülür fark olmadan olabildiğince küçük. Özgün dosyalar olduğu gibi kalır."
+    },
+    {
+      "id": "own-files",
+      "title": "Elinizdeki dosyaları denetleyin",
+      "text": "Yinelenenleri bulun, sağlama toplamlarını karşılaştırın ve bir arşivi açmanın güvenli olup olmadığını görün."
+    },
+    {
+      "id": "window",
+      "title": "Pencere ya da komut satırı",
+      "text": "İkisi de aynı dosyaları oluşturur. Pencere {{ .Facts.WindowLanguages }} dilde kullanılabilir ve yaptığınız ayarların komutunu kopyalar."
+    },
+    {
+      "id": "after",
+      "title": "Çalıştırmadan sonra denetim ve temizlik",
+      "text": "tfg verify değişen ya da kaybolan her dosyayı adıyla söyler, tfg cleanup ise yalnızca oluşturduğu dosyaları siler."
+    },
+    {
+      "id": "offline",
+      "title": "Çevrimdışı ve ücretsiz",
+      "text": "Hesap yok, telemetri yok, GPL-3.0 altında açık kaynak."
+    }
+  ],
   "faq": [
     {
       "q": "dd, fsutil veya truncate'ten farkı nedir?",
@@ -432,7 +524,7 @@
     },
     {
       "q": "Bir şey kurmam gerekiyor mu?",
-      "a": "Hayır. Sisteminiz için arşivi indirin, açın ve ikiliyi çalıştırın. Yükleyici, eklenecek bir çalışma zamanı veya çözülecek bir bağımlılık yoktur. Go'nuz varsa tek bir go install komutu da işe yarar.",
+      "a": "Hayır. Sisteminiz için arşivi indirin, açın ve ikiliyi çalıştırın. Eklenecek bir çalışma zamanı veya çözülecek bir bağımlılık yoktur. Yükleyici tercih ederseniz Windows için bir .msi var. Go'nuz varsa tek bir go install komutu da işe yarar.",
       "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
     },
     {

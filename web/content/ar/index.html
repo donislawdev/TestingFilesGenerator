@@ -33,6 +33,12 @@
     </li>
 </ul>
 
+<section class="section" id="features">
+  <p class="eyebrow">الميزات</p>
+  <h2>ما الذي يمكنه فعله</h2>
+  {{ template "featuresList" . }}
+</section>
+
 <section class="section" id="problem">
   <p class="eyebrow">المشكلة</p>
   <h2>صنع ملف اختبار واحد سهل. صنع الألف الصحيحة هو الجزء المرهق</h2>
@@ -145,43 +151,13 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">ما تحصل عليه</p>
-  <h2>مبني لمجموعة اختبارات تعمل دون إشراف</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">حجم دقيق، حتى البايت</p>
-      <p class="muted">اطلب 10485761 بايتًا واحصل على هذا العدد بالضبط. الحجم الذي لا تستطيع الصيغة بلوغه خطأ مع سبب، وليس ملفًا بحجم خاطئ أبدًا.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">{{ .Facts.FormatCount }} صيغة حقيقية</p>
-      <p class="muted">ليست أصفارًا حشوية بامتداد. يُفتح ملف PNG المولَّد في عارض الصور، ويُفتح DOCX في Word، ويُفك ضغط ZIP. وتُفحص كل صيغة بقرّاء مستقلين قبل إصدارها.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">بيان هو مرجع للاختبار</p>
-      <p class="muted">المسار والحجم وSHA-256 والصيغة والبذرة وإصدار الأداة، وما يجب أن يفعله نظامك بالملف.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">قابل لإعادة الإنتاج</p>
-      <p class="muted">الوصفة نفسها والبذرة نفسها تعطيان البايتات نفسها على أي جهاز. أودع وصفة YAML صغيرة بدل بيانات اختبار ثنائية كبيرة.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">واجهتان ومحرك واحد</p>
-      <p class="muted">سطر أوامر مبني للتكامل المستمر، ونافذة سطح مكتب للاختبار الاستكشافي. ليست أيٌّ منهما نسخة مبتورة من الأخرى، ويقارنهما اختبار ميزةً ميزة.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">دون اتصال بالكامل</p>
-      <p class="muted">لا حساب ولا سحابة ولا قياسات عن بُعد ولا فحص للتحديثات. والملف التنفيذي لسطر الأوامر لا تُترجَم فيه حزمة شبكة أصلًا.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">التنزيل</p>
   <h2>اختر الإصدار المناسب لنظامك</h2>
   <p>
     فك ضغط الأرشيف وشغّل الملف. <code>tfg</code> هو سطر الأوامر و<code>tfg-gui</code> هو نافذة سطح
-    المكتب. لا يوجد مثبّت ولا شيء يُضاف إلى جهازك.
+    المكتب. لا حاجة إلى تثبيت أي شيء. وإذا كنت تفضّل مثبّتًا فهناك ملف <code>.msi</code> لنظام
+    Windows، يضيف النافذة إلى قائمة ابدأ ويضيف <code>tfg</code> إلى <code>PATH</code>.
   </p>
   {{ template "downloadsTable" . }}
   <div class="note">

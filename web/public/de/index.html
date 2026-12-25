@@ -67,7 +67,8 @@
 <meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Testing Files Generator - echte Testdateien in jeder exakten Größe, mit einem Manifest, das beschreibt, wie dein System auf jede einzelne reagieren soll">
 <meta name="theme-color" content="#131417">
-<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="256x256">
 <link rel="apple-touch-icon" href="/assets/icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">
@@ -87,6 +88,26 @@
   "softwareHelp": "https:\/\/github.com\/donislawdev\/TestingFilesGenerator",
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "isAccessibleForFree": true,
+  "featureList": [
+    "Exakte Größe - Verlange 10485761 Bytes und bekomme genau das.",
+    "46 echte Formate - PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet und mehr, und jede Datei öffnet sich in ihrem eigenen Programm.",
+    "Jedes Format einstellen - Insgesamt 293 Einstellungen: Seiten, Pixel, Zeilen, JPEG-Qualität, PDF-Passwörter und -Formulare, der Inhalt eines Archivs.",
+    "Dateien absichtlich beschädigen - Abgeschnitten, überschrieben, mit Datenmüll am Ende oder mit einem beschädigten Teil einer PDF.",
+    "Mit einem Preset starten - Fertige Sätze für Größenlimits, Upload-Formulare, Dateinamen, Textkodierungen, PDFs und Tabellenimporte.",
+    "Hilfe für deinen KI-Assistenten (MCP) - Claude, Copilot, Codex und andere erzeugen die Dateien für dich über einen lokalen MCP-Server, sobald du es erlaubst.",
+    "Deine API testen - Fertige Anfragen für curl, Postman, Bruno, k6 und JMeter, die die Dateien hochladen und die Antworten prüfen.",
+    "Rund um ein Limit testen - Ein Byte darunter, das Limit selbst und ein Byte darüber.",
+    "Sagen, was passieren soll - Das Manifest jedes Laufs nennt, welche Dateien dein System annehmen und welche es ablehnen soll.",
+    "Schwierige Dateinamen ausprobieren - Leerzeichen, Emojis, andere Alphabete, sehr lange Namen und Namen, die eine andere Datei vortäuschen.",
+    "Ein ganzer Testsatz in einem Rezept - Checke eine kleine YAML-Datei ein statt der Dateien. Gleiches Rezept und gleicher Seed ergeben auf jedem Rechner die gleichen Bytes.",
+    "Passt in Tests und CI - pytest, Playwright, Vitest, Docker und GitHub Actions, mit Exit-Codes und JSON-Ausgabe.",
+    "Riesige Dateien oder Tausende kleine - Ein Log mit 20 GB oder 10.000 Dateien in verschiedenen Formaten und Größen in einem Lauf.",
+    "Fotos verkleinern - Unter die Größe, die du vorgibst, oder so klein wie möglich ohne sichtbaren Unterschied. Die Originale bleiben, wie sie sind.",
+    "Dateien prüfen, die du schon hast - Finde Duplikate, vergleiche Prüfsummen und sieh nach, ob sich ein Archiv gefahrlos entpacken lässt.",
+    "Fenster oder Kommandozeile - Beide erzeugen die gleichen Dateien. Das Fenster gibt es in 19 Sprachen, und es kopiert den Befehl für das, was du eingestellt hast.",
+    "Nach einem Lauf prüfen und aufräumen - tfg verify nennt jede Datei, die sich geändert hat oder fehlt, und tfg cleanup entfernt die erzeugten Dateien und sonst nichts.",
+    "Offline und kostenlos - Kein Konto, keine Telemetrie, Open Source unter GPL-3.0."
+  ],
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -194,6 +215,85 @@
       <p class="fact-label">Verbindungen irgendwohin - kein Konto, keine Telemetrie, keine Update-Prüfung</p>
     </li>
 </ul>
+
+<section class="section" id="features">
+  <p class="eyebrow">Funktionen</p>
+  <h2>Was das Programm kann</h2>
+  <ul class="cards">
+  <li class="card">
+    <h3 class="card-title"><a href="/de/datei-bestimmter-groesse-erstellen/">Exakte Größe</a></h3>
+    <p class="muted">Verlange 10485761 Bytes und bekomme genau das.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/de/formate/">46 echte Formate</a></h3>
+    <p class="muted">PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet und mehr, und jede Datei öffnet sich in ihrem eigenen Programm.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/de/formate/">Jedes Format einstellen</a></h3>
+    <p class="muted">Insgesamt 293 Einstellungen: Seiten, Pixel, Zeilen, JPEG-Qualität, PDF-Passwörter und -Formulare, der Inhalt eines Archivs.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/de/beschaedigte-testdateien/">Dateien absichtlich beschädigen</a></h3>
+    <p class="muted">Abgeschnitten, überschrieben, mit Datenmüll am Ende oder mit einem beschädigten Teil einer PDF.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/de/presets/">Mit einem Preset starten</a></h3>
+    <p class="muted">Fertige Sätze für Größenlimits, Upload-Formulare, Dateinamen, Textkodierungen, PDFs und Tabellenimporte.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/de/mcp-server-fuer-tests/">Hilfe für deinen KI-Assistenten (MCP)</a></h3>
+    <p class="muted">Claude, Copilot, Codex und andere erzeugen die Dateien für dich über einen lokalen MCP-Server, sobald du es erlaubst.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/de/werkzeuge/">Deine API testen</a></h3>
+    <p class="muted">Fertige Anfragen für curl, Postman, Bruno, k6 und JMeter, die die Dateien hochladen und die Antworten prüfen.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/de/testfaelle-datei-upload/">Rund um ein Limit testen</a></h3>
+    <p class="muted">Ein Byte darunter, das Limit selbst und ein Byte darüber.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/de/dokumentation/">Sagen, was passieren soll</a></h3>
+    <p class="muted">Das Manifest jedes Laufs nennt, welche Dateien dein System annehmen und welche es ablehnen soll.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/de/presets/">Schwierige Dateinamen ausprobieren</a></h3>
+    <p class="muted">Leerzeichen, Emojis, andere Alphabete, sehr lange Namen und Namen, die eine andere Datei vortäuschen.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/de/dokumentation/">Ein ganzer Testsatz in einem Rezept</a></h3>
+    <p class="muted">Checke eine kleine YAML-Datei ein statt der Dateien. Gleiches Rezept und gleicher Seed ergeben auf jedem Rechner die gleichen Bytes.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/de/testdateien-in-ci/">Passt in Tests und CI</a></h3>
+    <p class="muted">pytest, Playwright, Vitest, Docker und GitHub Actions, mit Exit-Codes und JSON-Ausgabe.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Riesige Dateien oder Tausende kleine</h3>
+    <p class="muted">Ein Log mit 20 GB oder 10.000 Dateien in verschiedenen Formaten und Größen in einem Lauf.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/de/werkzeuge/">Fotos verkleinern</a></h3>
+    <p class="muted">Unter die Größe, die du vorgibst, oder so klein wie möglich ohne sichtbaren Unterschied. Die Originale bleiben, wie sie sind.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/de/werkzeuge/">Dateien prüfen, die du schon hast</a></h3>
+    <p class="muted">Finde Duplikate, vergleiche Prüfsummen und sieh nach, ob sich ein Archiv gefahrlos entpacken lässt.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Fenster oder Kommandozeile</h3>
+    <p class="muted">Beide erzeugen die gleichen Dateien. Das Fenster gibt es in 19 Sprachen, und es kopiert den Befehl für das, was du eingestellt hast.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Nach einem Lauf prüfen und aufräumen</h3>
+    <p class="muted">tfg verify nennt jede Datei, die sich geändert hat oder fehlt, und tfg cleanup entfernt die erzeugten Dateien und sonst nichts.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Offline und kostenlos</h3>
+    <p class="muted">Kein Konto, keine Telemetrie, Open Source unter GPL-3.0.</p>
+  </li>
+</ul>
+</section>
 
 <section class="section" id="problem">
   <p class="eyebrow">Das Problem</p>
@@ -357,44 +457,14 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">Was du bekommst</p>
-  <h2>Gebaut für eine Testsuite, die unbeaufsichtigt läuft</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">Exakte Größe, auf das Byte genau</p>
-      <p class="muted">Verlange 10485761 Bytes und bekomme genau das. Eine Größe, die ein Format nicht erreichen kann, ist ein Fehler mit Begründung, nie eine Datei in der falschen Größe.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">46 echte Formate</p>
-      <p class="muted">Keine aufgefüllten Nullen mit einer Endung. Ein erzeugtes PNG öffnet sich im Bildbetrachter, ein DOCX in Word, ein ZIP lässt sich entpacken. Jedes wird vor der Auslieferung mit unabhängigen Readern geprüft.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Ein Manifest, das ein Testorakel ist</p>
-      <p class="muted">Pfad, Größe, SHA-256, Format, Seed, Tool-Version - und was dein System mit der Datei tun soll.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Reproduzierbar</p>
-      <p class="muted">Gleiches Rezept und gleicher Seed, gleiche Bytes, auf jedem Rechner. Checke ein kleines YAML-Rezept ein statt großer binärer Fixtures.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Zwei Oberflächen, eine Engine</p>
-      <p class="muted">Eine Kommandozeile für die CI und ein Desktop-Fenster für exploratives Testen. Keine ist eine abgespeckte Version der anderen, und ein Test vergleicht sie Fähigkeit für Fähigkeit.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Komplett offline</p>
-      <p class="muted">Kein Konto, keine Cloud, keine Telemetrie, keine Update-Prüfung. In die Kommandozeilen-Binärdatei ist gar kein Netzwerkstack einkompiliert.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">Download</p>
   <h2>Wähle den Build für dein System</h2>
   <p>
-    Entpacke das Archiv und starte es. <code>tfg</code> ist die Kommandozeile und <code>tfg-gui</code>
-    das Desktop-Fenster. Es gibt keinen Installer und nichts, was auf deinem Rechner hinzugefügt
-    werden müsste.
+    Entpacke das Archiv und starte es. <code>tfg</code> ist die Kommandozeile und
+    <code>tfg-gui</code> das Desktop-Fenster. Du musst nichts installieren. Wenn du lieber einen
+    Installer nimmst, gibt es für Windows eine <code>.msi</code>, die das Fenster ins Startmenü und
+    <code>tfg</code> in den <code>PATH</code> einträgt.
   </p>
   <div class="tablewrap">
 <table class="data">
