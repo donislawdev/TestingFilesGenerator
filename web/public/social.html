@@ -53,6 +53,17 @@ body {
   font-weight: 650;
 }
 
+ 
+.brand .surfaces {
+  margin-left: 4px;
+  font-size: 18px;
+  color: var(--blue);
+  border: 1px solid var(--blue);
+  background: rgba(111, 183, 240, 0.10);
+  border-radius: 999px;
+  padding: 4px 13px 5px;
+}
+
 h1 {
   margin-top: 24px;
   font-size: 58px;
@@ -203,15 +214,16 @@ h1 .accent { color: var(--blue); }
     <div class="brand">
       <img src="/assets/icon.png" alt="">
       <span>Testing Files Generator</span>
+      <span class="surfaces">GUI + CLI</span>
     </div>
     <h1>Make real test files.<br><span class="accent">Or break them.</span></h1>
-    <p class="lead">Exact to the byte, with a list of the ones your app<br>should accept and the ones it should reject.</p>
+    <p class="lead">Exact to the byte and the same on every run, with a list<br>of what your app should accept and what it should reject.</p>
     <div class="pills">
       <span class="pill"><b>46</b> formats, <b>293</b> settings</span>
       <span class="pill"><b>9</b> ready-made test sets</span>
       <span class="pill"><b>8</b> ways to break a file</span>
       <span class="pill"><b>8</b> file tools</span>
-      <span class="pill">GUI + CLI</span>
+      <span class="pill lit">YAML recipes</span>
       <span class="pill lit">API testing</span>
       <span class="pill">pytest + Playwright</span>
       <span class="pill lit">MCP for AI assistants</span>

@@ -45,9 +45,9 @@ needs it finds out it exists.
 - **Test around a limit** - one byte under it, the limit itself and one byte over.
 - **Say what should happen** - [the manifest](#-the-manifest) tells which files your system should
   accept and which it should reject.
-- **Make thousands of files in one run** - different formats and sizes together, kept in
-  [a small recipe file](#-recipes).
-- **Repeat itself byte for byte** - same recipe and seed, same bytes, on any machine.
+- **Keep a whole test set in one recipe** - commit [a small YAML file](#-recipes) instead of the
+  files. The same recipe and seed give the same bytes on any machine.
+- **Make thousands of files in one run** - different formats and sizes together.
 - **Fit into tests and CI** - pytest, Playwright, Vitest, Docker and
   [GitHub Actions](#in-github-actions), with exit codes and JSON output.
 - **Test your API** - ready requests for curl, Postman, Bruno, k6 and JMeter that upload the files.
