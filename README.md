@@ -1,3 +1,7 @@
+<p align="center">
+  <b>English</b> | <a href="README.zh-Hans.md">简体中文</a> | <a href="README.pt-BR.md">Português (Brasil)</a> | <a href="README.es.md">Español</a>
+</p>
+
 # Testing Files Generator - make real test files at any exact size GUI/CLI + MCP + files tools
 <p align="center">
   <b>Follow me:</b>
@@ -1242,12 +1246,13 @@ rounding are the two things this tool will not do.
 ### Can I generate a file that is deliberately broken?
 
 Yes. Add `--damage zero-head` and the file comes out at exactly the size you
-asked for with its first bytes overwritten by zeros, so a reader turns it away,
-and the manifest says your system should reject it. `--damage truncate` cuts the
-end off and `--damage append-junk` writes bytes after it, still at the size you
-asked for, and the manifest says where a cut fell. Five more break one part of
-a PDF. [`tfg damage`](#tfg-damage) lists what this build can do, what each
-damage takes, and where the outcome depends on your system.
+asked for with its first bytes overwritten by zeros. Most readers turn it away,
+and for most formats the manifest says your system should reject it.
+`--damage truncate` cuts the end off and `--damage append-junk` writes bytes
+after it, still at the size you asked for, and the manifest says where a cut
+fell. Five more break one part of a PDF. [`tfg damage`](#tfg-damage) lists what
+this build can do, what each damage takes, and where the outcome depends on
+your system.
 
 ```
 tfg generate --format png --size 2mb --damage zero-head --out ./zero-head

@@ -331,4 +331,6 @@ var probedPart2 = map[string]string{
 	"TestTheCompilerFlagsStopFusedArithmetic": "its own canary - the same function built for arm64 without the flags has to hold a fused instruction.",
 
 	"TestTheReadmeAndTheHomePageListTheSameFeatures": "its own canaries - the published list with one feature gone, one moved and one reworded, each of which has to be called different.",
+
+	"TestTheTranslatedReadmesSayWhatTheEnglishOneSays": "its own canaries - the Spanish README with an old example, a flag, a number, a link, a heading or a part put wrong, each of which has to be named.",
 }
