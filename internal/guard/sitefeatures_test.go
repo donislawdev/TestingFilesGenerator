@@ -25,23 +25,27 @@ func windowLanguages() int { return len(text.Languages()) }
 //
 // The home page is read as published, from the list it hands to search engines.
 // Its numbers are counted from the program (site.Facts), so this holds the
-// numbers of the README list to the program as well.
+// numbers of the README list to the program as well. A translated README is
+// held to the home page in its own language.
 func TestTheReadmeAndTheHomePageListTheSameFeatures(t *testing.T) {
-	page, err := os.ReadFile(filepath.Join(webRoot(t), "public", "index.html"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	readme, err := os.ReadFile(filepath.Join(repoRoot(t), "README.md"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	published := featuresOfTheHomePage(t, string(page))
-	listed := featuresOfTheReadme(string(readme))
-	if len(published) < 10 {
-		t.Fatalf("the home page lists %d features, so this guard is not reading the list", len(published))
-	}
-	if fault := listsDiffer(published, listed); fault != "" {
-		t.Error(fault)
+	readmes := readmesByFile(t)
+	var published []string
+	for _, l := range readmeLanguages {
+		folder := strings.ToLower(l.tag)
+		if l.tag == "en" {
+			folder = ""
+		}
+		page, err := os.ReadFile(filepath.Join(webRoot(t), "public", folder, "index.html"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		published = featuresOfTheHomePage(t, string(page))
+		if len(published) < 10 {
+			t.Fatalf("the home page in %s lists %d features, so this guard is not reading the list", l.name, len(published))
+		}
+		if fault := listsDiffer(published, featuresOfTheReadme(readmes[l.file])); fault != "" {
+			t.Errorf("%s: %s", l.file, fault)
+		}
 	}
 
 	// The canaries: a list with one feature gone, one moved and one reworded
@@ -79,15 +83,17 @@ func featuresOfTheHomePage(t *testing.T, page string) []string {
 }
 
 // featuresOfTheReadme reads the bullets under the heading, without the marks
-// only the README has: bold titles, links, code marks and wrapped lines.
+// only the README has: bold titles, links, code marks and wrapped lines. The
+// lightning stands before that heading in every language, and in Chinese a
+// colon stands where the others have a hyphen.
 func featuresOfTheReadme(readme string) []string {
-	_, section, _ := strings.Cut(readme, "## ⚡ What it can do\n")
+	_, section, _ := strings.Cut(readme, "\n## ⚡ ")
 	section, _, _ = strings.Cut(section, "\n![")
 	section = regexp.MustCompile(`\[([^\]]+)\]\([^)]+\)`).ReplaceAllString(section, "$1")
 	var out []string
 	for _, bullet := range strings.Split(section, "\n- **")[1:] {
 		plain := strings.ReplaceAll(strings.Join(strings.Fields(bullet), " "), "`", "")
-		title, says, _ := strings.Cut(plain, "** - ")
+		title, says, _ := strings.Cut(strings.Replace(plain, "**：", "** - ", 1), "** - ")
 		out = append(out, feature(title, says))
 	}
 	return out

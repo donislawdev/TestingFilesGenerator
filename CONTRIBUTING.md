@@ -122,6 +122,10 @@ whose test suites depend on it.
 - **Words a user reads are English, with a flat hyphen and no semicolons.** That
   covers the README, the changelog, `--help`, every message, and every comment
   in the code. A test enforces the punctuation.
+- **A change in `README.md` goes into the translated ones too**, `README.es.md`,
+  `README.pt-BR.md` and `README.zh-Hans.md`. A test names the part that changed
+  and says how to record that it is translated. If you do not speak a language,
+  say so in the pull request and the maintainer puts it in.
 - **An error message says four things**: what happened, why, what value would be
   accepted, and what to do instead.
 

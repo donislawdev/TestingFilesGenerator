@@ -1,3 +1,7 @@
+<p align="center">
+  <b>English</b> | <a href="README.zh-Hans.md">简体中文</a> | <a href="README.pt-BR.md">Português (Brasil)</a> | <a href="README.es.md">Español</a>
+</p>
+
 # Testing Files Generator - make real test files at any exact size GUI/CLI + MCP + files tools
 <p align="center">
   <b>Follow me:</b>
