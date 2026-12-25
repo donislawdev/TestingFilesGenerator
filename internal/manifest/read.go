@@ -171,7 +171,7 @@ func (rd *reading) unreadable(err error) error {
 		return &SchemaError{Path: rd.path, Detail: core.Says("manifest.ItIsNotJSON", "it is not JSON, so it is another file or it was changed after the run. Give the manifest.json that the run wrote")}
 	case errors.As(err, &mistyped):
 		return &SchemaError{Path: rd.path, Detail: core.Says("manifest.HoldsAnotherKind",
-			"%s holds a JSON %s, which is not what this tool writes there, so the file was changed after the run or written by something else",
+			"%s holds a JSON %s, which is not what this tool writes there, so the file was changed after the run or written by something else. Give the manifest.json that the run wrote",
 			core.A("Key", keyOf(mistyped)), core.A("Kind", mistyped.Value))}
 	}
 	return err

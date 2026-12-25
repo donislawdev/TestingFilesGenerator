@@ -645,7 +645,7 @@
   "manifest.EntryHasThePathWhichLands": { "hash": "sha256-a5a2b204f72b", "other": "у записі {{.I}} указано шлях {{.Path}}, який веде за межі папки, описаної в маніфесті, - {{.Problem}}. Цей інструмент ніколи не читає й не видаляє нічого поза цією папкою, тому такого маніфесту він не використовує. Використайте маніфест, який запуск справді записав, або виправте шлях на такий, що веде всередину папки" },
   "manifest.Files": { "hash": "sha256-83589d643302", "one": "{{.Count}} файл", "few": "{{.Count}} файли", "many": "{{.Count}} файлів", "other": "{{.Count}} файлів" },
   "manifest.FilesIsNotAList": { "hash": "sha256-45d3b81b6af0", "other": "files має в JSON тип {{.Kind}}, а має бути списком" },
-  "manifest.HoldsAnotherKind": { "hash": "sha256-3f0c09cfe917", "other": "{{.Key}} має в JSON тип {{.Kind}}, а цей інструмент такого туди не записує, тому файл змінили після запуску або його записало щось інше" },
+  "manifest.HoldsAnotherKind": { "hash": "sha256-6321e3306a57", "other": "{{.Key}} має в JSON тип {{.Kind}}, а цей інструмент такого туди не записує, тому файл змінили після запуску або його записало щось інше. Вкажіть manifest.json, який записав запуск" },
   "manifest.ItCarriesNoManifestVersionSo": { "hash": "sha256-00841a615039", "other": "у ньому немає manifest_version, тому це не маніфест, записаний цим інструментом" },
   "manifest.ItEndsPartWay": { "hash": "sha256-cd8b50653d2c", "other": "він обривається посередині документа, тобто його обрізано" },
   "manifest.ItHoldsNoDocument": { "hash": "sha256-73ba6f86a219", "other": "у ньому немає жодного документа JSON" },

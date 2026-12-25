@@ -645,7 +645,7 @@
   "manifest.EntryHasThePathWhichLands": { "hash": "sha256-a5a2b204f72b", "other": "a entrada {{.I}} tem o caminho {{.Path}}, que leva para fora da pasta que o manifesto descreve - {{.Problem}}. Este programa nunca lê nem remove nada fora dessa pasta, então não vai usar este manifesto. Use o manifesto que a execução realmente escreveu, ou corrija o caminho para um dentro da pasta" },
   "manifest.Files": { "hash": "sha256-83589d643302", "one": "{{.Count}} arquivo", "many": "{{.Count}} de arquivos", "other": "{{.Count}} arquivos" },
   "manifest.FilesIsNotAList": { "hash": "sha256-45d3b81b6af0", "other": "files é um JSON do tipo {{.Kind}} e não uma lista" },
-  "manifest.HoldsAnotherKind": { "hash": "sha256-3f0c09cfe917", "other": "{{.Key}} é um JSON do tipo {{.Kind}}, e este programa não escreve isso ali, então o arquivo foi alterado depois da execução ou escrito por outra coisa" },
+  "manifest.HoldsAnotherKind": { "hash": "sha256-6321e3306a57", "other": "{{.Key}} é um JSON do tipo {{.Kind}}, e este programa não escreve isso ali, então o arquivo foi alterado depois da execução ou escrito por outra coisa. Informe o manifest.json que a execução escreveu" },
   "manifest.ItCarriesNoManifestVersionSo": { "hash": "sha256-00841a615039", "other": "não tem manifest_version, então não é um manifesto escrito por este programa" },
   "manifest.ItEndsPartWay": { "hash": "sha256-cd8b50653d2c", "other": "termina no meio do documento, então foi cortado" },
   "manifest.ItHoldsNoDocument": { "hash": "sha256-73ba6f86a219", "other": "não contém nenhum documento JSON" },

@@ -645,7 +645,7 @@
   "manifest.EntryHasThePathWhichLands": { "hash": "sha256-a5a2b204f72b", "other": "l'entrée {{.I}} a le chemin {{.Path}}, qui mène hors du dossier que décrit le manifeste - {{.Problem}}. Ce programme ne lit et ne supprime jamais rien hors de ce dossier, donc il n'utilisera pas ce manifeste. Utilisez le manifeste que l'exécution a réellement écrit, ou corrigez le chemin pour qu'il reste dans le dossier" },
   "manifest.Files": { "hash": "sha256-83589d643302", "one": "{{.Count}} fichier", "many": "{{.Count}} de fichiers", "other": "{{.Count}} fichiers" },
   "manifest.FilesIsNotAList": { "hash": "sha256-45d3b81b6af0", "other": "files est en JSON {{.Kind}} et non une liste" },
-  "manifest.HoldsAnotherKind": { "hash": "sha256-3f0c09cfe917", "other": "{{.Key}} est en JSON {{.Kind}}, et ce programme n'écrit pas cela à cet endroit, donc le fichier a été modifié après l'exécution ou écrit par autre chose" },
+  "manifest.HoldsAnotherKind": { "hash": "sha256-6321e3306a57", "other": "{{.Key}} est en JSON {{.Kind}}, et ce programme n'écrit pas cela à cet endroit, donc le fichier a été modifié après l'exécution ou écrit par autre chose. Indiquez le manifest.json que l'exécution a écrit" },
   "manifest.ItCarriesNoManifestVersionSo": { "hash": "sha256-00841a615039", "other": "il ne porte pas de manifest_version, donc ce n'est pas un manifeste écrit par ce programme" },
   "manifest.ItEndsPartWay": { "hash": "sha256-cd8b50653d2c", "other": "il se termine au milieu du document, donc il a été coupé" },
   "manifest.ItHoldsNoDocument": { "hash": "sha256-73ba6f86a219", "other": "il ne contient aucun document JSON" },

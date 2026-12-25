@@ -645,7 +645,7 @@
   "manifest.EntryHasThePathWhichLands": { "hash": "sha256-a5a2b204f72b", "other": "wpis {{.I}} ma ścieżkę {{.Path}}, która wychodzi poza folder opisany przez manifest - {{.Problem}}. To narzędzie nigdy nie czyta ani nie usuwa niczego poza tym folderem, więc nie użyje tego manifestu. Weź manifest, który przebieg naprawdę zapisał, albo popraw ścieżkę na taką, która zostaje w folderze" },
   "manifest.Files": { "hash": "sha256-83589d643302", "one": "{{.Count}} plik", "few": "{{.Count}} pliki", "many": "{{.Count}} plików", "other": "{{.Count}} pliku" },
   "manifest.FilesIsNotAList": { "hash": "sha256-45d3b81b6af0", "other": "files jest wartością JSON typu {{.Kind}}, a nie listą" },
-  "manifest.HoldsAnotherKind": { "hash": "sha256-3f0c09cfe917", "other": "{{.Key}} jest wartością JSON typu {{.Kind}}, a to narzędzie nie zapisuje tam takiej wartości, więc plik zmieniono po przebiegu albo zapisało go coś innego" },
+  "manifest.HoldsAnotherKind": { "hash": "sha256-6321e3306a57", "other": "{{.Key}} jest wartością JSON typu {{.Kind}}, a to narzędzie nie zapisuje tam takiej wartości, więc plik zmieniono po przebiegu albo zapisało go coś innego. Podaj plik manifest.json, który zapisał przebieg" },
   "manifest.ItCarriesNoManifestVersionSo": { "hash": "sha256-00841a615039", "other": "nie ma manifest_version, więc to nie jest manifest zapisany przez to narzędzie" },
   "manifest.ItEndsPartWay": { "hash": "sha256-cd8b50653d2c", "other": "urywa się w połowie dokumentu, więc został ucięty" },
   "manifest.ItHoldsNoDocument": { "hash": "sha256-73ba6f86a219", "other": "nie zawiera żadnego dokumentu JSON" },

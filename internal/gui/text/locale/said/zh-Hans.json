@@ -645,7 +645,7 @@
   "manifest.EntryHasThePathWhichLands": { "hash": "sha256-a5a2b204f72b", "other": "条目 {{.I}} 的路径为 {{.Path}}，指向清单所描述的文件夹之外 - {{.Problem}}。此工具从不读取或删除该文件夹之外的任何内容，因此不会使用此清单。请使用运行实际写出的清单，或把路径改为该文件夹内的路径" },
   "manifest.Files": { "hash": "sha256-83589d643302", "other": "{{.Count}} 个文件" },
   "manifest.FilesIsNotAList": { "hash": "sha256-45d3b81b6af0", "other": "files 是 JSON {{.Kind}}，而不是列表" },
-  "manifest.HoldsAnotherKind": { "hash": "sha256-3f0c09cfe917", "other": "{{.Key}} 是 JSON {{.Kind}}，而此工具不会在那里写出这样的值，因此文件在运行后被修改过，或由其他程序写出" },
+  "manifest.HoldsAnotherKind": { "hash": "sha256-6321e3306a57", "other": "{{.Key}} 是 JSON {{.Kind}}，而此工具不会在那里写出这样的值，因此文件在运行后被修改过，或由其他程序写出。请提供运行写出的 manifest.json" },
   "manifest.ItCarriesNoManifestVersionSo": { "hash": "sha256-00841a615039", "other": "其中没有 manifest_version，因此它不是由此工具写出的清单" },
   "manifest.ItEndsPartWay": { "hash": "sha256-cd8b50653d2c", "other": "文档在中途结束，因此它被截断了" },
   "manifest.ItHoldsNoDocument": { "hash": "sha256-73ba6f86a219", "other": "其中没有 JSON 文档" },

@@ -645,7 +645,7 @@
   "manifest.EntryHasThePathWhichLands": { "hash": "sha256-a5a2b204f72b", "other": "{{.I}} numaralı girdinin yolu {{.Path}} ve bu yol manifestin açıkladığı klasörün dışına çıkıyor - {{.Problem}}. Bu araç o klasörün dışındaki hiçbir şeyi okumaz veya kaldırmaz, bu yüzden bu manifesti kullanmayacak. Çalıştırmanın gerçekten yazdığı manifesti kullanın veya yolu klasörün içindeki bir yol olarak düzeltin" },
   "manifest.Files": { "hash": "sha256-83589d643302", "one": "{{.Count}} dosya", "other": "{{.Count}} dosya" },
   "manifest.FilesIsNotAList": { "hash": "sha256-45d3b81b6af0", "other": "files bir liste değil, şu JSON türünde: {{.Kind}}" },
-  "manifest.HoldsAnotherKind": { "hash": "sha256-3f0c09cfe917", "other": "{{.Key}} şu JSON türünde: {{.Kind}}. Bu araç oraya bunu yazmaz, bu yüzden dosya çalıştırmadan sonra değiştirilmiş veya başka bir şey tarafından yazılmıştır" },
+  "manifest.HoldsAnotherKind": { "hash": "sha256-6321e3306a57", "other": "{{.Key}} şu JSON türünde: {{.Kind}}. Bu araç oraya bunu yazmaz, bu yüzden dosya çalıştırmadan sonra değiştirilmiş veya başka bir şey tarafından yazılmıştır. Çalıştırmanın yazdığı manifest.json dosyasını verin" },
   "manifest.ItCarriesNoManifestVersionSo": { "hash": "sha256-00841a615039", "other": "manifest_version taşımıyor, bu yüzden bu aracın yazdığı bir manifest değil" },
   "manifest.ItEndsPartWay": { "hash": "sha256-cd8b50653d2c", "other": "belgenin ortasında bitiyor, yani kesilmiş" },
   "manifest.ItHoldsNoDocument": { "hash": "sha256-73ba6f86a219", "other": "içinde hiç JSON belgesi yok" },

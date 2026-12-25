@@ -645,7 +645,7 @@
   "manifest.EntryHasThePathWhichLands": { "hash": "sha256-a5a2b204f72b", "other": "エントリ{{.I}}のパス{{.Path}}は、マニフェストが対象とするフォルダーの外を指しています - {{.Problem}}。このツールはそのフォルダーの外にあるものを読んだり削除したりしないため、このマニフェストは使いません。実行が実際に書いたマニフェストを使うか、パスをフォルダー内のものに直してください" },
   "manifest.Files": { "hash": "sha256-83589d643302", "other": "{{.Count}}個のファイル" },
   "manifest.FilesIsNotAList": { "hash": "sha256-45d3b81b6af0", "other": "filesがリストではなくJSONの{{.Kind}}です" },
-  "manifest.HoldsAnotherKind": { "hash": "sha256-3f0c09cfe917", "other": "{{.Key}}がJSONの{{.Kind}}になっていますが、このツールはそこにそれを書きません。ファイルは実行後に変更されたか、別のもので書かれています" },
+  "manifest.HoldsAnotherKind": { "hash": "sha256-6321e3306a57", "other": "{{.Key}}がJSONの{{.Kind}}になっていますが、このツールはそこにそれを書きません。ファイルは実行後に変更されたか、別のもので書かれています。実行が書いたmanifest.jsonを指定してください" },
   "manifest.ItCarriesNoManifestVersionSo": { "hash": "sha256-00841a615039", "other": "manifest_versionがないため、このツールが書いたマニフェストではありません" },
   "manifest.ItEndsPartWay": { "hash": "sha256-cd8b50653d2c", "other": "ドキュメントの途中で終わっているため、途中で切れています" },
   "manifest.ItHoldsNoDocument": { "hash": "sha256-73ba6f86a219", "other": "JSONドキュメントが入っていません" },

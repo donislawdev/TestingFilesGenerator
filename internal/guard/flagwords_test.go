@@ -38,7 +38,7 @@ func TestAFlagThatCannotBeReadIsRefusedInPlainWords(t *testing.T) {
 		{append(generate, "--seed", "99999999999999999999999"), `--seed was given "99999999999999999999999", which has more digits`},
 		{append(generate, "--set", "width"), `--set was not understood: expected key=value, got "width"`},
 		{append(generate, "--damage", ":"), `--damage was not understood: expected the name of a damage`},
-		{append(generate, "--clean=maybe"), `--clean takes no value and was given "maybe"`},
+		{append(generate, "--clean=maybe"), `--clean takes true or false, and was given "maybe"`},
 		{append(generate, "--cuont", "5"), `there is no flag --cuont`},
 		{append(generate, "--count"), `--count needs a value after it`},
 		{append(generate, "---count"), `this is neither a flag nor a file: ---count`},

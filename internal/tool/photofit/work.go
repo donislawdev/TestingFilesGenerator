@@ -155,6 +155,26 @@ func (p pixels) String() string { return fmt.Sprintf("%d x %d", p.w, p.h) }
 // there or soon after.
 const mostSide = 65535
 
+// watched is a file that remembers what stopped the reading of it. Half of the
+// decoders answer a disk that failed, or a program holding the file, with words of
+// their own about a damaged picture, and nothing is wrong with the picture.
+type watched struct {
+	f      *os.File
+	failed error
+}
+
+func (w *watched) Read(p []byte) (int, error) { return w.saw(w.f.Read(p)) }
+
+// ReadAt spares a TIFF, whose size stands anywhere in the file, being held whole.
+func (w *watched) ReadAt(p []byte, at int64) (int, error) { return w.saw(w.f.ReadAt(p, at)) }
+
+func (w *watched) saw(n int, err error) (int, error) {
+	if err != nil && !errors.Is(err, io.EOF) && w.failed == nil {
+		w.failed = err
+	}
+	return n, err
+}
+
 // lookAt says what a file is and how large, from its start alone.
 func lookAt(f *os.File) (picture.Kind, pixels, error) {
 	head := make([]byte, picture.SniffLen)
@@ -169,7 +189,11 @@ func lookAt(f *os.File) (picture.Kind, pixels, error) {
 	if _, err := f.Seek(0, io.SeekStart); err != nil {
 		return "", pixels{}, err
 	}
-	w, h, err := picture.SizeOf(kind, f)
+	from := &watched{f: f}
+	w, h, err := picture.SizeOf(kind, from)
+	if err != nil && from.failed != nil {
+		return "", pixels{}, from.failed
+	}
 	if err != nil {
 		return "", pixels{}, unreadable(kind, err)
 	}

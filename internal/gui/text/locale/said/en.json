@@ -3246,8 +3246,8 @@
   },
   "manifest.HoldsAnotherKind": {
     "description": "Said by internal/manifest - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Key}}, {{.Kind}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-3f0c09cfe917",
-    "other": "{{.Key}} holds a JSON {{.Kind}}, which is not what this tool writes there, so the file was changed after the run or written by something else"
+    "hash": "sha256-6321e3306a57",
+    "other": "{{.Key}} holds a JSON {{.Kind}}, which is not what this tool writes there, so the file was changed after the run or written by something else. Give the manifest.json that the run wrote"
   },
   "manifest.ItCarriesNoManifestVersionSo": {
     "description": "Said by internal/manifest - a refusal under the box it is about or at the foot of the form, or a note after a run.",

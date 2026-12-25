@@ -645,7 +645,7 @@
   "manifest.EntryHasThePathWhichLands": { "hash": "sha256-a5a2b204f72b", "other": "항목 {{.I}}의 경로 {{.Path}}: 매니페스트가 다루는 폴더 밖을 가리킵니다 - {{.Problem}}. 이 도구는 그 폴더 밖의 것을 읽거나 지우지 않으므로 이 매니페스트를 쓰지 않습니다. 실행이 실제로 쓴 매니페스트를 쓰거나, 경로를 폴더 안으로 고치세요" },
   "manifest.Files": { "hash": "sha256-83589d643302", "other": "파일 {{.Count}}개" },
   "manifest.FilesIsNotAList": { "hash": "sha256-45d3b81b6af0", "other": "files가 목록이 아니라 JSON {{.Kind}} 값입니다" },
-  "manifest.HoldsAnotherKind": { "hash": "sha256-3f0c09cfe917", "other": "{{.Key}}가 JSON {{.Kind}} 값인데, 이 도구는 그 자리에 그런 값을 쓰지 않으므로 파일이 실행 뒤에 바뀌었거나 다른 것이 쓴 파일입니다" },
+  "manifest.HoldsAnotherKind": { "hash": "sha256-6321e3306a57", "other": "{{.Key}}가 JSON {{.Kind}} 값인데, 이 도구는 그 자리에 그런 값을 쓰지 않으므로 파일이 실행 뒤에 바뀌었거나 다른 것이 쓴 파일입니다. 실행이 쓴 manifest.json을 지정하세요" },
   "manifest.ItCarriesNoManifestVersionSo": { "hash": "sha256-00841a615039", "other": "manifest_version이 없으므로 이 도구가 쓴 매니페스트가 아닙니다" },
   "manifest.ItEndsPartWay": { "hash": "sha256-cd8b50653d2c", "other": "문서 중간에서 끝나므로 잘린 파일입니다" },
   "manifest.ItHoldsNoDocument": { "hash": "sha256-73ba6f86a219", "other": "JSON 문서가 들어 있지 않습니다" },

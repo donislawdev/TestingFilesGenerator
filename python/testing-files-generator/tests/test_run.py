@@ -28,7 +28,7 @@ def test_tfg_ending_with_a_code_is_an_error_with_the_code_and_what_tfg_said():
     with pytest.raises(TfgError) as caught:
         run(tfg_binary(), ["generate", "--no-such-flag"])
     assert caught.value.status == 2
-    assert "flag provided but not defined: -no-such-flag" in caught.value.stderr
+    assert "there is no flag --no-such-flag" in caught.value.stderr
     assert str(caught.value).startswith("tfg generate --no-such-flag ended with code 2.\n")
 
 

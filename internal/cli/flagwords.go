@@ -32,7 +32,7 @@ func plainly(complaint string) string {
 		return wrongValueOf(m[2], m[1], m[3])
 	}
 	if m := wrongYes.FindStringSubmatch(complaint); m != nil {
-		return fmt.Sprintf("--%s takes no value and was given %s. Write --%s alone, or leave it out", m[2], m[1], m[2])
+		return fmt.Sprintf("--%s takes true or false, and was given %s. Write --%s on its own to turn it on, or leave it out", m[2], m[1], m[2])
 	}
 	if name, ok := strings.CutPrefix(complaint, "flag provided but not defined: -"); ok {
 		return "there is no flag --" + name

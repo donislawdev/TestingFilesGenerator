@@ -645,7 +645,7 @@
   "manifest.EntryHasThePathWhichLands": { "hash": "sha256-a5a2b204f72b", "other": "mục {{.I}} có đường dẫn {{.Path}}, dẫn ra ngoài thư mục mà manifest mô tả - {{.Problem}}. Công cụ này không bao giờ đọc hay xóa thứ gì ngoài thư mục đó, nên nó sẽ không dùng manifest này. Hãy dùng manifest mà lần chạy thật sự đã ghi, hoặc sửa đường dẫn thành đường dẫn nằm trong thư mục" },
   "manifest.Files": { "hash": "sha256-83589d643302", "one": "{{.Count}} tệp", "other": "{{.Count}} tệp" },
   "manifest.FilesIsNotAList": { "hash": "sha256-45d3b81b6af0", "other": "files là {{.Kind}} JSON chứ không phải danh sách" },
-  "manifest.HoldsAnotherKind": { "hash": "sha256-3f0c09cfe917", "other": "{{.Key}} là {{.Kind}} JSON, mà công cụ này không ghi như vậy ở đó, nên tệp đã bị sửa sau lần chạy hoặc do thứ khác ghi" },
+  "manifest.HoldsAnotherKind": { "hash": "sha256-6321e3306a57", "other": "{{.Key}} là {{.Kind}} JSON, mà công cụ này không ghi như vậy ở đó, nên tệp đã bị sửa sau lần chạy hoặc do thứ khác ghi. Hãy đưa tệp manifest.json mà lần chạy đã ghi" },
   "manifest.ItCarriesNoManifestVersionSo": { "hash": "sha256-00841a615039", "other": "nó không có manifest_version, nên không phải manifest do công cụ này ghi" },
   "manifest.ItEndsPartWay": { "hash": "sha256-cd8b50653d2c", "other": "nó kết thúc giữa tài liệu, nên đã bị cắt ngắn" },
   "manifest.ItHoldsNoDocument": { "hash": "sha256-73ba6f86a219", "other": "nó không chứa tài liệu JSON nào" },

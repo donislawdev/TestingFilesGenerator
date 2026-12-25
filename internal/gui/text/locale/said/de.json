@@ -645,7 +645,7 @@
   "manifest.EntryHasThePathWhichLands": { "hash": "sha256-a5a2b204f72b", "other": "Eintrag {{.I}} hat den Pfad {{.Path}}, der aus dem Ordner hinausführt, den das Manifest beschreibt - {{.Problem}}. Dieses Programm liest und entfernt nie etwas außerhalb dieses Ordners, deshalb verwendet es dieses Manifest nicht. Verwende das Manifest, das der Lauf wirklich geschrieben hat, oder ändere den Pfad so, dass er im Ordner liegt" },
   "manifest.Files": { "hash": "sha256-83589d643302", "one": "{{.Count}} Datei", "other": "{{.Count}} Dateien" },
   "manifest.FilesIsNotAList": { "hash": "sha256-45d3b81b6af0", "other": "files ist in JSON {{.Kind}} und keine Liste" },
-  "manifest.HoldsAnotherKind": { "hash": "sha256-3f0c09cfe917", "other": "{{.Key}} ist in JSON {{.Kind}}, und das schreibt dieses Programm dort nicht, die Datei wurde also nach dem Lauf geändert oder von etwas anderem geschrieben" },
+  "manifest.HoldsAnotherKind": { "hash": "sha256-6321e3306a57", "other": "{{.Key}} ist in JSON {{.Kind}}, und das schreibt dieses Programm dort nicht, die Datei wurde also nach dem Lauf geändert oder von etwas anderem geschrieben. Gib die manifest.json an, die der Lauf geschrieben hat" },
   "manifest.ItCarriesNoManifestVersionSo": { "hash": "sha256-00841a615039", "other": "es hat keine manifest_version, ist also kein Manifest, das dieses Programm geschrieben hat" },
   "manifest.ItEndsPartWay": { "hash": "sha256-cd8b50653d2c", "other": "es endet mitten im Dokument, wurde also abgeschnitten" },
   "manifest.ItHoldsNoDocument": { "hash": "sha256-73ba6f86a219", "other": "es enthält gar kein JSON-Dokument" },

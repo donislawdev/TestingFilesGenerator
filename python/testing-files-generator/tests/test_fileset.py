@@ -347,8 +347,8 @@ def test_an_option_tfg_does_not_know_is_named_with_the_flags_tfg_has(cache):
     err = caught.value
     assert err.status == 2
     assert "gives the option limt, and tfg generate has no flag of that name." in str(err)
-    assert "flag provided" not in str(err), "the help of tfg is in the message"
-    assert "flag provided but not defined: -limt" in err.stderr
+    assert "there is no flag" not in str(err), "the help of tfg is in the message"
+    assert "there is no flag --limt" in err.stderr
     taken = str(err).split("Its flags are ", 1)[1].split(". Not every one goes with every set", 1)[0].split(", ")
     for name in ("limit", "far-over", "bulk", "seed"):
         assert name in taken

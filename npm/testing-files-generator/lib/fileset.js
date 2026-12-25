@@ -383,7 +383,8 @@ class Source {
 // flag of generate, and a preset or a recipe refuses some of them, so the
 // list is not offered as what this call takes.
 function refusedPlan(shown, preset, err) {
-  const unknown = /^flag provided but not defined: -+(\S+)/m.exec(err.stderr);
+  // The second wording is the one of tfg 0.7.0 and older, which TFG_BINARY can name.
+  const unknown = /^(?:tfg: there is no flag |flag provided but not defined: )-+(\S+)/m.exec(err.stderr);
   const known = [...err.stderr.matchAll(/^[ \t]+-([a-z][a-z0-9-]*)\b/gm)]
     .map((m) => m[1])
     .filter((name) => !Object.hasOwn(reserved, name));

@@ -645,7 +645,7 @@
   "manifest.EntryHasThePathWhichLands": { "hash": "sha256-a5a2b204f72b", "other": "intrarea {{.I}} are calea {{.Path}}, care duce în afara folderului descris de manifest - {{.Problem}}. Acest instrument nu citește și nu șterge niciodată nimic în afara acelui folder, așa că nu va folosi acest manifest. Folosește manifestul scris de fapt de rulare sau corectează calea la una din interiorul folderului" },
   "manifest.Files": { "hash": "sha256-83589d643302", "one": "{{.Count}} fișier", "few": "{{.Count}} fișiere", "other": "{{.Count}} de fișiere" },
   "manifest.FilesIsNotAList": { "hash": "sha256-45d3b81b6af0", "other": "files este în JSON de tipul {{.Kind}}, nu o listă" },
-  "manifest.HoldsAnotherKind": { "hash": "sha256-3f0c09cfe917", "other": "{{.Key}} este în JSON de tipul {{.Kind}}, iar acest instrument nu scrie așa ceva acolo, deci fișierul a fost modificat după rulare sau a fost scris de altceva" },
+  "manifest.HoldsAnotherKind": { "hash": "sha256-6321e3306a57", "other": "{{.Key}} este în JSON de tipul {{.Kind}}, iar acest instrument nu scrie așa ceva acolo, deci fișierul a fost modificat după rulare sau a fost scris de altceva. Indică fișierul manifest.json scris de rulare" },
   "manifest.ItCarriesNoManifestVersionSo": { "hash": "sha256-00841a615039", "other": "nu conține manifest_version, așa că nu este un manifest scris de acest instrument" },
   "manifest.ItEndsPartWay": { "hash": "sha256-cd8b50653d2c", "other": "se termină în mijlocul documentului, așa că a fost tăiat" },
   "manifest.ItHoldsNoDocument": { "hash": "sha256-73ba6f86a219", "other": "nu conține niciun document JSON" },

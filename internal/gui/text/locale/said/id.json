@@ -645,7 +645,7 @@
   "manifest.EntryHasThePathWhichLands": { "hash": "sha256-a5a2b204f72b", "other": "entri {{.I}} memiliki path {{.Path}}, yang mengarah ke luar folder yang dijelaskan manifes - {{.Problem}}. Alat ini tidak pernah membaca atau menghapus apa pun di luar folder itu, jadi tidak akan memakai manifes ini. Pakai manifes yang benar-benar ditulis proses, atau perbaiki path menjadi path di dalam folder" },
   "manifest.Files": { "hash": "sha256-83589d643302", "other": "{{.Count}} file" },
   "manifest.FilesIsNotAList": { "hash": "sha256-45d3b81b6af0", "other": "files adalah {{.Kind}} JSON, bukan daftar" },
-  "manifest.HoldsAnotherKind": { "hash": "sha256-3f0c09cfe917", "other": "{{.Key}} adalah {{.Kind}} JSON, dan alat ini tidak menulis itu di sana, jadi file ini diubah setelah proses atau ditulis oleh sesuatu yang lain" },
+  "manifest.HoldsAnotherKind": { "hash": "sha256-6321e3306a57", "other": "{{.Key}} adalah {{.Kind}} JSON, dan alat ini tidak menulis itu di sana, jadi file ini diubah setelah proses atau ditulis oleh sesuatu yang lain. Berikan manifest.json yang ditulis proses" },
   "manifest.ItCarriesNoManifestVersionSo": { "hash": "sha256-00841a615039", "other": "tidak memuat manifest_version, jadi ini bukan manifes yang ditulis alat ini" },
   "manifest.ItEndsPartWay": { "hash": "sha256-cd8b50653d2c", "other": "berakhir di tengah dokumen, jadi terpotong" },
   "manifest.ItHoldsNoDocument": { "hash": "sha256-73ba6f86a219", "other": "tidak memuat dokumen JSON sama sekali" },

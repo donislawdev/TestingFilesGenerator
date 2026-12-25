@@ -194,8 +194,8 @@ func TestAFileThatIsNoManifestIsRefusedInPlainWords(t *testing.T) {
 		}
 		for _, command := range []string{"verify", "cleanup"} {
 			code, stdout, errOut := run(t, command, path)
-			if code != cli.ExitIO || stdout != "" || !strings.Contains(errOut, says) {
-				t.Errorf("%s on %q ended %d and said %q, expected %d and %q", command, body, code, errOut, cli.ExitIO, says)
+			if code != cli.ExitIO || stdout != "" || !strings.Contains(errOut, says) || !strings.Contains(errOut, "Give the manifest.json that the run wrote") {
+				t.Errorf("%s on %q ended %d and said %q, expected %d, %q and what to give instead", command, body, code, errOut, cli.ExitIO, says)
 			}
 			for _, words := range library {
 				if strings.Contains(strings.ReplaceAll(errOut, path, ""), words) {

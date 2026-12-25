@@ -206,10 +206,12 @@ because it turns other people's test suites red.
 - **A flag given an empty value is refused.** `--expected ""` made the files
   with no expectation, and `tfg cleanup --against ""` looked in the folder of
   the manifest. A script whose variable is not set now ends with code 2.
+  `--id ""` and `--out ""`, refused before with code 3, end with 2 as well.
 
 - **Refusals say what to do.** A wrong number in `--count` or `--seed`, a file
   that is not a manifest and a damaged photo were answered in the words of a
-  programming library. Now the message says what was expected.
+  programming library. Now the message says what was expected. A photo that
+  another program holds is no longer called damaged.
 
 - **A large WebP that cannot be saved is reported at once.** When the disk
   filled up in the middle of a WebP picture, the program worked the rest of

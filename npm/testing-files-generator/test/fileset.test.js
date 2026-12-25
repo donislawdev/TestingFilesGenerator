@@ -291,8 +291,8 @@ test('an option tfg does not know is named with the flags tfg has, and what tfg 
     assert.ok(err instanceof TfgError, err);
     assert.equal(err.status, 2);
     assert.ok(err.message.includes('gives the option limt, and tfg generate has no flag of that name.'), err.message);
-    assert.ok(!err.message.includes('flag provided'), 'the help of tfg is in the message');
-    assert.ok(err.stderr.includes('flag provided but not defined: -limt'), err.stderr);
+    assert.ok(!err.message.includes('there is no flag'), 'the help of tfg is in the message');
+    assert.ok(err.stderr.includes('there is no flag --limt'), err.stderr);
     const taken = /Its flags are ([^.]+)\. Not every one goes with every set/.exec(err.message)?.[1].split(', ') ?? [];
     for (const name of ['limit', 'far-over', 'bulk', 'seed']) {
       assert.ok(taken.includes(name), `${name} is not among ${taken}`);
