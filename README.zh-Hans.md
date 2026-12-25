@@ -895,7 +895,7 @@ exit $LASTEXITCODE
 
 ### 我能生成故意损坏的文件吗？
 
-可以。加上 `--damage zero-head`，文件的大小仍然正好是你要的，开头的字节则被零覆盖，读取程序会拒绝它，清单也会说明你的系统应该拒绝它。`--damage truncate` 会截掉末尾，`--damage append-junk` 会在末尾之后写入字节，大小同样正好是你要的，清单还会说明截断落在哪里。另外五种会破坏 PDF 的某一个部分。[`tfg damage`](#tfg-damage) 列出了此版本支持的损坏方式、每种方式接受的设置，以及哪些结果取决于你的系统。
+可以。加上 `--damage zero-head`，文件的大小仍然正好是你要的，开头的字节则被零覆盖。大多数读取程序会拒绝它，对大多数格式，清单也会说明你的系统应该拒绝它。`--damage truncate` 会截掉末尾，`--damage append-junk` 会在末尾之后写入字节，大小同样正好是你要的，清单还会说明截断落在哪里。另外五种会破坏 PDF 的某一个部分。[`tfg damage`](#tfg-damage) 列出了此版本支持的损坏方式、每种方式接受的设置，以及哪些结果取决于你的系统。
 
 ```
 tfg generate --format png --size 2mb --damage zero-head --out ./zero-head

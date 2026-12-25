@@ -1200,11 +1200,11 @@ arredondamento em silêncio são as duas coisas que esta ferramenta não faz.
 ### Posso gerar um arquivo quebrado de propósito?
 
 Sim. Acrescente `--damage zero-head` e o arquivo sai com exatamente o tamanho pedido e com os
-primeiros bytes sobrescritos por zeros, então um leitor o recusa, e o manifesto diz que o seu
-sistema deve rejeitá-lo. `--damage truncate` corta o final e `--damage append-junk` grava bytes
-depois dele, sempre no tamanho pedido, e o manifesto diz onde um corte caiu. Outros cinco quebram
-uma parte de um PDF. [`tfg damage`](#tfg-damage) lista o que esta versão sabe fazer, o que cada
-dano aceita e onde o resultado depende do seu sistema.
+primeiros bytes sobrescritos por zeros. A maioria dos leitores o recusa, e na maioria dos formatos
+o manifesto diz que o seu sistema deve rejeitá-lo. `--damage truncate` corta o final e
+`--damage append-junk` grava bytes depois dele, sempre no tamanho pedido, e o manifesto diz onde
+um corte caiu. Outros cinco quebram uma parte de um PDF. [`tfg damage`](#tfg-damage) lista o que
+esta versão sabe fazer, o que cada dano aceita e onde o resultado depende do seu sistema.
 
 ```
 tfg generate --format png --size 2mb --damage zero-head --out ./zero-head

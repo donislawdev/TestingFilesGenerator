@@ -1208,11 +1208,12 @@ redondeo en silencio son las dos cosas que esta herramienta no hace.
 ### ¿Puedo generar un archivo roto a propósito?
 
 Sí. Añade `--damage zero-head` y el archivo sale con exactamente el tamaño pedido y con sus
-primeros bytes sobrescritos con ceros, así que un lector lo rechaza, y el manifiesto dice que tu
-sistema debe rechazarlo. `--damage truncate` corta el final y `--damage append-junk` escribe bytes
-después de él, siempre con el tamaño pedido, y el manifiesto dice dónde cayó un corte. Otros cinco
-rompen una parte de un PDF. [`tfg damage`](#tfg-damage) enumera lo que puede hacer esta versión,
-qué admite cada daño y dónde el resultado depende de tu sistema.
+primeros bytes sobrescritos con ceros. La mayoría de los lectores lo rechaza, y en la mayoría de
+los formatos el manifiesto dice que tu sistema debe rechazarlo. `--damage truncate` corta el final
+y `--damage append-junk` escribe bytes después de él, siempre con el tamaño pedido, y el
+manifiesto dice dónde cayó un corte. Otros cinco rompen una parte de un PDF.
+[`tfg damage`](#tfg-damage) enumera lo que puede hacer esta versión, qué admite cada daño y dónde
+el resultado depende de tu sistema.
 
 ```
 tfg generate --format png --size 2mb --damage zero-head --out ./zero-head

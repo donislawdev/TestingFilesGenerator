@@ -30,7 +30,7 @@ import (
 // When this goes red for a changed part: put the change into every file listed
 // in readmeLanguages, then write the hashes again with
 //
-//	TFG_WRITE_README_PARTS=1 go test ./internal/guard/ -run ^TestTheTranslatedReadmesSayWhatTheEnglishOneSays$
+//	TFG_WRITE_README_PARTS=1 go test -tags "$(cat .github/build-tags)" ./internal/guard/ -run ^TestTheTranslatedReadmesSayWhatTheEnglishOneSays$
 const writeReadmeParts = "TFG_WRITE_README_PARTS"
 
 // readmeLanguage is one README and how the row of languages at its top names it.
@@ -73,6 +73,7 @@ func TestTheTranslatedReadmesSayWhatTheEnglishOneSays(t *testing.T) {
 		"an example that is out of date":   {"\ntfg verify ./logs/manifest.json\n", "\ntfg verify ./logs\n"},
 		"a flag that is gone":              {"`--dry-run`", "`--dry`"},
 		"a number that is out of date":     {"uno de sus 46 formatos", "uno de sus 45 formatos"},
+		"a number that lost its point":     {"2,0 GB", "20 GB"},
 		"a link to another place":          {"](CONTRIBUTING.md)", "](LICENSE)"},
 		"a part that is missing":           {"\n### `tfg validate`\n", "\n"},
 		"a part one level up":              {"\n### `tfg validate`\n", "\n## `tfg validate`\n"},
@@ -180,10 +181,24 @@ func sharedWithEnglish(p readmePart) map[string]map[string]bool {
 	}
 	text = htmlTag.ReplaceAllString(linkTarget.ReplaceAllString(text, "] "), " ")
 	for _, n := range plainNumber.FindAllString(text, -1) {
-		// 10,000 in English is 10.000 in Spanish, and 0.9 is 0,9.
-		shared["number"][strings.NewReplacer(",", "", ".", "").Replace(n)] = true
+		shared["number"][plainValue(n)] = true
 	}
 	return shared
+}
+
+// plainValue is a number written one way in every language: 10,000 in English
+// is 10.000 in Spanish, and 0.9 is 0,9. Three digits after a mark are thousands,
+// and any other count of them is what stands after the point.
+func plainValue(n string) string {
+	groups := strings.FieldsFunc(n, func(r rune) bool { return r == ',' || r == '.' })
+	out := groups[0]
+	for _, group := range groups[1:] {
+		if len(group) != 3 {
+			out += "."
+		}
+		out += group
+	}
+	return out
 }
 
 // readmeDrift names every place a translation parts from the English README.
@@ -316,6 +331,9 @@ func labelFaults(t *testing.T, english, translated, tag string) []string {
 	for _, key := range quotedLabels {
 		if labels["en"][key] == "" || !strings.Contains(english, labels["en"][key]) {
 			t.Fatalf("README.md does not quote %s (%q) any more, so take it off quotedLabels", key, labels["en"][key])
+		}
+		if labels[tag][key] == "" {
+			t.Fatalf("%s.json has no words for %s, so there is nothing to look for in the README", tag, key)
 		}
 		if !strings.Contains(translated, labels[tag][key]) {
 			out = append(out, fmt.Sprintf("the window shows %q as %q in this language, and the README does not",
