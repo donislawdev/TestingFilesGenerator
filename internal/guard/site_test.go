@@ -20,7 +20,6 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	_ "github.com/donislawdev/TestingFilesGenerator/internal/format/all"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 	"github.com/donislawdev/TestingFilesGenerator/internal/site"
 	"github.com/donislawdev/TestingFilesGenerator/internal/version"
@@ -131,9 +130,7 @@ func factsFromTheProgram(t *testing.T) site.Facts {
 		Damages:   damagesTheProgramHas(),
 		Samples:   samplesFromTheRecipe(t),
 		Tools:     toolsTheProgramHas(),
-
-		WindowLanguages: len(text.Languages()),
-		Presets:         presets,
+		Presets:   presets,
 		Docs: site.DocsFacts{Commands: docs, RecipeKeys: recipeKeyTexts(), Outcomes: recipe.Outcomes(),
 			Reasons: recipe.Reasons(), ManifestFields: manifestFieldsOf(), Recipes: recipes, Assistants: assistantFacts(t)},
 		Downloads: declaredDownloads(),

@@ -36,7 +36,8 @@ needs it finds out it exists.
 
 - **Hit an exact size** - ask for 10485761 bytes and get exactly that.
 - **Write 46 real formats** - PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet and more, each opening in its own program.
-- **Set up each format** - pages, pixels, rows, JPEG quality, what is inside an archive.
+- **Set up each format** - pages, pixels, rows, JPEG quality, PDF passwords and forms, what is
+  inside an archive. See [the settings](#per-format-settings).
 - **Break files on purpose** - cut short, overwritten, with junk at the end, or with
   [one part of a PDF damaged](#tfg-damage).
 - **Start from a preset** - [ready-made sets](#-presets) for size limits, upload forms, file names,

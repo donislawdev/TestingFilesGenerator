@@ -174,9 +174,6 @@ type Facts struct {
 	// about them cannot leave one out.
 	Tools []string
 
-	// WindowLanguages is how many languages the desktop window speaks.
-	WindowLanguages int
-
 	// Docs is what the documentation lists: every command tfg --help prints
 	// and its own help, the keys of a recipe, the fields of a manifest, the
 	// recipes of the gallery and what tfg mcp offers (reference.go).
@@ -202,6 +199,16 @@ type Links struct {
 
 // FormatCount is how many formats this build has, for prose that needs it.
 func (f Facts) FormatCount() int { return len(f.Formats) }
+
+// SettingCount is how many settings the formats take, counted format by
+// format: the width of a PNG and the width of a JPG are two.
+func (f Facts) SettingCount() int {
+	settings := 0
+	for _, d := range f.Formats {
+		settings += len(d.Properties)
+	}
+	return settings
+}
 
 // Containers lists the formats that can hold other files.
 func (f Facts) Containers() []Format {

@@ -8,7 +8,8 @@
 /* The card GitHub, Slack, X and LinkedIn show when somebody shares the
  * repository. 1280 by 640 is what GitHub recommends, and it is rendered here
  * rather than drawn so the numbers come from the same place the site's do:
- * formats, presets, damage, tools and languages are counted in the program.
+ * formats, their settings, presets, damage and tools are counted in the
+ * program.
  *
  * What it has to say: what the program makes, that it breaks files too, and
  * how much there is of everything - on the pills, because a feed shows the
@@ -223,12 +224,12 @@ h1 .accent { color: var(--blue); }
     <h1>Make real test files.<br><span class="accent">Or break them.</span></h1>
     <p class="lead">Exact to the byte, with a list of the ones your app<br>should accept and the ones it should reject.</p>
     <div class="pills">
-      <span class="pill"><b>{{ .Facts.FormatCount }}</b> formats</span>
+      <span class="pill"><b>{{ .Facts.FormatCount }}</b> formats, <b>{{ .Facts.SettingCount }}</b> settings</span>
       <span class="pill"><b>{{ len .Facts.Presets }}</b> ready-made test sets</span>
       <span class="pill"><b>{{ len .Facts.Damages }}</b> ways to break a file</span>
       <span class="pill"><b>{{ len .Facts.Tools }}</b> file tools</span>
-      <span class="pill"><b>{{ .Facts.WindowLanguages }}</b> languages</span>
       <span class="pill">GUI + CLI</span>
+      <span class="pill lit">API testing</span>
       <span class="pill">pytest + Playwright</span>
       <span class="pill lit">MCP for AI assistants</span>
     </div>
