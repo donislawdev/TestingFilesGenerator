@@ -2,7 +2,6 @@ package guard
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -211,30 +210,17 @@ func TestEveryEmbeddedAssetIsNamedInTheNotices(t *testing.T) {
 	}
 }
 
-// embeddedFiles asks one platform's build which files each package embeds.
+// embeddedFiles is which files each package of one platform's build embeds.
 //
-// CGO_ENABLED is set rather than inherited, for the reason written beside the
-// notices guard: the toolkit hides its real dependencies behind cgo build
-// constraints, so a shell with cgo off reports a tree with almost nothing in
-// it. Our own module is walked with the rest since 2026-09-15 - see ownWork
-// for what changed and why.
+// Our own module is walked with the rest since 2026-09-15 - see ownWork for
+// what changed and why.
 func embeddedFiles(t *testing.T, target, goos string) map[string][]string {
 	t.Helper()
-	cmd := exec.Command("go", "list", "-deps", "-f",
-		"{{if and .EmbedFiles .Module}}{{.Module.Path}}|{{.ImportPath}}|{{range .EmbedFiles}}{{.}} {{end}}{{end}}",
-		target)
-	cmd.Env = append(os.Environ(), "GOOS="+goos, "CGO_ENABLED=1")
-	out, err := cmd.Output()
-	if err != nil {
-		t.Skipf("go list for %s is not available here: %v", goos, err)
-	}
 	found := map[string][]string{}
-	for _, line := range strings.Split(string(out), "\n") {
-		parts := strings.SplitN(strings.TrimSpace(line), "|", 3)
-		if len(parts) != 3 {
-			continue
+	for _, p := range listedPackages(t, listingAsk{target: target, goos: goos}) {
+		if len(p.embeds) > 0 {
+			found[p.path] = p.embeds
 		}
-		found[parts[1]] = strings.Fields(parts[2])
 	}
 	return found
 }

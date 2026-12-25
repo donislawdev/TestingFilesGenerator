@@ -54,6 +54,10 @@ const allocCeiling = 128
 const (
 	steadySize   = 4 << 20
 	steadyRounds = 5
+
+	// noneIsEnough asks for the lowest of every round: a count is never under
+	// nought.
+	noneIsEnough = -1
 )
 
 // growthTolerance is how far the count may move between a small file and one
@@ -119,8 +123,8 @@ func ceilingFor(d format.Descriptor) int64 {
 	return allocCeiling
 }
 
-// objectsAllocated writes one file `rounds` times and returns the LOWEST object
-// count it saw.
+// objectsAllocated writes one file up to `rounds` times and returns the LOWEST
+// object count it saw, or the first one at or under `enough`.
 //
 // The lowest rather than the last, and that is the entire point of this helper.
 // runtime.ReadMemStats reports a counter for the whole PROCESS, not for this
@@ -134,7 +138,11 @@ func ceilingFor(d format.Descriptor) int64 {
 // often than 128 against a ceiling of 128, while inside a full run of this file
 // it reported 128 in 29 runs out of 30. The comment further down used to say
 // allocation counts were "measured identical across runs". They are not.
-func objectsAllocated(t *testing.T, d format.Descriptor, size int64, rounds int) int64 {
+//
+// A reading at or under enough ends it, because the noise only adds: the
+// lowest of all the rounds could not be above it either, so the answer to
+// "is it more than enough" is the same and the other writes tell nothing.
+func objectsAllocated(t *testing.T, d format.Descriptor, size int64, rounds int, enough int64) int64 {
 	t.Helper()
 
 	lowest := int64(-1)
@@ -157,6 +165,9 @@ func objectsAllocated(t *testing.T, d format.Descriptor, size int64, rounds int)
 
 		if got := int64(after.Mallocs - before.Mallocs); lowest < 0 || got < lowest {
 			lowest = got
+		}
+		if lowest <= enough {
+			break
 		}
 	}
 	return lowest
@@ -228,7 +239,7 @@ func TestNoGeneratorHoldsTheWholeFileInMemory(t *testing.T) {
 			} else {
 				// The ceiling is asked of the steady number, not of a single
 				// reading, so background noise cannot redden it.
-				steady := objectsAllocated(t, d, steadySize, steadyRounds)
+				steady := objectsAllocated(t, d, steadySize, steadyRounds, noneIsEnough)
 				if ceiling := ceilingFor(d); steady > ceiling {
 					t.Errorf("%s allocated %d objects producing a %d B file, ceiling is %d - something in the loop is allocating per item",
 						d.ID, steady, int64(steadySize), ceiling)
@@ -256,12 +267,17 @@ func TestNoGeneratorHoldsTheWholeFileInMemory(t *testing.T) {
 				// Measured with both sides as floors: that failure goes away
 				// and jxl, whose growth is real, still reports it.
 				//
-				// The cost is five writes of 64 MiB per format instead of one,
-				// measured at 5.08 s to 20.81 s for this whole function. Paid
-				// on purpose: a guard that reddens on the weather is one
-				// somebody eventually switches off.
-				big := objectsAllocated(t, d, size, steadyRounds)
-				if big-steady > growthAllowanceFor(steady) {
+				// The write above is the first reading. Only a format it puts
+				// over the allowance is written again, up to five times: that
+				// tells the weather from growth, and until 2026-12-25 every
+				// format was written five times more for an answer the first
+				// one had given, 204 s of the tests on Linux.
+				allowed := steady + growthAllowanceFor(steady)
+				big := objects
+				if big > allowed {
+					big = objectsAllocated(t, d, size, steadyRounds, allowed)
+				}
+				if big > allowed {
 					t.Errorf("%s allocated %d objects for a %d B file and %d for a %d B one, a growth of %d - it is allocating per item rather than streaming",
 						d.ID, steady, int64(steadySize), big, size, big-steady)
 				}

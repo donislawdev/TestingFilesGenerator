@@ -179,6 +179,10 @@ because it turns other people's test suites red.
 
 ### Fixed
 
+- **A large WebP that cannot be saved is reported at once.** When the disk
+  filled up in the middle of a WebP picture, the program worked the rest of
+  the picture out before it said so: over two seconds for a file of 256 MB.
+
 - **A recipe with a stray `!` no longer stops the program on Windows.** A YAML
   tag where a list belongs, such as `targets: !`, crashed the YAML library.
   Most computers answered with a refusal, and on Windows with some processors

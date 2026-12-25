@@ -2,7 +2,6 @@ package guard
 
 import (
 	"fmt"
-	"os"
 	"os/exec"
 	"strings"
 	"testing"
@@ -171,23 +170,11 @@ func ours(t *testing.T) []legal.Asset {
 // its test files.
 func ourPackagesLinkedBy(t *testing.T, target string, withTests bool) map[string]bool {
 	t.Helper()
-	args := []string{"list", "-deps"}
-	if withTests {
-		args = append(args, "-test")
-	}
-	args = append(args, "-f", "{{if .Module}}{{.Module.Path}}|{{.ImportPath}}{{end}}", target)
 	linked := map[string]bool{}
 	for _, goos := range []string{"windows", "linux", "darwin"} {
-		cmd := exec.Command("go", args...)
-		cmd.Env = append(os.Environ(), "GOOS="+goos, "CGO_ENABLED=1")
-		out, err := cmd.Output()
-		if err != nil {
-			t.Skipf("go list for %s is not available here: %v", goos, err)
-		}
-		for _, line := range strings.Split(string(out), "\n") {
-			module, pkg, found := strings.Cut(strings.TrimSpace(line), "|")
-			if found && module == legal.OurModule() {
-				linked[pkg] = true
+		for _, p := range listedPackages(t, listingAsk{target, goos, withTests}) {
+			if p.module == legal.OurModule() {
+				linked[p.path] = true
 			}
 		}
 	}

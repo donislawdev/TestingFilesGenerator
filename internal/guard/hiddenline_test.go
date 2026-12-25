@@ -32,7 +32,7 @@ func TestTheChangeALineNamesBringsTheSettingBack(t *testing.T) {
 		if !format.AnyConditional(d.Properties) {
 			continue
 		}
-		for _, context := range append([]map[string]string{{}}, requestsAround(d)...) {
+		for _, context := range append([]map[string]string{{}}, requestsAround(d, plannedBy(d))...) {
 			value := func(name string) string { return context[name] }
 			for _, p := range d.Properties {
 				if p.Applies(d.Properties, value) {

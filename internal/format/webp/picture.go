@@ -26,7 +26,9 @@ func writePicture(ctx context.Context, w io.Writer, m memo) (int64, error) {
 		if y%64 == 0 && stopped == nil {
 			stopped = interrupted(ctx)
 		}
-		if stopped != nil {
+		// A file that cannot be written any more, on a full disk say, needs no
+		// more rows: until 2026-12-25 the picture was coded to its end first.
+		if stopped != nil || bw.err != nil {
 			return nil
 		}
 		picture.RGB(row, y)

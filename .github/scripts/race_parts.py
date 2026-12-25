@@ -237,7 +237,7 @@ def build(tags, race, cover):
     """Compile the guards once and return the binary and the tests it lists."""
     flags = ["-race"] if race else []
     if cover:
-        flags += ["-covermode=atomic", "-coverpkg=./internal/...,./cmd/..."]
+        flags += ["-covermode=set", "-coverpkg=./internal/...,./cmd/..."]
     exe = WORK.resolve() / ("guard.test.exe" if os.name == "nt" else "guard.test")
     subprocess.run(["go", "test", "-c", "-tags", tags, *flags, "-o", str(exe), "./" + PACKAGE + "/"], check=True)
     listed = subprocess.run([str(exe), "-test.list", ".*"], cwd=PACKAGE, check=True, capture_output=True, text=True, encoding="utf-8")

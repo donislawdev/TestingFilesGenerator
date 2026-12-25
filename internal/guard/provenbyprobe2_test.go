@@ -313,4 +313,6 @@ var probedPart2 = map[string]string{
 	"TestASizeUnderTheLeastASettingTakesIsRefused":           "its own canary - a setting that takes any size, asked for the same one.",
 	"TestAMarkedValueOfAListIsInAList":                       "its own canary - a description marking mixde beside a list of mixed, which has to be named.",
 	"TestTheReadmeNamesEveryLanguageOfTheWindow":             "its own canaries - a language more in the build and a language fewer, both of which have to be found.",
+
+	"TestEveryPictureFormatStopsSoonAfterItsFileCannotBeWritten": "its own canary - each format asked over a whole file - and red on 2026-12-25 with webp as it was: 73 more questions after the failure.",
 }

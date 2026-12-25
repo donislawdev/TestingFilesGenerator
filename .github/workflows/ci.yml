@@ -381,6 +381,13 @@ jobs:
         # Linux counts what the guards run. The guards live in a package of
         # their own, and Go credits coverage to the package under test alone
         # unless it is told otherwise, which --cover does.
+        #
+        # On Windows the files the guards write go to the disk of the checkout.
+        # The user's temporary folder is on the system's disk, which is the
+        # slower of the two on these machines.
+        env:
+          TMP: ${{ runner.os == 'Windows' && runner.temp || '' }}
+          TEMP: ${{ runner.os == 'Windows' && runner.temp || '' }}
         run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} .github/scripts/race_parts.py run --timeout 10m ${{ runner.os == 'Linux' && '--cover' || '' }}
         shell: bash
 
@@ -390,7 +397,7 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 5
         env:
-          COVER: ${{ runner.os == 'Linux' && '-covermode=atomic -coverpkg=./internal/...,./cmd/... -coverprofile=guard-parts/coverage-others.out' || '' }}
+          COVER: ${{ runner.os == 'Linux' && '-covermode=set -coverpkg=./internal/...,./cmd/... -coverprofile=guard-parts/coverage-others.out' || '' }}
         run: |
           set -euo pipefail
           mkdir -p guard-parts
@@ -1348,11 +1355,13 @@ jobs:
         # Lowering it is a decision for the owner, not a way to get unblocked.
         #
         # The profiles of the processes are one profile once the line naming the
-        # mode is said once.
+        # mode is said once. The mode is the one race_parts.py builds with: it
+        # says whether a line ran, which is all this gate asks, and counting how
+        # often made a test three times as long.
         run: |
           set -euo pipefail
           ls profiles/coverage-*.out
-          { echo "mode: atomic"; tail -q -n +2 profiles/coverage-*.out; } > coverage.out
+          { echo "mode: set"; tail -q -n +2 profiles/coverage-*.out; } > coverage.out
           threshold=$(tr -d '[:space:]' < .github/coverage-threshold)
           actual=$(go tool cover -func=coverage.out | awk '/^total:/ {gsub("%","",$3); print $3}')
           echo "coverage ${actual}% - threshold ${threshold}%"

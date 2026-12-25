@@ -2,7 +2,6 @@ package guard
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -329,29 +328,14 @@ func shipped(t *testing.T, target string) (map[string]string, map[string]string)
 	return versions, where
 }
 
-// builtVersions asks the compiler what one platform's binary links.
-//
-// CGO_ENABLED is set explicitly rather than inherited. The window's toolkit
-// hides its real dependencies behind cgo build constraints, so a shell with
-// CGO_ENABLED=0 reports almost nothing - which is a known noise on this machine
-// and would turn this guard into one that passes by seeing nothing.
+// builtVersions is the modules of others one platform's binary links.
 func builtVersions(t *testing.T, target, goos string) map[string]string {
 	t.Helper()
-	cmd := exec.Command("go", "list", "-deps", "-f",
-		"{{if .Module}}{{.Module.Path}}@{{.Module.Version}}{{end}}", target)
-	cmd.Env = append(os.Environ(), "GOOS="+goos, "CGO_ENABLED=1")
-	out, err := cmd.Output()
-	if err != nil {
-		t.Skipf("go list for %s is not available here: %v", goos, err)
-	}
 	versions := map[string]string{}
-	for _, line := range strings.Split(string(out), "\n") {
-		line = strings.TrimSpace(line)
-		path, version, found := strings.Cut(line, "@")
-		if !found || strings.Contains(path, "donislawdev") {
-			continue
+	for _, p := range listedPackages(t, listingAsk{target: target, goos: goos}) {
+		if !strings.Contains(p.module, "donislawdev") {
+			versions[p.module] = p.version
 		}
-		versions[path] = version
 	}
 	return versions
 }
