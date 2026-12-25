@@ -351,9 +351,7 @@ func menuWidth(c *Chooser) float32 {
 	style := fyne.TextStyle{Bold: c.Filtered && !named}
 	var widest float32
 	for _, option := range c.Options {
-		if w := fyne.MeasureText(c.shown(option), size, style).Width; w > widest {
-			widest = w
-		}
+		widest = fyne.Max(widest, roomForWords(c.shown(option), size, style))
 	}
 	// This one number decides two things, because a list without names opens at
 	// the width of the box - so the box also has to fit a ROW, which carries a
