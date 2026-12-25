@@ -67,7 +67,8 @@
 <meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Testing Files Generator - tam boyutta gerçek test dosyaları ve sisteminizin her birine nasıl tepki vermesi gerektiğini söyleyen bir manifest">
 <meta name="theme-color" content="#131417">
-<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="256x256">
 <link rel="apple-touch-icon" href="/assets/icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">
@@ -87,6 +88,26 @@
   "softwareHelp": "https:\/\/github.com\/donislawdev\/TestingFilesGenerator",
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "isAccessibleForFree": true,
+  "featureList": [
+    "Tam istenen boyut - 10485761 bayt isteyin, tam olarak o kadar alın.",
+    "46 gerçek biçim - PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet ve daha fazlası, her dosya kendi programında açılır.",
+    "Her biçim için ayarlar - Toplam 293 ayar: sayfalar, pikseller, satırlar, JPEG kalitesi, PDF parolaları ve formları, bir arşivin içeriği.",
+    "Bilerek bozulan dosyalar - Kesilmiş, üzerine yazılmış, sonunda çöp veri olan ya da bir PDF\u0027in tek parçası bozulmuş dosyalar.",
+    "Hazır bir ayarla başlayın - Boyut sınırları, yükleme formları, dosya adları, metin kodlamaları, PDF\u0027ler ve tablo içe aktarımları için hazır kümeler.",
+    "Yapay zeka asistanınıza yardım (MCP) - İzin verdiğinizde Claude, Copilot, Codex ve diğerleri dosyaları yerel bir MCP sunucusu üzerinden sizin için oluşturur.",
+    "API\u0027nizi test edin - curl, Postman, Bruno, k6 ve JMeter için dosyaları yükleyen ve yanıtları denetleyen hazır istekler.",
+    "Bir sınırın çevresini test edin - Bir bayt altı, sınırın kendisi ve bir bayt üstü.",
+    "Ne olması gerektiğini söyler - Her çalıştırmanın manifesti, sisteminizin hangi dosyaları kabul etmesi ve hangilerini reddetmesi gerektiğini söyler.",
+    "Zor dosya adlarını deneyin - Boşluklar, emojiler, başka alfabeler, çok uzun adlar ve başka bir dosya gibi görünen adlar.",
+    "Bütün test kümesi tek tarifte - Dosyalar yerine küçük bir YAML dosyasını commit edin. Aynı tarif ve aynı seed her makinede aynı baytları verir.",
+    "Testlere ve CI\u0027ye uyar - pytest, Playwright, Vitest, Docker ve GitHub Actions, çıkış kodları ve JSON çıktısıyla.",
+    "Dev dosyalar ya da binlerce küçük dosya - Tek çalıştırmada 20 GB\u0027lık bir günlük ya da farklı biçim ve boyutlarda 10.000 dosya.",
+    "Fotoğrafları küçültün - Belirlediğiniz boyutun altına ya da gözle görülür fark olmadan olabildiğince küçük. Özgün dosyalar olduğu gibi kalır.",
+    "Elinizdeki dosyaları denetleyin - Yinelenenleri bulun, sağlama toplamlarını karşılaştırın ve bir arşivi açmanın güvenli olup olmadığını görün.",
+    "Pencere ya da komut satırı - İkisi de aynı dosyaları oluşturur. Pencere 19 dilde kullanılabilir ve yaptığınız ayarların komutunu kopyalar.",
+    "Çalıştırmadan sonra denetim ve temizlik - tfg verify değişen ya da kaybolan her dosyayı adıyla söyler, tfg cleanup ise yalnızca oluşturduğu dosyaları siler.",
+    "Çevrimdışı ve ücretsiz - Hesap yok, telemetri yok, GPL-3.0 altında açık kaynak."
+  ],
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -193,6 +214,85 @@
       <p class="fact-label">hiçbir yere bağlantı - hesap yok, telemetri yok, güncelleme denetimi yok</p>
     </li>
 </ul>
+
+<section class="section" id="features">
+  <p class="eyebrow">Özellikler</p>
+  <h2>Neler yapabilir</h2>
+  <ul class="cards">
+  <li class="card">
+    <h3 class="card-title"><a href="/tr/tam-boyutta-dosya-olusturma/">Tam istenen boyut</a></h3>
+    <p class="muted">10485761 bayt isteyin, tam olarak o kadar alın.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/tr/bicimler/">46 gerçek biçim</a></h3>
+    <p class="muted">PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet ve daha fazlası, her dosya kendi programında açılır.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/tr/bicimler/">Her biçim için ayarlar</a></h3>
+    <p class="muted">Toplam 293 ayar: sayfalar, pikseller, satırlar, JPEG kalitesi, PDF parolaları ve formları, bir arşivin içeriği.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/tr/bozuk-test-dosyalari/">Bilerek bozulan dosyalar</a></h3>
+    <p class="muted">Kesilmiş, üzerine yazılmış, sonunda çöp veri olan ya da bir PDF&#39;in tek parçası bozulmuş dosyalar.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/tr/hazir-ayarlar/">Hazır bir ayarla başlayın</a></h3>
+    <p class="muted">Boyut sınırları, yükleme formları, dosya adları, metin kodlamaları, PDF&#39;ler ve tablo içe aktarımları için hazır kümeler.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/tr/test-icin-mcp-sunucusu/">Yapay zeka asistanınıza yardım (MCP)</a></h3>
+    <p class="muted">İzin verdiğinizde Claude, Copilot, Codex ve diğerleri dosyaları yerel bir MCP sunucusu üzerinden sizin için oluşturur.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/tr/araclar/">API&#39;nizi test edin</a></h3>
+    <p class="muted">curl, Postman, Bruno, k6 ve JMeter için dosyaları yükleyen ve yanıtları denetleyen hazır istekler.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/tr/dosya-yukleme-test-senaryolari/">Bir sınırın çevresini test edin</a></h3>
+    <p class="muted">Bir bayt altı, sınırın kendisi ve bir bayt üstü.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/tr/dokumantasyon/">Ne olması gerektiğini söyler</a></h3>
+    <p class="muted">Her çalıştırmanın manifesti, sisteminizin hangi dosyaları kabul etmesi ve hangilerini reddetmesi gerektiğini söyler.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/tr/hazir-ayarlar/">Zor dosya adlarını deneyin</a></h3>
+    <p class="muted">Boşluklar, emojiler, başka alfabeler, çok uzun adlar ve başka bir dosya gibi görünen adlar.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/tr/dokumantasyon/">Bütün test kümesi tek tarifte</a></h3>
+    <p class="muted">Dosyalar yerine küçük bir YAML dosyasını commit edin. Aynı tarif ve aynı seed her makinede aynı baytları verir.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/tr/ci-icinde-test-dosyalari/">Testlere ve CI&#39;ye uyar</a></h3>
+    <p class="muted">pytest, Playwright, Vitest, Docker ve GitHub Actions, çıkış kodları ve JSON çıktısıyla.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Dev dosyalar ya da binlerce küçük dosya</h3>
+    <p class="muted">Tek çalıştırmada 20 GB&#39;lık bir günlük ya da farklı biçim ve boyutlarda 10.000 dosya.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/tr/araclar/">Fotoğrafları küçültün</a></h3>
+    <p class="muted">Belirlediğiniz boyutun altına ya da gözle görülür fark olmadan olabildiğince küçük. Özgün dosyalar olduğu gibi kalır.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/tr/araclar/">Elinizdeki dosyaları denetleyin</a></h3>
+    <p class="muted">Yinelenenleri bulun, sağlama toplamlarını karşılaştırın ve bir arşivi açmanın güvenli olup olmadığını görün.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Pencere ya da komut satırı</h3>
+    <p class="muted">İkisi de aynı dosyaları oluşturur. Pencere 19 dilde kullanılabilir ve yaptığınız ayarların komutunu kopyalar.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Çalıştırmadan sonra denetim ve temizlik</h3>
+    <p class="muted">tfg verify değişen ya da kaybolan her dosyayı adıyla söyler, tfg cleanup ise yalnızca oluşturduğu dosyaları siler.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Çevrimdışı ve ücretsiz</h3>
+    <p class="muted">Hesap yok, telemetri yok, GPL-3.0 altında açık kaynak.</p>
+  </li>
+</ul>
+</section>
 
 <section class="section" id="problem">
   <p class="eyebrow">Sorun</p>
@@ -354,43 +454,14 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">Neler elde edersiniz</p>
-  <h2>Gözetimsiz çalışan bir test takımı için yapıldı</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">Tam boyut, bayta kadar</p>
-      <p class="muted">10485761 bayt isteyin ve tam olarak onu alın. Bir biçimin ulaşamayacağı boyut nedeni olan bir hatadır, asla yanlış boyutta bir dosya değil.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">46 gerçek biçim</p>
-      <p class="muted">Uzantılı dolgu sıfırları değil. Üretilmiş bir PNG resim görüntüleyicide, bir DOCX Word'de açılır, bir ZIP çıkarılır. Her biri yayımlanmadan önce bağımsız okuyucularla doğrulanır.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Test oracle'ı olan bir manifest</p>
-      <p class="muted">Yol, boyut, SHA-256, biçim, seed, araç sürümü - ve sisteminizin dosyayla ne yapması gerektiği.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Tekrarlanabilir</p>
-      <p class="muted">Aynı tarif ve aynı seed, aynı baytlar, her makinede. Büyük ikili fixture'lar yerine küçük bir YAML tarifini commit edin.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">İki arayüz, tek motor</p>
-      <p class="muted">CI için yapılmış bir komut satırı ve keşif amaçlı testler için bir masaüstü penceresi. Hiçbiri diğerinin kırpılmış sürümü değildir ve bir test ikisini yetenek yetenek karşılaştırır.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Tamamen çevrimdışı</p>
-      <p class="muted">Hesap yok, bulut yok, telemetri yok, güncelleme denetimi yok. Komut satırı ikilisinin içine hiç ağ yığını derlenmemiştir.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">İndirme</p>
   <h2>Sisteminiz için derlemeyi seçin</h2>
   <p>
     Arşivi açın ve çalıştırın. <code>tfg</code> komut satırı, <code>tfg-gui</code> masaüstü
-    penceresidir. Yükleyici yok ve makinenize eklenecek hiçbir şey yok.
+    penceresidir. Hiçbir şey kurmanız gerekmez. Yükleyici tercih ederseniz Windows için pencereyi
+    Başlat menüsüne, <code>tfg</code> komutunu da <code>PATH</code> değişkenine ekleyen bir
+    <code>.msi</code> var.
   </p>
   <div class="tablewrap">
 <table class="data">

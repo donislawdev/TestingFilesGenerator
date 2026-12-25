@@ -37,7 +37,8 @@ func TestEveryRuleBetweenSettingsIsDeclared(t *testing.T) {
 	t.Parallel()
 	asked := 0
 	for _, d := range format.All() {
-		found, n := undeclaredRules(d, plannedBy(d))
+		plan := plannedBy(d)
+		found, n := undeclaredRules(d, requestsAround(d, plan), plan)
 		asked += n
 		// The floor below is the sum of every format, which one format asked
 		// nothing of does not move: its generator refusing every context
@@ -62,34 +63,45 @@ func TestEveryRuleBetweenSettingsIsDeclared(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	taken := plannedBy(xml)
 	hidden := func(props map[string]string) error {
 		if (props["encoding"] == "" || props["encoding"] == "utf-8") && props["bom"] == "true" {
 			return &format.PropertyValueError{Format: "xml", Key: "bom", Value: "true"}
 		}
-		return plannedBy(xml)(props)
+		return taken(props)
 	}
-	if found, _ := undeclaredRules(xml, hidden); len(found) == 0 {
+	if found, _ := undeclaredRules(xml, requestsAround(xml, taken), hidden); len(found) == 0 {
 		t.Fatal("canary: an xml refusing bom beside utf-8 in its generator passed, so this guard " +
 			"cannot tell a declared rule from a hidden one")
 	}
 }
 
-// plannedBy is what the engine does with a request the declaration took: plan it.
+// plannedBy is what the engine does with a request the declaration took: plan
+// it. Settings already planned are answered from before, because three choices
+// changed together are met three times, once with each of them as the last, and
+// the generator says the same each time (75 s of the tests on Linux went on
+// asking, 2026-12-25).
 func plannedBy(d format.Descriptor) func(map[string]string) error {
 	size := int64(1 << 20)
 	if 4*d.MinBytes > size {
 		size = 4 * d.MinBytes
 	}
+	answers := map[string]error{}
 	return func(props map[string]string) error {
-		_, err := d.Generator.Plan(format.Request{Bytes: size, Seed: 1, Label: true, Number: 1, Properties: props})
+		// Maps print in the order of their keys.
+		asked := fmt.Sprintf("%q", props)
+		err, known := answers[asked]
+		if !known {
+			_, err = d.Generator.Plan(format.Request{Bytes: size, Seed: 1, Label: true, Number: 1, Properties: props})
+			answers[asked] = err
+		}
 		return err
 	}
 }
 
-// undeclaredRules is each request of d the declaration takes and plan
-// refuses, and how many requests were asked.
-func undeclaredRules(d format.Descriptor, plan func(map[string]string) error) ([]string, int) {
-	contexts := requestsAround(d)
+// undeclaredRules is each request of d, one setting beside each of contexts,
+// the declaration takes and plan refuses, and how many requests were asked.
+func undeclaredRules(d format.Descriptor, contexts []map[string]string, plan func(map[string]string) error) ([]string, int) {
 	asked := 0
 	var found []string
 	for _, p := range d.Properties {
@@ -121,8 +133,8 @@ func undeclaredRules(d format.Descriptor, plan func(map[string]string) error) ([
 }
 
 // requestsAround is the defaults with zero, one or two choices or switches
-// changed, each one the declaration and the generator both take.
-func requestsAround(d format.Descriptor) []map[string]string {
+// changed, each one the declaration and the generator, asked by plan, both take.
+func requestsAround(d format.Descriptor, plan func(map[string]string) error) []map[string]string {
 	type change struct{ name, value string }
 	var singles []change
 	for _, p := range d.Properties {
@@ -142,7 +154,6 @@ func requestsAround(d format.Descriptor) []map[string]string {
 			}
 		}
 	}
-	plan := plannedBy(d)
 	return slices.DeleteFunc(all, func(props map[string]string) bool {
 		return len(d.CheckEachProperty(props)) > 0 || plan(props) != nil
 	})

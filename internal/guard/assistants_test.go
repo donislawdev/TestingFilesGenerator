@@ -301,7 +301,9 @@ func TestTheServerCommandSaysWhatItIsToAPersonWhoTypesIt(t *testing.T) {
 func TestTwoProgramsChangingThePermissionLoseNothing(t *testing.T) {
 	store := assistants.At(filepath.Join(t.TempDir(), "settings", "assistants.json"))
 	base := t.TempDir()
-	const programs, each = 8, 10
+	// Every change waits for its turn, and on Windows a turn is a sleep of the
+	// system's clock: ten changes a program took 23 s there on 2026-12-25.
+	const programs, each = 8, 4
 	var all sync.WaitGroup
 	// The server of an app reads the file all the while.
 	reading, enough := context.WithCancel(t.Context())

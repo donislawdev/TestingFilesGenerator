@@ -7,7 +7,11 @@
 // read whatever the build, while the one line that turns them into a toolkit
 // resource stays behind the tag.
 //
-// The picture itself is drawn by tools/appicon.py from shapes, so there is no
+// The picture is a file with our three chickpeas on it and a torn file behind
+// it: this program makes test files and breaks them. The files here kept the
+// name of the chickpeas, because released packages link to it.
+//
+// It is drawn by tools/appicon.py from shapes, so there is no
 // artwork anybody else made anywhere in this repository and nothing to
 // attribute. See docs/LICENSING.md.
 package icon

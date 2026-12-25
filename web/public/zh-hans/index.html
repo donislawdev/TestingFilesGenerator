@@ -67,7 +67,8 @@
 <meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Testing Files Generator - 精确大小的真实测试文件，并附带说明系统应如何响应每个文件的清单">
 <meta name="theme-color" content="#131417">
-<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="256x256">
 <link rel="apple-touch-icon" href="/assets/icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">
@@ -87,6 +88,26 @@
   "softwareHelp": "https:\/\/github.com\/donislawdev\/TestingFilesGenerator",
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "isAccessibleForFree": true,
+  "featureList": [
+    "精确大小 - 要 10485761 字节，得到的就正好是这么多。",
+    "46 种真实格式 - PDF、DOCX、PNG、ZIP、MP4、DICOM、Parquet 等，每个文件都能在对应的软件中打开。",
+    "每种格式都可设置 - 一共 293 项设置：页数、像素、行数、JPEG 质量、PDF 密码和表单、压缩包里的内容。",
+    "故意损坏文件 - 被截断、被覆盖、末尾带垃圾数据，或者 PDF 的某一部分损坏。",
+    "从预设开始 - 现成的文件组，适用于大小限制、上传表单、文件名、文本编码、PDF 和表格导入。",
+    "帮助你的 AI 助手 (MCP) - 在你允许之后，Claude、Copilot、Codex 等可以通过本地 MCP 服务器替你生成文件。",
+    "测试你的 API - 为 curl、Postman、Bruno、k6 和 JMeter 准备好的请求，会上传文件并检查响应。",
+    "围绕限制测试 - 少一个字节、正好等于限制、多一个字节。",
+    "说明应该发生什么 - 每次运行的清单都会说明你的系统应该接受哪些文件、拒绝哪些文件。",
+    "尝试棘手的文件名 - 空格、表情符号、其他文字、超长的名称，以及伪装成另一个文件的名称。",
+    "一个配方装下整套测试文件 - 提交一个小小的 YAML 文件，而不是文件本身。配方和种子相同，在任何机器上字节都相同。",
+    "适合测试和 CI - 支持 pytest、Playwright、Vitest、Docker 和 GitHub Actions，带有退出码和 JSON 输出。",
+    "超大文件，或成千上万个小文件 - 一次运行就能生成一个 20 GB 的日志，或 10,000 个格式和大小各不相同的文件。",
+    "缩小照片 - 小于你设定的大小，或者在看不出差别的前提下尽可能小。原图保持不变。",
+    "检查你已有的文件 - 查找重复文件、比较校验和，并查看压缩包能否安全解压。",
+    "窗口或命令行 - 两者生成的文件相同。窗口支持 19 种语言，还能把你的设置复制成命令。",
+    "运行后检查和清理 - tfg verify 会列出每个被改动或丢失的文件，tfg cleanup 只删除它生成的文件。",
+    "离线且免费 - 没有账号，没有遥测，基于 GPL-3.0 开源。"
+  ],
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -191,6 +212,85 @@
       <p class="fact-label">个对外连接，无账号、无遥测、无更新检查</p>
     </li>
 </ul>
+
+<section class="section" id="features">
+  <p class="eyebrow">功能</p>
+  <h2>它能做什么</h2>
+  <ul class="cards">
+  <li class="card">
+    <h3 class="card-title"><a href="/zh-hans/create-file-exact-size/">精确大小</a></h3>
+    <p class="muted">要 10485761 字节，得到的就正好是这么多。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/zh-hans/formats/">46 种真实格式</a></h3>
+    <p class="muted">PDF、DOCX、PNG、ZIP、MP4、DICOM、Parquet 等，每个文件都能在对应的软件中打开。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/zh-hans/formats/">每种格式都可设置</a></h3>
+    <p class="muted">一共 293 项设置：页数、像素、行数、JPEG 质量、PDF 密码和表单、压缩包里的内容。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/zh-hans/corrupt-test-files/">故意损坏文件</a></h3>
+    <p class="muted">被截断、被覆盖、末尾带垃圾数据，或者 PDF 的某一部分损坏。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/zh-hans/presets/">从预设开始</a></h3>
+    <p class="muted">现成的文件组，适用于大小限制、上传表单、文件名、文本编码、PDF 和表格导入。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/zh-hans/mcp-server-for-testing/">帮助你的 AI 助手 (MCP)</a></h3>
+    <p class="muted">在你允许之后，Claude、Copilot、Codex 等可以通过本地 MCP 服务器替你生成文件。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/zh-hans/tools/">测试你的 API</a></h3>
+    <p class="muted">为 curl、Postman、Bruno、k6 和 JMeter 准备好的请求，会上传文件并检查响应。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/zh-hans/file-upload-test-cases/">围绕限制测试</a></h3>
+    <p class="muted">少一个字节、正好等于限制、多一个字节。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/zh-hans/docs/">说明应该发生什么</a></h3>
+    <p class="muted">每次运行的清单都会说明你的系统应该接受哪些文件、拒绝哪些文件。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/zh-hans/presets/">尝试棘手的文件名</a></h3>
+    <p class="muted">空格、表情符号、其他文字、超长的名称，以及伪装成另一个文件的名称。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/zh-hans/docs/">一个配方装下整套测试文件</a></h3>
+    <p class="muted">提交一个小小的 YAML 文件，而不是文件本身。配方和种子相同，在任何机器上字节都相同。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/zh-hans/test-files-in-ci/">适合测试和 CI</a></h3>
+    <p class="muted">支持 pytest、Playwright、Vitest、Docker 和 GitHub Actions，带有退出码和 JSON 输出。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">超大文件，或成千上万个小文件</h3>
+    <p class="muted">一次运行就能生成一个 20 GB 的日志，或 10,000 个格式和大小各不相同的文件。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/zh-hans/tools/">缩小照片</a></h3>
+    <p class="muted">小于你设定的大小，或者在看不出差别的前提下尽可能小。原图保持不变。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/zh-hans/tools/">检查你已有的文件</a></h3>
+    <p class="muted">查找重复文件、比较校验和，并查看压缩包能否安全解压。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">窗口或命令行</h3>
+    <p class="muted">两者生成的文件相同。窗口支持 19 种语言，还能把你的设置复制成命令。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">运行后检查和清理</h3>
+    <p class="muted">tfg verify 会列出每个被改动或丢失的文件，tfg cleanup 只删除它生成的文件。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">离线且免费</h3>
+    <p class="muted">没有账号，没有遥测，基于 GPL-3.0 开源。</p>
+  </li>
+</ul>
+</section>
 
 <section class="section" id="problem">
   <p class="eyebrow">问题所在</p>
@@ -344,42 +444,11 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">你将得到什么</p>
-  <h2>为无人值守的测试套件而生</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">精确大小，精确到字节</p>
-      <p class="muted">请求 10485761 字节，就得到恰好这么多。格式无法达到的大小会得到带原因的错误，绝不会得到大小错误的文件。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">46 种真实格式</p>
-      <p class="muted">不是带扩展名的填充零。生成的 PNG 能在图片查看器中打开，DOCX 能在 Word 中打开，ZIP 能解压。每种格式在发布前都经过独立读取器验证。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">本身就是测试依据的清单</p>
-      <p class="muted">路径、大小、SHA-256、格式、种子、工具版本，以及你的系统应该如何处理该文件。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">可复现</p>
-      <p class="muted">配方和种子相同，字节就相同，在任何机器上都一样。提交一个小小的 YAML 配方，而不是庞大的二进制 fixture。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">两种界面，一个引擎</p>
-      <p class="muted">一个为 CI 打造的命令行，和一个用于探索性测试的桌面窗口。两者都不是对方的缩水版，并且有测试逐项对比它们的功能。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">完全离线</p>
-      <p class="muted">没有账号，没有云，没有遥测，没有更新检查。命令行二进制文件里根本没有编译进网络栈。</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">下载</p>
   <h2>选择适合你系统的版本</h2>
   <p>
-    解压压缩包后运行即可。<code>tfg</code> 是命令行，<code>tfg-gui</code> 是桌面窗口。没有安装程序，也无需向你的机器添加任何东西。
+    解压压缩包后运行即可。<code>tfg</code> 是命令行，<code>tfg-gui</code> 是桌面窗口。无需安装。如果你更喜欢安装程序，Windows 有一个 <code>.msi</code>，它会把窗口加入开始菜单，并把 <code>tfg</code> 加入 <code>PATH</code>。
   </p>
   <div class="tablewrap">
 <table class="data">

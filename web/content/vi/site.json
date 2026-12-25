@@ -381,6 +381,98 @@
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "thời điểm theo UTC như `2026-08-01T12:00:00Z`",
     "a day such as `2027-01-04`": "ngày như `2027-01-04`"
   },
+  "features": [
+    {
+      "id": "exact-size",
+      "title": "Kích thước chính xác",
+      "text": "Yêu cầu 10485761 byte và nhận đúng chừng đó."
+    },
+    {
+      "id": "formats",
+      "title": "{{ .Facts.FormatCount }} định dạng thật",
+      "text": "PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet và nhiều loại khác, mỗi tệp mở được trong chương trình của nó."
+    },
+    {
+      "id": "settings",
+      "title": "Thiết lập cho từng định dạng",
+      "text": "Tổng cộng {{ .Facts.SettingCount }} thiết lập: số trang, số pixel, số hàng, chất lượng JPEG, mật khẩu và biểu mẫu PDF, nội dung của tệp nén."
+    },
+    {
+      "id": "damage",
+      "title": "Cố ý làm hỏng tệp",
+      "text": "Bị cắt cụt, bị ghi đè, có dữ liệu rác ở cuối, hoặc có một phần của PDF bị hỏng."
+    },
+    {
+      "id": "presets",
+      "title": "Bắt đầu từ một preset",
+      "text": "Bộ tệp dựng sẵn cho giới hạn kích thước, biểu mẫu tải lên, tên tệp, mã hóa văn bản, PDF và nhập bảng."
+    },
+    {
+      "id": "assistants",
+      "title": "Hỗ trợ trợ lý AI của bạn (MCP)",
+      "text": "Claude, Copilot, Codex và các trợ lý khác có thể tạo tệp cho bạn qua một máy chủ MCP cục bộ, khi bạn cho phép."
+    },
+    {
+      "id": "api",
+      "title": "Kiểm thử API của bạn",
+      "text": "Yêu cầu dựng sẵn cho curl, Postman, Bruno, k6 và JMeter để tải tệp lên và kiểm tra câu trả lời."
+    },
+    {
+      "id": "limits",
+      "title": "Kiểm thử quanh một giới hạn",
+      "text": "Ít hơn một byte, đúng giới hạn và nhiều hơn một byte."
+    },
+    {
+      "id": "outcome",
+      "title": "Nói rõ điều gì phải xảy ra",
+      "text": "Manifest của mỗi lần chạy cho biết hệ thống của bạn cần chấp nhận tệp nào và từ chối tệp nào."
+    },
+    {
+      "id": "names",
+      "title": "Thử những tên tệp khó",
+      "text": "Khoảng trắng, emoji, bảng chữ cái khác, tên rất dài và tên giả làm một tệp khác."
+    },
+    {
+      "id": "recipe",
+      "title": "Cả bộ kiểm thử trong một công thức",
+      "text": "Hãy commit một tệp YAML nhỏ thay cho các tệp. Cùng công thức và cùng seed cho ra cùng các byte trên mọi máy."
+    },
+    {
+      "id": "ci",
+      "title": "Hợp với kiểm thử và CI",
+      "text": "pytest, Playwright, Vitest, Docker và GitHub Actions, có mã thoát và đầu ra JSON."
+    },
+    {
+      "id": "many",
+      "title": "Tệp khổng lồ, hoặc hàng nghìn tệp nhỏ",
+      "text": "Một tệp log 20 GB, hoặc 10.000 tệp với nhiều định dạng và kích thước trong một lần chạy."
+    },
+    {
+      "id": "photos",
+      "title": "Thu nhỏ ảnh",
+      "text": "Dưới kích thước bạn đặt, hoặc nhỏ nhất có thể mà không thấy khác biệt. Ảnh gốc vẫn giữ nguyên."
+    },
+    {
+      "id": "own-files",
+      "title": "Kiểm tra những tệp bạn đã có",
+      "text": "Tìm tệp trùng lặp, so sánh mã kiểm tra và xem một tệp nén có an toàn để giải nén không."
+    },
+    {
+      "id": "window",
+      "title": "Cửa sổ hoặc dòng lệnh",
+      "text": "Cả hai tạo ra những tệp giống nhau. Cửa sổ có {{ .Facts.WindowLanguages }} ngôn ngữ và sao chép được lệnh cho những gì bạn đã thiết lập."
+    },
+    {
+      "id": "after",
+      "title": "Kiểm tra và dọn dẹp sau khi chạy",
+      "text": "tfg verify nêu tên từng tệp đã thay đổi hoặc bị mất, còn tfg cleanup chỉ xóa những tệp mà nó đã tạo."
+    },
+    {
+      "id": "offline",
+      "title": "Ngoại tuyến và miễn phí",
+      "text": "Không tài khoản, không telemetry, mã nguồn mở theo giấy phép GPL-3.0."
+    }
+  ],
   "faq": [
     {
       "q": "Điều này khác gì dd, fsutil hay truncate?",
@@ -432,7 +524,7 @@
     },
     {
       "q": "Tôi có phải cài gì không?",
-      "a": "Không. Tải kho lưu trữ cho hệ thống của bạn, giải nén và chạy bản nhị phân. Không có trình cài đặt, không có runtime cần thêm và không có phụ thuộc cần giải quyết. Nếu bạn có Go, một lệnh go install duy nhất cũng được.",
+      "a": "Không. Tải kho lưu trữ cho hệ thống của bạn, giải nén và chạy bản nhị phân. Không có runtime cần thêm và không có phụ thuộc cần giải quyết. Nếu bạn thích dùng trình cài đặt, có tệp .msi cho Windows. Nếu bạn có Go, một lệnh go install duy nhất cũng được.",
       "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
     },
     {

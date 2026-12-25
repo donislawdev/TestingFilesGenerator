@@ -33,6 +33,12 @@
     </li>
 </ul>
 
+<section class="section" id="features">
+  <p class="eyebrow">Özellikler</p>
+  <h2>Neler yapabilir</h2>
+  {{ template "featuresList" . }}
+</section>
+
 <section class="section" id="problem">
   <p class="eyebrow">Sorun</p>
   <h2>Bir test dosyası yapmak kolay. Doğru bini yapmak sıkıcı kısım</h2>
@@ -147,43 +153,14 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">Neler elde edersiniz</p>
-  <h2>Gözetimsiz çalışan bir test takımı için yapıldı</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">Tam boyut, bayta kadar</p>
-      <p class="muted">10485761 bayt isteyin ve tam olarak onu alın. Bir biçimin ulaşamayacağı boyut nedeni olan bir hatadır, asla yanlış boyutta bir dosya değil.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">{{ .Facts.FormatCount }} gerçek biçim</p>
-      <p class="muted">Uzantılı dolgu sıfırları değil. Üretilmiş bir PNG resim görüntüleyicide, bir DOCX Word'de açılır, bir ZIP çıkarılır. Her biri yayımlanmadan önce bağımsız okuyucularla doğrulanır.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Test oracle'ı olan bir manifest</p>
-      <p class="muted">Yol, boyut, SHA-256, biçim, seed, araç sürümü - ve sisteminizin dosyayla ne yapması gerektiği.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Tekrarlanabilir</p>
-      <p class="muted">Aynı tarif ve aynı seed, aynı baytlar, her makinede. Büyük ikili fixture'lar yerine küçük bir YAML tarifini commit edin.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">İki arayüz, tek motor</p>
-      <p class="muted">CI için yapılmış bir komut satırı ve keşif amaçlı testler için bir masaüstü penceresi. Hiçbiri diğerinin kırpılmış sürümü değildir ve bir test ikisini yetenek yetenek karşılaştırır.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Tamamen çevrimdışı</p>
-      <p class="muted">Hesap yok, bulut yok, telemetri yok, güncelleme denetimi yok. Komut satırı ikilisinin içine hiç ağ yığını derlenmemiştir.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">İndirme</p>
   <h2>Sisteminiz için derlemeyi seçin</h2>
   <p>
     Arşivi açın ve çalıştırın. <code>tfg</code> komut satırı, <code>tfg-gui</code> masaüstü
-    penceresidir. Yükleyici yok ve makinenize eklenecek hiçbir şey yok.
+    penceresidir. Hiçbir şey kurmanız gerekmez. Yükleyici tercih ederseniz Windows için pencereyi
+    Başlat menüsüne, <code>tfg</code> komutunu da <code>PATH</code> değişkenine ekleyen bir
+    <code>.msi</code> var.
   </p>
   {{ template "downloadsTable" . }}
   <div class="note">

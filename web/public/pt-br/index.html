@@ -67,7 +67,8 @@
 <meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Testing Files Generator - arquivos de teste reais no tamanho exato, com um manifesto que diz como seu sistema deve reagir a cada um">
 <meta name="theme-color" content="#131417">
-<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="256x256">
 <link rel="apple-touch-icon" href="/assets/icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">
@@ -87,6 +88,26 @@
   "softwareHelp": "https:\/\/github.com\/donislawdev\/TestingFilesGenerator",
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "isAccessibleForFree": true,
+  "featureList": [
+    "Um tamanho exato - Peça 10485761 bytes e receba exatamente isso.",
+    "46 formatos reais - PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet e outros, e cada arquivo abre no seu próprio programa.",
+    "Configurações para cada formato - 293 configurações no total: páginas, pixels, linhas, qualidade do JPEG, senhas e formulários de PDF, o conteúdo de um arquivo compactado.",
+    "Arquivos danificados de propósito - Cortados, sobrescritos, com lixo no final ou com uma parte de um PDF danificada.",
+    "Comece por um preset - Conjuntos prontos para limites de tamanho, formulários de upload, nomes de arquivo, codificações de texto, PDFs e importação de tabelas.",
+    "Ajude seu assistente de IA (MCP) - Claude, Copilot, Codex e outros criam os arquivos para você por um servidor MCP local, assim que você permitir.",
+    "Teste sua API - Requisições prontas para curl, Postman, Bruno, k6 e JMeter que enviam os arquivos e conferem as respostas.",
+    "Teste em torno de um limite - Um byte abaixo, o próprio limite e um byte acima.",
+    "Diga o que deve acontecer - O manifesto de cada execução diz quais arquivos seu sistema deve aceitar e quais deve rejeitar.",
+    "Experimente nomes de arquivo difíceis - Espaços, emojis, outros alfabetos, nomes muito longos e nomes que fingem ser outro arquivo.",
+    "Um conjunto de testes inteiro em uma receita - Versione um pequeno arquivo YAML em vez dos arquivos. A mesma receita e o mesmo seed geram os mesmos bytes em qualquer máquina.",
+    "Encaixa nos testes e na CI - pytest, Playwright, Vitest, Docker e GitHub Actions, com códigos de saída e saída em JSON.",
+    "Arquivos enormes ou milhares de pequenos - Um log de 20 GB ou 10.000 arquivos de formatos e tamanhos diferentes em uma única execução.",
+    "Reduza fotos - Abaixo do tamanho que você definir, ou o menor possível sem diferença visível. Os originais ficam como estão.",
+    "Verifique arquivos que você já tem - Encontre duplicados, compare checksums e veja se é seguro descompactar um arquivo.",
+    "Janela ou linha de comando - As duas criam os mesmos arquivos. A janela fala 19 idiomas e copia o comando do que você configurou.",
+    "Confira e limpe depois de uma execução - tfg verify aponta cada arquivo que mudou ou sumiu, e tfg cleanup remove os arquivos que ele criou e nada mais.",
+    "Offline e grátis - Sem conta, sem telemetria, código aberto sob a GPL-3.0."
+  ],
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -194,6 +215,85 @@
       <p class="fact-label">conexões para lugar nenhum - sem conta, sem telemetria, sem verificação de atualizações</p>
     </li>
 </ul>
+
+<section class="section" id="features">
+  <p class="eyebrow">Recursos</p>
+  <h2>O que ele faz</h2>
+  <ul class="cards">
+  <li class="card">
+    <h3 class="card-title"><a href="/pt-br/criar-arquivo-de-tamanho-exato/">Um tamanho exato</a></h3>
+    <p class="muted">Peça 10485761 bytes e receba exatamente isso.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pt-br/formatos/">46 formatos reais</a></h3>
+    <p class="muted">PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet e outros, e cada arquivo abre no seu próprio programa.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pt-br/formatos/">Configurações para cada formato</a></h3>
+    <p class="muted">293 configurações no total: páginas, pixels, linhas, qualidade do JPEG, senhas e formulários de PDF, o conteúdo de um arquivo compactado.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pt-br/arquivos-de-teste-corrompidos/">Arquivos danificados de propósito</a></h3>
+    <p class="muted">Cortados, sobrescritos, com lixo no final ou com uma parte de um PDF danificada.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pt-br/presets/">Comece por um preset</a></h3>
+    <p class="muted">Conjuntos prontos para limites de tamanho, formulários de upload, nomes de arquivo, codificações de texto, PDFs e importação de tabelas.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pt-br/servidor-mcp-para-testes/">Ajude seu assistente de IA (MCP)</a></h3>
+    <p class="muted">Claude, Copilot, Codex e outros criam os arquivos para você por um servidor MCP local, assim que você permitir.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pt-br/ferramentas/">Teste sua API</a></h3>
+    <p class="muted">Requisições prontas para curl, Postman, Bruno, k6 e JMeter que enviam os arquivos e conferem as respostas.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pt-br/casos-de-teste-de-upload-de-arquivos/">Teste em torno de um limite</a></h3>
+    <p class="muted">Um byte abaixo, o próprio limite e um byte acima.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pt-br/documentacao/">Diga o que deve acontecer</a></h3>
+    <p class="muted">O manifesto de cada execução diz quais arquivos seu sistema deve aceitar e quais deve rejeitar.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pt-br/presets/">Experimente nomes de arquivo difíceis</a></h3>
+    <p class="muted">Espaços, emojis, outros alfabetos, nomes muito longos e nomes que fingem ser outro arquivo.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pt-br/documentacao/">Um conjunto de testes inteiro em uma receita</a></h3>
+    <p class="muted">Versione um pequeno arquivo YAML em vez dos arquivos. A mesma receita e o mesmo seed geram os mesmos bytes em qualquer máquina.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pt-br/arquivos-de-teste-no-ci/">Encaixa nos testes e na CI</a></h3>
+    <p class="muted">pytest, Playwright, Vitest, Docker e GitHub Actions, com códigos de saída e saída em JSON.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Arquivos enormes ou milhares de pequenos</h3>
+    <p class="muted">Um log de 20 GB ou 10.000 arquivos de formatos e tamanhos diferentes em uma única execução.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pt-br/ferramentas/">Reduza fotos</a></h3>
+    <p class="muted">Abaixo do tamanho que você definir, ou o menor possível sem diferença visível. Os originais ficam como estão.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/pt-br/ferramentas/">Verifique arquivos que você já tem</a></h3>
+    <p class="muted">Encontre duplicados, compare checksums e veja se é seguro descompactar um arquivo.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Janela ou linha de comando</h3>
+    <p class="muted">As duas criam os mesmos arquivos. A janela fala 19 idiomas e copia o comando do que você configurou.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Confira e limpe depois de uma execução</h3>
+    <p class="muted">tfg verify aponta cada arquivo que mudou ou sumiu, e tfg cleanup remove os arquivos que ele criou e nada mais.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Offline e grátis</h3>
+    <p class="muted">Sem conta, sem telemetria, código aberto sob a GPL-3.0.</p>
+  </li>
+</ul>
+</section>
 
 <section class="section" id="problem">
   <p class="eyebrow">O problema</p>
@@ -358,43 +458,14 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">O que você recebe</p>
-  <h2>Feito para uma suíte que roda sem supervisão</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">Tamanho exato, ao byte</p>
-      <p class="muted">Peça 10485761 bytes e receba exatamente isso. Um tamanho que um formato não alcança é um erro com um motivo, nunca um arquivo de tamanho errado.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">46 formatos reais</p>
-      <p class="muted">Não são zeros de preenchimento com uma extensão. Um PNG gerado abre em um visualizador de imagens, um DOCX abre no Word, um ZIP extrai. Cada um é verificado com leitores independentes antes de ser liberado.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Um manifesto que é um oráculo de teste</p>
-      <p class="muted">Caminho, tamanho, SHA-256, formato, seed, versão da ferramenta - e o que seu sistema deve fazer com o arquivo.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Reproduzível</p>
-      <p class="muted">Mesma receita e mesmo seed, mesmos bytes, em qualquer máquina. Versione uma pequena receita YAML em vez de fixtures binárias grandes.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Duas interfaces, um motor</p>
-      <p class="muted">Uma linha de comando feita para CI e uma janela de desktop para testes exploratórios. Nenhuma é uma versão reduzida da outra, e um teste compara as duas capacidade por capacidade.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Totalmente offline</p>
-      <p class="muted">Sem conta, sem nuvem, sem telemetria, sem verificação de atualizações. O binário da linha de comando não tem nenhuma pilha de rede compilada nele.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">Download</p>
   <h2>Escolha a versão para o seu sistema</h2>
   <p>
-    Descompacte o arquivo e execute. <code>tfg</code> é a linha de comando e <code>tfg-gui</code> é a
-    janela de desktop. Não há instalador e nada para adicionar à sua máquina.
+    Descompacte o arquivo e execute. <code>tfg</code> é a linha de comando e <code>tfg-gui</code> é
+    a janela de desktop. Não é preciso instalar nada. Se você preferir um instalador, há um
+    <code>.msi</code> para Windows que adiciona a janela ao menu Iniciar e o <code>tfg</code> ao
+    <code>PATH</code>.
   </p>
   <div class="tablewrap">
 <table class="data">

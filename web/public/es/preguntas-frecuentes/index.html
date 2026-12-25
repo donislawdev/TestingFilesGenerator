@@ -67,7 +67,8 @@
 <meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Testing Files Generator - archivos de prueba reales al tamaño exacto, con un manifiesto que dice cómo debe reaccionar tu sistema a cada uno">
 <meta name="theme-color" content="#131417">
-<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="256x256">
 <link rel="apple-touch-icon" href="/assets/icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">
@@ -228,7 +229,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
   <details class="qa">
     <summary><h2>¿Tengo que instalar algo?</h2></summary>
     <div class="qa-body">
-      <p>No. Descarga el archivo de tu sistema, descomprímelo y ejecuta el binario. No hay instalador, ni entorno de ejecución que añadir, ni dependencia que resolver. Si tienes Go, también sirve un único comando go install.</p>
+      <p>No. Descarga el archivo de tu sistema, descomprímelo y ejecuta el binario. No hay entorno de ejecución que añadir ni dependencia que resolver. Si prefieres un instalador, hay un .msi para Windows. Si tienes Go, también sirve un único comando go install.</p>
       <pre><code>go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest</code></pre>
     </div>
   </details>
@@ -302,7 +303,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "¿Tengo que instalar algo?",
-      "acceptedAnswer": { "@type": "Answer", "text": "No. Descarga el archivo de tu sistema, descomprímelo y ejecuta el binario. No hay instalador, ni entorno de ejecución que añadir, ni dependencia que resolver. Si tienes Go, también sirve un único comando go install." }
+      "acceptedAnswer": { "@type": "Answer", "text": "No. Descarga el archivo de tu sistema, descomprímelo y ejecuta el binario. No hay entorno de ejecución que añadir ni dependencia que resolver. Si prefieres un instalador, hay un .msi para Windows. Si tienes Go, también sirve un único comando go install." }
     },
     {
       "@type": "Question",

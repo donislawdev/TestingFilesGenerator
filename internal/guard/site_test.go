@@ -130,24 +130,29 @@ func factsFromTheProgram(t *testing.T) site.Facts {
 		Damages:   damagesTheProgramHas(),
 		Samples:   samplesFromTheRecipe(t),
 		Tools:     toolsTheProgramHas(),
-		Presets:   presets,
+
+		WindowLanguages: windowLanguages(),
+
+		Presets: presets,
 		Docs: site.DocsFacts{Commands: docs, RecipeKeys: recipeKeyTexts(), Outcomes: recipe.Outcomes(),
 			Reasons: recipe.Reasons(), ManifestFields: manifestFieldsOf(), Recipes: recipes, Assistants: assistantFacts(t)},
 		Downloads: declaredDownloads(),
 		// Fixed on purpose. See the comment on the field.
 		Year: 2026,
-		Repo: "https://github.com/donislawdev/TestingFilesGenerator",
-		// The list of releases rather than whichever one is newest, since
-		// 2026-09-03. "latest" skips a prerelease, so a page offering to
-		// download a version it had just named would hand over a different one
-		// the moment a release candidate existed - and nothing here compares
-		// the two, because this guard compares the site against the CODE. The
-		// button names no version now and leads to the list, which is true
-		// whatever is published.
-		Releases: "https://github.com/donislawdev/TestingFilesGenerator/releases",
-		Issues:   "https://github.com/donislawdev/TestingFilesGenerator/issues",
-		Support:  "https://donislawdev.com/support/",
-		Origin:   siteOrigin,
+		Links: site.Links{
+			Repo: "https://github.com/donislawdev/TestingFilesGenerator",
+			// The list of releases rather than whichever one is newest, since
+			// 2026-09-03. "latest" skips a prerelease, so a page offering to
+			// download a version it had just named would hand over a different one
+			// the moment a release candidate existed - and nothing here compares
+			// the two, because this guard compares the site against the CODE. The
+			// button names no version now and leads to the list, which is true
+			// whatever is published.
+			Releases: "https://github.com/donislawdev/TestingFilesGenerator/releases",
+			Issues:   "https://github.com/donislawdev/TestingFilesGenerator/issues",
+			Support:  "https://donislawdev.com/support/",
+			Origin:   siteOrigin,
+		},
 	}
 }
 
@@ -208,6 +213,9 @@ func siteUnderTest(t *testing.T) site.Site {
 		Extra: map[string]string{
 			"assets/window.png": filepath.Join(repoRoot(t), ".github", "window.png"),
 			"assets/icon.png":   filepath.Join(repoRoot(t), "internal", "gui", "icon", "chickpea.png"),
+			// Every size drawn on its own, and the small ones are a plainer
+			// drawing. That is the one a browser tab shows.
+			"favicon.ico": filepath.Join(repoRoot(t), "internal", "gui", "icon", "chickpea.ico"),
 			// The screens of the desktop app page are the references the
 			// window guards render with the real toolkit, so a change to a
 			// screen is a change to the page and turns the site guard red.

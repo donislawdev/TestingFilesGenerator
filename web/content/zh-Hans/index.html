@@ -31,6 +31,12 @@
     </li>
 </ul>
 
+<section class="section" id="features">
+  <p class="eyebrow">功能</p>
+  <h2>它能做什么</h2>
+  {{ template "featuresList" . }}
+</section>
+
 <section class="section" id="problem">
   <p class="eyebrow">问题所在</p>
   <h2>做一个测试文件很容易，做出对的一千个才是麻烦所在</h2>
@@ -137,42 +143,11 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">你将得到什么</p>
-  <h2>为无人值守的测试套件而生</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">精确大小，精确到字节</p>
-      <p class="muted">请求 10485761 字节，就得到恰好这么多。格式无法达到的大小会得到带原因的错误，绝不会得到大小错误的文件。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">{{ .Facts.FormatCount }} 种真实格式</p>
-      <p class="muted">不是带扩展名的填充零。生成的 PNG 能在图片查看器中打开，DOCX 能在 Word 中打开，ZIP 能解压。每种格式在发布前都经过独立读取器验证。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">本身就是测试依据的清单</p>
-      <p class="muted">路径、大小、SHA-256、格式、种子、工具版本，以及你的系统应该如何处理该文件。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">可复现</p>
-      <p class="muted">配方和种子相同，字节就相同，在任何机器上都一样。提交一个小小的 YAML 配方，而不是庞大的二进制 fixture。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">两种界面，一个引擎</p>
-      <p class="muted">一个为 CI 打造的命令行，和一个用于探索性测试的桌面窗口。两者都不是对方的缩水版，并且有测试逐项对比它们的功能。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">完全离线</p>
-      <p class="muted">没有账号，没有云，没有遥测，没有更新检查。命令行二进制文件里根本没有编译进网络栈。</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">下载</p>
   <h2>选择适合你系统的版本</h2>
   <p>
-    解压压缩包后运行即可。<code>tfg</code> 是命令行，<code>tfg-gui</code> 是桌面窗口。没有安装程序，也无需向你的机器添加任何东西。
+    解压压缩包后运行即可。<code>tfg</code> 是命令行，<code>tfg-gui</code> 是桌面窗口。无需安装。如果你更喜欢安装程序，Windows 有一个 <code>.msi</code>，它会把窗口加入开始菜单，并把 <code>tfg</code> 加入 <code>PATH</code>。
   </p>
   {{ template "downloadsTable" . }}
   <div class="note">

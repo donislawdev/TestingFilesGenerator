@@ -237,7 +237,10 @@ def build(tags, race, cover):
     """Compile the guards once and return the binary and the tests it lists."""
     flags = ["-race"] if race else []
     if cover:
-        flags += ["-covermode=atomic", "-coverpkg=./internal/...,./cmd/..."]
+        # set counts nothing but whether a line ran, which is all the percentage
+        # needs, and it costs a third of atomic. Go takes only atomic beside
+        # -race, and refuses to build with anything else.
+        flags += ["-covermode=" + ("atomic" if race else "set"), "-coverpkg=./internal/...,./cmd/..."]
     exe = WORK.resolve() / ("guard.test.exe" if os.name == "nt" else "guard.test")
     subprocess.run(["go", "test", "-c", "-tags", tags, *flags, "-o", str(exe), "./" + PACKAGE + "/"], check=True)
     listed = subprocess.run([str(exe), "-test.list", ".*"], cwd=PACKAGE, check=True, capture_output=True, text=True, encoding="utf-8")

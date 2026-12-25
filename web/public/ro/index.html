@@ -67,7 +67,8 @@
 <meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Testing Files Generator - fișiere de test reale la dimensiunea exactă, cu un manifest care spune cum trebuie să reacționeze sistemul tău la fiecare">
 <meta name="theme-color" content="#131417">
-<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="256x256">
 <link rel="apple-touch-icon" href="/assets/icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">
@@ -87,6 +88,26 @@
   "softwareHelp": "https:\/\/github.com\/donislawdev\/TestingFilesGenerator",
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "isAccessibleForFree": true,
+  "featureList": [
+    "O dimensiune exactă - Cere 10485761 de octeți și primești exact atât.",
+    "46 de formate reale - PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet și altele, iar fiecare fișier se deschide în programul lui.",
+    "Setări pentru fiecare format - Setări în total: 293. Pagini, pixeli, rânduri, calitate JPEG, parole și formulare PDF, conținutul unei arhive.",
+    "Fișiere stricate intenționat - Trunchiate, suprascrise, cu date inutile la final sau cu o parte dintr-un PDF deteriorată.",
+    "Pornește de la o presetare - Seturi gata făcute pentru limite de dimensiune, formulare de încărcare, nume de fișiere, codificări de text, PDF-uri și import de tabele.",
+    "Ajută-ți asistentul AI (MCP) - Claude, Copilot, Codex și alții creează fișierele în locul tău printr-un server MCP local, după ce le permiți.",
+    "Testează-ți API-ul - Cereri gata făcute pentru curl, Postman, Bruno, k6 și JMeter, care încarcă fișierele și verifică răspunsurile.",
+    "Testează în jurul unei limite - Un octet sub ea, limita însăși și un octet peste.",
+    "Spune ce trebuie să se întâmple - Manifestul fiecărei rulări arată ce fișiere trebuie să accepte sistemul tău și pe care trebuie să le respingă.",
+    "Încearcă nume de fișiere dificile - Spații, emoji, alte alfabete, nume foarte lungi și nume care se dau drept alt fișier.",
+    "Un set întreg de teste într-o singură rețetă - Comite un fișier YAML mic în locul fișierelor. Aceeași rețetă și același seed dau aceiași octeți pe orice mașină.",
+    "Se potrivește în teste și CI - pytest, Playwright, Vitest, Docker și GitHub Actions, cu coduri de ieșire și rezultate în JSON.",
+    "Fișiere uriașe sau mii de fișiere mici - Un jurnal de 20 GB sau 10.000 de fișiere cu formate și dimensiuni diferite, într-o singură rulare.",
+    "Micșorează fotografii - Sub dimensiunea pe care o alegi sau cât se poate de mici fără o diferență vizibilă. Originalele rămân așa cum sunt.",
+    "Verifică fișierele pe care le ai deja - Găsește duplicate, compară sume de control și vezi dacă o arhivă poate fi dezarhivată în siguranță.",
+    "Fereastră sau linie de comandă - Ambele creează aceleași fișiere. Fereastra este disponibilă în mai multe limbi (19) și copiază comanda pentru ce ai setat.",
+    "Verifică și fă curat după o rulare - tfg verify numește fiecare fișier modificat sau dispărut, iar tfg cleanup șterge fișierele create și nimic altceva.",
+    "Offline și gratuit - Fără cont, fără telemetrie, cod deschis sub licența GPL-3.0."
+  ],
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -194,6 +215,85 @@
       <p class="fact-label">conexiuni către orice loc - fără cont, fără telemetrie, fără verificare de actualizări</p>
     </li>
 </ul>
+
+<section class="section" id="features">
+  <p class="eyebrow">Funcții</p>
+  <h2>Ce poate face</h2>
+  <ul class="cards">
+  <li class="card">
+    <h3 class="card-title"><a href="/ro/creare-fisier-de-dimensiune-exacta/">O dimensiune exactă</a></h3>
+    <p class="muted">Cere 10485761 de octeți și primești exact atât.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ro/formate/">46 de formate reale</a></h3>
+    <p class="muted">PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet și altele, iar fiecare fișier se deschide în programul lui.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ro/formate/">Setări pentru fiecare format</a></h3>
+    <p class="muted">Setări în total: 293. Pagini, pixeli, rânduri, calitate JPEG, parole și formulare PDF, conținutul unei arhive.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ro/fisiere-de-test-corupte/">Fișiere stricate intenționat</a></h3>
+    <p class="muted">Trunchiate, suprascrise, cu date inutile la final sau cu o parte dintr-un PDF deteriorată.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ro/presetari/">Pornește de la o presetare</a></h3>
+    <p class="muted">Seturi gata făcute pentru limite de dimensiune, formulare de încărcare, nume de fișiere, codificări de text, PDF-uri și import de tabele.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ro/server-mcp-pentru-testare/">Ajută-ți asistentul AI (MCP)</a></h3>
+    <p class="muted">Claude, Copilot, Codex și alții creează fișierele în locul tău printr-un server MCP local, după ce le permiți.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ro/instrumente/">Testează-ți API-ul</a></h3>
+    <p class="muted">Cereri gata făcute pentru curl, Postman, Bruno, k6 și JMeter, care încarcă fișierele și verifică răspunsurile.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ro/cazuri-de-test-incarcare-fisiere/">Testează în jurul unei limite</a></h3>
+    <p class="muted">Un octet sub ea, limita însăși și un octet peste.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ro/documentatie/">Spune ce trebuie să se întâmple</a></h3>
+    <p class="muted">Manifestul fiecărei rulări arată ce fișiere trebuie să accepte sistemul tău și pe care trebuie să le respingă.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ro/presetari/">Încearcă nume de fișiere dificile</a></h3>
+    <p class="muted">Spații, emoji, alte alfabete, nume foarte lungi și nume care se dau drept alt fișier.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ro/documentatie/">Un set întreg de teste într-o singură rețetă</a></h3>
+    <p class="muted">Comite un fișier YAML mic în locul fișierelor. Aceeași rețetă și același seed dau aceiași octeți pe orice mașină.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ro/fisiere-de-test-in-ci/">Se potrivește în teste și CI</a></h3>
+    <p class="muted">pytest, Playwright, Vitest, Docker și GitHub Actions, cu coduri de ieșire și rezultate în JSON.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Fișiere uriașe sau mii de fișiere mici</h3>
+    <p class="muted">Un jurnal de 20 GB sau 10.000 de fișiere cu formate și dimensiuni diferite, într-o singură rulare.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ro/instrumente/">Micșorează fotografii</a></h3>
+    <p class="muted">Sub dimensiunea pe care o alegi sau cât se poate de mici fără o diferență vizibilă. Originalele rămân așa cum sunt.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ro/instrumente/">Verifică fișierele pe care le ai deja</a></h3>
+    <p class="muted">Găsește duplicate, compară sume de control și vezi dacă o arhivă poate fi dezarhivată în siguranță.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Fereastră sau linie de comandă</h3>
+    <p class="muted">Ambele creează aceleași fișiere. Fereastra este disponibilă în mai multe limbi (19) și copiază comanda pentru ce ai setat.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Verifică și fă curat după o rulare</h3>
+    <p class="muted">tfg verify numește fiecare fișier modificat sau dispărut, iar tfg cleanup șterge fișierele create și nimic altceva.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Offline și gratuit</h3>
+    <p class="muted">Fără cont, fără telemetrie, cod deschis sub licența GPL-3.0.</p>
+  </li>
+</ul>
+</section>
 
 <section class="section" id="problem">
   <p class="eyebrow">Problema</p>
@@ -355,43 +455,14 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">Ce primești</p>
-  <h2>Construit pentru o suită care rulează nesupravegheată</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">Dimensiune exactă, la octet</p>
-      <p class="muted">Cere 10485761 de octeți și primești exact atât. O dimensiune pe care un format nu o poate atinge este o eroare cu un motiv, niciodată un fișier de dimensiune greșită.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">46 formate reale</p>
-      <p class="muted">Nu zerouri de umplutură cu o extensie. Un PNG generat se deschide într-un vizualizator de imagini, un DOCX se deschide în Word, un ZIP se extrage. Fiecare este verificat cu cititori independenți înainte de livrare.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Un manifest care este un oracol de test</p>
-      <p class="muted">Cale, dimensiune, SHA-256, format, seed, versiunea instrumentului - și ce trebuie să facă sistemul tău cu fișierul.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Reproductibil</p>
-      <p class="muted">Aceeași rețetă și același seed, aceiași octeți, pe orice mașină. Comite o rețetă YAML mică în loc de fixture-uri binare mari.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Două interfețe, un singur motor</p>
-      <p class="muted">O linie de comandă făcută pentru CI și o fereastră desktop pentru testarea exploratorie. Niciuna nu e o versiune redusă a celeilalte, iar un test le compară capacitate cu capacitate.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Complet offline</p>
-      <p class="muted">Fără cont, fără cloud, fără telemetrie, fără verificare de actualizări. Binarul liniei de comandă nu are compilat în el niciun stack de rețea.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">Descărcare</p>
   <h2>Alege versiunea pentru sistemul tău</h2>
   <p>
     Dezarhivează arhiva și rulează-o. <code>tfg</code> este linia de comandă și <code>tfg-gui</code>
-    este fereastra desktop. Nu există instalator și nimic de adăugat pe mașina ta.
+    este fereastra desktop. Nu trebuie să instalezi nimic. Dacă preferi un instalator, pentru
+    Windows există un <code>.msi</code> care adaugă fereastra în meniul Start și <code>tfg</code> în
+    <code>PATH</code>.
   </p>
   <div class="tablewrap">
 <table class="data">

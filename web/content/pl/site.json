@@ -371,6 +371,98 @@
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "chwila w UTC, np. `2026-08-01T12:00:00Z`",
     "a day such as `2027-01-04`": "dzień, np. `2027-01-04`"
   },
+  "features": [
+    {
+      "id": "exact-size",
+      "title": "Dokładny rozmiar",
+      "text": "Poproś o 10485761 bajtów i dostaniesz dokładnie tyle."
+    },
+    {
+      "id": "formats",
+      "title": "Prawdziwe pliki w {{ .Facts.FormatCount }} formatach",
+      "text": "PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet i inne, a każdy otwiera się w swoim programie."
+    },
+    {
+      "id": "settings",
+      "title": "Ustawienia każdego formatu",
+      "text": "Łącznie jest ich {{ .Facts.SettingCount }}: strony, piksele, wiersze, jakość JPEG, hasła i formularze w PDF, zawartość archiwum."
+    },
+    {
+      "id": "damage",
+      "title": "Pliki uszkodzone celowo",
+      "text": "Ucięte, nadpisane, ze śmieciami na końcu albo z jedną uszkodzoną częścią PDF."
+    },
+    {
+      "id": "presets",
+      "title": "Gotowe presety",
+      "text": "Zestawy do limitów rozmiaru, formularzy wysyłania, nazw plików, kodowań tekstu, plików PDF i importu tabel."
+    },
+    {
+      "id": "assistants",
+      "title": "Pomoc dla asystenta AI (MCP)",
+      "text": "Claude, Copilot, Codex i inne zrobią pliki za Ciebie przez lokalny serwer MCP, gdy im na to pozwolisz."
+    },
+    {
+      "id": "api",
+      "title": "Testy API",
+      "text": "Gotowe żądania dla curl, Postmana, Bruno, k6 i JMetera, które wysyłają pliki i sprawdzają odpowiedzi."
+    },
+    {
+      "id": "limits",
+      "title": "Testy wokół limitu",
+      "text": "Jeden bajt poniżej, sam limit i jeden bajt powyżej."
+    },
+    {
+      "id": "outcome",
+      "title": "Oczekiwany wynik",
+      "text": "Manifest każdego przebiegu mówi, które pliki system powinien przyjąć, a które odrzucić."
+    },
+    {
+      "id": "names",
+      "title": "Trudne nazwy plików",
+      "text": "Spacje, emoji, inne alfabety, bardzo długie nazwy i nazwy, które udają inny plik."
+    },
+    {
+      "id": "recipe",
+      "title": "Cały zestaw testowy w jednym przepisie",
+      "text": "Commituj mały plik YAML zamiast samych plików. Ten sam przepis i ziarno dają te same bajty na każdej maszynie."
+    },
+    {
+      "id": "ci",
+      "title": "Pasuje do testów i CI",
+      "text": "pytest, Playwright, Vitest, Docker i GitHub Actions, z kodami wyjścia i wynikiem w JSON."
+    },
+    {
+      "id": "many",
+      "title": "Ogromne pliki albo tysiące małych",
+      "text": "Jeden log 20 GB albo 10 000 plików w różnych formatach i rozmiarach w jednym przebiegu."
+    },
+    {
+      "id": "photos",
+      "title": "Zmniejszanie zdjęć",
+      "text": "Poniżej podanego rozmiaru albo tak małe, jak się da bez widocznej różnicy. Oryginały zostają bez zmian."
+    },
+    {
+      "id": "own-files",
+      "title": "Sprawdzanie plików, które już masz",
+      "text": "Znajdź duplikaty, porównaj sumy kontrolne i sprawdź, czy archiwum można bezpiecznie rozpakować."
+    },
+    {
+      "id": "window",
+      "title": "Okno albo wiersz poleceń",
+      "text": "Oba robią te same pliki. Okno działa w {{ .Facts.WindowLanguages }} językach i kopiuje komendę dla tego, co w nim ustawisz."
+    },
+    {
+      "id": "after",
+      "title": "Kontrola i sprzątanie po przebiegu",
+      "text": "tfg verify wymienia każdy plik, który się zmienił albo zniknął, a tfg cleanup usuwa pliki, które program zrobił, i nic więcej."
+    },
+    {
+      "id": "offline",
+      "title": "Offline i za darmo",
+      "text": "Bez konta, bez telemetrii, otwarty kod na licencji GPL-3.0."
+    }
+  ],
   "faq": [
     {
       "q": "Czym to się różni od dd, fsutil albo truncate?",
@@ -422,7 +514,7 @@
     },
     {
       "q": "Czy muszę cokolwiek instalować?",
-      "a": "Nie. Pobierz archiwum dla swojego systemu, rozpakuj i uruchom. Nie ma instalatora, nie trzeba dokładać środowiska uruchomieniowego ani rozwiązywać zależności. Jeśli masz Go, wystarczy jedno polecenie go install.",
+      "a": "Nie. Pobierz archiwum dla swojego systemu, rozpakuj i uruchom. Nie trzeba dokładać środowiska uruchomieniowego ani rozwiązywać zależności. Jeśli wolisz instalator, dla Windows jest plik .msi. Jeśli masz Go, wystarczy jedno polecenie go install.",
       "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
     },
     {

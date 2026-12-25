@@ -34,6 +34,12 @@
     </li>
 </ul>
 
+<section class="section" id="features">
+  <p class="eyebrow">Fitur</p>
+  <h2>Apa yang bisa dilakukan</h2>
+  {{ template "featuresList" . }}
+</section>
+
 <section class="section" id="problem">
   <p class="eyebrow">Masalahnya</p>
   <h2>Membuat satu file uji itu mudah. Membuat seribu yang tepat adalah bagian yang membosankan</h2>
@@ -149,43 +155,14 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">Yang Anda dapatkan</p>
-  <h2>Dibuat untuk suite yang berjalan tanpa pengawasan</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">Ukuran tepat, sampai ke byte</p>
-      <p class="muted">Minta 10485761 byte dan dapatkan persis itu. Ukuran yang tidak dapat dicapai format adalah galat dengan alasan, tidak pernah file berukuran salah.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">{{ .Facts.FormatCount }} format asli</p>
-      <p class="muted">Bukan nol pengisi dengan ekstensi. PNG yang dihasilkan terbuka di penampil gambar, DOCX terbuka di Word, ZIP bisa diekstrak. Masing-masing diperiksa dengan pembaca independen sebelum dirilis.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Manifes yang menjadi oracle pengujian</p>
-      <p class="muted">Path, ukuran, SHA-256, format, seed, versi alat - dan apa yang harus dilakukan sistem Anda terhadap file itu.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Dapat direproduksi</p>
-      <p class="muted">Resep dan seed yang sama, byte yang sama, di mesin mana pun. Commit resep YAML kecil alih-alih fixture biner besar.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Dua antarmuka, satu mesin</p>
-      <p class="muted">Baris perintah yang dibuat untuk CI dan jendela desktop untuk pengujian eksploratif. Tidak ada yang merupakan versi terpangkas dari yang lain, dan sebuah pengujian membandingkannya kemampuan demi kemampuan.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Sepenuhnya offline</p>
-      <p class="muted">Tanpa akun, tanpa cloud, tanpa telemetri, tanpa pemeriksaan pembaruan. Biner baris perintah sama sekali tidak memiliki stack jaringan yang dikompilasi di dalamnya.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">Unduh</p>
   <h2>Pilih build untuk sistem Anda</h2>
   <p>
-    Ekstrak arsip dan jalankan. <code>tfg</code> adalah baris perintah dan <code>tfg-gui</code> adalah
-    jendela desktop. Tidak ada installer dan tidak ada yang perlu ditambahkan ke mesin Anda.
+    Ekstrak arsip dan jalankan. <code>tfg</code> adalah baris perintah dan <code>tfg-gui</code>
+    adalah jendela desktop. Anda tidak perlu memasang apa pun. Bila lebih suka memakai installer,
+    tersedia <code>.msi</code> untuk Windows yang menambahkan jendelanya ke menu Start dan
+    <code>tfg</code> ke <code>PATH</code>.
   </p>
   {{ template "downloadsTable" . }}
   <div class="note">

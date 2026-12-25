@@ -67,7 +67,8 @@
 <meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Testing Files Generator - सटीक आकार की असली टेस्ट फ़ाइलें, और एक मैनिफ़ेस्ट जो बताता है कि आपके सिस्टम को हर फ़ाइल पर क्या प्रतिक्रिया देनी चाहिए">
 <meta name="theme-color" content="#131417">
-<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="256x256">
 <link rel="apple-touch-icon" href="/assets/icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">
@@ -87,6 +88,26 @@
   "softwareHelp": "https:\/\/github.com\/donislawdev\/TestingFilesGenerator",
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "isAccessibleForFree": true,
+  "featureList": [
+    "सटीक आकार - 10485761 बाइट माँगें और ठीक उतना ही पाएँ।",
+    "46 असली फ़ॉर्मैट - PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet और अन्य, और हर फ़ाइल अपने प्रोग्राम में खुलती है।",
+    "हर फ़ॉर्मैट की सेटिंग - कुल 293 सेटिंग: पेज, पिक्सेल, पंक्तियाँ, JPEG की क्वालिटी, PDF के पासवर्ड और फ़ॉर्म, आर्काइव के अंदर की चीज़ें।",
+    "जानबूझकर खराब की गई फ़ाइलें - बीच से कटी हुई, ऊपर से लिखी हुई, अंत में बेकार डेटा वाली, या PDF का एक हिस्सा खराब।",
+    "प्रीसेट से शुरू करें - आकार की सीमा, अपलोड फ़ॉर्म, फ़ाइल नाम, टेक्स्ट एन्कोडिंग, PDF और टेबल इंपोर्ट के लिए तैयार सेट।",
+    "अपने AI असिस्टेंट की मदद करें (MCP) - आपकी अनुमति मिलने पर Claude, Copilot, Codex और अन्य एक लोकल MCP सर्वर के ज़रिए आपके लिए फ़ाइलें बनाते हैं।",
+    "अपना API टेस्ट करें - curl, Postman, Bruno, k6 और JMeter के लिए तैयार रिक्वेस्ट, जो फ़ाइलें अपलोड करती हैं और जवाब जाँचती हैं।",
+    "सीमा के आसपास टेस्ट करें - सीमा से एक बाइट कम, ठीक सीमा जितना और एक बाइट ज़्यादा।",
+    "क्या होना चाहिए, यह बताता है - हर रन का मैनिफ़ेस्ट बताता है कि आपके सिस्टम को कौन सी फ़ाइलें स्वीकार करनी चाहिए और कौन सी अस्वीकार।",
+    "मुश्किल फ़ाइल नाम आज़माएँ - स्पेस, इमोजी, दूसरी लिपियाँ, बहुत लंबे नाम और ऐसे नाम जो कोई दूसरी फ़ाइल होने का दिखावा करते हैं।",
+    "पूरा टेस्ट सेट एक रेसिपी में - फ़ाइलों की जगह एक छोटी YAML फ़ाइल कमिट करें। वही रेसिपी और वही सीड किसी भी मशीन पर वही बाइट देते हैं।",
+    "टेस्ट और CI में फ़िट - pytest, Playwright, Vitest, Docker और GitHub Actions, एग्ज़िट कोड और JSON आउटपुट के साथ।",
+    "विशाल फ़ाइलें, या हज़ारों छोटी फ़ाइलें - एक ही रन में 20 GB का एक लॉग, या अलग-अलग फ़ॉर्मैट और आकार की 10,000 फ़ाइलें।",
+    "फ़ोटो छोटी करें - आपके तय किए आकार से कम, या जितनी छोटी हो सके बिना कोई अंतर दिखे। मूल फ़ोटो वैसी ही रहती हैं।",
+    "जो फ़ाइलें आपके पास हैं, उन्हें जाँचें - डुप्लिकेट ढूँढें, चेकसम की तुलना करें और देखें कि किसी आर्काइव को खोलना सुरक्षित है या नहीं।",
+    "विंडो या कमांड लाइन - दोनों एक जैसी फ़ाइलें बनाते हैं। विंडो 19 भाषाओं में है और आपकी सेटिंग वाली कमांड कॉपी कर देती है।",
+    "रन के बाद जाँच और सफ़ाई - tfg verify हर बदली या गायब फ़ाइल का नाम बताता है, और tfg cleanup सिर्फ़ अपनी बनाई फ़ाइलें हटाता है।",
+    "ऑफ़लाइन और मुफ़्त - कोई खाता नहीं, कोई टेलीमेट्री नहीं, GPL-3.0 के तहत ओपन सोर्स।"
+  ],
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -193,6 +214,85 @@
       <p class="fact-label">कहीं भी कनेक्शन - न खाता, न टेलीमेट्री, न अपडेट जाँच</p>
     </li>
 </ul>
+
+<section class="section" id="features">
+  <p class="eyebrow">विशेषताएँ</p>
+  <h2>यह क्या कर सकता है</h2>
+  <ul class="cards">
+  <li class="card">
+    <h3 class="card-title"><a href="/hi/create-file-exact-size/">सटीक आकार</a></h3>
+    <p class="muted">10485761 बाइट माँगें और ठीक उतना ही पाएँ।</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/hi/formats/">46 असली फ़ॉर्मैट</a></h3>
+    <p class="muted">PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet और अन्य, और हर फ़ाइल अपने प्रोग्राम में खुलती है।</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/hi/formats/">हर फ़ॉर्मैट की सेटिंग</a></h3>
+    <p class="muted">कुल 293 सेटिंग: पेज, पिक्सेल, पंक्तियाँ, JPEG की क्वालिटी, PDF के पासवर्ड और फ़ॉर्म, आर्काइव के अंदर की चीज़ें।</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/hi/corrupt-test-files/">जानबूझकर खराब की गई फ़ाइलें</a></h3>
+    <p class="muted">बीच से कटी हुई, ऊपर से लिखी हुई, अंत में बेकार डेटा वाली, या PDF का एक हिस्सा खराब।</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/hi/presets/">प्रीसेट से शुरू करें</a></h3>
+    <p class="muted">आकार की सीमा, अपलोड फ़ॉर्म, फ़ाइल नाम, टेक्स्ट एन्कोडिंग, PDF और टेबल इंपोर्ट के लिए तैयार सेट।</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/hi/mcp-server-for-testing/">अपने AI असिस्टेंट की मदद करें (MCP)</a></h3>
+    <p class="muted">आपकी अनुमति मिलने पर Claude, Copilot, Codex और अन्य एक लोकल MCP सर्वर के ज़रिए आपके लिए फ़ाइलें बनाते हैं।</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/hi/tools/">अपना API टेस्ट करें</a></h3>
+    <p class="muted">curl, Postman, Bruno, k6 और JMeter के लिए तैयार रिक्वेस्ट, जो फ़ाइलें अपलोड करती हैं और जवाब जाँचती हैं।</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/hi/file-upload-test-cases/">सीमा के आसपास टेस्ट करें</a></h3>
+    <p class="muted">सीमा से एक बाइट कम, ठीक सीमा जितना और एक बाइट ज़्यादा।</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/hi/docs/">क्या होना चाहिए, यह बताता है</a></h3>
+    <p class="muted">हर रन का मैनिफ़ेस्ट बताता है कि आपके सिस्टम को कौन सी फ़ाइलें स्वीकार करनी चाहिए और कौन सी अस्वीकार।</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/hi/presets/">मुश्किल फ़ाइल नाम आज़माएँ</a></h3>
+    <p class="muted">स्पेस, इमोजी, दूसरी लिपियाँ, बहुत लंबे नाम और ऐसे नाम जो कोई दूसरी फ़ाइल होने का दिखावा करते हैं।</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/hi/docs/">पूरा टेस्ट सेट एक रेसिपी में</a></h3>
+    <p class="muted">फ़ाइलों की जगह एक छोटी YAML फ़ाइल कमिट करें। वही रेसिपी और वही सीड किसी भी मशीन पर वही बाइट देते हैं।</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/hi/test-files-in-ci/">टेस्ट और CI में फ़िट</a></h3>
+    <p class="muted">pytest, Playwright, Vitest, Docker और GitHub Actions, एग्ज़िट कोड और JSON आउटपुट के साथ।</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">विशाल फ़ाइलें, या हज़ारों छोटी फ़ाइलें</h3>
+    <p class="muted">एक ही रन में 20 GB का एक लॉग, या अलग-अलग फ़ॉर्मैट और आकार की 10,000 फ़ाइलें।</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/hi/tools/">फ़ोटो छोटी करें</a></h3>
+    <p class="muted">आपके तय किए आकार से कम, या जितनी छोटी हो सके बिना कोई अंतर दिखे। मूल फ़ोटो वैसी ही रहती हैं।</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/hi/tools/">जो फ़ाइलें आपके पास हैं, उन्हें जाँचें</a></h3>
+    <p class="muted">डुप्लिकेट ढूँढें, चेकसम की तुलना करें और देखें कि किसी आर्काइव को खोलना सुरक्षित है या नहीं।</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">विंडो या कमांड लाइन</h3>
+    <p class="muted">दोनों एक जैसी फ़ाइलें बनाते हैं। विंडो 19 भाषाओं में है और आपकी सेटिंग वाली कमांड कॉपी कर देती है।</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">रन के बाद जाँच और सफ़ाई</h3>
+    <p class="muted">tfg verify हर बदली या गायब फ़ाइल का नाम बताता है, और tfg cleanup सिर्फ़ अपनी बनाई फ़ाइलें हटाता है।</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">ऑफ़लाइन और मुफ़्त</h3>
+    <p class="muted">कोई खाता नहीं, कोई टेलीमेट्री नहीं, GPL-3.0 के तहत ओपन सोर्स।</p>
+  </li>
+</ul>
+</section>
 
 <section class="section" id="problem">
   <p class="eyebrow">समस्या</p>
@@ -353,43 +453,14 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">आपको क्या मिलता है</p>
-  <h2>बिना निगरानी के चलने वाले सूट के लिए बना</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">सटीक आकार, बाइट तक</p>
-      <p class="muted">10485761 बाइट माँगें और ठीक वही पाएँ। जिस आकार तक कोई फ़ॉर्मैट नहीं पहुँच सकता, वह कारण सहित त्रुटि है, गलत आकार की फ़ाइल कभी नहीं।</p>
-    </li>
-    <li class="card">
-      <p class="card-title">46 असली फ़ॉर्मैट</p>
-      <p class="muted">एक्सटेंशन वाले भराव के शून्य नहीं। बनाई गई PNG इमेज व्यूअर में खुलती है, DOCX Word में खुलता है, ZIP खुल जाता है। हर एक को भेजने से पहले स्वतंत्र रीडरों से जाँचा जाता है।</p>
-    </li>
-    <li class="card">
-      <p class="card-title">टेस्ट ऑरेकल जैसा मैनिफ़ेस्ट</p>
-      <p class="muted">पाथ, आकार, SHA-256, फ़ॉर्मैट, सीड, टूल का संस्करण - और आपके सिस्टम को फ़ाइल के साथ क्या करना चाहिए।</p>
-    </li>
-    <li class="card">
-      <p class="card-title">दोहराए जा सकने वाला</p>
-      <p class="muted">वही रेसिपी और वही सीड, वही बाइट, किसी भी मशीन पर। बड़े बाइनरी फ़िक्स्चर की जगह एक छोटी YAML रेसिपी कमिट करें।</p>
-    </li>
-    <li class="card">
-      <p class="card-title">दो इंटरफ़ेस, एक इंजन</p>
-      <p class="muted">CI के लिए बनी कमांड लाइन और खोजपरक टेस्टिंग के लिए डेस्कटॉप विंडो। कोई भी दूसरे का घटाया हुआ रूप नहीं है, और एक टेस्ट दोनों की क्षमता-दर-क्षमता तुलना करता है।</p>
-    </li>
-    <li class="card">
-      <p class="card-title">पूरी तरह ऑफ़लाइन</p>
-      <p class="muted">कोई खाता नहीं, कोई क्लाउड नहीं, कोई टेलीमेट्री नहीं, कोई अपडेट जाँच नहीं। कमांड लाइन बाइनरी में नेटवर्क स्टैक कंपाइल ही नहीं किया गया है।</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">डाउनलोड</p>
   <h2>अपने सिस्टम का बिल्ड चुनें</h2>
   <p>
-    आर्काइव खोलें और चलाएँ। <code>tfg</code> कमांड लाइन है और <code>tfg-gui</code> डेस्कटॉप विंडो। कोई
-    इंस्टॉलर नहीं और आपकी मशीन पर जोड़ने को कुछ नहीं।
+    आर्काइव खोलें और चलाएँ। <code>tfg</code> कमांड लाइन है और <code>tfg-gui</code> डेस्कटॉप विंडो।
+    कुछ भी इंस्टॉल करना ज़रूरी नहीं है। अगर आप इंस्टॉलर पसंद करते हैं, तो Windows के लिए एक
+    <code>.msi</code> है, जो विंडो को Start मेनू में और <code>tfg</code> को <code>PATH</code> में
+    जोड़ता है।
   </p>
   <div class="tablewrap">
 <table class="data">

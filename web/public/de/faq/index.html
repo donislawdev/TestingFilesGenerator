@@ -67,7 +67,8 @@
 <meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Testing Files Generator - echte Testdateien in jeder exakten Größe, mit einem Manifest, das beschreibt, wie dein System auf jede einzelne reagieren soll">
 <meta name="theme-color" content="#131417">
-<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="256x256">
 <link rel="apple-touch-icon" href="/assets/icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">
@@ -228,7 +229,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
   <details class="qa">
     <summary><h2>Muss ich etwas installieren?</h2></summary>
     <div class="qa-body">
-      <p>Nein. Lade das Archiv für dein System herunter, entpacke es und starte die Binärdatei. Es gibt keinen Installer, keine Laufzeitumgebung zum Nachrüsten und keine Abhängigkeit, die aufgelöst werden müsste. Wenn du Go hast, funktioniert auch ein einziger go-install-Befehl.</p>
+      <p>Nein. Lade das Archiv für dein System herunter, entpacke es und starte die Binärdatei. Es gibt keine Laufzeitumgebung zum Nachrüsten und keine Abhängigkeit, die aufgelöst werden müsste. Wenn du lieber einen Installer nimmst, gibt es für Windows eine .msi. Wenn du Go hast, funktioniert auch ein einziger go-install-Befehl.</p>
       <pre><code>go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest</code></pre>
     </div>
   </details>
@@ -302,7 +303,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "Muss ich etwas installieren?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Nein. Lade das Archiv für dein System herunter, entpacke es und starte die Binärdatei. Es gibt keinen Installer, keine Laufzeitumgebung zum Nachrüsten und keine Abhängigkeit, die aufgelöst werden müsste. Wenn du Go hast, funktioniert auch ein einziger go-install-Befehl." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Nein. Lade das Archiv für dein System herunter, entpacke es und starte die Binärdatei. Es gibt keine Laufzeitumgebung zum Nachrüsten und keine Abhängigkeit, die aufgelöst werden müsste. Wenn du lieber einen Installer nimmst, gibt es für Windows eine .msi. Wenn du Go hast, funktioniert auch ein einziger go-install-Befehl." }
     },
     {
       "@type": "Question",

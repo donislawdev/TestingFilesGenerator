@@ -381,6 +381,98 @@
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "een moment in UTC zoals `2026-08-01T12:00:00Z`",
     "a day such as `2027-01-04`": "een dag zoals `2027-01-04`"
   },
+  "features": [
+    {
+      "id": "exact-size",
+      "title": "Een exacte grootte",
+      "text": "Vraag om 10485761 bytes en je krijgt precies dat."
+    },
+    {
+      "id": "formats",
+      "title": "{{ .Facts.FormatCount }} echte formaten",
+      "text": "PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet en meer, en elk bestand opent in zijn eigen programma."
+    },
+    {
+      "id": "settings",
+      "title": "Instellingen voor elk formaat",
+      "text": "In totaal {{ .Facts.SettingCount }} instellingen: pagina's, pixels, rijen, JPEG-kwaliteit, wachtwoorden en formulieren in PDF's, de inhoud van een archief."
+    },
+    {
+      "id": "damage",
+      "title": "Bestanden met opzet beschadigen",
+      "text": "Afgekapt, overschreven, met rommel aan het eind of met een beschadigd deel van een PDF."
+    },
+    {
+      "id": "presets",
+      "title": "Begin met een preset",
+      "text": "Kant-en-klare sets voor groottelimieten, uploadformulieren, bestandsnamen, tekstcoderingen, PDF's en tabelimports."
+    },
+    {
+      "id": "assistants",
+      "title": "Help je AI-assistent (MCP)",
+      "text": "Claude, Copilot, Codex en andere maken de bestanden voor je via een lokale MCP-server, zodra je dat toestaat."
+    },
+    {
+      "id": "api",
+      "title": "Test je API",
+      "text": "Kant-en-klare verzoeken voor curl, Postman, Bruno, k6 en JMeter die de bestanden uploaden en de antwoorden controleren."
+    },
+    {
+      "id": "limits",
+      "title": "Test rond een limiet",
+      "text": "Eén byte eronder, de limiet zelf en één byte erboven."
+    },
+    {
+      "id": "outcome",
+      "title": "Zeg wat er moet gebeuren",
+      "text": "Het manifest van elke run vertelt welke bestanden je systeem moet accepteren en welke het moet weigeren."
+    },
+    {
+      "id": "names",
+      "title": "Probeer lastige bestandsnamen",
+      "text": "Spaties, emoji, andere alfabetten, heel lange namen en namen die zich voordoen als een ander bestand."
+    },
+    {
+      "id": "recipe",
+      "title": "Een hele testset in één recept",
+      "text": "Commit een klein YAML-bestand in plaats van de bestanden. Hetzelfde recept en dezelfde seed geven op elke machine dezelfde bytes."
+    },
+    {
+      "id": "ci",
+      "title": "Past in tests en CI",
+      "text": "pytest, Playwright, Vitest, Docker en GitHub Actions, met exitcodes en JSON-uitvoer."
+    },
+    {
+      "id": "many",
+      "title": "Enorme bestanden, of duizenden kleine",
+      "text": "Eén log van 20 GB, of 10.000 bestanden met verschillende formaten en groottes in één run."
+    },
+    {
+      "id": "photos",
+      "title": "Foto's kleiner maken",
+      "text": "Onder de grootte die je opgeeft, of zo klein mogelijk zonder zichtbaar verschil. De originelen blijven zoals ze zijn."
+    },
+    {
+      "id": "own-files",
+      "title": "Controleer bestanden die je al hebt",
+      "text": "Vind dubbele bestanden, vergelijk checksums en kijk of je een archief veilig kunt uitpakken."
+    },
+    {
+      "id": "window",
+      "title": "Een venster of de opdrachtregel",
+      "text": "Beide maken dezelfde bestanden. Het venster spreekt {{ .Facts.WindowLanguages }} talen en kopieert de opdracht voor wat je hebt ingesteld."
+    },
+    {
+      "id": "after",
+      "title": "Controleren en opruimen na een run",
+      "text": "tfg verify noemt elk bestand dat is gewijzigd of ontbreekt, en tfg cleanup verwijdert de gemaakte bestanden en verder niets."
+    },
+    {
+      "id": "offline",
+      "title": "Offline en gratis",
+      "text": "Geen account, geen telemetrie, open source onder GPL-3.0."
+    }
+  ],
   "faq": [
     {
       "q": "Waarin verschilt dit van dd, fsutil of truncate?",
@@ -432,7 +524,7 @@
     },
     {
       "q": "Moet ik iets installeren?",
-      "a": "Nee. Download het archief voor je systeem, pak het uit en start de binary. Er is geen installatieprogramma, geen runtime om toe te voegen en geen afhankelijkheid om op te lossen. Als je Go hebt, werkt ook één enkele go install-opdracht.",
+      "a": "Nee. Download het archief voor je systeem, pak het uit en start de binary. Er is geen runtime om toe te voegen en geen afhankelijkheid om op te lossen. Heb je liever een installatieprogramma, dan is er een .msi voor Windows. Als je Go hebt, werkt ook één enkele go install-opdracht.",
       "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
     },
     {

@@ -67,7 +67,8 @@
 <meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Testing Files Generator - echte testbestanden in elke exacte grootte, met een manifest dat zegt hoe je systeem op elk bestand moet reageren">
 <meta name="theme-color" content="#131417">
-<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="256x256">
 <link rel="apple-touch-icon" href="/assets/icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">
@@ -87,6 +88,26 @@
   "softwareHelp": "https:\/\/github.com\/donislawdev\/TestingFilesGenerator",
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "isAccessibleForFree": true,
+  "featureList": [
+    "Een exacte grootte - Vraag om 10485761 bytes en je krijgt precies dat.",
+    "46 echte formaten - PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet en meer, en elk bestand opent in zijn eigen programma.",
+    "Instellingen voor elk formaat - In totaal 293 instellingen: pagina\u0027s, pixels, rijen, JPEG-kwaliteit, wachtwoorden en formulieren in PDF\u0027s, de inhoud van een archief.",
+    "Bestanden met opzet beschadigen - Afgekapt, overschreven, met rommel aan het eind of met een beschadigd deel van een PDF.",
+    "Begin met een preset - Kant-en-klare sets voor groottelimieten, uploadformulieren, bestandsnamen, tekstcoderingen, PDF\u0027s en tabelimports.",
+    "Help je AI-assistent (MCP) - Claude, Copilot, Codex en andere maken de bestanden voor je via een lokale MCP-server, zodra je dat toestaat.",
+    "Test je API - Kant-en-klare verzoeken voor curl, Postman, Bruno, k6 en JMeter die de bestanden uploaden en de antwoorden controleren.",
+    "Test rond een limiet - Eén byte eronder, de limiet zelf en één byte erboven.",
+    "Zeg wat er moet gebeuren - Het manifest van elke run vertelt welke bestanden je systeem moet accepteren en welke het moet weigeren.",
+    "Probeer lastige bestandsnamen - Spaties, emoji, andere alfabetten, heel lange namen en namen die zich voordoen als een ander bestand.",
+    "Een hele testset in één recept - Commit een klein YAML-bestand in plaats van de bestanden. Hetzelfde recept en dezelfde seed geven op elke machine dezelfde bytes.",
+    "Past in tests en CI - pytest, Playwright, Vitest, Docker en GitHub Actions, met exitcodes en JSON-uitvoer.",
+    "Enorme bestanden, of duizenden kleine - Eén log van 20 GB, of 10.000 bestanden met verschillende formaten en groottes in één run.",
+    "Foto\u0027s kleiner maken - Onder de grootte die je opgeeft, of zo klein mogelijk zonder zichtbaar verschil. De originelen blijven zoals ze zijn.",
+    "Controleer bestanden die je al hebt - Vind dubbele bestanden, vergelijk checksums en kijk of je een archief veilig kunt uitpakken.",
+    "Een venster of de opdrachtregel - Beide maken dezelfde bestanden. Het venster spreekt 19 talen en kopieert de opdracht voor wat je hebt ingesteld.",
+    "Controleren en opruimen na een run - tfg verify noemt elk bestand dat is gewijzigd of ontbreekt, en tfg cleanup verwijdert de gemaakte bestanden en verder niets.",
+    "Offline en gratis - Geen account, geen telemetrie, open source onder GPL-3.0."
+  ],
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -193,6 +214,85 @@
       <p class="fact-label">verbindingen naar wat dan ook - geen account, geen telemetrie, geen updatecontrole</p>
     </li>
 </ul>
+
+<section class="section" id="features">
+  <p class="eyebrow">Functies</p>
+  <h2>Wat het kan</h2>
+  <ul class="cards">
+  <li class="card">
+    <h3 class="card-title"><a href="/nl/bestand-met-exacte-grootte-maken/">Een exacte grootte</a></h3>
+    <p class="muted">Vraag om 10485761 bytes en je krijgt precies dat.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/nl/formaten/">46 echte formaten</a></h3>
+    <p class="muted">PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet en meer, en elk bestand opent in zijn eigen programma.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/nl/formaten/">Instellingen voor elk formaat</a></h3>
+    <p class="muted">In totaal 293 instellingen: pagina&#39;s, pixels, rijen, JPEG-kwaliteit, wachtwoorden en formulieren in PDF&#39;s, de inhoud van een archief.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/nl/beschadigde-testbestanden/">Bestanden met opzet beschadigen</a></h3>
+    <p class="muted">Afgekapt, overschreven, met rommel aan het eind of met een beschadigd deel van een PDF.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/nl/presets/">Begin met een preset</a></h3>
+    <p class="muted">Kant-en-klare sets voor groottelimieten, uploadformulieren, bestandsnamen, tekstcoderingen, PDF&#39;s en tabelimports.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/nl/mcp-server-voor-testen/">Help je AI-assistent (MCP)</a></h3>
+    <p class="muted">Claude, Copilot, Codex en andere maken de bestanden voor je via een lokale MCP-server, zodra je dat toestaat.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/nl/hulpmiddelen/">Test je API</a></h3>
+    <p class="muted">Kant-en-klare verzoeken voor curl, Postman, Bruno, k6 en JMeter die de bestanden uploaden en de antwoorden controleren.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/nl/testgevallen-bestandsupload/">Test rond een limiet</a></h3>
+    <p class="muted">Eén byte eronder, de limiet zelf en één byte erboven.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/nl/documentatie/">Zeg wat er moet gebeuren</a></h3>
+    <p class="muted">Het manifest van elke run vertelt welke bestanden je systeem moet accepteren en welke het moet weigeren.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/nl/presets/">Probeer lastige bestandsnamen</a></h3>
+    <p class="muted">Spaties, emoji, andere alfabetten, heel lange namen en namen die zich voordoen als een ander bestand.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/nl/documentatie/">Een hele testset in één recept</a></h3>
+    <p class="muted">Commit een klein YAML-bestand in plaats van de bestanden. Hetzelfde recept en dezelfde seed geven op elke machine dezelfde bytes.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/nl/testbestanden-in-ci/">Past in tests en CI</a></h3>
+    <p class="muted">pytest, Playwright, Vitest, Docker en GitHub Actions, met exitcodes en JSON-uitvoer.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Enorme bestanden, of duizenden kleine</h3>
+    <p class="muted">Eén log van 20 GB, of 10.000 bestanden met verschillende formaten en groottes in één run.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/nl/hulpmiddelen/">Foto&#39;s kleiner maken</a></h3>
+    <p class="muted">Onder de grootte die je opgeeft, of zo klein mogelijk zonder zichtbaar verschil. De originelen blijven zoals ze zijn.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/nl/hulpmiddelen/">Controleer bestanden die je al hebt</a></h3>
+    <p class="muted">Vind dubbele bestanden, vergelijk checksums en kijk of je een archief veilig kunt uitpakken.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Een venster of de opdrachtregel</h3>
+    <p class="muted">Beide maken dezelfde bestanden. Het venster spreekt 19 talen en kopieert de opdracht voor wat je hebt ingesteld.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Controleren en opruimen na een run</h3>
+    <p class="muted">tfg verify noemt elk bestand dat is gewijzigd of ontbreekt, en tfg cleanup verwijdert de gemaakte bestanden en verder niets.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">Offline en gratis</h3>
+    <p class="muted">Geen account, geen telemetrie, open source onder GPL-3.0.</p>
+  </li>
+</ul>
+</section>
 
 <section class="section" id="problem">
   <p class="eyebrow">Het probleem</p>
@@ -354,43 +454,14 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">Wat je krijgt</p>
-  <h2>Gebouwd voor een suite die onbeheerd draait</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">Exacte grootte, tot op de byte</p>
-      <p class="muted">Vraag 10485761 bytes en krijg precies dat. Een grootte die een formaat niet kan halen is een fout met een reden, nooit een bestand van de verkeerde grootte.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">46 echte formaten</p>
-      <p class="muted">Geen opgevulde nullen met een extensie. Een gegenereerde PNG opent in een afbeeldingsviewer, een DOCX opent in Word, een ZIP pakt uit. Elk wordt vóór levering gecontroleerd met onafhankelijke lezers.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Een manifest dat een testorakel is</p>
-      <p class="muted">Pad, grootte, SHA-256, formaat, seed, toolversie - en wat je systeem met het bestand moet doen.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Reproduceerbaar</p>
-      <p class="muted">Hetzelfde recept en dezelfde seed, dezelfde bytes, op elke machine. Commit een klein YAML-recept in plaats van grote binaire fixtures.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Twee interfaces, één engine</p>
-      <p class="muted">Een opdrachtregel gebouwd voor CI en een bureaubladvenster voor verkennend testen. Geen van beide is een uitgeklede versie van de ander, en een test vergelijkt ze mogelijkheid voor mogelijkheid.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Volledig offline</p>
-      <p class="muted">Geen account, geen cloud, geen telemetrie, geen updatecontrole. In de opdrachtregel-binary is helemaal geen netwerkstack gecompileerd.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">Download</p>
   <h2>Kies de build voor je systeem</h2>
   <p>
-    Pak het archief uit en start het. <code>tfg</code> is de opdrachtregel en <code>tfg-gui</code> is
-    het bureaubladvenster. Er is geen installatieprogramma en niets om aan je machine toe te voegen.
+    Pak het archief uit en start het. <code>tfg</code> is de opdrachtregel en <code>tfg-gui</code>
+    is het bureaubladvenster. Je hoeft niets te installeren. Heb je liever een installatieprogramma,
+    dan is er voor Windows een <code>.msi</code>, die het venster aan het startmenu toevoegt en
+    <code>tfg</code> aan <code>PATH</code>.
   </p>
   <div class="tablewrap">
 <table class="data">

@@ -16,6 +16,11 @@
   "softwareHelp": "{{ .Facts.Repo }}",
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "isAccessibleForFree": true,
+  "featureList": [
+    {{- range $i, $f := .Features }}{{ if $i }},{{ end }}
+    "{{ $f.Title }} - {{ $f.Text }}"
+    {{- end }}
+  ],
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -93,6 +98,17 @@
   </details>
 {{- end }}
 </div>
+{{- end -}}
+
+{{- define "featuresList" -}}
+<ul class="cards">
+{{- range .Features }}
+  <li class="card">
+    <h3 class="card-title">{{ if .URL }}<a href="{{ .URL }}">{{ .Title }}</a>{{ else }}{{ .Title }}{{ end }}</h3>
+    <p class="muted">{{ .Text }}</p>
+  </li>
+{{- end }}
+</ul>
 {{- end -}}
 
 {{- define "formatsTable" -}}

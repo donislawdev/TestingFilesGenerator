@@ -67,7 +67,8 @@
 <meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Testing Files Generator - 正確なサイズの本物のテストファイルと、各ファイルに対するシステムの反応を示すマニフェスト">
 <meta name="theme-color" content="#131417">
-<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="256x256">
 <link rel="apple-touch-icon" href="/assets/icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">
@@ -87,6 +88,26 @@
   "softwareHelp": "https:\/\/github.com\/donislawdev\/TestingFilesGenerator",
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "isAccessibleForFree": true,
+  "featureList": [
+    "正確なサイズ - 10485761バイトを指定すれば、ちょうどそのサイズのファイルができます。",
+    "46種類の本物の形式 - PDF、DOCX、PNG、ZIP、MP4、DICOM、Parquetなど、どのファイルもそれぞれのソフトウェアで開けます。",
+    "形式ごとの設定 - 設定は全部で293個あります。ページ数、ピクセル数、行数、JPEGの品質、PDFのパスワードとフォーム、アーカイブの中身などです。",
+    "わざと壊したファイル - 途中で切れたもの、上書きされたもの、末尾に余計なデータが付いたもの、PDFの一部だけが壊れたもの。",
+    "プリセットから始める - サイズ制限、アップロードフォーム、ファイル名、文字エンコーディング、PDF、表のインポート向けのセットが用意されています。",
+    "AIアシスタントを手伝う (MCP) - 許可すると、Claude、Copilot、CodexなどがローカルのMCPサーバーを通じてファイルを作ります。",
+    "APIのテスト - curl、Postman、Bruno、k6、JMeter向けのリクエストが用意され、ファイルをアップロードして応答を確認します。",
+    "制限の前後をテスト - 1バイト少ないもの、制限ちょうどのもの、1バイト多いもの。",
+    "どうなるべきかを示す - 実行ごとのマニフェストが、システムが受け入れるべきファイルと拒否すべきファイルを示します。",
+    "厄介なファイル名を試す - 空白、絵文字、ほかの文字体系、とても長い名前、別のファイルに見せかけた名前。",
+    "テストセット全体を1つのレシピに - ファイルそのものの代わりに、小さなYAMLファイルをコミットしてください。レシピとシードが同じなら、どのマシンでもバイトまで同じです。",
+    "テストとCIに組み込める - pytest、Playwright、Vitest、Docker、GitHub Actionsに対応し、終了コードとJSON出力があります。",
+    "巨大なファイルも、何千もの小さなファイルも - 20 GBのログ1つでも、形式とサイズの異なる10,000個のファイルでも、1回の実行で作れます。",
+    "写真を小さくする - 指定したサイズ以下に、または見た目の違いが出ない範囲でできるだけ小さくします。元の写真はそのままです。",
+    "手元のファイルを調べる - 重複ファイルを見つけ、チェックサムを比べ、アーカイブを安全に展開できるかを確かめます。",
+    "ウィンドウでもコマンドラインでも - どちらでも同じファイルができます。ウィンドウは19言語に対応し、設定した内容のコマンドをコピーできます。",
+    "実行後の確認と後片付け - tfg verifyは変わったファイルやなくなったファイルを挙げ、tfg cleanupは作成したファイルだけを削除します。",
+    "オフラインで無料 - アカウントもテレメトリもありません。GPL-3.0のオープンソースです。"
+  ],
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -190,6 +211,85 @@
       <p class="fact-label">外部への接続。アカウント、テレメトリ、更新確認はありません</p>
     </li>
 </ul>
+
+<section class="section" id="features">
+  <p class="eyebrow">機能</p>
+  <h2>できること</h2>
+  <ul class="cards">
+  <li class="card">
+    <h3 class="card-title"><a href="/ja/create-file-exact-size/">正確なサイズ</a></h3>
+    <p class="muted">10485761バイトを指定すれば、ちょうどそのサイズのファイルができます。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ja/formats/">46種類の本物の形式</a></h3>
+    <p class="muted">PDF、DOCX、PNG、ZIP、MP4、DICOM、Parquetなど、どのファイルもそれぞれのソフトウェアで開けます。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ja/formats/">形式ごとの設定</a></h3>
+    <p class="muted">設定は全部で293個あります。ページ数、ピクセル数、行数、JPEGの品質、PDFのパスワードとフォーム、アーカイブの中身などです。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ja/corrupt-test-files/">わざと壊したファイル</a></h3>
+    <p class="muted">途中で切れたもの、上書きされたもの、末尾に余計なデータが付いたもの、PDFの一部だけが壊れたもの。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ja/presets/">プリセットから始める</a></h3>
+    <p class="muted">サイズ制限、アップロードフォーム、ファイル名、文字エンコーディング、PDF、表のインポート向けのセットが用意されています。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ja/mcp-server-for-testing/">AIアシスタントを手伝う (MCP)</a></h3>
+    <p class="muted">許可すると、Claude、Copilot、CodexなどがローカルのMCPサーバーを通じてファイルを作ります。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ja/tools/">APIのテスト</a></h3>
+    <p class="muted">curl、Postman、Bruno、k6、JMeter向けのリクエストが用意され、ファイルをアップロードして応答を確認します。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ja/file-upload-test-cases/">制限の前後をテスト</a></h3>
+    <p class="muted">1バイト少ないもの、制限ちょうどのもの、1バイト多いもの。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ja/docs/">どうなるべきかを示す</a></h3>
+    <p class="muted">実行ごとのマニフェストが、システムが受け入れるべきファイルと拒否すべきファイルを示します。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ja/presets/">厄介なファイル名を試す</a></h3>
+    <p class="muted">空白、絵文字、ほかの文字体系、とても長い名前、別のファイルに見せかけた名前。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ja/docs/">テストセット全体を1つのレシピに</a></h3>
+    <p class="muted">ファイルそのものの代わりに、小さなYAMLファイルをコミットしてください。レシピとシードが同じなら、どのマシンでもバイトまで同じです。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ja/test-files-in-ci/">テストとCIに組み込める</a></h3>
+    <p class="muted">pytest、Playwright、Vitest、Docker、GitHub Actionsに対応し、終了コードとJSON出力があります。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">巨大なファイルも、何千もの小さなファイルも</h3>
+    <p class="muted">20 GBのログ1つでも、形式とサイズの異なる10,000個のファイルでも、1回の実行で作れます。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ja/tools/">写真を小さくする</a></h3>
+    <p class="muted">指定したサイズ以下に、または見た目の違いが出ない範囲でできるだけ小さくします。元の写真はそのままです。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ja/tools/">手元のファイルを調べる</a></h3>
+    <p class="muted">重複ファイルを見つけ、チェックサムを比べ、アーカイブを安全に展開できるかを確かめます。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">ウィンドウでもコマンドラインでも</h3>
+    <p class="muted">どちらでも同じファイルができます。ウィンドウは19言語に対応し、設定した内容のコマンドをコピーできます。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">実行後の確認と後片付け</h3>
+    <p class="muted">tfg verifyは変わったファイルやなくなったファイルを挙げ、tfg cleanupは作成したファイルだけを削除します。</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">オフラインで無料</h3>
+    <p class="muted">アカウントもテレメトリもありません。GPL-3.0のオープンソースです。</p>
+  </li>
+</ul>
+</section>
 
 <section class="section" id="problem">
   <p class="eyebrow">課題</p>
@@ -339,42 +439,11 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">得られるもの</p>
-  <h2>無人で動くテストスイートのために作られています</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">正確なサイズ、1バイト単位で</p>
-      <p class="muted">10485761バイトを要求すれば、ちょうどその大きさになります。形式が到達できないサイズは理由付きのエラーになり、サイズの違うファイルが作られることはありません。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">46種類の本物の形式</p>
-      <p class="muted">拡張子を付けただけのゼロ埋めではありません。生成したPNGは画像ビューアーで開け、DOCXはWordで開け、ZIPは展開できます。どれも出荷前に独立したリーダーで検証されます。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">テストオラクルとしてのマニフェスト</p>
-      <p class="muted">パス、サイズ、SHA-256、形式、シード、ツールのバージョン、そしてシステムがそのファイルをどう扱うべきか。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">再現可能</p>
-      <p class="muted">レシピとシードが同じなら、どのマシンでもバイトまで同じです。大きなバイナリのフィクスチャの代わりに、小さなYAMLレシピをコミットしてください。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">2つのインターフェース、1つのエンジン</p>
-      <p class="muted">CI向けに作られたコマンドラインと、探索的テスト向けのデスクトップウィンドウ。どちらも一方の機能削減版ではなく、テストが機能ごとに両者を比較しています。</p>
-    </li>
-    <li class="card">
-      <p class="card-title">完全オフライン</p>
-      <p class="muted">アカウント、クラウド、テレメトリ、更新確認はありません。コマンドラインのバイナリには、ネットワークスタックがそもそもコンパイルされていません。</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">ダウンロード</p>
   <h2>お使いのOS向けのビルドを選んでください</h2>
   <p>
-    アーカイブを展開して実行します。<code>tfg</code>がコマンドライン、<code>tfg-gui</code>がデスクトップウィンドウです。インストーラーはなく、マシンに追加するものもありません。
+    アーカイブを展開して実行します。<code>tfg</code>がコマンドライン、<code>tfg-gui</code>がデスクトップウィンドウです。インストールは不要です。インストーラーを使いたい場合は、Windows向けに<code>.msi</code>があります。ウィンドウをスタートメニューに、<code>tfg</code>を<code>PATH</code>に追加します。
   </p>
   <div class="tablewrap">
 <table class="data">

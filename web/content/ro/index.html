@@ -34,6 +34,12 @@
     </li>
 </ul>
 
+<section class="section" id="features">
+  <p class="eyebrow">Funcții</p>
+  <h2>Ce poate face</h2>
+  {{ template "featuresList" . }}
+</section>
+
 <section class="section" id="problem">
   <p class="eyebrow">Problema</p>
   <h2>Să faci un fișier de test e ușor. Să faci cele o mie potrivite e partea plictisitoare</h2>
@@ -148,43 +154,14 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">Ce primești</p>
-  <h2>Construit pentru o suită care rulează nesupravegheată</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">Dimensiune exactă, la octet</p>
-      <p class="muted">Cere 10485761 de octeți și primești exact atât. O dimensiune pe care un format nu o poate atinge este o eroare cu un motiv, niciodată un fișier de dimensiune greșită.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">{{ .Facts.FormatCount }} formate reale</p>
-      <p class="muted">Nu zerouri de umplutură cu o extensie. Un PNG generat se deschide într-un vizualizator de imagini, un DOCX se deschide în Word, un ZIP se extrage. Fiecare este verificat cu cititori independenți înainte de livrare.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Un manifest care este un oracol de test</p>
-      <p class="muted">Cale, dimensiune, SHA-256, format, seed, versiunea instrumentului - și ce trebuie să facă sistemul tău cu fișierul.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Reproductibil</p>
-      <p class="muted">Aceeași rețetă și același seed, aceiași octeți, pe orice mașină. Comite o rețetă YAML mică în loc de fixture-uri binare mari.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Două interfețe, un singur motor</p>
-      <p class="muted">O linie de comandă făcută pentru CI și o fereastră desktop pentru testarea exploratorie. Niciuna nu e o versiune redusă a celeilalte, iar un test le compară capacitate cu capacitate.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Complet offline</p>
-      <p class="muted">Fără cont, fără cloud, fără telemetrie, fără verificare de actualizări. Binarul liniei de comandă nu are compilat în el niciun stack de rețea.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">Descărcare</p>
   <h2>Alege versiunea pentru sistemul tău</h2>
   <p>
     Dezarhivează arhiva și rulează-o. <code>tfg</code> este linia de comandă și <code>tfg-gui</code>
-    este fereastra desktop. Nu există instalator și nimic de adăugat pe mașina ta.
+    este fereastra desktop. Nu trebuie să instalezi nimic. Dacă preferi un instalator, pentru
+    Windows există un <code>.msi</code> care adaugă fereastra în meniul Start și <code>tfg</code> în
+    <code>PATH</code>.
   </p>
   {{ template "downloadsTable" . }}
   <div class="note">

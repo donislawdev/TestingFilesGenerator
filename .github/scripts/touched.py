@@ -93,7 +93,7 @@ KINDS = {
     "go": re.compile(r"\.go$|^go\.(mod|sum)$|^third_party/|^\.golangci\.yml$|^staticcheck\.conf$"),
     "modules": re.compile(
         r"^go\.(mod|sum)$|^third_party/|^cmd/tfg-gui/|^internal/legal/|^internal/gui/[^/]+\.go$"
-        r"|^\.github/(gui-ldflags|scripts/sbom_gate\.py)$|^internal/guard/noimport_test\.go$"),
+        r"|^\.github/(gui-ldflags|build-gcflags|scripts/sbom_gate\.py)$|^internal/guard/noimport_test\.go$"),
     "formats": re.compile(
         r"^go\.(mod|sum)$|^\.github/requirements-oracle|^internal/"
         r"(?!(assistants|cli|commandline|guard|gui|legal|mcp|shellquote|site|version)/)"),

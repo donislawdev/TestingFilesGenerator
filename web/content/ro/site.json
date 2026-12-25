@@ -381,6 +381,98 @@
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "un moment în UTC precum `2026-08-01T12:00:00Z`",
     "a day such as `2027-01-04`": "o zi precum `2027-01-04`"
   },
+  "features": [
+    {
+      "id": "exact-size",
+      "title": "O dimensiune exactă",
+      "text": "Cere 10485761 de octeți și primești exact atât."
+    },
+    {
+      "id": "formats",
+      "title": "{{ .Facts.FormatCount }} de formate reale",
+      "text": "PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet și altele, iar fiecare fișier se deschide în programul lui."
+    },
+    {
+      "id": "settings",
+      "title": "Setări pentru fiecare format",
+      "text": "Setări în total: {{ .Facts.SettingCount }}. Pagini, pixeli, rânduri, calitate JPEG, parole și formulare PDF, conținutul unei arhive."
+    },
+    {
+      "id": "damage",
+      "title": "Fișiere stricate intenționat",
+      "text": "Trunchiate, suprascrise, cu date inutile la final sau cu o parte dintr-un PDF deteriorată."
+    },
+    {
+      "id": "presets",
+      "title": "Pornește de la o presetare",
+      "text": "Seturi gata făcute pentru limite de dimensiune, formulare de încărcare, nume de fișiere, codificări de text, PDF-uri și import de tabele."
+    },
+    {
+      "id": "assistants",
+      "title": "Ajută-ți asistentul AI (MCP)",
+      "text": "Claude, Copilot, Codex și alții creează fișierele în locul tău printr-un server MCP local, după ce le permiți."
+    },
+    {
+      "id": "api",
+      "title": "Testează-ți API-ul",
+      "text": "Cereri gata făcute pentru curl, Postman, Bruno, k6 și JMeter, care încarcă fișierele și verifică răspunsurile."
+    },
+    {
+      "id": "limits",
+      "title": "Testează în jurul unei limite",
+      "text": "Un octet sub ea, limita însăși și un octet peste."
+    },
+    {
+      "id": "outcome",
+      "title": "Spune ce trebuie să se întâmple",
+      "text": "Manifestul fiecărei rulări arată ce fișiere trebuie să accepte sistemul tău și pe care trebuie să le respingă."
+    },
+    {
+      "id": "names",
+      "title": "Încearcă nume de fișiere dificile",
+      "text": "Spații, emoji, alte alfabete, nume foarte lungi și nume care se dau drept alt fișier."
+    },
+    {
+      "id": "recipe",
+      "title": "Un set întreg de teste într-o singură rețetă",
+      "text": "Comite un fișier YAML mic în locul fișierelor. Aceeași rețetă și același seed dau aceiași octeți pe orice mașină."
+    },
+    {
+      "id": "ci",
+      "title": "Se potrivește în teste și CI",
+      "text": "pytest, Playwright, Vitest, Docker și GitHub Actions, cu coduri de ieșire și rezultate în JSON."
+    },
+    {
+      "id": "many",
+      "title": "Fișiere uriașe sau mii de fișiere mici",
+      "text": "Un jurnal de 20 GB sau 10.000 de fișiere cu formate și dimensiuni diferite, într-o singură rulare."
+    },
+    {
+      "id": "photos",
+      "title": "Micșorează fotografii",
+      "text": "Sub dimensiunea pe care o alegi sau cât se poate de mici fără o diferență vizibilă. Originalele rămân așa cum sunt."
+    },
+    {
+      "id": "own-files",
+      "title": "Verifică fișierele pe care le ai deja",
+      "text": "Găsește duplicate, compară sume de control și vezi dacă o arhivă poate fi dezarhivată în siguranță."
+    },
+    {
+      "id": "window",
+      "title": "Fereastră sau linie de comandă",
+      "text": "Ambele creează aceleași fișiere. Fereastra este disponibilă în mai multe limbi ({{ .Facts.WindowLanguages }}) și copiază comanda pentru ce ai setat."
+    },
+    {
+      "id": "after",
+      "title": "Verifică și fă curat după o rulare",
+      "text": "tfg verify numește fiecare fișier modificat sau dispărut, iar tfg cleanup șterge fișierele create și nimic altceva."
+    },
+    {
+      "id": "offline",
+      "title": "Offline și gratuit",
+      "text": "Fără cont, fără telemetrie, cod deschis sub licența GPL-3.0."
+    }
+  ],
   "faq": [
     {
       "q": "Prin ce diferă de dd, fsutil sau truncate?",
@@ -432,7 +524,7 @@
     },
     {
       "q": "Trebuie să instalez ceva?",
-      "a": "Nu. Descarcă arhiva pentru sistemul tău, dezarhiveaz-o și rulează binarul. Nu există instalator, mediu de execuție de adăugat sau dependență de rezolvat. Dacă ai Go, funcționează și o singură comandă go install.",
+      "a": "Nu. Descarcă arhiva pentru sistemul tău, dezarhiveaz-o și rulează binarul. Nu există mediu de execuție de adăugat sau dependență de rezolvat. Dacă preferi un instalator, există un .msi pentru Windows. Dacă ai Go, funcționează și o singură comandă go install.",
       "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
     },
     {

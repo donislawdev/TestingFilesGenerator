@@ -87,14 +87,21 @@ func (l Language) expand(f Facts) (Language, error) {
 		p.Nav = through(p.Nav)
 		out.Pages[i] = p
 	}
-	out.Faq = make([]QA, len(l.Faq))
-	for i, qa := range l.Faq {
+	out.Features = expandedFeatures(l.Features, through)
+	out.Faq = expandedAnswers(l.Faq, through)
+	return out, failure
+}
+
+// expandedAnswers is the questions and answers with their numbers filled in.
+func expandedAnswers(in []QA, through func(string) string) []QA {
+	out := make([]QA, len(in))
+	for i, qa := range in {
 		qa.Q = through(qa.Q)
 		qa.A = through(qa.A)
 		qa.Code = through(qa.Code)
-		out.Faq[i] = qa
+		out[i] = qa
 	}
-	return out, failure
+	return out
 }
 
 // view is what a template is executed against.

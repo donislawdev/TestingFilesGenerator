@@ -34,88 +34,39 @@ needs it finds out it exists.
 
 ## ⚡ What it can do
 
-**Make real files**
-
-- **Hit an exact size, to the byte** - ask for 10485761 bytes and get exactly
-  that, never a silently rounded file.
-- **Write 46 real formats** - documents, pictures, medical images, text,
-  scripts, archives, mail, calendars, subtitles, bank files, data tables,
-  telemetry, sound, video and the bodies of upload requests. A generated PNG opens in an image viewer, a DOCX opens in Word, a
-  ZIP extracts. Not padded zeros with an extension.
-- **Take settings per format** - image dimensions, JPEG quality, spreadsheet
-  rows and columns, what goes inside an archive.
-- **Make the PDFs people send** - scanned pages, forms, links, attached files,
-  a password, mixed paper sizes and blank pages.
-- **Fill an archive for real** - a ZIP that holds 200 documents, not a stub with
-  the right extension.
-- **Draw placeholder pictures** - a flat colour with its size written in the
-  middle, for laying out a page before the real pictures exist, as PNG, JPG or
-  SVG and as small as the picture allows.
-- **Produce ten thousand files at once** - one command, one manifest, and sizes
-  drawn from the seed.
-
-**Break files on purpose**
-
-- **Make corrupt test files** - cut the end off a file the way an interrupted
-  upload does, overwrite its first bytes with zeros, or add junk after its end.
-  Any format, still at the exact size you asked for. See
-  [`tfg damage`](#tfg-damage).
-- **Break one part of a PDF** - its cross reference table, its end of file
-  marker, the length of a stream or its page tree, with every other byte left
-  as it was.
-- **Send a file under a name no disk stores** - such as `../climbed_out.jpg`,
-  to see what your upload does with a path in a file name. The file keeps its
-  own name and the manifest says which one to upload it under.
-
-**Answer a testing question in one command**
-
-- **Start from a preset** - ready-made sets for size limits, the upload limits
-  of a server, unexpected file names, the PDFs people send, text encodings,
-  table imports, picture sizes, the smallest valid files and upload forms.
-  Every file says what it is for. See [Presets](#-presets).
-- **Build a boundary set** - one byte under a limit, the limit itself, one byte
-  over. That is where off by one errors live.
-- **Say what should happen to each file** - the manifest carries an expected
-  outcome, so your test reads the assertion instead of you writing it out. Where
-  the answer depends on how your system is set up, it says so rather than guess.
-
-**Fit into tests and CI**
-
-- **Repeat itself byte for byte** - same recipe and seed, same bytes, on any
-  machine. Commit a small recipe instead of large binary fixtures.
-- **Plug into your tests** - a pytest plugin, an npm package for Playwright,
-  Vitest and `node:test`, a Docker image, and a ready install step for GitHub
-  Actions. See [Install](#-install).
-- **Fit into CI** - an exit code for every ending, machine readable output, and
-  nothing on standard output when a run fails.
-- **Send the files to your API** - requests for curl, Postman, Bruno, k6 or
-  JMeter that upload the files of a manifest, and a check of each answer
-  against what the manifest expects. See [`tfg tool`](#tfg-tool).
-- **Clean up after itself** - `verify` tells you nothing moved, `cleanup`
-  removes exactly what it wrote and nothing else.
-
-**Check files you already have**
-
-- **Check an archive before unpacking it** - a ZIP, TAR or gzip file is read
-  without unpacking anything, and you learn whether it would write outside its
-  folder, overwrite a file or fill the disk - the traps known as zip slip and
-  zip bomb. See [`tfg tool`](#tfg-tool).
-- **Check checksums** - of one file against the one a download page gave you,
-  or of a whole folder against its SHA256SUMS, and write one for a folder.
-
-**Your way**
-
-- **Use a window or the command line** - the same engine in both. The window
-  has the presets, several batches at once and the tools, opens a recipe file,
-  and speaks 19 languages.
-- **Ask your AI assistant for the files** - Claude, Copilot, Codex and others
-  can plan and make them, or write you a recipe. Off until you allow it, and
-  only in the folders you open. See
-  [AI assistants](#-ai-assistants-mcp).
-- **Work completely offline** - no account, no cloud, no telemetry, no update
-  check. The command line binary has no network stack compiled into it at all.
-- **Cost nothing and stay out of your way** - GPL-3.0, and the files you
-  generate are yours with no strings attached.
+- **Hit an exact size** - ask for 10485761 bytes and get exactly that.
+- **Write 46 real formats** - PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet and more, each opening in
+  its own program.
+- **Set up each format** - [293 settings in all](#per-format-settings): pages, pixels, rows, JPEG
+  quality, PDF passwords and forms, what is inside an archive.
+- **Break files on purpose** - cut short, overwritten, with junk at the end, or with
+  [one part of a PDF damaged](#tfg-damage).
+- **Start from a preset** - [ready-made sets](#-presets) for size limits, upload forms, file names,
+  text encodings, PDFs and table imports.
+- **Help your AI assistant (MCP)** - Claude, Copilot, Codex and others can make the files for you
+  through [a local MCP server](#-ai-assistants-mcp), once you allow it.
+- **Test your API** - ready requests for curl, Postman, Bruno, k6 and JMeter that upload the files
+  and check the answers.
+- **Test around a limit** - one byte under it, the limit itself and one byte over.
+- **Say what should happen** - [the manifest](#-the-manifest) of each run tells which files your
+  system should accept and which it should reject.
+- **Try difficult file names** - spaces, emoji, other alphabets, very long names and names that
+  pretend to be another file.
+- **Keep a whole test set in one recipe** - commit [a small YAML file](#-recipes) instead of the
+  files. The same recipe and seed give the same bytes on any machine.
+- **Fit into tests and CI** - pytest, Playwright, Vitest, Docker and
+  [GitHub Actions](#in-github-actions), with exit codes and JSON output.
+- **Make huge files, or thousands of small ones** - one 20 GB log, or 10,000 files of different
+  formats and sizes in one run.
+- **Make photos smaller** - [under the size you set](#tfg-tool), or as small as they go without a
+  difference you would see. The originals stay as they are.
+- **Check files you already have** - [find duplicates, compare checksums](#tfg-tool) and see if an
+  archive is safe to unpack.
+- **Use a window or the command line** - both make the same files. The window copies the
+  command for what you set up and speaks 19 languages.
+- **Check and clean up after a run** - `tfg verify` names every file that changed or is gone, and
+  `tfg cleanup` removes the files it made and nothing else.
+- **Work offline, for free** - no account, no telemetry, open source under GPL-3.0.
 
 ![The desktop window of Testing Files Generator setting up a batch of log files and picking a format, then the size-boundaries and filename-handling presets writing their files into a folder beside it](.github/tfg-in-work.gif)
 
@@ -227,6 +178,10 @@ go build -tags "$(cat .github/build-tags)" ./cmd/tfg
 past the end of a buffer and takes the process down on some picture sizes, and
 the tag turns it off. Building without it does not compile, and says so. The
 files it produces are the same either way.
+
+**On an ARM computer**, such as a Mac with Apple silicon, add
+`-gcflags="$(cat .github/build-gcflags)"` to the command, as the downloads do.
+Without it a few JPEG XL files differ from the ones made elsewhere.
 
 Go cannot install the program straight from the address of this repository,
 because the source carries its own copy of one library. Clone it as above.
@@ -567,9 +522,10 @@ the checksum file is in. Files it does not list are not looked at, the same as
 `archive-scan` looks into a ZIP, TAR, TAR.GZ or gzip file without unpacking it
 and says whether unpacking it is safe: no entry written outside the folder, no
 link, no device, no two names landing on one file, no name a system cannot
-write, nothing built to explode and nothing damaged. Archives inside it - a
-ZIP in a ZIP, a JAR in a WAR, a DOCX in a TAR - are read the same way, in
-memory, up to 16 deep, and a trap in one of them is a trap in the whole: a
+write, nothing built to explode and nothing damaged. The traps known as zip
+slip and zip bomb are among them. Archives inside it - a ZIP in a ZIP, a JAR in
+a WAR, a DOCX in a TAR - are read the same way, in memory, up to 16 deep, and a
+trap in one of them is a trap in the whole: a
 program that unpacks everything inside unpacks those too. An archive inside
 larger than 256 MB, or than what is left of it while the archives around it
 are held, or one this tool does not read, is reported as not checked.

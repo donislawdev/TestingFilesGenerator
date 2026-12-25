@@ -14,6 +14,16 @@ because it turns other people's test suites red.
 
 ## [Unreleased]
 
+### Breaking
+
+- **A few JPEG XL files made on ARM computers change.** On a Mac with Apple
+  silicon, and on ARM machines with Linux or Windows, the same recipe and seed
+  could write a JPEG XL that differed from the one made on an Intel or AMD
+  machine. It was about one file in seventy, mostly at `quality` above 95. Now
+  the files are the same everywhere. Files made on Intel and AMD machines keep
+  their bytes. If you keep checksums of JPEG XL files made on an ARM computer,
+  make them again.
+
 ### Added
 
 - **Six formats made of whole entries: `env`, `ini`, `srt`, `ics`, `vcf` and
@@ -148,6 +158,10 @@ because it turns other people's test suites red.
 
 ### Changed
 
+- **The program has a new icon.** A file with our three chickpeas on it and a
+  torn red one behind it, because this program makes test files and breaks
+  them. Look for it on the taskbar, in the Start menu and in the Dock.
+
 - **Descriptions and messages are easier to read, in English and in Polish.**
   Every text of the window and of the command line was read again, and hundreds
   were rewritten in plainer words. A value that a description names now stands
@@ -162,6 +176,12 @@ because it turns other people's test suites red.
   wrote before keeps its bytes, and the files after a new one take the next
   `id`. `text-encoding` says `unspecified` for a line ending that is not the
   usual one of its format, such as LF in a calendar.
+
+- **WinGet and Chocolatey say what the program does today.** The description of
+  the four packages had stayed the same since 0.4.0. It now names the formats,
+  the files broken on purpose, the ready-made sets, the requests for your API,
+  the tools for files you already have and the AI assistants, and the tags help
+  you find the packages by those words.
 
 - **The limit boxes of `server-limits` say the default of the stack you
   chose.** In the window an empty request, file or file count limit now reads
@@ -178,6 +198,10 @@ because it turns other people's test suites red.
   contain the toolkit, and no generated file changes.
 
 ### Fixed
+
+- **A large WebP that cannot be saved is reported at once.** When the disk
+  filled up in the middle of a WebP picture, the program worked the rest of
+  the picture out before it said so: over two seconds for a file of 256 MB.
 
 - **A recipe with a stray `!` no longer stops the program on Windows.** A YAML
   tag where a list belongs, such as `targets: !`, crashed the YAML library.

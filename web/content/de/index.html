@@ -34,6 +34,12 @@
     </li>
 </ul>
 
+<section class="section" id="features">
+  <p class="eyebrow">Funktionen</p>
+  <h2>Was das Programm kann</h2>
+  {{ template "featuresList" . }}
+</section>
+
 <section class="section" id="problem">
   <p class="eyebrow">Das Problem</p>
   <h2>Eine Testdatei zu machen ist einfach. Die richtigen tausend zu machen ist das Mühsame</h2>
@@ -150,44 +156,14 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">Was du bekommst</p>
-  <h2>Gebaut für eine Testsuite, die unbeaufsichtigt läuft</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">Exakte Größe, auf das Byte genau</p>
-      <p class="muted">Verlange 10485761 Bytes und bekomme genau das. Eine Größe, die ein Format nicht erreichen kann, ist ein Fehler mit Begründung, nie eine Datei in der falschen Größe.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">{{ .Facts.FormatCount }} echte Formate</p>
-      <p class="muted">Keine aufgefüllten Nullen mit einer Endung. Ein erzeugtes PNG öffnet sich im Bildbetrachter, ein DOCX in Word, ein ZIP lässt sich entpacken. Jedes wird vor der Auslieferung mit unabhängigen Readern geprüft.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Ein Manifest, das ein Testorakel ist</p>
-      <p class="muted">Pfad, Größe, SHA-256, Format, Seed, Tool-Version - und was dein System mit der Datei tun soll.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Reproduzierbar</p>
-      <p class="muted">Gleiches Rezept und gleicher Seed, gleiche Bytes, auf jedem Rechner. Checke ein kleines YAML-Rezept ein statt großer binärer Fixtures.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Zwei Oberflächen, eine Engine</p>
-      <p class="muted">Eine Kommandozeile für die CI und ein Desktop-Fenster für exploratives Testen. Keine ist eine abgespeckte Version der anderen, und ein Test vergleicht sie Fähigkeit für Fähigkeit.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">Komplett offline</p>
-      <p class="muted">Kein Konto, keine Cloud, keine Telemetrie, keine Update-Prüfung. In die Kommandozeilen-Binärdatei ist gar kein Netzwerkstack einkompiliert.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">Download</p>
   <h2>Wähle den Build für dein System</h2>
   <p>
-    Entpacke das Archiv und starte es. <code>tfg</code> ist die Kommandozeile und <code>tfg-gui</code>
-    das Desktop-Fenster. Es gibt keinen Installer und nichts, was auf deinem Rechner hinzugefügt
-    werden müsste.
+    Entpacke das Archiv und starte es. <code>tfg</code> ist die Kommandozeile und
+    <code>tfg-gui</code> das Desktop-Fenster. Du musst nichts installieren. Wenn du lieber einen
+    Installer nimmst, gibt es für Windows eine <code>.msi</code>, die das Fenster ins Startmenü und
+    <code>tfg</code> in den <code>PATH</code> einträgt.
   </p>
   {{ template "downloadsTable" . }}
   <div class="note">

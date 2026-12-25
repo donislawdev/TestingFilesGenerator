@@ -67,7 +67,8 @@
 <meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Testing Files Generator - 정확한 크기의 실제 테스트 파일과 각 파일에 시스템이 어떻게 반응해야 하는지 알려 주는 매니페스트">
 <meta name="theme-color" content="#131417">
-<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="256x256">
 <link rel="apple-touch-icon" href="/assets/icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">
@@ -87,6 +88,26 @@
   "softwareHelp": "https:\/\/github.com\/donislawdev\/TestingFilesGenerator",
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "isAccessibleForFree": true,
+  "featureList": [
+    "정확한 크기 - 10485761바이트를 요청하면 정확히 그만큼 만듭니다.",
+    "실제 형식 46가지 - PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet 등 모든 파일이 해당 프로그램에서 열립니다.",
+    "형식별 설정 - 설정은 모두 293개입니다. 페이지, 픽셀, 행, JPEG 품질, PDF 암호와 양식, 압축 파일의 내용 등을 정할 수 있습니다.",
+    "일부러 손상시킨 파일 - 잘린 파일, 덮어쓴 파일, 끝에 쓸모없는 데이터가 붙은 파일, PDF의 한 부분만 손상된 파일을 만듭니다.",
+    "프리셋으로 시작하기 - 크기 제한, 업로드 양식, 파일 이름, 텍스트 인코딩, PDF, 표 가져오기를 위한 세트가 준비되어 있습니다.",
+    "AI 어시스턴트 돕기 (MCP) - 허용하면 Claude, Copilot, Codex 등이 로컬 MCP 서버를 통해 파일을 대신 만듭니다.",
+    "API 테스트 - curl, Postman, Bruno, k6, JMeter용 요청이 준비되어 있어 파일을 업로드하고 응답을 확인합니다.",
+    "제한 전후 테스트 - 1바이트 작은 파일, 제한과 똑같은 파일, 1바이트 큰 파일을 만듭니다.",
+    "어떻게 되어야 하는지 알려 주기 - 실행할 때마다 만들어지는 매니페스트가 시스템이 받아야 할 파일과 거부해야 할 파일을 알려 줍니다.",
+    "까다로운 파일 이름 시험하기 - 공백, 이모지, 다른 문자, 아주 긴 이름, 다른 파일인 척하는 이름을 써 봅니다.",
+    "테스트 세트 전체를 레시피 하나에 - 파일 대신 작은 YAML 파일을 커밋하세요. 레시피와 시드가 같으면 어느 컴퓨터에서나 바이트까지 같습니다.",
+    "테스트와 CI에 맞는 도구 - pytest, Playwright, Vitest, Docker, GitHub Actions에서 쓸 수 있고 종료 코드와 JSON 출력이 있습니다.",
+    "거대한 파일 하나 또는 작은 파일 수천 개 - 20 GB 로그 하나, 또는 형식과 크기가 다른 파일 10,000개를 한 번에 만듭니다.",
+    "사진 줄이기 - 정한 크기 아래로, 또는 눈에 띄는 차이 없이 가장 작게 줄입니다. 원본은 그대로 남습니다.",
+    "이미 있는 파일 확인하기 - 중복 파일을 찾고, 체크섬을 비교하고, 압축 파일을 안전하게 풀 수 있는지 확인합니다.",
+    "창 또는 명령줄 - 둘 다 같은 파일을 만듭니다. 창은 19개 언어를 지원하며, 설정한 내용의 명령을 복사해 줍니다.",
+    "실행 후 확인과 정리 - tfg verify는 바뀌거나 없어진 파일을 모두 알려 주고, tfg cleanup은 만든 파일만 지웁니다.",
+    "오프라인, 무료 - 계정도 텔레메트리도 없는 GPL-3.0 오픈 소스입니다."
+  ],
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -192,6 +213,85 @@
       <p class="fact-label">어디로도 연결하지 않습니다. 계정도, 텔레메트리도, 업데이트 확인도 없습니다</p>
     </li>
 </ul>
+
+<section class="section" id="features">
+  <p class="eyebrow">기능</p>
+  <h2>할 수 있는 일</h2>
+  <ul class="cards">
+  <li class="card">
+    <h3 class="card-title"><a href="/ko/create-file-exact-size/">정확한 크기</a></h3>
+    <p class="muted">10485761바이트를 요청하면 정확히 그만큼 만듭니다.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ko/formats/">실제 형식 46가지</a></h3>
+    <p class="muted">PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet 등 모든 파일이 해당 프로그램에서 열립니다.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ko/formats/">형식별 설정</a></h3>
+    <p class="muted">설정은 모두 293개입니다. 페이지, 픽셀, 행, JPEG 품질, PDF 암호와 양식, 압축 파일의 내용 등을 정할 수 있습니다.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ko/corrupt-test-files/">일부러 손상시킨 파일</a></h3>
+    <p class="muted">잘린 파일, 덮어쓴 파일, 끝에 쓸모없는 데이터가 붙은 파일, PDF의 한 부분만 손상된 파일을 만듭니다.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ko/presets/">프리셋으로 시작하기</a></h3>
+    <p class="muted">크기 제한, 업로드 양식, 파일 이름, 텍스트 인코딩, PDF, 표 가져오기를 위한 세트가 준비되어 있습니다.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ko/mcp-server-for-testing/">AI 어시스턴트 돕기 (MCP)</a></h3>
+    <p class="muted">허용하면 Claude, Copilot, Codex 등이 로컬 MCP 서버를 통해 파일을 대신 만듭니다.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ko/tools/">API 테스트</a></h3>
+    <p class="muted">curl, Postman, Bruno, k6, JMeter용 요청이 준비되어 있어 파일을 업로드하고 응답을 확인합니다.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ko/file-upload-test-cases/">제한 전후 테스트</a></h3>
+    <p class="muted">1바이트 작은 파일, 제한과 똑같은 파일, 1바이트 큰 파일을 만듭니다.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ko/docs/">어떻게 되어야 하는지 알려 주기</a></h3>
+    <p class="muted">실행할 때마다 만들어지는 매니페스트가 시스템이 받아야 할 파일과 거부해야 할 파일을 알려 줍니다.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ko/presets/">까다로운 파일 이름 시험하기</a></h3>
+    <p class="muted">공백, 이모지, 다른 문자, 아주 긴 이름, 다른 파일인 척하는 이름을 써 봅니다.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ko/docs/">테스트 세트 전체를 레시피 하나에</a></h3>
+    <p class="muted">파일 대신 작은 YAML 파일을 커밋하세요. 레시피와 시드가 같으면 어느 컴퓨터에서나 바이트까지 같습니다.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ko/test-files-in-ci/">테스트와 CI에 맞는 도구</a></h3>
+    <p class="muted">pytest, Playwright, Vitest, Docker, GitHub Actions에서 쓸 수 있고 종료 코드와 JSON 출력이 있습니다.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">거대한 파일 하나 또는 작은 파일 수천 개</h3>
+    <p class="muted">20 GB 로그 하나, 또는 형식과 크기가 다른 파일 10,000개를 한 번에 만듭니다.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ko/tools/">사진 줄이기</a></h3>
+    <p class="muted">정한 크기 아래로, 또는 눈에 띄는 차이 없이 가장 작게 줄입니다. 원본은 그대로 남습니다.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title"><a href="/ko/tools/">이미 있는 파일 확인하기</a></h3>
+    <p class="muted">중복 파일을 찾고, 체크섬을 비교하고, 압축 파일을 안전하게 풀 수 있는지 확인합니다.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">창 또는 명령줄</h3>
+    <p class="muted">둘 다 같은 파일을 만듭니다. 창은 19개 언어를 지원하며, 설정한 내용의 명령을 복사해 줍니다.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">실행 후 확인과 정리</h3>
+    <p class="muted">tfg verify는 바뀌거나 없어진 파일을 모두 알려 주고, tfg cleanup은 만든 파일만 지웁니다.</p>
+  </li>
+  <li class="card">
+    <h3 class="card-title">오프라인, 무료</h3>
+    <p class="muted">계정도 텔레메트리도 없는 GPL-3.0 오픈 소스입니다.</p>
+  </li>
+</ul>
+</section>
 
 <section class="section" id="problem">
   <p class="eyebrow">문제</p>
@@ -347,43 +447,13 @@ tfg cleanup ./logs/manifest.json --yes</code></pre>
   </p>
 </section>
 
-<section class="section" id="features">
-  <p class="eyebrow">얻는 것</p>
-  <h2>무인으로 실행되는 테스트 묶음을 위해 만들었습니다</h2>
-  <ul class="cards">
-    <li class="card">
-      <p class="card-title">정확한 크기, 바이트 단위까지</p>
-      <p class="muted">10485761바이트를 요청하면 정확히 그 크기가 나옵니다. 형식이 도달할 수 없는 크기는 이유가 붙은 오류가 되며, 크기가 틀린 파일이 되는 일은 없습니다.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">실제 형식 46가지</p>
-      <p class="muted">확장자만 붙인 채운 0이 아닙니다. 생성된 PNG는 이미지 뷰어에서 열리고, DOCX는 Word에서 열리며, ZIP은 풀립니다. 모든 형식은 출시 전에 독립적인 리더로 검증됩니다.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">테스트 오라클이 되는 매니페스트</p>
-      <p class="muted">경로, 크기, SHA-256, 형식, 시드, 도구 버전, 그리고 시스템이 그 파일을 어떻게 처리해야 하는지.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">재현 가능</p>
-      <p class="muted">같은 레시피와 같은 시드라면 어느 컴퓨터에서나 바이트까지 같습니다. 큰 바이너리 픽스처 대신 작은 YAML 레시피를 커밋하세요.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">두 가지 인터페이스, 하나의 엔진</p>
-      <p class="muted">CI를 위해 만든 명령줄과 탐색적 테스트를 위한 데스크톱 창. 어느 쪽도 다른 쪽의 축소판이 아니며, 테스트가 두 인터페이스를 기능별로 비교합니다.</p>
-    </li>
-    <li class="card">
-      <p class="card-title">완전한 오프라인</p>
-      <p class="muted">계정도, 클라우드도, 텔레메트리도, 업데이트 확인도 없습니다. 명령줄 바이너리에는 네트워크 스택이 아예 컴파일되어 있지 않습니다.</p>
-    </li>
-  </ul>
-</section>
-
 <section class="section" id="download">
   <p class="eyebrow">다운로드</p>
   <h2>시스템에 맞는 빌드를 고르세요</h2>
   <p>
-    압축 파일을 풀고 실행하세요. <code>tfg</code>는 명령줄이고 <code>tfg-gui</code>는 데스크톱 창입니다. 설치 프로그램은 없으며 컴퓨터에 추가할 것도
-    없습니다.
+    압축 파일을 풀고 실행하세요. <code>tfg</code>는 명령줄이고 <code>tfg-gui</code>는 데스크톱 창입니다. 아무것도 설치할 필요가 없습니다. 설치
+    프로그램이 더 편하다면 Windows용 <code>.msi</code> 파일이 있습니다. 창을 시작 메뉴에, <code>tfg</code>를
+    <code>PATH</code>에 추가합니다.
   </p>
   <div class="tablewrap">
 <table class="data">

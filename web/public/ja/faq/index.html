@@ -67,7 +67,8 @@
 <meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Testing Files Generator - 正確なサイズの本物のテストファイルと、各ファイルに対するシステムの反応を示すマニフェスト">
 <meta name="theme-color" content="#131417">
-<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="256x256">
 <link rel="apple-touch-icon" href="/assets/icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">
@@ -226,7 +227,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
   <details class="qa">
     <summary><h2>何かインストールする必要はありますか。</h2></summary>
     <div class="qa-body">
-      <p>いいえ。お使いのOS向けのアーカイブをダウンロードして展開し、バイナリを実行するだけです。インストーラーも、追加するランタイムも、解決すべき依存関係もありません。Goをお持ちなら、go installコマンド1つでも動きます。</p>
+      <p>いいえ。お使いのOS向けのアーカイブをダウンロードして展開し、バイナリを実行するだけです。追加するランタイムも、解決すべき依存関係もありません。インストーラーを使いたい場合は、Windows向けに.msiがあります。Goをお持ちなら、go installコマンド1つでも動きます。</p>
       <pre><code>go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest</code></pre>
     </div>
   </details>
@@ -300,7 +301,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "何かインストールする必要はありますか。",
-      "acceptedAnswer": { "@type": "Answer", "text": "いいえ。お使いのOS向けのアーカイブをダウンロードして展開し、バイナリを実行するだけです。インストーラーも、追加するランタイムも、解決すべき依存関係もありません。Goをお持ちなら、go installコマンド1つでも動きます。" }
+      "acceptedAnswer": { "@type": "Answer", "text": "いいえ。お使いのOS向けのアーカイブをダウンロードして展開し、バイナリを実行するだけです。追加するランタイムも、解決すべき依存関係もありません。インストーラーを使いたい場合は、Windows向けに.msiがあります。Goをお持ちなら、go installコマンド1つでも動きます。" }
     },
     {
       "@type": "Question",

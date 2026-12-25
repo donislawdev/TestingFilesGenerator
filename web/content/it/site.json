@@ -381,6 +381,98 @@
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "un istante in UTC come `2026-08-01T12:00:00Z`",
     "a day such as `2027-01-04`": "un giorno come `2027-01-04`"
   },
+  "features": [
+    {
+      "id": "exact-size",
+      "title": "Una dimensione esatta",
+      "text": "Chiedi 10485761 byte e ottieni esattamente quelli."
+    },
+    {
+      "id": "formats",
+      "title": "{{ .Facts.FormatCount }} formati reali",
+      "text": "PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet e altri, e ogni file si apre nel suo programma."
+    },
+    {
+      "id": "settings",
+      "title": "Impostazioni per ogni formato",
+      "text": "{{ .Facts.SettingCount }} impostazioni in tutto: pagine, pixel, righe, qualità JPEG, password e moduli PDF, contenuto di un archivio."
+    },
+    {
+      "id": "damage",
+      "title": "File danneggiati di proposito",
+      "text": "Troncati, sovrascritti, con dati inutili alla fine o con una parte di un PDF danneggiata."
+    },
+    {
+      "id": "presets",
+      "title": "Parti da un preset",
+      "text": "Insiemi pronti per limiti di dimensione, moduli di caricamento, nomi di file, codifiche di testo, PDF e importazione di tabelle."
+    },
+    {
+      "id": "assistants",
+      "title": "Aiuta il tuo assistente AI (MCP)",
+      "text": "Claude, Copilot, Codex e altri creano i file per te tramite un server MCP locale, quando lo permetti."
+    },
+    {
+      "id": "api",
+      "title": "Prova la tua API",
+      "text": "Richieste pronte per curl, Postman, Bruno, k6 e JMeter che caricano i file e controllano le risposte."
+    },
+    {
+      "id": "limits",
+      "title": "Prova intorno a un limite",
+      "text": "Un byte sotto, il limite stesso e un byte sopra."
+    },
+    {
+      "id": "outcome",
+      "title": "Di' cosa deve succedere",
+      "text": "Il manifest di ogni esecuzione indica quali file il tuo sistema deve accettare e quali deve rifiutare."
+    },
+    {
+      "id": "names",
+      "title": "Prova nomi di file difficili",
+      "text": "Spazi, emoji, altri alfabeti, nomi molto lunghi e nomi che fingono di essere un altro file."
+    },
+    {
+      "id": "recipe",
+      "title": "Un intero set di test in una ricetta",
+      "text": "Committa un piccolo file YAML al posto dei file. La stessa ricetta e lo stesso seed danno gli stessi byte su qualsiasi macchina."
+    },
+    {
+      "id": "ci",
+      "title": "Si integra nei test e nella CI",
+      "text": "pytest, Playwright, Vitest, Docker e GitHub Actions, con codici di uscita e output JSON."
+    },
+    {
+      "id": "many",
+      "title": "File enormi o migliaia di piccoli",
+      "text": "Un log da 20 GB, oppure 10.000 file di formati e dimensioni diversi in una sola esecuzione."
+    },
+    {
+      "id": "photos",
+      "title": "Riduci le foto",
+      "text": "Sotto la dimensione che imposti, o più piccole possibile senza una differenza visibile. Gli originali restano come sono."
+    },
+    {
+      "id": "own-files",
+      "title": "Controlla i file che hai già",
+      "text": "Trova i duplicati, confronta i checksum e verifica se un archivio si può estrarre senza rischi."
+    },
+    {
+      "id": "window",
+      "title": "Finestra o riga di comando",
+      "text": "Entrambe creano gli stessi file. La finestra parla {{ .Facts.WindowLanguages }} lingue e copia il comando per ciò che hai impostato."
+    },
+    {
+      "id": "after",
+      "title": "Controlla e ripulisci dopo un'esecuzione",
+      "text": "tfg verify indica ogni file cambiato o mancante, e tfg cleanup elimina i file che ha creato e nient'altro."
+    },
+    {
+      "id": "offline",
+      "title": "Offline e gratis",
+      "text": "Nessun account, nessuna telemetria, open source con licenza GPL-3.0."
+    }
+  ],
   "faq": [
     {
       "q": "In cosa è diverso da dd, fsutil o truncate?",
@@ -432,7 +524,7 @@
     },
     {
       "q": "Devo installare qualcosa?",
-      "a": "No. Scarica l'archivio per il tuo sistema, decomprimilo ed esegui il binario. Non c'è un installer, né un runtime da aggiungere, né una dipendenza da risolvere. Se hai Go, funziona anche un solo comando go install.",
+      "a": "No. Scarica l'archivio per il tuo sistema, decomprimilo ed esegui il binario. Non c'è un runtime da aggiungere né una dipendenza da risolvere. Se preferisci un programma di installazione, per Windows c'è un .msi. Se hai Go, funziona anche un solo comando go install.",
       "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
     },
     {

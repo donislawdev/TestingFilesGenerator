@@ -381,6 +381,98 @@
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "un instante en UTC como `2026-08-01T12:00:00Z`",
     "a day such as `2027-01-04`": "un día como `2027-01-04`"
   },
+  "features": [
+    {
+      "id": "exact-size",
+      "title": "Un tamaño exacto",
+      "text": "Pide 10485761 bytes y recibe exactamente eso."
+    },
+    {
+      "id": "formats",
+      "title": "{{ .Facts.FormatCount }} formatos reales",
+      "text": "PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet y más, y cada archivo se abre en su propio programa."
+    },
+    {
+      "id": "settings",
+      "title": "Ajustes para cada formato",
+      "text": "{{ .Facts.SettingCount }} ajustes en total: páginas, píxeles, filas, calidad JPEG, contraseñas y formularios de PDF, el contenido de un archivo comprimido."
+    },
+    {
+      "id": "damage",
+      "title": "Archivos dañados a propósito",
+      "text": "Cortados, sobrescritos, con basura al final o con una parte de un PDF dañada."
+    },
+    {
+      "id": "presets",
+      "title": "Empieza con un preset",
+      "text": "Conjuntos listos para límites de tamaño, formularios de subida, nombres de archivo, codificaciones de texto, PDF e importación de tablas."
+    },
+    {
+      "id": "assistants",
+      "title": "Ayuda para tu asistente de IA (MCP)",
+      "text": "Claude, Copilot, Codex y otros pueden crear los archivos por ti a través de un servidor MCP local, cuando tú lo permitas."
+    },
+    {
+      "id": "api",
+      "title": "Prueba tu API",
+      "text": "Peticiones listas para curl, Postman, Bruno, k6 y JMeter que suben los archivos y comprueban las respuestas."
+    },
+    {
+      "id": "limits",
+      "title": "Prueba alrededor de un límite",
+      "text": "Un byte por debajo, el límite mismo y un byte por encima."
+    },
+    {
+      "id": "outcome",
+      "title": "Di qué debería pasar",
+      "text": "El manifiesto de cada ejecución dice qué archivos debe aceptar tu sistema y cuáles debe rechazar."
+    },
+    {
+      "id": "names",
+      "title": "Prueba nombres de archivo difíciles",
+      "text": "Espacios, emojis, otros alfabetos, nombres muy largos y nombres que se hacen pasar por otro archivo."
+    },
+    {
+      "id": "recipe",
+      "title": "Todo un conjunto de pruebas en una receta",
+      "text": "Sube al repositorio un pequeño archivo YAML en lugar de los archivos. La misma receta y la misma semilla dan los mismos bytes en cualquier máquina."
+    },
+    {
+      "id": "ci",
+      "title": "Encaja en tus pruebas y en CI",
+      "text": "pytest, Playwright, Vitest, Docker y GitHub Actions, con códigos de salida y salida en JSON."
+    },
+    {
+      "id": "many",
+      "title": "Archivos enormes o miles de pequeños",
+      "text": "Un log de 20 GB o 10.000 archivos de distintos formatos y tamaños en una sola ejecución."
+    },
+    {
+      "id": "photos",
+      "title": "Reduce fotos",
+      "text": "Por debajo del tamaño que indiques, o tan pequeñas como sea posible sin una diferencia visible. Los originales se quedan como están."
+    },
+    {
+      "id": "own-files",
+      "title": "Revisa archivos que ya tienes",
+      "text": "Encuentra duplicados, compara sumas de comprobación y mira si es seguro descomprimir un archivo."
+    },
+    {
+      "id": "window",
+      "title": "Ventana o línea de comandos",
+      "text": "Las dos crean los mismos archivos. La ventana habla {{ .Facts.WindowLanguages }} idiomas y copia el comando de lo que has configurado."
+    },
+    {
+      "id": "after",
+      "title": "Comprueba y limpia después",
+      "text": "tfg verify nombra cada archivo que ha cambiado o falta, y tfg cleanup elimina los archivos que creó y nada más."
+    },
+    {
+      "id": "offline",
+      "title": "Sin conexión y gratis",
+      "text": "Sin cuenta, sin telemetría, código abierto con licencia GPL-3.0."
+    }
+  ],
   "faq": [
     {
       "q": "¿En qué se diferencia de dd, fsutil o truncate?",
@@ -432,7 +524,7 @@
     },
     {
       "q": "¿Tengo que instalar algo?",
-      "a": "No. Descarga el archivo de tu sistema, descomprímelo y ejecuta el binario. No hay instalador, ni entorno de ejecución que añadir, ni dependencia que resolver. Si tienes Go, también sirve un único comando go install.",
+      "a": "No. Descarga el archivo de tu sistema, descomprímelo y ejecuta el binario. No hay entorno de ejecución que añadir ni dependencia que resolver. Si prefieres un instalador, hay un .msi para Windows. Si tienes Go, también sirve un único comando go install.",
       "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
     },
     {

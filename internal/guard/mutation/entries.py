@@ -4881,8 +4881,8 @@ MUTATIONS = [
     (
         "webp codes its picture to the last row after the run was stopped",
         "internal/format/webp/picture.go",
-        "\t\tif stopped != nil {\n\t\t\treturn nil\n\t\t}\n",
-        "",
+        "if stopped != nil || bw.err != nil {",
+        "if bw.err != nil {",
         "TestEveryPictureFormatStopsSoonAfterARunIsStopped",
     ),
     (

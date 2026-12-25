@@ -67,7 +67,8 @@
 <meta name="twitter:image" content="https://testingfilesgenerator.donislawdev.com/assets/social-preview.png">
 <meta name="twitter:image:alt" content="Testing Files Generator - real test files at any exact size, with a manifest saying how your system should react to each one">
 <meta name="theme-color" content="#131417">
-<link rel="icon" href="/assets/icon.png" type="image/png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="256x256">
 <link rel="apple-touch-icon" href="/assets/icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">
@@ -227,7 +228,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
   <details class="qa">
     <summary><h2>Do I have to install anything?</h2></summary>
     <div class="qa-body">
-      <p>No. Download the archive for your system, unpack it and run the binary. There is no installer, no runtime to add and no dependency to resolve. If you have Go, a single go install command works as well.</p>
+      <p>No. Download the archive for your system, unpack it and run the binary. There is no runtime to add and no dependency to resolve. If you prefer an installer, there is an .msi for Windows. If you have Go, a single go install command works as well.</p>
       <pre><code>go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest</code></pre>
     </div>
   </details>
@@ -301,7 +302,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "Do I have to install anything?",
-      "acceptedAnswer": { "@type": "Answer", "text": "No. Download the archive for your system, unpack it and run the binary. There is no installer, no runtime to add and no dependency to resolve. If you have Go, a single go install command works as well." }
+      "acceptedAnswer": { "@type": "Answer", "text": "No. Download the archive for your system, unpack it and run the binary. There is no runtime to add and no dependency to resolve. If you prefer an installer, there is an .msi for Windows. If you have Go, a single go install command works as well." }
     },
     {
       "@type": "Question",

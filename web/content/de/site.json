@@ -381,6 +381,98 @@
     "a moment in UTC such as `2026-08-01T12:00:00Z`": "ein Zeitpunkt in UTC wie `2026-08-01T12:00:00Z`",
     "a day such as `2027-01-04`": "ein Tag wie `2027-01-04`"
   },
+  "features": [
+    {
+      "id": "exact-size",
+      "title": "Exakte Größe",
+      "text": "Verlange 10485761 Bytes und bekomme genau das."
+    },
+    {
+      "id": "formats",
+      "title": "{{ .Facts.FormatCount }} echte Formate",
+      "text": "PDF, DOCX, PNG, ZIP, MP4, DICOM, Parquet und mehr, und jede Datei öffnet sich in ihrem eigenen Programm."
+    },
+    {
+      "id": "settings",
+      "title": "Jedes Format einstellen",
+      "text": "Insgesamt {{ .Facts.SettingCount }} Einstellungen: Seiten, Pixel, Zeilen, JPEG-Qualität, PDF-Passwörter und -Formulare, der Inhalt eines Archivs."
+    },
+    {
+      "id": "damage",
+      "title": "Dateien absichtlich beschädigen",
+      "text": "Abgeschnitten, überschrieben, mit Datenmüll am Ende oder mit einem beschädigten Teil einer PDF."
+    },
+    {
+      "id": "presets",
+      "title": "Mit einem Preset starten",
+      "text": "Fertige Sätze für Größenlimits, Upload-Formulare, Dateinamen, Textkodierungen, PDFs und Tabellenimporte."
+    },
+    {
+      "id": "assistants",
+      "title": "Hilfe für deinen KI-Assistenten (MCP)",
+      "text": "Claude, Copilot, Codex und andere erzeugen die Dateien für dich über einen lokalen MCP-Server, sobald du es erlaubst."
+    },
+    {
+      "id": "api",
+      "title": "Deine API testen",
+      "text": "Fertige Anfragen für curl, Postman, Bruno, k6 und JMeter, die die Dateien hochladen und die Antworten prüfen."
+    },
+    {
+      "id": "limits",
+      "title": "Rund um ein Limit testen",
+      "text": "Ein Byte darunter, das Limit selbst und ein Byte darüber."
+    },
+    {
+      "id": "outcome",
+      "title": "Sagen, was passieren soll",
+      "text": "Das Manifest jedes Laufs nennt, welche Dateien dein System annehmen und welche es ablehnen soll."
+    },
+    {
+      "id": "names",
+      "title": "Schwierige Dateinamen ausprobieren",
+      "text": "Leerzeichen, Emojis, andere Alphabete, sehr lange Namen und Namen, die eine andere Datei vortäuschen."
+    },
+    {
+      "id": "recipe",
+      "title": "Ein ganzer Testsatz in einem Rezept",
+      "text": "Checke eine kleine YAML-Datei ein statt der Dateien. Gleiches Rezept und gleicher Seed ergeben auf jedem Rechner die gleichen Bytes."
+    },
+    {
+      "id": "ci",
+      "title": "Passt in Tests und CI",
+      "text": "pytest, Playwright, Vitest, Docker und GitHub Actions, mit Exit-Codes und JSON-Ausgabe."
+    },
+    {
+      "id": "many",
+      "title": "Riesige Dateien oder Tausende kleine",
+      "text": "Ein Log mit 20 GB oder 10.000 Dateien in verschiedenen Formaten und Größen in einem Lauf."
+    },
+    {
+      "id": "photos",
+      "title": "Fotos verkleinern",
+      "text": "Unter die Größe, die du vorgibst, oder so klein wie möglich ohne sichtbaren Unterschied. Die Originale bleiben, wie sie sind."
+    },
+    {
+      "id": "own-files",
+      "title": "Dateien prüfen, die du schon hast",
+      "text": "Finde Duplikate, vergleiche Prüfsummen und sieh nach, ob sich ein Archiv gefahrlos entpacken lässt."
+    },
+    {
+      "id": "window",
+      "title": "Fenster oder Kommandozeile",
+      "text": "Beide erzeugen die gleichen Dateien. Das Fenster gibt es in {{ .Facts.WindowLanguages }} Sprachen, und es kopiert den Befehl für das, was du eingestellt hast."
+    },
+    {
+      "id": "after",
+      "title": "Nach einem Lauf prüfen und aufräumen",
+      "text": "tfg verify nennt jede Datei, die sich geändert hat oder fehlt, und tfg cleanup entfernt die erzeugten Dateien und sonst nichts."
+    },
+    {
+      "id": "offline",
+      "title": "Offline und kostenlos",
+      "text": "Kein Konto, keine Telemetrie, Open Source unter GPL-3.0."
+    }
+  ],
   "faq": [
     {
       "q": "Worin unterscheidet sich das von dd, fsutil oder truncate?",
@@ -432,7 +524,7 @@
     },
     {
       "q": "Muss ich etwas installieren?",
-      "a": "Nein. Lade das Archiv für dein System herunter, entpacke es und starte die Binärdatei. Es gibt keinen Installer, keine Laufzeitumgebung zum Nachrüsten und keine Abhängigkeit, die aufgelöst werden müsste. Wenn du Go hast, funktioniert auch ein einziger go-install-Befehl.",
+      "a": "Nein. Lade das Archiv für dein System herunter, entpacke es und starte die Binärdatei. Es gibt keine Laufzeitumgebung zum Nachrüsten und keine Abhängigkeit, die aufgelöst werden müsste. Wenn du lieber einen Installer nimmst, gibt es für Windows eine .msi. Wenn du Go hast, funktioniert auch ein einziger go-install-Befehl.",
       "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
     },
     {

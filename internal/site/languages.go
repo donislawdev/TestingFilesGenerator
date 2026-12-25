@@ -50,6 +50,9 @@ func checkLanguages(langs []Language) error {
 	if roots != 1 {
 		return fmt.Errorf("%d languages are served at the root and exactly one has to be, because x-default points at it", roots)
 	}
+	if err := checkFeatures(langs); err != nil {
+		return err
+	}
 	return checkUntranslated(langs)
 }
 
