@@ -35,7 +35,7 @@
 #
 #   docker run --rm -v "$PWD/.github:/w" -w /w python:3.10-slim sh -c "pip install -q pip==26.1.1 pip-tools==7.5.3 && pip-compile --generate-hashes --strip-extras --no-emit-index-url --output-file=requirements-pypi.txt requirements-pypi.in"
 pytest==9.2.0
-uv==0.13.15
+uv==0.14.0
 colorama==0.4.6
 exceptiongroup==1.3.1
 tomli==2.5.0
