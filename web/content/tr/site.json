@@ -506,12 +506,12 @@
     },
     {
       "q": "Kasıtlı olarak bozuk bir dosya üretebilir miyim?",
-      "a": "Evet. --damage zero-head ekleyin, dosya tam istediğiniz boyutta ve ilk baytları sıfırlarla ezilmiş olarak çıkar. Böylece bir okuyucu onu reddeder ve bildirim sisteminizin onu reddetmesi gerektiğini söyler. Ayrıntılar bozuk test dosyaları sayfasındadır.",
+      "a": "Evet. --damage zero-head ekleyin, dosya tam istediğiniz boyutta ve ilk baytları sıfırlarla ezilmiş olarak çıkar. Ardından bildirim, sisteminizin ne yapması gerektiğini söyler. PNG gibi çoğu biçimde sisteminiz dosyayı reddetmelidir. Günlükler gibi birkaç biçimi bazı programlar yine de okur ve orada bildirim, sonucun sisteminize bağlı olduğunu söyler. Ayrıntılar bozuk test dosyaları sayfasındadır.",
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
       "q": "Yapay zekâ asistanım test dosyalarını oluşturabilir mi?",
-      "a": "Evet, Claude, Copilot, Codex, Gemini CLI ve MCP sunucusu kabul eden diğer uygulamalarda. Siz izin verene kadar kapalıdır, yalnızca açtığınız klasörlerde çalışır ve dosyalar yerine bir tarif yazabilir. 0.7.0'dan yeni bir sürüm gerekir.",
+      "a": "Evet, Claude, Copilot, Codex, Gemini CLI ve MCP sunucusu kabul eden diğer uygulamalarda. Siz izin verene kadar kapalıdır, yalnızca açtığınız klasörlerde çalışır ve dosyalar yerine bir tarif yazabilir. 1.0.0 veya daha yeni bir sürüm gerekir.",
       "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
@@ -524,8 +524,8 @@
     },
     {
       "q": "Bir şey kurmam gerekiyor mu?",
-      "a": "Hayır. Sisteminiz için arşivi indirin, açın ve ikiliyi çalıştırın. Eklenecek bir çalışma zamanı veya çözülecek bir bağımlılık yoktur. Yükleyici tercih ederseniz Windows için bir .msi var. Go'nuz varsa tek bir go install komutu da işe yarar.",
-      "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
+      "a": "Hayır. Sisteminiz için arşivi indirin, açın ve ikiliyi çalıştırın. Eklenecek bir çalışma zamanı veya çözülecek bir bağımlılık yoktur. Yükleyici tercih ederseniz Windows için bir .msi var. Go'nuz varsa programı kaynak koddan da derleyebilirsiniz.",
+      "code": "git clone https://github.com/donislawdev/TestingFilesGenerator\ncd TestingFilesGenerator\ngo build -tags \"$(cat .github/build-tags)\" ./cmd/tfg"
     },
     {
       "q": "Binlerce dosya üzerindeki çalıştırma Windows'ta neden daha yavaş?",

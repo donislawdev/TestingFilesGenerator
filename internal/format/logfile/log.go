@@ -62,7 +62,7 @@ func init() {
 		// this tool to accepting whatever minimum it prints. A shape that
 		// needs more raises the floor when it is chosen, and says its own
 		// number then - the same way a picture size named by hand does.
-		MinBytes: minimumBytes(),
+		MinBytes: format.WorkedOut(minimumBytes),
 
 		Padding: format.PaddingChannel{
 			Name:     "the request path or message of the last entry",

@@ -999,7 +999,7 @@ MUTATIONS = [
         "the minimum on screen goes back to a number the tool refuses",
         "internal/cli/formats.go",
         "\t\td.ID, d.Fidelity, d.Determinism, core.ExactBytes(describe.SmallestAccepted(d)))",
-        "\t\td.ID, d.Fidelity, d.Determinism, core.ExactBytes(d.MinBytes))",
+        "\t\td.ID, d.Fidelity, d.Determinism, core.ExactBytes(d.MinBytes()))",
         "TestTheMinimumThisToolPrintsIsASizeItAccepts",
     ),
     (
@@ -1008,8 +1008,8 @@ MUTATIONS = [
         # they can have.
         "the minimum on screen sits above the smallest size that works",
         "internal/format/format.go",
-        "\t\treturn d.MinBytes\n\t}\n\treturn p.Bytes\n}",
-        "\t\treturn d.MinBytes\n\t}\n\treturn p.Bytes + 1\n}",
+        "\t\treturn d.MinBytes()\n\t}\n\treturn p.Bytes\n}",
+        "\t\treturn d.MinBytes()\n\t}\n\treturn p.Bytes + 1\n}",
         "TestTheMinimumThisToolPrintsIsTheSmallestItAccepts",
     ),
     # Not listed: weakening the shape counter in TestAnSVGDrawingCarriesRealShapes

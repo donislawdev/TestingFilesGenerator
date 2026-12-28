@@ -100,7 +100,7 @@ func init() {
 		MediaType:   "application/gzip", // IANA, RFC 6713 - the outer layer is what a reader meets first
 		Fidelity:    format.FidelityFull,
 		Determinism: format.DeterminismByte,
-		MinBytes:    minimumBytes(),
+		MinBytes:    format.WorkedOut(minimumBytes),
 
 		Padding: format.PaddingChannel{
 			Name:  "gzip extra field, then a stored filler entry above its limit",

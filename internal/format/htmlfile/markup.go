@@ -3,6 +3,7 @@ package htmlfile
 import (
 	"regexp"
 	"strings"
+	"sync"
 )
 
 // How a page is spelled: every piece of markup it is written with, for one
@@ -184,13 +185,13 @@ func sheetOf(minified bool) string {
 // styledTag finds the start tag of every element a rule is for, in one pass, so
 // a tag given an attribute is never found again. The space or the bracket after
 // the name keeps p from matching pre and th from matching thead.
-var styledTag = func() *regexp.Regexp {
+var styledTag = sync.OnceValue(func() *regexp.Regexp {
 	names := make([]string, len(rules))
 	for i, r := range rules {
 		names[i] = r.element
 	}
 	return regexp.MustCompile(`<(` + strings.Join(names, "|") + `)([ >])`)
-}()
+})
 
 // withStyles puts each element's rule on it as a style attribute, first among
 // its attributes.
@@ -199,8 +200,8 @@ func withStyles(s string, minified bool) string {
 	for _, r := range rules {
 		css[r.element] = r.css(minified)
 	}
-	return styledTag.ReplaceAllStringFunc(s, func(tag string) string {
-		m := styledTag.FindStringSubmatch(tag)
+	return styledTag().ReplaceAllStringFunc(s, func(tag string) string {
+		m := styledTag().FindStringSubmatch(tag)
 		return "<" + m[1] + ` style="` + css[m[1]] + `"` + m[2]
 	})
 }
@@ -237,10 +238,10 @@ func spell(minified bool, styles string) *markup {
 	return &m
 }
 
-// spellings are made once, when the program starts: the engine holds the plan
+// spellings are made once, when the first page asks: the engine holds the plan
 // of every file at once, and a plan holds a pointer to one of these rather
 // than a copy of the attributes on every element.
-var spellings = func() map[spellingKey]*markup {
+var spellings = sync.OnceValue(func() map[spellingKey]*markup {
 	out := map[spellingKey]*markup{}
 	for _, minified := range []bool{false, true} {
 		for _, styles := range []string{stylesNone, stylesEmbedded, stylesInline} {
@@ -248,7 +249,7 @@ var spellings = func() map[spellingKey]*markup {
 		}
 	}
 	return out
-}()
+})
 
 type spellingKey struct {
 	minified bool
@@ -266,7 +267,7 @@ func (s settings) styleName() string {
 // spelling is how these settings spell a page. An indented page is spelled as
 // a page of lines and indented as it is written.
 func (s settings) spelling() *markup {
-	return spellings[spellingKey{s.minified(), s.styleName()}]
+	return spellings()[spellingKey{s.minified(), s.styleName()}]
 }
 
 // lineEnding is what the manifest says the lines of the page end with: none for

@@ -67,7 +67,7 @@ func init() {
 		Name:             "NACHA ACH payment file",
 		Extension:        ".ach",
 		MediaType:        "text/plain", // nothing is registered for it, and it is plain text
-		MinBytes:         newGrid(v, 0).smallest(),
+		MinBytes:         format.WorkedOut(func() int64 { return newGrid(v, 0).smallest() }),
 		Fidelity:         format.FidelityFull,
 		Determinism:      format.DeterminismByte,
 		Padding:          format.PaddingChannel{Name: "whole payments, then empty lines", Where: format.PlacementEnd},

@@ -506,12 +506,12 @@
     },
     {
       "q": "我能生成故意损坏的文件吗？",
-      "a": "可以。加上 --damage zero-head，文件就会以恰好所要求的大小输出，开头几个字节被零覆盖，读取器会拒绝它，清单也会说明你的系统应该拒绝它。详情见关于损坏测试文件的页面。",
+      "a": "可以。加上 --damage zero-head，文件就会以恰好所要求的大小输出，开头几个字节被零覆盖。清单会说明你的系统应该怎么做。对 PNG 等大多数格式，系统应该拒绝该文件。日志等少数格式，有些程序仍然能读，这时清单会说明结果取决于你的系统。详情见关于损坏测试文件的页面。",
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
       "q": "我的 AI 助手能生成测试文件吗？",
-      "a": "能，在 Claude、Copilot、Codex、Gemini CLI 以及其他支持 MCP 服务器的应用里都可以。在你允许之前它是关闭的，只在你开放的文件夹里工作，也可以不生成文件而是写一份配方。需要比 0.7.0 更新的版本。",
+      "a": "能，在 Claude、Copilot、Codex、Gemini CLI 以及其他支持 MCP 服务器的应用里都可以。在你允许之前它是关闭的，只在你开放的文件夹里工作，也可以不生成文件而是写一份配方。需要 1.0.0 或更新的版本。",
       "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
@@ -524,8 +524,8 @@
     },
     {
       "q": "我需要安装什么吗？",
-      "a": "不需要。下载适合你系统的压缩包，解压后运行二进制文件即可。没有需要添加的运行时，也没有需要解决的依赖。如果你更喜欢安装程序，Windows 有一个 .msi。如果你装有 Go，一条 go install 命令同样可用。",
-      "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
+      "a": "不需要。下载适合你系统的压缩包，解压后运行二进制文件即可。没有需要添加的运行时，也没有需要解决的依赖。如果你更喜欢安装程序，Windows 有一个 .msi。如果你装有 Go，也可以从源代码构建。",
+      "code": "git clone https://github.com/donislawdev/TestingFilesGenerator\ncd TestingFilesGenerator\ngo build -tags \"$(cat .github/build-tags)\" ./cmd/tfg"
     },
     {
       "q": "为什么在 Windows 上处理数千个文件更慢？",

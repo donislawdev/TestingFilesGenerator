@@ -201,14 +201,14 @@
   <details class="qa">
     <summary><h2>Kasıtlı olarak bozuk bir dosya üretebilir miyim?</h2></summary>
     <div class="qa-body">
-      <p>Evet. --damage zero-head ekleyin, dosya tam istediğiniz boyutta ve ilk baytları sıfırlarla ezilmiş olarak çıkar. Böylece bir okuyucu onu reddeder ve bildirim sisteminizin onu reddetmesi gerektiğini söyler. Ayrıntılar bozuk test dosyaları sayfasındadır.</p>
+      <p>Evet. --damage zero-head ekleyin, dosya tam istediğiniz boyutta ve ilk baytları sıfırlarla ezilmiş olarak çıkar. Ardından bildirim, sisteminizin ne yapması gerektiğini söyler. PNG gibi çoğu biçimde sisteminiz dosyayı reddetmelidir. Günlükler gibi birkaç biçimi bazı programlar yine de okur ve orada bildirim, sonucun sisteminize bağlı olduğunu söyler. Ayrıntılar bozuk test dosyaları sayfasındadır.</p>
       <pre><code>tfg generate --format png --size 2mb --damage zero-head --out ./out</code></pre>
     </div>
   </details>
   <details class="qa">
     <summary><h2>Yapay zekâ asistanım test dosyalarını oluşturabilir mi?</h2></summary>
     <div class="qa-body">
-      <p>Evet, Claude, Copilot, Codex, Gemini CLI ve MCP sunucusu kabul eden diğer uygulamalarda. Siz izin verene kadar kapalıdır, yalnızca açtığınız klasörlerde çalışır ve dosyalar yerine bir tarif yazabilir. 0.7.0&#39;dan yeni bir sürüm gerekir.</p>
+      <p>Evet, Claude, Copilot, Codex, Gemini CLI ve MCP sunucusu kabul eden diğer uygulamalarda. Siz izin verene kadar kapalıdır, yalnızca açtığınız klasörlerde çalışır ve dosyalar yerine bir tarif yazabilir. 1.0.0 veya daha yeni bir sürüm gerekir.</p>
       <pre><code>mkdir test-files
 tfg mcp allow act --folder ./test-files</code></pre>
     </div>
@@ -228,8 +228,10 @@ tfg mcp allow act --folder ./test-files</code></pre>
   <details class="qa">
     <summary><h2>Bir şey kurmam gerekiyor mu?</h2></summary>
     <div class="qa-body">
-      <p>Hayır. Sisteminiz için arşivi indirin, açın ve ikiliyi çalıştırın. Eklenecek bir çalışma zamanı veya çözülecek bir bağımlılık yoktur. Yükleyici tercih ederseniz Windows için bir .msi var. Go&#39;nuz varsa tek bir go install komutu da işe yarar.</p>
-      <pre><code>go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest</code></pre>
+      <p>Hayır. Sisteminiz için arşivi indirin, açın ve ikiliyi çalıştırın. Eklenecek bir çalışma zamanı veya çözülecek bir bağımlılık yoktur. Yükleyici tercih ederseniz Windows için bir .msi var. Go&#39;nuz varsa programı kaynak koddan da derleyebilirsiniz.</p>
+      <pre><code>git clone https://github.com/donislawdev/TestingFilesGenerator
+cd TestingFilesGenerator
+go build -tags &#34;$(cat .github/build-tags)&#34; ./cmd/tfg</code></pre>
     </div>
   </details>
   <details class="qa">
@@ -282,12 +284,12 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "Kasıtlı olarak bozuk bir dosya üretebilir miyim?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Evet. --damage zero-head ekleyin, dosya tam istediğiniz boyutta ve ilk baytları sıfırlarla ezilmiş olarak çıkar. Böylece bir okuyucu onu reddeder ve bildirim sisteminizin onu reddetmesi gerektiğini söyler. Ayrıntılar bozuk test dosyaları sayfasındadır." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Evet. --damage zero-head ekleyin, dosya tam istediğiniz boyutta ve ilk baytları sıfırlarla ezilmiş olarak çıkar. Ardından bildirim, sisteminizin ne yapması gerektiğini söyler. PNG gibi çoğu biçimde sisteminiz dosyayı reddetmelidir. Günlükler gibi birkaç biçimi bazı programlar yine de okur ve orada bildirim, sonucun sisteminize bağlı olduğunu söyler. Ayrıntılar bozuk test dosyaları sayfasındadır." }
     },
     {
       "@type": "Question",
       "name": "Yapay zekâ asistanım test dosyalarını oluşturabilir mi?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Evet, Claude, Copilot, Codex, Gemini CLI ve MCP sunucusu kabul eden diğer uygulamalarda. Siz izin verene kadar kapalıdır, yalnızca açtığınız klasörlerde çalışır ve dosyalar yerine bir tarif yazabilir. 0.7.0\u0027dan yeni bir sürüm gerekir." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Evet, Claude, Copilot, Codex, Gemini CLI ve MCP sunucusu kabul eden diğer uygulamalarda. Siz izin verene kadar kapalıdır, yalnızca açtığınız klasörlerde çalışır ve dosyalar yerine bir tarif yazabilir. 1.0.0 veya daha yeni bir sürüm gerekir." }
     },
     {
       "@type": "Question",
@@ -302,7 +304,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "Bir şey kurmam gerekiyor mu?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Hayır. Sisteminiz için arşivi indirin, açın ve ikiliyi çalıştırın. Eklenecek bir çalışma zamanı veya çözülecek bir bağımlılık yoktur. Yükleyici tercih ederseniz Windows için bir .msi var. Go\u0027nuz varsa tek bir go install komutu da işe yarar." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Hayır. Sisteminiz için arşivi indirin, açın ve ikiliyi çalıştırın. Eklenecek bir çalışma zamanı veya çözülecek bir bağımlılık yoktur. Yükleyici tercih ederseniz Windows için bir .msi var. Go\u0027nuz varsa programı kaynak koddan da derleyebilirsiniz." }
     },
     {
       "@type": "Question",

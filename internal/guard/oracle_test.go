@@ -34,7 +34,7 @@ func TestEveryFormatSurvivesItsReferenceTool(t *testing.T) {
 
 	for _, d := range format.All() {
 		// A size big enough to be a realistic file rather than a corner case.
-		size := d.MinBytes + 300*1024
+		size := d.MinBytes() + 300*1024
 		plan, err := d.Generator.Plan(format.Request{Bytes: size, Seed: 7741, Label: true})
 		if err != nil {
 			t.Fatalf("%s: planning %d B failed: %v", d.ID, size, err)

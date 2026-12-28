@@ -96,7 +96,7 @@ func init() {
 		// something anybody orders by naming a byte count - that is a shape
 		// request, and it arrives with the element count property. The minimum
 		// here is the declaration, the root and one whole record.
-		MinBytes: minimumBytes(),
+		MinBytes: format.WorkedOut(minimumBytes),
 
 		Padding: format.PaddingChannel{
 			Name:     "the note element of the last record",

@@ -200,14 +200,14 @@
   <details class="qa">
     <summary><h2>意図的に壊れたファイルを生成できますか。</h2></summary>
     <div class="qa-body">
-      <p>はい。--damage zero-headを加えると、ファイルは求めたとおりのサイズで、先頭のバイトがゼロで上書きされて出てきます。そのためリーダーはそれを拒否し、マニフェストにはシステムがそれを拒否すべきことが記録されます。詳細は破損したテストファイルのページにあります。</p>
+      <p>はい。--damage zero-headを加えると、ファイルは求めたとおりのサイズで、先頭のバイトがゼロで上書きされて出てきます。マニフェストには、システムがどう反応すべきかが記録されます。PNGなどほとんどの形式では、システムはファイルを拒否すべきです。ログなど一部の形式は、それでも読めるプログラムがあるため、結果はシステムによると記録されます。詳細は破損したテストファイルのページにあります。</p>
       <pre><code>tfg generate --format png --size 2mb --damage zero-head --out ./out</code></pre>
     </div>
   </details>
   <details class="qa">
     <summary><h2>AIアシスタントにテストファイルを作らせることはできますか。</h2></summary>
     <div class="qa-body">
-      <p>はい。Claude、Copilot、Codex、Gemini CLIなど、MCPサーバーに対応したアプリでできます。許可するまではオフで、開いたフォルダーの中だけで動き、ファイルの代わりにレシピを書くこともできます。0.7.0より新しいバージョンが必要です。</p>
+      <p>はい。Claude、Copilot、Codex、Gemini CLIなど、MCPサーバーに対応したアプリでできます。許可するまではオフで、開いたフォルダーの中だけで動き、ファイルの代わりにレシピを書くこともできます。バージョン1.0.0以降が必要です。</p>
       <pre><code>mkdir test-files
 tfg mcp allow act --folder ./test-files</code></pre>
     </div>
@@ -227,8 +227,10 @@ tfg mcp allow act --folder ./test-files</code></pre>
   <details class="qa">
     <summary><h2>何かインストールする必要はありますか。</h2></summary>
     <div class="qa-body">
-      <p>いいえ。お使いのOS向けのアーカイブをダウンロードして展開し、バイナリを実行するだけです。追加するランタイムも、解決すべき依存関係もありません。インストーラーを使いたい場合は、Windows向けに.msiがあります。Goをお持ちなら、go installコマンド1つでも動きます。</p>
-      <pre><code>go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest</code></pre>
+      <p>いいえ。お使いのOS向けのアーカイブをダウンロードして展開し、バイナリを実行するだけです。追加するランタイムも、解決すべき依存関係もありません。インストーラーを使いたい場合は、Windows向けに.msiがあります。Goをお持ちなら、ソースコードからビルドすることもできます。</p>
+      <pre><code>git clone https://github.com/donislawdev/TestingFilesGenerator
+cd TestingFilesGenerator
+go build -tags &#34;$(cat .github/build-tags)&#34; ./cmd/tfg</code></pre>
     </div>
   </details>
   <details class="qa">
@@ -281,12 +283,12 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "意図的に壊れたファイルを生成できますか。",
-      "acceptedAnswer": { "@type": "Answer", "text": "はい。--damage zero-headを加えると、ファイルは求めたとおりのサイズで、先頭のバイトがゼロで上書きされて出てきます。そのためリーダーはそれを拒否し、マニフェストにはシステムがそれを拒否すべきことが記録されます。詳細は破損したテストファイルのページにあります。" }
+      "acceptedAnswer": { "@type": "Answer", "text": "はい。--damage zero-headを加えると、ファイルは求めたとおりのサイズで、先頭のバイトがゼロで上書きされて出てきます。マニフェストには、システムがどう反応すべきかが記録されます。PNGなどほとんどの形式では、システムはファイルを拒否すべきです。ログなど一部の形式は、それでも読めるプログラムがあるため、結果はシステムによると記録されます。詳細は破損したテストファイルのページにあります。" }
     },
     {
       "@type": "Question",
       "name": "AIアシスタントにテストファイルを作らせることはできますか。",
-      "acceptedAnswer": { "@type": "Answer", "text": "はい。Claude、Copilot、Codex、Gemini CLIなど、MCPサーバーに対応したアプリでできます。許可するまではオフで、開いたフォルダーの中だけで動き、ファイルの代わりにレシピを書くこともできます。0.7.0より新しいバージョンが必要です。" }
+      "acceptedAnswer": { "@type": "Answer", "text": "はい。Claude、Copilot、Codex、Gemini CLIなど、MCPサーバーに対応したアプリでできます。許可するまではオフで、開いたフォルダーの中だけで動き、ファイルの代わりにレシピを書くこともできます。バージョン1.0.0以降が必要です。" }
     },
     {
       "@type": "Question",
@@ -301,7 +303,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "何かインストールする必要はありますか。",
-      "acceptedAnswer": { "@type": "Answer", "text": "いいえ。お使いのOS向けのアーカイブをダウンロードして展開し、バイナリを実行するだけです。追加するランタイムも、解決すべき依存関係もありません。インストーラーを使いたい場合は、Windows向けに.msiがあります。Goをお持ちなら、go installコマンド1つでも動きます。" }
+      "acceptedAnswer": { "@type": "Answer", "text": "いいえ。お使いのOS向けのアーカイブをダウンロードして展開し、バイナリを実行するだけです。追加するランタイムも、解決すべき依存関係もありません。インストーラーを使いたい場合は、Windows向けに.msiがあります。Goをお持ちなら、ソースコードからビルドすることもできます。" }
     },
     {
       "@type": "Question",

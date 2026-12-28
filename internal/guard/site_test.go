@@ -38,7 +38,7 @@ import (
 //
 // To take the new rendering after a deliberate change:
 //
-//	TFG_WRITE_SITE=1 go test ./internal/guard/ -run TestTheSiteSaysWhatTheToolSays
+//	TFG_WRITE_SITE=1 go test -tags "$(cat .github/build-tags)" ./internal/guard/ -run TestTheSiteSaysWhatTheToolSays
 //
 // then read the diff. It is the same shape as the screen references, and for
 // the same reason: a picture or a page is easier to approve than to describe.

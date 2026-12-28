@@ -202,14 +202,14 @@
   <details class="qa">
     <summary><h2>Kann ich eine absichtlich kaputte Datei erzeugen?</h2></summary>
     <div class="qa-body">
-      <p>Ja. Fügen Sie --damage zero-head hinzu, und die Datei kommt in genau der verlangten Größe heraus, mit Nullen über den ersten Bytes, sodass ein Leser sie abweist, und das Manifest sagt, dass Ihr System sie ablehnen soll. Die Einzelheiten stehen auf der Seite über beschädigte Testdateien.</p>
+      <p>Ja. Füge --damage zero-head hinzu, und die Datei kommt in genau der verlangten Größe heraus, mit Nullen über den ersten Bytes. Das Manifest sagt dann, was dein System tun soll. Bei den meisten Formaten, etwa PNG, soll es die Datei ablehnen. Einige wenige, etwa Logdateien, lesen manche Programme trotzdem, und dort sagt das Manifest, dass das Ergebnis von deinem System abhängt. Die Einzelheiten stehen auf der Seite über beschädigte Testdateien.</p>
       <pre><code>tfg generate --format png --size 2mb --damage zero-head --out ./out</code></pre>
     </div>
   </details>
   <details class="qa">
     <summary><h2>Kann mein KI-Assistent die Testdateien erzeugen?</h2></summary>
     <div class="qa-body">
-      <p>Ja, in Claude, Copilot, Codex, Gemini CLI und anderen Apps, die einen MCP-Server annehmen. Er ist aus, bis du ihn erlaubst, arbeitet nur in den Ordnern, die du öffnest, und kann statt der Dateien ein Rezept schreiben. Nötig ist eine neuere Version als 0.7.0.</p>
+      <p>Ja, in Claude, Copilot, Codex, Gemini CLI und anderen Apps, die einen MCP-Server annehmen. Er ist aus, bis du ihn erlaubst, arbeitet nur in den Ordnern, die du öffnest, und kann statt der Dateien ein Rezept schreiben. Nötig ist Version 1.0.0 oder neuer.</p>
       <pre><code>mkdir test-files
 tfg mcp allow act --folder ./test-files</code></pre>
     </div>
@@ -229,8 +229,10 @@ tfg mcp allow act --folder ./test-files</code></pre>
   <details class="qa">
     <summary><h2>Muss ich etwas installieren?</h2></summary>
     <div class="qa-body">
-      <p>Nein. Lade das Archiv für dein System herunter, entpacke es und starte die Binärdatei. Es gibt keine Laufzeitumgebung zum Nachrüsten und keine Abhängigkeit, die aufgelöst werden müsste. Wenn du lieber einen Installer nimmst, gibt es für Windows eine .msi. Wenn du Go hast, funktioniert auch ein einziger go-install-Befehl.</p>
-      <pre><code>go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest</code></pre>
+      <p>Nein. Lade das Archiv für dein System herunter, entpacke es und starte die Binärdatei. Es gibt keine Laufzeitumgebung zum Nachrüsten und keine Abhängigkeit, die aufgelöst werden müsste. Wenn du lieber einen Installer nimmst, gibt es für Windows eine .msi. Wenn du Go hast, kannst du das Programm auch selbst aus dem Quellcode bauen.</p>
+      <pre><code>git clone https://github.com/donislawdev/TestingFilesGenerator
+cd TestingFilesGenerator
+go build -tags &#34;$(cat .github/build-tags)&#34; ./cmd/tfg</code></pre>
     </div>
   </details>
   <details class="qa">
@@ -283,12 +285,12 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "Kann ich eine absichtlich kaputte Datei erzeugen?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Ja. Fügen Sie --damage zero-head hinzu, und die Datei kommt in genau der verlangten Größe heraus, mit Nullen über den ersten Bytes, sodass ein Leser sie abweist, und das Manifest sagt, dass Ihr System sie ablehnen soll. Die Einzelheiten stehen auf der Seite über beschädigte Testdateien." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Ja. Füge --damage zero-head hinzu, und die Datei kommt in genau der verlangten Größe heraus, mit Nullen über den ersten Bytes. Das Manifest sagt dann, was dein System tun soll. Bei den meisten Formaten, etwa PNG, soll es die Datei ablehnen. Einige wenige, etwa Logdateien, lesen manche Programme trotzdem, und dort sagt das Manifest, dass das Ergebnis von deinem System abhängt. Die Einzelheiten stehen auf der Seite über beschädigte Testdateien." }
     },
     {
       "@type": "Question",
       "name": "Kann mein KI-Assistent die Testdateien erzeugen?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Ja, in Claude, Copilot, Codex, Gemini CLI und anderen Apps, die einen MCP-Server annehmen. Er ist aus, bis du ihn erlaubst, arbeitet nur in den Ordnern, die du öffnest, und kann statt der Dateien ein Rezept schreiben. Nötig ist eine neuere Version als 0.7.0." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Ja, in Claude, Copilot, Codex, Gemini CLI und anderen Apps, die einen MCP-Server annehmen. Er ist aus, bis du ihn erlaubst, arbeitet nur in den Ordnern, die du öffnest, und kann statt der Dateien ein Rezept schreiben. Nötig ist Version 1.0.0 oder neuer." }
     },
     {
       "@type": "Question",
@@ -303,7 +305,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "Muss ich etwas installieren?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Nein. Lade das Archiv für dein System herunter, entpacke es und starte die Binärdatei. Es gibt keine Laufzeitumgebung zum Nachrüsten und keine Abhängigkeit, die aufgelöst werden müsste. Wenn du lieber einen Installer nimmst, gibt es für Windows eine .msi. Wenn du Go hast, funktioniert auch ein einziger go-install-Befehl." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Nein. Lade das Archiv für dein System herunter, entpacke es und starte die Binärdatei. Es gibt keine Laufzeitumgebung zum Nachrüsten und keine Abhängigkeit, die aufgelöst werden müsste. Wenn du lieber einen Installer nimmst, gibt es für Windows eine .msi. Wenn du Go hast, kannst du das Programm auch selbst aus dem Quellcode bauen." }
     },
     {
       "@type": "Question",

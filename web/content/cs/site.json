@@ -506,12 +506,12 @@
     },
     {
       "q": "Mohu vygenerovat soubor, který je záměrně rozbitý?",
-      "a": "Ano. Přidejte --damage zero-head a soubor vyjde v přesně požadované velikosti, s prvními bajty přepsanými nulami, takže ho čtečka odmítne, a manifest říká, že ho má váš systém odmítnout. Podrobnosti jsou na stránce o poškozených testovacích souborech.",
+      "a": "Ano. Přidejte --damage zero-head a soubor vyjde v přesně požadované velikosti, s prvními bajty přepsanými nulami. Manifest pak říká, co má váš systém udělat. U většiny formátů, třeba PNG, má soubor odmítnout. Několik formátů, třeba log, některé programy přečtou i tak, a tam manifest říká, že výsledek závisí na vašem systému. Podrobnosti jsou na stránce o poškozených testovacích souborech.",
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
       "q": "Může testovací soubory vytvořit můj AI asistent?",
-      "a": "Ano, v Claude, Copilotu, Codexu, Gemini CLI a dalších aplikacích, které přijímají MCP server. Je vypnutý, dokud ho nepovolíte, pracuje jen ve složkách, které otevřete, a místo souborů může napsat recept. Potřebuje verzi novější než 0.7.0.",
+      "a": "Ano, v Claude, Copilotu, Codexu, Gemini CLI a dalších aplikacích, které přijímají MCP server. Je vypnutý, dokud ho nepovolíte, pracuje jen ve složkách, které otevřete, a místo souborů může napsat recept. Potřebuje verzi 1.0.0 nebo novější.",
       "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
@@ -524,8 +524,8 @@
     },
     {
       "q": "Musím něco instalovat?",
-      "a": "Ne. Stáhněte archiv pro svůj systém, rozbalte ho a spusťte binárku. Není tu běhové prostředí k doplnění ani závislost k vyřešení. Pokud dáváte přednost instalátoru, pro Windows je k dispozici .msi. Pokud máte Go, funguje i jediný příkaz go install.",
-      "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
+      "a": "Ne. Stáhněte archiv pro svůj systém, rozbalte ho a spusťte binárku. Není tu běhové prostředí k doplnění ani závislost k vyřešení. Pokud dáváte přednost instalátoru, pro Windows je k dispozici .msi. Pokud máte Go, můžete si program také sestavit ze zdrojového kódu.",
+      "code": "git clone https://github.com/donislawdev/TestingFilesGenerator\ncd TestingFilesGenerator\ngo build -tags \"$(cat .github/build-tags)\" ./cmd/tfg"
     },
     {
       "q": "Proč je běh nad tisíci soubory na Windows pomalejší?",

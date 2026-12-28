@@ -46,7 +46,7 @@ func init() {
 		Determinism: format.DeterminismByte,
 
 		// An empty file is a valid Markdown document, the same as for text.
-		MinBytes: 0,
+		MinBytes: format.Fixed(0),
 
 		Padding: format.PaddingChannel{
 			Name:     "document content",

@@ -44,7 +44,7 @@ func init() {
 		// A document with an empty body is legal HTML and renders as a blank
 		// page. That is a shape request rather than a byte count. The minimum
 		// here is the skeleton and one whole block.
-		MinBytes: minimumBytes(),
+		MinBytes: format.WorkedOut(minimumBytes),
 
 		Padding: format.PaddingChannel{
 			Name:     "the text of the closing paragraph",

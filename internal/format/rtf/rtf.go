@@ -38,7 +38,7 @@ func init() {
 
 		// The header and the font table, which is a whole document with no
 		// paragraph in it - every one of the five readers opened it.
-		MinBytes: minimumBytes(),
+		MinBytes: format.WorkedOut(minimumBytes),
 
 		Padding: format.PaddingChannel{
 			Name:     "the words of the closing paragraph",

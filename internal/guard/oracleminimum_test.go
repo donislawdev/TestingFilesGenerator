@@ -56,7 +56,7 @@ func TestEveryFormatSurvivesItsReferenceToolAtItsSmallest(t *testing.T) {
 			// The label costs bytes, so the smallest file with one is not the
 			// smallest file. Both are produced, because a reader meets both.
 			for _, label := range []bool{true, false} {
-				for _, size := range []int64{d.MinBytes, d.MinBytes + 1, d.MinBytes + 2} {
+				for _, size := range []int64{d.MinBytes(), d.MinBytes() + 1, d.MinBytes() + 2} {
 					plan, err := d.Generator.Plan(format.Request{Bytes: size, Seed: 7741, Label: label})
 					if err != nil {
 						// Genuinely unreachable sizes are a legitimate answer and

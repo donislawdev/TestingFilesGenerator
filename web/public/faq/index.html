@@ -201,14 +201,14 @@
   <details class="qa">
     <summary><h2>Can I generate a file that is deliberately broken?</h2></summary>
     <div class="qa-body">
-      <p>Yes. Add --damage zero-head and the file comes out at exactly the size you asked for with its first bytes overwritten by zeros, so a reader turns it away, and the manifest says your system should reject it. The page about corrupt test files has the details.</p>
+      <p>Yes. Add --damage zero-head and the file comes out at exactly the size you asked for with its first bytes overwritten by zeros. The manifest then says what your system should do. For most formats, such as PNG, it should reject the file. A few, such as a log, some programs still read, and there the manifest says the outcome depends on your system. The page about corrupt test files has the details.</p>
       <pre><code>tfg generate --format png --size 2mb --damage zero-head --out ./out</code></pre>
     </div>
   </details>
   <details class="qa">
     <summary><h2>Can my AI assistant make the test files?</h2></summary>
     <div class="qa-body">
-      <p>Yes, in Claude, Copilot, Codex, Gemini CLI and other apps that take an MCP server. It is off until you allow it, it works only in the folders you open, and it can write a recipe instead of the files. It needs a version newer than 0.7.0.</p>
+      <p>Yes, in Claude, Copilot, Codex, Gemini CLI and other apps that take an MCP server. It is off until you allow it, it works only in the folders you open, and it can write a recipe instead of the files. It needs version 1.0.0 or newer.</p>
       <pre><code>mkdir test-files
 tfg mcp allow act --folder ./test-files</code></pre>
     </div>
@@ -228,8 +228,10 @@ tfg mcp allow act --folder ./test-files</code></pre>
   <details class="qa">
     <summary><h2>Do I have to install anything?</h2></summary>
     <div class="qa-body">
-      <p>No. Download the archive for your system, unpack it and run the binary. There is no runtime to add and no dependency to resolve. If you prefer an installer, there is an .msi for Windows. If you have Go, a single go install command works as well.</p>
-      <pre><code>go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest</code></pre>
+      <p>No. Download the archive for your system, unpack it and run the binary. There is no runtime to add and no dependency to resolve. If you prefer an installer, there is an .msi for Windows. If you have Go, you can also build it from source.</p>
+      <pre><code>git clone https://github.com/donislawdev/TestingFilesGenerator
+cd TestingFilesGenerator
+go build -tags &#34;$(cat .github/build-tags)&#34; ./cmd/tfg</code></pre>
     </div>
   </details>
   <details class="qa">
@@ -282,12 +284,12 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "Can I generate a file that is deliberately broken?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Yes. Add --damage zero-head and the file comes out at exactly the size you asked for with its first bytes overwritten by zeros, so a reader turns it away, and the manifest says your system should reject it. The page about corrupt test files has the details." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. Add --damage zero-head and the file comes out at exactly the size you asked for with its first bytes overwritten by zeros. The manifest then says what your system should do. For most formats, such as PNG, it should reject the file. A few, such as a log, some programs still read, and there the manifest says the outcome depends on your system. The page about corrupt test files has the details." }
     },
     {
       "@type": "Question",
       "name": "Can my AI assistant make the test files?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Yes, in Claude, Copilot, Codex, Gemini CLI and other apps that take an MCP server. It is off until you allow it, it works only in the folders you open, and it can write a recipe instead of the files. It needs a version newer than 0.7.0." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes, in Claude, Copilot, Codex, Gemini CLI and other apps that take an MCP server. It is off until you allow it, it works only in the folders you open, and it can write a recipe instead of the files. It needs version 1.0.0 or newer." }
     },
     {
       "@type": "Question",
@@ -302,7 +304,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "Do I have to install anything?",
-      "acceptedAnswer": { "@type": "Answer", "text": "No. Download the archive for your system, unpack it and run the binary. There is no runtime to add and no dependency to resolve. If you prefer an installer, there is an .msi for Windows. If you have Go, a single go install command works as well." }
+      "acceptedAnswer": { "@type": "Answer", "text": "No. Download the archive for your system, unpack it and run the binary. There is no runtime to add and no dependency to resolve. If you prefer an installer, there is an .msi for Windows. If you have Go, you can also build it from source." }
     },
     {
       "@type": "Question",

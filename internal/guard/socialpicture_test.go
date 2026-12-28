@@ -101,10 +101,10 @@ func TestTheSocialPictureShowsTheCardAsItIsNow(t *testing.T) {
 			"see it, and the second carries the new picture into the site. Measured on "+
 			"2026-09-22, when three lines in the other order left a picture of the old "+
 			"card with a stamp of the new one, and this guard green over both.\n"+
-			"  TFG_WRITE_SITE=1 go test ./internal/guard/ -run TestTheSiteSaysWhatTheToolSays\n"+
+			"  TFG_WRITE_SITE=1 go test -tags \"$(cat .github/build-tags)\" ./internal/guard/ -run TestTheSiteSaysWhatTheToolSays\n"+
 			"  python tools/probes/social-shot.py web/public web/assets/social-preview.png\n"+
-			"  TFG_WRITE_SITE=1 go test ./internal/guard/ -run TestTheSiteSaysWhatTheToolSays\n"+
-			"  TFG_WRITE_SOCIAL_STAMP=1 go test ./internal/guard/ -run TestTheSocialPicture\n"+
+			"  TFG_WRITE_SITE=1 go test -tags \"$(cat .github/build-tags)\" ./internal/guard/ -run TestTheSiteSaysWhatTheToolSays\n"+
+			"  TFG_WRITE_SOCIAL_STAMP=1 go test -tags \"$(cat .github/build-tags)\" ./internal/guard/ -run TestTheSocialPicture\n"+
 			"Then LOOK at web/assets/social-preview.png. If git says it did not change, "+
 			"the camera photographed the old card.\n"+
 			"And upload it to GitHub by hand - Settings, General, Social preview. GitHub keeps "+

@@ -21,6 +21,7 @@ import (
 	_ "embed"
 	"encoding/binary"
 	"fmt"
+	"sync"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
@@ -108,17 +109,14 @@ func (f *Face) Advance(s string) int64 {
 	return w
 }
 
-// inter is the face the embedded file holds, read when the program starts.
+// Inter is the face the embedded file holds, read when the first picture asks for it and
+// shared by every writer that draws, none of which changes it. Read while the program
+// loads it would cost every command 0.6 MB (2026-12-28).
 //
-// At start rather than at first use, so there is nothing to share between the
-// writers that draw at once - reading 97 KB of outlines costs well under a
-// millisecond, and a lazily read face would be the one piece of state the
-// pictures of a run share. A file that does not read is a defect of this build
-// rather than something a person brought about -
-// TestThePlaceholderTypefaceIsInter holds it to the font it came from - so a
-// build that cannot read its own letters stops at start, as one that cannot
-// state the minimum of a format does (format.Register).
-var inter = mustDecode(File)
+// A file that does not read is a defect of this build rather than something a person
+// brought about, so it is a panic. TestThePlaceholderTypefaceIsInter holds the file to the
+// font it came from.
+var Inter = sync.OnceValue(func() *Face { return mustDecode(File) })
 
 func mustDecode(b []byte) *Face {
 	f, err := Decode(b)
@@ -127,9 +125,6 @@ func mustDecode(b []byte) *Face {
 	}
 	return f
 }
-
-// Inter is the face the embedded file holds.
-func Inter() *Face { return inter }
 
 // Magic opens every outline file, and Version is the layout this package
 // reads.

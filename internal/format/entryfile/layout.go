@@ -111,7 +111,7 @@ func Register(d format.Descriptor, of func(v Values, r format.Request) (Layout, 
 	if err != nil {
 		panic(fmt.Sprintf("%s: the defaults make no file: %v", d.ID, err))
 	}
-	d.MinBytes = defaults.with("").smallest()
+	d.MinBytes = format.WorkedOut(func() int64 { return defaults.with("").smallest() })
 	d.Fidelity = format.FidelityFull
 	d.Determinism = format.DeterminismByte
 	d.Padding.Where = format.PlacementEnd

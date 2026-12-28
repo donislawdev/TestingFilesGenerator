@@ -175,7 +175,7 @@ func minimumOf(t *testing.T, id string) int64 {
 	if err != nil {
 		t.Fatalf("the registry has no %s: %v", id, err)
 	}
-	return d.MinBytes
+	return d.MinBytes()
 }
 
 // TestARefusalAboutWhatIsInTheDirectoryStandsUnderItAndOpensIt runs a

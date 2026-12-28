@@ -45,7 +45,7 @@ func init() {
 		Fidelity:    format.FidelityFull,
 		Determinism: format.DeterminismByte,
 
-		MinBytes: video.Smallest(id, need),
+		MinBytes: format.WorkedOut(func() int64 { return video.Smallest(id, need) }),
 
 		Padding: format.PaddingChannel{
 			Name:     "a Void element before the index at the end of the file",

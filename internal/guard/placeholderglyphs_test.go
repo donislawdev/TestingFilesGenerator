@@ -50,7 +50,7 @@ func TestThePlaceholderTypefaceIsInter(t *testing.T) {
 	}
 	if !bytes.Equal(glyphs.File, want) {
 		t.Fatalf("the embedded outlines (%d B) are not what %s gives (%d B). Write them again with\n"+
-			"  TFG_WRITE_PLACEHOLDER_OUTLINES=1 go test ./internal/guard/ -run ^TestThePlaceholderTypefaceIsInter$\n"+
+			"  TFG_WRITE_PLACEHOLDER_OUTLINES=1 go test -tags \"$(cat .github/build-tags)\" ./internal/guard/ -run ^TestThePlaceholderTypefaceIsInter$\n"+
 			"and know that every placeholder picture changes its bytes with them (D11).",
 			len(glyphs.File), placeholderFont, len(want))
 	}

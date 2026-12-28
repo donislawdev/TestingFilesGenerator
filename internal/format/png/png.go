@@ -84,7 +84,7 @@ func init() {
 		// The smallest PNG this generator can produce - a one pixel picture
 		// plus the closing chunk. Measured rather than guessed, and a test
 		// keeps this number honest.
-		MinBytes: minimumBytes(),
+		MinBytes: format.WorkedOut(minimumBytes),
 
 		Padding: format.PaddingChannel{
 			Name:     "private ancillary chunk before IEND",

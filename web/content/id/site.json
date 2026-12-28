@@ -506,12 +506,12 @@
     },
     {
       "q": "Bisakah saya membuat file yang sengaja dirusak?",
-      "a": "Ya. Tambahkan --damage zero-head dan file keluar dengan ukuran tepat seperti yang diminta, dengan byte pertamanya ditimpa nol, sehingga pembaca menolaknya, dan manifes menyatakan sistem Anda harus menolaknya. Rinciannya ada di halaman tentang file uji yang rusak.",
+      "a": "Ya. Tambahkan --damage zero-head dan file keluar dengan ukuran tepat seperti yang diminta, dengan byte pertamanya ditimpa nol. Manifes lalu menyatakan apa yang harus dilakukan sistem Anda. Untuk sebagian besar format, seperti PNG, sistem harus menolak file itu. Beberapa format, seperti log, masih bisa dibaca sebagian program, dan di sana manifes menyatakan bahwa hasilnya bergantung pada sistem Anda. Rinciannya ada di halaman tentang file uji yang rusak.",
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
       "q": "Bisakah asisten AI saya membuat file uji?",
-      "a": "Ya, di Claude, Copilot, Codex, Gemini CLI, dan aplikasi lain yang menerima server MCP. Server ini mati sampai Anda mengizinkannya, hanya bekerja di folder yang Anda buka, dan bisa menulis resep sebagai ganti file. Diperlukan versi yang lebih baru dari 0.7.0.",
+      "a": "Ya, di Claude, Copilot, Codex, Gemini CLI, dan aplikasi lain yang menerima server MCP. Server ini mati sampai Anda mengizinkannya, hanya bekerja di folder yang Anda buka, dan bisa menulis resep sebagai ganti file. Diperlukan versi 1.0.0 atau yang lebih baru.",
       "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
@@ -524,8 +524,8 @@
     },
     {
       "q": "Apakah saya harus menginstal sesuatu?",
-      "a": "Tidak. Unduh arsip untuk sistem Anda, ekstrak, dan jalankan binernya. Tidak ada runtime yang harus ditambahkan dan tidak ada dependensi yang harus diselesaikan. Bila lebih suka memakai installer, tersedia .msi untuk Windows. Bila Anda punya Go, satu perintah go install juga bisa.",
-      "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
+      "a": "Tidak. Unduh arsip untuk sistem Anda, ekstrak, dan jalankan binernya. Tidak ada runtime yang harus ditambahkan dan tidak ada dependensi yang harus diselesaikan. Bila lebih suka memakai installer, tersedia .msi untuk Windows. Bila Anda punya Go, Anda juga bisa membangunnya dari kode sumber.",
+      "code": "git clone https://github.com/donislawdev/TestingFilesGenerator\ncd TestingFilesGenerator\ngo build -tags \"$(cat .github/build-tags)\" ./cmd/tfg"
     },
     {
       "q": "Mengapa run atas ribuan file lebih lambat di Windows?",

@@ -113,9 +113,9 @@ func TestTarGzHasExactlyOneGapAboveItsFloor(t *testing.T) {
 
 	clean := format.Request{Seed: 1, Label: false, Properties: props}
 	floor := d.SmallestAccepted(clean)
-	if floor != d.MinBytes {
+	if floor != d.MinBytes() {
 		t.Errorf("with no label the floor should be the structural minimum %d B and it is %d B",
-			d.MinBytes, floor)
+			d.MinBytes(), floor)
 	}
 
 	var gaps []int64

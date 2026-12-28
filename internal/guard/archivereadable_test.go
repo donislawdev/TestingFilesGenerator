@@ -59,7 +59,7 @@ func TestEveryArchiveThisToolWritesCanBeReadByTheStandardLibrary(t *testing.T) {
 		}
 		// From the floor upwards, far enough past it that the header channel
 		// fills and the run has to reach for a filler entry.
-		for size := d.MinBytes; size <= d.MinBytes+20000; size += 13 {
+		for size := d.MinBytes(); size <= d.MinBytes()+20000; size += 13 {
 			plan, err := d.Generator.Plan(format.Request{Bytes: size, Seed: 7741, Label: true})
 			if err != nil {
 				// Below the floor, or one of the sizes this format says it

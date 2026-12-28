@@ -202,14 +202,14 @@
   <details class="qa">
     <summary><h2>Puis-je générer un fichier volontairement cassé ?</h2></summary>
     <div class="qa-body">
-      <p>Oui. Ajoutez --damage zero-head et le fichier sort à la taille exacte demandée, avec ses premiers octets écrasés par des zéros, si bien qu&#39;un lecteur le refuse, et le manifeste dit que votre système doit le rejeter. La page sur les fichiers de test corrompus donne le détail.</p>
+      <p>Oui. Ajoutez --damage zero-head et le fichier sort à la taille exacte demandée, avec ses premiers octets écrasés par des zéros. Le manifeste dit alors ce que votre système doit faire. Pour la plupart des formats, comme PNG, il doit rejeter le fichier. Quelques-uns, comme les journaux (log), restent lisibles par certains programmes, et le manifeste dit alors que le résultat dépend de votre système. La page sur les fichiers de test corrompus donne le détail.</p>
       <pre><code>tfg generate --format png --size 2mb --damage zero-head --out ./out</code></pre>
     </div>
   </details>
   <details class="qa">
     <summary><h2>Mon assistant IA peut-il créer les fichiers de test ?</h2></summary>
     <div class="qa-body">
-      <p>Oui, dans Claude, Copilot, Codex, Gemini CLI et les autres applications qui acceptent un serveur MCP. Il est désactivé tant que vous ne l&#39;autorisez pas, ne travaille que dans les dossiers que vous ouvrez et peut écrire une recette au lieu des fichiers. Il faut une version plus récente que la 0.7.0.</p>
+      <p>Oui, dans Claude, Copilot, Codex, Gemini CLI et les autres applications qui acceptent un serveur MCP. Il est désactivé tant que vous ne l&#39;autorisez pas, ne travaille que dans les dossiers que vous ouvrez et peut écrire une recette au lieu des fichiers. Il faut la version 1.0.0 ou une version plus récente.</p>
       <pre><code>mkdir test-files
 tfg mcp allow act --folder ./test-files</code></pre>
     </div>
@@ -229,8 +229,10 @@ tfg mcp allow act --folder ./test-files</code></pre>
   <details class="qa">
     <summary><h2>Dois-je installer quelque chose ?</h2></summary>
     <div class="qa-body">
-      <p>Non. Téléchargez l&#39;archive de votre système, décompressez-la et lancez le binaire. Il n&#39;y a pas d&#39;environnement d&#39;exécution à ajouter ni de dépendance à résoudre. Si vous préférez un installateur, il existe un .msi pour Windows. Si vous avez Go, une seule commande go install fonctionne aussi.</p>
-      <pre><code>go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest</code></pre>
+      <p>Non. Téléchargez l&#39;archive de votre système, décompressez-la et lancez le binaire. Il n&#39;y a pas d&#39;environnement d&#39;exécution à ajouter ni de dépendance à résoudre. Si vous préférez un installateur, il existe un .msi pour Windows. Si vous avez Go, vous pouvez aussi le compiler à partir du code source.</p>
+      <pre><code>git clone https://github.com/donislawdev/TestingFilesGenerator
+cd TestingFilesGenerator
+go build -tags &#34;$(cat .github/build-tags)&#34; ./cmd/tfg</code></pre>
     </div>
   </details>
   <details class="qa">
@@ -283,12 +285,12 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "Puis-je générer un fichier volontairement cassé ?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Oui. Ajoutez --damage zero-head et le fichier sort à la taille exacte demandée, avec ses premiers octets écrasés par des zéros, si bien qu\u0027un lecteur le refuse, et le manifeste dit que votre système doit le rejeter. La page sur les fichiers de test corrompus donne le détail." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Oui. Ajoutez --damage zero-head et le fichier sort à la taille exacte demandée, avec ses premiers octets écrasés par des zéros. Le manifeste dit alors ce que votre système doit faire. Pour la plupart des formats, comme PNG, il doit rejeter le fichier. Quelques-uns, comme les journaux (log), restent lisibles par certains programmes, et le manifeste dit alors que le résultat dépend de votre système. La page sur les fichiers de test corrompus donne le détail." }
     },
     {
       "@type": "Question",
       "name": "Mon assistant IA peut-il créer les fichiers de test ?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Oui, dans Claude, Copilot, Codex, Gemini CLI et les autres applications qui acceptent un serveur MCP. Il est désactivé tant que vous ne l\u0027autorisez pas, ne travaille que dans les dossiers que vous ouvrez et peut écrire une recette au lieu des fichiers. Il faut une version plus récente que la 0.7.0." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Oui, dans Claude, Copilot, Codex, Gemini CLI et les autres applications qui acceptent un serveur MCP. Il est désactivé tant que vous ne l\u0027autorisez pas, ne travaille que dans les dossiers que vous ouvrez et peut écrire une recette au lieu des fichiers. Il faut la version 1.0.0 ou une version plus récente." }
     },
     {
       "@type": "Question",
@@ -303,7 +305,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "Dois-je installer quelque chose ?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Non. Téléchargez l\u0027archive de votre système, décompressez-la et lancez le binaire. Il n\u0027y a pas d\u0027environnement d\u0027exécution à ajouter ni de dépendance à résoudre. Si vous préférez un installateur, il existe un .msi pour Windows. Si vous avez Go, une seule commande go install fonctionne aussi." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Non. Téléchargez l\u0027archive de votre système, décompressez-la et lancez le binaire. Il n\u0027y a pas d\u0027environnement d\u0027exécution à ajouter ni de dépendance à résoudre. Si vous préférez un installateur, il existe un .msi pour Windows. Si vous avez Go, vous pouvez aussi le compiler à partir du code source." }
     },
     {
       "@type": "Question",

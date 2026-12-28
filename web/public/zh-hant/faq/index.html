@@ -200,14 +200,14 @@
   <details class="qa">
     <summary><h2>我能產生刻意損壞的檔案嗎？</h2></summary>
     <div class="qa-body">
-      <p>可以。加上 --damage zero-head，檔案就會以恰好所要求的大小輸出，開頭幾個位元組被零覆蓋，讀取器會拒絕它，清單也會說明你的系統應該拒絕它。詳情見關於損毀測試檔案的頁面。</p>
+      <p>可以。加上 --damage zero-head，檔案就會以恰好所要求的大小輸出，開頭幾個位元組被零覆蓋。清單會說明你的系統應該怎麼做。對 PNG 等大多數格式，系統應該拒絕該檔案。記錄檔等少數格式，有些程式仍然能讀，這時清單會說明結果取決於你的系統。詳情見關於損毀測試檔案的頁面。</p>
       <pre><code>tfg generate --format png --size 2mb --damage zero-head --out ./out</code></pre>
     </div>
   </details>
   <details class="qa">
     <summary><h2>我的 AI 助理能產生測試檔案嗎？</h2></summary>
     <div class="qa-body">
-      <p>能，在 Claude、Copilot、Codex、Gemini CLI 以及其他支援 MCP 伺服器的應用程式裡都可以。在你允許之前它是關閉的，只在你開放的資料夾裡運作，也可以不產生檔案而是寫一份配方。需要比 0.7.0 更新的版本。</p>
+      <p>能，在 Claude、Copilot、Codex、Gemini CLI 以及其他支援 MCP 伺服器的應用程式裡都可以。在你允許之前它是關閉的，只在你開放的資料夾裡運作，也可以不產生檔案而是寫一份配方。需要 1.0.0 或更新的版本。</p>
       <pre><code>mkdir test-files
 tfg mcp allow act --folder ./test-files</code></pre>
     </div>
@@ -227,8 +227,10 @@ tfg mcp allow act --folder ./test-files</code></pre>
   <details class="qa">
     <summary><h2>我需要安裝什麼嗎？</h2></summary>
     <div class="qa-body">
-      <p>不需要。下載適合你系統的壓縮檔，解壓縮後執行執行檔即可。沒有需要新增的執行階段，也沒有需要解決的相依套件。如果你偏好安裝程式，Windows 有一個 .msi。如果你裝有 Go，一個 go install 指令同樣可用。</p>
-      <pre><code>go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest</code></pre>
+      <p>不需要。下載適合你系統的壓縮檔，解壓縮後執行執行檔即可。沒有需要新增的執行階段，也沒有需要解決的相依套件。如果你偏好安裝程式，Windows 有一個 .msi。如果你裝有 Go，也可以從原始碼建置。</p>
+      <pre><code>git clone https://github.com/donislawdev/TestingFilesGenerator
+cd TestingFilesGenerator
+go build -tags &#34;$(cat .github/build-tags)&#34; ./cmd/tfg</code></pre>
     </div>
   </details>
   <details class="qa">
@@ -281,12 +283,12 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "我能產生刻意損壞的檔案嗎？",
-      "acceptedAnswer": { "@type": "Answer", "text": "可以。加上 --damage zero-head，檔案就會以恰好所要求的大小輸出，開頭幾個位元組被零覆蓋，讀取器會拒絕它，清單也會說明你的系統應該拒絕它。詳情見關於損毀測試檔案的頁面。" }
+      "acceptedAnswer": { "@type": "Answer", "text": "可以。加上 --damage zero-head，檔案就會以恰好所要求的大小輸出，開頭幾個位元組被零覆蓋。清單會說明你的系統應該怎麼做。對 PNG 等大多數格式，系統應該拒絕該檔案。記錄檔等少數格式，有些程式仍然能讀，這時清單會說明結果取決於你的系統。詳情見關於損毀測試檔案的頁面。" }
     },
     {
       "@type": "Question",
       "name": "我的 AI 助理能產生測試檔案嗎？",
-      "acceptedAnswer": { "@type": "Answer", "text": "能，在 Claude、Copilot、Codex、Gemini CLI 以及其他支援 MCP 伺服器的應用程式裡都可以。在你允許之前它是關閉的，只在你開放的資料夾裡運作，也可以不產生檔案而是寫一份配方。需要比 0.7.0 更新的版本。" }
+      "acceptedAnswer": { "@type": "Answer", "text": "能，在 Claude、Copilot、Codex、Gemini CLI 以及其他支援 MCP 伺服器的應用程式裡都可以。在你允許之前它是關閉的，只在你開放的資料夾裡運作，也可以不產生檔案而是寫一份配方。需要 1.0.0 或更新的版本。" }
     },
     {
       "@type": "Question",
@@ -301,7 +303,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "我需要安裝什麼嗎？",
-      "acceptedAnswer": { "@type": "Answer", "text": "不需要。下載適合你系統的壓縮檔，解壓縮後執行執行檔即可。沒有需要新增的執行階段，也沒有需要解決的相依套件。如果你偏好安裝程式，Windows 有一個 .msi。如果你裝有 Go，一個 go install 指令同樣可用。" }
+      "acceptedAnswer": { "@type": "Answer", "text": "不需要。下載適合你系統的壓縮檔，解壓縮後執行執行檔即可。沒有需要新增的執行階段，也沒有需要解決的相依套件。如果你偏好安裝程式，Windows 有一個 .msi。如果你裝有 Go，也可以從原始碼建置。" }
     },
     {
       "@type": "Question",

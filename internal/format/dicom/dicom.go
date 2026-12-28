@@ -83,11 +83,13 @@ func init() {
 	}
 	smallest := orderOf(v, format.Request{})
 	format.Register(format.Descriptor{
-		ID:               id,
-		Name:             "DICOM medical image",
-		Extension:        ".dcm",
-		MediaType:        "application/dicom", // IANA, RFC 3240
-		MinBytes:         smallest.around(imagedim.Smallest, imagedim.Smallest) + smallest.plain(imagedim.Smallest, imagedim.Smallest),
+		ID:        id,
+		Name:      "DICOM medical image",
+		Extension: ".dcm",
+		MediaType: "application/dicom", // IANA, RFC 3240
+		MinBytes: format.WorkedOut(func() int64 {
+			return smallest.around(imagedim.Smallest, imagedim.Smallest) + smallest.plain(imagedim.Smallest, imagedim.Smallest)
+		}),
 		Fidelity:         format.FidelityFull,
 		Determinism:      format.DeterminismByte,
 		Padding:          format.PaddingChannel{Name: "the trailing padding attribute", Where: format.PlacementEnd, Capacity: mostBytes},

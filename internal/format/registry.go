@@ -64,6 +64,15 @@ func splitGroup(props []Property) (string, bool) {
 	return "", false
 }
 
+// Fixed is a MinBytes that the declaration already knows.
+func Fixed(n int64) func() int64 { return func() int64 { return n } }
+
+// WorkedOut is a MinBytes that takes work to know, such as a trial file. The work is done
+// when somebody first asks and the answer is kept. Done while the program loads it was
+// most of the 13 MB our packages allocated before main, in every command, also one that
+// only prints the version (2026-12-28).
+func WorkedOut(work func() int64) func() int64 { return sync.OnceValue(work) }
+
 // SmallestWithLabel is d.SmallestAccepted(Request{Label: true}), worked out
 // once per format per process and remembered.
 //

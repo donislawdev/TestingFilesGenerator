@@ -64,7 +64,7 @@ func init() {
 		Name:             "Apache Parquet table",
 		Extension:        ".parquet",
 		MediaType:        "application/vnd.apache.parquet",
-		MinBytes:         newTable(v, 0, "").smallest(),
+		MinBytes:         format.WorkedOut(func() int64 { return newTable(v, 0, "").smallest() }),
 		Fidelity:         format.FidelityFull,
 		Determinism:      format.DeterminismByte,
 		Padding:          format.PaddingChannel{Name: "the note of the last row", Where: format.PlacementEnd},

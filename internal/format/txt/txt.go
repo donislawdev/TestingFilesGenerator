@@ -30,7 +30,7 @@ func init() {
 
 		// An empty text file is a valid text file. TXT is one of the two
 		// formats in Tier 1 that can legitimately be zero bytes.
-		MinBytes: 0,
+		MinBytes: format.Fixed(0),
 
 		Padding: format.PaddingChannel{
 			Name:     "file content",

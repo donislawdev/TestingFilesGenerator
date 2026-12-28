@@ -208,7 +208,7 @@ func init() {
 		// keep a second number in step: Plan refuses with the figure for the
 		// dimensions actually asked for, and Descriptor.SmallestAccepted asks
 		// Plan rather than reading anything declared here.
-		MinBytes: minimumBytes(defaultWidth, defaultHeight),
+		MinBytes: format.WorkedOut(func() int64 { return minimumBytes(defaultWidth, defaultHeight) }),
 
 		Padding: format.PaddingChannel{
 			Name:     "the text of the closing label",

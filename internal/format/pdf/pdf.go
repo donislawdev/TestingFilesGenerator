@@ -25,7 +25,7 @@ func init() {
 		MediaType:   "application/pdf", // IANA, RFC 8118
 		Fidelity:    format.FidelityFull,
 		Determinism: format.DeterminismByte,
-		MinBytes:    minimumBytes(),
+		MinBytes:    format.WorkedOut(minimumBytes),
 
 		Padding: format.PaddingChannel{
 			Name:     "comment block after the trailer",

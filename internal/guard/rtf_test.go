@@ -323,10 +323,10 @@ func TestAnRTFTooSmallForItsLabelSaysItCarriesNone(t *testing.T) {
 		t.Fatal(err)
 	}
 	fits := int64(-1)
-	for size := d.MinBytes; size < d.MinBytes+200; size++ {
+	for size := d.MinBytes(); size < d.MinBytes()+200; size++ {
 		p, err := d.Generator.Plan(format.Request{Bytes: size, Seed: 7, Label: true})
 		if err != nil {
-			t.Fatalf("%d B is above the minimum %d and was refused: %v", size, d.MinBytes, err)
+			t.Fatalf("%d B is above the minimum %d and was refused: %v", size, d.MinBytes(), err)
 		}
 		if p.Properties[format.PropertyLabelEmbedded] == true {
 			fits = size
@@ -336,8 +336,8 @@ func TestAnRTFTooSmallForItsLabelSaysItCarriesNone(t *testing.T) {
 			t.Fatalf("at %d B the label is left out and the notes are %+v", size, p.Notes)
 		}
 	}
-	if fits <= d.MinBytes {
-		t.Fatalf("the label fits at %d B, so no size between the minimum %d and it was ever asked about", fits, d.MinBytes)
+	if fits <= d.MinBytes() {
+		t.Fatalf("the label fits at %d B, so no size between the minimum %d and it was ever asked about", fits, d.MinBytes())
 	}
 }
 

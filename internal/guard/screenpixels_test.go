@@ -96,7 +96,7 @@ import (
 //
 // To regenerate after a deliberate change:
 //
-//	TFG_WRITE_SCREEN_REFERENCE=1 go test ./internal/guard/ -run TestEveryScreenStillDrawsItsStoredPicture
+//	TFG_WRITE_SCREEN_REFERENCE=1 go test -tags "$(cat .github/build-tags)" ./internal/guard/ -run TestEveryScreenStillDrawsItsStoredPicture
 
 // The size the reference images were measured at. Taller than the window opens,
 // so the form is photographed whole rather than cut off at the fold.

@@ -83,8 +83,8 @@ func TestEveryRuleBetweenSettingsIsDeclared(t *testing.T) {
 // asking, 2026-12-25).
 func plannedBy(d format.Descriptor) func(map[string]string) error {
 	size := int64(1 << 20)
-	if 4*d.MinBytes > size {
-		size = 4 * d.MinBytes
+	if 4*d.MinBytes() > size {
+		size = 4 * d.MinBytes()
 	}
 	answers := map[string]error{}
 	return func(props map[string]string) error {

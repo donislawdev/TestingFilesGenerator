@@ -36,7 +36,7 @@ func init() {
 		// The header lines and an empty text, for the default settings. Every
 		// other combination answers for itself through the same refusal, the
 		// way json and geojson declare their default layout's minimum.
-		MinBytes: minimumBytes(),
+		MinBytes: format.WorkedOut(minimumBytes),
 
 		Padding: format.PaddingChannel{
 			Name: "the words of the text, in every text part",

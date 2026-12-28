@@ -260,9 +260,11 @@ tfg version</code></pre>
 </section>
 
 <section class="section" id="go">
-  <h2>Install it with Go</h2>
-  <p>With Go installed, this builds the command line and puts it in your Go bin folder:</p>
-  <pre><code>go install -tags noasm github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest</code></pre>
+  <h2>Build it with Go</h2>
+  <p>With Go and git installed, this builds the command line in the folder of the project:</p>
+  <pre><code>git clone https://github.com/donislawdev/TestingFilesGenerator
+cd TestingFilesGenerator
+go build -tags "$(cat .github/build-tags)" ./cmd/tfg</code></pre>
   <p>
     The tag is not optional. It turns off a path of the AVIF encoder that reads past the end of a
     buffer on some picture sizes. Built without it, the program does not compile, and says why. The

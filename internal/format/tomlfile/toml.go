@@ -62,7 +62,7 @@ func init() {
 		// An empty file is legal TOML - measured, it reads back as an empty
 		// table. It is still not what a byte count orders, the same answer
 		// JSON gives about an empty array. The minimum is one whole record.
-		MinBytes: minimumBytes(),
+		MinBytes: format.WorkedOut(minimumBytes),
 
 		Padding: format.PaddingChannel{
 			Name:  "the note value of the last record",

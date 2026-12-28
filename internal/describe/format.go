@@ -223,7 +223,7 @@ func FormatOf(d format.Descriptor) Format {
 		ID: d.ID, Extension: d.Extension,
 		Name:     d.Name,
 		Fidelity: string(d.Fidelity), Determinism: string(d.Determinism),
-		MinBytes: d.MinBytes, SmallestAccepted: SmallestAccepted(d),
+		MinBytes: d.MinBytes(), SmallestAccepted: SmallestAccepted(d),
 		Padding: d.Padding.Name, PaddingCap: d.Padding.Capacity,
 		Label: string(d.Label), Properties: PropertiesOf(d.Properties), JointLimits: jointsOf(d), Requirements: requirementsOf(d),
 		Oracle: d.Oracle, Version: d.GeneratorVersion,

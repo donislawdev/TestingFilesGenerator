@@ -80,7 +80,7 @@ func init() {
 		// this build does not have yet. The minimum here is the root and one
 		// whole record, the same answer JSON gives to the same question about
 		// an empty array.
-		MinBytes: minimumBytes(),
+		MinBytes: format.WorkedOut(minimumBytes),
 
 		Padding: format.PaddingChannel{
 			Name:  "the note value of the last record",

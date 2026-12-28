@@ -269,9 +269,13 @@ type Descriptor struct {
 	// docs/EML-2026-10-07.md section 10.3.
 	MediaType string
 
-	Fidelity         Fidelity
-	Determinism      Determinism
-	MinBytes         int64
+	Fidelity    Fidelity
+	Determinism Determinism
+	// MinBytes answers the structural floor of the format, see SmallestAccepted. It is a
+	// question rather than a number, because most formats build a trial file to know it:
+	// answered while the program loads, that is a cost of every start, and it grows with
+	// every format. Fixed and WorkedOut make one.
+	MinBytes         func() int64
 	Padding          PaddingChannel
 	Label            LabelCarrier
 	Oracle           string
@@ -512,7 +516,7 @@ func (d Descriptor) SmallestAccepted(r Request) int64 {
 		// Refused for a reason that is not about size - a property this
 		// request cannot have, say - or never settled. The structural floor is
 		// the honest answer left.
-		return d.MinBytes
+		return d.MinBytes()
 	}
 	return p.Bytes
 }
