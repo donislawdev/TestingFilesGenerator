@@ -343,4 +343,14 @@ var probedPart2 = map[string]string{
 	"TestTheListBesideTheFormIsTheListThatIsMade": "its own canary - the same list with one size changed - and red on 2026-12-28 with every file counted to the first format.",
 
 	"TestEveryDamageHasANameOnTheScreen": "its own canary - a damage nobody named, which has to come back as its id.",
+
+	"TestJobsRunOneAtATimeAndInOrder": "its own canary - a gate on each job, so the second has to be seen waiting while the first runs.",
+
+	"TestOnlyTheNewestQuestionIsAnswered": "its own canary - an earlier question has to have begun, or nothing was dropped.",
+
+	"TestARunLeavesWhatItsListSays": "its own canaries - a file taken off the disk, which has to be missed, and the manifest of another run, which has to be refused.",
+
+	"TestAStoppedRunLeavesWholeFilesAndSaysWhich": "its own canary - more than none and fewer than all of 400 files, or the run was not stopped on its way.",
+
+	"TestARefusedRunMakesNothingAndSaysWhy": "its own canary - the run has to end as refused with a reason, which a run that made files does not.",
 }

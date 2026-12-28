@@ -254,6 +254,7 @@ const (
 	ColumnWhy    = "Why"
 	Accept       = "Accept it"
 	Reject       = "Reject it"
+	Sanitize     = "Clean it first"
 
 	DetailSize     = "Size"
 	DetailFolder   = "Folder"

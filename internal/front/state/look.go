@@ -67,9 +67,18 @@ func (s Settled) Look(ctx context.Context) (Look, error) {
 	return out, nil
 }
 
+// Copies is the targets for one plan. Planning settles a target in place, and
+// what was settled here may be planned again.
+func (s Settled) Copies() []engine.Target {
+	out := slices.Clone(s.Targets)
+	for i := range out {
+		out[i].Sizes = slices.Clone(out[i].Sizes)
+	}
+	return out
+}
+
 // shortened is the targets with as many files as a look shows, and all of them
-// for the parts at the places named. Copies, because planning settles a target
-// in place and the run still has to make every file.
+// for the parts at the places named.
 func (s Settled) shortened(whole []int) []engine.Target {
 	most := max(lookLeast, min(lookPerPart, lookRows/max(len(s.Targets), 1)))
 	out := slices.Clone(s.Targets)

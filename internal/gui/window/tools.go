@@ -10,6 +10,7 @@ import (
 	"fyne.io/fyne/v2/widget"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/jobs"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
@@ -362,9 +363,9 @@ func startTool(d tool.Descriptor, in tool.Request, screen *Tools) *work {
 	ctx, job := begin()
 	screen.busy.set(true, busyFace{stoppable: true, progressing: true})
 	screen.busy.bar.SetValue(0)
-	limit := &throttle{}
+	limit := &jobs.Pace{}
 	progress := func(done, total int64) {
-		if !limit.allow(time.Now()) {
+		if !limit.Allow(time.Now()) {
 			return
 		}
 		fyne.Do(func() { screen.progressed(job, done, total) })

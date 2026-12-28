@@ -105,7 +105,13 @@ var mayBeConcurrent = map[string]string{
 	// cancelling and exiting at once would end the process inside a file - the
 	// invariant G7 exists to hold. Added 2026-08-05 with the first generate
 	// window, and the owner was told.
-	"internal/gui/window/run.go": "the run happens beside the window, and closing the window waits for it",
+	// The queue of the new window and the question that changes while somebody
+	// types. A worker touches nothing of theirs: what it says goes through the
+	// thread of the surface, so there is no lock to forget. Added 2026-12-28 with
+	// the new window the owner accepted that day.
+	"internal/front/jobs/queue.go":  "a run happens beside the screen, one at a time, and closing waits for it",
+	"internal/front/jobs/latest.go": "what the settings would make is worked out beside the typing, one question at a time",
+	"internal/gui/window/run.go":    "the run happens beside the window, and closing the window waits for it",
 	// The handle on one piece of work beside the window, out of run.go and
 	// tools.go on 2026-11-03 when Cancel stopped waiting (O262, the owner's
 	// decision that day). It holds the first lock in the window, and the lock

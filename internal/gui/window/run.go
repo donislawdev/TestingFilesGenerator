@@ -14,6 +14,7 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/jobs"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
@@ -35,30 +36,6 @@ import (
 // calling goroutine, and a widget touched straight from a worker does not
 // complain either. So neither the test driver nor -race can catch a missing
 // fyne.Do, and the guard for it is a static one that reads this file. See O63.
-
-// progressInterval is how often the bar may be redrawn. The engine reports far
-// more often than this, once per write inside a file, and thinning that out
-// before it reaches a screen is the caller's job.
-const progressInterval = 100 * time.Millisecond
-
-// throttle passes the first report through and then at most one per interval.
-//
-// The first one matters and is the part that was got wrong elsewhere: a limiter
-// started with "now" suppresses everything until the interval has passed, so a
-// run shorter than that draws nothing at all - which is both a bar that never
-// appears and a guard that passes while proving nothing. The command line hit
-// exactly that, and it was mutation that found it rather than reading.
-type throttle struct {
-	last time.Time
-}
-
-func (t *throttle) allow(now time.Time) bool {
-	if !t.last.IsZero() && now.Sub(t.last) < progressInterval {
-		return false
-	}
-	t.last = now
-	return true
-}
 
 // settler is how a screen says what it wants produced.
 //
@@ -588,7 +565,7 @@ func (r *runner) startRun(targets []engine.Target, opt engine.Options) {
 	ctx, w := begin()
 	r.work = w
 	started := time.Now()
-	limit := &throttle{}
+	limit := &jobs.Pace{}
 
 	r.busy.set(true, busyFace{stoppable: true, progressing: true})
 	r.busy.bar.SetValue(0)
@@ -601,7 +578,7 @@ func (r *runner) startRun(targets []engine.Target, opt engine.Options) {
 	// asked to redraw ten times a second rather than thousands.
 	opt.OnProgress = func(p engine.Progress) {
 		r.busy.holdWhileWriting(ctx)
-		if !limit.allow(time.Now()) {
+		if !limit.Allow(time.Now()) {
 			return
 		}
 		elapsed := time.Since(started)
