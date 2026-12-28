@@ -107,8 +107,12 @@ func (s *Set) Remove(at int) *Part {
 	return gone
 }
 
-// Insert puts a part at a place of the set.
+// Insert puts a part at a place of the set. One that was taken out may find its
+// id with another part by now, and two parts of one id cannot be made.
 func (s *Set) Insert(at int, p *Part) {
+	if slices.ContainsFunc(s.Parts, func(one *Part) bool { return one.ID == p.ID }) {
+		p.ID = s.freeID(p.Format)
+	}
 	s.Parts = slices.Insert(s.Parts, min(at, len(s.Parts)), p)
 }
 

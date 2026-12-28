@@ -75,7 +75,9 @@ func (f form) basics() page.Card {
 	way.Options, way.Shapes = f.ways(), true
 	fields := append([]page.Field{way}, f.sizes()...)
 	if f.part.Value(KeyWay) != WayLimit {
-		fields = append(fields, f.field(recipe.KeyCount, words.HowMany, words.HowManyHelp, page.Number))
+		many := f.field(recipe.KeyCount, words.HowMany, words.HowManyHelp, page.Number)
+		many.Empty = countUnsaid
+		fields = append(fields, many)
 	}
 	names := f.field(recipe.KeyName, words.FileNames, words.FileNamesHelp, page.Text)
 	names.Empty, names.Beside = f.part.ID+"_{n}", words.FirstName(f.part.firstName())
@@ -197,10 +199,12 @@ func (f form) inside(title, says string) page.Card {
 	for row := 1; row <= f.part.rows; row++ {
 		kind := f.field(insideKey(row, recipe.KeyFormat), words.InsideFormat, "", page.Choice)
 		kind.Options = formats()
+		many := f.field(insideKey(row, recipe.KeyCount), words.InsideCount, "", page.Number)
+		many.Empty = countUnsaid
 		card.Groups = append(card.Groups, page.Group{
 			ID: "inside-" + strconv.Itoa(row), InRow: true, Drop: core.TargetAddress(f.at+1, core.KeyContains+"["+strconv.Itoa(row)+"]"),
 			Fields: []page.Field{
-				f.field(insideKey(row, recipe.KeyCount), words.InsideCount, "", page.Number),
+				many,
 				kind,
 				f.field(insideKey(row, recipe.KeySize), words.InsideSize, "", page.Number),
 			},

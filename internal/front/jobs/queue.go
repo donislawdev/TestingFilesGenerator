@@ -160,8 +160,10 @@ func (q *Queue) heard(j *Job, p Progress, elapsed time.Duration) {
 }
 
 func (q *Queue) ended(j *Job, outcome any) {
-	j.State, j.Outcome = Ended, outcome
-	q.jobs = q.jobs[1:]
+	j.State, j.Outcome, j.work = Ended, outcome, nil
+	// The place in the array under the list would hold the job, and with it every
+	// file of the run, until the array is made anew.
+	q.jobs = slices.Delete(q.jobs, 0, 1)
 	if len(q.jobs) > 0 {
 		q.start()
 	}
@@ -177,7 +179,7 @@ func (q *Queue) ended(j *Job, outcome any) {
 func (q *Queue) Stop(j *Job) {
 	switch j.State {
 	case Waiting:
-		j.State = Dropped
+		j.State, j.work = Dropped, nil
 		q.jobs = slices.DeleteFunc(q.jobs, func(one *Job) bool { return one == j })
 	case Running:
 		j.State = Stopping

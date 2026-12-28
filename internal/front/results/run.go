@@ -12,13 +12,11 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
-	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
@@ -76,6 +74,10 @@ type Run struct {
 	Free      int64
 	FreeKnown bool
 
+	// limits is the limit each part was built around, by its id. A manifest does
+	// not hold it. It is written once, before anybody reads the run, because the
+	// files are read again beside the screen.
+	limits map[string]int64
 	list
 }
 
@@ -117,9 +119,6 @@ type list struct {
 	// failed is why a file could not be made, by its place in rows.
 	failed  map[int]string
 	origins map[Origin]*Origin
-	// limits is the limit each part was built around, by its id. A manifest
-	// does not hold it, so it stays when the files are let go of.
-	limits map[string]int64
 }
 
 // ErrReplaced is a manifest that is not the one the run saved.
@@ -141,15 +140,15 @@ func (r *Run) Path(at int) string { return filepath.Join(r.Folder, r.rows[at].Na
 // letGo drops the files of a run whose manifest can give them back.
 func (r *Run) letGo() {
 	if r.Manifest != "" {
-		r.list = list{limits: r.limits}
+		r.list = list{}
 	}
 }
 
-func (l *list) add(f manifest.File) {
+func (l *list) add(f manifest.File, limits map[string]int64) {
 	from := Origin{
 		Format: f.Format, Purpose: f.Purpose, Group: f.Group, SendAs: f.SendAs,
 		Outcome: f.Expected.Outcome, Reason: f.Expected.Reason, Damage: BrokenBy(f.Damage, func(d manifest.Damage) string { return d.Type }),
-		Limit: l.limits[f.TargetID],
+		Limit: limits[f.TargetID],
 	}
 	if f.Expected.Detail != engine.NothingDeclared {
 		// The reason beside the answer says that much already.
@@ -170,7 +169,7 @@ func (l *list) add(f manifest.File) {
 }
 
 // Read is the files of a run again, from the manifest it saved. It reads a disk,
-// so it runs beside a screen, and Hold puts what it read into the run.
+// so it runs beside a screen, and History.Hold puts what it read into the run.
 func (r *Run) Read(ctx context.Context) (Files, error) {
 	now, err := stampOf(r.Manifest)
 	if err != nil {
@@ -179,16 +178,13 @@ func (r *Run) Read(ctx context.Context) (Files, error) {
 	if now != r.saved {
 		return Files{}, ErrReplaced
 	}
-	l := list{limits: r.limits}
-	_, err = manifest.Each(ctx, r.Manifest, l.add)
+	var l list
+	_, err = manifest.Each(ctx, r.Manifest, func(f manifest.File) { l.add(f, r.limits) })
 	return Files{l}, err
 }
 
 // Files is what Read found.
 type Files struct{ list list }
-
-// Hold gives a run its files back.
-func (r *Run) Hold(f Files) { r.list = f.list }
 
 // Showing is the places of the files with an answer, or of all of them for no
 // answer at all.
@@ -239,7 +235,6 @@ func (r *Run) Why(at int) string {
 // Because is that reason for a file by its name, its size and what it shares
 // with others.
 func Because(name string, bytes int64, from Origin) string {
-	ending := strings.TrimPrefix(filepath.Ext(name), ".")
 	switch {
 	case from.Limit > 0:
 		return words.BesideLimit(bytes - from.Limit)
@@ -247,7 +242,7 @@ func Because(name string, bytes int64, from Origin) string {
 		return words.DamagedSo(from.Damage)
 	case from.Reason != "":
 		return ReasonSaid(from.Reason)
-	case from.Format != "" && !extensionOf(from.Format, ending):
+	case from.Format != "" && !catalog.EndsLike(from.Format, name):
 		return words.WhyHolds(catalog.Of(from.Format).Upper())
 	case from.Outcome == manifest.OutcomeAccept:
 		return words.WhyCorrect
@@ -269,21 +264,13 @@ func BrokenBy[T any](ways []T, id func(T) string) string {
 	return strings.Join(said, ", ")
 }
 
-// extensionOf says that a file of a format can end like this.
-func extensionOf(id, ending string) bool {
-	d, err := format.Get(id)
-	return err != nil || slices.ContainsFunc(d.Extensions(), func(e string) bool {
-		return strings.EqualFold(strings.TrimPrefix(e, "."), ending)
-	})
-}
-
 // take reads what the engine handed back into the run.
 func (r *Run) take(res *engine.Result, err error) {
 	r.Err = err
 	if res != nil && res.Manifest != nil {
 		r.rows = make([]Row, 0, len(res.Manifest.Files))
 		for _, f := range res.Manifest.Files {
-			r.add(f)
+			r.add(f, r.limits)
 		}
 		r.count()
 		r.Notes = Notes(res)

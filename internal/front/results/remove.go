@@ -81,7 +81,15 @@ func (r *Run) forget() error {
 	return nil
 }
 
-// Drop takes a run out of the history.
+// Drop takes a run out of the history. The one after it is looked at next, when it
+// was the one that is.
 func (h *History) Drop(r *Run) {
-	h.Runs = slices.DeleteFunc(h.Runs, func(one *Run) bool { return one == r })
+	at := slices.Index(h.Runs, r)
+	if at < 0 {
+		return
+	}
+	h.Runs = slices.Delete(h.Runs, at, at+1)
+	if at < h.at || h.at == len(h.Runs) {
+		h.at = max(0, h.at-1)
+	}
 }

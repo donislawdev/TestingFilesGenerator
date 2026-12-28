@@ -357,4 +357,18 @@ var probedPart2 = map[string]string{
 	"TestTheListBeforeARunNamesTheFilesItWrites": "its own canary - the names of the run before, which must not pass for the names of this one.",
 
 	"TestPlanningSaysHowFarItIs": "counts what a plan of five thousand files says, and a plan that says nothing or stops short of the end is refused by the count.",
+
+	"TestTheRunSomebodyLooksAtKeepsItsFiles": "four real runs, of which the one that is looked at has to keep its files and every other has to lose them, so a history that keeps or drops all of them fails.",
+
+	"TestARunStoppedInsideItsFirstFileLeavesNothing": "its own canary - a run that made its files, after which the next one has to take a number. Red on 2026-12-29 with a list of no files saved.",
+
+	"TestAQueueLetsGoOfWhatHasEnded": "its own canary - something still held, which the collector must not take. Red on 2026-12-29 with the ended job left in the array of the queue.",
+
+	"TestAPartPutBackIsStillMade": "asks first that the two parts would share an id. Red on 2026-12-29 with the part put back under the id it had.",
+
+	"TestAnEmptyNumberOfFilesIsOneAndSaysSo": "asks first that a new part has another number of files, or an empty box would change nothing.",
+
+	"TestAWholeFileHoldsWhatItsNameSays": "its own canaries - a PDF called .png and a TAR.GZ called .tar, which must not pass for files that hold what their name says.",
+
+	"TestAFirstLetterCanBeAnyLetter": "a table of what each word has to come out as, with letters of one, two and three bytes.",
 }

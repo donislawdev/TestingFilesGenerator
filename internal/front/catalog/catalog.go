@@ -110,6 +110,23 @@ var formats = []Format{
 	{"json-base64", Messages, "JSON with a file inside", "b64"},
 }
 
+// also are the endings a format is known by besides those the registry gives it.
+var also = map[string][]string{
+	"jpg": {"jpeg"}, "tiff": {"tif"}, "html": {"htm"}, "yaml": {"yml"}, "md": {"markdown"}, "mp4": {"m4v"}, "targz": {"tgz", "gz"},
+}
+
+// EndsLike says that a file with this name is taken for one of the format. An
+// ending can have more than one part, as tar.gz does.
+func EndsLike(id, name string) bool {
+	d, err := format.Get(id)
+	if err != nil {
+		return true
+	}
+	name = strings.ToLower(name)
+	return slices.ContainsFunc(d.Extensions(), func(ext string) bool { return strings.HasSuffix(name, strings.ToLower(ext)) }) ||
+		slices.ContainsFunc(also[id], func(ending string) bool { return strings.HasSuffix(name, "."+ending) })
+}
+
 // common is what the list opens with, before a person has typed anything.
 var common = strings.Fields("pdf png jpg docx xlsx csv json zip")
 
@@ -142,16 +159,11 @@ func (f Format) Upper() string {
 func BySheet(ending string) Format {
 	ending = strings.ToLower(ending)
 	for _, f := range formats {
-		if f.ID == ending || f.Sheet == ending {
+		if f.ID == ending || f.Sheet == ending || slices.Contains(also[f.ID], ending) {
 			return Format{ID: f.ID, Kind: f.Kind, Title: f.Title, Sheet: ending}
 		}
 	}
-	switch ending {
-	case "jpeg":
-		return Of("jpg")
-	case "gz", "tgz":
-		return Of("targz")
-	case "":
+	if ending == "" {
 		ending = "?"
 	}
 	if len(ending) > 5 {

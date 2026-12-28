@@ -1,6 +1,7 @@
 package state
 
 import (
+	"cmp"
 	"strconv"
 	"strings"
 
@@ -13,10 +14,14 @@ import (
 // over it.
 const aroundLimit = "3"
 
+// countUnsaid is how many files a part has when its box is empty, as a recipe that
+// says nothing of it means.
+const countUnsaid = "1"
+
 // Title is a part of the set in a few words: 10 x PDF.
 func (s *Set) Title(at int) string {
 	p := s.Parts[at]
-	count := p.Value(recipe.KeyCount)
+	count := cmp.Or(strings.TrimSpace(p.Value(recipe.KeyCount)), countUnsaid)
 	if p.Value(KeyWay) == WayLimit {
 		count = aroundLimit
 	}

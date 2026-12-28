@@ -14,8 +14,10 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	_ "github.com/donislawdev/TestingFilesGenerator/internal/format/all"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/page"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/results"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
+	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
 
@@ -200,6 +202,95 @@ func TestEveryDamageHasANameOnTheScreen(t *testing.T) {
 	}
 }
 
+// TestAPartPutBackIsStillMade takes a part out, adds the same format again and
+// then presses Undo, which brings back a part whose id is taken by now.
+func TestAPartPutBackIsStillMade(t *testing.T) {
+	set := state.NewSet(t.TempDir())
+	set.Add("txt")
+	gone := set.Remove(0)
+	set.Add("txt")
+	if set.Parts[0].ID != gone.ID {
+		t.Fatalf("the new part is called %s and the one before it %s, so they cannot meet", set.Parts[0].ID, gone.ID)
+	}
+	set.Insert(0, gone)
+	look, wrong := looked(t, set)
+	if wrong.Any() || look.Sum.Files != 20 {
+		t.Errorf("two parts of ten files give %d, refused at %q", look.Sum.Files, everythingWrong(set, wrong))
+	}
+}
+
+// TestAnEmptyNumberOfFilesIsOneAndSaysSo empties the box, which a recipe reads as
+// one file, so the box and the name of the part have to say one as well.
+func TestAnEmptyNumberOfFilesIsOneAndSaysSo(t *testing.T) {
+	set := state.NewSet(t.TempDir())
+	set.Add("txt")
+	at := core.TargetAddress(1, recipe.KeyCount)
+	if set.Title(0) == "1 x TXT" {
+		t.Fatal("a new part already has one file, so this cannot tell")
+	}
+	for _, typed := range []string{"", "  "} {
+		set.Put(at, typed)
+		look, wrong := looked(t, set)
+		if wrong.Any() {
+			// Spaces may be refused. Then the box says so and that is an answer too.
+			continue
+		}
+		field := fieldAt(set.Form(0, wrong), at)
+		if look.Sum.Files != 1 || field.Empty != "1" || set.Title(0) != "1 x TXT" {
+			t.Errorf("%q files makes %d, the empty box says %q and the part is called %q", typed, look.Sum.Files, field.Empty, set.Title(0))
+		}
+	}
+}
+
+// TestAWholeFileHoldsWhatItsNameSays asks for the reason beside a correct file of
+// each format under every ending it can have, and changes a part with such a name
+// into another format, which has to leave the ending behind.
+func TestAWholeFileHoldsWhatItsNameSays(t *testing.T) {
+	why := func(id, name string) string {
+		return results.Because(name, 10, results.Origin{Format: id, Outcome: manifest.OutcomeAccept})
+	}
+	for _, d := range format.All() {
+		for _, ext := range d.Extensions() {
+			for _, name := range []string{"backup" + ext, "v1.2" + strings.ToUpper(ext)} {
+				if got := why(d.ID, name); got != words.WhyCorrect {
+					t.Errorf("a correct %s called %s is said to be: %s", d.ID, name, got)
+				}
+			}
+		}
+		set := state.NewSet(t.TempDir())
+		at := core.TargetAddress(set.Add(d.ID)+1, recipe.KeyName)
+		set.Put(at, "backup"+d.Extension)
+		other := "txt"
+		if d.ID == other {
+			other = "png"
+		}
+		set.Change(0, other)
+		if got := set.Value(at); got != "backup" {
+			t.Errorf("files called backup%s are called %s once they are %s", d.Extension, got, other)
+		}
+	}
+	// The canary: a name that says something else.
+	if why("pdf", "backup.png") == words.WhyCorrect || why("targz", "backup.tar") == words.WhyCorrect {
+		t.Fatal("a file that holds another format than its name says passes for a correct one")
+	}
+}
+
+// TestAFirstLetterCanBeAnyLetter gives a capital to words of languages whose
+// letters take more than a byte.
+func TestAFirstLetterCanBeAnyLetter(t *testing.T) {
+	for said, want := range map[string]string{
+		"exact": "Exact", "pdf": "PDF", "\u0432\u044b\u0431\u043e\u0440": "\u0412\u044b\u0431\u043e\u0440",
+		"\u017c\u00f3\u0142ty": "\u017b\u00f3\u0142ty", "\u9009\u62e9": "\u9009\u62e9", "": "",
+	} {
+		if got := words.Choice(said); got != want {
+			t.Errorf("%q is shown as %q and should be %q", said, got, want)
+		}
+	}
+	if words.InSentence("") != "" || words.InSentence("\u017b\u00f3\u0142ty") != "\u017c\u00f3\u0142ty" {
+		t.Error("a sentence that begins with a letter of two bytes, or with none, is broken inside another one")
+	}
+}
+
 // FuzzSetOnTheScreen does what somebody can do to a set, in any order and with
 // any text, and asks for the promises of the screen: nothing falls over, a box
 // holds what was typed into it, two parts never share a name, no two boxes share
@@ -209,6 +300,7 @@ func FuzzSetOnTheScreen(f *testing.F) {
 	f.Add([]byte{0, 1, 0, 5, 0, 0, 5, 0, 0, 6, 1, 0, 4, 9, 1, 3, 0, 20}, "", "a\x00b")
 	f.Add([]byte{0, 40, 0, 0, 40, 0, 1, 0, 0, 2, 1, 0, 3, 0, 7, 4, 200, 200}, "-1", "../up.txt")
 	f.Add([]byte{0, 39, 0, 4, 0, 1, 4, 12, 0, 3, 0, 0}, "99999999999999999999", "{")
+	f.Add([]byte{0, 0, 0, 2, 0, 200}, "", "")
 	f.Fuzz(func(t *testing.T, moves []byte, one, two string) {
 		set := state.NewSet("out")
 		formats := format.All()
@@ -262,7 +354,12 @@ func move(set *state.Set, formats []format.Descriptor, what byte, which int, wit
 	case 1:
 		set.Copy(at)
 	case 2:
-		set.Insert(int(with)%(len(set.Parts)), set.Remove(at))
+		places, gone := len(set.Parts), set.Remove(at)
+		if with >= 128 {
+			// The same format once more, before Undo brings the first one back.
+			set.Add(gone.Format)
+		}
+		set.Insert(int(with)%places, gone)
 	case 3:
 		set.Change(at, formats[int(with)%len(formats)].ID)
 	case 4:

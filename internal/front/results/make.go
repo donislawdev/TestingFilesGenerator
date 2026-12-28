@@ -47,7 +47,9 @@ func limitsOf(targets []engine.Target) map[string]int64 {
 // save writes the manifest, also of a run that was stopped: it is the only
 // record of what is on the disk, and deleting the files starts from it.
 func (r *Run) save(res *engine.Result, opt engine.Options) {
-	if res == nil || !res.Started {
+	if res == nil || !res.Started || len(res.Manifest.Files) == 0 {
+		// Stopped inside its first file, it left nothing. A list of no files would
+		// only make the next run take another number.
 		return
 	}
 	saved, err := engine.SaveRecord(res, opt)
@@ -68,21 +70,55 @@ func (r *Run) save(res *engine.Result, opt engine.Options) {
 	}
 }
 
-// History is the runs since the program was opened, the newest first.
-type History struct{ Runs []*Run }
+// History is the runs since the program was opened, the newest first, and which of
+// them somebody looks at. That one alone holds its files.
+type History struct {
+	Runs []*Run
+	at   int
+}
 
-// Add puts a run at the front. The files of the runs before it are let go.
+// At is the place of the run that is looked at, and Shown the run itself, or nil
+// before there is any.
+func (h *History) At() int { return h.at }
+
+func (h *History) Shown() *Run {
+	if h.at >= len(h.Runs) {
+		return nil
+	}
+	return h.Runs[h.at]
+}
+
+// Add puts a run at the front, where it is looked at.
 func (h *History) Add(r *Run) {
 	h.Runs = append([]*Run{r}, h.Runs...)
 	h.Show(0)
 }
 
-// Show makes a run the one that keeps its files.
+// AddBehind puts a run at the front while somebody looks at another one, which
+// keeps its files and its place on the screen.
+func (h *History) AddBehind(r *Run) {
+	h.Runs = append([]*Run{r}, h.Runs...)
+	h.at++
+	r.letGo()
+}
+
+// Show makes a run the one that is looked at.
 func (h *History) Show(at int) *Run {
+	h.at = at
 	for i, r := range h.Runs {
 		if i != at {
 			r.letGo()
 		}
 	}
-	return h.Runs[at]
+	return h.Shown()
+}
+
+// Hold gives a run its files back. Somebody may look at another run by the time
+// they are read, and then they are not kept.
+func (h *History) Hold(r *Run, f Files) bool {
+	if h.Shown() != r {
+		return false
+	}
+	r.list = f.list
+	return true
 }

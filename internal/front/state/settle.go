@@ -221,8 +221,8 @@ func (p *Part) fitted(old format.Descriptor) []string {
 		gone = append(gone, text.SizeWaySmallest())
 		delete(p.values, KeyWay)
 	}
-	if name := p.values[recipe.KeyName]; strings.EqualFold(filepath.Ext(name), old.Extension) {
-		p.values[recipe.KeyName] = name[:len(name)-len(filepath.Ext(name))]
+	if name, end := p.values[recipe.KeyName], old.Extension; len(name) >= len(end) && strings.EqualFold(name[len(name)-len(end):], end) {
+		p.values[recipe.KeyName] = name[:len(name)-len(end)]
 	}
 	return gone
 }

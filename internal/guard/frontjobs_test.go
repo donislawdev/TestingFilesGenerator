@@ -184,7 +184,10 @@ func TestARunLeavesWhatItsListSays(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	first.Hold(files)
+	history.Show(1)
+	if !history.Hold(first, files) {
+		t.Fatal("the files of the run that is looked at were not taken")
+	}
 	for i := range first.Len() {
 		if names[first.Row(i).Name] != first.Row(i).Bytes {
 			t.Errorf("%s was read back as %d B", first.Row(i).Name, first.Row(i).Bytes)

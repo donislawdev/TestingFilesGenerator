@@ -2,9 +2,10 @@
 // does not have.
 //
 // They stand here in English until the new window speaks the other languages.
-// Then each one moves under these functions into the catalogue that
-// internal/gui/text reads, and no caller changes. A sentence both windows say
-// is taken from internal/gui/text already, in every language it has there.
+// Then each one moves into the catalogue that internal/gui/text reads, and the
+// constants become functions, because a language can be changed while the program
+// runs. A sentence both windows say is taken from internal/gui/text already, in
+// every language it has there.
 package words
 
 import (
@@ -12,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
 // ---- places and headings
@@ -165,7 +168,7 @@ func Choice(said string) string {
 	case letters[said]:
 		return strings.ToUpper(said)
 	}
-	return strings.ToUpper(said[:1]) + said[1:]
+	return first(said, unicode.ToUpper)
 }
 
 // Settings is the heading over the settings of one format.
@@ -278,7 +281,16 @@ func WaitingToo(n int64) string {
 }
 
 // InSentence is a short sentence as a part of another one.
-func InSentence(s string) string { return strings.ToLower(s[:1]) + s[1:] }
+func InSentence(s string) string { return first(s, unicode.ToLower) }
+
+// first changes the first letter, which takes more than a byte in most languages.
+func first(s string, as func(rune) rune) string {
+	letter, long := utf8.DecodeRuneInString(s)
+	if long == 0 {
+		return s
+	}
+	return string(as(letter)) + s[long:]
+}
 
 // Ended is a few words as a sentence.
 func Ended(s string) string {

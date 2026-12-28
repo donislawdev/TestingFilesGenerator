@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
@@ -16,8 +17,11 @@ const (
 	lookPerPart = 12
 	lookLeast   = 2
 	// lookWhole is the longest part whose smallest size is worked out for every
-	// file while somebody types. A longer one gets its answer when it is made.
-	lookWhole = 10_000
+	// file while somebody types, and lookPatience how long that may take: a
+	// thousand pictures are drawn for it. Past either, the size offered is the one
+	// the first files need, and the run has the last word.
+	lookWhole    = 10_000
+	lookPatience = time.Second
 )
 
 // Look is the first files a set would make, as a list beside the form shows
@@ -52,7 +56,7 @@ func (s Settled) Look(ctx context.Context) (Look, error) {
 	planned, err := engine.PlanContext(ctx, s.shortened(nil), s.Options)
 	if refused := belowTheLeast(err); len(refused) > 0 {
 		// The size offered in its place has to suit every file of the part.
-		_, err = engine.PlanContext(ctx, s.shortened(refused), s.Options)
+		err = s.leastOfAll(ctx, refused, err)
 	}
 	if err != nil {
 		return out, err
@@ -71,6 +75,18 @@ func (s Settled) Look(ctx context.Context) (Look, error) {
 		})
 	}
 	return out, nil
+}
+
+// leastOfAll is the refusal of the whole parts at these places, or the one there
+// was when working it out takes too long.
+func (s Settled) leastOfAll(ctx context.Context, refused []int, was error) error {
+	soon, cancel := context.WithTimeout(ctx, lookPatience)
+	defer cancel()
+	_, err := engine.PlanContext(soon, s.shortened(refused), s.Options)
+	if soon.Err() != nil && ctx.Err() == nil {
+		return was
+	}
+	return err
 }
 
 // Copies is the targets for one plan. Planning settles a target in place, and
