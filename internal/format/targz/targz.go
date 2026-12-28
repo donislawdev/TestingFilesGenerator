@@ -309,13 +309,9 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 // entries goes down to nought, so this is a size the format really accepts
 // rather than a number that describes an unreachable skeleton.
 //
-// It asks no other format anything, and that is on purpose. ZIP works its
-// minimum out from a default TXT entry, and that works because Go initialises
-// packages in the order of their import paths, which puts txt before zip. It is
-// a rule rather than luck - both comments said "by accident" until 2026-08-25 -
-// but it is a rule about names, and targz comes before txt in that same order.
-// So the same approach here would panic at startup. Not worked around by
-// ordering imports, because gofmt sorts them back.
+// It asks no other format anything, because it has nothing to ask: the smallest
+// archive here is worked out from its own headers, while ZIP counts a default
+// TXT entry in.
 func minimumBytes() int64 {
 	return archiveSize(memo{})
 }

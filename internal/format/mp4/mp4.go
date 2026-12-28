@@ -47,28 +47,12 @@ const (
 )
 
 func init() {
-	format.Register(format.Descriptor{
-		ID:          id,
-		Name:        "MP4 video",
-		Extension:   ".mp4",
-		MediaType:   "video/mp4", // IANA, RFC 4337
-		Fidelity:    format.FidelityFull,
-		Determinism: format.DeterminismByte,
-
-		MinBytes: format.WorkedOut(func() int64 { return video.Smallest(id, need) }),
-
-		Padding: format.PaddingChannel{
-			Name:     "free boxes after the pictures at the end of the file",
-			Where:    format.PlacementEnd,
-			Capacity: 0,
-		},
-		Label:            format.LabelVisible,
-		Oracle:           "libaom",
-		Properties:       video.Properties(),
-		JointLimits:      video.JointLimits(),
-		GeneratorVersion: generatorVersion,
-		Generator:        generator{},
-	})
+	d := video.Descriptor(id, need)
+	d.Name, d.Extension = "MP4 video", ".mp4"
+	d.MediaType = "video/mp4" // IANA, RFC 4337
+	d.Padding.Name = "free boxes after the pictures at the end of the file"
+	d.GeneratorVersion, d.Generator = generatorVersion, generator{}
+	format.Register(d)
 }
 
 // need is what a film takes with its free box, from the same layout it is written by.

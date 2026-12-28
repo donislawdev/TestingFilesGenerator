@@ -105,13 +105,13 @@ func buildCommandLine(t *testing.T) string {
 	if os.Getenv("GOOS") == "windows" || filepath.Separator == '\\' {
 		binary += ".exe"
 	}
-	// With the tags. Without them this build stopped compiling on 2026-09-06,
-	// and the failure arrived as a SKIP rather than as a red guard - which is
-	// the silent shape this project has paid for before.
+	// With the tags, which this program does not compile without. A build that
+	// fails is a red guard and never a skipped one: every guard that asks for the
+	// binary would otherwise pass without having looked at anything.
 	build := exec.Command("go", "build", "-tags", buildTags(), "-trimpath", "-o", binary, "../../cmd/tfg")
 	build.Env = append(os.Environ(), "CGO_ENABLED=0")
 	if out, err := build.CombinedOutput(); err != nil {
-		t.Skipf("building the command line binary is not possible here: %v\n%s", err, out)
+		t.Fatalf("the command line binary does not build: %v\n%s", err, out)
 	}
 	return binary
 }

@@ -2417,8 +2417,8 @@ MUTATIONS = [
     ),
     (
         "a text format declares the encoding setting its own way instead of the shared way",
-        "internal/format/md/md.go",
-        "\t\tProperties:       textenc.Axes(textenc.Setting, textenc.SettingBOM),",
+        "internal/format/prose/prose.go",
+        "\t\tProperties: textenc.Axes(textenc.Setting, textenc.SettingBOM),",
         "\t\tProperties: []format.Property{\n\t\t\t{Name: textenc.Setting, Kind: format.PropertyChoice,\n\t\t\t\tChoices: []string{textenc.UTF16LE, textenc.UTF8}, Default: textenc.UTF8,\n\t\t\t\tDetail: \"Which encoding the characters are written in.\"},\n\t\t\ttextenc.Axes(textenc.SettingBOM)[0],\n\t\t},",
         "TestEveryTextFormatDeclaresTheEncodingSettingsAsTheyAreDeclaredOnce",
     ),
@@ -3789,8 +3789,8 @@ MUTATIONS = [
         "a format is registered under the word that means every format, so the "
         "formats parameter can never reach it",
         "internal/format/txt/txt.go",
-        '\t\tID:          "txt",\n',
-        '\t\tID:          "all",\n',
+        '\tID: "txt", Name',
+        '\tID: "all", Name',
         "TestNoFormatIsCalledByTheWordThatMeansAllOfThem",
     ),
     (

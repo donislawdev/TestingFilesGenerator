@@ -21,7 +21,6 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/prose"
-	"github.com/donislawdev/TestingFilesGenerator/internal/format/textenc"
 )
 
 // The padding channel is the content, measured 2026-08-01 like the rest of the
@@ -37,49 +36,30 @@ import (
 const generatorVersion = "1"
 
 func init() {
-	format.Register(format.Descriptor{
-		ID:          "md",
-		Name:        "Markdown",
-		Extension:   ".md",
-		MediaType:   "text/markdown", // IANA, RFC 7763
-		Fidelity:    format.FidelityFull,
-		Determinism: format.DeterminismByte,
-
-		// An empty file is a valid Markdown document, the same as for text.
-		MinBytes: format.Fixed(0),
-
-		Padding: format.PaddingChannel{
-			Name:     "document content",
-			Where:    format.PlacementEnd,
-			Capacity: 0,
-		},
-		Label: format.LabelVisible,
-		// No reference tool, for the reason TXT gives: a reader is handed a
-		// path and would have to guess the encoding. The structural check is
-		// the layer that can be told.
-		Oracle: format.OracleNone,
-		// Heading depth, table size and which elements appear come later.
-		// Declaring only what is here is what makes a recipe asking for them
-		// fail loudly rather than quietly producing something else.
-		Properties:       textenc.Axes(textenc.Setting, textenc.SettingBOM),
-		GeneratorVersion: generatorVersion,
-		Generator:        generator{},
-	})
+	d := text.Descriptor()
+	d.Name, d.Extension = "Markdown", ".md"
+	d.MediaType = "text/markdown" // IANA, RFC 7763
+	d.Padding.Name = "document content"
+	// Heading depth, table size and which elements appear come later.
+	// Declaring only what is here is what makes a recipe asking for them
+	// fail loudly rather than quietly producing something else.
+	d.GeneratorVersion, d.Generator = generatorVersion, generator{text}
+	format.Register(d)
 }
-
-type generator struct{}
 
 // text is this format to the package that plans and writes it. A plain line
 // followed by a blank one is a paragraph, so the label renders visibly and
 // cannot break the document wherever it sits.
-var text = prose.Kind{ID: "md", Name: "MD", AfterLabel: "\n\n"}
-
-func (generator) Plan(r format.Request) (format.Plan, error) {
-	return text.Plan(r, map[string]any{"flavour": "commonmark"})
+var text = prose.Kind{
+	ID: "md", Name: "MD", AfterLabel: "\n\n",
+	Facts: map[string]any{"flavour": "commonmark"}, Words: words,
 }
 
-func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
-	t, err := text.Begin(w, p)
+// generator plans as every file of words does, and writes the structure.
+type generator struct{ prose.Kind }
+
+func (g generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
+	t, err := g.Begin(w, p)
 	if err != nil {
 		return err
 	}
@@ -111,7 +91,7 @@ func (generator) Write(ctx context.Context, w io.Writer, p format.Plan) error {
 	if err := t.Put(buf); err != nil {
 		return err
 	}
-	return t.Fill(ctx, words)
+	return t.Fill(ctx, g.Words)
 }
 
 // appendWrapped is a paragraph broken where the filler breaks, so one written

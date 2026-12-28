@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"maps"
 	// D11 promises the same bytes from the same seed, so a deliberate,
 	// reproducible generator is the product rather than a weakness. Nothing
 	// here ever makes a secret.
@@ -35,6 +36,38 @@ type Kind struct {
 	ID, Name string
 	// AfterLabel closes the line the label stands on.
 	AfterLabel string
+	// Facts is what the format says about its content in the manifest, beside
+	// the encoding.
+	Facts map[string]any
+	// Words is what the file is filled with.
+	Words []string
+}
+
+// Descriptor is what the formats of this sort declare alike. What is left to
+// each is its names, what its padding is called and the version of its
+// generator.
+func (k Kind) Descriptor() format.Descriptor {
+	return format.Descriptor{
+		ID:          k.ID,
+		Fidelity:    format.FidelityFull,
+		Determinism: format.DeterminismByte,
+
+		// An empty file is a valid text file, and a valid Markdown document.
+		MinBytes: format.Fixed(0),
+
+		// The content itself, which takes as many bytes as it is given.
+		Padding: format.PaddingChannel{Where: format.PlacementEnd},
+		Label:   format.LabelVisible,
+
+		// No reference tool: a reader is handed a path and nothing else, so it
+		// would have to GUESS which encoding the file claims - and a checker
+		// that guesses agrees with a file written in the wrong one. The layer
+		// that can be TOLD is the structural check, and that is where the
+		// encoding is verified.
+		Oracle:     format.OracleNone,
+		Properties: textenc.Axes(textenc.Setting, textenc.SettingBOM),
+		Generator:  k,
+	}
 }
 
 // memo carries what writing needs to know, worked out once during planning.
@@ -50,9 +83,8 @@ type memo struct {
 	source int64
 }
 
-// Plan is the plan of one file. props is what the format itself says about its
-// content, and the encoding is added to it.
-func (k Kind) Plan(r format.Request, props map[string]any) (format.Plan, error) {
+// Plan is the plan of one file.
+func (k Kind) Plan(r format.Request) (format.Plan, error) {
 	if r.Bytes < 0 {
 		return format.Plan{}, &format.BelowMinimumError{
 			Format:    k.Name,
@@ -70,6 +102,7 @@ func (k Kind) Plan(r format.Request, props map[string]any) (format.Plan, error) 
 	if err := codec.Check(k.Name, r.Bytes); err != nil {
 		return format.Plan{}, err
 	}
+	props := maps.Clone(k.Facts)
 	props[textenc.Setting] = codec.Name()
 	props[textenc.SettingBOM] = codec.HasBOM()
 	props["line_ending"] = "lf"
@@ -125,6 +158,16 @@ func (k Kind) Begin(w io.Writer, p format.Plan) (*Text, error) {
 func (t *Text) Put(b []byte) error {
 	t.Left -= int64(len(b))
 	return core.WriteAll(t.w, b)
+}
+
+// Write is a file of nothing but words, which is what plain text is. A format
+// with a structure of its own writes that and fills the rest.
+func (k Kind) Write(ctx context.Context, w io.Writer, p format.Plan) error {
+	t, err := k.Begin(w, p)
+	if err != nil {
+		return err
+	}
+	return t.Fill(ctx, k.Words)
 }
 
 // Fill writes words until nothing is owed. The last one may end up clipped, and
