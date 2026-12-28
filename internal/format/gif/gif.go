@@ -109,7 +109,7 @@ func init() {
 		Fidelity:    format.FidelityFull,
 		Determinism: format.DeterminismByte,
 
-		MinBytes: minimumBytes(),
+		MinBytes: format.WorkedOut(minimumBytes),
 
 		Padding: format.PaddingChannel{
 			// Measured against six independent readers - Pillow, the Windows

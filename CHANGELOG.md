@@ -14,6 +14,13 @@ because it turns other people's test suites red.
 
 ## [Unreleased]
 
+### Changed
+
+- **Commands start faster.** The program used to prepare every format each time
+  it started, even to print its version. Now it prepares a format when you use
+  it, and a command starts in about a fifth less time. The files it makes are
+  the same.
+
 ## [1.0.0] - 2026-12-25
 
 ### Breaking

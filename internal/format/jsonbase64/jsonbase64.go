@@ -52,7 +52,7 @@ func init() {
 		MediaType:   "application/json", // IANA, RFC 8259
 		Fidelity:    format.FidelityFull,
 		Determinism: format.DeterminismByte,
-		MinBytes:    minimumBytes(),
+		MinBytes:    format.WorkedOut(minimumBytes),
 
 		Padding: format.PaddingChannel{
 			// base64 grows four characters at a time, and the up to three
@@ -83,7 +83,7 @@ func minimumBytes() int64 {
 		panic(fmt.Sprintf("json-base64: the default settings do not parse: %v", err))
 	}
 	d := docOf(s, fileName(desc))
-	return d.frame() + encodedLength(s.encoding, desc.MinBytes)
+	return d.frame() + encodedLength(s.encoding, desc.MinBytes())
 }
 
 // fileName is the name of the file when the recipe gives none.

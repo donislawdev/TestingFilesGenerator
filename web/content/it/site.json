@@ -506,12 +506,12 @@
     },
     {
       "q": "Posso generare un file deliberatamente rotto?",
-      "a": "Sì. Aggiungi --damage zero-head e il file esce con esattamente la dimensione richiesta, con i primi byte sovrascritti da zeri, così un lettore lo rifiuta, e il manifest dice che il tuo sistema deve rifiutarlo. I dettagli sono nella pagina sui file di test corrotti.",
+      "a": "Sì. Aggiungi --damage zero-head e il file esce con esattamente la dimensione richiesta, con i primi byte sovrascritti da zeri. Il manifest dice poi che cosa deve fare il tuo sistema. Con la maggior parte dei formati, come PNG, deve rifiutare il file. Alcuni, come i log, certi programmi li leggono lo stesso, e lì il manifest dice che il risultato dipende dal tuo sistema. I dettagli sono nella pagina sui file di test corrotti.",
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
       "q": "Il mio assistente IA può creare i file di test?",
-      "a": "Sì, in Claude, Copilot, Codex, Gemini CLI e nelle altre app che accettano un server MCP. È spento finché non lo consenti, lavora solo nelle cartelle che apri e può scrivere una ricetta al posto dei file. Serve una versione più recente della 0.7.0.",
+      "a": "Sì, in Claude, Copilot, Codex, Gemini CLI e nelle altre app che accettano un server MCP. È spento finché non lo consenti, lavora solo nelle cartelle che apri e può scrivere una ricetta al posto dei file. Serve la versione 1.0.0 o una più recente.",
       "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
@@ -524,8 +524,8 @@
     },
     {
       "q": "Devo installare qualcosa?",
-      "a": "No. Scarica l'archivio per il tuo sistema, decomprimilo ed esegui il binario. Non c'è un runtime da aggiungere né una dipendenza da risolvere. Se preferisci un programma di installazione, per Windows c'è un .msi. Se hai Go, funziona anche un solo comando go install.",
-      "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
+      "a": "No. Scarica l'archivio per il tuo sistema, decomprimilo ed esegui il binario. Non c'è un runtime da aggiungere né una dipendenza da risolvere. Se preferisci un programma di installazione, per Windows c'è un .msi. Se hai Go, puoi anche compilarlo dal codice sorgente.",
+      "code": "git clone https://github.com/donislawdev/TestingFilesGenerator\ncd TestingFilesGenerator\ngo build -tags \"$(cat .github/build-tags)\" ./cmd/tfg"
     },
     {
       "q": "Perché un'esecuzione su migliaia di file è più lenta su Windows?",

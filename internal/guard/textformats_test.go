@@ -525,7 +525,7 @@ func TestEveryTextFormatIsValidUTF8(t *testing.T) {
 			t.Errorf("textFormats names %q and the registry has no such format", id)
 			continue
 		}
-		for _, size := range []int64{d.MinBytes, d.MinBytes + 1, 4097, densitySize} {
+		for _, size := range []int64{d.MinBytes(), d.MinBytes() + 1, 4097, densitySize} {
 			t.Run(id+"/"+sizeText(size), func(t *testing.T) {
 				body := generateBytes(t, id, size)
 				if utf8.Valid(body) {

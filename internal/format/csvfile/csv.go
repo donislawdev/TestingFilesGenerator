@@ -118,7 +118,7 @@ func init() {
 		// moves the real one - a CRLF row costs a byte more and a file with no
 		// header has one fewer line to pay for - so Plan works that one out and
 		// names it. The log format is arranged the same way.
-		MinBytes: minimumBytes(defaultDialect()),
+		MinBytes: format.WorkedOut(func() int64 { return minimumBytes(defaultDialect()) }),
 
 		Padding: format.PaddingChannel{
 			Name:     "the description field of the last row",

@@ -6,6 +6,23 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/imagelabel"
 )
 
+// Descriptor is what every video format declares alike. What is left to each is
+// its names, what its padding is called, its generator and the version of it.
+// need is the one its Plan is given.
+func Descriptor(id string, need func(Stream) int64) format.Descriptor {
+	return format.Descriptor{
+		ID:          id,
+		Fidelity:    format.FidelityFull,
+		Determinism: format.DeterminismByte,
+		MinBytes:    format.WorkedOut(func() int64 { return Smallest(id, need) }),
+		Padding:     format.PaddingChannel{Where: format.PlacementEnd},
+		Label:       format.LabelVisible,
+		Oracle:      "libaom",
+		Properties:  Properties(),
+		JointLimits: JointLimits(),
+	}
+}
+
 // Film is what planning settles for a film and writing makes it from: the
 // picture and the settings. Both containers keep it as their plan's memo.
 type Film struct {

@@ -506,12 +506,12 @@
     },
     {
       "q": "Kann ich eine absichtlich kaputte Datei erzeugen?",
-      "a": "Ja. Fügen Sie --damage zero-head hinzu, und die Datei kommt in genau der verlangten Größe heraus, mit Nullen über den ersten Bytes, sodass ein Leser sie abweist, und das Manifest sagt, dass Ihr System sie ablehnen soll. Die Einzelheiten stehen auf der Seite über beschädigte Testdateien.",
+      "a": "Ja. Füge --damage zero-head hinzu, und die Datei kommt in genau der verlangten Größe heraus, mit Nullen über den ersten Bytes. Das Manifest sagt dann, was dein System tun soll. Bei den meisten Formaten, etwa PNG, soll es die Datei ablehnen. Einige wenige, etwa Logdateien, lesen manche Programme trotzdem, und dort sagt das Manifest, dass das Ergebnis von deinem System abhängt. Die Einzelheiten stehen auf der Seite über beschädigte Testdateien.",
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
       "q": "Kann mein KI-Assistent die Testdateien erzeugen?",
-      "a": "Ja, in Claude, Copilot, Codex, Gemini CLI und anderen Apps, die einen MCP-Server annehmen. Er ist aus, bis du ihn erlaubst, arbeitet nur in den Ordnern, die du öffnest, und kann statt der Dateien ein Rezept schreiben. Nötig ist eine neuere Version als 0.7.0.",
+      "a": "Ja, in Claude, Copilot, Codex, Gemini CLI und anderen Apps, die einen MCP-Server annehmen. Er ist aus, bis du ihn erlaubst, arbeitet nur in den Ordnern, die du öffnest, und kann statt der Dateien ein Rezept schreiben. Nötig ist Version 1.0.0 oder neuer.",
       "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
@@ -524,8 +524,8 @@
     },
     {
       "q": "Muss ich etwas installieren?",
-      "a": "Nein. Lade das Archiv für dein System herunter, entpacke es und starte die Binärdatei. Es gibt keine Laufzeitumgebung zum Nachrüsten und keine Abhängigkeit, die aufgelöst werden müsste. Wenn du lieber einen Installer nimmst, gibt es für Windows eine .msi. Wenn du Go hast, funktioniert auch ein einziger go-install-Befehl.",
-      "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
+      "a": "Nein. Lade das Archiv für dein System herunter, entpacke es und starte die Binärdatei. Es gibt keine Laufzeitumgebung zum Nachrüsten und keine Abhängigkeit, die aufgelöst werden müsste. Wenn du lieber einen Installer nimmst, gibt es für Windows eine .msi. Wenn du Go hast, kannst du das Programm auch selbst aus dem Quellcode bauen.",
+      "code": "git clone https://github.com/donislawdev/TestingFilesGenerator\ncd TestingFilesGenerator\ngo build -tags \"$(cat .github/build-tags)\" ./cmd/tfg"
     },
     {
       "q": "Warum ist ein Lauf über Tausende Dateien unter Windows langsamer?",

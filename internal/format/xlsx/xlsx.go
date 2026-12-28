@@ -69,7 +69,7 @@ func init() {
 		Fidelity:    format.FidelityFull,
 		Determinism: format.DeterminismByte,
 
-		MinBytes: opc.Smallest(func(lead opc.Lead) []opc.Part { return parts(1, 1, 0, lead) }),
+		MinBytes: format.WorkedOut(func() int64 { return opc.Smallest(func(lead opc.Lead) []opc.Part { return parts(1, 1, 0, lead) }) }),
 
 		Padding: format.PaddingChannel{
 			Name:     "an extra part inside the package, with the archive comment for the last few bytes",

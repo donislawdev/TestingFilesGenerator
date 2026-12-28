@@ -60,8 +60,8 @@ func TestEveryFormatDeclaresTheFullSet(t *testing.T) {
 				t.Errorf("label carrier is %q, which is not one of the declared kinds", d.Label)
 			}
 
-			if d.MinBytes < 0 {
-				t.Errorf("minimum size is %d", d.MinBytes)
+			if d.MinBytes() < 0 {
+				t.Errorf("minimum size is %d", d.MinBytes())
 			}
 
 			if d.Padding.Name == "" {
@@ -191,9 +191,9 @@ func TestTheFormatDocumentAgreesWithTheRegistry(t *testing.T) {
 
 		// Where the document states a minimum for an implemented format, it
 		// has to be the measured one.
-		if stated, ok := statedMinimum(text, d.ID); ok && stated != d.MinBytes {
+		if stated, ok := statedMinimum(text, d.ID); ok && stated != d.MinBytes() {
 			t.Errorf("%s: the registry measured a minimum of %d B and the document says %d B",
-				d.ID, d.MinBytes, stated)
+				d.ID, d.MinBytes(), stated)
 		}
 	}
 }
@@ -350,9 +350,9 @@ func TestTheMinimumTableCarriesTheMeasuredNumberForEveryBuiltFormat(t *testing.T
 				"written yet - once one is built the number is known", d.ID)
 			continue
 		}
-		if got != d.MinBytes {
+		if got != d.MinBytes() {
 			t.Errorf("%s: the registry refuses anything under %d B and the minimum table says %d B",
-				d.ID, d.MinBytes, got)
+				d.ID, d.MinBytes(), got)
 		}
 	}
 }

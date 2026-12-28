@@ -37,28 +37,12 @@ const (
 )
 
 func init() {
-	format.Register(format.Descriptor{
-		ID:          id,
-		Name:        "WebM video",
-		Extension:   ".webm",
-		MediaType:   "video/webm", // not in the IANA registry, WHATWG MIME Sniffing
-		Fidelity:    format.FidelityFull,
-		Determinism: format.DeterminismByte,
-
-		MinBytes: video.Smallest(id, need),
-
-		Padding: format.PaddingChannel{
-			Name:     "a Void element before the index at the end of the file",
-			Where:    format.PlacementEnd,
-			Capacity: 0,
-		},
-		Label:            format.LabelVisible,
-		Oracle:           "libaom",
-		Properties:       video.Properties(),
-		JointLimits:      video.JointLimits(),
-		GeneratorVersion: generatorVersion,
-		Generator:        generator{},
-	})
+	d := video.Descriptor(id, need)
+	d.Name, d.Extension = "WebM video", ".webm"
+	d.MediaType = "video/webm" // not in the IANA registry, WHATWG MIME Sniffing
+	d.Padding.Name = "a Void element before the index at the end of the file"
+	d.GeneratorVersion, d.Generator = generatorVersion, generator{}
+	format.Register(d)
 }
 
 // need is what a film takes with its Void, from the same layout it is written by.

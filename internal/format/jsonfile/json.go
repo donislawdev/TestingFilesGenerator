@@ -54,7 +54,7 @@ func init() {
 		// dialect's. Every other layout answers for itself, through the same
 		// refusal, and SmallestAccepted asks the generator rather than reading
 		// this number.
-		MinBytes: minimumBytes(defaultStyle()),
+		MinBytes: format.WorkedOut(func() int64 { return minimumBytes(defaultStyle()) }),
 
 		Padding: format.PaddingChannel{
 			Name:     "the note value of the last record",

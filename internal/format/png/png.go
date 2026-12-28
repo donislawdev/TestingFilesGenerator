@@ -84,7 +84,7 @@ func init() {
 		// The smallest PNG this generator can produce - a one pixel picture
 		// plus the closing chunk. Measured rather than guessed, and a test
 		// keeps this number honest.
-		MinBytes: minimumBytes(),
+		MinBytes: format.WorkedOut(minimumBytes),
 
 		Padding: format.PaddingChannel{
 			Name:     "private ancillary chunk before IEND",
@@ -406,7 +406,7 @@ func encodedBodySize(m placeholder.Shown) (int64, error) {
 // The condition is a programming mistake rather than a runtime one: encoding
 // one pixel cannot fail for any reason a person could bring about. So this
 // matches format.Register, which panics on the same class, and a build that
-// cannot state its own minimum fails at start rather than at every use.
+// cannot state its own minimum stops at the first question about it.
 func minimumBytes() int64 {
 	body, err := encodedBodySize(placeholder.Shown{Width: 1, Height: 1})
 	if err != nil {

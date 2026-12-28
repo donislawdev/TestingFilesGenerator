@@ -34,7 +34,7 @@ import (
 func sizesFor(t *testing.T, d format.Descriptor) []int64 {
 	t.Helper()
 
-	least := d.MinBytes
+	least := d.MinBytes()
 	sizes := []int64{
 		least,
 		least + 1,
@@ -149,7 +149,7 @@ func TestEveryFormatHitsTheOrderedSizeExactly(t *testing.T) {
 func TestTheSameSeedGivesTheSameBytes(t *testing.T) {
 	checked := 0
 	for _, d := range format.All() {
-		for _, size := range []int64{d.MinBytes, d.MinBytes + 4096, d.MinBytes + 70000} {
+		for _, size := range []int64{d.MinBytes(), d.MinBytes() + 4096, d.MinBytes() + 70000} {
 			req := format.Request{Bytes: size, Seed: 7741, Label: true}
 
 			first, ok := produce(t, d, req)
@@ -210,15 +210,15 @@ func produce(t *testing.T, d format.Descriptor, r format.Request) ([32]byte, boo
 func TestSizeBelowTheMinimumIsRefused(t *testing.T) {
 	checked := 0
 	for _, d := range format.All() {
-		if d.MinBytes == 0 {
+		if d.MinBytes() == 0 {
 			// Nothing sits below zero, so there is nothing to refuse. TXT and
 			// LOG are legitimately allowed to be empty.
 			continue
 		}
-		_, err := d.Generator.Plan(format.Request{Bytes: d.MinBytes - 1, Seed: 1, Label: true})
+		_, err := d.Generator.Plan(format.Request{Bytes: d.MinBytes() - 1, Seed: 1, Label: true})
 		if err == nil {
 			t.Errorf("%s accepted %d B while declaring a minimum of %d B",
-				d.ID, d.MinBytes-1, d.MinBytes)
+				d.ID, d.MinBytes()-1, d.MinBytes())
 			continue
 		}
 		var below *format.BelowMinimumError

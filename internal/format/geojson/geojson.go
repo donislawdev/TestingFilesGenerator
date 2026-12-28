@@ -40,7 +40,7 @@ func init() {
 		// feature. The DEFAULT settings' minimum, the way json declares its
 		// default layout's. Every other combination answers for itself, through
 		// the same refusal, and SmallestAccepted asks the generator.
-		MinBytes: minimumBytes(defaultSettings()),
+		MinBytes: format.WorkedOut(func() int64 { return minimumBytes(defaultSettings()) }),
 
 		Padding: format.PaddingChannel{
 			Name:     "the note value of the last feature, then spaces after it once the note reaches 1 MiB",

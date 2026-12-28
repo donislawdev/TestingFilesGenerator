@@ -506,12 +506,12 @@
     },
     {
       "q": "Tôi có thể tạo một tệp cố ý bị hỏng không?",
-      "a": "Có. Thêm --damage zero-head và tệp ra đúng kích thước bạn yêu cầu, với các byte đầu bị ghi đè bằng số không, nên trình đọc từ chối nó, và manifest nói hệ thống của bạn phải từ chối nó. Chi tiết nằm ở trang về tệp kiểm thử bị hỏng.",
+      "a": "Có. Thêm --damage zero-head và tệp ra đúng kích thước bạn yêu cầu, với các byte đầu bị ghi đè bằng số không. Khi đó manifest nói hệ thống của bạn phải làm gì. Với hầu hết các định dạng, như PNG, hệ thống phải từ chối tệp. Một vài định dạng, như tệp log, vẫn được một số chương trình đọc, và ở đó manifest nói kết quả tùy thuộc vào hệ thống của bạn. Chi tiết nằm ở trang về tệp kiểm thử bị hỏng.",
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
       "q": "Trợ lý AI của tôi có tạo được tệp kiểm thử không?",
-      "a": "Có, trong Claude, Copilot, Codex, Gemini CLI và các ứng dụng khác nhận máy chủ MCP. Nó tắt cho đến khi bạn cho phép, chỉ làm việc trong các thư mục bạn mở, và có thể viết công thức thay cho các tệp. Cần phiên bản mới hơn 0.7.0.",
+      "a": "Có, trong Claude, Copilot, Codex, Gemini CLI và các ứng dụng khác nhận máy chủ MCP. Nó tắt cho đến khi bạn cho phép, chỉ làm việc trong các thư mục bạn mở, và có thể viết công thức thay cho các tệp. Cần phiên bản 1.0.0 trở lên.",
       "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
@@ -524,8 +524,8 @@
     },
     {
       "q": "Tôi có phải cài gì không?",
-      "a": "Không. Tải kho lưu trữ cho hệ thống của bạn, giải nén và chạy bản nhị phân. Không có runtime cần thêm và không có phụ thuộc cần giải quyết. Nếu bạn thích dùng trình cài đặt, có tệp .msi cho Windows. Nếu bạn có Go, một lệnh go install duy nhất cũng được.",
-      "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
+      "a": "Không. Tải kho lưu trữ cho hệ thống của bạn, giải nén và chạy bản nhị phân. Không có runtime cần thêm và không có phụ thuộc cần giải quyết. Nếu bạn thích dùng trình cài đặt, có tệp .msi cho Windows. Nếu bạn có Go, bạn cũng có thể tự biên dịch từ mã nguồn.",
+      "code": "git clone https://github.com/donislawdev/TestingFilesGenerator\ncd TestingFilesGenerator\ngo build -tags \"$(cat .github/build-tags)\" ./cmd/tfg"
     },
     {
       "q": "Vì sao chạy trên hàng nghìn tệp chậm hơn trên Windows?",

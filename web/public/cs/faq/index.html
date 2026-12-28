@@ -202,14 +202,14 @@
   <details class="qa">
     <summary><h2>Mohu vygenerovat soubor, který je záměrně rozbitý?</h2></summary>
     <div class="qa-body">
-      <p>Ano. Přidejte --damage zero-head a soubor vyjde v přesně požadované velikosti, s prvními bajty přepsanými nulami, takže ho čtečka odmítne, a manifest říká, že ho má váš systém odmítnout. Podrobnosti jsou na stránce o poškozených testovacích souborech.</p>
+      <p>Ano. Přidejte --damage zero-head a soubor vyjde v přesně požadované velikosti, s prvními bajty přepsanými nulami. Manifest pak říká, co má váš systém udělat. U většiny formátů, třeba PNG, má soubor odmítnout. Několik formátů, třeba log, některé programy přečtou i tak, a tam manifest říká, že výsledek závisí na vašem systému. Podrobnosti jsou na stránce o poškozených testovacích souborech.</p>
       <pre><code>tfg generate --format png --size 2mb --damage zero-head --out ./out</code></pre>
     </div>
   </details>
   <details class="qa">
     <summary><h2>Může testovací soubory vytvořit můj AI asistent?</h2></summary>
     <div class="qa-body">
-      <p>Ano, v Claude, Copilotu, Codexu, Gemini CLI a dalších aplikacích, které přijímají MCP server. Je vypnutý, dokud ho nepovolíte, pracuje jen ve složkách, které otevřete, a místo souborů může napsat recept. Potřebuje verzi novější než 0.7.0.</p>
+      <p>Ano, v Claude, Copilotu, Codexu, Gemini CLI a dalších aplikacích, které přijímají MCP server. Je vypnutý, dokud ho nepovolíte, pracuje jen ve složkách, které otevřete, a místo souborů může napsat recept. Potřebuje verzi 1.0.0 nebo novější.</p>
       <pre><code>mkdir test-files
 tfg mcp allow act --folder ./test-files</code></pre>
     </div>
@@ -229,8 +229,10 @@ tfg mcp allow act --folder ./test-files</code></pre>
   <details class="qa">
     <summary><h2>Musím něco instalovat?</h2></summary>
     <div class="qa-body">
-      <p>Ne. Stáhněte archiv pro svůj systém, rozbalte ho a spusťte binárku. Není tu běhové prostředí k doplnění ani závislost k vyřešení. Pokud dáváte přednost instalátoru, pro Windows je k dispozici .msi. Pokud máte Go, funguje i jediný příkaz go install.</p>
-      <pre><code>go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest</code></pre>
+      <p>Ne. Stáhněte archiv pro svůj systém, rozbalte ho a spusťte binárku. Není tu běhové prostředí k doplnění ani závislost k vyřešení. Pokud dáváte přednost instalátoru, pro Windows je k dispozici .msi. Pokud máte Go, můžete si program také sestavit ze zdrojového kódu.</p>
+      <pre><code>git clone https://github.com/donislawdev/TestingFilesGenerator
+cd TestingFilesGenerator
+go build -tags &#34;$(cat .github/build-tags)&#34; ./cmd/tfg</code></pre>
     </div>
   </details>
   <details class="qa">
@@ -283,12 +285,12 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "Mohu vygenerovat soubor, který je záměrně rozbitý?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Ano. Přidejte --damage zero-head a soubor vyjde v přesně požadované velikosti, s prvními bajty přepsanými nulami, takže ho čtečka odmítne, a manifest říká, že ho má váš systém odmítnout. Podrobnosti jsou na stránce o poškozených testovacích souborech." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Ano. Přidejte --damage zero-head a soubor vyjde v přesně požadované velikosti, s prvními bajty přepsanými nulami. Manifest pak říká, co má váš systém udělat. U většiny formátů, třeba PNG, má soubor odmítnout. Několik formátů, třeba log, některé programy přečtou i tak, a tam manifest říká, že výsledek závisí na vašem systému. Podrobnosti jsou na stránce o poškozených testovacích souborech." }
     },
     {
       "@type": "Question",
       "name": "Může testovací soubory vytvořit můj AI asistent?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Ano, v Claude, Copilotu, Codexu, Gemini CLI a dalších aplikacích, které přijímají MCP server. Je vypnutý, dokud ho nepovolíte, pracuje jen ve složkách, které otevřete, a místo souborů může napsat recept. Potřebuje verzi novější než 0.7.0." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Ano, v Claude, Copilotu, Codexu, Gemini CLI a dalších aplikacích, které přijímají MCP server. Je vypnutý, dokud ho nepovolíte, pracuje jen ve složkách, které otevřete, a místo souborů může napsat recept. Potřebuje verzi 1.0.0 nebo novější." }
     },
     {
       "@type": "Question",
@@ -303,7 +305,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "Musím něco instalovat?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Ne. Stáhněte archiv pro svůj systém, rozbalte ho a spusťte binárku. Není tu běhové prostředí k doplnění ani závislost k vyřešení. Pokud dáváte přednost instalátoru, pro Windows je k dispozici .msi. Pokud máte Go, funguje i jediný příkaz go install." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Ne. Stáhněte archiv pro svůj systém, rozbalte ho a spusťte binárku. Není tu běhové prostředí k doplnění ani závislost k vyřešení. Pokud dáváte přednost instalátoru, pro Windows je k dispozici .msi. Pokud máte Go, můžete si program také sestavit ze zdrojového kódu." }
     },
     {
       "@type": "Question",

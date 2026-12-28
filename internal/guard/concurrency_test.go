@@ -40,6 +40,13 @@ var mayBeConcurrent = map[string]string{
 	// 4 to 5 ms (internal/format/pdf/image.go). Documents are planned beside
 	// each other, and the once hands the first two the same picture.
 	"internal/format/pdf/image.go": "the picture of a PDF page is made once, when the first document asks for it, and documents are planned beside each other",
+	// The same reason for three tables that made every command pay 3.3 MB before
+	// main (2026-12-28): the framing of a gzip stream, the pieces of an HTML page
+	// and the letters of a placeholder picture.
+	"internal/format/targz/framing.go":             "the framing of a gzip stream is measured once, when the first archive asks, and archives are planned beside each other",
+	"internal/format/htmlfile/markup.go":           "the pieces of a page are spelled once, when the first page asks, and pages are planned beside each other",
+	"internal/format/htmlfile/indent.go":           "the pieces of an indented page are laid out once, when the first one asks, and pages are planned beside each other",
+	"internal/format/placeholder/glyphs/glyphs.go": "the letters of a picture are read once, when the first picture asks, and pictures are drawn beside each other",
 	// The same reason for what a compressed page shows: every variant of a
 	// layout is made and compressed once, when the first page laid out that
 	// way asks, and two documents planned beside each other can ask at once

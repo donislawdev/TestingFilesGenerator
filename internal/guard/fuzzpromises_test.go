@@ -49,7 +49,7 @@ func FuzzFileMade(f *testing.F) {
 		if !searching() && !slices.Contains([]string{"txt", "pdf", "png", "zip"}, d.ID) {
 			continue
 		}
-		size := uint32(d.MinBytes + more)
+		size := uint32(d.MinBytes() + more)
 		f.Add(uint16(i), size, uint64(7), uint8(i), uint16(i), uint8(i+1), uint16(3), uint8(i))
 		f.Add(uint16(i), size, uint64(7), uint8(none), uint16(0), uint8(none), uint16(0), uint8(whole))
 	}
@@ -71,7 +71,7 @@ func FuzzFileMade(f *testing.F) {
 		if !made {
 			// The canary: with nothing set a format makes a file, or its part of
 			// the search would be refusals.
-			if len(target.Properties) == 0 && target.Damage == nil && target.Sizes[0] == d.MinBytes+more {
+			if len(target.Properties) == 0 && target.Damage == nil && target.Sizes[0] == d.MinBytes()+more {
 				t.Fatalf("%s makes no file of %d B with nothing set", d.ID, target.Sizes[0])
 			}
 			return

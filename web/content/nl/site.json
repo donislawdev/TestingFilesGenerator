@@ -506,12 +506,12 @@
     },
     {
       "q": "Kan ik een bewust kapot bestand genereren?",
-      "a": "Ja. Voeg --damage zero-head toe en het bestand komt uit op precies de gevraagde grootte, met de eerste bytes overschreven door nullen, zodat een lezer het weigert, en het manifest zegt dat je systeem het moet weigeren. De details staan op de pagina over beschadigde testbestanden.",
+      "a": "Ja. Voeg --damage zero-head toe en het bestand komt uit op precies de gevraagde grootte, met de eerste bytes overschreven door nullen. Het manifest zegt dan wat je systeem moet doen. Bij de meeste formaten, zoals PNG, is dat het bestand weigeren. Een paar formaten, zoals logbestanden, lezen sommige programma's toch, en daar zegt het manifest dat de uitkomst van je systeem afhangt. De details staan op de pagina over beschadigde testbestanden.",
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
       "q": "Kan mijn AI-assistent de testbestanden maken?",
-      "a": "Ja, in Claude, Copilot, Codex, Gemini CLI en andere apps die een MCP-server accepteren. Hij staat uit tot je hem toestaat, werkt alleen in de mappen die je opent en kan een recept schrijven in plaats van de bestanden. Hij heeft een nieuwere versie dan 0.7.0 nodig.",
+      "a": "Ja, in Claude, Copilot, Codex, Gemini CLI en andere apps die een MCP-server accepteren. Hij staat uit tot je hem toestaat, werkt alleen in de mappen die je opent en kan een recept schrijven in plaats van de bestanden. Hij heeft versie 1.0.0 of nieuwer nodig.",
       "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
@@ -524,8 +524,8 @@
     },
     {
       "q": "Moet ik iets installeren?",
-      "a": "Nee. Download het archief voor je systeem, pak het uit en start de binary. Er is geen runtime om toe te voegen en geen afhankelijkheid om op te lossen. Heb je liever een installatieprogramma, dan is er een .msi voor Windows. Als je Go hebt, werkt ook één enkele go install-opdracht.",
-      "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
+      "a": "Nee. Download het archief voor je systeem, pak het uit en start de binary. Er is geen runtime om toe te voegen en geen afhankelijkheid om op te lossen. Heb je liever een installatieprogramma, dan is er een .msi voor Windows. Als je Go hebt, kun je het programma ook zelf uit de broncode bouwen.",
+      "code": "git clone https://github.com/donislawdev/TestingFilesGenerator\ncd TestingFilesGenerator\ngo build -tags \"$(cat .github/build-tags)\" ./cmd/tfg"
     },
     {
       "q": "Waarom is een run over duizenden bestanden trager op Windows?",

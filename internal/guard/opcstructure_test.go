@@ -122,7 +122,7 @@ func TestTheStructuralCheckerRefusesAPackageThatIsNotADocument(t *testing.T) {
 
 func buildPackage(t *testing.T, d format.Descriptor) []byte {
 	t.Helper()
-	plan, err := d.Generator.Plan(format.Request{Bytes: d.MinBytes + 4096, Seed: 4242, Label: true})
+	plan, err := d.Generator.Plan(format.Request{Bytes: d.MinBytes() + 4096, Seed: 4242, Label: true})
 	if err != nil {
 		t.Fatalf("%s: planning failed: %v", d.ID, err)
 	}

@@ -45,14 +45,14 @@ func TestNoFormatDeclaresAMinimumNobodyCouldMeet(t *testing.T) {
 		// is a real test case and this tool makes one on request. Only a
 		// negative is nonsense, and it would come from arithmetic rather than
 		// from a decision.
-		if desc.MinBytes < 0 {
-			t.Errorf("%s declares a minimum of %d B, which is not a size", id, desc.MinBytes)
+		if desc.MinBytes() < 0 {
+			t.Errorf("%s declares a minimum of %d B, which is not a size", id, desc.MinBytes())
 			continue
 		}
-		if desc.MinBytes >= absurd {
+		if desc.MinBytes() >= absurd {
 			t.Errorf("%s declares a minimum of %d B (%s). No request can meet it, so this format refuses "+
 				"every size anybody asks for and the refusal names a number instead of a reason",
-				id, desc.MinBytes, core.HumanBytes(desc.MinBytes))
+				id, desc.MinBytes(), core.HumanBytes(desc.MinBytes()))
 		}
 	}
 }

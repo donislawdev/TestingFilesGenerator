@@ -586,12 +586,12 @@
     },
     {
       "q": "Can I generate a file that is deliberately broken?",
-      "a": "Yes. Add --damage zero-head and the file comes out at exactly the size you asked for with its first bytes overwritten by zeros, so a reader turns it away, and the manifest says your system should reject it. The page about corrupt test files has the details.",
+      "a": "Yes. Add --damage zero-head and the file comes out at exactly the size you asked for with its first bytes overwritten by zeros. The manifest then says what your system should do. For most formats, such as PNG, it should reject the file. A few, such as a log, some programs still read, and there the manifest says the outcome depends on your system. The page about corrupt test files has the details.",
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
       "q": "Can my AI assistant make the test files?",
-      "a": "Yes, in Claude, Copilot, Codex, Gemini CLI and other apps that take an MCP server. It is off until you allow it, it works only in the folders you open, and it can write a recipe instead of the files. It needs a version newer than 0.7.0.",
+      "a": "Yes, in Claude, Copilot, Codex, Gemini CLI and other apps that take an MCP server. It is off until you allow it, it works only in the folders you open, and it can write a recipe instead of the files. It needs version 1.0.0 or newer.",
       "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
@@ -604,8 +604,8 @@
     },
     {
       "q": "Do I have to install anything?",
-      "a": "No. Download the archive for your system, unpack it and run the binary. There is no runtime to add and no dependency to resolve. If you prefer an installer, there is an .msi for Windows. If you have Go, a single go install command works as well.",
-      "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
+      "a": "No. Download the archive for your system, unpack it and run the binary. There is no runtime to add and no dependency to resolve. If you prefer an installer, there is an .msi for Windows. If you have Go, you can also build it from source.",
+      "code": "git clone https://github.com/donislawdev/TestingFilesGenerator\ncd TestingFilesGenerator\ngo build -tags \"$(cat .github/build-tags)\" ./cmd/tfg"
     },
     {
       "q": "Why is a run over thousands of files slower on Windows?",

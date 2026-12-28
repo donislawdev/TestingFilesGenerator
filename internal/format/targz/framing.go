@@ -39,6 +39,7 @@ import (
 	"compress/gzip"
 	"fmt"
 	"io"
+	"sync"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 )
@@ -51,20 +52,10 @@ type framing struct {
 	perBlock int64
 }
 
-// The framing, measured once before anything can ask for it.
-//
-// A package level variable rather than a sync.Once, and the guard against
-// stray concurrency is what pointed that out. The first version reached for
-// sync.OnceValues to keep the measurement lazy, and lazy bought nothing here:
-// the registry works out this format's minimum during init, which asks for the
-// framing anyway, so every program was paying for it before main started
-// whichever way it was written. Go initialises a package variable exactly once
-// and before any goroutine exists, so there is nothing here for a lock to
-// protect.
-var framingValue, framingErr = measureFraming()
-
-// measuredFraming hands back what was measured, in the shape the callers want.
-func measuredFraming() (framing, error) { return framingValue, framingErr }
+// measuredFraming is the framing, measured when the first archive or the smallest size of
+// one asks for it. It costs 2.2 MB, which every command would pay before main if it were
+// measured while the program loads (2026-12-28).
+var measuredFraming = sync.OnceValues(measureFraming)
 
 // measureFraming works the two constants out from three compressions, and then
 // checks the model against a fourth.

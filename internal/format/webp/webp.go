@@ -82,7 +82,7 @@ func init() {
 		Fidelity:    format.FidelityFull,
 		Determinism: format.DeterminismByte,
 
-		MinBytes: bareBytes(minDimension, minDimension),
+		MinBytes: format.WorkedOut(func() int64 { return bareBytes(minDimension, minDimension) }),
 
 		Padding: format.PaddingChannel{
 			// Measured against six independent readers - Pillow, ffprobe,

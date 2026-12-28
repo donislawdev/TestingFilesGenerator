@@ -84,7 +84,7 @@ func init() {
 		MediaType:   "audio/wave", // not in the IANA registry, WHATWG MIME Sniffing
 		Fidelity:    format.FidelityFull,
 		Determinism: format.DeterminismByte,
-		MinBytes:    baseSize,
+		MinBytes:    format.Fixed(baseSize),
 
 		Padding: format.PaddingChannel{
 			Name:     "JUNK chunk after the audio data",

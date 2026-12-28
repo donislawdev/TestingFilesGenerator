@@ -47,11 +47,15 @@ cmd/tfg/main.go
 internal/audit/parallel.go
 internal/core/registry.go
 internal/engine/parallel.go
+internal/format/htmlfile/indent.go
+internal/format/htmlfile/markup.go
 internal/format/nametype.go
 internal/format/pdf/compress.go
 internal/format/pdf/image.go
 internal/format/pdf/scanband.go
+internal/format/placeholder/glyphs/glyphs.go
 internal/format/registry.go
+internal/format/targz/framing.go
 internal/format/video/ahead.go
 internal/gui/chooser/dialog_windows.go
 internal/gui/chooser/inspect_windows.go

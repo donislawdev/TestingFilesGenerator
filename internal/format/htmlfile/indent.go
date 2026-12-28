@@ -3,6 +3,7 @@ package htmlfile
 import (
 	"regexp"
 	"strings"
+	"sync"
 )
 
 // An indented page: every line of a page of lines, indented two spaces for
@@ -101,20 +102,21 @@ func after(raw string, depth int, inPre bool) (int, bool) {
 // written.
 type laidOutPieces struct{ scripts, catalogue []line }
 
-// laidOut are made when the program starts, one for each way of carrying
+// laidOut are made when the first indented page asks, one for each way of carrying
 // styles, out of the pieces of a page of lines - an indented page is spelled as
 // one.
-var laidOut = func() map[string]laidOutPieces {
+var laidOut = sync.OnceValue(func() map[string]laidOutPieces {
 	out := map[string]laidOutPieces{}
+	made := spellings()
 	for _, styles := range []string{stylesNone, stylesEmbedded, stylesInline} {
-		m := spellings[spellingKey{false, styles}]
+		m := made[spellingKey{false, styles}]
 		out[styles] = laidOutPieces{scripts: layOut(m[scripts], 0), catalogue: layOut(m[bodyCatalogue], 0)}
 	}
 	return out
-}()
+})
 
 // laid is the laid out pieces of these settings.
-func (s settings) laid() laidOutPieces { return laidOut[s.styleName()] }
+func (s settings) laid() laidOutPieces { return laidOut()[s.styleName()] }
 
 // joined is lines laid out at depth zero, as one string.
 func joined(lines []line) string {

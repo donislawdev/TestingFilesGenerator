@@ -202,14 +202,14 @@
   <details class="qa">
     <summary><h2>Pot genera un fișier stricat în mod deliberat?</h2></summary>
     <div class="qa-body">
-      <p>Da. Adaugă --damage zero-head și fișierul iese cu exact mărimea cerută, cu primii octeți suprascriși cu zerouri, așa că un cititor îl respinge, iar manifestul spune că sistemul tău trebuie să îl respingă. Detaliile sunt pe pagina despre fișierele de test corupte.</p>
+      <p>Da. Adaugă --damage zero-head și fișierul iese cu exact mărimea cerută, cu primii octeți suprascriși cu zerouri. Manifestul spune apoi ce trebuie să facă sistemul tău. La majoritatea formatelor, cum ar fi PNG, trebuie să respingă fișierul. Câteva formate, cum ar fi jurnalele (log), pot fi citite totuși de unele programe, iar acolo manifestul spune că rezultatul depinde de sistemul tău. Detaliile sunt pe pagina despre fișierele de test corupte.</p>
       <pre><code>tfg generate --format png --size 2mb --damage zero-head --out ./out</code></pre>
     </div>
   </details>
   <details class="qa">
     <summary><h2>Poate asistentul meu AI să creeze fișierele de test?</h2></summary>
     <div class="qa-body">
-      <p>Da, în Claude, Copilot, Codex, Gemini CLI și alte aplicații care acceptă un server MCP. Este oprit până când îl permiți, lucrează doar în folderele pe care le deschizi și poate scrie o rețetă în locul fișierelor. Are nevoie de o versiune mai nouă decât 0.7.0.</p>
+      <p>Da, în Claude, Copilot, Codex, Gemini CLI și alte aplicații care acceptă un server MCP. Este oprit până când îl permiți, lucrează doar în folderele pe care le deschizi și poate scrie o rețetă în locul fișierelor. Are nevoie de versiunea 1.0.0 sau de una mai nouă.</p>
       <pre><code>mkdir test-files
 tfg mcp allow act --folder ./test-files</code></pre>
     </div>
@@ -229,8 +229,10 @@ tfg mcp allow act --folder ./test-files</code></pre>
   <details class="qa">
     <summary><h2>Trebuie să instalez ceva?</h2></summary>
     <div class="qa-body">
-      <p>Nu. Descarcă arhiva pentru sistemul tău, dezarhiveaz-o și rulează binarul. Nu există mediu de execuție de adăugat sau dependență de rezolvat. Dacă preferi un instalator, există un .msi pentru Windows. Dacă ai Go, funcționează și o singură comandă go install.</p>
-      <pre><code>go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest</code></pre>
+      <p>Nu. Descarcă arhiva pentru sistemul tău, dezarhiveaz-o și rulează binarul. Nu există mediu de execuție de adăugat sau dependență de rezolvat. Dacă preferi un instalator, există un .msi pentru Windows. Dacă ai Go, îl poți compila și din codul sursă.</p>
+      <pre><code>git clone https://github.com/donislawdev/TestingFilesGenerator
+cd TestingFilesGenerator
+go build -tags &#34;$(cat .github/build-tags)&#34; ./cmd/tfg</code></pre>
     </div>
   </details>
   <details class="qa">
@@ -283,12 +285,12 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "Pot genera un fișier stricat în mod deliberat?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Da. Adaugă --damage zero-head și fișierul iese cu exact mărimea cerută, cu primii octeți suprascriși cu zerouri, așa că un cititor îl respinge, iar manifestul spune că sistemul tău trebuie să îl respingă. Detaliile sunt pe pagina despre fișierele de test corupte." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Da. Adaugă --damage zero-head și fișierul iese cu exact mărimea cerută, cu primii octeți suprascriși cu zerouri. Manifestul spune apoi ce trebuie să facă sistemul tău. La majoritatea formatelor, cum ar fi PNG, trebuie să respingă fișierul. Câteva formate, cum ar fi jurnalele (log), pot fi citite totuși de unele programe, iar acolo manifestul spune că rezultatul depinde de sistemul tău. Detaliile sunt pe pagina despre fișierele de test corupte." }
     },
     {
       "@type": "Question",
       "name": "Poate asistentul meu AI să creeze fișierele de test?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Da, în Claude, Copilot, Codex, Gemini CLI și alte aplicații care acceptă un server MCP. Este oprit până când îl permiți, lucrează doar în folderele pe care le deschizi și poate scrie o rețetă în locul fișierelor. Are nevoie de o versiune mai nouă decât 0.7.0." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Da, în Claude, Copilot, Codex, Gemini CLI și alte aplicații care acceptă un server MCP. Este oprit până când îl permiți, lucrează doar în folderele pe care le deschizi și poate scrie o rețetă în locul fișierelor. Are nevoie de versiunea 1.0.0 sau de una mai nouă." }
     },
     {
       "@type": "Question",
@@ -303,7 +305,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "Trebuie să instalez ceva?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Nu. Descarcă arhiva pentru sistemul tău, dezarhiveaz-o și rulează binarul. Nu există mediu de execuție de adăugat sau dependență de rezolvat. Dacă preferi un instalator, există un .msi pentru Windows. Dacă ai Go, funcționează și o singură comandă go install." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Nu. Descarcă arhiva pentru sistemul tău, dezarhiveaz-o și rulează binarul. Nu există mediu de execuție de adăugat sau dependență de rezolvat. Dacă preferi un instalator, există un .msi pentru Windows. Dacă ai Go, îl poți compila și din codul sursă." }
     },
     {
       "@type": "Question",

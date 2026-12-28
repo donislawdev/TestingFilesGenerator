@@ -999,7 +999,7 @@ MUTATIONS = [
         "the minimum on screen goes back to a number the tool refuses",
         "internal/cli/formats.go",
         "\t\td.ID, d.Fidelity, d.Determinism, core.ExactBytes(describe.SmallestAccepted(d)))",
-        "\t\td.ID, d.Fidelity, d.Determinism, core.ExactBytes(d.MinBytes))",
+        "\t\td.ID, d.Fidelity, d.Determinism, core.ExactBytes(d.MinBytes()))",
         "TestTheMinimumThisToolPrintsIsASizeItAccepts",
     ),
     (
@@ -1008,8 +1008,8 @@ MUTATIONS = [
         # they can have.
         "the minimum on screen sits above the smallest size that works",
         "internal/format/format.go",
-        "\t\treturn d.MinBytes\n\t}\n\treturn p.Bytes\n}",
-        "\t\treturn d.MinBytes\n\t}\n\treturn p.Bytes + 1\n}",
+        "\t\treturn d.MinBytes()\n\t}\n\treturn p.Bytes\n}",
+        "\t\treturn d.MinBytes()\n\t}\n\treturn p.Bytes + 1\n}",
         "TestTheMinimumThisToolPrintsIsTheSmallestItAccepts",
     ),
     # Not listed: weakening the shape counter in TestAnSVGDrawingCarriesRealShapes
@@ -2417,8 +2417,8 @@ MUTATIONS = [
     ),
     (
         "a text format declares the encoding setting its own way instead of the shared way",
-        "internal/format/md/md.go",
-        "\t\tProperties:       textenc.Axes(textenc.Setting, textenc.SettingBOM),",
+        "internal/format/prose/prose.go",
+        "\t\tProperties: textenc.Axes(textenc.Setting, textenc.SettingBOM),",
         "\t\tProperties: []format.Property{\n\t\t\t{Name: textenc.Setting, Kind: format.PropertyChoice,\n\t\t\t\tChoices: []string{textenc.UTF16LE, textenc.UTF8}, Default: textenc.UTF8,\n\t\t\t\tDetail: \"Which encoding the characters are written in.\"},\n\t\t\ttextenc.Axes(textenc.SettingBOM)[0],\n\t\t},",
         "TestEveryTextFormatDeclaresTheEncodingSettingsAsTheyAreDeclaredOnce",
     ),
@@ -3789,8 +3789,8 @@ MUTATIONS = [
         "a format is registered under the word that means every format, so the "
         "formats parameter can never reach it",
         "internal/format/txt/txt.go",
-        '\t\tID:          "txt",\n',
-        '\t\tID:          "all",\n',
+        '\tID: "txt", Name',
+        '\tID: "all", Name',
         "TestNoFormatIsCalledByTheWordThatMeansAllOfThem",
     ),
     (

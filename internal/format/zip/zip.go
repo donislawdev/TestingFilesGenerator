@@ -64,7 +64,7 @@ func init() {
 		MediaType:   "application/zip", // IANA
 		Fidelity:    format.FidelityFull,
 		Determinism: format.DeterminismByte,
-		MinBytes:    minimumBytes(),
+		MinBytes:    format.WorkedOut(minimumBytes),
 
 		Padding: format.PaddingChannel{
 			Name:     "archive comment, then a stored filler entry above its limit",

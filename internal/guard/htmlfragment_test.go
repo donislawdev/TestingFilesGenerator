@@ -84,9 +84,9 @@ func TestEachHTMLShapeAnswersForItsOwnMinimum(t *testing.T) {
 	page := d.SmallestAccepted(format.Request{Seed: 7741, Label: true, Properties: shapeProps(shapeDocument)})
 	part := d.SmallestAccepted(format.Request{Seed: 7741, Label: true, Properties: shapeProps(shapeFragment)})
 
-	if page != d.MinBytes {
+	if page != d.MinBytes() {
 		t.Errorf("the registry declares %d B and a page starts at %d - the declared minimum is the default shape's",
-			d.MinBytes, page)
+			d.MinBytes(), page)
 	}
 	if part >= page {
 		t.Errorf("a fragment starts at %d B and a page at %d - a fragment carries less, so it has to start lower",
@@ -227,5 +227,5 @@ func htmlMinimum(t *testing.T) int64 {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return d.MinBytes
+	return d.MinBytes()
 }

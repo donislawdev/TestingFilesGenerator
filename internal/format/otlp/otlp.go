@@ -46,7 +46,7 @@ func init() {
 		// The specification asks senders not to write an envelope with nothing
 		// in it, so the smallest file is one batch holding one record. The
 		// DEFAULT settings' minimum, the way json and geojson declare theirs.
-		MinBytes: minimumBytes(defaultSettings()),
+		MinBytes: format.WorkedOut(func() int64 { return minimumBytes(defaultSettings()) }),
 
 		// Whole records fill the file and the padding attribute of the last
 		// one takes the remainder, which is always shorter than a record. One

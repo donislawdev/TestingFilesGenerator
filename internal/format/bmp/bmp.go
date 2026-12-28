@@ -60,7 +60,7 @@ func init() {
 
 		// The smallest BMP this generator can produce: one pixel, whose row
 		// is rounded up to four bytes.
-		MinBytes: headers + int64(stride(1)),
+		MinBytes: format.Fixed(headers + int64(stride(1))),
 
 		Padding: format.PaddingChannel{
 			// Measured against five independent readers - Pillow, the Windows

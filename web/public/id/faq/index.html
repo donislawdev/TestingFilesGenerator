@@ -202,14 +202,14 @@
   <details class="qa">
     <summary><h2>Bisakah saya membuat file yang sengaja dirusak?</h2></summary>
     <div class="qa-body">
-      <p>Ya. Tambahkan --damage zero-head dan file keluar dengan ukuran tepat seperti yang diminta, dengan byte pertamanya ditimpa nol, sehingga pembaca menolaknya, dan manifes menyatakan sistem Anda harus menolaknya. Rinciannya ada di halaman tentang file uji yang rusak.</p>
+      <p>Ya. Tambahkan --damage zero-head dan file keluar dengan ukuran tepat seperti yang diminta, dengan byte pertamanya ditimpa nol. Manifes lalu menyatakan apa yang harus dilakukan sistem Anda. Untuk sebagian besar format, seperti PNG, sistem harus menolak file itu. Beberapa format, seperti log, masih bisa dibaca sebagian program, dan di sana manifes menyatakan bahwa hasilnya bergantung pada sistem Anda. Rinciannya ada di halaman tentang file uji yang rusak.</p>
       <pre><code>tfg generate --format png --size 2mb --damage zero-head --out ./out</code></pre>
     </div>
   </details>
   <details class="qa">
     <summary><h2>Bisakah asisten AI saya membuat file uji?</h2></summary>
     <div class="qa-body">
-      <p>Ya, di Claude, Copilot, Codex, Gemini CLI, dan aplikasi lain yang menerima server MCP. Server ini mati sampai Anda mengizinkannya, hanya bekerja di folder yang Anda buka, dan bisa menulis resep sebagai ganti file. Diperlukan versi yang lebih baru dari 0.7.0.</p>
+      <p>Ya, di Claude, Copilot, Codex, Gemini CLI, dan aplikasi lain yang menerima server MCP. Server ini mati sampai Anda mengizinkannya, hanya bekerja di folder yang Anda buka, dan bisa menulis resep sebagai ganti file. Diperlukan versi 1.0.0 atau yang lebih baru.</p>
       <pre><code>mkdir test-files
 tfg mcp allow act --folder ./test-files</code></pre>
     </div>
@@ -229,8 +229,10 @@ tfg mcp allow act --folder ./test-files</code></pre>
   <details class="qa">
     <summary><h2>Apakah saya harus menginstal sesuatu?</h2></summary>
     <div class="qa-body">
-      <p>Tidak. Unduh arsip untuk sistem Anda, ekstrak, dan jalankan binernya. Tidak ada runtime yang harus ditambahkan dan tidak ada dependensi yang harus diselesaikan. Bila lebih suka memakai installer, tersedia .msi untuk Windows. Bila Anda punya Go, satu perintah go install juga bisa.</p>
-      <pre><code>go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest</code></pre>
+      <p>Tidak. Unduh arsip untuk sistem Anda, ekstrak, dan jalankan binernya. Tidak ada runtime yang harus ditambahkan dan tidak ada dependensi yang harus diselesaikan. Bila lebih suka memakai installer, tersedia .msi untuk Windows. Bila Anda punya Go, Anda juga bisa membangunnya dari kode sumber.</p>
+      <pre><code>git clone https://github.com/donislawdev/TestingFilesGenerator
+cd TestingFilesGenerator
+go build -tags &#34;$(cat .github/build-tags)&#34; ./cmd/tfg</code></pre>
     </div>
   </details>
   <details class="qa">
@@ -283,12 +285,12 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "Bisakah saya membuat file yang sengaja dirusak?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Ya. Tambahkan --damage zero-head dan file keluar dengan ukuran tepat seperti yang diminta, dengan byte pertamanya ditimpa nol, sehingga pembaca menolaknya, dan manifes menyatakan sistem Anda harus menolaknya. Rinciannya ada di halaman tentang file uji yang rusak." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Ya. Tambahkan --damage zero-head dan file keluar dengan ukuran tepat seperti yang diminta, dengan byte pertamanya ditimpa nol. Manifes lalu menyatakan apa yang harus dilakukan sistem Anda. Untuk sebagian besar format, seperti PNG, sistem harus menolak file itu. Beberapa format, seperti log, masih bisa dibaca sebagian program, dan di sana manifes menyatakan bahwa hasilnya bergantung pada sistem Anda. Rinciannya ada di halaman tentang file uji yang rusak." }
     },
     {
       "@type": "Question",
       "name": "Bisakah asisten AI saya membuat file uji?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Ya, di Claude, Copilot, Codex, Gemini CLI, dan aplikasi lain yang menerima server MCP. Server ini mati sampai Anda mengizinkannya, hanya bekerja di folder yang Anda buka, dan bisa menulis resep sebagai ganti file. Diperlukan versi yang lebih baru dari 0.7.0." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Ya, di Claude, Copilot, Codex, Gemini CLI, dan aplikasi lain yang menerima server MCP. Server ini mati sampai Anda mengizinkannya, hanya bekerja di folder yang Anda buka, dan bisa menulis resep sebagai ganti file. Diperlukan versi 1.0.0 atau yang lebih baru." }
     },
     {
       "@type": "Question",
@@ -303,7 +305,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "Apakah saya harus menginstal sesuatu?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Tidak. Unduh arsip untuk sistem Anda, ekstrak, dan jalankan binernya. Tidak ada runtime yang harus ditambahkan dan tidak ada dependensi yang harus diselesaikan. Bila lebih suka memakai installer, tersedia .msi untuk Windows. Bila Anda punya Go, satu perintah go install juga bisa." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Tidak. Unduh arsip untuk sistem Anda, ekstrak, dan jalankan binernya. Tidak ada runtime yang harus ditambahkan dan tidak ada dependensi yang harus diselesaikan. Bila lebih suka memakai installer, tersedia .msi untuk Windows. Bila Anda punya Go, Anda juga bisa membangunnya dari kode sumber." }
     },
     {
       "@type": "Question",

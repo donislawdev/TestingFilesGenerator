@@ -108,7 +108,7 @@ func init() {
 
 		// The smallest TIFF this generator can produce: one pixel of three
 		// bytes, plus everything that is not a pixel.
-		MinBytes: overhead + samplesPerPixel,
+		MinBytes: format.Fixed(overhead + samplesPerPixel),
 
 		Padding: format.PaddingChannel{
 			// Measured against five independent readers - Pillow, the Windows

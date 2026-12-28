@@ -201,14 +201,14 @@
   <details class="qa">
     <summary><h2>일부러 망가진 파일도 만들 수 있나요?</h2></summary>
     <div class="qa-body">
-      <p>네. --damage zero-head를 추가하면 파일은 요청한 크기 그대로, 첫 바이트가 0으로 덮어쓰인 채 나오므로 리더가 그것을 거부하고, 매니페스트에는 시스템이 그것을 거부해야 한다고 적힙니다. 자세한 내용은 손상된 테스트 파일 페이지에 있습니다.</p>
+      <p>네. --damage zero-head를 추가하면 파일은 요청한 크기 그대로, 첫 바이트가 0으로 덮어쓰인 채 나옵니다. 그리고 매니페스트에는 시스템이 어떻게 해야 하는지 적힙니다. PNG를 비롯한 대부분의 형식에서는 시스템이 파일을 거부해야 합니다. 로그처럼 일부 프로그램이 그래도 읽는 형식도 몇 가지 있는데, 이때 매니페스트에는 결과가 시스템에 따라 다르다고 적힙니다. 자세한 내용은 손상된 테스트 파일 페이지에 있습니다.</p>
       <pre><code>tfg generate --format png --size 2mb --damage zero-head --out ./out</code></pre>
     </div>
   </details>
   <details class="qa">
     <summary><h2>AI 어시스턴트가 테스트 파일을 만들 수 있나요?</h2></summary>
     <div class="qa-body">
-      <p>네, Claude, Copilot, Codex, Gemini CLI와 MCP 서버를 받는 다른 앱에서 됩니다. 허용하기 전에는 꺼져 있고, 연 폴더 안에서만 작동하며, 파일 대신 레시피를 쓸 수도 있습니다. 0.7.0보다 새로운 버전이 필요합니다.</p>
+      <p>네, Claude, Copilot, Codex, Gemini CLI와 MCP 서버를 받는 다른 앱에서 됩니다. 허용하기 전에는 꺼져 있고, 연 폴더 안에서만 작동하며, 파일 대신 레시피를 쓸 수도 있습니다. 1.0.0 이상 버전이 필요합니다.</p>
       <pre><code>mkdir test-files
 tfg mcp allow act --folder ./test-files</code></pre>
     </div>
@@ -228,8 +228,10 @@ tfg mcp allow act --folder ./test-files</code></pre>
   <details class="qa">
     <summary><h2>설치해야 하는 것이 있나요?</h2></summary>
     <div class="qa-body">
-      <p>없습니다. 시스템에 맞는 압축 파일을 내려받아 풀고 바이너리를 실행하면 됩니다. 추가할 런타임도, 해결할 의존성도 없습니다. 설치 프로그램이 더 편하다면 Windows용 .msi 파일이 있습니다. Go가 있다면 go install 명령 하나로도 됩니다.</p>
-      <pre><code>go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest</code></pre>
+      <p>없습니다. 시스템에 맞는 압축 파일을 내려받아 풀고 바이너리를 실행하면 됩니다. 추가할 런타임도, 해결할 의존성도 없습니다. 설치 프로그램이 더 편하다면 Windows용 .msi 파일이 있습니다. Go가 있다면 소스 코드에서 직접 빌드할 수도 있습니다.</p>
+      <pre><code>git clone https://github.com/donislawdev/TestingFilesGenerator
+cd TestingFilesGenerator
+go build -tags &#34;$(cat .github/build-tags)&#34; ./cmd/tfg</code></pre>
     </div>
   </details>
   <details class="qa">
@@ -282,12 +284,12 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "일부러 망가진 파일도 만들 수 있나요?",
-      "acceptedAnswer": { "@type": "Answer", "text": "네. --damage zero-head를 추가하면 파일은 요청한 크기 그대로, 첫 바이트가 0으로 덮어쓰인 채 나오므로 리더가 그것을 거부하고, 매니페스트에는 시스템이 그것을 거부해야 한다고 적힙니다. 자세한 내용은 손상된 테스트 파일 페이지에 있습니다." }
+      "acceptedAnswer": { "@type": "Answer", "text": "네. --damage zero-head를 추가하면 파일은 요청한 크기 그대로, 첫 바이트가 0으로 덮어쓰인 채 나옵니다. 그리고 매니페스트에는 시스템이 어떻게 해야 하는지 적힙니다. PNG를 비롯한 대부분의 형식에서는 시스템이 파일을 거부해야 합니다. 로그처럼 일부 프로그램이 그래도 읽는 형식도 몇 가지 있는데, 이때 매니페스트에는 결과가 시스템에 따라 다르다고 적힙니다. 자세한 내용은 손상된 테스트 파일 페이지에 있습니다." }
     },
     {
       "@type": "Question",
       "name": "AI 어시스턴트가 테스트 파일을 만들 수 있나요?",
-      "acceptedAnswer": { "@type": "Answer", "text": "네, Claude, Copilot, Codex, Gemini CLI와 MCP 서버를 받는 다른 앱에서 됩니다. 허용하기 전에는 꺼져 있고, 연 폴더 안에서만 작동하며, 파일 대신 레시피를 쓸 수도 있습니다. 0.7.0보다 새로운 버전이 필요합니다." }
+      "acceptedAnswer": { "@type": "Answer", "text": "네, Claude, Copilot, Codex, Gemini CLI와 MCP 서버를 받는 다른 앱에서 됩니다. 허용하기 전에는 꺼져 있고, 연 폴더 안에서만 작동하며, 파일 대신 레시피를 쓸 수도 있습니다. 1.0.0 이상 버전이 필요합니다." }
     },
     {
       "@type": "Question",
@@ -302,7 +304,7 @@ tfg mcp allow act --folder ./test-files</code></pre>
     {
       "@type": "Question",
       "name": "설치해야 하는 것이 있나요?",
-      "acceptedAnswer": { "@type": "Answer", "text": "없습니다. 시스템에 맞는 압축 파일을 내려받아 풀고 바이너리를 실행하면 됩니다. 추가할 런타임도, 해결할 의존성도 없습니다. 설치 프로그램이 더 편하다면 Windows용 .msi 파일이 있습니다. Go가 있다면 go install 명령 하나로도 됩니다." }
+      "acceptedAnswer": { "@type": "Answer", "text": "없습니다. 시스템에 맞는 압축 파일을 내려받아 풀고 바이너리를 실행하면 됩니다. 추가할 런타임도, 해결할 의존성도 없습니다. 설치 프로그램이 더 편하다면 Windows용 .msi 파일이 있습니다. Go가 있다면 소스 코드에서 직접 빌드할 수도 있습니다." }
     },
     {
       "@type": "Question",

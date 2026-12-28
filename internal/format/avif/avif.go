@@ -114,7 +114,7 @@ func init() {
 		Fidelity:    format.FidelityFull,
 		Determinism: format.DeterminismByte,
 
-		MinBytes: minimumBytes,
+		MinBytes: format.Fixed(minimumBytes),
 
 		Padding: format.PaddingChannel{
 			// Measured on files this encoder produces, not on a container

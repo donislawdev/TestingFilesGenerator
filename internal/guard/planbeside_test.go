@@ -1,6 +1,7 @@
 package guard
 
 import (
+	"bytes"
 	"fmt"
 	"maps"
 	"reflect"
@@ -10,11 +11,14 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unsafe"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	_ "github.com/donislawdev/TestingFilesGenerator/internal/format/all"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format/archive"
 )
 
 // The files of a target are planned a stretch at a time on several goroutines
@@ -83,6 +87,8 @@ func TestAPlanIsTheSameHoweverManyFilesArePlannedAtOnce(t *testing.T) {
 	if planParts(one, nil, other, nil) == "" {
 		t.Fatal("canary: two plans of different seeds compare as one - this test cannot see a plan that moved")
 	}
+	archivesAreToldApart(t, opt)
+	smallestSizesAreToldApart(t)
 
 	// Every format, through the first case that pins its bytes, at three
 	// files: one planned alone and two beside each other. One case a format
@@ -145,6 +151,56 @@ func TestAPlanIsTheSameHoweverManyFilesArePlannedAtOnce(t *testing.T) {
 		if most[path] < 2 {
 			t.Errorf("at most %d goroutines planned %s beside each other at %d processors - nothing of it was planned "+
 				"at once, so its plans above were compared with themselves", most[path], path, planWidths[1])
+		}
+	}
+}
+
+// archivesAreToldApart is the canary for sameValue: an archive, whose plan holds
+// the descriptor of what is in it, planned twice is one plan, and another seed
+// is not lost beside that.
+func archivesAreToldApart(t *testing.T, opt engine.Options) {
+	t.Helper()
+	packed := []engine.Target{{ID: "z", Format: "zip", Sizes: engine.Uniform(2, 16<<10), Label: true}}
+	first, firstErr := engine.Plan(packed, opt)
+	again, againErr := engine.Plan(packed, opt)
+	opt.Seed++
+	moved, movedErr := engine.Plan(packed, opt)
+	if firstErr != nil || againErr != nil || movedErr != nil {
+		t.Fatalf("canary: the archives compared were not planned: %v, %v, %v", firstErr, againErr, movedErr)
+	}
+	if reflect.DeepEqual(first[0].Plan, again[0].Plan) {
+		t.Fatal("canary: the plan of an archive holds no function any more, so sameValue can go")
+	}
+	if why := planParts(first, nil, again, nil); why != "" {
+		t.Fatalf("canary: an archive planned twice compares as two plans: %s", why)
+	}
+	if planParts(first, nil, moved, nil) == "" {
+		t.Fatal("canary: two archives of different seeds compare as one plan")
+	}
+}
+
+// smallestSizesAreToldApart is the canary for the functions sameValue meets: two
+// archives alike but for the smallest size of the format they pack are two plans.
+// Both sizes come out of one function literal, so their code is the same and only
+// what it holds is not. Packed in a field of its own, as zip and targz do, because
+// a private field is where a function can be neither called nor taken out.
+func smallestSizesAreToldApart(t *testing.T) {
+	t.Helper()
+	type archived struct{ children []archive.Member }
+	holding := func(smallest func() int64) []engine.PlannedFile {
+		packed := []archive.Member{{Name: "a.txt", Desc: format.Descriptor{ID: "txt", MinBytes: smallest}}}
+		return []engine.PlannedFile{{Plan: format.Plan{Memo: archived{children: packed}}}}
+	}
+	for name, sized := range map[string]func(int64) func() int64{
+		"stated":     format.Fixed,
+		"worked out": func(n int64) func() int64 { return format.WorkedOut(func() int64 { return n }) },
+	} {
+		five, nine := sized(5), sized(9)
+		if why := planParts(holding(five), nil, holding(five), nil); why != "" {
+			t.Errorf("canary: one smallest size, %s, compares as two: %s", name, why)
+		}
+		if planParts(holding(five), nil, holding(nine), nil) == "" {
+			t.Errorf("canary: the smallest sizes 5 and 9, %s, compare as one plan", name)
 		}
 	}
 }
@@ -263,11 +319,89 @@ func planParts(a []engine.PlannedFile, aErr error, b []engine.PlannedFile, bErr 
 		if x.ID != y.ID || x.Name != y.Name || x.Index != y.Index || x.Seed != y.Seed {
 			return fmt.Sprintf("file %d is %s %s against %s %s", i+1, x.ID, x.Name, y.ID, y.Name)
 		}
-		if !reflect.DeepEqual(x.Plan, y.Plan) {
+		if !reflect.DeepEqual(x.Plan, y.Plan) && !sameValue(reflect.ValueOf(&x.Plan).Elem(), reflect.ValueOf(&y.Plan).Elem()) {
 			return fmt.Sprintf("the plan of %s is\n  %+v\nagainst\n  %+v", x.Name, x.Plan, y.Plan)
 		}
 	}
 	return ""
+}
+
+// sameValue is reflect.DeepEqual for values that hold functions, which it calls
+// different even from themselves. The plan of an archive holds the descriptor of
+// what it packs, and a descriptor works its smallest size out with one
+// (format.WorkedOut). Plans hold no value that leads back to itself, so nothing is
+// remembered on the way.
+func sameValue(a, b reflect.Value) bool {
+	if a.IsValid() != b.IsValid() || a.IsValid() && a.Type() != b.Type() {
+		return false
+	}
+	if !a.IsValid() {
+		return true
+	}
+	switch a.Kind() {
+	case reflect.Func:
+		return sameWords[[1]unsafe.Pointer](a, b)
+	case reflect.Pointer:
+		return a.Pointer() == b.Pointer() || sameValue(a.Elem(), b.Elem())
+	case reflect.Interface:
+		return sameWords[[2]unsafe.Pointer](a, b) || sameValue(reachable(a.Elem()), reachable(b.Elem()))
+	case reflect.Struct:
+		return sameParts(a.NumField(), func(i int) (reflect.Value, reflect.Value) { return a.Field(i), b.Field(i) })
+	case reflect.Map:
+		keys := a.MapKeys()
+		return a.IsNil() == b.IsNil() && a.Len() == b.Len() &&
+			sameParts(len(keys), func(i int) (reflect.Value, reflect.Value) { return a.MapIndex(keys[i]), b.MapIndex(keys[i]) })
+	case reflect.Slice:
+		if a.IsNil() != b.IsNil() || a.Len() != b.Len() {
+			return false
+		}
+		if a.Type().Elem().Kind() == reflect.Uint8 {
+			return bytes.Equal(a.Bytes(), b.Bytes())
+		}
+		return sameItems(a, b)
+	case reflect.Array:
+		return sameItems(a, b)
+	default:
+		return a.Equal(b)
+	}
+}
+
+// sameWords is whether two values are one value: the same words in memory, which
+// for a function is the same code holding the same things. The code alone says too
+// little, since every size format.Fixed gives is the same code, and reflect shows
+// nothing else of a function in a private field. Two plans of one run take their
+// descriptors from one registry, so what they hold is one value and not only alike.
+// A value that cannot be looked at is not the same, so a plan that starts to hold
+// functions somewhere else is a red test and not a comparison that sees nothing.
+func sameWords[W comparable](a, b reflect.Value) bool {
+	return a.CanAddr() && b.CanAddr() &&
+		*(*W)(unsafe.Pointer(a.UnsafeAddr())) == *(*W)(unsafe.Pointer(b.UnsafeAddr()))
+}
+
+// reachable is what an interface holds, put where sameWords can look at it. What
+// came out of a private field stays where it is, because reflect hands out no copy.
+func reachable(held reflect.Value) reflect.Value {
+	if !held.IsValid() || !held.CanInterface() {
+		return held
+	}
+	copied := reflect.New(held.Type()).Elem()
+	copied.Set(held)
+	return copied
+}
+
+// sameItems is whether two lists of one length hold the same.
+func sameItems(a, b reflect.Value) bool {
+	return sameParts(a.Len(), func(i int) (reflect.Value, reflect.Value) { return a.Index(i), b.Index(i) })
+}
+
+// sameParts is whether every one of n pairs is the same.
+func sameParts(n int, pair func(int) (reflect.Value, reflect.Value)) bool {
+	for i := range n {
+		if x, y := pair(i); !sameValue(x, y) {
+			return false
+		}
+	}
+	return true
 }
 
 // targetFiles is the loop that plans the files of a target, the one

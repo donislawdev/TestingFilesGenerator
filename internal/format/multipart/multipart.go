@@ -51,7 +51,7 @@ func init() {
 		MediaType:   "multipart/form-data", // IANA, RFC 7578
 		Fidelity:    format.FidelityFull,
 		Determinism: format.DeterminismByte,
-		MinBytes:    minimumBytes(),
+		MinBytes:    format.WorkedOut(minimumBytes),
 
 		Padding: format.PaddingChannel{
 			// Nothing outside the files is free in a form body: the eight
@@ -84,7 +84,7 @@ func minimumBytes() int64 {
 	}
 	boundary := boundaryOf(0)
 	head := headOf(s, boundary, fileName(desc, 1), desc.MediaType)
-	return int64(len(head)+len(s.eol)+len(closingOf(s, boundary))) + desc.MinBytes
+	return int64(len(head)+len(s.eol)+len(closingOf(s, boundary))) + desc.MinBytes()
 }
 
 // fileName is the name of a file in the body when the recipe gives none: the

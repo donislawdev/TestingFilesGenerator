@@ -332,5 +332,7 @@ var probedPart2 = map[string]string{
 
 	"TestTheReadmeAndTheHomePageListTheSameFeatures": "its own canaries - the published list with one feature gone, one moved and one reworded, each of which has to be called different.",
 
+	"TestLoadingTheProgramBuildsNoFiles": "its own canary - a package that allocates 2.2 MB before main has to break both ceilings.",
+
 	"TestTheTranslatedReadmesSayWhatTheEnglishOneSays": "its own canaries - the Spanish README with an old example, a flag, a number, a link, a heading or a part put wrong, each of which has to be named.",
 }

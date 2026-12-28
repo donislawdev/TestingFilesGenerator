@@ -496,12 +496,12 @@
     },
     {
       "q": "Czy mogę wygenerować plik celowo uszkodzony?",
-      "a": "Tak. Dodaj --damage zero-head, a plik wyjdzie dokładnie o podanym rozmiarze, z pierwszymi bajtami nadpisanymi zerami, więc czytnik go odrzuci, a manifest powie, że system powinien go odrzucić. Szczegóły są na stronie o uszkodzonych plikach testowych.",
+      "a": "Tak. Dodaj --damage zero-head, a plik wyjdzie dokładnie o podanym rozmiarze, z pierwszymi bajtami nadpisanymi zerami. Manifest powie wtedy, co powinien zrobić Twój system. Przy większości formatów, na przykład PNG, powinien odrzucić plik. Kilka formatów, na przykład logi, część programów i tak przeczyta, i tam manifest mówi, że wynik zależy od systemu. Szczegóły są na stronie o uszkodzonych plikach testowych.",
       "code": "tfg generate --format png --size 2mb --damage zero-head --out ./out"
     },
     {
       "q": "Czy mój asystent AI może zrobić pliki testowe?",
-      "a": "Tak, w Claude, Copilocie, Codexie, Gemini CLI i innych aplikacjach, które przyjmują serwer MCP. Jest wyłączony, dopóki na niego nie pozwolisz, działa tylko w folderach, które otworzysz, i zamiast plików może napisać przepis. Potrzebuje wersji nowszej niż 0.7.0.",
+      "a": "Tak, w Claude, Copilocie, Codexie, Gemini CLI i innych aplikacjach, które przyjmują serwer MCP. Jest wyłączony, dopóki na niego nie pozwolisz, działa tylko w folderach, które otworzysz, i zamiast plików może napisać przepis. Potrzebuje wersji 1.0.0 lub nowszej.",
       "code": "mkdir test-files\ntfg mcp allow act --folder ./test-files"
     },
     {
@@ -514,8 +514,8 @@
     },
     {
       "q": "Czy muszę cokolwiek instalować?",
-      "a": "Nie. Pobierz archiwum dla swojego systemu, rozpakuj i uruchom. Nie trzeba dokładać środowiska uruchomieniowego ani rozwiązywać zależności. Jeśli wolisz instalator, dla Windows jest plik .msi. Jeśli masz Go, wystarczy jedno polecenie go install.",
-      "code": "go install github.com/donislawdev/TestingFilesGenerator/cmd/tfg@latest"
+      "a": "Nie. Pobierz archiwum dla swojego systemu, rozpakuj i uruchom. Nie trzeba dokładać środowiska uruchomieniowego ani rozwiązywać zależności. Jeśli wolisz instalator, dla Windows jest plik .msi. Jeśli masz Go, możesz też zbudować program ze źródeł.",
+      "code": "git clone https://github.com/donislawdev/TestingFilesGenerator\ncd TestingFilesGenerator\ngo build -tags \"$(cat .github/build-tags)\" ./cmd/tfg"
     },
     {
       "q": "Dlaczego przebieg po tysiącach plików jest wolniejszy na Windows?",
