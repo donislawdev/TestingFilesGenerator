@@ -78,6 +78,13 @@ type Options struct {
 	// falls back when a file fails, exactly as it did before, because a file
 	// that failed counts for nothing.
 	OnProgress func(Progress)
+
+	// OnPlanned is called while the plan is made, with how many files have
+	// their size and name settled, out of how many. A picture is drawn to know
+	// its size, so for thousands of them planning is a wait of its own, and one
+	// OnProgress cannot show: it speaks once the first file is written. Always
+	// from the goroutine that plans, and nil means silence.
+	OnPlanned func(done, total int)
 }
 
 func (o Options) availableBytes(path string) (int64, error) {

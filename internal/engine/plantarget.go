@@ -32,6 +32,8 @@ type planning struct {
 	// run is what the memory setting lets the run hold, which the files
 	// planned at once are kept inside (planstretch.go).
 	run int64
+	// said hears how many files are planned (Options.OnPlanned).
+	said func(done int)
 }
 
 // files plans every file of one target and adds them to the run.
@@ -57,6 +59,7 @@ func (pl *planning) files(ctx context.Context, t *Target, desc format.Descriptor
 		if err := pl.stretch(ctx, walk, from, got[:n], &pace); err != nil {
 			return err
 		}
+		pl.said(len(pl.out))
 		from += n
 	}
 	return nil

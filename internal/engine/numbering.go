@@ -64,17 +64,45 @@ func (res *Result) numberIfTaken(ctx context.Context, files []PlannedFile, opt O
 	if err := numberFits(opt.OutDir, n, recordNames(manifestNameOf(numbered), explainedFiles(files))...); err != nil {
 		return opt, err
 	}
-	exts := map[*Target]string{}
-	for i := range files {
-		name := numberedFile(files[i], n, exts)
-		if err := numberFits(opt.OutDir, n, name); err != nil {
-			return opt, err
-		}
-		files[i].Name = name
+	if err := renumber(files, opt.OutDir, n); err != nil {
+		return opt, err
 	}
 	res.Number = n
 	res.noteNumber(n, files[0].Name)
 	return numbered, nil
+}
+
+// renumber gives the files their names under number n.
+func renumber(files []PlannedFile, dir string, n int) error {
+	exts := map[*Target]string{}
+	for i := range files {
+		name := numberedFile(files[i], n, exts)
+		if err := numberFits(dir, n, name); err != nil {
+			return err
+		}
+		files[i].Name = name
+	}
+	return nil
+}
+
+// NumberAhead gives the first files of a run the names the run would write now,
+// for a list that is shown before it, and says which number they carry. One
+// means that every name is written as asked.
+//
+// It asks the directory about each name instead of listing it. A list on the
+// screen is short and is worked out again as somebody types, while the
+// directory may hold a million files. The run itself still looks at everything
+// (numberIfTaken), so files changed in between only make this list a guess, and
+// never write over anything.
+func NumberAhead(ctx context.Context, files []PlannedFile, opt Options) (int, error) {
+	if !opt.NumberIfTaken || len(files) == 0 {
+		return 1, nil
+	}
+	n, err := runNumber(ctx, files, opt, nil)
+	if err != nil || n < 2 {
+		return 1, err
+	}
+	return n, renumber(files, opt.OutDir, n)
 }
 
 // numberFits refuses a run whose number makes one of its names longer than a

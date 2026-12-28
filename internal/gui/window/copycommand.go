@@ -3,7 +3,6 @@ package window
 import (
 	"errors"
 	"os"
-	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
@@ -16,6 +15,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/command"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
@@ -95,7 +95,7 @@ func (c *copying) press() {
 		_, err = l.Write(commandline.Program{Where: commandline.Missing}, commandline.ShellFor(runtime.GOOS))
 	}
 	if err != nil {
-		c.refuse(unwritable(err))
+		c.refuse(command.Unwritable(err))
 		return
 	}
 	c.waiting = l
@@ -118,7 +118,7 @@ func (c *copying) lookFor() {
 // system is this computer as the search reads it, with the guard's hold, when
 // there is one, in front of its first look at the disk.
 func (c *copying) system() commandline.System {
-	sys := thisSystem()
+	sys := command.ThisSystem()
 	if c.hold == nil {
 		return sys
 	}
@@ -146,7 +146,7 @@ func (c *copying) answer(program commandline.Program) {
 	shell := commandline.ShellFor(runtime.GOOS)
 	written, err := l.Write(program, shell)
 	if err != nil {
-		c.refuse(unwritable(err))
+		c.refuse(command.Unwritable(err))
 		return
 	}
 	c.put(written.Text)
@@ -190,42 +190,6 @@ func (c *copying) labelsOf(settings []string) []string {
 	return labels
 }
 
-// unwritable words a value the line cannot carry, under the box it came from.
-func unwritable(err error) error {
-	var u *commandline.Unwritable
-	if !errors.As(err, &u) {
-		return err
-	}
-	said := text.CommandControlCharacter()
-	switch u.Reason {
-	case commandline.ControlCharacter:
-	case commandline.NotText:
-		said = text.CommandNotText()
-	case commandline.CommaInDamage:
-		said = text.CommandCommaInDamage()
-	case commandline.LeadingDash:
-		said = text.CommandLeadingDash()
-	case commandline.EndsText:
-		said = text.CommandEndsText()
-	}
-	return saying(u.Setting, errors.New(said))
-}
-
-// thisSystem is what commandline.Locate reads of this computer.
-//
-// The path of the window with its links followed, because a window started
-// through the link next to its bundle on macOS reports the link, and the
-// folder that matters is the one the bundle is in.
-func thisSystem() commandline.System {
-	exe, err := os.Executable()
-	if err == nil {
-		if resolved, err := filepath.EvalSymlinks(exe); err == nil {
-			exe = resolved
-		}
-	}
-	return commandline.System{GOOS: runtime.GOOS, Getenv: os.Getenv, Executable: exe, Stat: os.Stat}
-}
-
 // offerCopy makes the button for a screen run by a runner, and answers it for
 // the screen to put on its rail. A function rather than a method, because the
 // runner stands at its ceiling of methods.
@@ -264,22 +228,6 @@ func unlessDefault(value, byItself string) string {
 	return value
 }
 
-// absolute is a folder or file as a path from the root.
-//
-// The window reads a relative path from the folder it was started in, and a
-// terminal reads it from wherever the person is - so the same words would name
-// two places. Written whole, the line names the one the window would use.
-func absolute(path string) string {
-	if path == "" {
-		return ""
-	}
-	whole, err := filepath.Abs(path)
-	if err != nil {
-		return path
-	}
-	return whole
-}
-
 // outWritten is the output folder as --out takes it, whole, or the refusal
 // Generate gives for an emptied box. Asked here rather than left to the
 // command, because the command does not refuse it: a line without --out
@@ -288,7 +236,7 @@ func outWritten(dir string) (string, error) {
 	if dir == "" {
 		return "", engine.NoOutDir()
 	}
-	return absolute(dir), nil
+	return command.Absolute(dir), nil
 }
 
 // memoryWritten is --memory as this window would run, or nothing for auto,
@@ -404,7 +352,7 @@ func toolsCommandLine(t *Tools) (commandline.Command, error) {
 	l := commandline.New(commandline.Tool, d.ID)
 	for _, input := range d.Inputs {
 		for _, path := range in.Paths(input) {
-			l.Argument(absolute(path), input.Name)
+			l.Argument(command.Absolute(path), input.Name)
 		}
 	}
 	for _, f := range t.form.settings {

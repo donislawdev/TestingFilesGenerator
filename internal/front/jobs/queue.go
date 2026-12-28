@@ -17,7 +17,28 @@ import (
 // Work is one thing to do. It says how far it is as often as it likes, stops
 // when ctx does, and hands back what it came to - of a kind the one who asked
 // for it knows.
-type Work func(ctx context.Context, say func(engine.Progress)) any
+type Work func(ctx context.Context, say func(Progress)) any
+
+// Progress is how far a job is: how many files are planned out of how many, and
+// from the first one that is written on, how far the writing is.
+type Progress struct {
+	Planned, ToPlan int
+	engine.Progress
+}
+
+// Writes says that files are being written, so planning them is over.
+func (p Progress) Writes() bool { return p.FilesTotal > 0 }
+
+// Share is how much of what is being done now is done, from 0 to 1.
+func (p Progress) Share() float64 {
+	switch {
+	case p.Writes():
+		return float64(p.Percent()) / 100
+	case p.ToPlan > 0:
+		return float64(p.Planned) / float64(p.ToPlan)
+	}
+	return 0
+}
 
 // State is where a job stands.
 type State int
@@ -38,7 +59,7 @@ const (
 type Job struct {
 	Title    string
 	State    State
-	Progress engine.Progress
+	Progress Progress
 	// Elapsed is how long it had run when it last said how far it was.
 	Elapsed time.Duration
 	// Outcome is what the work handed back, once it has ended.
@@ -117,9 +138,9 @@ func (q *Queue) start() {
 
 // telling is what a worker says its progress to. It thins that out before
 // anything crosses over to the surface.
-func (q *Queue) telling(j *Job) func(engine.Progress) {
+func (q *Queue) telling(j *Job) func(Progress) {
 	began, pace := time.Now(), Pace{}
-	return func(p engine.Progress) {
+	return func(p Progress) {
 		now := time.Now()
 		if !pace.Allow(now) {
 			return
@@ -130,7 +151,7 @@ func (q *Queue) telling(j *Job) func(engine.Progress) {
 
 // heard takes in how far a job is. Once somebody pressed Stop it is dropped,
 // because a bar that moves on would say the press did nothing.
-func (q *Queue) heard(j *Job, p engine.Progress, elapsed time.Duration) {
+func (q *Queue) heard(j *Job, p Progress, elapsed time.Duration) {
 	if j.State != Running {
 		return
 	}

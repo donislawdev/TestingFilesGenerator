@@ -25,6 +25,9 @@ const (
 type Look struct {
 	Rows []LookRow
 	Sum  Sum
+	// Number is what the names carry because the folder already holds some of
+	// them, or one when they are written as asked.
+	Number int
 }
 
 // LookRow is one file that would be made.
@@ -52,6 +55,9 @@ func (s Settled) Look(ctx context.Context) (Look, error) {
 		_, err = engine.PlanContext(ctx, s.shortened(refused), s.Options)
 	}
 	if err != nil {
+		return out, err
+	}
+	if out.Number, err = engine.NumberAhead(ctx, planned, s.Options); err != nil {
 		return out, err
 	}
 	place := make(map[string]int, len(s.Targets))

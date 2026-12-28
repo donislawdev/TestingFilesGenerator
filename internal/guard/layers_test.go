@@ -196,6 +196,7 @@ var layer = map[string]int{
 	"internal/front/state":   5,
 	"internal/front/jobs":    5,
 	"internal/front/results": 5,
+	"internal/front/command": 5,
 	// Writes the command a screen of the window stands for, in the spelling
 	// of the command line - flags - which no package below the surfaces may
 	// write (TestNoMessageBelowTheSurfacesIsWrittenInFlagSpelling). On the
@@ -367,7 +368,7 @@ var sameLayerAllowed = map[string][]string{
 	// windows. That direction is what lets a part be rendered on its own,
 	// which is where the golden images sit - an image of a whole screen
 	// changes with every layout change and stops being looked at.
-	"internal/gui/window": {"internal/gui/parts", "internal/gui/text", "internal/commandline", "internal/front/setting", "internal/front/state", "internal/front/jobs"},
+	"internal/gui/window": {"internal/gui/parts", "internal/gui/text", "internal/commandline", "internal/front/setting", "internal/front/state", "internal/front/jobs", "internal/front/command"},
 	// The sentences the window shows. It imports nothing of ours - a text
 	// package that reached for the engine to word a message would put half a
 	// message here and half where the engine says it, which is how two
@@ -380,6 +381,7 @@ var sameLayerAllowed = map[string][]string{
 	"internal/front/setting": {"internal/gui/text"},
 	"internal/front/results": {"internal/front/catalog", "internal/front/jobs", "internal/front/state", "internal/front/words", "internal/gui/text"},
 	"internal/front/state":   {"internal/front/catalog", "internal/front/page", "internal/front/setting", "internal/front/words", "internal/gui/text"},
+	"internal/front/command": {"internal/commandline", "internal/front/state", "internal/gui/text"},
 	// And the package that opens a real window reaches all three. It is the
 	// only one that touches the toolkit's app package, so it is the only one
 	// that needs a C compiler.

@@ -353,4 +353,8 @@ var probedPart2 = map[string]string{
 	"TestAStoppedRunLeavesWholeFilesAndSaysWhich": "its own canary - more than none and fewer than all of 400 files, or the run was not stopped on its way.",
 
 	"TestARefusedRunMakesNothingAndSaysWhy": "its own canary - the run has to end as refused with a reason, which a run that made files does not.",
+
+	"TestTheListBeforeARunNamesTheFilesItWrites": "its own canary - the names of the run before, which must not pass for the names of this one.",
+
+	"TestPlanningSaysHowFarItIs": "counts what a plan of five thousand files says, and a plan that says nothing or stops short of the end is refused by the count.",
 }

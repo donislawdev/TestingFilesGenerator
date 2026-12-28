@@ -84,36 +84,18 @@ type Card struct {
 	MoreAt string
 }
 
-// Wrong is the first field of a form that holds a wrong value, or nothing.
-func Wrong(cards []Card) (Field, bool) {
-	for _, c := range cards {
-		if f, wrong := c.wrong(); wrong {
-			return f, true
-		}
-	}
-	return Field{}, false
-}
-
-func (c Card) wrong() (Field, bool) {
+// Field is the field at an address.
+func (c Card) Field(at string) (Field, bool) {
 	for _, g := range c.Groups {
-		if f, wrong := g.wrong(); wrong {
-			return f, true
+		if i := slices.IndexFunc(g.Fields, func(f Field) bool { return f.At == at }); i >= 0 {
+			return g.Fields[i], true
 		}
 	}
 	return Field{}, false
-}
-
-func (g Group) wrong() (Field, bool) {
-	at := slices.IndexFunc(g.Fields, func(f Field) bool { return f.Problem != "" })
-	if at < 0 {
-		return Field{}, false
-	}
-	return g.Fields[at], true
 }
 
 // HoldsWrong says whether a group has to be open for a person to see what is
 // wrong.
 func (g Group) HoldsWrong() bool {
-	_, wrong := g.wrong()
-	return wrong
+	return slices.ContainsFunc(g.Fields, func(f Field) bool { return f.Problem != "" })
 }

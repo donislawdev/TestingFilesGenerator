@@ -1,0 +1,50 @@
+package state
+
+import (
+	"strconv"
+	"strings"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
+	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
+)
+
+// aroundLimit is how many files a boundary set has: under the limit, on it and
+// over it.
+const aroundLimit = "3"
+
+// Title is a part of the set in a few words: 10 x PDF.
+func (s *Set) Title(at int) string {
+	p := s.Parts[at]
+	count := p.Value(recipe.KeyCount)
+	if p.Value(KeyWay) == WayLimit {
+		count = aroundLimit
+	}
+	return words.Part(count, catalog.Of(p.Format).Upper())
+}
+
+// Note is how large its files are, under the title.
+func (s *Set) Note(at int) string {
+	p := s.Parts[at]
+	switch p.Value(KeyWay) {
+	case WayRange:
+		return words.FromTo(sizeSaid(p.Value(KeyLeast)), sizeSaid(p.Value(KeyMost)))
+	case WayLimit:
+		return words.AroundLimit(sizeSaid(p.Value(recipe.KeyBoundary)))
+	case WaySmallest:
+		return words.AsSmall
+	}
+	if size := p.Value(recipe.KeySize); size != "" {
+		return words.Each(sizeSaid(size))
+	}
+	return words.FromContents
+}
+
+// sizeSaid is a size the way it was typed. A number alone is in bytes, and says
+// so here, where the box that explains it is not beside it.
+func sizeSaid(typed string) string {
+	if n, err := strconv.ParseInt(strings.TrimSpace(typed), 10, 64); err == nil {
+		return words.Grouped(n) + " B"
+	}
+	return typed
+}

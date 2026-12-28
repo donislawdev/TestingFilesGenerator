@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // ---- places and headings
@@ -48,11 +49,20 @@ const (
 	TipChange    = "Pick another format for this part of the set."
 	Undo         = "Undo"
 
-	RepeatTitle = "Repeatable content"
-	RepeatNote  = "The same files every time"
-	NotesTitle  = "Label and manifest"
-	NotesNote   = "What is saved with the files"
+	WholeTitle    = "Content and manifest"
+	WholeNote     = "Seed, label, list of files"
+	WholeBody     = "These settings hold for every file of the set."
+	NeedsLook     = "Needs a change"
+	FormatChanged = "The format is changed"
 )
+
+// HelpWith is what a screen reader calls the question mark beside a name.
+func HelpWith(name string) string { return "Help: " + name }
+
+// SettingsGone names what a change of the format took with it.
+func SettingsGone(format string, names []string) string {
+	return format + " has no such settings, so these are gone: " + Joined(names, 4) + "."
+}
 
 // SearchNothing is the title of a search that found no format.
 func SearchNothing(typed string) string {
@@ -70,6 +80,7 @@ func SmallestIs(size string) string { return "from " + size }
 const (
 	CardSize   = "Size and number"
 	CardInside = "Files inside"
+	CardBeside = "Attached files"
 	CardNoOwn  = "This format has no settings of its own."
 
 	SizeWay       = "Size"
@@ -91,13 +102,16 @@ const (
 	NotStated         = "not stated"
 	Automatic         = "automatic"
 	FromContents      = "from the files inside"
+	AsSmall           = "as small as they can be"
 
 	InsideFormat = "Format"
 	InsideCount  = "Files"
 	InsideSize   = "Size of each"
 	InsideAdd    = "Add files"
 	InsideDrop   = "Take these files out"
-	InsideSays   = "Leave the size of the archive empty and it follows from the files you put in."
+	InsideSays   = "Leave the exact size empty and it follows from the files you put in."
+	BesideSays   = "Each file you make carries these attachments."
+	UsedFolder   = "Add to a used folder"
 )
 
 // damages are the ways to break a file, said as what happens to it. A guard asks
@@ -111,6 +125,15 @@ var damages = map[string]string{
 	"pdf-startxref":     "Point to the wrong place for the table of objects",
 	"pdf-stream-length": "State a wrong length of the content",
 	"pdf-xref-offsets":  "Move the addresses of the objects",
+}
+
+// UnitOf is what a number counts, for a setting whose declaration leaves it to
+// the sentence around it.
+func UnitOf(setting string) string {
+	if setting == "missing" {
+		return "percent"
+	}
+	return ""
 }
 
 // DamageName is a way to break a file, or its id when nobody has named it yet.
@@ -151,8 +174,8 @@ func Settings(format string) string { return format + " settings" }
 // Between is what a number takes, beside its box.
 func Between(least, most string) string { return least + " to " + most }
 
-// FirstName is what the first file will be called, beside the box of names.
-func FirstName(name string) string { return "first: " + name }
+// FirstName is a name the box of names gives, beside it.
+func FirstName(name string) string { return "like " + name }
 
 // Part is a part of the set in one line: 10 x PDF.
 func Part(count, format string) string { return count + " x " + format }
@@ -175,12 +198,14 @@ func Removed(part string) string { return part + " is out of the set." }
 // ---- what the set will give
 
 const (
+	YouWillGet       = "You will get"
 	WillGetWait      = "Working out the files..."
 	WillGetNot       = "The files show here when every setting is right."
 	AllAccepted      = "All should be accepted"
 	AllRejected      = "All should be rejected"
 	Mixed            = "Some should be rejected"
 	Decides          = "Your rules decide"
+	SomeDecide       = "Some depend on your rules"
 	ExpectedTitle    = "Expected result"
 	ExpectedAccepted = "Your system should accept every one of these files, because none of them is damaged or marked as one to reject. The answer for each file is saved beside the files too, in a list called the manifest, and your test can read it from there."
 	ExpectedOther    = "The answer for each file is saved beside the files, in a list called the manifest, and your test can read it from there. In Results you see it for every file, with the reason."
@@ -202,17 +227,85 @@ const (
 	ChooseIn    = "Choose the folder for the files"
 	UseFolder   = "Use this folder"
 
+	FolderUsed  = "The folder already holds some of these names, so the new files carry a number."
 	KeepWorking = "You can keep working. Changes you make now are for the next run."
 	PlanningNow = "Working out sizes and names..."
 	Waiting     = "Waiting for the run before it"
+
+	SetNeedsChange = "These files cannot be made yet"
+	SeeResults     = "See the files"
+	SeeWhy         = "See why"
+	TipCreateNext  = "Starts when the run that is going now has ended."
+	TipCopyCommand = "Copies the command that makes the same files, for a terminal, a script or CI."
+	Copied         = "Command copied"
+	NotCopied      = "Nothing was copied"
+	PathCopied     = "Path copied"
+	ClipboardBusy  = "Another program is holding the clipboard. Try again in a moment."
+
+	BrowserDidNotOpen = "The browser did not open"
+	FolderDidNotOpen  = "The folder did not open"
 )
+
+// DidNotOpen says which folder it was and what to look at.
+func DidNotOpen(path string) string {
+	return "It may have been moved or deleted since: " + path
+}
+
+// LastWords is what a person reads when the window cannot go on, or was never
+// there. Nothing of the program is on the screen then but this.
+func LastWords(cause string) string {
+	return "The program had to close because of an error: " + cause + "\n\n" +
+		"Files that were already made are whole. Everything this window does also works in a terminal, starting with: tfg --help"
+}
+
+// PreviewBody says what the list before a run is, and that it is not all of it.
+func PreviewBody(shown, files int64) string {
+	if shown >= files {
+		return "Nothing is written yet."
+	}
+	return "These are the first " + Grouped(shown) + ". Nothing is written yet."
+}
+
+// CreateNext is the button that puts one more run behind the one that is going.
+func CreateNext(files int64) string { return "Then create " + Files(files) }
+
+// WaitingToo is how many runs wait for the one that is going.
+func WaitingToo(n int64) string {
+	if n == 1 {
+		return "1 more run waits for this one."
+	}
+	return Grouped(n) + " more runs wait for this one."
+}
+
+// InSentence is a short sentence as a part of another one.
+func InSentence(s string) string { return strings.ToLower(s[:1]) + s[1:] }
+
+// Ended is a few words as a sentence.
+func Ended(s string) string {
+	if strings.HasSuffix(s, ".") {
+		return s
+	}
+	return s + "."
+}
+
+// PlannedOf is how many files have their size and name, beside PlanningNow.
+func PlannedOf(done, total int64) string { return Grouped(done) + " of " + Grouped(total) }
+
+// DamagedSo is a file broken on purpose, in the column that says why.
+func DamagedSo(ways string) string { return "Damage: " + InSentence(ways) }
+
+// InTurn is two sentences, one after the other.
+func InTurn(a, b string) string { return Ended(a) + " " + b }
 
 // WillGet is the heading of the list on the right.
 func WillGet(files int64) string { return "You will get " + Files(files) }
 
 // MoreLike is the last row of a list that shows only the first files of a part.
 func MoreLike(n int64, format string) string {
-	return "and " + Grouped(n) + " more " + format
+	if n == 1 {
+		return "and 1 more " + format + " file"
+	}
+	return "and " + Grouped(n) + " more " + format + " files"
 }
 
 // CreateMany is the main button.
@@ -238,15 +331,13 @@ func DoneOf(done, total string) string { return done + " of " + total }
 // ---- results
 
 const (
-	NoFilesYet     = "No files yet"
-	NoFilesBody    = "The files you make show here, with what your system should do with each of them."
-	ChooseFormat   = "Choose a format"
-	OpenFolder     = "Open folder"
-	CreateAgain    = "Create again"
-	TipCreateAgain = "Makes the same files once more, in the same folder. The names get a number, so the first ones stay as they are."
-	DeleteFiles    = "Delete these files..."
-	TipDelete      = "Deletes only the files this run made. You confirm it first."
-	Cancel         = "Cancel"
+	NoFilesYet   = "No files yet"
+	NoFilesBody  = "The files you make show here, with what your system should do with each of them."
+	ChooseFormat = "Choose a format"
+	OpenFolder   = "Open folder"
+	DeleteFiles  = "Delete these files..."
+	TipDelete    = "Deletes only the files this run made. You confirm it first."
+	Cancel       = "Cancel"
 
 	ColumnFile   = "File"
 	ColumnSize   = "Size, bytes"
@@ -259,21 +350,26 @@ const (
 	DetailSize     = "Size"
 	DetailFolder   = "Folder"
 	DetailPurpose  = "Purpose"
+	DetailMore     = "In more detail"
+	DetailReason   = "Reason in the manifest"
+	NoFileHere     = "No file has this answer."
+	Noted          = "Good to know"
+	DeletingFiles  = "Deleting files"
+	DeletedStayed  = "A file that was changed after the run is never deleted. The manifest stays with the files that are left."
 	ShowInFolder   = "Show in folder"
-	CopyPath       = "Copy the path"
+	CopyPath       = "Copy path"
 	CloseDetail    = "Close the details"
 	TipCloseDetail = "Closes the details and gives the table its room back."
 
-	RunStopped     = "You stopped this run"
-	RunFailed      = "The run could not finish"
-	RunRefused     = "Nothing was made"
-	FilesStay      = "The files that are ready are whole and stay."
-	ListGone       = "The list of these files cannot be read"
-	ListGoneBody   = "The manifest of this run is not in its folder any more, or another run has replaced it. The files are not touched by this."
-	ReadingList    = "Reading the list of files..."
-	WorkingOnIt    = "This run is still going"
-	WorkingOnBody  = "The list shows here when it ends."
-	DeletedNothing = "None of these files is there any more."
+	RunStopped    = "You stopped this run"
+	RunFailed     = "The run could not finish"
+	RunRefused    = "Nothing was made"
+	FilesStay     = "The files that are ready are whole and stay."
+	ListGone      = "The list of these files cannot be read"
+	ListGoneBody  = "The manifest of this run is not in its folder any more, or another run has replaced it. The files are not touched by this."
+	ReadingList   = "Reading the list of files..."
+	WorkingOnIt   = "This run is still going"
+	WorkingOnBody = "The list shows here when it ends."
 )
 
 // Created is what a run made, on top of Results.
@@ -295,16 +391,17 @@ func ShouldAccept(n int64) string { return "Should accept " + Grouped(n) }
 func ShouldReject(n int64) string { return "Should reject " + Grouped(n) }
 func RulesDecide(n int64) string  { return "Your rules decide " + Grouped(n) }
 
+// Clock is the time of a day, the same for every country.
+func Clock(at time.Time) string { return at.Format("15:04") }
+
 // RunAt is one run in the list of runs of this session.
 func RunAt(title, at string) string { return title + ", " + at }
 
 // DeleteAsk is the question before the files of a run are deleted.
 func DeleteAsk(files int64) string { return "Delete " + Files(files) + "?" }
 
-// DeleteBody says what is deleted and that it cannot be undone.
-func DeleteBody(folder string) string {
-	return "They are in " + folder + ". A file that was changed after the run stays, and so does everything the run did not make. This cannot be undone."
-}
+// DeleteBody says what stays and that it cannot be undone.
+const DeleteBody = "A file that was changed after the run stays, and so does everything the run did not make. This cannot be undone."
 
 // DeleteYes is the button that does it.
 func DeleteYes(files int64) string { return "Delete " + Files(files) }
@@ -321,10 +418,20 @@ func Deleted(gone, stayed int64) string {
 const (
 	WhyCorrect  = "A correct file"
 	WhySeldom   = "Correct, and seldom seen"
-	WhyDamaged  = "Damaged on purpose"
 	WhyNoAnswer = "Depends on what your system allows"
 	WhyNotMade  = "This file could not be made"
 )
+
+// BesideLimit is how a file stands to the limit it was made around.
+func BesideLimit(over int64) string {
+	switch {
+	case over < 0:
+		return Grouped(-over) + " B under the limit"
+	case over > 0:
+		return Grouped(over) + " B over the limit"
+	}
+	return "Exactly the limit"
+}
 
 // WhyHolds is a file whose name says one format while it holds another.
 func WhyHolds(format string) string { return "Holds " + format + ", not what the name says" }

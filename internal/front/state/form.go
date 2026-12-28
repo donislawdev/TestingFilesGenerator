@@ -36,11 +36,14 @@ type form struct {
 // Form is the settings of the part at a place of the set, as cards.
 func (s *Set) Form(at int, wrong Wrong) []page.Card {
 	f := form{part: s.Parts[at], at: at, desc: s.Parts[at].descriptor(), wrong: wrong}
-	cards := []page.Card{f.basics()}
-	if f.desc.Container != nil {
-		cards = append(cards, f.inside())
+	switch {
+	case f.desc.Container == nil:
+		return []page.Card{f.basics(), f.own()}
+	case catalog.Of(f.part.Format).Kind != catalog.Archives:
+		// An attachment is something few of these files need, so it comes last.
+		return []page.Card{f.basics(), f.own(), f.inside(words.CardBeside, words.BesideSays)}
 	}
-	return append(cards, f.own())
+	return []page.Card{f.basics(), f.inside(words.CardInside, words.InsideSays), f.own()}
 }
 
 // Whole is the settings that hold for every file of the set.
@@ -56,7 +59,7 @@ func (s *Set) Whole(wrong Wrong) []page.Card {
 		seed,
 		field(recipe.KeyDefaultsLabel, text.FieldLabel(), text.DetailLabel(), page.Switch),
 		record,
-		field(KeyNumber, text.FieldNumberIfTaken(), text.DetailNumberIfTaken(), page.Switch),
+		field(KeyNumber, words.UsedFolder, text.DetailNumberIfTaken(), page.Switch),
 	}}}}}
 }
 
@@ -189,8 +192,8 @@ func (p *Part) takesReason() bool {
 
 // ---- the files inside an archive
 
-func (f form) inside() page.Card {
-	card := page.Card{ID: CardInside, Title: words.CardInside, Says: words.InsideSays, More: words.InsideAdd, MoreAt: ContainsAt(f.at)}
+func (f form) inside(title, says string) page.Card {
+	card := page.Card{ID: CardInside, Title: title, Says: says, More: words.InsideAdd, MoreAt: ContainsAt(f.at)}
 	for row := 1; row <= f.part.rows; row++ {
 		kind := f.field(insideKey(row, recipe.KeyFormat), words.InsideFormat, "", page.Choice)
 		kind.Options = formats()
@@ -298,6 +301,15 @@ func (f form) explained(owner text.Owner, p format.Property) string {
 	return said
 }
 
+// leftEmpty is what the box of a number says while it is empty. The box is narrow,
+// so a number that is worked out has one word there.
+func leftEmpty(p format.Property) string {
+	if p.Default == "" && p.DefaultBy.IsZero() {
+		return words.Automatic
+	}
+	return setting.LeftAlone(p, false)
+}
+
 // fill gives a field the control and the words its declaration asks for.
 func fill(field *page.Field, p format.Property) {
 	field.Empty = setting.LeftAlone(p, false)
@@ -315,17 +327,27 @@ func fill(field *page.Field, p format.Property) {
 			field.Kind = page.Few
 		}
 	case format.PropertyInt:
-		field.Kind = page.Number
-		if p.Min != 0 || p.Max != 0 {
-			field.Beside = strings.TrimSpace(words.Between(words.Grouped(p.Min), words.Grouped(p.Max)) + " " + text.Unit(p.Unit))
-		}
+		field.Kind, field.Empty = page.Number, leftEmpty(p)
+		field.Beside = allowed(p)
 	case format.PropertySize:
-		field.Kind, field.Beside = page.Number, bytesBeside(field.Value)
+		field.Kind, field.Beside, field.Empty = page.Number, bytesBeside(field.Value), leftEmpty(p)
 	case format.PropertyDuration:
 		field.Kind = page.Number
 	case format.PropertyText:
 		// A box for words, which is what every field starts as.
 	}
+}
+
+// allowed is the numbers a setting takes and what they count.
+func allowed(p format.Property) string {
+	if p.Min == 0 && p.Max == 0 {
+		return ""
+	}
+	unit := words.UnitOf(p.Name)
+	if p.Unit != "" {
+		unit = text.Unit(p.Unit)
+	}
+	return strings.TrimSpace(words.Between(words.Grouped(p.Min), words.Grouped(p.Max)) + " " + unit)
 }
 
 // fitsInARow says that every value can stand on the screen at once.

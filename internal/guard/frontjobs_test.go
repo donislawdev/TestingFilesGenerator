@@ -61,10 +61,10 @@ func TestJobsRunOneAtATimeAndInOrder(t *testing.T) {
 	add := func(title string) *jobs.Job {
 		gate[title] = make(chan struct{})
 		open := gate[title]
-		return queue.Add(title, func(ctx context.Context, say func(engine.Progress)) any {
+		return queue.Add(title, func(ctx context.Context, say func(jobs.Progress)) any {
 			most.Store(max(most.Load(), atOnce.Add(1)))
 			defer atOnce.Add(-1)
-			say(engine.Progress{FilesDone: 1, FilesTotal: 2})
+			say(jobs.Progress{Progress: engine.Progress{FilesDone: 1, FilesTotal: 2}})
 			select {
 			case <-open:
 				return "made"

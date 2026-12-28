@@ -6024,4 +6024,13 @@ MUTATIONS = [
         "\tif [sha256.Size]byte(h.Sum(nil)) == r.manifest.sum && r.folder == \"\" {\n",
         "TestAnAssistantRemovesOnlyWhatItMade",
     ),
+    (
+        # The folder may hold the manifest of a later run under the same name, and
+        # its files are not the ones the person was asked about.
+        "the window deletes what another manifest lists",
+        "internal/front/results/remove.go",
+        "\tif now != d.Run.saved {\n",
+        "\tif now == (stamp{}) {\n",
+        "TestDeletingARunTakesNothingButItsOwnFiles",
+    ),
 ]

@@ -71,6 +71,9 @@ func (res *Result) entryFor(f PlannedFile, w wrote, materialized bool, failure e
 // say it. For a screen that lists files before they are made.
 func (f PlannedFile) Expected() manifest.Expected { return expectationFor(f) }
 
+// NothingDeclared is what a manifest says of a file nobody stated an answer for.
+const NothingDeclared = "No expectation was declared for this file."
+
 func expectationFor(f PlannedFile) manifest.Expected {
 	switch f.Target.Expected {
 	case "":
@@ -83,7 +86,7 @@ func expectationFor(f PlannedFile) manifest.Expected {
 		}
 		return manifest.Expected{
 			Outcome:    manifest.OutcomeUnspecified,
-			Detail:     "No expectation was declared for this file.",
+			Detail:     NothingDeclared,
 			Confidence: "policy_dependent",
 		}
 	case manifest.OutcomeAccept, manifest.OutcomeReject,

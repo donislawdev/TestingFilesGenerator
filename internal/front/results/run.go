@@ -47,7 +47,10 @@ type Origin struct {
 	// Outcome, Reason and Detail are what a system should do, as the manifest
 	// says it.
 	Outcome, Reason, Detail string
-	Damaged                 bool
+	// Damage is the ways the files were broken on purpose, as BrokenBy joins them.
+	Damage string
+	// Limit is the size a part was built around, or nought.
+	Limit int64
 }
 
 // Row is one file of a run.
@@ -114,6 +117,9 @@ type list struct {
 	// failed is why a file could not be made, by its place in rows.
 	failed  map[int]string
 	origins map[Origin]*Origin
+	// limits is the limit each part was built around, by its id. A manifest
+	// does not hold it, so it stays when the files are let go of.
+	limits map[string]int64
 }
 
 // ErrReplaced is a manifest that is not the one the run saved.
@@ -135,14 +141,19 @@ func (r *Run) Path(at int) string { return filepath.Join(r.Folder, r.rows[at].Na
 // letGo drops the files of a run whose manifest can give them back.
 func (r *Run) letGo() {
 	if r.Manifest != "" {
-		r.list = list{}
+		r.list = list{limits: r.limits}
 	}
 }
 
 func (l *list) add(f manifest.File) {
 	from := Origin{
 		Format: f.Format, Purpose: f.Purpose, Group: f.Group, SendAs: f.SendAs,
-		Outcome: f.Expected.Outcome, Reason: f.Expected.Reason, Detail: f.Expected.Detail, Damaged: f.Damage != nil,
+		Outcome: f.Expected.Outcome, Reason: f.Expected.Reason, Damage: BrokenBy(f.Damage, func(d manifest.Damage) string { return d.Type }),
+		Limit: l.limits[f.TargetID],
+	}
+	if f.Expected.Detail != engine.NothingDeclared {
+		// The reason beside the answer says that much already.
+		from.Detail = f.Expected.Detail
 	}
 	if l.origins == nil {
 		l.origins, l.failed = map[Origin]*Origin{}, map[int]string{}
@@ -168,7 +179,7 @@ func (r *Run) Read(ctx context.Context) (Files, error) {
 	if now != r.saved {
 		return Files{}, ErrReplaced
 	}
-	var l list
+	l := list{limits: r.limits}
 	_, err = manifest.Each(ctx, r.Manifest, l.add)
 	return Files{l}, err
 }
@@ -201,6 +212,9 @@ func Answer(outcome string) string {
 	return manifest.OutcomeUnspecified
 }
 
+// Reason is why something was refused or could not go on, for a person.
+func Reason(err error) string { return core.ShownText(text.Refusal(err, "")) }
+
 // Should is the answer in the words of a table.
 func Should(outcome string) string {
 	switch outcome {
@@ -216,22 +230,43 @@ func Should(outcome string) string {
 
 // Why is the reason beside the answer, short enough for a column.
 func (r *Run) Why(at int) string {
-	row := r.rows[at]
-	from := row.Of
-	ending := strings.TrimPrefix(filepath.Ext(row.Name), ".")
-	switch {
-	case r.failed[at] != "":
+	if r.failed[at] != "" {
 		return words.WhyNotMade
+	}
+	return Because(r.rows[at].Name, r.rows[at].Bytes, *r.rows[at].Of)
+}
+
+// Because is that reason for a file by its name, its size and what it shares
+// with others.
+func Because(name string, bytes int64, from Origin) string {
+	ending := strings.TrimPrefix(filepath.Ext(name), ".")
+	switch {
+	case from.Limit > 0:
+		return words.BesideLimit(bytes - from.Limit)
+	case from.Damage != "":
+		return words.DamagedSo(from.Damage)
 	case from.Reason != "":
-		return words.Choice(text.ChoiceName("expected.reason", from.Reason))
-	case from.Damaged:
-		return words.WhyDamaged
+		return ReasonSaid(from.Reason)
 	case from.Format != "" && !extensionOf(from.Format, ending):
 		return words.WhyHolds(catalog.Of(from.Format).Upper())
 	case from.Outcome == manifest.OutcomeAccept:
 		return words.WhyCorrect
 	}
 	return words.WhyNoAnswer
+}
+
+// ReasonSaid is a reason of the manifest in words.
+func ReasonSaid(reason string) string {
+	return words.Choice(text.ChoiceName("expected.reason", reason))
+}
+
+// BrokenBy is the ways a file was damaged in words, one after the other.
+func BrokenBy[T any](ways []T, id func(T) string) string {
+	said := make([]string, len(ways))
+	for i, way := range ways {
+		said[i] = words.DamageName(id(way))
+	}
+	return strings.Join(said, ", ")
 }
 
 // extensionOf says that a file of a format can end like this.

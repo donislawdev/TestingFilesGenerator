@@ -2,6 +2,7 @@ package state
 
 import (
 	"errors"
+	"maps"
 	"slices"
 	"strings"
 
@@ -51,6 +52,42 @@ func before(a, b string) bool {
 
 // At says whether the box at an address is wrong.
 func (w Wrong) At(address string) bool { return w.at[address] != nil }
+
+// InWhole says that a setting of the whole set is wrong.
+func (w Wrong) InWhole() bool {
+	for at := range w.at {
+		if i, _ := Position(at); i < 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// Without is the same with one box taken to be right again, because somebody is
+// typing in it.
+func (w Wrong) Without(at string) Wrong {
+	out := Wrong{at: maps.Clone(w.at)}
+	delete(out.at, at)
+	for left := range out.at {
+		if i, _ := Position(left); i >= 0 && !slices.Contains(out.Parts, i) {
+			out.Parts = append(out.Parts, i)
+		}
+	}
+	slices.Sort(out.Parts)
+	return out
+}
+
+// Says is what is wrong with no box to stand under, and what is wrong with the
+// first box when there is one.
+func (w Wrong) Says() string {
+	if len(w.Loose) > 0 {
+		return core.ShownText(text.Refusal(w.Loose[0], ""))
+	}
+	if at := w.First(); at != "" {
+		return core.ShownText(text.Refusal(w.at[at], ""))
+	}
+	return ""
+}
 
 // Place puts every refusal err carries at the box of the set it is about.
 func (s *Set) Place(err error) Wrong {
