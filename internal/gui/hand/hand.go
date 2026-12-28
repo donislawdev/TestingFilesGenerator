@@ -1,0 +1,191 @@
+// Package hand uses the window the way a person does: it presses what can be
+// seen, types into a field and reads what is there.
+//
+// The guards use it on a window that is not on any screen, and the probes on one
+// that is. The program itself does not have it.
+package hand
+
+import (
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+	"time"
+
+	ui "github.com/wailsapp/wails/v3/pkg/fluidui"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
+)
+
+// Hand is a hand on one window. All of it belongs to the window's thread.
+type Hand struct {
+	tree *ui.UI
+	// area is the window of a hand that has no real one, and clock its time.
+	area  ui.Rect
+	clock time.Duration
+}
+
+// On is a hand on a window that is on the screen.
+func On(s *kit.Surface) *Hand { return &Hand{tree: s.Tree()} }
+
+// Without makes a window of a size without putting it on a screen, and a hand on
+// it. text is the size of the letters, where 1 is 100%.
+func Without(s *kit.Surface, width, height, text float64) (*Hand, error) {
+	h := &Hand{tree: ui.NewUI(), area: ui.Rect{W: width, H: height}}
+	if err := h.tree.SetTextScale(text); err != nil {
+		return nil, err
+	}
+	s.Attach(h.tree)
+	s.Fit(width, height)
+	if err := h.tree.AddTree(s.Content()); err != nil {
+		return nil, err
+	}
+	return h, h.Settle()
+}
+
+// aFrame is how much time passes between two frames.
+const aFrame = 16 * time.Millisecond
+
+// Settle runs what was asked for and puts everything in its place, until there is
+// nothing left to do. A window on a screen does it by itself.
+func (h *Hand) Settle() error {
+	if h.area.W == 0 {
+		return nil
+	}
+	for range 200 {
+		more := h.tree.Flush()
+		h.clock += aFrame
+		h.tree.Update(h.clock)
+		if err := h.tree.Layout(h.area); err != nil {
+			return err
+		}
+		if !more {
+			return nil
+		}
+	}
+	return errors.New("the window never comes to rest")
+}
+
+// Thing is something on the screen.
+type Thing struct {
+	ID, Name, Says string
+	Role           string
+	Off, On, Wrong bool
+	// Field holds what is typed in it.
+	Value string
+	At    ui.Rect
+}
+
+// Things is what a person sees, or hears from a screen reader, from the top to
+// the bottom.
+func (h *Hand) Things() []Thing {
+	var out []Thing
+	for _, n := range h.tree.AccessibilityTree() {
+		if n.Offscreen || n.VisibleBounds.W < 1 || n.VisibleBounds.H < 1 {
+			continue
+		}
+		t := Thing{ID: n.WidgetID, Name: n.Name, Says: n.Description, Role: string(n.Role), Off: n.Disabled, Wrong: n.Invalid, At: n.VisibleBounds,
+			On: n.Checked == ui.AccessibilityTrue || n.Selected == ui.AccessibilityTrue || n.Pressed == ui.AccessibilityTrue}
+		if n.Text != nil {
+			t.Value = n.Text.Value
+		}
+		out = append(out, t)
+	}
+	return out
+}
+
+// Sees says whether a text is on the screen, on its own or inside another one.
+func (h *Hand) Sees(text string) bool {
+	return slices.ContainsFunc(h.Things(), func(t Thing) bool { return strings.Contains(t.Name, text) || strings.Contains(t.Value, text) })
+}
+
+// Find is the first thing with a name. A name that no thing has is looked for at
+// the beginning of names.
+func (h *Hand) Find(name string, roles ...ui.AccessibilityRole) (Thing, error) {
+	all := h.Things()
+	fits := func(t Thing) bool { return len(roles) == 0 || slices.Contains(roles, ui.AccessibilityRole(t.Role)) }
+	for _, same := range []func(string) bool{func(s string) bool { return s == name }, func(s string) bool { return strings.HasPrefix(s, name) }} {
+		if i := slices.IndexFunc(all, func(t Thing) bool { return fits(t) && same(t.Name) }); i >= 0 {
+			return all[i], nil
+		}
+	}
+	return Thing{}, fmt.Errorf("there is no %q on the screen", name)
+}
+
+// Press presses a button, a tile, a row or a tab with the mouse.
+func (h *Hand) Press(name string) error {
+	t, err := h.Find(name, pressable...)
+	if err != nil {
+		return err
+	}
+	if t.Off {
+		return fmt.Errorf("%q cannot be pressed now", name)
+	}
+	return h.At(t.At.X+t.At.W/2, t.At.Y+t.At.H/2)
+}
+
+var pressable = []ui.AccessibilityRole{ui.AccessibilityButton, ui.AccessibilityCheckbox, ui.AccessibilityRadio, ui.AccessibilitySwitch, ui.AccessibilityLink,
+	ui.AccessibilityTab, ui.AccessibilityMenuItem, ui.AccessibilityMenuItemRadio, ui.AccessibilityComboBox, ui.AccessibilityListItem, ui.AccessibilityRow, ui.AccessibilityCell}
+
+// At presses a place of the window.
+func (h *Hand) At(x, y float64) error {
+	h.tree.PointerMove(x, y)
+	h.tree.PointerDown(x, y)
+	h.tree.PointerUp(x, y)
+	return h.Settle()
+}
+
+// Point puts the mouse over something, without pressing.
+func (h *Hand) Point(name string) error {
+	t, err := h.Find(name)
+	if err != nil {
+		return err
+	}
+	h.tree.PointerMove(t.At.X+t.At.W/2, t.At.Y+t.At.H/2)
+	return h.Settle()
+}
+
+// Type puts a text into a field in place of what is there.
+func (h *Hand) Type(name, text string) error {
+	t, err := h.Find(name, ui.AccessibilityTextField, ui.AccessibilityTextArea, ui.AccessibilitySpinButton)
+	if err != nil {
+		return err
+	}
+	if err := h.tree.Focus(t.ID); err != nil {
+		return err
+	}
+	if err := h.tree.SetSelection(t.ID, 0, len([]rune(t.Value))); err != nil {
+		return err
+	}
+	if text == "" {
+		h.tree.KeyDown(ui.KeyBackspace, false)
+	} else {
+		h.tree.TextInput(text)
+	}
+	return h.Settle()
+}
+
+// Key presses a key of the keyboard, and Tab goes to the next control.
+func (h *Hand) Key(k ui.Key, shift bool) error {
+	h.tree.KeyDown(k, shift)
+	h.tree.KeyUp(k, shift)
+	return h.Settle()
+}
+
+// Focused is the name of what has the keyboard.
+func (h *Hand) Focused() string { return h.tree.Focused() }
+
+// Roll turns the wheel over a place.
+func (h *Hand) Roll(name string, by float64) error {
+	w, there := h.tree.Lookup(name)
+	if !there {
+		return fmt.Errorf("there is no %q to roll", name)
+	}
+	if err := h.tree.ScrollTo(w.ID, 0, w.ScrollY+by); err != nil {
+		return err
+	}
+	return h.Settle()
+}
+
+// Tree is the window itself, for what a hand has no word for.
+func (h *Hand) Tree() *ui.UI { return h.tree }

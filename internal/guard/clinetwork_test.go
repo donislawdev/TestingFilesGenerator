@@ -46,7 +46,7 @@ func isNetworkPackage(p string) bool {
 
 func linkedPackages(t *testing.T, target string) []string {
 	t.Helper()
-	out, err := exec.Command("go", "list", "-deps", target).Output()
+	out, err := exec.Command("go", "list", "-tags", buildTags(), "-deps", target).Output()
 	if err != nil {
 		t.Skipf("go list is not available here: %v", err)
 	}

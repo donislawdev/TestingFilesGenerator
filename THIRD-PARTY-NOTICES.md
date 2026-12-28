@@ -18,11 +18,11 @@ first, so the difference is worth stating rather than leaving to be assumed.
 | binary | what it is | third party code in it |
 |---|---|---|
 | `tfg` | the command line | the Go runtime, and **four** modules: `github.com/goccy/go-yaml`, `github.com/gen2brain/gav1d`, `github.com/gen2brain/jxl` and `golang.org/x/text` - plus `golang.org/x/image` for one bitmap font, and `golang.org/x/sys` on Linux and macOS, whose notices are in the window's table below |
-| `tfg-gui` | the desktop window | the same, plus **27** more for the graphics toolkit, one of them on Linux only |
+| `tfg-gui` | the desktop window | the same, plus **15** more for the library it is drawn with |
 
-The window is a separate binary because its toolkit needs a C compiler and
-OpenGL, neither of which the command line uses. A server or a build agent
-running `tfg` therefore carries none of the 27 but two - `golang.org/x/image`,
+The window is a separate binary because the command line uses none of what draws
+it. A server or a build agent running `tfg` therefore carries none of the 17
+modules in the window's table but two - `golang.org/x/image`,
 for the bitmap font a scanned PDF page draws its words in, and
 `golang.org/x/sys`, on Linux and macOS only, for the one system call that gives
 a finished file its name without replacing anything already there. What the command line binary
@@ -209,126 +209,102 @@ Source: <https://github.com/gen2brain/jxl>
 
 ## The window binary only
 
-These 26 modules are the graphics toolkit and what it brings with it. They are
-in `tfg-gui` and, but for the two named above, in no other binary this project
-produces.
+These 17 modules are the library the window is drawn with and what it brings
+along. They are in `tfg-gui` and, but for the two named above, in no other
+binary this project produces.
 
-Their licences were read from the source of each module before the toolkit was
-added, on 2026-08-05. All are permissive and one way compatible with GPL-3.0:
-thirteen BSD 3-Clause, nine MIT, two Apache-2.0, one BSD 2-Clause and one ISC.
-None is GPL-2.0-only or LGPL, which would not have been compatible.
+Their licences were read from the source of each module on 2026-12-28, the day
+the window moved to this library. All are permissive and one way compatible with
+GPL-3.0: nine MIT, five BSD-3-Clause, two Apache-2.0 and one BSD-2-Clause. None is
+GPL-2.0-only or LGPL, which would not have been compatible.
 
-The toolkit moved to v2.8.1 on 2026-08-27, which took `fyne.io/systray` up with
-it and dropped `github.com/fredbi/uri` out of the graph altogether - that
-release parses addresses itself. The licence files of both moved modules were
-read again at the versions named below rather than carried over: Fyne is still
-BSD 3-Clause and systray is still Apache-2.0, byte for byte the same file it
-shipped before. One module fewer is why the count above went down by one, and
-the MIT line with it.
+`github.com/wailsapp/wails/v3` is built from our own copy, published as
+`github.com/donislawdev/wails/v3` v3.3.0-nightly.20261228.tfg.2. The copy is the
+version in the table with three changes and with the parts left out that this
+window does not use. It is under the same MIT licence, and `go.mod` says beside
+its name what was changed.
 
-The toolkit moved to v2.8.2 on 2026-10-14 and took three modules up with it -
-`github.com/fyne-io/oksvg`, `github.com/go-gl/glfw/v3.4/glfw` and
-`github.com/go-text/typesetting`. `golang.org/x/net` went to v0.60.0 on the
-same day on its own, because five published advisories name v0.57.0. Every
-licence file of the five, and the licence of the C library inside the glfw
-module, was compared with the one at the version before and is byte for byte
-the same. No module entered or left the graph, so the counts above did not
-move.
-
-`golang.org/x/net` went to v0.62.0 on 2026-11-03 on its own, because two
-published advisories name v0.60.0. Its licence file is byte for byte the one
-at v0.60.0, and no module entered or left the graph.
-
-`golang.org/x/net` went to v0.64.0 on 2026-12-15 on its own, because two
-published advisories name v0.62.0. Its licence and patent files are byte for
-byte the ones at v0.62.0, and no module entered or left the graph.
-
-`golang.org/x/image` went to v0.48.0 on 2026-11-24, on the same day as
-`golang.org/x/text` v0.44.0, `github.com/gen2brain/jxl` v0.2.1 and
-`github.com/gen2brain/gav1d` v0.2.7, whose sections are above. The licence and
-patent files of all four are byte for byte the ones at the versions before,
-and no module entered or left the graph.
-
-The toolkit went to v2.8.3 on 2026-11-30, on the same day as
-`github.com/gen2brain/jxl` v0.2.2 and `github.com/gen2brain/gav1d` v0.2.10.
-The licence and patent files of all three are byte for byte the ones at the
-versions before, and no module entered or left the graph.
-
-The toolkit went to v2.8.4 on 2026-12-07, on the same day as
-`github.com/gen2brain/gav1d` v0.3.0. The licence and patent files of both are
-byte for byte the ones at the versions before, and no module entered or left
-the graph.
-
-`github.com/gen2brain/gav1d` went to v0.4.1 on 2026-12-14, on the same day as
-`golang.org/x/sys` v0.51.0. The licence and patent files of both are byte for
-byte the ones at the versions before, and no module entered or left the graph.
-
-The toolkit went to v2.8.5 on 2026-12-21, on the same day as
-`golang.org/x/image` v0.49.0, `golang.org/x/text` v0.45.0,
-`github.com/gen2brain/jxl` v0.2.3 and `github.com/godbus/dbus/v5` v5.2.4. The
-licence and patent files of all five are byte for byte the ones at the
-versions before, and no module entered or left the graph.
-
-Two arrived later than the rest. `github.com/FyshOS/fancyfs` came in on the
-same day with the folder picker, because the toolkit's dialog package
-imports it to decorate folder icons. Its licence was read before it was
-accepted, the same as the others.
-
-`github.com/rymdport/portal` was added on 2026-08-13 and is a different case
-worth stating plainly, because it is the one this file missed. It is in the
-window binary **on Linux only** - the toolkit uses it there for desktop portal
-services - so a listing taken from a build on Windows does not name it, and
-that is how it came to be absent while every check passed. Its licence was read
-from the LICENSE file of v0.4.2 in the module cache and is Apache-2.0. That
-file is the unmodified Apache template with the copyright placeholder left as
-`[yyyy] [name of copyright owner]`, so there is no copyright line to quote and
-the table says so rather than inventing one. The module is published by the
-rymdport project.
-
-`github.com/go-gl/gl` is carried as a copy, under `third_party/go-gl-gl` in
-the repository, since 2026-09-17. The copy is the version the table names,
-reduced to the two packages the window imports, with one change: on Windows it
-looks `wglGetProcAddress` up at run time instead of importing it, so the
-window binary carries no load time import of `opengl32.dll` and can fall back
-to a software renderer on a machine whose driver offers no OpenGL. The change
-and the reason for it are written in `PATCH.md` beside the copy, and a guard
-holds the copy to the published version plus exactly that change. The licence
-is the module's own MIT, carried unchanged.
+`github.com/ebitengine/hideconsole` and `github.com/ebitengine/purego` carry the
+unmodified Apache text with the copyright placeholder left as
+`{yyyy} {name of copyright owner}`, so there is no copyright line to quote and the
+table says so rather than inventing one. Both are published by the Ebitengine
+project.
 
 | module | version | licence | copyright |
 |---|---|---|---|
-| `fyne.io/fyne/v2` | v2.8.5 | BSD-3-Clause | (C) 2018 Fyne.io developers (see AUTHORS) |
-| `fyne.io/systray` | v1.12.3-0.20260810170012-af4e8e793ec4 | Apache-2.0 | 2014 Brave New Software Project, Inc. |
-| `github.com/BurntSushi/toml` | v1.6.0 | MIT | (c) 2013 TOML authors |
-| `github.com/FyshOS/fancyfs` | v0.0.1 | BSD-3-Clause | (C) 2025 FyshOS developers (see AUTHORS) |
-| `github.com/anthonynsimon/bild` | v0.14.0 | MIT | (c) 2021 Anthony Najjar Simon |
-| `github.com/clipperhouse/uax29/v2` | v2.2.0 | MIT | (c) 2020 Matt Sherman |
-| `github.com/fsnotify/fsnotify` | v1.9.0 | BSD-3-Clause | Copyright 2012 The Go Authors |
-| `github.com/fyne-io/image` | v0.1.1 | BSD-3-Clause | (c) 2022, Fyne.io |
-| `github.com/fyne-io/oksvg` | v0.2.1-0.20260918172519-a9af55fa95d9 | BSD-3-Clause | (c) 2018, Steven R Wiley |
-| `github.com/go-gl/gl` | v0.0.0-20260331235117-4566fea9a276 | MIT | (c) 2014 Eric Woroshow |
-| `github.com/go-gl/glfw/v3.4/glfw` | v0.1.0-pre.2 | BSD-3-Clause | (c) 2012 The glfw3-go Authors. All rights reserved. |
-| `github.com/go-text/render` | v0.2.1 | BSD-3-Clause | 2021 The go-text authors |
-| `github.com/go-text/typesetting` | v0.3.5 | BSD-3-Clause | 2021 The go-text authors |
+| `github.com/wailsapp/wails/v3` | v3.3.0-nightly.20261228 | MIT | (c) 2018-Present Lea Anthony |
+| `github.com/charmbracelet/x/ansi` | v0.11.4 | MIT | (c) 2023 Charmbracelet, Inc. |
+| `github.com/clipperhouse/displaywidth` | v0.7.0 | MIT | (c) 2025 Matt Sherman |
+| `github.com/clipperhouse/stringish` | v0.1.1 | MIT | (c) 2025 Matt Sherman |
+| `github.com/clipperhouse/uax29/v2` | v2.4.0 | MIT | (c) 2020 Matt Sherman |
+| `github.com/ebitengine/hideconsole` | v1.0.0 | Apache-2.0 | none stated, see below |
+| `github.com/ebitengine/purego` | v0.11.3 | Apache-2.0 | none stated, see below |
+| `github.com/go-ole/go-ole` | v1.3.0 | MIT | (c) 2013-2017 Yasuhiro Matsumoto |
 | `github.com/godbus/dbus/v5` | v5.2.4 | BSD-2-Clause | (c) 2013, Georg Reinke (<guelfey at gmail dot com>), Google |
-| `github.com/jeandeaual/go-locale` | v0.0.0-20250612000132-0ef82f21eade | MIT | (c) 2020 Alexis Jeandeau |
-| `github.com/jsummers/gobmp` | v0.0.0-20230614200233-a9de23ed2e25 | MIT | (c) 2012-2015 Jason Summers |
+| `github.com/lucasb-eyer/go-colorful` | v1.3.0 | MIT | (c) 2013 Lucas Beyer |
 | `github.com/mattn/go-runewidth` | v0.0.24 | MIT | (c) 2016 Yasuhiro Matsumoto |
-| `github.com/nfnt/resize` | v0.0.0-20180221191011-83c6a9932646 | ISC | (c) 2012, Jan Schlicht |
 | `github.com/nicksnyder/go-i18n/v2` | v2.7.0 | MIT | (c) 2014 Nick Snyder https://github.com/nicksnyder |
-| `github.com/rymdport/portal` | v0.4.2 | Apache-2.0 | none stated, see below |
-| `github.com/srwiley/oksvg` | v0.0.0-20221011165216-be6e8873101c | BSD-3-Clause | (c) 2018, Steven R Wiley |
 | `github.com/srwiley/rasterx` | v0.0.0-20220730225603-2ab79fcdd4ef | BSD-3-Clause | (c) 2018, Steven R Wiley |
-| `github.com/yuin/goldmark` | v1.8.2 | MIT | (c) 2019 Yusuke Inuzuka |
 | `golang.org/x/image` | v0.49.0 | BSD-3-Clause | 2009 The Go Authors. |
-| `golang.org/x/net` | v0.64.0 | BSD-3-Clause | 2009 The Go Authors. |
+| `golang.org/x/sync` | v0.25.0 | BSD-3-Clause | 2009 The Go Authors. |
 | `golang.org/x/sys` | v0.51.0 | BSD-3-Clause | 2009 The Go Authors. |
+| `golang.org/x/term` | v0.48.0 | BSD-3-Clause | 2009 The Go Authors. |
 
-The five licence texts follow, one copy each. They differ only in the copyright
-line, which is in the table above for every module.
+### Code copied into the window's library
 
-`fyne.io/systray` keeps its copyright line in an appendix at the end of the
-Apache text rather than at the top, so the table above quotes it from there.
+`github.com/wailsapp/wails/v3` holds code of other projects, each under the
+licence it came with. A list of modules cannot name them, so they are named here,
+with the folder of the module each one is in.
+
+| what | where in the module | licence | copyright |
+|---|---|---|---|
+| Ebitengine | `internal/fluidui/gpu/` | Apache-2.0 | 2013 The Ebitengine Authors |
+| GLFW | `internal/fluidui/gpu/internal/glfw/` | Zlib | (c) 2002-2006 Marcus Geelnard, (c) 2006-2019 Camilla Loewy |
+| go-gl/glfw | `internal/fluidui/gpu/internal/glfw/` | BSD-3-Clause | (c) 2012 The glfw3-go Authors. All rights reserved. |
+| go-gl/gl | `internal/fluidui/gpu/internal/graphicsdriver/opengl/gl/` | MIT | (c) 2014 Eric Woroshow |
+| oksvg | `internal/fluidui/gpu/text/internal/oksvg/` | BSD-3-Clause | (c) 2018, Steven R Wiley |
+| Go sources in Ebitengine | `internal/fluidui/gpu/` | BSD-3-Clause | (c) 2009 The Go Authors. All rights reserved. |
+| go-text/typesetting | `internal/fluidui/typesetting/` | Unlicense OR BSD-3-Clause | 2021 The go-text authors |
+| HarfBuzz | `internal/fluidui/typesetting/harfbuzz/` | MIT | (c) 2021 B. KUGLER, (c) 2010-2020 Google, Inc. and the others named in the notices |
+| JBIG2 decoder | `internal/fluidui/pdf/jbig2/` | Apache-2.0 | none stated |
+| JPEG 2000 decoder | `internal/fluidui/pdf/jpx/` | Apache-2.0 | 2025 go-jpeg2000 Authors |
+| Skia | `internal/fluidui/gpudraw/` | BSD-3-Clause | (c) 2011 Google Inc. All rights reserved. |
+| go-webview2 | `internal/webview2/` | ISC | (c) 2020 John Chadwick, (c) 2022 Wails Project Developers |
+| w32 and winc | `pkg/w32/` | BSD-3-Clause AND MIT | (c) 2010-2012 The w32 Authors, (c) 2019 winc Authors |
+| go-common-file-dialog | `internal/go-common-file-dialog/` | MIT | (c) 2019 Harry Phillips |
+| Lucide icons | `pkg/fluidui/lucide/` | ISC AND MIT | (c) 2026 Lucide Icons and Contributors, (c) 2013-present Cole Bemis |
+| shadcn/ui | `pkg/fluidui/` | MIT | (c) 2023 shadcn |
+| Embla Carousel | `pkg/fluidui/` | MIT | (c) David Jerleke. |
+| tweakcn themes | `pkg/fluidui/` | Apache-2.0 | none stated |
+| Unicode data | `internal/fluidui/typesetting/` | Unicode-3.0 | (c) 1991-2026 Unicode, Inc. |
+
+`go-text/typesetting` may be used under either of its two licences, and the text
+that travels with it here is the BSD-3-Clause one. GLFW was written again in Go
+from the C library, so what is linked is an altered version and not the original
+software. The second of its names is spelled with an o umlaut in the source, and
+this file is plain ASCII.
+
+The licence file of HarfBuzz names these holders:
+
+```
+Copyright (c) 2021 B. KUGLER
+Copyright (c) 2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020  Google, Inc.
+Copyright (c) 2018,2019,2020  Ebrahim Byagowi
+Copyright (c) 2019,2020  Facebook, Inc.
+Copyright (c) 2012  Mozilla Foundation
+Copyright (c) 2011  Codethink Limited
+Copyright (c) 2008,2010  Nokia Corporation and/or its subsidiary(-ies)
+Copyright (c) 2009  Keith Stribley
+Copyright (c) 2009  Martin Hosken and SIL International
+Copyright (c) 2007  Chris Wilson
+Copyright (c) 2006  Behdad Esfahbod
+Copyright (c) 2005  David Turner
+Copyright (c) 2004,2007,2008,2009,2010  Red Hat, Inc.
+Copyright (c) 1998-2004  David Turner and Werner Lemberg
+```
+
+The licence texts follow, one copy each. They differ only in the copyright line,
+which is in the tables above.
 
 ### Apache-2.0
 
@@ -642,66 +618,137 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
+### Zlib
+
+Applies to GLFW.
+
+```
+Copyright (c) 2002-2006 Marcus Geelnard
+
+Copyright (c) 2006-2019 Camilla Loewy
+
+This software is provided 'as-is', without any express or implied
+warranty. In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would
+   be appreciated but is not required.
+
+2. Altered source versions must be plainly marked as such, and must not
+   be misrepresented as being the original software.
+
+3. This notice may not be removed or altered from any source
+   distribution.
+```
+
+### Unicode-3.0
+
+Applies to the Unicode data.
+
+```
+UNICODE LICENSE V3
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright (c) 1991-2026 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
+```
+
 ---
 
 ## Files the binaries carry that are not code
 
-The toolkit compiles fonts and drawings into the binary. They are not modules,
-so a list of modules never mentions them - which is how they shipped unnamed
-until this section was written on 2026-08-28. Seven fonts and ninety-seven
-images arrive this way from the toolkit, and their licences ask for their
-notices to travel with them. Two more font files arrive from a package of this
-project itself: Inter, the face the window has been set in since 2026-09-15,
-is embedded by `internal/gui/font` rather than by the toolkit, and is listed
-here under the same rule. So is one file made from one of them, the outlines
-of the letters a placeholder picture is drawn with, which both binaries carry.
-
-What is listed here was measured by asking the compiler which files each
-package embeds, not by reading its source. The copyright lines were read out of
-the font files themselves.
+Fonts, drawings and scripts are compiled into the binaries too. They are not
+modules, so a list of modules never mentions them, and their licences ask for
+their notices to travel with them. What is listed here was measured by asking the
+compiler which files each package embeds, not by reading its source.
 
 | what | comes from | licence | copyright |
 |---|---|---|---|
-| Noto Sans, four styles | `fyne.io/fyne/v2/theme` | OFL-1.1 | Copyright 2015 Google Inc. All Rights Reserved. |
-| Inter Symbols, the toolkit's symbol glyphs only | `fyne.io/fyne/v2/theme` | OFL-1.1 | (c) 2020 The Inter Project Authors |
-| Inter, Regular and Bold, the text of the window - static instances from the v4.1 release of github.com/rsms/inter | `internal/gui/font` in this project | OFL-1.1 | Copyright 2016 The Inter Project Authors |
-| Inter Bold outlines, the letters of a placeholder picture - 548 characters of the Inter Bold file above, as whole numbers | `internal/format/placeholder/glyphs` in this project | OFL-1.1 | Copyright 2016 The Inter Project Authors |
-| DejaVu Sans Mono for Powerline | `fyne.io/fyne/v2/theme` | Bitstream-Vera | (c) 2003 Bitstream, Inc. DejaVu changes are in the public domain |
-| EmojiOne Color | `fyne.io/fyne/v2/theme` | MIT, and read the note below | Copyright 2016 Adobe Systems Incorporated |
-| Fyne icon set, 96 drawings and one image | `fyne.io/fyne/v2/theme` | BSD-3-Clause | (C) 2018 Fyne.io developers (see AUTHORS) |
-| Fyne translations, 15 files of toolkit wording | `fyne.io/fyne/v2/lang` | BSD-3-Clause | (C) 2018 Fyne.io developers (see AUTHORS) |
-| Fyne shaders, 14 programs that draw the screen | `fyne.io/fyne/v2/internal/painter/gl` | BSD-3-Clause | (C) 2018 Fyne.io developers (see AUTHORS) |
+| Inter, the text of the window | `github.com/wailsapp/wails/v3/internal/fluidui/assets` | OFL-1.1 | Copyright 2020 The Inter Project Authors |
+| Ioskeley Mono, the text of the window in the theme named Terminal | `github.com/wailsapp/wails/v3/internal/fluidui/assets` | OFL-1.1 | Copyright (c) 2025, Ahmed Hatem |
+| Manrope, a second face the library brings along | `github.com/wailsapp/wails/v3/internal/fluidui/assets` | OFL-1.1 | Copyright 2018 The Manrope Project Authors |
+| FluidUI pictures | `github.com/wailsapp/wails/v3/internal/fluidui/assets` | MIT | (c) 2018-Present Lea Anthony |
+| Wails window scripts | `github.com/wailsapp/wails/v3/pkg/application` | MIT | (c) 2018-Present Lea Anthony |
+| Wails page runtime | `github.com/wailsapp/wails/v3/internal/assetserver/bundledassets` | MIT | (c) 2018-Present Lea Anthony |
+| Wails icons | `github.com/wailsapp/wails/v3/pkg/icons` | MIT | (c) 2018-Present Lea Anthony |
+| Wails update page | `github.com/wailsapp/wails/v3/pkg/updater` | MIT | (c) 2018-Present Lea Anthony |
+| Ebitengine shaders | `github.com/wailsapp/wails/v3/internal/fluidui/gpu/internal/graphicsdriver/directx` | Apache-2.0 | 2013 The Ebitengine Authors |
+| Fyne icon set, 19 icons of the window | `internal/gui/kit` in this project | BSD-3-Clause | (C) 2018 Fyne.io developers (see AUTHORS) |
+| Material Design wrench, the mark of the tools | `internal/gui/kit` in this project | Apache-2.0 | none stated |
+| GitHub mark, on the button that opens this project there | `internal/gui/kit` in this project | MIT | (c) 2026 GitHub Inc. |
+| Inter Bold outlines, the letters of a placeholder picture - 548 characters of the static Inter Bold from the v4.1 release of github.com/rsms/inter, as whole numbers | `internal/format/placeholder/glyphs` in this project | OFL-1.1 | Copyright 2016 The Inter Project Authors |
 
-`tfg`, the command line binary, has no toolkit in it and carries one file of
-this list: the Inter Bold outlines. They are a Modified Version in the terms
-of the Open Font License - a subset of the font's letters written in another
-format, each shape point for point the font's own - so they travel under that
-licence, reproduced below, with the font's copyright line.
+`tfg`, the command line binary, carries one file of this list: the Inter Bold
+outlines. They are a Modified Version in the terms of the Open Font License - a
+subset of the font's letters written in another format, each shape point for
+point the font's own - so they travel under that licence, reproduced below, with
+the font's copyright line.
 
-None of the fonts under the Open Font License declares a Reserved Font
-Name - checked in the licence file of each and in the name table of each font
-file - so the identifier above is OFL-1.1 rather than OFL-1.1-RFN. Inter is a
+None of the fonts declares a Reserved Font Name - checked in the licence file of
+each - so the identifier above is OFL-1.1 rather than OFL-1.1-RFN. Inter is a
 trademark of Rasmus Andersson.
 
-**EmojiOne Color says two different things about itself.** The toolkit ships it
-with an MIT licence naming Adobe Systems Incorporated. The font's own metadata
-states a Creative Commons Attribution 4.0 licence and asks for attribution.
-Both can be true at once, because the software that draws a glyph and the
-artwork it draws are not the same work, so both are recorded here rather than
-one of them being chosen.
+The icons of the window come from `fyne.io/fyne/v2` v2.8.4, whose theme they were
+drawn for. That project ships no separate licence for them and says nothing about
+where they came from, so they travel under its BSD-3-Clause licence, whose text is
+above. The wrench is from github.com/google/material-design-icons, under the
+Apache-2.0 text above, which carries no copyright line of its own.
 
-The last three rows are the toolkit's own work and travel under the licence
-already reproduced for `fyne.io/fyne/v2`. The toolkit ships no separate licence
-for its icons and says nothing about where they came from.
+The GitHub mark is `mark-github-16` of github.com/primer/octicons, under the MIT
+text above. The licence covers the drawing. The mark is a trademark of GitHub, and
+this program shows it only on the button that opens this project's page there.
 
-The three texts below are reproduced from the files that ship inside the pinned
-module. The Open Font License there is typeset with dashes and quotation marks
-outside ASCII, and every file in this repository is ASCII, so those characters
-and only those were replaced by their plain equivalents.
+The scripts, pages and pictures of the Wails project are for windows that show a
+web page. This program opens none, and the files are in the binary because the
+library holds them.
+
+The Open Font License below is typeset with dashes and quotation marks outside
+ASCII, and every file in this repository is ASCII, so those characters and only
+those were replaced by their plain equivalents.
 
 ### SIL Open Font License 1.1
 
-Applies to Noto Sans, to Inter Symbols, to Inter and to the Inter Bold outlines.
+Applies to Inter, to Ioskeley Mono, to Manrope and to the Inter Bold outlines.
 
 ```
 ------------------------------
@@ -742,124 +789,6 @@ This license becomes null and void if any of the above conditions are not met.
 
 DISCLAIMER
 THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
-```
-
-### Bitstream Vera Fonts Copyright
-
-Applies to DejaVu Sans Mono for Powerline.
-
-```
-Fonts are (c) Bitstream (see below). DejaVu changes are in public domain.
-Glyphs imported from Arev fonts are (c) Tavmjong Bah (see below)
-
-Bitstream Vera Fonts Copyright
-------------------------------
-
-Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved. Bitstream Vera is
-a trademark of Bitstream, Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of the fonts accompanying this license ("Fonts") and associated
-documentation files (the "Font Software"), to reproduce and distribute the
-Font Software, including without limitation the rights to use, copy, merge,
-publish, distribute, and/or sell copies of the Font Software, and to permit
-persons to whom the Font Software is furnished to do so, subject to the
-following conditions:
-
-The above copyright and trademark notices and this permission notice shall
-be included in all copies of one or more of the Font Software typefaces.
-
-The Font Software may be modified, altered, or added to, and in particular
-the designs of glyphs or characters in the Fonts may be modified and
-additional glyphs or characters may be added to the Fonts, only if the fonts
-are renamed to names not containing either the words "Bitstream" or the word
-"Vera".
-
-This License becomes null and void to the extent applicable to Fonts or Font
-Software that has been modified and is distributed under the "Bitstream
-Vera" names.
-
-The Font Software may be sold as part of a larger software package but no
-copy of one or more of the Font Software typefaces may be sold by itself.
-
-THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
-OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT,
-TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL BITSTREAM OR THE GNOME
-FOUNDATION BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, INCLUDING
-ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES,
-WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
-THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE
-FONT SOFTWARE.
-
-Except as contained in this notice, the names of Gnome, the Gnome
-Foundation, and Bitstream Inc., shall not be used in advertising or
-otherwise to promote the sale, use or other dealings in this Font Software
-without prior written authorization from the Gnome Foundation or Bitstream
-Inc., respectively. For further information, contact: fonts at gnome dot
-org. 
-
-Arev Fonts Copyright
-------------------------------
-
-Copyright (c) 2006 by Tavmjong Bah. All Rights Reserved.
-
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of the fonts accompanying this license ("Fonts") and
-associated documentation files (the "Font Software"), to reproduce
-and distribute the modifications to the Bitstream Vera Font Software,
-including without limitation the rights to use, copy, merge, publish,
-distribute, and/or sell copies of the Font Software, and to permit
-persons to whom the Font Software is furnished to do so, subject to
-the following conditions:
-
-The above copyright and trademark notices and this permission notice
-shall be included in all copies of one or more of the Font Software
-typefaces.
-
-The Font Software may be modified, altered, or added to, and in
-particular the designs of glyphs or characters in the Fonts may be
-modified and additional glyphs or characters may be added to the
-Fonts, only if the fonts are renamed to names not containing either
-the words "Tavmjong Bah" or the word "Arev".
-
-This License becomes null and void to the extent applicable to Fonts
-or Font Software that has been modified and is distributed under the 
-"Tavmjong Bah Arev" names.
-
-The Font Software may be sold as part of a larger software package but
-no copy of one or more of the Font Software typefaces may be sold by
-itself.
-
-THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
-OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL
-TAVMJONG BAH BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
-DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
-OTHER DEALINGS IN THE FONT SOFTWARE.
-
-Except as contained in this notice, the name of Tavmjong Bah shall not
-be used in advertising or otherwise to promote the sale, use or other
-dealings in this Font Software without prior written authorization
-from Tavmjong Bah. For further information, contact: tavmjong @ free
-. fr.
-```
-
-### EmojiOne Color
-
-```
-MIT License
-
-Copyright (c) 2016 Adobe Systems Incorporated
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
 ---
@@ -965,11 +894,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## Modules named in the build graph but not linked
 
-`go list -m all` also names `golang.org/x/mod`, `golang.org/x/sync` and
-`golang.org/x/tools`. `golang.org/x/text` requires them for the tooling that
-generates its Unicode tables. No code from them reaches a `tfg` binary. They
-carry the same BSD 3-Clause licence from the Go Authors as the text reproduced
-above.
+`go list -m all` also names `golang.org/x/mod` and `golang.org/x/tools`, which
+`golang.org/x/text` requires for the tooling that generates its Unicode tables,
+and the modules of the window's former library, which the tests of the former
+window still use. No code from them reaches either binary.
 
 ---
 

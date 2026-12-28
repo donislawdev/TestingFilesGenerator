@@ -6,7 +6,7 @@
 // with exact versions - Go records them in the executable - and attaches a
 // licence to exactly one of them. The registry carries the licences, the SPDX
 // identifiers and the copyright lines, which are the half no scanner can infer,
-// and it carries the seven fonts and ninety-seven drawings that arrive inside a
+// and it carries the fonts, the drawings and the copied code that arrive inside a
 // module and are invisible to any question asked about modules.
 //
 // So the document is generated from the registry, and the scanner's job is to
@@ -252,7 +252,9 @@ func carriedBy(binary Binary) []Item {
 		}
 		items = append(items, moduleItem(path, binary.Modules[path], reviewed))
 	}
-	return append(items, embeddedItems(linkedSet(binary.Modules), binary.Packages)...)
+	linked := linkedSet(binary.Modules)
+	items = append(items, partItems(linked)...)
+	return append(items, embeddedItems(linked, binary.Packages)...)
 }
 
 func linkedSet(versions map[string]string) map[string]bool {
@@ -264,8 +266,8 @@ func linkedSet(versions map[string]string) map[string]bool {
 }
 
 // externalRefs carries the package URL, which is how a machine looks a module
-// up. Only modules have one - a font inside a module is not a package anybody
-// can fetch.
+// up. Only modules have one - a font inside a module, or code copied into it, is
+// not a package anybody can fetch, and neither has a version.
 func externalRefs(item Item) []spdxExternalRef {
 	if item.Embedded || item.Version == "" || !strings.Contains(item.Name, "/") {
 		return nil

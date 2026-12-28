@@ -76,7 +76,7 @@ func TestBothBinariesCarryTheFormatRegistrations(t *testing.T) {
 // asking about a build nobody runs.
 func linkedWithCGO(t *testing.T, target string) []string {
 	t.Helper()
-	cmd := exec.Command("go", "list", "-deps", target)
+	cmd := exec.Command("go", "list", "-tags", buildTags(), "-deps", target)
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=1")
 	out, err := cmd.Output()
 	if err != nil {

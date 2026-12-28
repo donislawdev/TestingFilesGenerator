@@ -63,7 +63,12 @@ internal/gui/chooser/dialog_windows.go
 internal/gui/chooser/inspect_windows.go
 internal/gui/chooser/portal_linux.go
 internal/gui/choosing.go
+internal/gui/host/desk.go
+internal/gui/host/host.go
+internal/gui/host/look.go
 internal/gui/run_cgo.go
+internal/gui/screens/app.go
+internal/gui/screens/bar.go
 internal/gui/window/closing.go
 internal/gui/window/copycommand.go
 internal/gui/window/dropping.go

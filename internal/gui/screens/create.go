@@ -1,0 +1,229 @@
+package screens
+
+import (
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/page"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
+)
+
+// view is what the Create screen shows of the set.
+type view int
+
+const (
+	// choosing is the gallery: the set is empty, or gets one more format.
+	choosing view = iota
+	// setting is the form of one part, or of the whole set.
+	setting
+	// listing is the files that would be made, where the window has no room for
+	// them beside the form.
+	listing
+)
+
+// whole is the place of the form that holds for every part.
+const whole = -1
+
+// create is the screen where files are put together: the set on the left, the
+// form of one part, what the set will give, and the bar that makes the files.
+type create struct {
+	app  *App
+	set  *state.Set
+	view view
+	// part is the one whose settings are open, or whole.
+	part int
+	// wrong is what is wrong with the set and shown to be.
+	wrong state.Wrong
+
+	gallery *gallery
+	column  *column
+	form    *kit.Form
+	outlook *outlook
+	bar     *bar
+
+	// gone is the part that was taken out last, for Undo.
+	gone *takenOut
+	// says is a sentence over the form: what a change took with it.
+	says string
+}
+
+type takenOut struct {
+	at   int
+	part *state.Part
+	name string
+}
+
+func newCreate(a *App, set *state.Set) *create {
+	c := &create{app: a, set: set}
+	c.gallery = newGallery(a.on)
+	c.gallery.again = a.again
+	c.form = kit.NewForm(a.on, c.put, c.press)
+	c.column, c.outlook, c.bar = newColumn(c), newOutlook(c), newBar(c)
+	c.choose(nil, c.first)
+	return c
+}
+
+const scrollForm = "form"
+
+func (c *create) screen() kit.Element {
+	switch {
+	case c.view == listing && c.app.on.Room() < kit.Usual:
+		return c.outlook.table()
+	case c.view == choosing:
+		return c.gallery.screen()
+	}
+	body := []kit.Element{c.column.slot.Narrow(), kit.Scroll(scrollForm, kit.Column(kit.GapL, c.head(), c.form.Element(c.cards())).Wide())}
+	if c.app.on.Room() >= kit.Usual {
+		body = append(body, c.outlook.slot.Narrow())
+	}
+	return kit.Workbench(kit.Beside(kit.GapL, body...).Grow(), c.bar.slot.Element())
+}
+
+func (c *create) cards() []page.Card {
+	if c.part == whole {
+		return c.set.Whole(c.wrong)
+	}
+	return c.set.Form(c.part, c.wrong)
+}
+
+// head names what the form is about and holds what can be done with it.
+func (c *create) head() kit.Element {
+	if c.part == whole {
+		return kit.Heading(words.WholeTitle, words.WholeBody)
+	}
+	f := catalog.Of(c.set.Parts[c.part].Format)
+	line := kit.Subject(sheetOf(f), f.Upper(), nameInFull(f),
+		kit.Button(kit.Press{Word: words.PartChange, Tip: words.TipChange, Do: c.change}),
+		kit.PictureButton("content-copy", kit.Press{Word: words.PartCopy, Tip: words.TipCopy, Do: c.copyPart}),
+		kit.PictureButton("delete", kit.Press{Word: words.PartRemove, Tip: words.TipRemove, Do: c.remove}))
+	switch {
+	case c.says != "":
+		return kit.Column(kit.GapM, line, kit.Notice(kit.Careful, words.FormatChanged, c.says)).Wide()
+	case c.gone != nil:
+		return kit.Column(kit.GapM, line,
+			kit.Notice(kit.Fine, words.Removed(c.gone.name), "", kit.Button(kit.Press{Word: words.Undo, Do: c.undo}))).Wide()
+	}
+	return line
+}
+
+// ---- choosing a format
+
+// choose opens the gallery. back is the way out of it, or nothing for the first
+// format of a set.
+func (c *create) choose(back func(), pick func(id string)) {
+	title, body := words.GalleryTitle, words.GalleryBody
+	if back != nil {
+		title, body = words.AddingTitle, words.AddingBody
+	}
+	c.view = choosing
+	c.gallery.ask(title, body, back, pick)
+	c.app.again()
+}
+
+func (c *create) first(id string) { c.open(c.set.Add(id)) }
+
+func (c *create) add() { c.choose(c.back, c.first) }
+
+func (c *create) change() {
+	at := c.part
+	c.choose(c.back, func(id string) {
+		gone := c.set.Change(at, id)
+		c.open(at)
+		if len(gone) > 0 {
+			c.says = words.SettingsGone(catalog.Of(id).Upper(), gone)
+		}
+	})
+}
+
+func (c *create) back() { c.open(c.part) }
+
+// open shows the settings of a part, or of the whole set.
+func (c *create) open(part int) {
+	c.view, c.part, c.says = setting, part, ""
+	kit.ToTop(scrollForm)
+	c.outlook.ask()
+	c.app.again()
+}
+
+// ---- the parts of the set
+
+func (c *create) copyPart() { c.open(c.set.Copy(c.part)) }
+
+func (c *create) remove() {
+	at := c.part
+	name := c.set.Title(at)
+	c.gone = &takenOut{at: at, part: c.set.Remove(at), name: name}
+	if len(c.set.Parts) == 0 {
+		c.outlook.ask()
+		c.choose(nil, c.first)
+		return
+	}
+	c.open(min(at, len(c.set.Parts)-1))
+}
+
+func (c *create) undo() {
+	back := c.gone
+	c.gone = nil
+	if back != nil {
+		c.set.Insert(back.at, back.part)
+		c.open(back.at)
+	}
+}
+
+// ---- a change in the form
+
+func (c *create) put(at, value string) {
+	c.set.Put(at, value)
+	c.wrong = c.wrong.Without(at)
+	c.changed()
+}
+
+// press is a button inside the form: one more row of files in an archive, or a
+// row less.
+func (c *create) press(at string) {
+	if _, key := state.Position(at); key == core.KeyContains {
+		c.set.AddInside(at)
+	} else {
+		c.set.DropInside(at)
+	}
+	c.changed()
+}
+
+func (c *create) changed() {
+	c.says, c.gone, c.bar.last = "", nil, nil
+	c.outlook.ask()
+	c.show()
+}
+
+// show puts the set as it stands into the screen that is open.
+func (c *create) show() {
+	if c.view == listing || c.view == setting && !c.form.Show(c.cards()) {
+		c.app.again()
+		return
+	}
+	c.column.slot.Fill()
+	c.outlook.slot.Fill()
+	c.bar.slot.Fill()
+}
+
+// judged hears what the engine makes of the set, which is nothing wrong or why
+// it takes it not.
+func (c *create) judged(refused error) {
+	c.wrong = c.set.Place(refused)
+	c.show()
+}
+
+// toWrong opens the first box that holds a wrong value.
+func (c *create) toWrong() {
+	at := c.wrong.First()
+	if at == "" {
+		return
+	}
+	if part, _ := state.Position(at); part != c.part {
+		c.view, c.part = setting, part
+		kit.ToTop(scrollForm)
+		c.app.again()
+	}
+	c.app.on.Go(kit.ControlOf(at))
+}

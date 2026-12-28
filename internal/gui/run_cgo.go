@@ -18,6 +18,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/assistants"
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/catalogue"
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/chooser"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/icon"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
@@ -461,7 +462,7 @@ func run(launch Launch, errOut io.Writer) int {
 			fmt.Fprintln(errOut, renderer)
 			body += "\n\n" + renderer
 		}
-		sayInADialog(text.WindowRefusedTitle(), body)
+		chooser.Alert(text.WindowRefusedTitle(), body)
 	})
 
 	// Restart now, once everything the window writes at its close is written:
@@ -527,5 +528,5 @@ func restartInstead(args []string, errOut io.Writer) {
 	}
 	sentence := text.PreferencesRestartFailed(text.Refusal(err, ""))
 	fmt.Fprintln(errOut, sentence)
-	sayInADialog(text.WindowTitle(version.Version), sentence)
+	chooser.Alert(text.WindowTitle(version.Version), sentence)
 }

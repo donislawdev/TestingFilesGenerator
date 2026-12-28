@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -54,6 +55,19 @@ func TestTheBuildTagsFileNamesTheTagThatKeepsTheEncoderInsideItsBuffers(t *testi
 		t.Errorf("the build tags are %q and do not include noasm.\n"+
 			"Why it matters: the AVIF encoder's AVX2 path reads out of bounds and kills the process on some picture sizes - measured at 640x256, in two runs out of three.\n"+
 			"What to do: put noasm back in %s. If a later version of the encoder fixes the assembly, retire the tag deliberately and say so here.", tags, buildTagsFile)
+	}
+}
+
+// The two tags of the window, since 2026-12-28. They change nothing in tfg: no
+// module it links reads them.
+func TestTheBuildTagsFileNamesTheTagsOfTheWindow(t *testing.T) {
+	for tag, why := range map[string]string{
+		"fluidui":    "on Linux the window's library has two ways to reach the system, and this one needs no C compiler and no development packages",
+		"production": "without it the library prints what it does, opens developer tools and listens to variables meant for its own tests",
+	} {
+		if !slices.Contains(strings.Split(buildTags(), ","), tag) {
+			t.Errorf("%s does not name %s, and %s", buildTagsFile, tag, why)
+		}
 	}
 }
 

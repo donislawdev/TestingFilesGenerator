@@ -1,0 +1,224 @@
+package kit
+
+import (
+	"math"
+	"strings"
+	"time"
+
+	ui "github.com/wailsapp/wails/v3/pkg/fluidui"
+
+	wording "github.com/donislawdev/TestingFilesGenerator/internal/front/words"
+)
+
+// ---- tooltips: the one place that says how they look and when they open
+
+var tipDelay, helpDelay = 600 * time.Millisecond, 120 * time.Millisecond
+
+func withTip(side ui.HoverCardSide, e ui.Element, says, keys string) ui.Element {
+	if says == "" {
+		return e
+	}
+	if keys != "" {
+		says = strings.TrimSuffix(says, ".") + " (" + keys + ")"
+	}
+	return e.WithTooltip(says).WithTooltipOptions(ui.TooltipOptions{Side: side, SideOffset: 2, CollisionPadding: 8, MaxWidth: roomForTip(says), OpenDelay: &tipDelay})
+}
+
+// roomForTip is how wide the tooltip of a sentence is. The library makes the
+// lines of a tooltip even and leaves its box as wide as it may be, which is an
+// empty strip beside them, so the box is told about how long the lines will come
+// out.
+func roomForTip(says string) float64 {
+	const side = 24
+	long := 0.0
+	for _, letter := range says {
+		if letter < 0x2E80 {
+			long += 5.9
+		} else {
+			long += 12
+		}
+	}
+	lines := math.Ceil(long / (widthTip - side))
+	if lines < 2 {
+		return widthTip
+	}
+	return min(widthTip, side+long/lines*1.1)
+}
+
+// question is the question mark beside a name. It holds the whole explanation,
+// opens under the mouse and when the keyboard reaches it, and Escape closes it.
+func question(name, says string) ui.Element {
+	says = plain(says)
+	side := math.Round(down(22))
+	e := ui.NewButton(wording.HelpWith(name), ui.ButtonProps{Variant: ui.Ghost}).Size(side, side).NoShrink().
+		WithTooltip(says).
+		WithTooltipOptions(ui.TooltipOptions{Side: ui.HoverRight, SideOffset: 2, CollisionPadding: 8, MaxWidth: roomForTip(says), OpenDelay: &helpDelay})
+	e.Widget.PaintControl = func(r *ui.Renderer, w *ui.Widget, s ui.ControlState) bool {
+		c := mix(th.card, th.faint, 0.75)
+		if s.Hovered || s.Focused || th.strong {
+			c = th.accent
+		}
+		icon(r, inside(w.Bounds, down(sizeIconSmall)), "help", c)
+		if s.Focused {
+			r.Border(w.Bounds, w.Bounds.H/2, th.ring(), th.accent)
+		}
+		return true
+	}
+	return e
+}
+
+// Question is the question mark on its own, beside something that is no field.
+func Question(name, says string) Element { return Element{question(name, says)} }
+
+// plain takes the marks of the command line out of a sentence of the registers.
+func plain(s string) string { return strings.ReplaceAll(s, "`", "") }
+
+// ---- buttons
+
+// Rank is how much a button matters on its screen.
+type Rank int
+
+const (
+	// Usual actions have a line around them.
+	Usually Rank = iota
+	// Main is the one thing a screen is for. There is at most one.
+	Main
+	// Seldom is an action that is seldom needed: words alone.
+	Seldom
+	// InText is an action inside a sentence.
+	InText
+	// Deletes is the button that takes something away for good.
+	Deletes
+)
+
+func (k Rank) variant() ui.Variant {
+	switch k {
+	case Main:
+		return ui.Default
+	case Seldom:
+		return ui.Ghost
+	case InText:
+		return ui.Link
+	case Deletes:
+		return ui.Destructive
+	case Usually:
+	}
+	return ui.Outline
+}
+
+// Press is a button as data.
+type Press struct {
+	Word string
+	Rank Rank
+	// Tip says what it does in a sentence, and Keys which keys do the same.
+	Tip, Keys string
+	Do        func()
+	// Name is for a button that stays the same one while the word on it or what
+	// stands beside it changes, so the keyboard stays on it.
+	Name string
+}
+
+// Button is a button with a word on it.
+func Button(p Press) Element { return Element{withTip(ui.HoverTop, bareButton(p), p.Tip, p.Keys)} }
+
+func bareButton(p Press) ui.Element {
+	e := ui.NewButton(p.Word, ui.ButtonProps{Variant: p.Rank.variant(), OnClick: p.Do}).NoShrink()
+	if p.Name != "" {
+		e = e.ID(p.Name)
+	}
+	if p.Rank == InText {
+		// It stands in a line of text, so it begins and ends where its words do.
+		return e.Height(ui.Px(math.Round(down(20)))).Padding(0)
+	}
+	return e.Height(ui.Px(size.control))
+}
+
+// PictureButton is a button that is a picture alone, for a place with no room for
+// its words. The words stay for a screen reader.
+func PictureButton(picture string, p Press) Element {
+	e := ui.NewButton(p.Word, ui.ButtonProps{Variant: ui.Ghost, OnClick: p.Do}).Size(size.control, size.control).NoShrink()
+	e.Widget.PaintControl = func(r *ui.Renderer, w *ui.Widget, s ui.ControlState) bool {
+		c := th.soft
+		if s.Hovered || s.Pressed || s.Focused {
+			r.Fill(w.Bounds, th.control, th.raised)
+			c = th.ink
+		}
+		if s.Disabled {
+			c = mix(th.card, th.faint, 0.5)
+		}
+		icon(r, inside(w.Bounds, down(sizeIcon)), picture, c)
+		if s.Focused {
+			r.Border(w.Bounds, th.control, th.ring(), th.accent)
+		}
+		return true
+	}
+	return Element{withTip(ui.HoverTop, e, p.Tip, p.Keys)}
+}
+
+// Path is a folder or a file in a sentence. A long one is cut, and its tooltip
+// holds the whole of it.
+func Path(says, whole string) Element {
+	return Element{withTip(ui.HoverTop, hint(says).Truncate(), whole, "")}
+}
+
+// ---- choices
+
+// Search is a search box. It stands only over a list that is longer than a
+// person sees at once.
+func Search(empty, value string, change func(string)) Element {
+	return Element{ui.NewInputGroup(
+		paint(sizeLogo, size.control, func(r *ui.Renderer, b ui.Rect) {
+			icon(r, ui.Rect{X: b.X + 12, Y: b.Y + (b.H-sizeIcon)/2, W: sizeIcon, H: sizeIcon}, "search", th.faint)
+		}),
+		ui.NewInput(ui.InputProps{Placeholder: empty, Value: value, OnChange: change}).Grow(1),
+	).Height(ui.Px(size.control + float64(GapXS))).Fluid().NoShrink()}
+}
+
+// Option is one of a few things to choose from.
+type Option struct{ Value, Label string }
+
+// Filters narrow a list down: one of them is on.
+func Filters(chosen string, options []Option, pick func(string)) Element {
+	return Element{group(chosen, options, true, pick).Wrap().NoShrink()}
+}
+
+// Pick is a list to choose one from, in the heading of a screen.
+func Pick(chosen string, options []Option, pick func(string)) Element {
+	wide := size.pick
+	if th.mono {
+		wide *= 1.25
+	}
+	return Element{choice(chosen, options, pick).Width(ui.Px(wide))}
+}
+
+// marked and unmarked put a sign before a value and take it off again. Nothing is
+// a value like any other here, such as "every kind", and the library takes no
+// empty one.
+func marked(value string) string { return "=" + value }
+
+func unmarked(value string) string { return strings.TrimPrefix(value, "=") }
+
+func choice(chosen string, options []Option, pick func(string)) ui.Element {
+	in := make([]ui.SelectOption, len(options))
+	for i, o := range options {
+		in[i] = ui.SelectOption{Value: marked(o.Value), Label: o.Label}
+	}
+	return ui.NewSelect(ui.SelectProps{Value: marked(chosen), Options: in, OnChange: func(v string) { pick(unmarked(v)) }})
+}
+
+// group is a row of values with one of them on. Pressing the one that is on asks
+// for it again, because the library would leave none of them on.
+func group(chosen string, options []Option, apart bool, pick func(string)) ui.Element {
+	in := make([]ui.Choice, len(options))
+	for i, o := range options {
+		in[i] = ui.Choice{Value: marked(o.Value), Text: o.Label}
+	}
+	return ui.NewToggleGroup(ui.ToggleGroupProps{Options: in, Values: []string{marked(chosen)}, Spaced: apart, Variant: ui.Outline, OnChange: func(on []string) {
+		if len(on) == 0 || on[0] == "" {
+			pick(chosen)
+			return
+		}
+		chosen = unmarked(on[0])
+		pick(chosen)
+	}})
+}

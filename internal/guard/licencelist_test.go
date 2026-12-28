@@ -119,7 +119,7 @@ func buildCommandLine(t *testing.T) string {
 // linkedModules is what one target actually links, asked of the compiler.
 func linkedModules(t *testing.T, target string) []string {
 	t.Helper()
-	cmd := exec.Command("go", "list", "-deps", "-f", "{{if .Module}}{{.Module.Path}}{{end}}", target)
+	cmd := exec.Command("go", "list", "-tags", buildTags(), "-deps", "-f", "{{if .Module}}{{.Module.Path}}{{end}}", target)
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=0")
 	out, err := cmd.Output()
 	if err != nil {

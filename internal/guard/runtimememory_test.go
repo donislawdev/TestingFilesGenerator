@@ -131,7 +131,7 @@ func TestTheCommandLineHoldsTheWholeRunToItsMemorySetting(t *testing.T) {
 //
 // What is held here is the order: the call that makes the process the
 // program's own is a statement of main, and it comes before the window opens.
-// gui.Run returns only when the window closes, so a call after it would leave
+// app.Run returns only when the window closes, so a call after it would leave
 // every run of the window to the runtime's default, and nothing else would turn
 // red - the window's runs that guards plan are planned in this test binary,
 // which is never the program's own. What the call does is the command line
@@ -156,14 +156,14 @@ func TestTheWindowSaysItsProcessIsItsOwnBeforeItOpens(t *testing.T) {
 			}
 		}
 		ast.Inspect(stmt, func(n ast.Node) bool {
-			if call, ok := n.(*ast.CallExpr); ok && opens < 0 && calledAs(call, "gui", "Run") {
+			if call, ok := n.(*ast.CallExpr); ok && opens < 0 && calledAs(call, "app", "Run") {
 				opens = i
 			}
 			return opens < 0
 		})
 	}
 	if opens < 0 {
-		t.Fatalf("the main in %s no longer calls gui.Run, so this guard cannot say what happens before the window opens. "+
+		t.Fatalf("the main in %s no longer calls app.Run, so this guard cannot say what happens before the window opens. "+
 			"Point it at the call that opens the window now", path)
 	}
 	if owns < 0 {
@@ -172,7 +172,7 @@ func TestTheWindowSaysItsProcessIsItsOwnBeforeItOpens(t *testing.T) {
 	}
 	if owns > opens {
 		t.Errorf("the main in %s calls engine.OwnProcess as statement %d, after the window opens at statement %d. "+
-			"gui.Run returns when the window closes, so no run of the window is held to its memory setting", path, owns+1, opens+1)
+			"app.Run returns when the window closes, so no run of the window is held to its memory setting", path, owns+1, opens+1)
 	}
 }
 

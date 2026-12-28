@@ -1,6 +1,6 @@
 //go:build windows
 
-package gui
+package chooser
 
 import (
 	"syscall"
@@ -14,8 +14,7 @@ const (
 	messageBoxSetForeground = 0x00010000
 )
 
-// sayInADialog puts title and body in a system dialog owned by no window,
-// for the one moment this program has something to say and no window to say
+// Alert puts title and body in a system dialog owned by no window, for the one moment this program has something to say and no window to say
 // it in. A binary built for the windows subsystem has no console either, so
 // without this the sentence goes nowhere a person looks.
 //
@@ -29,7 +28,7 @@ const (
 // not read: the sentence has already gone to standard error and the exit code
 // says the rest, so a session without a desktop loses the picture and nothing
 // else.
-func sayInADialog(title, body string) {
+func Alert(title, body string) {
 	messageBox := syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW")
 	caption, err := syscall.UTF16PtrFromString(title)
 	if err != nil {

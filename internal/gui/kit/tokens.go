@@ -1,0 +1,152 @@
+package kit
+
+import "math"
+
+// Every size, gap and corner of the window has its name here. A screen has none
+// of its own.
+
+// Gap is the room between two parts.
+type Gap float64
+
+const (
+	GapXS Gap = 4
+	GapS  Gap = 8
+	GapM  Gap = 12
+	GapL  Gap = 16
+	GapXL Gap = 24
+)
+
+// The room between a part and the edge of what it stands in.
+const (
+	edgeS       = 8
+	edgeL       = 16
+	edgeCard    = 20
+	edgeXL      = 24
+	edgeNoticeY = 14
+	edgeTable   = 6
+	edgeNothing = 60
+)
+
+const (
+	textRail    = 11.5
+	textCaption = 12
+	textBody    = 13.5
+	textStrong  = 15
+	textHead    = 18
+	textName    = 20
+	textTitle   = 26
+
+	weightText   = 400
+	weightLabel  = 500
+	weightStrong = 600
+	weightHead   = 650
+	weightSheet  = 700
+)
+
+const (
+	sizeIconSmall = 16
+	sizeIcon      = 18
+	sizeIconRail  = 22
+	sizeIconLarge = 24
+	sizeSpot      = 64
+	sizeSpotIcon  = 28
+	sizeLogo      = 38
+
+	// lane is the width a list keeps for its scroll bar. What stands over a list
+	// ends where its rows end, so the whole screen has one right edge.
+	lane       = 10
+	laneOfForm = 18
+
+	// widthTip is as wide as an explanation may be: about sixty letters in a line.
+	widthTip     = 340
+	widthNothing = 460
+	// gapOfColumns is the room between two columns of a table.
+	gapOfColumns = 24
+
+	// Below widthThree there is no room for a third column. From widthLarge the
+	// cards of a form stand beside each other.
+	widthThree = 1216
+	widthLarge = 1560
+)
+
+// The window. Below LeastWidth there is no room for a form with its set beside it.
+const (
+	LeastWidth  = 1080
+	LeastHeight = 640
+	FirstWidth  = 1360
+	FirstHeight = 860
+)
+
+// sizes are the tokens that grow with the text, so no word is ever cut because a
+// person reads larger letters.
+type sizes struct {
+	widths
+	heights
+}
+
+type widths struct{ nav, set, side, label, field, number, pick float64 }
+
+type heights struct{ control, place, part, bar, row, fold, mark, tile, file, tab float64 }
+
+// sizesFor are those tokens for a size of the text, where 1 is 100%.
+func sizesFor(text float64) sizes {
+	n := func(at100 float64) float64 { return math.Round(at100 * text) }
+	return sizes{
+		widths{nav: n(88), set: n(236), side: n(290), label: n(172), field: n(440), number: n(112), pick: n(280)},
+		heights{control: n(36), place: n(58), part: n(60), bar: n(80), row: n(40), fold: n(44), mark: n(52), tile: n(74), file: n(36), tab: n(34)},
+	}
+}
+
+// The look of the program: one theme and one size of the text, as there is one
+// person in front of it. They belong to the thread of the window, and Wear is
+// the only one that changes them.
+var (
+	textScale = 1.0
+	size      = sizesFor(1)
+	th        = themes[0]
+)
+
+// Wear changes the look. The window has to be built again after it.
+func Wear(t *Theme, text float64) {
+	th, textScale, size = t, text, sizesFor(text)
+	clear(fitted)
+	clear(pictures)
+}
+
+// Worn is the theme the program wears now.
+func Worn() *Theme { return th }
+
+// down is how far under the top edge of a row a line of text stands. mid is the
+// same for a picture that does not grow with the text and stays level with it.
+func down(at float64) float64      { return at * textScale }
+func mid(at, high float64) float64 { return (at+high/2)*textScale - high/2 }
+
+// Room is how much of the window there is to use. The layout changes at these
+// steps and nowhere else.
+type Room int
+
+const (
+	// Tight is less than the smallest window at 100%: a small window with large
+	// text in it.
+	Tight Room = iota
+	Small
+	Usual
+	Large
+)
+
+// RoomFor is the room in a window of a width. What counts is how much fits, so
+// larger text is the same as a narrower window and needs no layout of its own.
+func RoomFor(width float64) Room {
+	switch fits := width / textScale; {
+	case fits < LeastWidth:
+		return Tight
+	case fits < widthThree:
+		return Small
+	case fits < widthLarge:
+		return Usual
+	}
+	return Large
+}
+
+// corner is a corner of a small thing, never rounder than the cards of the theme.
+func corner(r float64) float64 { return math.Min(r, th.corner) }

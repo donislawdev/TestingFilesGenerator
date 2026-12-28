@@ -138,12 +138,16 @@ func merge(into, found map[string]string, goos string) error {
 	return nil
 }
 
-// linkedOn asks one system. CGO is on because with it off the toolkit hides
-// behind build constraints and the window lists as the stub that has no window.
+// linkedOn asks one system, with the tags the binaries are built with. CGO is on
+// because the window's library is behind it on macOS.
 func linkedOn(target, goos string) (map[string]string, map[string]bool, error) {
+	tags, err := os.ReadFile(".github/build-tags")
+	if err != nil {
+		return nil, nil, fmt.Errorf("reading the tags every binary is built with: %w", err)
+	}
 	//nolint:gosec // the command is the go tool and the target is one of the
 	// two literals in describeBinaries - nothing here comes from outside.
-	cmd := exec.Command("go", "list", "-deps", "-f",
+	cmd := exec.Command("go", "list", "-tags", strings.TrimSpace(string(tags)), "-deps", "-f",
 		"{{if .Module}}{{.Module.Path}}@{{.Module.Version}}|{{.ImportPath}}{{end}}", target)
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=1", "GOOS="+goos)
 	cmd.Stderr = os.Stderr

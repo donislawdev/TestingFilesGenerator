@@ -1,0 +1,56 @@
+package screens
+
+import (
+	"slices"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
+)
+
+const (
+	mostParts = 6
+	listParts = "parts"
+	listWhole = "whole"
+)
+
+// column is the set on the left of the form, and what holds for all of it.
+type column struct {
+	c    *create
+	slot *kit.Slot
+}
+
+func newColumn(c *create) *column {
+	l := &column{c: c}
+	l.slot = c.app.on.Slot(l.element)
+	return l
+}
+
+func (l *column) element() kit.Element {
+	c := l.c
+	return kit.SetColumn(
+		kit.InSetColumn(kit.Title(words.SetHeading)),
+		kit.Items(listParts, kit.Parts, len(c.set.Parts), mostParts, l.row, func(at int) {
+			if at != c.part {
+				c.open(at)
+			}
+		}),
+		kit.InSetColumn(kit.Button(kit.Press{Word: words.AddFormat, Do: c.add}).Wide()),
+		kit.InSetColumn(kit.Line()),
+		kit.InSetColumn(kit.Title(words.WholeHeading)),
+		kit.Items(listWhole, kit.Marks, 1, 1, func(int) kit.Item {
+			return kit.Item{Icon: "settings", Title: words.WholeTitle, Note: words.WholeNote, Opens: true,
+				Chosen: c.part == whole, Wrong: c.wrong.InWhole()}
+		}, func(int) { c.open(whole) }),
+	)
+}
+
+func (l *column) row(at int) kit.Item {
+	c := l.c
+	row := kit.Item{Sheet: sheetOf(catalog.Of(c.set.Parts[at].Format)), Title: c.set.Title(at), Note: c.set.Note(at),
+		Chosen: at == c.part, Wrong: slices.Contains(c.wrong.Parts, at)}
+	if row.Wrong {
+		row.Note = words.NeedsLook
+	}
+	return row
+}

@@ -126,6 +126,7 @@ func Carried(info *debug.BuildInfo) []Item {
 		}
 		items = append(items, moduleItem(dep.Path, dep.Version, reviewed))
 	}
+	items = append(items, partItems(linked)...)
 	items = append(items, embeddedItems(linked, carrying)...)
 
 	sort.SliceStable(items, func(i, j int) bool {
@@ -152,9 +153,12 @@ func Carried(info *debug.BuildInfo) []Item {
 // asked in a binary that has them. The versions also stand in
 // THIRD-PARTY-NOTICES.md, held to the build by a guard of their own.
 func Reviewed() []Item {
-	items := make([]Item, 0, len(modules)+len(assets)+len(companions))
+	items := make([]Item, 0, len(modules)+len(parts)+len(assets)+len(companions))
 	for _, m := range modules {
 		items = append(items, Item{Name: displayName(m.Path), SPDX: m.SPDX, Copyright: m.Copyright})
+	}
+	for _, p := range parts {
+		items = append(items, Item{Name: p.Name, SPDX: p.SPDX, Copyright: p.Copyright})
 	}
 	for _, a := range assets {
 		items = append(items, Item{Name: a.Name, SPDX: a.SPDX, Copyright: a.Copyright, Embedded: true})

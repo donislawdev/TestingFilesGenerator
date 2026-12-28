@@ -59,12 +59,124 @@ var interfaceFields = map[string]bool{
 // marshalling are the two ways onto the interface thread.
 var marshalling = map[string]bool{"Do": true, "DoAndWait": true}
 
+// A threadRule is what the rule above comes to for one window. There are two
+// since 2026-12-28, when the window was made anew with another library: that one
+// has its own way across and its own calls that change the screen.
+type threadRule struct {
+	// covers says which packages the rule is about.
+	covers func(rel string) bool
+	// across reports whether a call is the way onto the thread.
+	across func(sel *ast.SelectorExpr) bool
+	// calls and writes report whether a method, or writing a field, changes what
+	// is on the screen.
+	calls  func(name string) bool
+	writes func(field string) bool
+	// say is what a red guard tells.
+	say string
+}
+
+// newWindow are the packages of the window that is made with FluidUI.
+var newWindow = map[string]bool{
+	"internal/gui/app": true, "internal/gui/hand": true, "internal/gui/host": true,
+	"internal/gui/kit": true, "internal/gui/screens": true,
+}
+
+var fyneRule = threadRule{
+	covers: func(rel string) bool { return strings.HasPrefix(rel, "internal/gui") && !newWindow[rel] },
+	across: isMarshalling,
+	calls:  func(name string) bool { return interfaceCalls[name] },
+	writes: func(field string) bool { return interfaceFields[field] },
+	say: "Fyne 2.8 warns about this at every start and the next major release stops tolerating it. " +
+		"Neither -race nor the test driver can see it, which is why this is read rather than run - " +
+		"measured 2026-08-05, see O63. Wrap the change in fyne.Do(func() { ... }).",
+}
+
+// postRule is the rule of the new window. The calls it forbids beside the thread
+// are every method of a part of the window or of a screen, read from the code, so
+// a method written tomorrow is on the list tomorrow. Writing any field is the
+// same crossing, because all of a screen belongs to the thread.
+func postRule(t *testing.T) threadRule {
+	t.Helper()
+	names := map[string]bool{"ToTop": true, "Wear": true}
+	for _, p := range packages(t) {
+		if p.rel != "internal/gui/kit" && p.rel != "internal/gui/screens" {
+			continue
+		}
+		for _, path := range p.files {
+			for _, decl := range parsedFile(t, path).Decls {
+				if fn, ok := decl.(*ast.FuncDecl); ok && fn.Recv != nil {
+					names[fn.Name.Name] = true
+				}
+			}
+		}
+	}
+	delete(names, "Post")
+	if len(names) < 100 {
+		t.Fatalf("only %d methods of the window were found, so the rule would forbid next to nothing", len(names))
+	}
+	return threadRule{
+		covers: func(rel string) bool { return newWindow[rel] },
+		across: func(sel *ast.SelectorExpr) bool { return sel.Sel.Name == "Post" },
+		calls:  func(name string) bool { return names[name] },
+		writes: func(string) bool { return true },
+		say: "All of the window belongs to one thread, and the library takes no locks. " +
+			"Hand the change over with Surface.Post(func() { ... }).",
+	}
+}
+
+func parsedFile(t *testing.T, path string) *ast.File {
+	t.Helper()
+	file, err := parser.ParseFile(token.NewFileSet(), path, nil, 0)
+	if err != nil {
+		t.Fatalf("parsing %s: %v", path, err)
+	}
+	return file
+}
+
 func TestTheWindowIsOnlyTouchedFromTheInterfaceThread(t *testing.T) {
+	for name, rule := range map[string]threadRule{"the old window": fyneRule, "the new window": postRule(t)} {
+		t.Run(name, func(t *testing.T) { rule.check(t) })
+	}
+}
+
+// The rule of the new window is asked about code that breaks it in each of the
+// ways there are, and about the way that is right.
+func TestTheRuleOfTheWindowsThreadSeesWhatItForbids(t *testing.T) {
+	rule := postRule(t)
+	for body, wrong := range map[string]int{
+		`go func() { s.slot.Fill() }()`:                                             1,
+		`go func() { s.number = 4 }()`:                                              1,
+		`go func() { helper() }()`:                                                  1,
+		`time.AfterFunc(d, func() { s.on.Rebuild() })`:                              1,
+		`frame.OnWindowEvent(e, func(*E) { s.on.Fit(1, 2) })`:                       1,
+		`s.asked.Ask(func(ctx C) func() { s.on.Say("x"); return func() {} })`:       1,
+		`s.asked.Ask(func(ctx C) func() { return func() { s.slot.Fill() } })`:       0,
+		`go func() { n := work(); s.on.Post(func() { s.number = n; helper() }) }()`: 0,
+		`s.slot.Fill()`:          0,
+		`go func() { asks() }()`: 0,
+	} {
+		fset := token.NewFileSet()
+		file, err := parser.ParseFile(fset, "planted.go", "package p\nfunc f(s *S) { "+body+" }\nfunc helper() { slot.Swap() }\nfunc asks() { on.Post(func() { slot.Swap() }) }\n", 0)
+		if err != nil {
+			t.Fatalf("the planted code does not parse: %v\n%s", err, body)
+		}
+		touches := rule.touchers([]*ast.File{file})
+		got := 0
+		for _, off := range rule.offThreadBodies(file) {
+			got += len(rule.crossings(fset, "planted.go", off, touches))
+		}
+		if got != wrong {
+			t.Errorf("%d crossing(s) seen where %d were planted: %s", got, wrong, body)
+		}
+	}
+}
+
+func (rule threadRule) check(t *testing.T) {
 	var found []string
 	bodies := 0
 
 	for _, p := range packages(t) {
-		if !strings.HasPrefix(p.rel, "internal/gui") {
+		if !rule.covers(p.rel) {
 			continue
 		}
 		for _, path := range p.files {
@@ -74,11 +186,11 @@ func TestTheWindowIsOnlyTouchedFromTheInterfaceThread(t *testing.T) {
 				t.Fatalf("parsing %s: %v", path, err)
 			}
 			rel := relative(t, path)
-			touches := interfaceTouchers(file)
+			touches := rule.touchers([]*ast.File{file})
 
-			for _, body := range offThreadBodies(file) {
+			for _, body := range rule.offThreadBodies(file) {
 				bodies++
-				found = append(found, crossings(fset, rel, body, touches)...)
+				found = append(found, rule.crossings(fset, rel, body, touches)...)
 			}
 		}
 	}
@@ -93,13 +205,10 @@ func TestTheWindowIsOnlyTouchedFromTheInterfaceThread(t *testing.T) {
 
 	if len(found) > 0 {
 		sort.Strings(found)
-		t.Errorf("%d place(s) in the window change the screen from a worker without going through fyne.Do:\n  %s\n\n"+
-			"Fyne 2.8 warns about this at every start and the next major release stops tolerating it. "+
-			"Neither -race nor the test driver can see it, which is why this is read rather than run - "+
-			"measured 2026-08-05, see O63. Wrap the change in fyne.Do(func() { ... }).",
-			len(found), strings.Join(found, "\n  "))
+		t.Errorf("%d place(s) change the screen from a worker without handing the change to the thread of the window:\n  %s\n\n%s",
+			len(found), strings.Join(found, "\n  "), rule.say)
 	}
-	t.Logf("%d off thread body(s) examined, every screen change inside fyne.Do", bodies)
+	t.Logf("%d off thread body(s) examined, every screen change handed over", bodies)
 }
 
 func relative(t *testing.T, path string) string {
@@ -111,25 +220,33 @@ func relative(t *testing.T, path string) string {
 	return filepath.ToSlash(rel)
 }
 
-// interfaceTouchers is every function in a file that reaches the screen, whether
+// touchers is every function of these files that reaches the screen, whether
 // it does so itself or through another one of ours.
 //
 // Worked out to a fixed point rather than one level deep, because one level is
 // bypassed by writing a helper. A worker calling runFinished, which calls
 // setRunning, which disables a button, is the same crossing three names further
 // away.
-func interfaceTouchers(file *ast.File) map[string]bool {
+func (rule threadRule) touchers(files []*ast.File) map[string]bool {
 	direct := map[string]bool{}
 	calls := map[string][]string{}
 
-	for _, decl := range file.Decls {
+	var decls []ast.Decl
+	for _, file := range files {
+		decls = append(decls, file.Decls...)
+	}
+	for _, decl := range decls {
 		fn, ok := decl.(*ast.FuncDecl)
 		if !ok || fn.Body == nil {
 			continue
 		}
 		name := fn.Name.Name
+		over := rule.allHandedOver(fn.Body)
 		ast.Inspect(fn.Body, func(n ast.Node) bool {
-			if touchesInterface(n) {
+			if n == nil || over[n] {
+				return true
+			}
+			if rule.touches(n) {
 				direct[name] = true
 			}
 			if call, ok := n.(*ast.CallExpr); ok {
@@ -162,15 +279,15 @@ func interfaceTouchers(file *ast.File) map[string]bool {
 	return direct
 }
 
-// touchesInterface reports whether one node changes what is on screen.
-func touchesInterface(n ast.Node) bool {
+// touches reports whether one node changes what is on screen.
+func (rule threadRule) touches(n ast.Node) bool {
 	switch v := n.(type) {
 	case *ast.CallExpr:
 		sel, ok := v.Fun.(*ast.SelectorExpr)
-		return ok && interfaceCalls[sel.Sel.Name] && !isMarshalling(sel)
+		return ok && rule.calls(sel.Sel.Name) && !rule.across(sel)
 	case *ast.AssignStmt:
 		for _, lhs := range v.Lhs {
-			if sel, ok := lhs.(*ast.SelectorExpr); ok && interfaceFields[sel.Sel.Name] {
+			if sel, ok := lhs.(*ast.SelectorExpr); ok && rule.writes(sel.Sel.Name) {
 				return true
 			}
 		}
@@ -185,16 +302,28 @@ func isMarshalling(sel *ast.SelectorExpr) bool {
 	return ok && id.Name == "fyne" && marshalling[sel.Sel.Name]
 }
 
+// calledBeside are the calls that run what they are given beside the thread of
+// the window: a timer, the system telling the frame something, and Ask of
+// jobs.Latest, which runs the question and hands the answer back itself.
+var calledBeside = map[string]bool{"AfterFunc": true, "OnWindowEvent": true, "RegisterHook": true, "Ask": true}
+
 // offThreadBodies are the function bodies that do not run on the interface
-// thread: the body of a goroutine, and the callback the engine reports progress
-// through, which it calls from the goroutine doing the writing.
-func offThreadBodies(file *ast.File) []*ast.BlockStmt {
+// thread: the body of a goroutine, what a call of the list above is given, and
+// the callback the engine reports progress through, which it calls from the
+// goroutine doing the writing.
+func (rule threadRule) offThreadBodies(file *ast.File) []*ast.BlockStmt {
 	var out []*ast.BlockStmt
 	ast.Inspect(file, func(n ast.Node) bool {
 		switch v := n.(type) {
 		case *ast.GoStmt:
 			if lit, ok := v.Call.Fun.(*ast.FuncLit); ok {
 				out = append(out, lit.Body)
+			}
+		case *ast.CallExpr:
+			if sel, ok := v.Fun.(*ast.SelectorExpr); ok && calledBeside[sel.Sel.Name] && len(v.Args) > 0 {
+				if lit, ok := v.Args[len(v.Args)-1].(*ast.FuncLit); ok {
+					out = append(out, lit.Body)
+				}
 			}
 		case *ast.AssignStmt:
 			for i, lhs := range v.Lhs {
@@ -213,31 +342,11 @@ func offThreadBodies(file *ast.File) []*ast.BlockStmt {
 }
 
 // crossings walks one off thread body and reports every change to the screen
-// that is not inside a fyne.Do closure.
-func crossings(fset *token.FileSet, rel string, body *ast.BlockStmt, touches map[string]bool) []string {
+// that is not handed over.
+func (rule threadRule) crossings(fset *token.FileSet, rel string, body *ast.BlockStmt, touches map[string]bool) []string {
 	var out []string
 
-	// The closures that are on the interface thread, so what is inside them is
-	// allowed. Collected first, because a walk meets the inner nodes before it
-	// can know which closure they sit in.
-	safe := map[ast.Node]bool{}
-	ast.Inspect(body, func(n ast.Node) bool {
-		call, ok := n.(*ast.CallExpr)
-		if !ok {
-			return true
-		}
-		sel, ok := call.Fun.(*ast.SelectorExpr)
-		if !ok || !isMarshalling(sel) || len(call.Args) == 0 {
-			return true
-		}
-		if lit, ok := call.Args[0].(*ast.FuncLit); ok {
-			ast.Inspect(lit.Body, func(inner ast.Node) bool {
-				safe[inner] = true
-				return true
-			})
-		}
-		return true
-	})
+	safe := rule.allHandedOver(body)
 
 	ast.Inspect(body, func(n ast.Node) bool {
 		if n == nil || safe[n] {
@@ -245,8 +354,8 @@ func crossings(fset *token.FileSet, rel string, body *ast.BlockStmt, touches map
 		}
 		what := ""
 		switch {
-		case touchesInterface(n):
-			what = "changes a widget"
+		case rule.touches(n):
+			what = "changes the screen"
 		default:
 			call, ok := n.(*ast.CallExpr)
 			if !ok {
@@ -256,12 +365,49 @@ func crossings(fset *token.FileSet, rel string, body *ast.BlockStmt, touches map
 			if name == "" || !touches[name] {
 				return true
 			}
-			what = "calls " + name + ", which changes a widget"
+			what = "calls " + name + ", which changes the screen"
 		}
 		out = append(out, fmt.Sprintf("%s:%d %s", rel, fset.Position(n.Pos()).Line, what))
 		return true
 	})
 	return out
+}
+
+// allHandedOver is everything in the closures that run on the interface thread,
+// so what is inside them is allowed. Collected first, because a walk meets the
+// inner nodes before it can know which closure they sit in.
+func (rule threadRule) allHandedOver(body *ast.BlockStmt) map[ast.Node]bool {
+	safe := map[ast.Node]bool{}
+	ast.Inspect(body, func(n ast.Node) bool {
+		if over := rule.handedOver(n); over != nil {
+			ast.Inspect(over, func(inner ast.Node) bool {
+				safe[inner] = true
+				return true
+			})
+		}
+		return true
+	})
+	return safe
+}
+
+// handedOver is the body that runs on the thread of the window: what the way
+// across is given, and a function that is the answer of jobs.Latest.
+func (rule threadRule) handedOver(n ast.Node) *ast.BlockStmt {
+	var given ast.Expr
+	switch v := n.(type) {
+	case *ast.CallExpr:
+		if sel, ok := v.Fun.(*ast.SelectorExpr); ok && rule.across(sel) && len(v.Args) > 0 {
+			given = v.Args[0]
+		}
+	case *ast.ReturnStmt:
+		if len(v.Results) == 1 {
+			given = v.Results[0]
+		}
+	}
+	if lit, ok := given.(*ast.FuncLit); ok {
+		return lit.Body
+	}
+	return nil
 }
 
 func calledName(call *ast.CallExpr) string {

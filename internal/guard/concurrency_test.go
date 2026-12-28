@@ -111,7 +111,14 @@ var mayBeConcurrent = map[string]string{
 	// the new window the owner accepted that day.
 	"internal/front/jobs/queue.go":  "a run happens beside the screen, one at a time, and closing waits for it",
 	"internal/front/jobs/latest.go": "what the settings would make is worked out beside the typing, one question at a time",
-	"internal/gui/window/run.go":    "the run happens beside the window, and closing the window waits for it",
+	// The new window, since 2026-12-28. Each hands its answer back through the
+	// thread of the surface, and what they share is a flag that is read whole.
+	"internal/gui/host/desk.go":   "a browser, a file manager, the clipboard and a chooser of the system are asked beside the window, so one that does not answer cannot freeze it",
+	"internal/gui/host/host.go":   "what the system asks before it closes the window is answered on the system's thread, from a flag the screen sets",
+	"internal/gui/host/look.go":   "the window is made larger or smaller beside its own thread, which the system asks again while it does it",
+	"internal/gui/screens/app.go": "closing the window waits for the work beside the window, and memory is given back once it has been left alone",
+	"internal/gui/screens/bar.go": "where tfg is gets asked beside the window, so a folder on PATH that does not answer cannot freeze it",
+	"internal/gui/window/run.go":  "the run happens beside the window, and closing the window waits for it",
 	// The handle on one piece of work beside the window, out of run.go and
 	// tools.go on 2026-11-03 when Cancel stopped waiting (O262, the owner's
 	// decision that day). It holds the first lock in the window, and the lock

@@ -1,0 +1,206 @@
+// Package screens is what the window shows: where a person can be, what stands
+// there, and what a press comes to.
+//
+// A screen reads the state in internal/front, puts parts of internal/gui/kit
+// together and hands presses back to that state. It decides nothing about files
+// itself, and it draws nothing itself.
+package screens
+
+import (
+	"runtime/debug"
+	"time"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/jobs"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/results"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/icon"
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
+)
+
+// System is what the window asks the computer for.
+type System interface {
+	// Open hands an address to the browser. The program connects to nothing.
+	Open(url string)
+	// Show opens a folder in the file manager, or the folder of a file with the
+	// file marked.
+	Show(path string, file bool)
+	Copy(text string, copied func())
+	AskFolder(title, yes, from string, chosen func(string))
+	// Busy says whether closing the window now would stop something.
+	Busy(on bool)
+	Close()
+}
+
+// App is the program behind the window. All of it belongs to the window's
+// thread.
+type App struct {
+	on    *kit.Surface
+	sys   System
+	queue *jobs.Queue
+	at    string
+	here  *kit.Slot
+	rail  kit.Rail
+
+	create *create
+	found  *found
+	// spare gives memory back once the window has been left alone.
+	spare *time.Timer
+}
+
+// New is the program at its first screen. folder is where the files go until
+// somebody says otherwise.
+func New(folder string) *App {
+	a := &App{at: words.PlaceCreate}
+	a.on = kit.NewSurface(func() kit.Element { return kit.Frame(a.marks(), a.here.Tall()) })
+	a.here = a.on.Slot(a.screen)
+	a.queue = jobs.New(a.on.Post, a.moved)
+	a.create, a.found = newCreate(a, state.NewSet(folder)), newFound(a)
+	a.rail = kit.Rail{Logo: kit.Logo(icon.PNG), Here: func() string { return a.at }, Busy: a.busy,
+		Upper: []kit.Place{
+			{Icon: "document-create", Name: words.PlaceCreate, Tip: words.TipCreate, Keys: "Ctrl+1", Go: a.goTo(words.PlaceCreate)},
+			{Icon: "history", Name: words.PlaceResults, Tip: words.TipResults, Keys: "Ctrl+2", Go: a.goTo(words.PlaceResults)},
+		},
+		Lower: []kit.Place{
+			{Icon: "heart", Name: words.PlaceDonate, Tip: text.DetailDonate(), Red: true, Go: func() { a.sys.Open(text.SupportURL) }},
+			{Icon: "github", Name: words.PlaceGitHub, Tip: text.DetailGitHub(), Go: func() { a.sys.Open(text.RepositoryURL) }},
+		},
+	}
+	a.on.Marks(len(a.rail.Upper) + len(a.rail.Lower))
+	a.on.Changed = a.settle
+	return a
+}
+
+// Use gives the program the computer it runs on.
+func (a *App) Use(sys System) { a.sys = sys }
+
+// Surface is what the window draws.
+func (a *App) Surface() *kit.Surface { return a.on }
+
+func (a *App) marks() kit.Rail {
+	r := a.rail
+	if a.on.Low() {
+		// Every screen keeps its place, and the pages in the browser give way.
+		r.Lower = nil
+	}
+	return r
+}
+
+func (a *App) screen() kit.Element {
+	if a.at == words.PlaceResults {
+		return a.found.screen()
+	}
+	return a.create.screen()
+}
+
+// Go opens a screen. The one before it is let go of, and what a person typed
+// there is in the state behind it.
+func (a *App) Go(place string) {
+	a.at = place
+	a.here.Swap()
+	a.settle()
+}
+
+func (a *App) goTo(place string) func() { return func() { a.Go(place) } }
+
+// again builds the open screen once more, for a change that moves its parts.
+func (a *App) again() { a.here.Fill() }
+
+// Keys are the presses that work on every screen.
+func (a *App) Keys() []Key {
+	return []Key{
+		{"Ctrl+1", a.goTo(words.PlaceCreate)},
+		{"Ctrl+2", a.goTo(words.PlaceResults)},
+		{keyCreate, a.create.bar.start},
+		{keyPreview, a.create.outlook.show},
+		{keyCopy, a.create.bar.copy},
+		{keyStop, a.stop},
+	}
+}
+
+// Key is one press and what it does.
+type Key struct {
+	Keys string
+	Do   func()
+}
+
+const (
+	keyCreate  = "Ctrl+Enter"
+	keyPreview = "Ctrl+P"
+	keyCopy    = "Ctrl+Shift+C"
+	keyStop    = "Escape"
+)
+
+// ---- work
+
+// moved hears of every job that began, went on or ended.
+func (a *App) moved(j *jobs.Job) {
+	now := a.queue.Now()
+	a.sys.Busy(now != nil)
+	if j.State == jobs.Ended {
+		a.ended(j)
+	}
+	a.create.bar.moved(j)
+	a.found.moved(j)
+	if now == nil {
+		a.settle()
+	}
+}
+
+func (a *App) ended(j *jobs.Job) {
+	switch out := j.Outcome.(type) {
+	case *results.Run:
+		a.found.take(out)
+		a.on.Say(headline(out))
+	case *results.Removal:
+		a.found.removed(out)
+		a.create.bar.removed(out.Run)
+	}
+}
+
+// busy is the thin bar under a place of the rail.
+func (a *App) busy() (string, float64) {
+	now := a.queue.Now()
+	if now == nil {
+		return "", 0
+	}
+	return words.PlaceResults, max(0.02, now.Progress.Share())
+}
+
+func (a *App) stop() {
+	if now := a.queue.Now(); now != nil {
+		a.queue.Stop(now)
+	}
+}
+
+// AskToClose is what closing the window comes to while something runs.
+func (a *App) AskToClose() {
+	a.on.Ask(kit.Ask{Title: words.CloseAsk, Body: words.CloseBody, Yes: words.CloseYes, No: words.CloseNo, Do: a.close})
+}
+
+// close stops the work and waits for it beside the window, so the file that is
+// being written is whole or gone and the manifest lists what is there.
+func (a *App) close() {
+	wait := a.queue.Close()
+	go func() {
+		wait()
+		a.on.Post(a.sys.Close)
+	}()
+}
+
+// ---- memory
+
+// spareAfter is how long the window is left alone before what it does not need
+// is given back to the system.
+const spareAfter = 1500 * time.Millisecond
+
+// settle gives back the memory a screen took to build. A screen is let go of when
+// another one opens, but Go keeps the room it had for the next one, and a window
+// that stands open all day has no next one.
+func (a *App) settle() {
+	if a.spare != nil {
+		a.spare.Stop()
+	}
+	a.spare = time.AfterFunc(spareAfter, debug.FreeOSMemory)
+}

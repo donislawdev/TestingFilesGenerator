@@ -247,6 +247,7 @@ const (
 func TestTheWindowSaysNothingItDoesNotSayFromTheTextPackage(t *testing.T) {
 	root := repoRoot(t)
 	gui := filepath.Join(root, "internal", "gui")
+	names := notWordsOfTheWindow(t)
 
 	checked, files := 0, 0
 	// The import paths of the file being read, which are strings and are not
@@ -257,15 +258,10 @@ func TestTheWindowSaysNothingItDoesNotSayFromTheTextPackage(t *testing.T) {
 			return err
 		}
 		// The one package allowed to hold the words is the one whose whole
-		// purpose is holding them.
-		if strings.Contains(filepath.ToSlash(path), "/gui/text/") {
-			return nil
-		}
-		// And the catalogue of parts, whose captions are English for whoever
-		// builds the window and reach nobody else: it opens with --catalogue
-		// and is on no tab. Decision of the owner, 2026-09-15, written at the
-		// top of that package.
-		if strings.Contains(filepath.ToSlash(path), "/gui/catalogue/") {
+		// purpose is holding them. And the catalogues of parts, whose captions are
+		// English for whoever builds the window and reach nobody else: each opens
+		// with --catalogue and is on no tab. Decision of the owner, 2026-09-15.
+		if saysNothing(path) {
 			return nil
 		}
 		files++
@@ -295,6 +291,9 @@ func TestTheWindowSaysNothingItDoesNotSayFromTheTextPackage(t *testing.T) {
 			}
 			checked++
 			if _, excused := notWords[lit.Value]; excused || lit.Value == `""` {
+				return true
+			}
+			if _, excused := names[lit.Value]; excused || aKey.MatchString(strings.Trim(lit.Value, `"`)) {
 				return true
 			}
 			// A registered format id is a contract key rather than a word.

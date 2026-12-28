@@ -129,7 +129,7 @@ func TestTheRegistryAndTheNoticesAgreeOnEveryLicence(t *testing.T) {
 				path, licence, want)
 		}
 	}
-	if compared < 20 {
+	if compared < 15 {
 		t.Fatalf("only %d row(s) were compared, so this guard would pass on an empty table", compared)
 	}
 	t.Logf("%d licence(s) agree between the notices table and internal/legal", compared)

@@ -40,112 +40,22 @@ func TestALibraryIsOnlyLoadedLazilyWhenTheSystemAlreadyHasIt(t *testing.T) {
 	// from boot, so the search order is never consulted for them. Measured
 	// rather than remembered: the KnownDLLs registry key on 2026-09-06.
 	knownDLLs := map[string]string{
-		"kernel32.dll": "a KnownDLL, always already mapped - free space asks it for GetDiskFreeSpaceExW",
-		"user32.dll": "a KnownDLL, measured in the registry on 2026-09-16 among the same thirty seven - " +
-			"the window binary asks it for MessageBoxW when the toolkit could not open a window (O218)",
+		"kernel32.dll": "a KnownDLL, always already mapped - free space asks it for GetDiskFreeSpaceExW, and " +
+			"internal/gui/onlysystem for the rule that keeps every other library where the system has it",
 		"ole32.dll": "a KnownDLL, measured in the registry on 2026-12-14 - the window binary asks it for COM, " +
 			"which the dialog of File Explorer is made through (internal/gui/chooser)",
 		"shell32.dll": "a KnownDLL, measured in the registry on 2026-12-14 as SHELL32.dll - the window binary " +
-			"asks it for the item that names the folder the dialog of File Explorer opens in",
+			"asks it for the item that names the folder the dialog of File Explorer opens in, and to show a folder",
+		"user32.dll": "a KnownDLL, measured in the registry on 2026-09-16 - the window binary asks it for the " +
+			"dialog that says why there is no window (internal/gui/chooser)",
 	}
 
-	// Where a load may name something this cannot read, which call, where
-	// the path has to come from, and why: librariesLoadedByPath in
-	// notelemetry_test.go, one declaration for the two guards that ask
-	// about the same two calls - this one about the search order, that one
-	// about a way out. A path worked out at run time is the SAFE form when
-	// it is absolute and comes from the system or from under the executable,
-	// and the dangerous one when it comes from anywhere else. A list of
-	// names cannot tell those apart, so the entry names the file AND the
-	// function the path has to be answered by - and a computed path answered
-	// by anything else in that file is refused below, not forgiven as "the
-	// one" load. An outside review of #109 pointed out that the count alone
-	// would have forgiven a bare name worked out in place.
-	root := repoRoot(t)
+	// Asked of what the two binaries link, as the guard of a way out asks it.
 	used := map[string]bool{}
-	// How many call sites make the approved load, per registered file. One
-	// each: the entry forgives the call it names and not a second one added
-	// beside it - an outside review of #109 pointed out that a registered
-	// file could otherwise grow any number of computed loads unnoticed.
-	viaPath := map[string]int{}
-
-	err := filepath.WalkDir(filepath.Join(root, "internal"), func(path string, d fs.DirEntry, walkErr error) error {
-		if walkErr != nil {
-			return walkErr
+	for _, p := range shippedSource(t) {
+		for _, path := range p.files {
+			libraryLoads(t, p.rel+"/"+filepath.Base(path), path, knownDLLs, used)
 		}
-		rel := filepath.ToSlash(strings.TrimPrefix(path, root+string(filepath.Separator)))
-		if d.IsDir() {
-			if rel == "internal/guard" {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
-			return nil
-		}
-
-		fset := token.NewFileSet()
-		file, perr := parser.ParseFile(fset, path, nil, 0)
-		if perr != nil {
-			return perr
-		}
-		// Declaration by declaration, so that a call knows the function it
-		// sits in - where its argument was bound, which boundTo reads.
-		for _, decl := range file.Decls {
-			fn, _ := decl.(*ast.FuncDecl)
-			ast.Inspect(decl, func(n ast.Node) bool {
-				call, ok := n.(*ast.CallExpr)
-				if !ok {
-					return true
-				}
-				sel, ok := call.Fun.(*ast.SelectorExpr)
-				if !ok {
-					return true
-				}
-				if pkg, ok := sel.X.(*ast.Ident); !ok || pkg.Name != "syscall" {
-					return true
-				}
-				switch sel.Sel.Name {
-				case "NewLazyDLL", "LoadDLL", "LoadLibrary":
-				default:
-					return true
-				}
-				name := loadedName(call)
-				where := fset.Position(call.Pos()).Line
-				if name == "" {
-					spelled, from := spelledCall(call), firstArgumentSource(call, fn)
-					op, granted := librariesLoadedByPath[rel]
-					if !granted || !op.forgives(telemetryFinding{call: spelled, from: from}) {
-						t.Errorf("%s:%d makes %s of %s, a library under a name this guard cannot read.\n"+
-							"A load whose argument is worked out at run time is safe when the path is "+
-							"absolute and comes from the system or from under the executable, and unsafe "+
-							"when it comes from anywhere else - and nothing here can tell those apart from "+
-							"the call. The entry for a file in librariesLoadedByPath (notelemetry_test.go) "+
-							"names the call and the function the path has to be answered by. Name this one "+
-							"there with the reason, or name a KnownDLL.", rel, where, spelled, describeSource(from))
-						return true
-					}
-					viaPath[rel]++
-					return true
-				}
-				if _, known := knownDLLs[name]; !known {
-					t.Errorf("%s:%d loads %q with syscall.%s.\n"+
-						"That goes through the standard search order, which has included the directory "+
-						"the program was started from, and only a KnownDLL is immune because it is "+
-						"already mapped. syscall has no System variant of this call - measured 2026-09-06 - "+
-						"so a library that is not on the list above needs a deliberate answer rather than "+
-						"this form: an absolute path, or golang.org/x/sys/windows with the owner's yes "+
-						"under untouchable rule 11.", rel, where, name, sel.Sel.Name)
-					return true
-				}
-				used[name] = true
-				return true
-			})
-		}
-		return nil
-	})
-	if err != nil {
-		t.Fatalf("walking internal: %v", err)
 	}
 
 	if len(used) == 0 {
@@ -159,19 +69,51 @@ func TestALibraryIsOnlyLoadedLazilyWhenTheSystemAlreadyHasIt(t *testing.T) {
 				"Delete the entry rather than leaving it to cover the next arrival.", name, why)
 		}
 	}
-	for rel, op := range librariesLoadedByPath {
-		switch viaPath[rel] {
-		case 0:
-			t.Errorf("%s is allowed one %s of what %s answers (%s) and makes none.\n"+
-				"Delete the entry rather than leaving it to cover whatever lands in that "+
-				"file next.", rel, op.call, op.from, op.why)
-		case 1:
-		default:
-			t.Errorf("%s makes the approved load at %d call sites, and its entry (%s) "+
-				"forgives one.\nA second computed load is a second decision: name it with its own reason, "+
-				"or it rides on the first one's.", rel, viaPath[rel], op.why)
-		}
+}
+
+// libraryLoads reads one file for the calls that load a library, refuses what is
+// not a KnownDLL and notes the ones that are.
+func libraryLoads(t *testing.T, rel, path string, known map[string]string, used map[string]bool) {
+	t.Helper()
+	fset := token.NewFileSet()
+	file, err := parser.ParseFile(fset, path, nil, 0)
+	if err != nil {
+		t.Fatalf("reading %s: %v", rel, err)
 	}
+	ast.Inspect(file, func(n ast.Node) bool {
+		call, ok := n.(*ast.CallExpr)
+		if !ok {
+			return true
+		}
+		sel, ok := call.Fun.(*ast.SelectorExpr)
+		if !ok {
+			return true
+		}
+		if pkg, ok := sel.X.(*ast.Ident); !ok || pkg.Name != "syscall" {
+			return true
+		}
+		switch sel.Sel.Name {
+		case "NewLazyDLL", "LoadDLL", "LoadLibrary":
+		default:
+			return true
+		}
+		name, where := loadedName(call), fset.Position(call.Pos()).Line
+		if name == "" {
+			t.Errorf("%s:%d loads a library under a name worked out at run time, which this guard cannot read.\n"+
+				"It is safe when the path is absolute and comes from the system, and unsafe when it comes from "+
+				"anywhere else, and nothing here can tell those apart. Name a KnownDLL.", rel, where)
+			return true
+		}
+		if _, fine := known[name]; !fine {
+			t.Errorf("%s:%d loads %q with syscall.%s.\n"+
+				"That goes through the standard search order, which has included the directory the program was "+
+				"started from, and only a KnownDLL is immune because it is already mapped. A library that is not "+
+				"on the list above needs a deliberate answer rather than this form.", rel, where, name, sel.Sel.Name)
+			return true
+		}
+		used[name] = true
+		return true
+	})
 }
 
 // loadedName is the library a lazy load asks for, or the empty string when the

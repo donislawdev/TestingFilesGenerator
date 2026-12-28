@@ -197,6 +197,18 @@ var layer = map[string]int{
 	"internal/front/jobs":    5,
 	"internal/front/results": 5,
 	"internal/front/command": 5,
+	// Where Windows looks for a library. It has to run before everything that
+	// loads one, so it imports nothing at all - onlysystem_test.go holds that.
+	"internal/gui/onlysystem": 0,
+	// The window itself, in the same design. kit holds every part a screen is
+	// made of and is what draws them, host is the window of the system, screens
+	// put parts together, and app starts it all. hand uses a window the way a
+	// person does, for guards and probes.
+	"internal/gui/kit":     5,
+	"internal/gui/host":    5,
+	"internal/gui/screens": 5,
+	"internal/gui/app":     5,
+	"internal/gui/hand":    5,
 	// Writes the command a screen of the window stands for, in the spelling
 	// of the command line - flags - which no package below the surfaces may
 	// write (TestNoMessageBelowTheSurfacesIsWrittenInFlagSpelling). On the
@@ -382,6 +394,16 @@ var sameLayerAllowed = map[string][]string{
 	"internal/front/results": {"internal/front/catalog", "internal/front/jobs", "internal/front/state", "internal/front/words", "internal/gui/text"},
 	"internal/front/state":   {"internal/front/catalog", "internal/front/page", "internal/front/setting", "internal/front/words", "internal/gui/text"},
 	"internal/front/command": {"internal/commandline", "internal/front/state", "internal/gui/text"},
+	// The new window. A part knows the fields and formats it draws and nothing
+	// of what they are for, the window of the system knows only the surface it
+	// shows, and a screen is the one place that knows both the state and the
+	// parts.
+	"internal/gui/kit":  {"internal/front/catalog", "internal/front/page", "internal/front/words"},
+	"internal/gui/host": {"internal/front/words", "internal/gui/chooser", "internal/gui/kit"},
+	"internal/gui/hand": {"internal/gui/kit"},
+	"internal/gui/screens": {"internal/front/catalog", "internal/front/command", "internal/front/jobs", "internal/front/page", "internal/front/results",
+		"internal/front/state", "internal/front/words", "internal/gui/icon", "internal/gui/kit", "internal/gui/text"},
+	"internal/gui/app": {"internal/front/state", "internal/gui/host", "internal/gui/icon", "internal/gui/kit", "internal/gui/screens", "internal/gui/text"},
 	// And the package that opens a real window reaches all three. It is the
 	// only one that touches the toolkit's app package, so it is the only one
 	// that needs a C compiler.

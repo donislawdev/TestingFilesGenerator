@@ -1,0 +1,219 @@
+package kit
+
+import (
+	"embed"
+	"image/color"
+	"math"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+
+	ui "github.com/wailsapp/wails/v3/pkg/fluidui"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
+)
+
+type ink = color.NRGBA
+
+// mix is a colour on the way from one to another.
+func mix(a, b ink, part float64) ink {
+	one := func(x, y uint8) uint8 { return uint8(math.Round(float64(x) + (float64(y)-float64(x))*part)) }
+	return ink{R: one(a.R, b.R), G: one(a.G, b.G), B: one(a.B, b.B), A: 255}
+}
+
+func paint(w, h float64, draw func(r *ui.Renderer, b ui.Rect)) ui.Element {
+	return ui.NewCustom(draw).Size(w, h).NoShrink()
+}
+
+// inside is a square in the middle of a place.
+func inside(b ui.Rect, side float64) ui.Rect {
+	return ui.Rect{X: b.X + (b.W-side)/2, Y: b.Y + (b.H-side)/2, W: side, H: side}
+}
+
+// ---- pictures: one filled set, in the colour the place asks for
+
+//go:embed icons/*.svg
+var iconFiles embed.FS
+
+var (
+	pathOf = regexp.MustCompile(`<path[^>]*? d="([^"]+)"[^>]*>`)
+	boxOf  = regexp.MustCompile(`viewBox="0 0 (\d+) `)
+)
+
+type pictureKey struct {
+	name string
+	px   int
+	ink  ink
+}
+
+// pictures are the icons that were drawn already. A new look empties it, so it
+// holds one size and a few colours of each.
+var pictures = map[pictureKey]*ui.Bitmap{}
+
+func icon(r *ui.Renderer, b ui.Rect, name string, c ink) {
+	key := pictureKey{name, int(math.Ceil(b.W * r.Scale())), c}
+	pic, drawn := pictures[key]
+	if !drawn {
+		pic = rasterised(key)
+		pictures[key] = pic
+	}
+	if pic != nil {
+		_ = r.DrawBitmap(b, pic, ui.ImageFill, 0)
+	}
+}
+
+func rasterised(key pictureKey) *ui.Bitmap {
+	raw, err := iconFiles.ReadFile("icons/" + key.name + ".svg")
+	if err != nil {
+		return nil
+	}
+	view := ui.Rect{W: 24, H: 24}
+	if m := boxOf.FindSubmatch(raw); m != nil {
+		view.W, _ = strconv.ParseFloat(string(m[1]), 64)
+		view.H = view.W
+	}
+	var layers []ui.VectorLayer
+	for _, m := range pathOf.FindAllStringSubmatch(string(raw), -1) {
+		p, err := ui.ParseVectorPath(m[1])
+		if err != nil || strings.Contains(m[0], `fill="none"`) {
+			continue
+		}
+		layers = append(layers, ui.VectorLayer{Path: p, Color: key.ink})
+	}
+	pic, err := ui.RasterizeVector(key.px, key.px, view, 0, layers...)
+	if err != nil {
+		return nil
+	}
+	return pic
+}
+
+func glyph(name string, side float64, c func(*Theme) ink) ui.Element {
+	return paint(side, side, func(r *ui.Renderer, b ui.Rect) { icon(r, b, name, c(th)) })
+}
+
+// ---- words
+
+type fitKey struct {
+	s           string
+	size, width float64
+	weight      int
+}
+
+// fitted remembers what a text was shortened to, so a row that is painted again
+// costs one look and not a measurement of every letter. It is emptied when it
+// is full.
+var fitted = map[fitKey]string{}
+
+const mostFitted = 2048
+
+func fit(r *ui.Renderer, s string, size float64, weight int, width float64) string {
+	key := fitKey{s, size, width, weight}
+	if got, known := fitted[key]; known {
+		return got
+	}
+	if len(fitted) >= mostFitted {
+		clear(fitted)
+	}
+	got := s
+	if w, _ := r.Measure(s, size, weight); w > width {
+		runes := []rune(s)
+		n := sort.Search(len(runes), func(n int) bool {
+			w, _ := r.Measure(string(runes[:n+1])+"...", size, weight)
+			return w > width
+		})
+		got = strings.TrimRight(string(runes[:n]), " ") + "..."
+	}
+	fitted[key] = got
+	return got
+}
+
+// words is how a line of text is written.
+type words struct {
+	size   float64
+	weight int
+	ink    ink
+}
+
+// write puts a line of text in a row, shortened to the width it has.
+func write(r *ui.Renderer, x, y, w float64, s string, as words) {
+	r.Text(ui.Rect{X: x, Y: y, W: w, H: as.size * 1.4 * textScale}, fit(r, s, as.size, as.weight, w), as.size, as.weight, as.ink, false)
+}
+
+// writeEnd is a line of text that ends at x, for numbers under one another. It
+// hands back where the text begins.
+func writeEnd(r *ui.Renderer, x, y float64, s string, as words) float64 {
+	w, _ := r.Measure(s, as.size, as.weight)
+	write(r, x-w, y, w+4, s, as)
+	return x - w
+}
+
+// ---- the picture of a file
+
+// Sheet is what the picture of a file says: its ending, and the kind that gives
+// it a colour. A new format needs no artwork.
+type Sheet struct {
+	Ending string
+	Kind   catalog.Kind
+}
+
+// draw is a sheet of paper with a folded corner and the ending on it.
+func (s Sheet) draw(r *ui.Renderer, b ui.Rect, under ink) {
+	c, fold := th.kinds[s.Kind], b.W*0.3
+	wash := 0.2
+	if !th.Dark {
+		wash = 0.13
+	}
+	r.Fill(b, corner(5), mix(under, c, wash))
+	r.Border(b, corner(5), 1, mix(under, c, 0.55))
+	r.Polygon([][2]float64{{b.X + b.W - fold - 1, b.Y - 1}, {b.X + b.W + 1, b.Y - 1}, {b.X + b.W + 1, b.Y + fold + 1}}, under)
+	r.Polygon([][2]float64{{b.X + b.W - fold - 1, b.Y}, {b.X + b.W, b.Y + fold + 1}, {b.X + b.W - fold - 1, b.Y + fold + 1}}, mix(under, c, 0.75))
+	ending := strings.ToUpper(s.Ending)
+	size := b.W * 0.3
+	for ; size > 6; size -= 0.5 {
+		if w, _ := r.Measure(ending, size, weightSheet); w <= b.W-5 {
+			break
+		}
+	}
+	r.Text(ui.Rect{X: b.X, Y: b.Y + b.H*0.42, W: b.W, H: b.H * 0.5}, ending, size, weightSheet, c, true)
+}
+
+// Picture is the sheet beside a name.
+func (s Sheet) Picture(large bool) Element {
+	w, h, under := 36.0, 45.0, func() ink { return th.card }
+	if large {
+		w, h, under = 43, 54, func() ink { return th.window }
+	}
+	return Element{paint(w, h, func(r *ui.Renderer, b ui.Rect) { s.draw(r, b, under()) })}
+}
+
+// ---- marks
+
+// Mark is a short word in its own colour, such as what a system should do with
+// a file.
+type Mark struct {
+	Says string
+	Tone Tone
+}
+
+func (m Mark) draw(r *ui.Renderer, x, y float64, under ink) {
+	c := m.Tone.ink(th)
+	w, _ := r.Measure(m.Says, textCaption, weightStrong)
+	b := ui.Rect{X: x, Y: y, W: w + 18, H: math.Round(down(22))}
+	r.Fill(b, corner(b.H/2), mix(under, c, 0.16))
+	if th.strong {
+		r.Border(b, corner(b.H/2), 1, c)
+	}
+	r.Text(b, m.Says, textCaption, weightStrong, c, true)
+}
+
+// Element is the mark on a card.
+func (m Mark) Element() Element {
+	return Element{paint(100, down(24), func(r *ui.Renderer, b ui.Rect) { m.draw(r, b.X, b.Y, th.card) }).Fluid()}
+}
+
+// opens says that a row opens something.
+func opens(r *ui.Renderer, b ui.Rect) {
+	x, y := b.X+b.W-18, b.Y+b.H/2
+	r.Stroke([][2]float64{{x, y - 4.5}, {x + 4.5, y}, {x, y + 4.5}}, 1.6, th.faint)
+}

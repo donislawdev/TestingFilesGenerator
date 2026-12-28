@@ -354,6 +354,18 @@ var probedPart2 = map[string]string{
 
 	"TestARefusedRunMakesNothingAndSaysWhy": "its own canary - the run has to end as refused with a reason, which a run that made files does not.",
 
+	"TestTheRuleOfTheWindowsThreadSeesWhatItForbids": "is a canary itself - a planted touch from beside the thread for each way there is, which has to be found.",
+
+	"TestEveryLicenceInsideALinkedModuleIsNamed": "its own canary - each part taken off the registry in turn, which has to be missed.",
+
+	"TestEveryCopiedPartIsInTheNoticesWithItsLicence": "its own canary - a part that does not exist, which must not be found in the notices.",
+
+	"TestTheBuildTagsFileNamesTheTagsOfTheWindow": "reads the one file every build takes its tags from, and a word taken out of it is a missing word.",
+
+	"TestNothingLoadsALibraryBeforeTheRuleAboutThemIsSet": "its own canary - a rule that starts after everything else, which has to be objected to.",
+
+	"TestWindowsAcceptsTheRuleAboutItsLibraries": "asks the answer of Windows itself, which is false unless the call was made and accepted.",
+
 	"TestTheListBeforeARunNamesTheFilesItWrites": "its own canary - the names of the run before, which must not pass for the names of this one.",
 
 	"TestPlanningSaysHowFarItIs": "its own canaries - a plan that says nothing, one that goes back and one that stops short of the end.",

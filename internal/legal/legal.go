@@ -9,8 +9,8 @@
 // licence half is the half no scanner can infer, and this list is that half.
 //
 // It also carries what no module list can carry: the files a module embeds.
-// Seven fonts and ninety-seven icons reach the window binary from inside
-// fyne.io/fyne/v2, under licences of their own, and a question asked about
+// Three fonts reach the window binary from inside the library it is drawn
+// with, under licences of their own, and a question asked about
 // modules cannot see them. Nothing here noticed for as long as the window
 // existed - see docs/OBSERVATIONS.md, O150.
 //
@@ -96,8 +96,7 @@ type Asset struct {
 
 	// Files are the embedded paths this entry accounts for, spelled as go list
 	// spells them. A path ending in a slash accounts for everything embedded
-	// beneath it, which is how ninety-seven icons take one entry rather than
-	// ninety-seven.
+	// beneath it, which is how a folder of shaders takes one entry.
 	Files []string
 
 	// CommandLine says the command line binary carries these bytes too, not
@@ -107,6 +106,10 @@ type Asset struct {
 	// that starts or stops reaching the command line is a red guard, not a
 	// sentence in the notices quietly going wrong.
 	CommandLine bool
+
+	// Terms are the files of the module that state the licence, spelled from its
+	// root, where the module holds one for this file alone.
+	Terms []string
 
 	// SPDX, Copyright and Note carry the same meaning as on Module. Note is
 	// where a disagreement goes: one font here says one thing in the module
