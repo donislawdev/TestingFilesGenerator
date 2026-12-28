@@ -1,6 +1,7 @@
 package guard
 
 import (
+	"bytes"
 	"fmt"
 	"maps"
 	"reflect"
@@ -83,6 +84,7 @@ func TestAPlanIsTheSameHoweverManyFilesArePlannedAtOnce(t *testing.T) {
 	if planParts(one, nil, other, nil) == "" {
 		t.Fatal("canary: two plans of different seeds compare as one - this test cannot see a plan that moved")
 	}
+	archivesAreToldApart(t, opt)
 
 	// Every format, through the first case that pins its bytes, at three
 	// files: one planned alone and two beside each other. One case a format
@@ -146,6 +148,30 @@ func TestAPlanIsTheSameHoweverManyFilesArePlannedAtOnce(t *testing.T) {
 			t.Errorf("at most %d goroutines planned %s beside each other at %d processors - nothing of it was planned "+
 				"at once, so its plans above were compared with themselves", most[path], path, planWidths[1])
 		}
+	}
+}
+
+// archivesAreToldApart is the canary for sameValue: an archive, whose plan holds
+// the descriptor of what is in it, planned twice is one plan, and another seed
+// is not lost beside that.
+func archivesAreToldApart(t *testing.T, opt engine.Options) {
+	t.Helper()
+	packed := []engine.Target{{ID: "z", Format: "zip", Sizes: engine.Uniform(2, 16<<10), Label: true}}
+	first, firstErr := engine.Plan(packed, opt)
+	again, againErr := engine.Plan(packed, opt)
+	opt.Seed++
+	moved, movedErr := engine.Plan(packed, opt)
+	if firstErr != nil || againErr != nil || movedErr != nil {
+		t.Fatalf("canary: the archives compared were not planned: %v, %v, %v", firstErr, againErr, movedErr)
+	}
+	if reflect.DeepEqual(first[0].Plan, again[0].Plan) {
+		t.Fatal("canary: the plan of an archive holds no function any more, so sameValue can go")
+	}
+	if why := planParts(first, nil, again, nil); why != "" {
+		t.Fatalf("canary: an archive planned twice compares as two plans: %s", why)
+	}
+	if planParts(first, nil, moved, nil) == "" {
+		t.Fatal("canary: two archives of different seeds compare as one plan")
 	}
 }
 
@@ -263,11 +289,67 @@ func planParts(a []engine.PlannedFile, aErr error, b []engine.PlannedFile, bErr 
 		if x.ID != y.ID || x.Name != y.Name || x.Index != y.Index || x.Seed != y.Seed {
 			return fmt.Sprintf("file %d is %s %s against %s %s", i+1, x.ID, x.Name, y.ID, y.Name)
 		}
-		if !reflect.DeepEqual(x.Plan, y.Plan) {
+		if !reflect.DeepEqual(x.Plan, y.Plan) && !sameValue(reflect.ValueOf(x.Plan), reflect.ValueOf(y.Plan)) {
 			return fmt.Sprintf("the plan of %s is\n  %+v\nagainst\n  %+v", x.Name, x.Plan, y.Plan)
 		}
 	}
 	return ""
+}
+
+// sameValue is reflect.DeepEqual for values that hold functions, which it calls
+// different even from themselves. The plan of an archive holds the descriptor of
+// what it packs, and a descriptor works its smallest size out with one
+// (format.WorkedOut). Two functions are the same here when they are the same
+// code. Plans hold no value that leads back to itself, so nothing is remembered
+// on the way.
+func sameValue(a, b reflect.Value) bool {
+	if a.IsValid() != b.IsValid() || a.IsValid() && a.Type() != b.Type() {
+		return false
+	}
+	if !a.IsValid() {
+		return true
+	}
+	switch a.Kind() {
+	case reflect.Func:
+		return a.Pointer() == b.Pointer()
+	case reflect.Pointer:
+		return a.Pointer() == b.Pointer() || sameValue(a.Elem(), b.Elem())
+	case reflect.Interface:
+		return sameValue(a.Elem(), b.Elem())
+	case reflect.Struct:
+		return sameParts(a.NumField(), func(i int) (reflect.Value, reflect.Value) { return a.Field(i), b.Field(i) })
+	case reflect.Map:
+		keys := a.MapKeys()
+		return a.IsNil() == b.IsNil() && a.Len() == b.Len() &&
+			sameParts(len(keys), func(i int) (reflect.Value, reflect.Value) { return a.MapIndex(keys[i]), b.MapIndex(keys[i]) })
+	case reflect.Slice:
+		if a.IsNil() != b.IsNil() || a.Len() != b.Len() {
+			return false
+		}
+		if a.Type().Elem().Kind() == reflect.Uint8 {
+			return bytes.Equal(a.Bytes(), b.Bytes())
+		}
+		return sameItems(a, b)
+	case reflect.Array:
+		return sameItems(a, b)
+	default:
+		return a.Equal(b)
+	}
+}
+
+// sameItems is whether two lists of one length hold the same.
+func sameItems(a, b reflect.Value) bool {
+	return sameParts(a.Len(), func(i int) (reflect.Value, reflect.Value) { return a.Index(i), b.Index(i) })
+}
+
+// sameParts is whether every one of n pairs is the same.
+func sameParts(n int, pair func(int) (reflect.Value, reflect.Value)) bool {
+	for i := range n {
+		if x, y := pair(i); !sameValue(x, y) {
+			return false
+		}
+	}
+	return true
 }
 
 // targetFiles is the loop that plans the files of a target, the one
