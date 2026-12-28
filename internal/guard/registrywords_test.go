@@ -248,7 +248,7 @@ func TestTheWindowDescribesASettingAsTheCommandLineDoes(t *testing.T) {
 				t.Fatalf("%s: %s and %s are labelled as they are keyed, so nothing here tells a label "+
 					"from a key", d.ID, j.Of, j.By)
 			}
-			if got, want := parts.JointLimit(text.FormatOwner(d.ID), j), labelled.Describe(); got != want {
+			if got, want := setting.Joint(text.FormatOwner(d.ID), j), labelled.Describe(); got != want {
 				t.Errorf("%s: the window says %q and tfg formats, with labels for keys, says %q", d.ID, got, want)
 			}
 		}

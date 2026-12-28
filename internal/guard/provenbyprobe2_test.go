@@ -335,4 +335,12 @@ var probedPart2 = map[string]string{
 	"TestLoadingTheProgramBuildsNoFiles": "its own canary - a package that allocates 2.2 MB before main has to break both ceilings.",
 
 	"TestTheTranslatedReadmesSayWhatTheEnglishOneSays": "its own canaries - the Spanish README with an old example, a flag, a number, a link, a heading or a part put wrong, each of which has to be named.",
+
+	"TestEveryFormatIsMadeFromWhatTheScreenStartsWith": "its own canary - a PDF of 1 B, which has to be refused at its box with a press that puts it right.",
+
+	"TestARefusedSettingIsShownAtItsOwnBox": "its own canary - at least a hundred boxes asked, each with words where a number goes, or the forms were not read.",
+
+	"TestTheListBesideTheFormIsTheListThatIsMade": "its own canary - the same list with one size changed - and red on 2026-12-28 with every file counted to the first format.",
+
+	"TestEveryDamageHasANameOnTheScreen": "its own canary - a damage nobody named, which has to come back as its id.",
 }

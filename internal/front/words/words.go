@@ -74,7 +74,8 @@ const (
 
 	SizeWay       = "Size"
 	SizeExact     = "Exact size"
-	SizeRange     = "Smallest and largest"
+	SizeLeast     = "Smallest size"
+	SizeMost      = "Largest size"
 	SizeLimit     = "Limit to test"
 	HowMany       = "How many files"
 	HowManyHelp   = "The number of files of this format, from 1 to 1 000 000."
@@ -98,6 +99,51 @@ const (
 	InsideDrop   = "Take these files out"
 	InsideSays   = "Leave the size of the archive empty and it follows from the files you put in."
 )
+
+// damages are the ways to break a file, said as what happens to it. A guard asks
+// for a name for every one of them.
+var damages = map[string]string{
+	"append-junk":       "Add random bytes after the end",
+	"truncate":          "Cut off the end",
+	"zero-head":         "Overwrite the start with zeros",
+	"pdf-eof-marker":    "Spoil the end marker",
+	"pdf-missing-pages": "Lose the pages",
+	"pdf-startxref":     "Point to the wrong place for the table of objects",
+	"pdf-stream-length": "State a wrong length of the content",
+	"pdf-xref-offsets":  "Move the addresses of the objects",
+}
+
+// DamageName is a way to break a file, or its id when nobody has named it yet.
+func DamageName(id string) string {
+	if name, named := damages[id]; named {
+		return name
+	}
+	return id
+}
+
+// letters are the values that are read out letter by letter, so a list shows
+// them the way everybody writes them.
+var letters = map[string]bool{
+	"ascii": true, "bmp": true, "ccd": true, "crlf": true, "ct": true, "get": true, "gif": true, "html": true,
+	"jpg": true, "json": true, "lf": true, "mr": true, "pdf": true, "png": true, "ppd": true, "sra": true,
+	"rle": true, "utc": true, "web": true, "xml": true, "zstd": false,
+}
+
+// Choice is a value of a list as a control shows it: a word starts with a
+// capital, an abbreviation is all capitals, and a token somebody may look up or
+// type elsewhere, such as utf-8 or aes-256, stays as it is.
+func Choice(said string) string {
+	switch {
+	case said == "" || strings.ContainsAny(said, "0123456789"):
+		if len(said) == 2 && said[0] == 'a' {
+			return strings.ToUpper(said)
+		}
+		return said
+	case letters[said]:
+		return strings.ToUpper(said)
+	}
+	return strings.ToUpper(said[:1]) + said[1:]
+}
 
 // Settings is the heading over the settings of one format.
 func Settings(format string) string { return format + " settings" }

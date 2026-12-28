@@ -665,7 +665,7 @@ func (g *Generate) settle() ([]engine.Target, engine.Options, error) {
 	var none engine.Options
 
 	// Every box is read before any of them is given up on, so a screen with
-	// three bad values marks three fields rather than the first one. See spread
+	// three bad values marks three fields rather than the first one. See state.Spread
 	// in run.go for what carries them and why this is not the window inventing
 	// a rule of its own.
 	var bad []error

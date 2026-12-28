@@ -24,18 +24,11 @@ const (
 	Few
 	// Switch is on or off, and its value is "true" or "false".
 	Switch
-	kinds
 )
 
 // Kinds is every kind there is, for the guard that asks each surface for a
 // control of each.
-func Kinds() []Kind {
-	out := make([]Kind, 0, kinds)
-	for k := Kind(0); k < kinds; k++ {
-		out = append(out, k)
-	}
-	return out
-}
+func Kinds() []Kind { return []Kind{Text, Number, Choice, Few, Switch} }
 
 // Option is one value of a choice and the words for it.
 type Option struct{ Value, Label string }

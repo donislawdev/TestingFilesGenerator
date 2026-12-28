@@ -16,6 +16,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
@@ -379,7 +380,7 @@ func toolCopying(host Host, t *Tools) *copying {
 	}
 	// Every problem under its own box, the way a press of Run marks them.
 	c.refuse = func(err error) {
-		for _, one := range spread(err) {
+		for _, one := range state.Spread(err) {
 			t.refuse(one)
 		}
 	}

@@ -67,6 +67,10 @@ func (res *Result) entryFor(f PlannedFile, w wrote, materialized bool, failure e
 	return e
 }
 
+// Expected is what a system should do with f, as the manifest of the run will
+// say it. For a screen that lists files before they are made.
+func (f PlannedFile) Expected() manifest.Expected { return expectationFor(f) }
+
 func expectationFor(f PlannedFile) manifest.Expected {
 	switch f.Target.Expected {
 	case "":

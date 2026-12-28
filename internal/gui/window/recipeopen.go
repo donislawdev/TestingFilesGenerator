@@ -10,6 +10,7 @@ import (
 	"fyne.io/fyne/v2"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
@@ -160,7 +161,7 @@ func openedRecipe(r *Recipe, asked openingAsked, path string, doc recipe.Documen
 	r.opening.last = path
 	name := filepath.Base(path)
 	if err != nil {
-		refuseOpening(r, name, spread(err), nil)
+		refuseOpening(r, name, state.Spread(err), nil)
 		return
 	}
 	if unshown := putOnScreen(r, filepath.Dir(path), doc); len(unshown) > 0 {
