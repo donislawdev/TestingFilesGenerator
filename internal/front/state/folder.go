@@ -1,4 +1,4 @@
-package window
+package state
 
 import (
 	"os"
@@ -68,7 +68,7 @@ func notMeantForWriting(dir, program string) bool {
 // working directory always comes absolute from the system.
 //
 // A remembered bare "tfg-out" reaches here as ".", and counts as a root on
-// purpose. The bare name is what startingDirectory offers when it cannot read
+// purpose. The bare name is what StartingDirectory offers when it cannot read
 // the working directory, and it means "here" - which the offer works out
 // afresh, spelled in full, or as the home directory when "here" is the root
 // of a disk. Asking for an absolute path first (outside review of #146) would
@@ -97,12 +97,66 @@ func sameDirectory(a, b string) bool {
 	return os.SameFile(ia, ib)
 }
 
-// programDirectory is the directory the running program lives in, or nothing
+// ProgramDirectory is the directory the running program lives in, or nothing
 // when the system will not say.
-func programDirectory() string {
+func ProgramDirectory() string {
 	exe, err := os.Executable()
 	if err != nil {
 		return ""
 	}
 	return filepath.Dir(exe)
 }
+
+// StartingDirectory is where the output field points before anybody changes it.
+//
+// Spelled out in full rather than left as a dot, and that is the one place a
+// window has to differ from the command line rather than merely look different.
+// In a terminal "." is the directory you are standing in and you know which one
+// that is, because you typed your way there. A window started from a desktop
+// has a working directory nobody chose and nobody can see - so the same dot
+// means "somewhere", and this is the one part of this tool that writes into
+// other people's directories.
+//
+// The destination itself is unchanged. What changes is that it is legible
+// before the button is pressed rather than after the files have appeared.
+//
+// A working directory we cannot read leaves the folder name on its own, which
+// lands in the same place by a shorter route, because a relative name that
+// means "here" is still better than a path that is wrong.
+//
+// Which directory the folder goes under is OfferedDirectory's answer, and
+// this only asks the system for the three things it needs.
+func StartingDirectory() string {
+	dir, err := os.Getwd()
+	if err != nil {
+		return OutputFolderName
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		home = ""
+	}
+	return OfferedDirectory(dir, ProgramDirectory(), home)
+}
+
+// OutputFolderName is the folder the window offers to write into, under the
+// directory the program was started from - or under the home directory when
+// that one is not meant for writing, see OfferedDirectory.
+//
+// A folder of our own rather than the working directory itself, and the reason
+// is what a double click does. Started from a desktop, the working directory is
+// the folder the program was unpacked into - so the offered destination was
+// somebody's Downloads, and a set of ten thousand files went straight into it,
+// mixed in with everything already there. Deleting them again means picking
+// them out by hand, because nothing marks which ones arrived this way.
+//
+// One named folder makes that a single thing to delete, and it is visible in
+// the field before anybody presses anything. Nothing is written until a run
+// starts, and the engine makes the folder then - measured on 2026-08-19, a run
+// and a preview into a directory that does not exist both succeed - so this
+// costs an empty folder nobody asked for exactly never.
+//
+// The command line still defaults to the directory you are standing in, and
+// that difference is deliberate for the same reason the full path above is:
+// in a terminal you typed your way to that directory and you know which one it
+// is (O103).
+const OutputFolderName = "tfg-out"

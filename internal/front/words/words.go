@@ -1,0 +1,319 @@
+// Package words is the sentences of the new window that the window of today
+// does not have.
+//
+// They stand here in English until the new window speaks the other languages.
+// Then each one moves under these functions into the catalogue that
+// internal/gui/text reads, and no caller changes. A sentence both windows say
+// is taken from internal/gui/text already, in every language it has there.
+package words
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
+
+// ---- places and headings
+
+const (
+	Program = "Testing Files Generator"
+
+	PlaceCreate  = "Create"
+	PlaceResults = "Results"
+	PlaceDonate  = "Donate"
+	PlaceGitHub  = "GitHub"
+
+	TipCreate  = "Choose formats and make files."
+	TipResults = "The files you made, and what your system should do with each of them."
+
+	GalleryTitle = "What files do you need?"
+	GalleryBody  = "Pick a format. Size, number and content come next. For every file you also get the answer your system should give: accept it or reject it."
+	AddingTitle  = "Add a format to the set"
+	AddingBody   = "It joins the files you already have in this set."
+	SearchHint   = "Search by name, extension or what the file is for"
+	Everything   = "All"
+	Formats      = "Formats"
+	NothingLike  = "Look for a name, an extension such as pdf, or a kind of file such as payments."
+	ClearSearch  = "Clear the search"
+	BackToTheSet = "Back to the set"
+
+	SetHeading   = "Files in this set"
+	WholeHeading = "For the whole set"
+	AddFormat    = "Add another format"
+	PartCopy     = "Make a copy of this part"
+	PartRemove   = "Remove this part"
+	PartChange   = "Change format"
+	TipCopy      = "Adds the same files to the set once more, for you to change."
+	TipRemove    = "Takes these files out of the set."
+	TipChange    = "Pick another format for this part of the set."
+	Undo         = "Undo"
+
+	RepeatTitle = "Repeatable content"
+	RepeatNote  = "The same files every time"
+	NotesTitle  = "Label and manifest"
+	NotesNote   = "What is saved with the files"
+)
+
+// SearchNothing is the title of a search that found no format.
+func SearchNothing(typed string) string {
+	if r := []rune(typed); len(r) > 40 {
+		typed = string(r[:40]) + "..."
+	}
+	return fmt.Sprintf("No format matches \"%s\"", typed)
+}
+
+// SmallestIs is under the name of a format: the smallest file it makes.
+func SmallestIs(size string) string { return "from " + size }
+
+// ---- the form
+
+const (
+	CardSize   = "Size and number"
+	CardInside = "Files inside"
+	CardNoOwn  = "This format has no settings of its own."
+
+	SizeWay       = "Size"
+	SizeExact     = "Exact size"
+	SizeRange     = "Smallest and largest"
+	SizeLimit     = "Limit to test"
+	HowMany       = "How many files"
+	HowManyHelp   = "The number of files of this format, from 1 to 1 000 000."
+	FileNames     = "File names"
+	FileNamesHelp = "{n} becomes the number of the file. Leave out the extension and it is added for you. Write another one and it is used as it stands, for a file whose name does not match what it holds."
+	Damage        = "Damage on purpose"
+	DamageHelp    = "Breaks every file in one way, such as cutting off its end, so you can see whether your system notices. The size stays what you asked for."
+	DamageNone    = "No, the files are correct"
+
+	GroupExpected     = "Expected result and notes"
+	GroupExpectedNote = "What your system should do with these files, and why"
+	WorkedOut         = "worked out"
+	NotStated         = "not stated"
+	Automatic         = "automatic"
+	FromContents      = "from the files inside"
+
+	InsideFormat = "Format"
+	InsideCount  = "Files"
+	InsideSize   = "Size of each"
+	InsideAdd    = "Add files"
+	InsideDrop   = "Take these files out"
+	InsideSays   = "Leave the size of the archive empty and it follows from the files you put in."
+)
+
+// Settings is the heading over the settings of one format.
+func Settings(format string) string { return format + " settings" }
+
+// Between is what a number takes, beside its box.
+func Between(least, most string) string { return least + " to " + most }
+
+// FirstName is what the first file will be called, beside the box of names.
+func FirstName(name string) string { return "first: " + name }
+
+// Part is a part of the set in one line: 10 x PDF.
+func Part(count, format string) string { return count + " x " + format }
+
+// Each is the size of the files of a part, under its name.
+func Each(size string) string { return size + " each" }
+
+// FromTo is a range of sizes under the name of a part.
+func FromTo(least, most string) string { return "from " + least + " to " + most }
+
+// AroundLimit is a boundary set under the name of a part.
+func AroundLimit(limit string) string { return "around " + limit }
+
+// Inside is how many files an archive holds, under the name of a part.
+func Inside(n int64) string { return Files(n) + " inside" }
+
+// Removed says that a part of the set is gone, beside the way back.
+func Removed(part string) string { return part + " is out of the set." }
+
+// ---- what the set will give
+
+const (
+	WillGetWait      = "Working out the files..."
+	WillGetNot       = "The files show here when every setting is right."
+	AllAccepted      = "All should be accepted"
+	AllRejected      = "All should be rejected"
+	Mixed            = "Some should be rejected"
+	Decides          = "Your rules decide"
+	ExpectedTitle    = "Expected result"
+	ExpectedAccepted = "Your system should accept every one of these files, because none of them is damaged or marked as one to reject. The answer for each file is saved beside the files too, in a list called the manifest, and your test can read it from there."
+	ExpectedOther    = "The answer for each file is saved beside the files, in a list called the manifest, and your test can read it from there. In Results you see it for every file, with the reason."
+
+	Preview     = "Preview"
+	TipPreview  = "Lists the files that would be made. Nothing is written yet."
+	BackToForm  = "Back to the settings"
+	Create      = "Create files"
+	TipCreateIt = "Writes the files, and beside them a list that says what your system should do with each."
+	Change      = "Change"
+	TipFolder   = "Choose the folder the files go to."
+	ShowIt      = "Show it"
+	TipShowIt   = "Goes to the field that needs a change."
+	Stop        = "Stop"
+	TipStop     = "Stops after the file that is being written. The files that are ready stay."
+	StoppingNow = "Stopping..."
+	EmptySet    = "The set is empty"
+	EmptySetAdd = "Add a format to it first."
+	ChooseIn    = "Choose the folder for the files"
+	UseFolder   = "Use this folder"
+
+	KeepWorking = "You can keep working. Changes you make now are for the next run."
+	PlanningNow = "Working out sizes and names..."
+	Waiting     = "Waiting for the run before it"
+)
+
+// WillGet is the heading of the list on the right.
+func WillGet(files int64) string { return "You will get " + Files(files) }
+
+// MoreLike is the last row of a list that shows only the first files of a part.
+func MoreLike(n int64, format string) string {
+	return "and " + Grouped(n) + " more " + format
+}
+
+// CreateMany is the main button.
+func CreateMany(files int64) string { return "Create " + Files(files) }
+
+// GoTo is where the files will be written.
+func GoTo(folder string) string { return "to " + folder }
+
+// TipGoTo is the whole path, for a folder that is too long for its line.
+func TipGoTo(folder string) string { return "The files go to " + folder }
+
+// NeedsChange names the part of a set that holds a wrong value.
+func NeedsChange(part string) string { return part + " needs a change" }
+
+// CreatingFile is the progress of a run.
+func CreatingFile(at, of int64) string {
+	return "Creating file " + Grouped(at) + " of " + Grouped(of)
+}
+
+// DoneOf is how much of a run is written.
+func DoneOf(done, total string) string { return done + " of " + total }
+
+// ---- results
+
+const (
+	NoFilesYet     = "No files yet"
+	NoFilesBody    = "The files you make show here, with what your system should do with each of them."
+	ChooseFormat   = "Choose a format"
+	OpenFolder     = "Open folder"
+	CreateAgain    = "Create again"
+	TipCreateAgain = "Makes the same files once more, in the same folder. The names get a number, so the first ones stay as they are."
+	DeleteFiles    = "Delete these files..."
+	TipDelete      = "Deletes only the files this run made. You confirm it first."
+	Cancel         = "Cancel"
+
+	ColumnFile   = "File"
+	ColumnSize   = "Size, bytes"
+	ColumnShould = "Your system should"
+	ColumnWhy    = "Why"
+	Accept       = "Accept it"
+	Reject       = "Reject it"
+
+	DetailSize     = "Size"
+	DetailFolder   = "Folder"
+	DetailPurpose  = "Purpose"
+	ShowInFolder   = "Show in folder"
+	CopyPath       = "Copy the path"
+	CloseDetail    = "Close the details"
+	TipCloseDetail = "Closes the details and gives the table its room back."
+
+	RunStopped     = "You stopped this run"
+	RunFailed      = "The run could not finish"
+	RunRefused     = "Nothing was made"
+	FilesStay      = "The files that are ready are whole and stay."
+	ListGone       = "The list of these files cannot be read"
+	ListGoneBody   = "The manifest of this run is not in its folder any more, or another run has replaced it. The files are not touched by this."
+	ReadingList    = "Reading the list of files..."
+	WorkingOnIt    = "This run is still going"
+	WorkingOnBody  = "The list shows here when it ends."
+	DeletedNothing = "None of these files is there any more."
+)
+
+// Created is what a run made, on top of Results.
+func Created(made, failed int64) string {
+	if failed == 0 {
+		return Files(made) + " created, none skipped."
+	}
+	return Files(made) + " created, " + Grouped(failed) + " could not be."
+}
+
+// CreatedOf is a run that did not get to its end.
+func CreatedOf(made, all int64) string {
+	return Grouped(made) + " of " + Files(all) + " created."
+}
+
+// Counts of the filter over the list of results.
+func AllOf(n int64) string        { return Everything + " " + Grouped(n) }
+func ShouldAccept(n int64) string { return "Should accept " + Grouped(n) }
+func ShouldReject(n int64) string { return "Should reject " + Grouped(n) }
+func RulesDecide(n int64) string  { return "Your rules decide " + Grouped(n) }
+
+// RunAt is one run in the list of runs of this session.
+func RunAt(title, at string) string { return title + ", " + at }
+
+// DeleteAsk is the question before the files of a run are deleted.
+func DeleteAsk(files int64) string { return "Delete " + Files(files) + "?" }
+
+// DeleteBody says what is deleted and that it cannot be undone.
+func DeleteBody(folder string) string {
+	return "They are in " + folder + ". A file that was changed after the run stays, and so does everything the run did not make. This cannot be undone."
+}
+
+// DeleteYes is the button that does it.
+func DeleteYes(files int64) string { return "Delete " + Files(files) }
+
+// Deleted is what was deleted, and how many files stayed.
+func Deleted(gone, stayed int64) string {
+	if stayed == 0 {
+		return Files(gone) + " deleted."
+	}
+	return Files(gone) + " deleted, " + Grouped(stayed) + " stayed because they were changed after the run or could not be deleted."
+}
+
+// Why is the reason beside the answer, for a file with no rule of its own.
+const (
+	WhyCorrect  = "A correct file"
+	WhySeldom   = "Correct, and seldom seen"
+	WhyDamaged  = "Damaged on purpose"
+	WhyNoAnswer = "Depends on what your system allows"
+	WhyNotMade  = "This file could not be made"
+)
+
+// WhyHolds is a file whose name says one format while it holds another.
+func WhyHolds(format string) string { return "Holds " + format + ", not what the name says" }
+
+// ---- closing
+
+const (
+	CloseAsk  = "Files are still being made"
+	CloseBody = "Close the window and the run stops. The files that are ready stay, and the manifest lists them."
+	CloseYes  = "Stop and close"
+	CloseNo   = "Keep making files"
+)
+
+// ---- numbers
+
+// Files is a number of files in words.
+func Files(n int64) string {
+	if n == 1 {
+		return "1 file"
+	}
+	return Grouped(n) + " files"
+}
+
+// Grouped is a number with a space between its thousands.
+func Grouped(n int64) string {
+	s := strconv.FormatInt(n, 10)
+	for i := len(s) - 3; i > 0 && s[i-1] != '-'; i -= 3 {
+		s = s[:i] + " " + s[i:]
+	}
+	return s
+}
+
+// Joined names a few things and counts the rest: a, b and 2 more.
+func Joined(names []string, most int) string {
+	if len(names) <= most {
+		return strings.Join(names, ", ")
+	}
+	return strings.Join(names[:most], ", ") + " and " + strconv.Itoa(len(names)-most) + " more"
+}

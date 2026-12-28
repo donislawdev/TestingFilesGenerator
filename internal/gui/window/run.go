@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"path/filepath"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -15,6 +14,7 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 )
@@ -333,7 +333,7 @@ func lineFrom(r *runner, targets []engine.Target, opt engine.Options, err error)
 		showOn(r.status, r.line.fallback(dir))
 		return
 	}
-	showOn(r.status, r.line.said(summarise(targets), opt.OutDir))
+	showOn(r.status, r.line.said(state.SumOf(targets), opt.OutDir))
 }
 
 func newRunner(wait later, kept func() Remembered, machine func() (int64, error)) *runner {
@@ -537,33 +537,8 @@ func (r *runner) previewFinished(res *engine.Result, planned []engine.PlannedFil
 	if room.known {
 		r.line.measured(opt.OutDir, room.free)
 	}
-	said := r.line.said(exactly(planned), opt.OutDir) + text.AndNothingWrittenYet()
+	said := r.line.said(state.Exactly(planned), opt.OutDir) + text.AndNothingWrittenYet()
 	r.say(append(append([]string{said}, holdNote(res)...), runNotesOf(res)...)...)
-}
-
-// formatsOf is what kinds of file the run would produce, each named once.
-//
-// Read off the plan rather than off the screen, which is what makes it true on
-// both screens. The generate screen has the answer in a menu, and the preset
-// screen does not have it anywhere: a preset states its own targets, so the
-// only place that knows is the plan they came to. A set built in a format
-// nobody chose is exactly the thing somebody wants to catch before it is
-// written.
-//
-// Sorted, so a run of several kinds reads the same way twice. Plans keep the
-// order of the targets they came from, and that order is not something to show
-// somebody as if it meant anything.
-func formatsOf(planned []engine.PlannedFile) []string {
-	seen := map[string]bool{}
-	var out []string
-	for _, p := range planned {
-		if id := p.Desc.ID; id != "" && !seen[id] {
-			seen[id] = true
-			out = append(out, id)
-		}
-	}
-	sort.Strings(out)
-	return out
 }
 
 // onGenerate settles the form on the interface thread and does the rest off it.

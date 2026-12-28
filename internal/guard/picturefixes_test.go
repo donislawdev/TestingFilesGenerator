@@ -10,7 +10,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	_ "github.com/donislawdev/TestingFilesGenerator/internal/format/all"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/setting"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 )
@@ -30,7 +30,7 @@ import (
 // width and a height, and drawing a placeholder where it offers one - each as
 // one file and as three, because the files of a batch are not alike and the
 // first one to refuse is not the one that needs the most. Each is planned at
-// 1 B. The values the buttons would put in the box come from parts.Remedies,
+// 1 B. The values the buttons would put in the box come from setting.Remedies,
 // the function the window's buttons are made from, and each value is planned
 // again and has to be accepted. A batch of more than one picture with their
 // width and height set has to be offered smallest as well (section 3.3), and
@@ -48,12 +48,12 @@ func TestEveryFixUnderASizeRefusalLeadsToARunThatIsAccepted(t *testing.T) {
 				// right. txt is such a format.
 				return
 			}
-			remedies := parts.Remedies(err, "1")
+			remedies := setting.Remedies(err, "1")
 			if len(remedies) == 0 {
 				t.Fatalf("1 B was refused and no button is offered:\n%v", err)
 			}
 			refused++
-			smallest := slices.ContainsFunc(remedies, func(r parts.Remedy) bool { return r.Value == core.SizeSmallest })
+			smallest := slices.ContainsFunc(remedies, func(r setting.Remedy) bool { return r.Value == core.SizeSmallest })
 			if smallest {
 				offeredSmallest++
 			}
@@ -92,7 +92,7 @@ func theFirstFilesMinimumIsCaught(t *testing.T) {
 		}
 		one := c
 		one.count = 1
-		remedies := parts.Remedies(planFixCase(t, one, "1"), "1")
+		remedies := setting.Remedies(planFixCase(t, one, "1"), "1")
 		if len(remedies) == 0 {
 			continue
 		}

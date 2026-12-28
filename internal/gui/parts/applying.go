@@ -4,6 +4,7 @@ import (
 	"fyne.io/fyne/v2"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/setting"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 )
 
@@ -129,7 +130,7 @@ func showAgain(_ string, to *applying) { to.show() }
 func (a *applying) sayDefaults() {
 	for _, f := range a.fields {
 		if by := f.Declared.DefaultBy; !by.IsZero() && f.placeHolder != nil {
-			f.placeHolder(leftAloneBy(f.Declared, valueIn(a.fields, by.Setting)))
+			f.placeHolder(setting.LeftAloneBy(f.Declared, valueIn(a.fields, by.Setting)))
 		}
 	}
 }

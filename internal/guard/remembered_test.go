@@ -6,6 +6,7 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/test"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 )
@@ -68,9 +69,9 @@ func TestAFirstStartOffersTheFolderItAlwaysDid(t *testing.T) {
 	if box.Text == "" {
 		t.Fatal("a first start offers an empty directory, which every screen refuses")
 	}
-	if !hasSuffix(box.Text, window.OutputFolderName) {
+	if !hasSuffix(box.Text, state.OutputFolderName) {
 		t.Errorf("a first start offers %q, which does not end in the folder this tool writes into, %q",
-			box.Text, window.OutputFolderName)
+			box.Text, state.OutputFolderName)
 	}
 }
 

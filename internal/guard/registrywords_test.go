@@ -19,6 +19,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/setting"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
@@ -232,7 +233,7 @@ func TestTheWindowDescribesASettingAsTheCommandLineDoes(t *testing.T) {
 	checked := 0
 	each := func(owner text.Owner, declared []format.Property) {
 		for _, p := range declared {
-			if got, want := parts.Allowed(p), p.Allowed(); got != want {
+			if got, want := setting.Allowed(p), p.Allowed(); got != want {
 				t.Errorf("%s %s: the window says %q and tfg formats says %q", owner, p.Name, got, want)
 			}
 			checked++

@@ -3,6 +3,7 @@ package window
 import (
 	"fyne.io/fyne/v2"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 )
@@ -45,7 +46,7 @@ type outputFolder struct {
 // the switch, on.
 func newOutputFolder() outputFolder {
 	o := outputFolder{outDir: parts.NewEntry(), numbers: parts.NewToggle(nil)}
-	o.outDir.SetText(startingDirectory())
+	o.outDir.SetText(state.StartingDirectory())
 	o.numbers.SetChecked(true)
 	return o
 }

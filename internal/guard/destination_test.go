@@ -9,6 +9,7 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/widget"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 )
@@ -48,12 +49,12 @@ func TestTheWindowOffersAFolderOfItsOwnToWriteInto(t *testing.T) {
 				t.Errorf("the window offers the working directory itself (%s).\n"+
 					"Started by double click that is the folder the program was unpacked into, so a "+
 					"run of ten thousand files lands in it mixed with whatever is already there.\n"+
-					"What to do: offer a folder of our own under it - window.OutputFolderName.", offered)
+					"What to do: offer a folder of our own under it - state.OutputFolderName.", offered)
 			}
-			if base := filepath.Base(offered); base != window.OutputFolderName {
+			if base := filepath.Base(offered); base != state.OutputFolderName {
 				t.Errorf("the window offers %q, whose last part is %q rather than %q.\n"+
 					"One named folder is what makes a run a single thing to delete again.",
-					offered, base, window.OutputFolderName)
+					offered, base, state.OutputFolderName)
 			}
 		})
 	}
