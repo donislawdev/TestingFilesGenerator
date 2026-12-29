@@ -487,4 +487,16 @@ var probedPart2 = map[string]string{
 	"TestEveryPageTheHelpOpensExists": "a page the site does not have, a file the project does not have and an empty address are planted",
 
 	"TestEveryTopicFitsTheWindow": "the look itself is shown a row that is too wide and two controls in one place",
+
+	"TestSupportIsAskedForOnce": "the same window with one run and with one day less is not asked, and the first one has to be",
+
+	"TestNobodyIsAskedWhenTheFileCannotSaySo": "the same window asks once the file is there again",
+
+	"TestSupportWaitsForAnotherQuestion": "the question has to come after the next run that made every file",
+
+	"TestAStoppedRunIsNotCounted": "the run after it has to be counted, and is the only one",
+
+	"TestTwoWindowsAskForSupportOnce": "one of the two windows has to ask",
+
+	"TestSupportIsNotAskedForDuringWork": "the question has to come after the next run that made every file",
 }

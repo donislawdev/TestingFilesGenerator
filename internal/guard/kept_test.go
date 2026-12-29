@@ -39,6 +39,8 @@ func TestAFileThatCannotBeReadIsNeverWrittenOver(t *testing.T) {
 	for name, content := range map[string]string{
 		"empty": "", "cut short": ours[:20], "another shape": "[]", "nothing": "null", "a newer program": strings.Replace(ours, "1", "2", 1),
 		"no version": `{"favorites":["pdf"]}`, "favorites of another kind": strings.Replace(ours, `["pdf"]`, `"pdf"`, 1),
+		"fewer runs than none": strings.Replace(ours, "}", `,"runs":-1}`, 1), "a day that is a number": strings.Replace(ours, "}", `,"last_day":20261229}`, 1),
+		"an answer in words":  strings.Replace(ours, "}", `,"support_asked":"yes"}`, 1),
 		"a number among them": strings.Replace(ours, `"pdf"`, `"pdf",7`, 1), "a member twice": strings.Replace(ours, "{", `{"schema":1,`, 1),
 		"no text at all": "\x00\xff\xfe\x01", "far too long": ours + strings.Repeat(" ", ownfile.Longest),
 	} {
@@ -128,16 +130,18 @@ func TestAFavoriteTheDiskRefusedIsSavedLater(t *testing.T) {
 	}
 }
 
-// FuzzRememberedFile starts from any file and presses stars in any order.
+// FuzzRememberedFile starts from any file, presses stars and makes runs in any order.
 //
 // A file that is not ours is left alone. One that is ends with exactly the favorites a
-// person sees, each once, and keeps what a newer program put beside them.
+// person sees, each once, with every run counted, and keeps what a newer program put
+// beside them.
 func FuzzRememberedFile(f *testing.F) {
 	for _, content := range []string{
 		`{"schema":1,"favorites":["pdf"]}`, `{"schema":1}`, `{"schema":1,"favorites":[],"theme":"dark","deep":{"a":[1,2.50,null]}}`,
 		`{"schema":1,"favorites":["pdf","pdf","","a format of tomorrow"]}`, `{"schema":"1"}`, `{"schema":1e0,"favorites":null}`, "{", "",
+		`{"schema":1,"runs":99,"days":19,"last_day":"2000-01-01"}`, `{"schema":1,"runs":100,"days":20,"last_day":"2026-12-28","support_asked":true}`,
 	} {
-		f.Add(content, []byte{0, 1, 2, 0, 3, 4, 1})
+		f.Add(content, []byte{0, 1, 2, 5, 0, 3, 4, 1, 5})
 	}
 	ids := []string{"pdf", "png", "txt", "a format of tomorrow", ""}
 	f.Fuzz(func(t *testing.T, content string, presses []byte) {
@@ -145,9 +149,15 @@ func FuzzRememberedFile(f *testing.F) {
 		writeOrFail(t, path, []byte(content))
 		began, unusable := kept.Read(ownfile.At(path))
 		r := remember(t, path)
-		want := slices.Clone(began.Favorites)
+		want, used := slices.Clone(began.Favorites), began.Use
 		for _, press := range presses[:min(len(presses), 20)] {
-			id := ids[int(press)%len(ids)]
+			at := int(press) % (len(ids) + 1)
+			if at == len(ids) {
+				used.Ran("2026-12-29")
+				r.Ran("2026-12-29", func(uint) { /* what comes of it is the business of the window */ })
+				continue
+			}
+			id := ids[at]
 			on := !slices.Contains(want, id)
 			r.star(id, on)
 			if on {
@@ -170,15 +180,20 @@ func FuzzRememberedFile(f *testing.F) {
 		if err != nil || !slices.Equal(now.Favorites, want) {
 			t.Fatalf("the file has %q and a person chose %q: %v", now.Favorites, want, err)
 		}
+		if now.Use != used {
+			t.Fatalf("the file counts %+v, and it should be %+v", now.Use, used)
+		}
 		var before, after map[string]any
 		if err := errors.Join(json.Unmarshal([]byte(content), &before), json.Unmarshal(mustRead(t, path), &after)); err != nil {
 			t.Fatal(err)
 		}
 		for _, all := range []map[string]any{before, after} {
-			delete(all, "favorites")
+			for _, ours := range []string{"favorites", "runs", "days", "last_day", "support_asked"} {
+				delete(all, ours)
+			}
 		}
 		if !reflect.DeepEqual(before, after) {
-			t.Fatalf("beside the favorites was %v and is %v", before, after)
+			t.Fatalf("beside what is ours was %v and is %v", before, after)
 		}
 	})
 }

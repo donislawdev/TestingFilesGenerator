@@ -51,6 +51,8 @@ type App struct {
 	create *create
 	found  *found
 	help   *help
+	// support asks for a donation, once.
+	support support
 	// screens are the places a person can be at.
 	screens map[string]func() kit.Element
 	// keep is what the window remembers from one start to the next.
@@ -69,6 +71,7 @@ func New(folder string, remembered ownfile.File) *App {
 	a.here = a.on.Slot(a.screen)
 	a.queue = jobs.New(a.on.Post, a.moved)
 	a.keep = kept.NewKeeper(remembered, a.on.Post, a.forgetful)
+	a.support.app = a
 	a.create, a.found, a.help = newCreate(a, state.NewSet(folder)), newFound(a), &help{app: a}
 	a.screens = map[string]func() kit.Element{words.PlaceCreate: a.create.screen, words.PlaceResults: a.found.screen, words.PlaceHelp: a.help.screen}
 	a.rail = kit.Rail{Logo: kit.Logo(icon.PNG), Here: func() string { return a.at }, Busy: a.busy,
@@ -196,6 +199,9 @@ func (a *App) ended(j *jobs.Job) {
 	switch out := j.Outcome.(type) {
 	case *results.Run:
 		a.found.take(out)
+		if out.Ending == results.Whole {
+			a.support.made(out)
+		}
 		if a.create.bar.tells(j) || a.found.tells(out) {
 			a.on.Say(headline(out))
 			return

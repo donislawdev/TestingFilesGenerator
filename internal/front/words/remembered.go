@@ -2,7 +2,7 @@ package words
 
 import "fmt"
 
-// What the window says about the favorite formats and about what it remembers.
+// What the window says about the favorite formats, and about what else it remembers.
 
 const (
 	Favorites       = "Favorites"
@@ -14,6 +14,18 @@ const (
 	SettingsUnsaved   = "Your favorites were not saved"
 	NoHomeForSettings = "This account has no home folder to save them in. They last until you close the window."
 )
+
+// What the author asks somebody who uses the program a lot, once.
+const (
+	SupportAsk = "A word from the author"
+	SupportNo  = "Close"
+)
+
+func SupportBody(days uint) string {
+	return fmt.Sprintf("Hi, I am DonislawDev and I make this program. You have used it on %d different days, so I hope it saves you time. "+
+		"It is free, with no ads and no paid version, and it takes a huge amount of work. "+
+		"If you want to help me keep building it, you can make a donation. I will only ask this once.", days)
+}
 
 // FavoritesOf is the filter that shows the favorites alone, with how many there are.
 func FavoritesOf(n int) string {

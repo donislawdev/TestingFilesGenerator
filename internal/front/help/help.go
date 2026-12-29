@@ -150,7 +150,8 @@ func moving() Part {
 func about() []Part {
 	notice := text.LicenceParagraphs(text.Licence(version.LicenceNotice))
 	return []Part{
-		{Title: text.HeadingAbout(version.Version), Says: []string{text.AboutTagline(), "It works on this computer alone. It sends nothing anywhere, and a page of the website opens in your browser only when you press a button that says so."}},
+		{Title: text.HeadingAbout(version.Version), Says: []string{text.AboutTagline(), "It works on this computer alone. It sends nothing anywhere, and a page of the website opens in your browser only when you press a button that says so.",
+			"It counts how often you create files, to ask you for support once. The count stays in a file on this computer."}},
 		{Title: "The project", Links: []Link{
 			{words.PlaceGitHub, text.DetailGitHub(), text.RepositoryURL},
 			{words.PlaceDonate, text.DetailDonate(), text.SupportURL},

@@ -367,6 +367,10 @@ type Ask struct {
 func (s *Surface) Ask(q Ask) {
 	s.Post(func() {
 		s.put(idTop, idAsk, func() ui.Element { return s.question(q) })
+		// A screen reader says this as soon as the question opens.
+		if w, there := s.tree.Lookup(idAsk); there {
+			w.Accessibility = &ui.AccessibilityOptions{Description: q.Body}
+		}
 		// Opened once it is in the tree and not born open: this is what moves the
 		// keyboard into it, to the answer that changes nothing.
 		if err := s.tree.OpenOverlay(idAsk); err != nil {
@@ -415,13 +419,17 @@ func (s *Surface) question(q Ask) ui.Element {
 	says := reply{s: s}
 	leave := func() { says.give(func() { /* everything stays as it is */ }) }
 	no := bareButton(Press{Word: q.No, Do: leave}).ID(idAsk + "-no")
-	yes := bareButton(Press{Word: q.Yes, Rank: rank, Do: func() { says.give(q.Do) }})
+	yes := bareButton(Press{Word: q.Yes, Rank: rank, Do: func() { says.give(q.Do) }}).ID(idAsk + "-yes")
+	// The library has a place for the sentence too. Its lines stay as high as they are when
+	// the letters grow, and run into each other at 150%.
+	in := append([]ui.Element{hint(q.Body).Fluid()}, bare(q.About)...)
+	in = append(in, ui.FlexRow(no, yes).Gap(float64(GapS)).Justify(ui.JustifyEnd).Fluid())
 	// A press beside it answers nothing, so nobody deletes or stops by a slip.
-	return ui.NewDialog(ui.DialogProps{Title: q.Title, Description: q.Body, HideClose: true,
+	return ui.NewDialog(ui.DialogProps{Title: q.Title, HideClose: true,
 		Options: ui.DialogOptions{StayOpen: true},
 		OnOpenChange: func(open bool) {
 			if !open {
 				leave()
 			}
-		}}, append(bare(q.About), ui.FlexRow(no, yes).Gap(float64(GapS)).Justify(ui.JustifyEnd).Fluid())...).ID(idAsk)
+		}}, in...).ID(idAsk)
 }

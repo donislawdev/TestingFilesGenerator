@@ -1,6 +1,7 @@
 package kept
 
 import (
+	"slices"
 	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/jobs"
@@ -22,9 +23,18 @@ type Keeper struct {
 	told bool
 	// waiting are the changes the file does not have yet. Those a write could not make
 	// are among them, and go with the next one.
-	waiting []func(*Kept)
+	waiting []edit
 	// over is closed when the write that runs now has ended, and nil while none runs.
 	over chan struct{}
+}
+
+// edit is a change on its way to the file.
+type edit struct {
+	do func(*Kept)
+	// saved hears that the file has it, on the thread of the surface. One that has a
+	// saved is a note of the program itself. Nobody misses it, so when the disk refuses
+	// it, it is let go of without a word.
+	saved func()
 }
 
 // NewKeeper is a keeper of what a file remembers. The file is read here, because the
@@ -49,7 +59,27 @@ func (k *Keeper) Path() string { return k.file.Path() }
 // Change changes what is remembered, here at once and in the file soon after.
 func (k *Keeper) Change(do func(*Kept)) {
 	do(&k.now)
-	k.waiting = append(k.waiting, do)
+	k.waiting = append(k.waiting, edit{do: do})
+	k.write()
+}
+
+// Ran counts a run that made every file, on the day it was made. ask hears when it is time
+// to ask for support, with the number of days the program was used. That is once in the
+// life of the file, and only after the file says that it happened: a program that stops
+// at this very moment asks never, and not twice.
+//
+// The count is in the file alone, because another window counts there as well.
+func (k *Keeper) Ran(day string, ask func(days uint)) {
+	if k.now.SupportAsked {
+		return
+	}
+	var days uint
+	k.waiting = append(k.waiting, edit{do: func(to *Kept) { days = to.Ran(day) }, saved: func() {
+		if days > 0 {
+			k.now.SupportAsked = true
+			ask(days)
+		}
+	}})
 	k.write()
 }
 
@@ -67,14 +97,25 @@ func (k *Keeper) write() {
 }
 
 // wrote hears the end of a write on the thread of the surface.
-func (k *Keeper) wrote(work []func(*Kept), err error) {
+func (k *Keeper) wrote(work []edit, err error) {
 	k.over = nil
 	if err != nil {
-		k.waiting = append(work, k.waiting...)
-		k.tell(err)
+		chosen := slices.DeleteFunc(work, func(e edit) bool { return e.saved != nil })
+		if len(chosen) > 0 {
+			k.waiting = append(chosen, k.waiting...)
+			k.tell(err)
+			return
+		}
+		// Only notes were lost, and what a person chose meanwhile was not tried yet.
+		k.write()
 		return
 	}
 	k.told = false
+	for _, e := range work {
+		if e.saved != nil {
+			e.saved()
+		}
+	}
 	k.write()
 }
 

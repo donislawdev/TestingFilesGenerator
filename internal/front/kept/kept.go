@@ -1,8 +1,10 @@
 // Package kept is what the window remembers from one start to the next, and the file it
 // stands in.
 //
-// Only what a person chose to be remembered is there. It is a file of the person's own,
-// so one that cannot be read is left as it is and said so, and never written over.
+// What a person chose to be remembered is there, and a count of how much they use the
+// program, which is for asking them once whether they want to support it. It holds no list
+// of what they made. It is a file of the person's own, so one that cannot be read is left
+// as it is and said so, and never written over.
 package kept
 
 import (
@@ -26,6 +28,10 @@ const schemaVersion = 1
 const (
 	memberSchema    = "schema"
 	memberFavorites = "favorites"
+	memberRuns      = "runs"
+	memberDays      = "days"
+	memberLastDay   = "last_day"
+	memberAsked     = "support_asked"
 )
 
 // ErrUnusable is a file that is there and cannot be read as ours.
@@ -36,6 +42,46 @@ type Kept struct {
 	// Favorites are the ids of formats, in the order they were chosen. One this
 	// program does not have may be among them: a newer one has it, and it stays.
 	Favorites []string
+	Use
+}
+
+// Use is how much the program was used until its person was asked for support. Nothing is
+// counted after that.
+type Use struct {
+	// Runs are the ones that made every file, and Days on how many days they were made.
+	Runs, Days uint
+	// LastDay is the last of those days, such as 2026-12-29.
+	LastDay string
+	// SupportAsked says that they were asked, which happens once.
+	SupportAsked bool
+}
+
+// Somebody is asked for support when they have made this many runs on this many days, both
+// at once. One afternoon with a script makes a hundred runs, and somebody who looks in now
+// and then does not live off this program.
+const (
+	RunsBeforeAsking = 100
+	DaysBeforeAsking = 20
+)
+
+// Ran counts a run that made every file, on the day it was made. When it is time to ask for
+// support it answers on how many days the program was used, which it does once, and 0 at any
+// other time.
+func (u *Use) Ran(day string) uint {
+	if u.SupportAsked {
+		return 0
+	}
+	u.Runs++
+	// A clock that was put back goes on from there, and that day is not a new one.
+	if day > u.LastDay {
+		u.Days++
+	}
+	u.LastDay = day
+	if u.Runs < RunsBeforeAsking || u.Days < DaysBeforeAsking {
+		return 0
+	}
+	u.SupportAsked = true
+	return u.Days
 }
 
 // Favorite puts a format after the other favorites, or takes it out.
@@ -81,22 +127,31 @@ func parse(content []byte) (Kept, members, error) {
 		return Kept{}, nil, errors.Join(ErrUnusable, err)
 	}
 	var read Kept
-	if raw, there := all[memberFavorites]; there {
-		var ids []string
-		if err := json.Unmarshal(raw, &ids); err != nil {
+	var ids []string
+	for name, into := range map[string]any{memberFavorites: &ids, memberRuns: &read.Runs, memberDays: &read.Days,
+		memberLastDay: &read.LastDay, memberAsked: &read.SupportAsked} {
+		raw, there := all[name]
+		if !there {
+			continue
+		}
+		if err := json.Unmarshal(raw, into); err != nil {
 			return Kept{}, nil, errors.Join(ErrUnusable, err)
 		}
-		// Each once, whatever somebody wrote there by hand.
-		for _, id := range ids {
-			read.Favorite(id, true)
-		}
+	}
+	// Each once, whatever somebody wrote there by hand.
+	for _, id := range ids {
+		read.Favorite(id, true)
 	}
 	return read, all, nil
 }
 
 // written is the file with what is remembered in it, and the rest as it was.
 func written(k Kept, all members) ([]byte, error) {
-	for name, value := range map[string]any{memberSchema: schemaVersion, memberFavorites: k.Favorites} {
+	known := map[string]any{memberSchema: schemaVersion, memberFavorites: k.Favorites}
+	if k.Runs > 0 {
+		known[memberRuns], known[memberDays], known[memberLastDay], known[memberAsked] = k.Runs, k.Days, k.LastDay, k.SupportAsked
+	}
+	for name, value := range known {
 		raw, err := json.Marshal(value)
 		if err != nil {
 			return nil, err
@@ -115,14 +170,14 @@ func written(k Kept, all members) ([]byte, error) {
 
 // change makes changes to what the file remembers at that moment, which may be more than
 // this window knows of: another one may have written it since.
-func change(file ownfile.File, changes []func(*Kept)) error {
+func change(file ownfile.File, changes []edit) error {
 	return file.Change(func() ([]byte, error) {
 		k, all, err := read(file)
 		if err != nil {
 			return nil, err
 		}
-		for _, do := range changes {
-			do(&k)
+		for _, e := range changes {
+			e.do(&k)
 		}
 		return written(k, all)
 	})

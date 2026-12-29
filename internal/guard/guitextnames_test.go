@@ -108,6 +108,7 @@ var windowNames = map[string]string{
 	`"-problem"`:     partOfTheWindow,
 	`"-in"`:          partOfTheWindow,
 	`"-no"`:          partOfTheWindow,
+	`"-yes"`:         partOfTheWindow,
 	`"@"`:            "how the library starts the names it keeps for itself, never shown",
 	`"root"`:         partOfTheWindow,
 	`"top"`:          partOfTheWindow,
