@@ -1249,7 +1249,7 @@
   "Tool.api-requests.Note.written": { "hash": "sha256-a460d3635ba3", "other": "Записано:" },
   "Tool.api-requests.Question": { "hash": "sha256-67d5ee3f2b1b", "other": "Как отправить все эти файлы в мой API?" },
   "Tool.archive-scan.Conclusion.safe": { "hash": "sha256-e08326f1d03f", "other": "Распаковывать безопасно: ни одной из ловушек, которые ищет этот инструмент, внутри нет." },
-  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-39cb8195e90a", "other": "Распаковывать небезопасно: почему - сказано в строках выше." },
+  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-c009a0eb00d8", "other": "Распаковывать небезопасно по причинам, перечисленным здесь." },
   "Tool.archive-scan.Detail": { "hash": "sha256-526e67a2b432", "other": "Читает файл ZIP, TAR, TAR.GZ или gzip и всё, что в нём, ничего не распаковывая, и говорит, может ли распаковка записать что-то вне своей папки, перезаписать файл или заполнить диск." },
   "Tool.archive-scan.Note.bomb": { "hash": "sha256-1293f8401abb", "other": "Распаковывается в объём, намного больший своего размера, как архив, созданный, чтобы заполнить диск:" },
   "Tool.archive-scan.Note.collides": { "hash": "sha256-d5cea6f318c4", "other": "Записи, которые в Windows или macOS попадают в один и тот же файл с другой:" },

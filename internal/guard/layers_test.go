@@ -195,6 +195,7 @@ var layer = map[string]int{
 	"internal/front/state":       5,
 	"internal/front/jobs":        5,
 	"internal/front/results":     5,
+	"internal/front/toolrun":     5,
 	"internal/front/command":     5,
 	"internal/front/kept":        5,
 	"internal/front/preferences": 5,
@@ -394,6 +395,7 @@ var sameLayerAllowed = map[string][]string{
 	"internal/front/kept":        {"internal/front/jobs"},
 	"internal/front/help":        {"internal/front/words", "internal/gui/text"},
 	"internal/front/results":     {"internal/front/catalog", "internal/front/jobs", "internal/front/state", "internal/front/words", "internal/gui/text"},
+	"internal/front/toolrun":     {"internal/front/jobs", "internal/front/words", "internal/gui/text"},
 	"internal/front/state":       {"internal/front/catalog", "internal/front/page", "internal/front/setting", "internal/front/words", "internal/gui/text"},
 	"internal/front/command":     {"internal/commandline", "internal/front/state", "internal/gui/text"},
 	"internal/front/preferences": {"internal/commandline", "internal/front/command", "internal/front/jobs", "internal/front/kept", "internal/front/page", "internal/front/words", "internal/gui/text"},
@@ -405,7 +407,7 @@ var sameLayerAllowed = map[string][]string{
 	"internal/gui/host": {"internal/front/kept", "internal/front/words", "internal/gui/chooser", "internal/gui/kit"},
 	"internal/gui/hand": {"internal/gui/font", "internal/gui/kit"},
 	"internal/gui/screens": {"internal/front/catalog", "internal/front/command", "internal/front/help", "internal/front/jobs", "internal/front/kept", "internal/front/page", "internal/front/preferences", "internal/front/results",
-		"internal/front/state", "internal/front/words", "internal/gui/icon", "internal/gui/kit", "internal/gui/text"},
+		"internal/front/state", "internal/front/toolrun", "internal/front/words", "internal/gui/kit", "internal/gui/text"},
 	"internal/gui/app": {"internal/front/kept", "internal/front/state", "internal/gui/host", "internal/gui/icon", "internal/gui/kit", "internal/gui/screens", "internal/gui/text"},
 }
 

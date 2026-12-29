@@ -68,7 +68,7 @@ func (h *help) screen() kit.Element {
 
 // pictures are the marks of the topics.
 var pictures = map[guide.ID]string{
-	guide.First: "formats/play", guide.Create: iconMake, guide.Presets: "grid", guide.Results: "history", guide.Tests: "formats/terminal",
+	guide.First: "formats/play", guide.Create: iconMake, guide.Presets: "grid", guide.Tools: "build", guide.Results: "history", guide.Tests: "formats/terminal",
 	guide.Settings: "settings", guide.Keyboard: "keyboard", guide.About: "info", guide.Licences: "heart",
 }
 

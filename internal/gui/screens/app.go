@@ -30,7 +30,10 @@ type System interface {
 	// file marked.
 	Show(path string, file bool)
 	Copy(text string, copied func())
+	// AskFolder and AskFile let the person choose one that is there. chosen hears nothing
+	// from somebody who changed their mind.
 	AskFolder(title, yes, from string, chosen func(string))
+	AskFile(title, yes, from string, chosen func(string))
 	// Chosen is the look the person gave the window, Offered what there is to choose
 	// from on this screen, and Choose puts another one on. App.Looked hears of it.
 	Chosen() kept.Look
@@ -77,7 +80,7 @@ func New(folder string, remembered ownfile.File) *App {
 	if chosen := a.keep.Now().Folder; chosen != "" {
 		folder = chosen
 	}
-	a.places = places{create: newCreate(a, state.NewSet(folder)), presets: newPresets(a, state.NewReadymade(folder)), found: newFound(a), help: &help{app: a}, settings: newSettings(a)}
+	a.places = places{create: newCreate(a, state.NewSet(folder)), presets: newPresets(a, state.NewReadymade(folder)), tools: newTools(a), found: newFound(a), help: &help{app: a}, settings: newSettings(a)}
 	a.all = a.named()
 	a.side = newSidebar(a)
 	a.side.fit()

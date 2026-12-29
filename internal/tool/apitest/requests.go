@@ -37,10 +37,17 @@ func init() {
 	tool.Register(tool.Descriptor{
 		ID:       RequestsID,
 		Effect:   tool.Writes,
+		Title:    "Send files to an API",
+		Action:   "Write the requests",
 		Question: "How do I send all of these files to my API?",
 		Detail: "Writes the requests that send the files a manifest lists to an address, for curl, Postman, Bruno, k6 or JMeter. " +
 			"Nothing is sent until you run them. Postman, Bruno, k6 and JMeter check each answer against what the manifest expects, " +
 			"and for curl tfg tool api-judge does it afterwards.",
+		Shows: []string{
+			"the file with a request for every file of the run",
+			"the command that runs it",
+			"files that were left out, and why",
+		},
 		Inputs: []tool.Input{{
 			Name: InputManifest, Kind: tool.File,
 			Detail: "The manifest of the files to send. It is only read.",

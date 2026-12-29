@@ -337,7 +337,7 @@ func insideKey(row int, key string) string {
 }
 
 // plainSize is a size as the register holds it: 8kb.
-var plainSize = regexp.MustCompile("^([0-9]+)(kb|mb|gb)$")
+var plainSize = regexp.MustCompile("^([0-9]+)([kmg]?[bB])$")
 
 // Written is a default of the register as a screen writes it: 8 KB.
 func Written(value string) string {

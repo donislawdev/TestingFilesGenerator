@@ -156,12 +156,18 @@ func (l *files) oneFile() kit.Element {
 	return kit.Aside(scrollFile, append(parts,
 		kit.Fact(words.DetailSize, text.SizeAndBytes(text.HumanBytes(r.Bytes), core.ExactBytes(r.Bytes))),
 		kit.Fact(words.DetailFolder, core.Shown(filepath.Dir(path))),
-		kit.Row(kit.GapS,
-			kit.Button(kit.Press{Word: words.ShowInFolder, Icon: "folder-open", Do: func() { l.f.app.sys.Show(path, true) }}),
-			kit.Button(kit.Press{Word: words.CopyPath, Icon: "content-copy", Do: func() {
-				l.f.app.sys.Copy(path, func() { l.f.app.on.Tell(kit.Fine, words.PathCopied, "") })
-			}})),
+		withPath(l.f.app, "file", path, true),
 	)...)
+}
+
+// withPath is what can be done with a path in a narrow column. of tells the buttons from
+// those of another path in the same column.
+func withPath(a *App, of, path string, file bool) kit.Element {
+	return kit.Row(kit.GapS,
+		kit.Button(kit.Press{Name: "show " + of, Word: words.ShowInFolder, Icon: "folder-open", Do: func() { a.sys.Show(path, file) }}),
+		kit.PictureButton("content-copy", kit.Press{Name: "copy " + of, Word: words.CopyPath, Tip: words.CopyPath, Do: func() {
+			a.sys.Copy(path, func() { a.on.Tell(kit.Fine, words.PathCopied, "") })
+		}}))
 }
 
 func (l *files) shut() {

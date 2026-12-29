@@ -1249,7 +1249,7 @@
   "Tool.api-requests.Note.written": { "hash": "sha256-a460d3635ba3", "other": "Escritos:" },
   "Tool.api-requests.Question": { "hash": "sha256-67d5ee3f2b1b", "other": "Como envio todos estes arquivos para a minha API?" },
   "Tool.archive-scan.Conclusion.safe": { "hash": "sha256-e08326f1d03f", "other": "Seguro para descompactar: não contém nenhuma das armadilhas que esta ferramenta procura." },
-  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-39cb8195e90a", "other": "Não é seguro descompactar: as linhas acima dizem por quê." },
+  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-c009a0eb00d8", "other": "Não é seguro descompactar, pelos motivos listados aqui." },
   "Tool.archive-scan.Detail": { "hash": "sha256-526e67a2b432", "other": "Lê um arquivo ZIP, TAR, TAR.GZ ou gzip e tudo o que há nele sem descompactar nada, e diz se descompactá-lo poderia escrever fora da pasta, sobrescrever um arquivo ou encher o disco." },
   "Tool.archive-scan.Note.bomb": { "hash": "sha256-1293f8401abb", "other": "Descompactado, fica muito maior do que o próprio tamanho, como um arquivo compactado feito para encher o disco:" },
   "Tool.archive-scan.Note.collides": { "hash": "sha256-d5cea6f318c4", "other": "Entradas que no Windows ou no macOS caem no mesmo arquivo que outra:" },

@@ -1249,7 +1249,7 @@
   "Tool.api-requests.Note.written": { "hash": "sha256-a460d3635ba3", "other": "Đã ghi:" },
   "Tool.api-requests.Question": { "hash": "sha256-67d5ee3f2b1b", "other": "Làm sao gửi tất cả các tệp này tới API của tôi?" },
   "Tool.archive-scan.Conclusion.safe": { "hash": "sha256-e08326f1d03f", "other": "An toàn để giải nén: không có bẫy nào mà công cụ này tìm nằm trong đó." },
-  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-39cb8195e90a", "other": "Không an toàn để giải nén: các dòng ở trên cho biết vì sao." },
+  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-c009a0eb00d8", "other": "Không an toàn để giải nén, vì những lý do nêu ở đây." },
   "Tool.archive-scan.Detail": { "hash": "sha256-526e67a2b432", "other": "Đọc một tệp ZIP, TAR, TAR.GZ hoặc gzip cùng mọi thứ trong đó mà không giải nén gì, và cho biết việc giải nén nó có thể ghi ra ngoài thư mục, ghi đè lên tệp hay làm đầy đĩa hay không." },
   "Tool.archive-scan.Note.bomb": { "hash": "sha256-1293f8401abb", "other": "Giải nén ra lớn hơn nhiều so với kích thước của chính nó, giống như tệp nén được tạo để làm đầy đĩa:" },
   "Tool.archive-scan.Note.collides": { "hash": "sha256-d5cea6f318c4", "other": "Các mục rơi vào cùng một tệp với mục khác trên Windows hoặc macOS:" },

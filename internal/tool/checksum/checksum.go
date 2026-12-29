@@ -75,9 +75,15 @@ func init() {
 	tool.Register(tool.Descriptor{
 		ID:       ID,
 		Effect:   tool.Reads,
+		Title:    "Verify one file",
+		Action:   "Verify the file",
 		Question: "Is this file the one it claims to be?",
 		Detail: "Works out the checksum of a file, and compares it with one you were given - " +
 			"from a download page, a release note or a colleague.",
+		Shows: []string{
+			"the checksum of the file, ready to copy",
+			"whether it is the same as the one you were given",
+		},
 		Inputs: []tool.Input{{
 			Name: InputFile, Kind: tool.File,
 			Detail: "The file to work out the checksums of. It is only read.",

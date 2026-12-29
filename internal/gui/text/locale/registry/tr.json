@@ -1249,7 +1249,7 @@
   "Tool.api-requests.Note.written": { "hash": "sha256-a460d3635ba3", "other": "Yazılan:" },
   "Tool.api-requests.Question": { "hash": "sha256-67d5ee3f2b1b", "other": "Tüm bu dosyaları API'me nasıl gönderirim?" },
   "Tool.archive-scan.Conclusion.safe": { "hash": "sha256-e08326f1d03f", "other": "Açması güvenli: bu aracın aradığı tuzakların hiçbiri içinde yok." },
-  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-39cb8195e90a", "other": "Açması güvenli değil: nedenini yukarıdaki satırlar söylüyor." },
+  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-c009a0eb00d8", "other": "Burada sıralanan nedenlerle açması güvenli değil." },
   "Tool.archive-scan.Detail": { "hash": "sha256-526e67a2b432", "other": "Bir ZIP, TAR, TAR.GZ veya gzip dosyasını ve içindeki her şeyi hiçbirini açmadan okur ve açmanın klasörünün dışına yazıp yazamayacağını, bir dosyayı ezip ezemeyeceğini veya diski doldurup dolduramayacağını söyler." },
   "Tool.archive-scan.Note.bomb": { "hash": "sha256-1293f8401abb", "other": "Diski doldurmak için yapılmış bir arşiv gibi, kendi boyutundan çok daha fazlasına açılıyor:" },
   "Tool.archive-scan.Note.collides": { "hash": "sha256-d5cea6f318c4", "other": "Windows veya macOS'ta başka bir girdiyle aynı dosyaya düşen girdiler:" },

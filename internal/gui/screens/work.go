@@ -9,8 +9,8 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 )
 
-// work is the files that are being made or deleted, one run at a time, as every screen
-// shows it.
+// work is one thing after another beside the window, as every screen shows it: the files
+// that are being made or deleted, and apart from them the tools.
 type work struct{ *jobs.Queue }
 
 // stage is which work is on and how much waits behind it. As long as it is the same
@@ -31,13 +31,14 @@ func (w work) stage() stage {
 	return stage{now, now.State, len(w.Behind())}
 }
 
-// busy is the thin bar under a place of the rail.
-func (w work) busy() (string, float64) {
+// share is the thin bar under a place of the rail: how far the work is, or nothing when
+// there is none.
+func (w work) share() float64 {
 	now := w.Now()
 	if now == nil {
-		return "", 0
+		return 0
 	}
-	return words.PlaceResults, max(0.02, now.Progress.Share())
+	return max(0.02, now.Progress.Share())
 }
 
 // button ends the work that is going.

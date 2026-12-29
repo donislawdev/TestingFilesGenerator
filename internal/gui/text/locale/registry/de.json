@@ -1249,7 +1249,7 @@
   "Tool.api-requests.Note.written": { "hash": "sha256-a460d3635ba3", "other": "Geschrieben:" },
   "Tool.api-requests.Question": { "hash": "sha256-67d5ee3f2b1b", "other": "Wie schicke ich alle diese Dateien an meine API?" },
   "Tool.archive-scan.Conclusion.safe": { "hash": "sha256-e08326f1d03f", "other": "Sicher zu entpacken: keine der Fallen, nach denen dieses Werkzeug sucht, steckt darin." },
-  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-39cb8195e90a", "other": "Nicht sicher zu entpacken: die Zeilen oben sagen, warum." },
+  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-c009a0eb00d8", "other": "Nicht sicher zu entpacken, aus den hier genannten Gründen." },
   "Tool.archive-scan.Detail": { "hash": "sha256-526e67a2b432", "other": "Liest eine ZIP-, TAR-, TAR.GZ- oder gzip-Datei samt Inhalt, ohne etwas zu entpacken, und sagt, ob das Entpacken außerhalb des Zielordners schreiben, eine Datei überschreiben oder den Datenträger füllen könnte." },
   "Tool.archive-scan.Note.bomb": { "hash": "sha256-1293f8401abb", "other": "Wird beim Entpacken weit größer als das Archiv selbst, so wie ein Archiv, das den Datenträger füllen soll:" },
   "Tool.archive-scan.Note.collides": { "hash": "sha256-d5cea6f318c4", "other": "Einträge, die unter Windows oder macOS auf derselben Datei landen wie ein anderer:" },

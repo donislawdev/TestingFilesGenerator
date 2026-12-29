@@ -1249,7 +1249,7 @@
   "Tool.api-requests.Note.written": { "hash": "sha256-a460d3635ba3", "other": "Scritti:" },
   "Tool.api-requests.Question": { "hash": "sha256-67d5ee3f2b1b", "other": "Come invio tutti questi file alla mia API?" },
   "Tool.archive-scan.Conclusion.safe": { "hash": "sha256-e08326f1d03f", "other": "Si può decomprimere in sicurezza: non contiene nessuna delle trappole che questo strumento cerca." },
-  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-39cb8195e90a", "other": "Non è sicuro da decomprimere: le righe qui sopra dicono perché." },
+  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-c009a0eb00d8", "other": "Non è sicuro da decomprimere, per i motivi elencati qui." },
   "Tool.archive-scan.Detail": { "hash": "sha256-526e67a2b432", "other": "Legge un file ZIP, TAR, TAR.GZ o gzip e tutto ciò che contiene senza decomprimere nulla, e dice se la decompressione potrebbe scrivere fuori dalla sua cartella, sovrascrivere un file o riempire il disco." },
   "Tool.archive-scan.Note.bomb": { "hash": "sha256-1293f8401abb", "other": "Una volta decompresso è molto più grande di quanto pesa, come un archivio costruito per riempire il disco:" },
   "Tool.archive-scan.Note.collides": { "hash": "sha256-d5cea6f318c4", "other": "Voci che su Windows o macOS finiscono nello stesso file di un'altra:" },

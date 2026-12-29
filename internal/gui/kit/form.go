@@ -35,6 +35,10 @@ func NewForm(on *Surface, change func(at, value string), press func(at string)) 
 // Under puts something that is no field on a card, under its fields.
 func (f *Form) Under(card string, what func() Element) { f.under[card] = what }
 
+// Choosing is what the button beside a path asks the system with. What was chosen comes
+// back as a new value of that field.
+func (f *Form) Choosing(choose func(at string, folder bool)) { f.boxes.choose = choose }
+
 // ControlOf is the name of the control of an address, for Go.
 func ControlOf(at string) string { return "at-" + at }
 
@@ -138,7 +142,7 @@ func (f *Form) showField(before, now page.Field) {
 	if !on {
 		return
 	}
-	if now.Value != f.boxes.held[now.At] || before.Beside != now.Beside && now.Kind != page.Number && now.Kind != page.Text {
+	if now.Value != f.boxes.held[now.At] || before.Beside != now.Beside && !typedIn(now.Kind) {
 		control.Fill()
 	}
 	if before.Beside != now.Beside {
@@ -148,6 +152,11 @@ func (f *Form) showField(before, now page.Field) {
 		f.slots[now.At+"-problem"].Fill()
 		f.mark(now.At, now.Problem != "")
 	}
+}
+
+// typedIn says that a person writes into it, so it is left alone while they do.
+func typedIn(k page.Kind) bool {
+	return k == page.Text || k == page.Number || k == page.Path || k == page.Paths
 }
 
 // mark gives a control the edge of a wrong value, or takes it off, without
@@ -285,8 +294,14 @@ func (f *Form) setting(p page.Field) ui.Element {
 		// The name stands over the control, so both have the whole width.
 		return col(GapXS, row(gapHelp, name...), row(GapM, f.controlAndBeside(p)...).Fluid(), f.problem(p, 0)).Fluid().NoShrink()
 	}
-	line := row(GapM, row(gapHelp, name...).Width(ui.Px(size.label)).NoShrink(),
-		row(GapM, f.controlAndBeside(p)...).MaxWidth(ui.Px(size.field)).Grow(1)).Fluid().NoShrink()
+	control := row(GapM, f.controlAndBeside(p)...).Grow(1)
+	if !p.Long {
+		control = control.MaxWidth(ui.Px(size.field))
+	}
+	line := row(GapM, row(gapHelp, name...).Width(ui.Px(size.label)).NoShrink(), control).Fluid().NoShrink()
+	if p.Kind == page.Paths {
+		line = line.Align(ui.AlignStart)
+	}
 	return col(0, line, f.problem(p, size.label+float64(GapM))).Fluid().NoShrink()
 }
 

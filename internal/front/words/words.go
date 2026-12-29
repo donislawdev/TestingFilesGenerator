@@ -158,7 +158,7 @@ var letters = map[string]bool{
 }
 
 // spelled are names of their own, written as their owners write them.
-var spelled = map[string]string{"aspnet": "ASP.NET", "nginx": "nginx", "php": "PHP"}
+var spelled = map[string]string{"aspnet": "ASP.NET", "nginx": "nginx", "php": "PHP", "curl": "curl"}
 
 // Choice is a value of a list as a control shows it: a word starts with a
 // capital, an abbreviation is all capitals, and a token somebody may look up or
@@ -258,8 +258,8 @@ const (
 
 	BrowserDidNotOpen = "The browser did not open"
 	FolderDidNotOpen  = "The folder did not open"
-	NoFolderChosen    = "No folder was chosen"
-	ChooserFailed     = "The window for choosing a folder did not open, or did not say which folder it was. Try again."
+	NothingChosen     = "Nothing was chosen"
+	ChooserFailed     = "The window for choosing it did not open, or did not say what was chosen. Try again, or paste the path."
 )
 
 // DidNotOpen says which folder it was and what to look at.

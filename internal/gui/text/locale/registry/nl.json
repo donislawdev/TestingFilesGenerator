@@ -1249,7 +1249,7 @@
   "Tool.api-requests.Note.written": { "hash": "sha256-a460d3635ba3", "other": "Geschreven:" },
   "Tool.api-requests.Question": { "hash": "sha256-67d5ee3f2b1b", "other": "Hoe verstuur ik al deze bestanden naar mijn API?" },
   "Tool.archive-scan.Conclusion.safe": { "hash": "sha256-e08326f1d03f", "other": "Veilig om uit te pakken: geen van de valkuilen die deze tool zoekt, zit erin." },
-  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-39cb8195e90a", "other": "Niet veilig om uit te pakken: de regels hierboven zeggen waarom." },
+  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-c009a0eb00d8", "other": "Niet veilig om uit te pakken, om de redenen die hier staan." },
   "Tool.archive-scan.Detail": { "hash": "sha256-526e67a2b432", "other": "Leest een ZIP-, TAR-, TAR.GZ- of gzip-bestand en alles erin zonder iets uit te pakken, en zegt of het uitpakken buiten de map kan schrijven, een bestand kan overschrijven of de schijf kan vullen." },
   "Tool.archive-scan.Note.bomb": { "hash": "sha256-1293f8401abb", "other": "Wordt uitgepakt veel groter dan het zelf is, zoals een archief dat gemaakt is om de schijf te vullen:" },
   "Tool.archive-scan.Note.collides": { "hash": "sha256-d5cea6f318c4", "other": "Items die op Windows of macOS op hetzelfde bestand uitkomen als een ander item:" },

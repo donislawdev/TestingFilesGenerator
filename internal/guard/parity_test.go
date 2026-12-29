@@ -44,7 +44,7 @@ import (
 //
 // Read again on 2026-12-29 for the window that was made anew: what it does not
 // offer yet stands on waitingForTheirScreen below.
-var reachableFromTheWindow = []string{
+var reachableFromTheWindow = slices.Concat(toolsOfTheWindow, []string{
 	// What to break about the files, drawn from the damage registry rather
 	// than listed in the window, with the parameters of whatever is chosen
 	// drawn by the same call that draws a format's settings.
@@ -477,16 +477,12 @@ var reachableFromTheWindow = []string{
 	"recipe:defaults.label",
 	"recipe:output",
 	"recipe:output.manifest",
-}
+})
 
-// waitingForTheirScreen is what the window of release 1.0.0 offered and the one
-// built in its place does not offer yet: recipes that build on a preset, and
-// tools. No version is released before this list is empty, which
-// TestNoVersionIsReleasedWithoutAScreen holds a tag to, and each entry goes back to the
-// list above with a guard that presses it.
-var waitingForTheirScreen = strings.Fields(`
-	recipe:extends
-	recipe:with
+// toolsOfTheWindow are the tools and what each can be told. The window draws its form from
+// the register of tools, and TestEveryToolIsOnTheShelfWithAllItsFields asks for a box for
+// each of these.
+var toolsOfTheWindow = strings.Fields(`
 	tool:checksum tool:checksum.algorithm tool:checksum.expected tool:checksum.file
 	tool:checksum-check tool:checksum-check.checksum_file
 	tool:checksum-write tool:checksum-write.algorithm tool:checksum-write.folder
@@ -495,6 +491,15 @@ var waitingForTheirScreen = strings.Fields(`
 	tool:photo-fit tool:photo-fit.dimensions tool:photo-fit.limit tool:photo-fit.longest_side tool:photo-fit.photos tool:photo-fit.save_as
 	tool:api-requests tool:api-requests.accept tool:api-requests.auth tool:api-requests.field tool:api-requests.manifest tool:api-requests.method tool:api-requests.output tool:api-requests.reject tool:api-requests.target tool:api-requests.url
 	tool:api-judge tool:api-judge.accept tool:api-judge.manifest tool:api-judge.reject tool:api-judge.results
+`)
+
+// waitingForTheirScreen is what the window of release 1.0.0 offered and the one
+// built in its place does not offer yet: recipes that build on a preset. No version is released before this list is empty, which
+// TestNoVersionIsReleasedWithoutAScreen holds a tag to, and each entry goes back to the
+// list above with a guard that presses it.
+var waitingForTheirScreen = strings.Fields(`
+	recipe:extends
+	recipe:with
 `)
 
 // notYetReachable is everything the engine can do that the window cannot.

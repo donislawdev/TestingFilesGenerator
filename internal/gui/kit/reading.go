@@ -54,6 +54,23 @@ func Meanings(rows ...Meaning) Element {
 	return Element{col(GapM, out...).Fluid()}
 }
 
+// Known is a thing that was found out: its name, its value, and what can be done with that.
+type Known struct {
+	Name, Value string
+	Buttons     []Element
+}
+
+// Findings are such things under each other, for a place with room for a name and its value
+// on one line.
+func Findings(rows ...Known) Element {
+	out := make([]ui.Element, len(rows))
+	for i, k := range rows {
+		line := append([]ui.Element{hint(k.Name).Width(ui.Px(size.pick)).NoShrink(), ui.Text(k.Value).FontSize(textBody).Grow(1).Basis(ui.Px(0))}, bare(k.Buttons)...)
+		out[i] = row(GapL, line...).Fluid()
+	}
+	return Element{col(GapM, out...).Fluid()}
+}
+
 // Word is a word from the screen that a sentence beside it explains.
 func Word(s string) Element { return Element{say(s, textBody, weightStrong)} }
 

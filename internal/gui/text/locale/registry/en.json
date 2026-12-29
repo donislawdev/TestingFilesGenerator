@@ -6251,8 +6251,8 @@
   },
   "Tool.archive-scan.Conclusion.unsafe": {
     "description": "The answer a run of the archive-scan tool comes to, shown under the lines of its result.",
-    "hash": "sha256-39cb8195e90a",
-    "other": "Not safe to unpack: the lines above say why."
+    "hash": "sha256-c009a0eb00d8",
+    "other": "Not safe to unpack, for the reasons listed here."
   },
   "Tool.archive-scan.Detail": {
     "description": "One sentence under the question of the archive-scan tool, saying what it does.",

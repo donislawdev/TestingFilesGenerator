@@ -62,13 +62,38 @@ const (
 	nothing   = "nothing"
 )
 
+// noted is what a run says beside its table.
+var noted = []tool.Note{
+	{ID: noteLooked, Says: "Files looked at:"},
+	{ID: noteFree, Says: "The copies take this much, counting one of each as the one you keep:", Bytes: true},
+	{ID: noteFolders, Says: "Whole folders with exactly the same files in them, each shown as one row with a slash at the end:"},
+	{ID: noteTied, Says: "Copies that have another name on the disk, so removing one frees nothing and it is not counted above:"},
+	{ID: noteTwice, Says: "Given twice or lying inside another folder given, so looked through once:"},
+	{ID: noteSmall, Says: "Copies not shown, because they are smaller than the size you set:"},
+	{ID: noteEmpty, Says: "Left out, because they are empty and take no space:"},
+	{ID: noteHidden, Says: "Left out, because they are hidden:"},
+	{ID: noteSystem, Says: "Left out, because the system keeps them for itself (desktop.ini, Thumbs.db, .DS_Store):"},
+	{ID: noteLinks, Says: "Left out, because they are links or not files, and none is followed:"},
+	{ID: noteNames, Says: "Left out, because they are another name of a file already counted and take no space of their own:"},
+	{ID: noteCloud, Says: "Left out, because they are only in the cloud and reading one would download it:"},
+	{ID: noteUnreadable, Says: "Not read, so a copy among them would be missed:"},
+}
+
 func init() {
 	tool.Register(tool.Descriptor{
 		ID:       ID,
 		Effect:   tool.Reads,
+		Title:    "Find duplicate files",
+		Action:   "Find duplicates",
 		Question: "Which files do I have more than once?",
 		Detail: "Looks through folders and shows the files whose content is exactly the same, whatever they are called, with the space their copies take. " +
 			"It only reads. Removing the copies you do not need is up to you.",
+		Shows: []string{
+			"files with exactly the same content, whatever they are called",
+			"whole folders with the same files in them",
+			"how much space the copies take",
+			"files it could not read, where a copy may be missed",
+		},
 		Inputs: []tool.Input{{
 			Name: InputFolders, Kind: tool.Folder, Many: true,
 			Detail: "One folder or several, looked through with every folder in them. Two folders are compared with each other as well.",
@@ -94,21 +119,7 @@ func init() {
 			{ID: "changed", Says: "Changed"},
 			{ID: "where", Says: "Where", Path: true},
 		},
-		Notes: []tool.Note{
-			{ID: noteLooked, Says: "Files looked at:"},
-			{ID: noteFree, Says: "The copies take this much, counting one of each as the one you keep:", Bytes: true},
-			{ID: noteFolders, Says: "Whole folders with exactly the same files in them, each shown as one row with a slash at the end:"},
-			{ID: noteTied, Says: "Copies that have another name on the disk, so removing one frees nothing and it is not counted above:"},
-			{ID: noteTwice, Says: "Given twice or lying inside another folder given, so looked through once:"},
-			{ID: noteSmall, Says: "Copies not shown, because they are smaller than the size you set:"},
-			{ID: noteEmpty, Says: "Left out, because they are empty and take no space:"},
-			{ID: noteHidden, Says: "Left out, because they are hidden:"},
-			{ID: noteSystem, Says: "Left out, because the system keeps them for itself (desktop.ini, Thumbs.db, .DS_Store):"},
-			{ID: noteLinks, Says: "Left out, because they are links or not files, and none is followed:"},
-			{ID: noteNames, Says: "Left out, because they are another name of a file already counted and take no space of their own:"},
-			{ID: noteCloud, Says: "Left out, because they are only in the cloud and reading one would download it:"},
-			{ID: noteUnreadable, Says: "Not read, so a copy among them would be missed:"},
-		},
+		Notes: noted,
 		Conclusions: []tool.Conclusion{
 			{ID: none, Says: "No two of these files are the same."},
 			{ID: noneRead, Says: "No two of the files that could be read are the same."},

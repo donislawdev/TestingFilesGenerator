@@ -1249,7 +1249,7 @@
   "Tool.api-requests.Note.written": { "hash": "sha256-a460d3635ba3", "other": "已寫入：" },
   "Tool.api-requests.Question": { "hash": "sha256-67d5ee3f2b1b", "other": "如何把這些檔案全部傳送到我的 API？" },
   "Tool.archive-scan.Conclusion.safe": { "hash": "sha256-e08326f1d03f", "other": "可以安全解壓縮：其中沒有此工具所尋找的任何陷阱。" },
-  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-39cb8195e90a", "other": "解壓縮不安全：原因見上面各行。" },
+  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-c009a0eb00d8", "other": "解壓縮不安全，原因見此處所列。" },
   "Tool.archive-scan.Detail": { "hash": "sha256-526e67a2b432", "other": "讀取 ZIP、TAR、TAR.GZ 或 gzip 檔案及其中的所有內容，不解壓縮任何東西，並說明解壓縮是否可能寫到其資料夾之外、覆寫檔案或佔滿磁碟。" },
   "Tool.archive-scan.Note.bomb": { "hash": "sha256-1293f8401abb", "other": "解壓縮後遠遠大於自身大小，與專門用來佔滿磁碟的壓縮檔一樣：" },
   "Tool.archive-scan.Note.collides": { "hash": "sha256-d5cea6f318c4", "other": "在 Windows 或 macOS 上會與其他項目落到同一個檔案的項目：" },

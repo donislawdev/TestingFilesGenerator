@@ -82,9 +82,19 @@ func init() {
 	tool.Register(tool.Descriptor{
 		ID:       ID,
 		Effect:   tool.Reads,
+		Title:    "Scan an archive",
+		Action:   "Scan the archive",
 		Question: "Is this archive safe to unpack?",
 		Detail: "Reads a ZIP, TAR, TAR.GZ or gzip file and everything in it without unpacking anything, " +
 			"and says whether unpacking it could write outside its folder, overwrite a file or fill the disk.",
+		Shows: []string{
+			"files that would land outside the folder you unpack to",
+			"links that a later file can be written through",
+			"names that Windows, macOS or Linux cannot write",
+			"two files that become one on Windows or macOS",
+			"an archive built to fill the disk",
+			"damage that makes programs disagree on what is inside",
+		},
 		Inputs: []tool.Input{{
 			Name: InputArchive, Kind: tool.File,
 			Detail: "The archive to look into: ZIP (DOCX, XLSX and JAR are ZIP inside), TAR, TAR.GZ or gzip. It is only read.",
@@ -96,7 +106,7 @@ func init() {
 		Notes: declaredNotes(),
 		Conclusions: []tool.Conclusion{
 			{ID: concludedSafe, Says: "Safe to unpack: none of the traps this tool looks for is in it."},
-			{ID: concludedUnsafe, Says: "Not safe to unpack: the lines above say why.", Fails: true},
+			{ID: concludedUnsafe, Says: "Not safe to unpack, for the reasons listed here.", Fails: true},
 		},
 		Run: run,
 	})

@@ -112,6 +112,10 @@ func describeOneTool(d tool.Descriptor, out io.Writer) {
 	for _, in := range d.Inputs {
 		fmt.Fprintf(out, "  %-12s %s\n", inputShown(in), in.Detail)
 	}
+	fmt.Fprint(out, "\nWhat it shows:\n")
+	for _, s := range d.Shows {
+		fmt.Fprintf(out, "  - %s\n", s)
+	}
 	if len(d.Settings) == 0 {
 		return
 	}

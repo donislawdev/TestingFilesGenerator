@@ -29,6 +29,9 @@ type Progress struct {
 	// Checked and Removed are how far deleting files is, out of ToRemove. All of
 	// them are checked before the first one goes.
 	Checked, Removed, ToRemove int
+	// Read is how many bytes a tool is through, out of ToRead. While it still looks for
+	// what there is to read, Found is how many files that is so far.
+	Read, ToRead, Found int64
 }
 
 // Writes says that files are being written, so planning them is over.
@@ -43,6 +46,8 @@ func (p Progress) Share() float64 {
 		return float64(p.Planned) / float64(p.ToPlan)
 	case p.ToRemove > 0:
 		return float64(p.Checked+p.Removed) / float64(2*p.ToRemove)
+	case p.ToRead > 0:
+		return min(1, float64(p.Read)/float64(p.ToRead))
 	}
 	return 0
 }

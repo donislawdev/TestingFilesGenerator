@@ -41,9 +41,15 @@ func init() {
 	tool.Register(tool.Descriptor{
 		ID:       WriteID,
 		Effect:   tool.Writes,
+		Title:    "Save checksums",
+		Action:   "Save the checksums",
 		Question: "How will I know later that none of these files changed?",
 		Detail: "Writes the checksum of every file in a folder into one file beside them, SHA256SUMS for sha256. " +
 			"Check it later with tfg tool checksum-check, or with sha256sum -c in that folder.",
+		Shows: []string{
+			"the file with the checksums, and how many files are in it",
+			"what was left out, such as links, and why",
+		},
 		Inputs: []tool.Input{{
 			Name: InputFolder, Kind: tool.Folder,
 			Detail: "The folder to list. Every file under it is read, and the checksum file is written into it.",

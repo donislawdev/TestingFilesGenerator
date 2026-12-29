@@ -1249,7 +1249,7 @@
   "Tool.api-requests.Note.written": { "hash": "sha256-a460d3635ba3", "other": "Scrise:" },
   "Tool.api-requests.Question": { "hash": "sha256-67d5ee3f2b1b", "other": "Cum trimit toate aceste fișiere către API-ul meu?" },
   "Tool.archive-scan.Conclusion.safe": { "hash": "sha256-e08326f1d03f", "other": "Se poate dezarhiva în siguranță: nu conține niciuna dintre capcanele pe care le caută acest instrument." },
-  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-39cb8195e90a", "other": "Nu se poate dezarhiva în siguranță: liniile de mai sus spun de ce." },
+  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-c009a0eb00d8", "other": "Nu se poate dezarhiva în siguranță, din motivele enumerate aici." },
   "Tool.archive-scan.Detail": { "hash": "sha256-526e67a2b432", "other": "Citește un fișier ZIP, TAR, TAR.GZ sau gzip și tot ce conține, fără să dezarhiveze nimic, și spune dacă dezarhivarea ar putea scrie în afara folderului ei, ar putea suprascrie un fișier sau ar putea umple discul." },
   "Tool.archive-scan.Note.bomb": { "hash": "sha256-1293f8401abb", "other": "Se dezarhivează la mult mai mult decât propria dimensiune, ca o arhivă făcută să umple discul:" },
   "Tool.archive-scan.Note.collides": { "hash": "sha256-d5cea6f318c4", "other": "Intrări care ajung în același fișier cu alta pe Windows sau macOS:" },

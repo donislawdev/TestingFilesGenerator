@@ -1249,7 +1249,7 @@
   "Tool.api-requests.Note.written": { "hash": "sha256-a460d3635ba3", "other": "書き込んだファイル:" },
   "Tool.api-requests.Question": { "hash": "sha256-67d5ee3f2b1b", "other": "これらのファイルをすべて自分のAPIに送るには、どうすればよいでしょうか？" },
   "Tool.archive-scan.Conclusion.safe": { "hash": "sha256-e08326f1d03f", "other": "安全に展開できます。このツールが調べる危険は、どれも含まれていません。" },
-  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-39cb8195e90a", "other": "安全に展開できません。理由は上の行に書かれています。" },
+  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-c009a0eb00d8", "other": "安全に展開できません。理由はここに示すとおりです。" },
   "Tool.archive-scan.Detail": { "hash": "sha256-526e67a2b432", "other": "ZIP、TAR、TAR.GZ、gzipのファイルとその中身を、展開せずにすべて読み取ります。展開するとフォルダーの外に書き込まれたり、ファイルが上書きされたり、ディスクがいっぱいになったりしないかを示します。" },
   "Tool.archive-scan.Note.bomb": { "hash": "sha256-1293f8401abb", "other": "展開すると元のサイズよりはるかに大きくなるもの。ディスクをいっぱいにするために作られたアーカイブと同じ動きです:" },
   "Tool.archive-scan.Note.collides": { "hash": "sha256-d5cea6f318c4", "other": "WindowsまたはmacOSで、ほかのエントリと同じファイルになるエントリ:" },

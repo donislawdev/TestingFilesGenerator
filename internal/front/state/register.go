@@ -35,11 +35,11 @@ func (r register) fields(list []format.Property) []page.Field {
 			continue
 		}
 		field := r.wrong.on(page.Field{At: r.at(p.Name), Name: text.SettingLabel(p.Name), Help: r.explained(p), Kind: page.Text, Value: r.holds(p.Name)})
-		fill(&field, p)
+		fill(&field, p, text.IsTool(r.owner))
 		if by, follows := p.DefaultBy.For(r.holds(p.DefaultBy.Setting)); follows {
 			field.Empty = cmp.Or(Written(by), text.PlaceholderNoLimit())
 		}
-		if field.Kind == page.Number && field.Value == "" && field.Beside == "" && field.Empty != words.Automatic {
+		if field.Kind == page.Number && field.Value == "" && field.Beside == "" && field.Empty != words.Automatic && field.Empty != text.PlaceholderNotSet() {
 			field.Beside = words.Default
 		}
 		field.Shapes = shapes(r.all, p.Name)
@@ -61,17 +61,21 @@ func (r register) explained(p format.Property) string {
 }
 
 // leftEmpty is what the box of a number says while it is empty. The box is narrow,
-// so a number that is worked out has one word there.
-func leftEmpty(p format.Property) string {
+// so a number that is worked out has one word there. A tool works nothing out: what it is
+// not given it goes without.
+func leftEmpty(p format.Property, ofATool bool) string {
 	if p.Default == "" && p.DefaultBy.IsZero() {
+		if ofATool {
+			return text.PlaceholderNotSet()
+		}
 		return words.Automatic
 	}
 	return Written(p.Default)
 }
 
 // fill gives a field the control and the words its declaration asks for.
-func fill(field *page.Field, p format.Property) {
-	field.Empty = setting.LeftAlone(p, false)
+func fill(field *page.Field, p format.Property, ofATool bool) {
+	field.Empty = setting.LeftAlone(p, ofATool)
 	switch p.Kind {
 	case format.PropertyBool:
 		field.Kind = page.Switch
@@ -89,14 +93,18 @@ func fill(field *page.Field, p format.Property) {
 			field.Kind = page.Few
 		}
 	case format.PropertyInt:
-		field.Kind, field.Empty = page.Number, leftEmpty(p)
+		field.Kind, field.Empty = page.Number, leftEmpty(p, ofATool)
 		field.Beside = allowed(p)
 	case format.PropertySize:
-		field.Kind, field.Beside, field.Empty = page.Number, bytesBeside(field.Value), leftEmpty(p)
+		field.Kind, field.Beside, field.Empty = page.Number, bytesBeside(field.Value), leftEmpty(p, ofATool)
 	case format.PropertyDuration:
 		field.Kind = page.Number
 	case format.PropertyText:
 		// A box for words, which is what every field starts as.
+		field.Long = p.Text.TakesTheRow()
+		if p.Text == format.TextFolder {
+			field.Kind, field.Folders, field.Empty = page.Path, true, words.EmptyFolder
+		}
 	}
 }
 

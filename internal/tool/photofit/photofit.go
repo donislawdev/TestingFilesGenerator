@@ -64,9 +64,16 @@ func init() {
 	tool.Register(tool.Descriptor{
 		ID:       ID,
 		Effect:   tool.Writes,
+		Title:    "Shrink photos",
+		Action:   "Shrink the photos",
 		Question: "How do I make a photo small enough to send?",
 		Detail: "Writes a smaller copy of each photo, under the size you set or as small as it goes without a difference you would see. " +
 			"Your photos stay as they are, and nothing leaves this computer.",
+		Shows: []string{
+			"every photo with its size before and after",
+			"how much less there is to send",
+			"photos that are already as small as they go",
+		},
 		Inputs: []tool.Input{{
 			Name: InputPhotos, Kind: tool.FileOrFolder, Many: true,
 			Detail: "One photo or several, or a folder with every folder in it. JPG, PNG, WebP, AVIF, JPEG XL, TIFF, BMP and GIF are read.",

@@ -1,8 +1,6 @@
 package kit
 
 import (
-	"bytes"
-
 	ui "github.com/wailsapp/wails/v3/pkg/fluidui"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
@@ -23,13 +21,12 @@ type Place struct {
 // Rail is the strip on the left. It holds a few places for good, so a wide column
 // of words would mostly be an empty one.
 type Rail struct {
-	Logo         *ui.Bitmap
 	Upper, Lower []Place
-	// Here is the place the person is at, and Busy is where something runs and
-	// how far it is, from 0 to 1. Both are asked while the rail is painted.
+	// Here is the place the person is at, and Busy is how far the work of a place is, from 0
+	// for none to 1. Both are asked while the rail is painted.
 	Here func() string
-	Busy func() (place string, part float64)
-	// Collapsed shows the pictures alone, and Collapse is the button at the foot that
+	Busy func(place string) float64
+	// Collapsed shows the pictures alone, and Collapse is the button at the top that
 	// changes that.
 	Collapsed bool
 	Collapse  Press
@@ -38,13 +35,9 @@ type Rail struct {
 // Frame is the whole window: the rail, and a screen beside it.
 func Frame(rail Rail, screen Element) Element {
 	side := col(0,
-		row(0, ui.FlexRow().Grow(1), paint(sizeLogo, sizeLogo, func(r *ui.Renderer, b ui.Rect) {
-			if rail.Logo != nil {
-				_ = r.DrawBitmap(b, rail.Logo, ui.ImageContain, 0)
-			}
-		}), ui.FlexRow().Grow(1)).Fluid().Padding(0, 0, edgeS+2, 0),
-		rail.marks(rail.Upper), ui.FlexRow().Grow(1), rail.marks(rail.Lower), rail.turn(),
-	).Width(ui.Px(railWidth(rail.Collapsed))).NoShrink().Padding(edgeS+4, edgeS, edgeS, edgeS).Background(ui.Solid(ui.ColorSidebar))
+		col(0, rail.turn()).Fluid().NoShrink().Padding(0, 0, edgeS, 0),
+		rail.marks(rail.Upper), ui.FlexRow().Grow(1), rail.marks(rail.Lower),
+	).Width(ui.Px(railWidth(rail.Collapsed))).NoShrink().Padding(edgeS, edgeS, edgeS, edgeS).Background(ui.Solid(ui.ColorSidebar))
 	return Element{ui.FlexRow(side, screen.e.Grow(1).Background(ui.Solid(ui.ColorBackground))).Align(ui.AlignStretch)}
 }
 
@@ -73,11 +66,7 @@ func placeHeight(collapsed bool) float64 {
 func (l Rail) mark(p Place) ui.Element {
 	e := pressed(p.Name, ui.Ghost, p.Go).ID("place-" + p.Name).Height(ui.Px(placeHeight(l.Collapsed))).Fluid()
 	e.Widget.PaintControl = func(r *ui.Renderer, w *ui.Widget, s ui.ControlState) bool {
-		state := railState{here: l.Here() == p.Name, alone: l.Collapsed}
-		if at, part := l.Busy(); at == p.Name {
-			state.part = part
-		}
-		p.draw(r, w.Bounds, s, state)
+		p.draw(r, w.Bounds, s, railState{here: l.Here() == p.Name, alone: l.Collapsed, part: l.Busy(p.Name)})
 		return true
 	}
 	tip := p.Tip
@@ -88,7 +77,7 @@ func (l Rail) mark(p Place) ui.Element {
 	return withTip(ui.HoverRight, e, tip, p.Keys)
 }
 
-// turn is the button at the foot of the rail that takes the words away and brings them
+// turn is the button at the top of the rail that takes the words away and brings them
 // back. It points to where the edge of the rail goes.
 func (l Rail) turn() ui.Element {
 	e := pressed(l.Collapse.Word, ui.Ghost, l.Collapse.Do).ID(idTurn).Height(ui.Px(size.turn)).Fluid()
@@ -161,13 +150,4 @@ func (p Place) draw(r *ui.Renderer, b ui.Rect, s ui.ControlState, state railStat
 		track.W *= state.part
 		r.Fill(track, 1.5, th.accent)
 	}
-}
-
-// Logo makes a picture of the program out of the bytes of a PNG.
-func Logo(png []byte) *ui.Bitmap {
-	pic, err := ui.DecodeBitmap(bytes.NewReader(png))
-	if err != nil {
-		return nil
-	}
-	return pic
 }

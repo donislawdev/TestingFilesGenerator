@@ -25,7 +25,7 @@ import (
 // down what it was asked for and opens nothing.
 type desk struct {
 	opened, shown, copied []string
-	folder                string
+	folder, file          string
 	busy, closed          bool
 	app                   *screens.App
 	look                  kept.Look
@@ -35,6 +35,7 @@ func (d *desk) Open(url string)                          { d.opened = append(d.o
 func (d *desk) Show(path string, _ bool)                 { d.shown = append(d.shown, path) }
 func (d *desk) Copy(text string, copied func())          { d.copied = append(d.copied, text); copied() }
 func (d *desk) AskFolder(_, _, _ string, f func(string)) { f(d.folder) }
+func (d *desk) AskFile(_, _, _ string, f func(string))   { f(d.file) }
 func (d *desk) Busy(on bool)                             { d.busy = on }
 func (d *desk) Close()                                   { d.closed = true }
 func (d *desk) Chosen() kept.Look                        { return d.look }

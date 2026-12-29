@@ -54,9 +54,16 @@ func init() {
 		ID:       JudgeID,
 		Effect:   tool.Reads,
 		Follows:  RequestsID,
+		Title:    "Check the API answers",
+		Action:   "Check the answers",
 		Question: "Did my API answer every file the way the manifest expects?",
 		Detail: "Reads what the requests from tfg tool api-requests printed, with curl or k6, and says which files " +
 			"did not get the answer the manifest expects, and why.",
+		Shows: []string{
+			"files your system accepted and should have rejected",
+			"files your system rejected and should have accepted",
+			"files with no answer, or with one about something else, such as too many requests",
+		},
 		Inputs: []tool.Input{
 			{Name: InputManifest, Kind: tool.File, Detail: "The manifest the requests were written from. It is only read."},
 			{Name: InputResults, Kind: tool.File, Detail: "What the requests printed: curl's output or k6's log. It is only read."},

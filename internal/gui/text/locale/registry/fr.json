@@ -1249,7 +1249,7 @@
   "Tool.api-requests.Note.written": { "hash": "sha256-a460d3635ba3", "other": "Écrit :" },
   "Tool.api-requests.Question": { "hash": "sha256-67d5ee3f2b1b", "other": "Comment envoyer tous ces fichiers à mon API ?" },
   "Tool.archive-scan.Conclusion.safe": { "hash": "sha256-e08326f1d03f", "other": "Décompression sans danger : cette archive ne contient aucun des pièges que cherche cet outil." },
-  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-39cb8195e90a", "other": "Décompression dangereuse : les lignes ci-dessus disent pourquoi." },
+  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-c009a0eb00d8", "other": "Décompression dangereuse, pour les raisons indiquées ici." },
   "Tool.archive-scan.Detail": { "hash": "sha256-526e67a2b432", "other": "Lit un fichier ZIP, TAR, TAR.GZ ou gzip et tout ce qu'il contient sans rien décompresser, et dit si sa décompression pourrait écrire hors de son dossier, écraser un fichier ou remplir le disque." },
   "Tool.archive-scan.Note.bomb": { "hash": "sha256-1293f8401abb", "other": "Occupe beaucoup plus que sa propre taille une fois décompressée, comme une archive faite pour remplir le disque :" },
   "Tool.archive-scan.Note.collides": { "hash": "sha256-d5cea6f318c4", "other": "Entrées qui tombent sur le même fichier qu'une autre sous Windows ou macOS :" },

@@ -583,4 +583,26 @@ var probedPart2 = map[string]string{
 	"TestAManifestNamesTheRecipeOfItsCommand": "red when the recipe of the preset is named in both cases, and the usual name of the manifest has to save no file",
 
 	"TestASizeIsWrittenInTheUnitItReaches": "red when a size goes to the next unit at 1024 only: 1048525 bytes are 1024.0 KB",
+
+	"TestEveryToolIsOnTheShelfWithAllItsFields": "a setting no form has is asked for as well and has to be missed",
+
+	"TestAToolOfTheWindowAnswersAsTheCommandLineDoes": "two words that are left out of a text have to be named",
+
+	"TestTheTableOfAnAnswerLosesNothing": "the rows are looked for on the disk, and their number is the one of the files that were made",
+
+	"TestARefusalOfAToolStandsAtItsBox": "a refusal about another file may not stand at a box",
+
+	"TestAStoppedToolSaysSo": "the sentence of a finished tool is refused",
+
+	"TestAListOfPathsGrows": "the same path twice has to stay one, and a box for one file has to hold the last",
+
+	"TestAToolIsUsedInTheWindow": "the end of the list may not be on the screen before it is looked for on the clipboard",
+
+	"TestARowOfAnAnswerOpens": "the column beside the table has to be gone once it is closed",
+
+	"TestARefusedToolLeadsToTheBox": "the same box is right after another path",
+
+	"TestAToolWorksBesideTheRest": "a stopped tool may have no answer, and the same one that ends has to have one",
+
+	"TestEveryToolFitsTheWindow": "the canary of the look: a row too wide for its window and two controls in one place",
 }

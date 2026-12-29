@@ -292,7 +292,11 @@ func (t Item) drawPart(r *ui.Renderer, b ui.Rect, s ui.VirtualRowState) {
 func (t Item) drawMark(r *ui.Renderer, b ui.Rect, s ui.VirtualRowState) {
 	rowBack(r, b, s, t.Chosen)
 	icon(r, ui.Rect{X: b.X + 12, Y: b.Y + mid(17, sizeIcon), W: sizeIcon, H: sizeIcon}, t.Icon, th.soft)
-	write(r, b.X+42, b.Y+down(8), b.W-66, t.Title, words{textBody, weightLabel, th.ink})
+	title := down(8)
+	if t.Note == "" {
+		title = down(17)
+	}
+	write(r, b.X+42, b.Y+title, b.W-66, t.Title, words{textBody, weightLabel, th.ink})
 	write(r, b.X+42, b.Y+down(27), b.W-66, t.Note, words{textCaption, weightText, th.soft})
 	if t.Opens {
 		opens(r, b)
@@ -358,22 +362,34 @@ type TableRow struct {
 
 const (
 	tableLeft = 54
+	// tableRight is for the arrow of a row that opens.
+	tableRight = 34
 	// leastColumn is the narrowest a column still says anything in. A row that
 	// opens says the rest beside the table.
 	leastColumn = 72
 )
 
-// places is where each column begins and ends.
+// places is where each column begins and ends. One there is no room for is as wide as
+// nothing, and so is every column after it. The first takes the room they leave.
 func places(columns []TableColumn, b ui.Rect) [][2]float64 {
 	out := make([][2]float64, len(columns))
-	at := b.X + tableLeft
+	at, end, last := b.X+tableLeft, b.X+b.W-tableRight, 0
 	for i, c := range columns {
 		w := math.Round(down(math.Max(c.Width.Least, math.Min(c.Width.Most, b.W/textScale*c.Width.Part))))
 		if i == len(columns)-1 {
-			w = b.X + b.W - at - 34
+			w = end - at
 		}
-		out[i] = [2]float64{at, at + w}
+		if i > 0 && (w < leastColumn || at+w > end) {
+			break
+		}
+		out[i], last = [2]float64{at, at + w}, i
 		at += w + gapOfColumns
+	}
+	left := end - out[last][1]
+	out[0][1] += left
+	for i := 1; i <= last; i++ {
+		out[i][0] += left
+		out[i][1] += left
 	}
 	return out
 }

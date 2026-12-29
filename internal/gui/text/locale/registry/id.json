@@ -1249,7 +1249,7 @@
   "Tool.api-requests.Note.written": { "hash": "sha256-a460d3635ba3", "other": "Ditulis:" },
   "Tool.api-requests.Question": { "hash": "sha256-67d5ee3f2b1b", "other": "Bagaimana cara mengirim semua file ini ke API saya?" },
   "Tool.archive-scan.Conclusion.safe": { "hash": "sha256-e08326f1d03f", "other": "Aman diekstrak: tidak ada satu pun jebakan yang dicari alat ini di dalamnya." },
-  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-39cb8195e90a", "other": "Tidak aman diekstrak: baris-baris di atas menjelaskan alasannya." },
+  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-c009a0eb00d8", "other": "Tidak aman diekstrak, dengan alasan yang tercantum di sini." },
   "Tool.archive-scan.Detail": { "hash": "sha256-526e67a2b432", "other": "Membaca file ZIP, TAR, TAR.GZ, atau gzip beserta semua isinya tanpa mengekstrak apa pun, lalu menyebutkan apakah mengekstraknya dapat menulis di luar foldernya, menimpa file, atau memenuhi disk." },
   "Tool.archive-scan.Note.bomb": { "hash": "sha256-1293f8401abb", "other": "Hasil ekstraknya jauh lebih besar dari ukurannya sendiri, seperti arsip yang dibuat untuk memenuhi disk:" },
   "Tool.archive-scan.Note.collides": { "hash": "sha256-d5cea6f318c4", "other": "Entri yang di Windows atau macOS jatuh ke file yang sama dengan entri lain:" },

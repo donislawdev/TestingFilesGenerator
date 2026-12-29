@@ -1249,7 +1249,7 @@
   "Tool.api-requests.Note.written": { "hash": "sha256-a460d3635ba3", "other": "Zapsáno:" },
   "Tool.api-requests.Question": { "hash": "sha256-67d5ee3f2b1b", "other": "Jak poslat všechny tyto soubory do mého API?" },
   "Tool.archive-scan.Conclusion.safe": { "hash": "sha256-e08326f1d03f", "other": "Rozbalení je bezpečné: není v něm žádná z pastí, které tento nástroj hledá." },
-  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-39cb8195e90a", "other": "Rozbalení není bezpečné: důvody uvádějí řádky výše." },
+  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-c009a0eb00d8", "other": "Rozbalení není bezpečné, důvody jsou uvedeny zde." },
   "Tool.archive-scan.Detail": { "hash": "sha256-526e67a2b432", "other": "Přečte soubor ZIP, TAR, TAR.GZ nebo gzip a vše v něm, aniž by cokoli rozbalil, a řekne, jestli by rozbalení mohlo zapisovat mimo svou složku, přepsat soubor nebo zaplnit disk." },
   "Tool.archive-scan.Note.bomb": { "hash": "sha256-1293f8401abb", "other": "Rozbalí se na mnohem víc, než je jeho vlastní velikost, jako archiv vytvořený k zaplnění disku:" },
   "Tool.archive-scan.Note.collides": { "hash": "sha256-d5cea6f318c4", "other": "Položky, které ve Windows nebo macOS skončí ve stejném souboru jako jiná:" },

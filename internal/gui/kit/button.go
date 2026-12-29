@@ -265,7 +265,7 @@ const longName = 40
 // person sees at once.
 func Search(empty, value string, change func(string)) Element {
 	return Element{ui.NewInputGroup(
-		paint(sizeLogo, size.control, func(r *ui.Renderer, b ui.Rect) {
+		paint(sizeSearch, size.control, func(r *ui.Renderer, b ui.Rect) {
 			icon(r, ui.Rect{X: b.X + float64(GapM), Y: b.Y + (b.H-sizeIcon)/2, W: sizeIcon, H: sizeIcon}, "search", th.faint)
 		}),
 		ui.NewInput(ui.InputProps{Placeholder: empty, Value: value, OnChange: change}).AccessibleName(empty).Grow(1),

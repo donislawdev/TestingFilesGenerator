@@ -1249,7 +1249,7 @@
   "Tool.api-requests.Note.written": { "hash": "sha256-a460d3635ba3", "other": "저장한 파일:" },
   "Tool.api-requests.Question": { "hash": "sha256-67d5ee3f2b1b", "other": "이 파일들을 모두 내 API로 보내려면 어떻게 하나요?" },
   "Tool.archive-scan.Conclusion.safe": { "hash": "sha256-e08326f1d03f", "other": "안전하게 풀 수 있습니다. 이 도구가 찾는 위험 요소가 하나도 없습니다." },
-  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-39cb8195e90a", "other": "안전하게 풀 수 없습니다. 이유는 위의 줄에 있습니다." },
+  "Tool.archive-scan.Conclusion.unsafe": { "hash": "sha256-c009a0eb00d8", "other": "안전하게 풀 수 없습니다. 이유는 여기에 나와 있습니다." },
   "Tool.archive-scan.Detail": { "hash": "sha256-526e67a2b432", "other": "ZIP, TAR, TAR.GZ, gzip 파일과 그 안의 모든 것을 풀지 않고 읽습니다. 풀었을 때 폴더 밖에 파일을 쓰거나, 파일을 덮어쓰거나, 디스크를 가득 채울 수 있는지 알려 줍니다." },
   "Tool.archive-scan.Note.bomb": { "hash": "sha256-1293f8401abb", "other": "풀면 원래 크기보다 훨씬 커집니다. 디스크를 가득 채우려고 만든 아카이브가 이렇게 동작합니다:" },
   "Tool.archive-scan.Note.collides": { "hash": "sha256-d5cea6f318c4", "other": "Windows나 macOS에서 다른 항목과 같은 파일이 되는 항목:" },

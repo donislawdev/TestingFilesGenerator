@@ -40,9 +40,16 @@ func init() {
 	tool.Register(tool.Descriptor{
 		ID:       CheckID,
 		Effect:   tool.Reads,
+		Title:    "Verify a folder",
+		Action:   "Verify the folder",
 		Question: "Is every file still what its checksum file says?",
 		Detail: "Reads a checksum file - SHA256SUMS, MD5SUMS or the tagged kind shasum writes - and checks every file it lists " +
 			"in the folder the checksum file is in. Files it does not list are not looked at, the same as sha256sum -c.",
+		Shows: []string{
+			"files that have changed since the list was made",
+			"files that are on the list and no longer in the folder",
+			"lines of the list that could not be checked",
+		},
 		Inputs: []tool.Input{{
 			Name: InputChecksumFile, Kind: tool.File,
 			Detail: "The checksum file. The paths in it are read from the folder it is in, and nothing is written.",

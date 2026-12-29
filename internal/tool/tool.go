@@ -235,10 +235,16 @@ type Descriptor struct {
 	// and not to write (internal/mcp), so a tool that writes and forgot to say
 	// so would write for an assistant nobody allowed to.
 	Effect Effect
-	// Question is the title of the tool, asked the way a person asks it.
+	// Title is what the tool is called where a person picks one from a list, and
+	// Action what the button that starts it says.
+	Title, Action string
+	// Question is what the tool answers, asked the way a person asks it.
 	Question string
 	// Detail is one sentence on what the tool does.
 	Detail string
+	// Shows is what a run can answer with, for somebody who has not run it yet: each
+	// a thing they will see, starting with a small letter.
+	Shows []string
 	// Inputs are what it works on, in the order they are given.
 	Inputs []Input
 	// Settings are how it works, as the same declaration a format's settings
@@ -293,8 +299,12 @@ func unusable(d Descriptor) string {
 		return "has nothing to run"
 	case d.Effect != Reads && d.Effect != Writes:
 		return "does not say whether it only reads or also writes"
+	case d.Title == "" || d.Action == "":
+		return "has no title or no word for the button that starts it"
 	case d.Question == "" || d.Detail == "":
 		return "has no question or no sentence describing it"
+	case len(d.Shows) == 0:
+		return "does not say what a run of it shows"
 	case len(d.Columns) == 0 && len(d.Notes) == 0:
 		return "declares neither columns nor notes, so a result would have nothing to say"
 	}
