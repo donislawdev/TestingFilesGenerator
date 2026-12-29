@@ -79,6 +79,11 @@ type Run struct {
 	// not hold it. It is written once, before anybody reads the run, because the
 	// files are read again beside the screen.
 	limits map[string]int64
+	// gone are the files that are not on the disk any more since somebody deleted
+	// what they could of this run, by their place among the ones that were made.
+	// The manifest goes on listing them, because it stays with the files that are
+	// left.
+	gone []bool
 	list
 }
 
@@ -88,8 +93,6 @@ type Tally struct {
 	// Failed how many could not be written.
 	Asked, Made, Failed int64
 	Bytes               int64
-	// Counts is how many files each answer has.
-	Counts map[string]int64
 }
 
 // Record is what was saved beside the files, each a path that is empty when it
@@ -103,6 +106,9 @@ type Record struct {
 
 // list is the files of a run while they are held.
 type list struct {
+	// Counts is how many of them have each answer.
+	Counts map[string]int64
+
 	rows []Row
 	// failed is why a file could not be made, by its place in rows.
 	failed  map[int]string
@@ -118,6 +124,10 @@ func (r *Run) Held() bool { return r.rows != nil }
 // Len and Row are the files of a run that is held.
 func (r *Run) Len() int        { return len(r.rows) }
 func (r *Run) Row(at int) *Row { return &r.rows[at] }
+
+// Left is how many files that were made are listed, which is all of them until
+// some are deleted.
+func (r *Run) Left() int64 { return int64(len(r.rows) - len(r.failed)) }
 
 // NotMade is why a file could not be made, or nothing.
 func (r *Run) NotMade(at int) string { return r.failed[at] }
@@ -143,17 +153,42 @@ func (l *list) add(f manifest.File, limits map[string]int64) {
 		from.Detail = f.Expected.Detail
 	}
 	if l.origins == nil {
-		l.origins, l.failed = map[Origin]*Origin{}, map[int]string{}
+		l.origins, l.failed, l.Counts = map[Origin]*Origin{}, map[int]string{}, map[string]int64{}
 	}
 	shared, seen := l.origins[from]
 	if !seen {
 		shared = &from
 		l.origins[from] = shared
 	}
-	if f.Failed {
-		l.failed[len(l.rows)] = f.Error
+	l.put(Row{Name: f.Name, Bytes: f.Bytes, Of: shared}, f.Failed, f.Error)
+}
+
+func (l *list) put(row Row, failed bool, why string) {
+	if failed {
+		l.failed[len(l.rows)] = why
+	} else {
+		l.Counts[Answer(row.Of.Outcome)]++
 	}
-	l.rows = append(l.rows, Row{Name: f.Name, Bytes: f.Bytes, Of: shared})
+	l.rows = append(l.rows, row)
+}
+
+// Still is the files that were read, without the ones that were deleted since.
+func (r *Run) Still(f Files) Files {
+	if len(r.gone) == 0 {
+		return f
+	}
+	left := list{Counts: map[string]int64{}, rows: make([]Row, 0, len(f.list.rows)), failed: map[int]string{}, origins: f.list.origins}
+	made := 0
+	for i, row := range f.list.rows {
+		why, failed := f.list.failed[i]
+		if !failed {
+			made++
+		}
+		if failed || made > len(r.gone) || !r.gone[made-1] {
+			left.put(row, failed, why)
+		}
+	}
+	return Files{left}
 }
 
 // Read is the files of a run again, from the manifest it saved. It reads a disk,
@@ -276,7 +311,6 @@ func (r *Run) take(res *engine.Result, err error) {
 }
 
 func (r *Run) count() {
-	r.Counts = map[string]int64{}
 	for i, row := range r.rows {
 		if _, failed := r.failed[i]; failed {
 			r.Failed++
@@ -284,7 +318,6 @@ func (r *Run) count() {
 		}
 		r.Made++
 		r.Bytes += row.Bytes
-		r.Counts[Answer(row.Of.Outcome)]++
 	}
 }
 

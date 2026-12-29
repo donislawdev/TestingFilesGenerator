@@ -336,3 +336,27 @@ func drawsBeside(rel, src string) (said []string) {
 	})
 	return said
 }
+
+// TestWhatIsSaidBeforeThereIsAWindowIsKept posts to a surface before a window has it.
+// The size of the screen is asked for on another thread as soon as the window shows,
+// and an answer that came too early used to be dropped without a word.
+func TestWhatIsSaidBeforeThereIsAWindowIsKept(t *testing.T) {
+	on := kit.NewSurface(func() kit.Element { return kit.Space() })
+	var heard []int
+	on.Post(func() { heard = append(heard, 1) })
+	on.Post(func() { heard = append(heard, 2) })
+	if len(heard) > 0 {
+		t.Fatal("it ran with no window to run on")
+	}
+	h, err := hand.Without(on, 400, 300, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	on.Post(func() { heard = append(heard, 3) })
+	if err := h.Settle(); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(heard, []int{1, 2, 3}) {
+		t.Errorf("the window heard %v", heard)
+	}
+}

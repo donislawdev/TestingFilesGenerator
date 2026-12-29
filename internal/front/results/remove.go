@@ -23,6 +23,9 @@ type Removal struct {
 	Edited string
 	// Err is why it did not go on. What was deleted before it is gone.
 	Err error
+	// gone says of every file it came to whether it is off the disk now, in the
+	// order of the manifest.
+	gone []bool
 }
 
 // Remove is the work of deleting the files of a run, the way tfg cleanup does
@@ -57,6 +60,7 @@ func (d *Removal) remove(ctx context.Context, memory core.Memory, say func(jobs.
 		say(jobs.Progress{Checked: all, Removed: done, ToRemove: all})
 	})
 	for _, o := range outcomes {
+		d.gone = append(d.gone, !o.Blocked)
 		switch {
 		case o.Removed:
 			d.Gone++
@@ -83,6 +87,33 @@ func (d *Removal) forget(ctx context.Context) error {
 		return err
 	}
 	return replaced(d.Run.ownManifest.Remove(ctx))
+}
+
+// Removed takes in what deleting the files of a run came to. A run with nothing
+// left is dropped. One with files that stayed keeps its place, and lets go of its
+// list, which is read again without the others.
+func (h *History) Removed(d *Removal) {
+	switch {
+	case d.Err == nil && d.Stayed == 0:
+		h.Drop(d.Run)
+	case slices.Contains(d.gone, true):
+		d.Run.leaves(d.gone)
+		d.Run.letGo()
+	}
+}
+
+// leaves marks files that are off the disk, beside the ones marked before. Deleting
+// that was stopped comes to fewer files than the time before it did.
+func (r *Run) leaves(gone []bool) {
+	for i, was := range r.gone {
+		switch {
+		case i >= len(gone):
+			gone = append(gone, was)
+		case was:
+			gone[i] = true
+		}
+	}
+	r.gone = gone
 }
 
 // Drop takes a run out of the history. The one after it is looked at next, when it

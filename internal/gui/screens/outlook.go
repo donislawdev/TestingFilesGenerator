@@ -8,6 +8,7 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
+	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/jobs"
@@ -35,9 +36,10 @@ type outlook struct {
 	c     *create
 	slot  *kit.Slot
 	asked *jobs.Latest
-	// settled is the last set the engine took, and refused why it does not take
-	// the one on the screen.
+	// settled is the last set the engine took, sum what it comes to, and refused
+	// why the engine does not take the one on the screen.
 	settled state.Settled
+	sum     state.Sum
 	refused error
 	// look is the first files of a set. known says that it is the set as it is
 	// now, and until then the list stands as it was.
@@ -57,12 +59,12 @@ func (o *outlook) ask() {
 	o.known, o.refused = false, nil
 	if len(o.c.set.Parts) == 0 {
 		o.asked.Forget()
-		o.settled, o.look, o.c.wrong = state.Settled{}, state.Look{}, state.Wrong{}
+		o.settled, o.sum, o.look, o.c.wrong = state.Settled{}, state.Sum{}, state.Look{}, state.Wrong{}
 		return
 	}
 	set, refused := o.c.set.Settle(maker())
 	if o.refused = refused; refused == nil {
-		o.settled = set
+		o.settled, o.sum = set, state.SumOf(set.Targets)
 	}
 	o.asked.Ask(func(ctx context.Context) func() {
 		look, err := state.Look{}, refused
@@ -83,7 +85,7 @@ func (o *outlook) answered(look state.Look, refused error) {
 }
 
 // files is how many the set makes.
-func (o *outlook) files() int64 { return state.SumOf(o.settled.Targets).Files }
+func (o *outlook) files() int64 { return o.sum.Files }
 
 // ---- beside the form
 
@@ -94,13 +96,12 @@ func (o *outlook) element() kit.Element {
 	case !o.known && len(o.look.Rows) == 0:
 		return kit.SideCard(kit.Title(words.YouWillGet), kit.Hint(words.WillGetWait))
 	}
-	rows := o.rows()
 	parts := []kit.Element{kit.Title(o.title())}
 	if o.look.Number > 1 {
 		parts = append(parts, kit.Hint(words.FolderUsed))
 	}
 	return kit.SideCard(append(parts,
-		kit.Items(listGet, kit.Files, len(rows), 0, func(i int) kit.Item { return rows[i] }, nil),
+		kit.Items(listGet, kit.Files, 0, o.rows(), nil),
 		kit.Line(),
 		o.answer())...)
 }
@@ -222,12 +223,17 @@ func (o *outlook) table() kit.Element {
 	}
 	return kit.Workbench(kit.AboveBar(
 		kit.Heading(o.title(), says, back),
-		kit.Table(listListed, columns(), len(o.look.Rows), o.row, nil),
+		kit.Table(listListed, columns(), len(o.look.Rows), rowsOf(o.look), nil),
 	), bar)
 }
 
-func (o *outlook) row(i int) kit.TableRow {
-	f, t := o.look.Rows[i], o.look.PartOf(i)
+// rowsOf are the files of one look. The screen may have the next one before the
+// table is built again.
+func rowsOf(look state.Look) func(int) kit.TableRow {
+	return func(i int) kit.TableRow { return rowOf(look.Rows[i], look.PartOf(i)) }
+}
+
+func rowOf(f state.LookRow, t engine.Target) kit.TableRow {
 	why := results.Because(f.Name, f.Bytes, results.Origin{Format: t.Format, Outcome: f.Outcome, Reason: f.Reason,
 		Damage: brokenBy(t.Damage), Limit: t.BoundaryLimit})
 	return kit.TableRow{Sheet: sheetNamed(f.Name), MarkIn: columnShould, Mark: markOf(f.Outcome),

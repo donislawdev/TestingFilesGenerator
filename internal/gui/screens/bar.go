@@ -20,6 +20,9 @@ import (
 type bar struct {
 	c    *create
 	slot *kit.Slot
+	// going is how far the work is, and stage the one the bar was built for.
+	going *kit.Slot
+	stage stage
 	// last is the run that was started from here, until something is changed.
 	last *results.Run
 	mine *jobs.Job
@@ -34,7 +37,7 @@ const onePress = 600 * time.Millisecond
 
 func newBar(c *create) *bar {
 	b := &bar{c: c}
-	b.slot = c.app.on.Slot(b.element)
+	b.slot, b.going = c.app.on.Slot(b.element), c.app.on.Slot(b.far)
 	return b
 }
 
@@ -55,7 +58,7 @@ func (b *bar) element() kit.Element {
 
 func (b *bar) ready() kit.Element {
 	c := b.c
-	sum := state.SumOf(c.outlook.settled.Targets)
+	sum := c.outlook.sum
 	what, total := words.Files(sum.Files), sum.Total()
 	listed := c.app.on.Room() >= kit.Usual || c.view == listing
 	if !listed {
@@ -143,7 +146,12 @@ func (b *bar) moved(j *jobs.Job) {
 		}
 		b.c.outlook.ask()
 	}
-	b.slot.Fill()
+	if at := b.c.app.stage(); at != b.stage || j.State == jobs.Ended {
+		b.stage = at
+		b.slot.Fill()
+		return
+	}
+	b.going.Fill()
 }
 
 // removed hears that files of a run were deleted, so the bar no longer leads to
@@ -154,14 +162,24 @@ func (b *bar) removed(run *results.Run) {
 	}
 }
 
-// running shows how far a run is. The form stays as it is, and what is started
-// now waits for its turn.
-func (b *bar) running(now *jobs.Job) kit.Element {
+// far is how far the work is.
+func (b *bar) far() kit.Element {
+	now := b.c.app.queue.Now()
+	if now == nil {
+		// It has just ended, and the bar is about to say so.
+		return kit.Space()
+	}
 	what, note := progress(now)
 	if behind := len(b.c.app.queue.Behind()); behind > 0 {
 		note = words.WaitingToo(int64(behind))
 	}
-	parts := []kit.Element{kit.ToldWith(what, note, now.Progress.Share()), b.c.app.stops(now)}
+	return kit.ToldWith(what, note, now.Progress.Share())
+}
+
+// running shows how far a run is. The form stays as it is, and what is started
+// now waits for its turn.
+func (b *bar) running(now *jobs.Job) kit.Element {
+	parts := []kit.Element{b.going.Element().Share(), b.c.app.stops(now)}
 	if !b.c.wrong.Any() {
 		parts = append(parts, kit.Button(kit.Press{Name: buttonMake, Word: words.CreateNext(b.c.outlook.files()), Tip: words.TipCreateNext, Keys: keyCreate, Do: b.start}))
 	}
@@ -249,14 +267,14 @@ func (b *bar) copy() {
 		return
 	}
 	doc, set := c.set.Document(), c.outlook.settled
-	go func() {
+	jobs.Beside(c.app.on.Post, func() {
 		line, err := command.OfSet(doc, set)
 		var ready command.Ready
 		if err == nil {
 			ready, err = command.Write(line)
 		}
 		c.app.on.Post(func() { b.copied(ready, err) })
-	}()
+	})
 }
 
 func (b *bar) copied(ready command.Ready, err error) {

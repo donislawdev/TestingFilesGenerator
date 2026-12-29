@@ -1,6 +1,7 @@
 package guard
 
 import (
+	"context"
 	"fmt"
 	"math"
 	"os"
@@ -15,6 +16,7 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/jobs"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/hand"
@@ -391,11 +393,18 @@ func TestClosingWhileFilesAreMadeAsksFirst(t *testing.T) {
 	}
 	w.app.AskToClose()
 	w.sees(words.CloseAsk, true)
+	for _, key := range w.app.Keys() {
+		// None of them reaches past the question: not the one that stops the run,
+		// nor the ones that start another or open another screen.
+		key.Do()
+	}
 	w.does(w.Press(words.CloseNo))
 	w.sees(words.CloseAsk, false)
 	if w.desk.closed || !w.desk.busy {
 		t.Fatal("the answer that keeps the run closed the window or stopped it")
 	}
+	w.sees("Creating file ", true)
+	w.sees(words.WaitingToo(1), false)
 	w.app.AskToClose()
 	w.sees(words.CloseAsk, true)
 	w.does(w.Press(words.CloseYes))
@@ -412,6 +421,139 @@ func TestClosingWhileFilesAreMadeAsksFirst(t *testing.T) {
 	for _, name := range made {
 		if info, err := os.Stat(filepath.Join(folder, name)); err != nil || info.Size() != 1024 {
 			t.Fatalf("%s is not whole after closing the window (%v)", name, err)
+		}
+	}
+}
+
+// TestAButtonHeldWhileFilesAreMadeStillWorks presses Stop the way a hand does it: the
+// button goes down, the run gets further, and the button goes up. The bar tells how
+// far it is ten times a second, and when it built its buttons again each time, most
+// such presses did nothing (2026-12-29).
+func TestAButtonHeldWhileFilesAreMadeStillWorks(t *testing.T) {
+	folder := t.TempDir()
+	w := newVisit(t, folder, size{1360, 860, 1})
+	w.picks(catalog.Of("txt"))
+	w.does(w.Type(howMany, "20000"))
+	w.does(w.Type(howLarge, "1 KB"))
+	w.sees(words.CreateMany(20000), true)
+	w.does(w.Press("make"))
+	w.sees("Creating file ", true)
+	letGo, err := w.Hold("stop")
+	w.does(err)
+	// The sentence with the number of the file is another one now.
+	at := slices.IndexFunc(w.names(), func(name string) bool { return strings.HasPrefix(name, "Creating file ") })
+	w.sees(w.names()[at], false)
+	w.does(letGo())
+	for end := time.Now().Add(30 * time.Second); w.desk.busy; time.Sleep(2 * time.Millisecond) {
+		w.does(w.Settle())
+		if time.Now().After(end) {
+			t.Fatal("30 seconds after Stop the run goes on")
+		}
+	}
+	if made := filesIn(t, folder); len(made) == 0 || len(made) >= 20000 {
+		t.Errorf("the button went up over Stop, and %d of 20000 files were made", len(made))
+	}
+}
+
+// TestDeletingOneRunLeavesTheOtherOnTheScreen asks for the files of one run to be
+// deleted and goes to look at another one. What that person set there stays when the
+// deleting ends, and they are told that it did.
+//
+// A longer run goes first, so the deleting waits until somebody looks elsewhere.
+func TestDeletingOneRunLeavesTheOtherOnTheScreen(t *testing.T) {
+	folder := t.TempDir()
+	w := newVisit(t, folder, size{1360, 860, 1})
+	w.makesTwo()
+	w.does(w.Type(howMany, "3"))
+	w.sees(words.CreateMany(3), true)
+	w.sees(words.FirstName("txt-2_0001.txt"), true)
+	time.Sleep(700 * time.Millisecond) // Two presses closer together are one.
+	w.does(w.Press("make"))
+	w.sees(words.SeeResults, true)
+	w.does(w.Type(howMany, "20000"))
+	w.sees(words.CreateMany(20000), true)
+	time.Sleep(700 * time.Millisecond)
+	w.does(w.Press("make"))
+	w.sees("Creating file ", true)
+
+	w.app.Go(words.PlaceResults)
+	w.sees(words.DeleteFiles(3), true)
+	w.does(w.Press(words.DeleteFiles(3)))
+	w.does(w.Press(words.DeleteYes(3)))
+	w.sees(words.Waiting, true)
+	w.does(w.Press(words.WhichRun))
+	w.does(w.Press("2 x TXT"))
+	w.sees(words.DeleteFiles(2), true)
+	w.does(w.Press(words.ShouldAccept(2)))
+	w.does(w.Press("Create"))
+	w.does(w.Press("stop"))
+	w.app.Go(words.PlaceResults)
+	for end := time.Now().Add(30 * time.Second); !slices.ContainsFunc(w.Heard(), func(said string) bool { return strings.HasPrefix(said, strings.TrimSuffix(words.Deleted(3, 0), ".")) }); time.Sleep(2 * time.Millisecond) {
+		w.does(w.Settle())
+		if time.Now().After(end) {
+			t.Fatalf("nobody was told that the files are deleted, only %q", w.Heard())
+		}
+	}
+	filter, err := w.Find(words.ShouldAccept(2))
+	if err != nil || !filter.On {
+		t.Errorf("deleting another run took the filter of this one away (%v)", err)
+	}
+	if made := filesIn(t, folder); slices.Contains(made, "txt-2_0001.txt") || !slices.Contains(made, "txt_0001.txt") {
+		t.Errorf("the files of the wrong run were deleted, and %d are left", len(made))
+	}
+}
+
+// TestTheListIsOfTheFilesThatStayed writes into one of two files and deletes the run.
+// That file stays, and the list, its numbers and the button speak of it alone. The
+// manifest goes on listing both, so this also asks what is read from there.
+func TestTheListIsOfTheFilesThatStayed(t *testing.T) {
+	folder := t.TempDir()
+	w := newVisit(t, folder, size{1360, 860, 1})
+	w.makesTwo()
+	if err := os.WriteFile(filepath.Join(folder, "txt_0002.txt"), []byte("mine now"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	w.does(w.Press(words.SeeResults))
+	w.sees("txt_0001.txt", true)
+	for _, gone := range []int64{1, 0} {
+		// The second time nothing can be deleted, and the list stays as it is.
+		w.does(w.Press(words.DeleteFiles(2 - 1 + gone)))
+		w.does(w.Press(words.DeleteYes(2 - 1 + gone)))
+		w.sees(words.Deleted(gone, 1), true)
+		w.sees(words.DeleteFiles(1), true)
+		w.sees(words.AllOf(1), true)
+		if w.Sees("txt_0001.txt") || !w.Sees("txt_0002.txt") {
+			t.Fatalf("after deleting, the list holds %v", w.names())
+		}
+	}
+	if made := filesIn(t, folder); !slices.Equal(made, []string{"txt_0002.txt"}) {
+		t.Errorf("the folder holds %v", made)
+	}
+}
+
+// TestWorkThatFallsOverIsToldToThePerson breaks each kind of work beside the window.
+// On a thread of its own it would end the program without a word. The thread of the
+// window has a way to say why first, so that is where it has to arrive.
+func TestWorkThatFallsOverIsToldToThePerson(t *testing.T) {
+	l := newLoop(t)
+	broken := func() { panic("planted") }
+	for name, begin := range map[string]func(){
+		"a job": func() {
+			jobs.New(l.post, func(*jobs.Job) {}).Add("broken", func(context.Context, func(jobs.Progress)) any { broken(); return nil })
+		},
+		"a question": func() {
+			jobs.NewLatest(l.post, 0).Ask(func(context.Context) func() { broken(); return nil })
+		},
+		"something small": func() { jobs.Beside(l.post, broken) },
+	} {
+		begin()
+		var said any
+		func() {
+			defer func() { said = recover() }()
+			(<-l.said)()
+		}()
+		if first, _, _ := strings.Cut(fmt.Sprint(said), "\n"); first != "planted" {
+			t.Errorf("%s fell over, and the window hears %q", name, first)
 		}
 	}
 }

@@ -184,15 +184,18 @@ func (k ItemsKind) height() float64 {
 
 // Items is a list of rows. most is how many it shows before it scrolls, and 0
 // lets it take the room it has.
-func Items(name string, kind ItemsKind, count, most int, at func(int) Item, pick func(int)) Element {
-	list := painted(name, count, kind.height(), func(i int) string { return at(i).spoken() },
-		func(r *ui.Renderer, i int, b ui.Rect, s ui.VirtualRowState) { at(i).draw(r, b, s, kind) }, pick)
+//
+// It takes the rows and not a way to ask for them. A list is painted until it is
+// built again, and by then there may be fewer of what the rows were made from.
+func Items(name string, kind ItemsKind, most int, rows []Item, pick func(int)) Element {
+	list := painted(name, len(rows), kind.height(), func(i int) string { return rows[i].spoken() },
+		func(r *ui.Renderer, i int, b ui.Rect, s ui.VirtualRowState) { rows[i].draw(r, b, s, kind) }, pick)
 	if most > 0 {
-		return Element{list.Height(ui.Px(float64(min(count, most)) * kind.height())).NoShrink()}
+		return Element{list.Height(ui.Px(float64(min(len(rows), most)) * kind.height())).NoShrink()}
 	}
 	// The lane of its scroll bar stands in the edge of the card, so the rows end
 	// where the rest of the card does.
-	return Element{list.Height(ui.Px(float64(count)*kind.height())).MinHeight(ui.Px(kind.height())).Margin(0, -lane, 0, 0)}
+	return Element{list.Height(ui.Px(float64(len(rows))*kind.height())).MinHeight(ui.Px(kind.height())).Margin(0, -lane, 0, 0)}
 }
 
 // spoken is what a screen reader says for a row.
@@ -320,6 +323,10 @@ func places(columns []TableColumn, b ui.Rect) [][2]float64 {
 
 // Table lists files with what is known about each. Only the rows in view are
 // painted.
+//
+// There can be a million, so it asks for a row when it paints one, and goes on
+// asking until it is built again. at therefore reads what it was given when the
+// table was made, and nothing that changes under it.
 func Table(name string, columns []TableColumn, count int, at func(int) TableRow, pick func(int)) Element {
 	head := paint(100, size.tab, func(r *ui.Renderer, b ui.Rect) { drawHead(r, b, columns) }).Fluid()
 	list := painted(name, count, size.row, func(i int) string { return at(i).spoken() },

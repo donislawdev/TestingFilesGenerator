@@ -28,20 +28,23 @@ func newColumn(c *create) *column {
 
 func (l *column) element() kit.Element {
 	c := l.c
+	rows := make([]kit.Item, len(c.set.Parts))
+	for i := range rows {
+		rows[i] = l.row(i)
+	}
 	return kit.SetColumn(
 		kit.InSetColumn(kit.Title(words.SetHeading)),
-		kit.Items(listParts, kit.Parts, len(c.set.Parts), mostParts, l.row, func(at int) {
-			if at != c.part {
+		kit.Items(listParts, kit.Parts, mostParts, rows, func(at int) {
+			// The list may still show a part that has just been taken out.
+			if at != c.part && at < len(c.set.Parts) {
 				c.open(at)
 			}
 		}),
 		kit.InSetColumn(kit.Button(kit.Press{Word: words.AddFormat, Do: c.add}).Wide()),
 		kit.InSetColumn(kit.Line()),
 		kit.InSetColumn(kit.Title(words.WholeHeading)),
-		kit.Items(listWhole, kit.Marks, 1, 1, func(int) kit.Item {
-			return kit.Item{Icon: "settings", Title: words.WholeTitle, Note: words.WholeNote, Opens: true,
-				Chosen: c.part == whole, Wrong: c.wrong.InWhole()}
-		}, func(int) { c.open(whole) }),
+		kit.Items(listWhole, kit.Marks, 1, []kit.Item{{Icon: "settings", Title: words.WholeTitle, Note: words.WholeNote, Opens: true,
+			Chosen: c.part == whole, Wrong: c.wrong.InWhole()}}, func(int) { c.open(whole) }),
 	)
 }
 

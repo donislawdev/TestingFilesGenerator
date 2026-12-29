@@ -85,11 +85,13 @@ func (l *files) list() kit.Element {
 	case !run.Held() && run.Manifest != "":
 		return kit.Nothing("history", words.ReadingList, "")
 	}
-	return kit.Table(listFiles, columns(), len(l.shows), l.row, l.pick)
+	// The run as it stands now, and the places of its files that go with it: it
+	// lets go of them before the table is built again.
+	held, shows := *run, l.shows
+	return kit.Table(listFiles, columns(), len(shows), func(i int) kit.TableRow { return l.row(&held, i, int(shows[i])) }, l.pick)
 }
 
-func (l *files) row(i int) kit.TableRow {
-	run, at := l.f.run(), int(l.shows[i])
+func (l *files) row(run *results.Run, i, at int) kit.TableRow {
 	r := run.Row(at)
 	return kit.TableRow{Sheet: sheetNamed(r.Name), MarkIn: columnShould, Mark: markOf(r.Of.Outcome), Chosen: i == l.picked && l.showsDetails(),
 		Cells: []string{r.Name, words.Grouped(r.Bytes), results.Should(r.Of.Outcome), run.Why(at)}}

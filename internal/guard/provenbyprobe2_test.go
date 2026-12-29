@@ -453,4 +453,14 @@ var probedPart2 = map[string]string{
 	"TestEveryFileOfASetIsCountedByItsAnswer": "asks first that the look holds fewer files than the set, so counting its rows gives another number.",
 
 	"TestTheNextFilesAreNotTakenForTheOnesThatAreMade": "the same screen is asked for both headings, before and after the files are made, and the names it gives are looked for on the disk.",
+
+	"TestAButtonHeldWhileFilesAreMadeStillWorks": "the bar was made to build its buttons again at every progress, and all 20 000 files were made after Stop",
+
+	"TestDeletingOneRunLeavesTheOtherOnTheScreen": "the screen was made to go back to its first run after every deletion, and nobody was told how it ended",
+
+	"TestTheListIsOfTheFilesThatStayed": "the files were listed as the manifest has them, and the button went on offering to delete one that was gone",
+
+	"TestWorkThatFallsOverIsToldToThePerson": "plants three pieces of work that fall over, and with the net taken away the test run itself ends there",
+
+	"TestWhatIsSaidBeforeThereIsAWindowIsKept": "an early post was dropped as before, and the window heard only the last one",
 }

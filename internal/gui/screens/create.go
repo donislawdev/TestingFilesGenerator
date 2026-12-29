@@ -118,7 +118,12 @@ func (c *create) choose(back func(), pick func(id string)) {
 		title, body = words.AddingTitle, words.AddingBody
 	}
 	c.view = choosing
-	c.gallery.ask(title, body, back, pick)
+	c.gallery.ask(title, body, back, func(id string) {
+		// A tile pressed twice in a hurry is still one format.
+		if c.view == choosing {
+			pick(id)
+		}
+	})
 	c.app.again()
 }
 
@@ -157,9 +162,20 @@ func (c *create) arranged(part int) {
 
 // ---- the parts of the set
 
-func (c *create) copyPart() { c.arranged(c.set.Copy(c.part)) }
+// stands says that the part the form is about is still in the set. Two quick
+// presses can both come before the window is drawn without it.
+func (c *create) stands() bool { return c.view == setting && c.part >= 0 && c.part < len(c.set.Parts) }
+
+func (c *create) copyPart() {
+	if c.stands() {
+		c.arranged(c.set.Copy(c.part))
+	}
+}
 
 func (c *create) remove() {
+	if !c.stands() {
+		return
+	}
 	at := c.part
 	name := c.set.Title(at)
 	c.gone = &takenOut{at: at, part: c.set.Remove(at), name: name}

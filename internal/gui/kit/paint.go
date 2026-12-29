@@ -12,6 +12,7 @@ import (
 	ui "github.com/wailsapp/wails/v3/pkg/fluidui"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
+	"github.com/donislawdev/TestingFilesGenerator/internal/legal"
 )
 
 type ink = color.NRGBA
@@ -35,6 +36,15 @@ func inside(b ui.Rect, side float64) ui.Rect {
 
 //go:embed icons/*.svg
 var iconFiles embed.FS
+
+// packagePath is this package as the licence registry names it.
+const packagePath = "github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
+
+// The icons were drawn by others, so a binary that holds them says so when it is
+// asked what it carries.
+func init() {
+	legal.Carrying(packagePath)
+}
 
 var (
 	pathOf = regexp.MustCompile(`<path[^>]*? d="([^"]+)"[^>]*>`)

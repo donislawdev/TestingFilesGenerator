@@ -59,6 +59,10 @@ func (h *Hand) Settle() error {
 		return nil
 	}
 	for range 200 {
+		// A window on a screen is drawn between two turns too, when what a press
+		// changed is not yet built again. Every row in view is asked for here, as
+		// drawing it does.
+		h.tree.AccessibilityTree()
 		more := h.tree.Flush()
 		h.clock += aFrame
 		h.tree.Update(h.clock)
@@ -168,6 +172,33 @@ func (h *Hand) At(x, y float64) error {
 	h.tree.PointerDown(x, y)
 	h.tree.PointerUp(x, y)
 	return h.Settle()
+}
+
+// Twice presses a place twice before the window is drawn again, the way a quick hand
+// does on a slow computer.
+func (h *Hand) Twice(x, y float64) error {
+	h.tree.PointerMove(x, y)
+	for range 2 {
+		h.tree.PointerDown(x, y)
+		h.tree.PointerUp(x, y)
+	}
+	return h.Settle()
+}
+
+// Hold presses something and keeps the button of the mouse down until letGo. A person
+// does so for about a tenth of a second, and the window goes on meanwhile.
+func (h *Hand) Hold(name string) (letGo func() error, err error) {
+	t, err := h.Find(name, pressable...)
+	if err != nil {
+		return nil, err
+	}
+	x, y := t.At.X+t.At.W/2, t.At.Y+t.At.H/2
+	h.tree.PointerMove(x, y)
+	h.tree.PointerDown(x, y)
+	return func() error {
+		h.tree.PointerUp(x, y)
+		return h.Settle()
+	}, nil
 }
 
 // Point puts the mouse over something, without pressing.

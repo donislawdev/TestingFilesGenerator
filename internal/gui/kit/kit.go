@@ -160,7 +160,7 @@ func Told(what string, under Element) Element {
 
 // ToldWith is a sentence in a bar with how far something is under it, from 0 to 1.
 func ToldWith(what, note string, part float64) Element {
-	return Element{col(GapS, row(GapM, titled(what).NoShrink(), hint(note).Truncate()).Fluid(), ui.NewProgress(part).Fluid()).Grow(1).Basis(ui.Px(0))}
+	return Element{col(GapS, row(GapM, titled(what).NoShrink(), hint(note).Truncate()).Fluid(), ui.NewProgress(part).Fluid()).Fluid()}
 }
 
 // ---- blocks
@@ -251,11 +251,22 @@ func (t Tone) sign() string {
 // Notice stays until it is dealt with: what happened, what is safe, and what can
 // be done about it.
 func Notice(tone Tone, title, body string, buttons ...Element) Element {
+	return NoticeOf(tone, Saying(title, body), buttons...)
+}
+
+// Saying is a sentence with a smaller one under it, or on its own.
+func Saying(title, body string) Element {
 	says := []ui.Element{titled(title)}
 	if body != "" {
 		says = append(says, hint(body))
 	}
-	in := append([]ui.Element{tone.Picture().e, col(2, says...).Grow(1).Basis(ui.Px(0))}, bare(buttons)...)
+	return Element{col(2, says...).Fluid()}
+}
+
+// NoticeOf is a notice whose words are a part of their own, so they can change
+// while a person presses a button beside them.
+func NoticeOf(tone Tone, says Element, buttons ...Element) Element {
+	in := append([]ui.Element{tone.Picture().e, says.Share().e}, bare(buttons)...)
 	ground, edge := th.noticeOf(tone.ink(th))
 	return Element{row(GapL, in...).Background(ui.Solid(ground)).Border(1, ui.Solid(edge)).
 		Radius(th.corner).Padding(edgeNoticeY, edgeL, edgeNoticeY, edgeL).Fluid().NoShrink()}

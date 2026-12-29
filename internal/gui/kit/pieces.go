@@ -102,14 +102,14 @@ func buttonPieces() []piece {
 
 func choicePieces() []piece {
 	paper := []Option{{"a4", "A4"}, {"a5", "A5"}, {"letter", "Letter"}}
-	list := func() Element { return Pick("a4", paper, func(string) {}) }
+	list := func() Element { return Pick("Paper", "a4", paper, func(string) {}) }
 	return []piece{
 		{name: "Search", says: "Only over a list longer than a person sees at once.", wide: true, states: []shown{
 			{"Empty", Search("Search formats", "", func(string) {})}, {"Filled", Search("Search formats", "invoice", func(string) {})}}},
 		{name: "Filters", says: "Narrow a list down. One of them is on.", states: []shown{{"One on", Filters("a5", paper, func(string) {})},
 			{"Off", Filters("a5", paper, func(string) {}).Off(true)}}},
 		{name: "List to choose from", says: "For the heading of a screen.", states: append(everyState(list),
-			shown{"Long", Pick("long", []Option{{"long", tooLong}}, func(string) {})})},
+			shown{"Long", Pick("Long", "long", []Option{{"long", tooLong}}, func(string) {})})},
 	}
 }
 
@@ -131,7 +131,7 @@ func rowPieces() []piece {
 		})
 	}
 	few := func(name string, kind ItemsKind, t Item) shown {
-		return shown{name, Element{Items("piece "+name, kind, 1, 1, func(int) Item { return t }, func(int) {}).e.Width(ui.Px(size.set))}}
+		return shown{name, Element{Items("piece "+name, kind, 1, []Item{t}, func(int) {}).e.Width(ui.Px(size.set))}}
 	}
 	tile := func(name string, s ui.GridItemState) shown {
 		t := Tile{ID: "pdf", Sheet: pdf, Title: "PDF document", Note: func() string { return "from 3.3 KB" }}
@@ -178,7 +178,8 @@ func blockPieces() []piece {
 			{"To know", Notice(Plain, "Good to know", "The names of these files got a number, because the folder holds earlier ones.")},
 			{"To be careful", Notice(Careful, "The run was stopped", "The 31 files that are ready are whole and stay.")},
 			{"Something failed", Notice(Bad, "The folder cannot be written to", tooLong+". "+tooLong+".", Button(Press{Word: "Choose a folder"}))},
-			{"One line", Notice(Fine, "10 x PDF was taken out", "", Button(Press{Word: "Undo"}))}}},
+			{"One line", Notice(Fine, "10 x PDF was taken out", "", Button(Press{Word: "Undo"}))},
+			{"Something runs", NoticeOf(Plain, Saying("Deleting file 3 of 75", ""), Button(Press{Word: "Stop"}))}}},
 		{name: "Card on the right", says: "What the thing on the left comes to.", states: []shown{{"Facts", Element{SideCard(Title("document-1.pdf"), Line(),
 			Fact("Size", "1 MB (1 048 576 B)"), Fact("Folder", tooLong), Good("All should be accepted")).e.MaxHeight(ui.Px(360))}},
 			{"Taller than the window", Element{Aside("pieces", Title("document-1.pdf"), Line(), Fact("Folder", tooLong), Fact("Why", tooLong), press).e.Height(ui.Px(200))}}}},
@@ -208,7 +209,7 @@ func barPieces() []piece {
 			rail("With the keyboard", keyed, railState{}), rail("Here", ui.ShownState{}, railState{here: true}), rail("Something runs", ui.ShownState{}, railState{part: 0.41})}},
 		{name: "Bar", says: "What will happen or what is happening, and the one main action.", wide: true, states: []shown{
 			{"Ready", Bar(Told("16 files, 17.2 MB", folder()), Button(Press{Word: "Create 16 files", Rank: Main}))},
-			{"Running", Bar(ToldWith("Creating file 6 of 16", "7.1 MB of 17.2 MB", 0.41), Button(Press{Word: "Stop"}))},
+			{"Running", Bar(ToldWith("Creating file 6 of 16", "7.1 MB of 17.2 MB", 0.41).Share(), Button(Press{Word: "Stop"}))},
 			{"Wrong", Bar(Bad.Picture(), Told("10 x PDF needs a change", folder()), Button(Press{Word: "Create", Rank: Main}).Off(true))},
 			{"Long", Bar(Told(tooLong+". "+tooLong, Path(tooLong+". "+tooLong, tooLong)), Button(Press{Word: "Create 1 000 000 files", Rank: Main}))}}},
 	}

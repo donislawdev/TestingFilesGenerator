@@ -29,6 +29,8 @@ type found struct {
 	// is how far that is.
 	leaving []*results.Run
 	going   *kit.Slot
+	// stage is the work the screen was built for.
+	stage stage
 }
 
 func newFound(a *App) *found {
@@ -55,8 +57,13 @@ func (f *found) take(r *results.Run) {
 
 func (f *found) removed(d *results.Removal) {
 	f.leaving = slices.DeleteFunc(f.leaving, func(one *results.Run) bool { return one == d.Run })
-	if d.Err == nil && d.Stayed == 0 {
-		f.runs.Drop(d.Run)
+	elsewhere := f.run() != d.Run
+	f.runs.Removed(d)
+	if elsewhere {
+		// Somebody looks at another run by now, which stays as it is.
+		f.app.on.Tell(cameTo(d))
+		f.again()
+		return
 	}
 	if len(f.runs.Runs) > 0 {
 		f.show(f.runs.At())
@@ -67,13 +74,13 @@ func (f *found) removed(d *results.Removal) {
 
 // moved hears of every job. How far a run is stands in the bar of the other
 // screen, so this one is built again only when a job began or ended.
-func (f *found) moved(j *jobs.Job) {
-	switch {
-	case j.State != jobs.Running || f.run() == nil:
+func (f *found) moved() {
+	if at := f.app.stage(); at != f.stage {
+		f.stage = at
 		f.again()
-	case j.Deletes:
-		f.going.Fill()
+		return
 	}
+	f.going.Fill()
 }
 
 // open shows the files of one run.
@@ -110,7 +117,7 @@ func (f *found) read(run *results.Run, files results.Files, err error) {
 		return
 	}
 	if f.lost = err; err == nil {
-		f.runs.Hold(run, files)
+		f.runs.Hold(run, run.Still(files))
 	}
 	f.files.narrow()
 	f.again()
@@ -176,7 +183,7 @@ func (f *found) allRuns() kit.Element {
 	for i, r := range f.runs.Runs {
 		all[i] = kit.Option{Value: strconv.Itoa(i), Label: words.RunAt(r.Title, words.Clock(r.At))}
 	}
-	return kit.Pick(strconv.Itoa(f.runs.At()), all, func(v string) {
+	return kit.Pick(words.WhichRun, strconv.Itoa(f.runs.At()), all, func(v string) {
 		if at, err := strconv.Atoi(v); err == nil {
 			f.show(at)
 		}
@@ -200,7 +207,11 @@ func headline(run *results.Run) string {
 func (f *found) notices(run *results.Run) []kit.Element {
 	var out []kit.Element
 	if slices.Contains(f.leaving, run) {
-		out = append(out, f.going.Element())
+		var stop []kit.Element
+		if now := f.deleting(); now != nil {
+			stop = append(stop, f.app.stops(now))
+		}
+		out = append(out, kit.NoticeOf(kit.Plain, f.going.Element(), stop...))
 	}
 	switch run.Ending {
 	case results.Stopped:
@@ -224,27 +235,42 @@ func (f *found) notices(run *results.Run) []kit.Element {
 	return out
 }
 
-// progress is how far deleting files is, over the files it is about.
-func (f *found) progress() kit.Element {
+// deleting is the work that takes away the files of the run on the screen, or nil
+// while that waits. Runs are deleted in the order they were asked for.
+func (f *found) deleting() *jobs.Job {
 	now := f.app.queue.Now()
-	if now == nil || !now.Deletes {
-		return kit.Notice(kit.Plain, words.DeletingFiles, words.Waiting)
+	if now == nil || !now.Deletes || len(f.leaving) == 0 || f.leaving[0] != f.run() {
+		return nil
 	}
-	what, note := progress(now)
-	return kit.Notice(kit.Plain, what, note, f.app.stops(now))
+	return now
+}
+
+// progress is how far that is, in the notice over the files.
+func (f *found) progress() kit.Element {
+	now := f.deleting()
+	if now == nil {
+		return kit.Saying(words.DeletingFiles, words.Waiting)
+	}
+	return kit.Saying(progress(now))
 }
 
 func (f *found) deleted() kit.Element {
-	d := f.done
+	tone, title, body := cameTo(f.done)
+	return kit.Notice(tone, title, body)
+}
+
+// cameTo is how deleting files ended.
+func cameTo(d *results.Removal) (tone kit.Tone, title, body string) {
+	title = words.Deleted(d.Gone, d.Stayed)
 	switch {
 	case d.Err != nil:
-		return kit.Notice(kit.Bad, words.Deleted(d.Gone, d.Stayed), results.Reason(d.Err))
+		return kit.Bad, title, results.Reason(d.Err)
 	case d.Stayed > 0:
-		return kit.Notice(kit.Careful, words.Deleted(d.Gone, d.Stayed), words.DeletedStayed)
+		return kit.Careful, title, words.DeletedStayed
 	case d.Edited != "":
-		return kit.Notice(kit.Careful, words.Deleted(d.Gone, d.Stayed), words.InstructionsStayed(core.Shown(d.Edited)))
+		return kit.Careful, title, words.InstructionsStayed(core.Shown(d.Edited))
 	}
-	return kit.Notice(kit.Fine, words.Deleted(d.Gone, d.Stayed), "")
+	return kit.Fine, title, ""
 }
 
 // counts are the filters over the list: how many files have each answer. An
@@ -267,13 +293,14 @@ func counts(run *results.Run) []kit.Option {
 // deletes is the button that takes the files of a run away. It stands apart from
 // the others, and asks first.
 func (f *found) deletes(run *results.Run) kit.Element {
-	if run.Manifest == "" || run.Made == 0 {
+	left := run.Left()
+	if run.Manifest == "" || left == 0 {
 		return kit.Space()
 	}
-	return kit.Button(kit.Press{Word: words.DeleteFiles(run.Made), Tip: words.TipDelete, Do: func() {
-		f.app.on.Ask(kit.Ask{Title: words.DeleteAsk(run.Made), Body: words.DeleteBody,
+	return kit.Button(kit.Press{Word: words.DeleteFiles(left), Tip: words.TipDelete, Do: func() {
+		f.app.on.Ask(kit.Ask{Title: words.DeleteAsk(left), Body: words.DeleteBody,
 			About: []kit.Element{kit.Fact(words.DetailFolder, core.Shown(run.Folder))},
-			Yes:   words.DeleteYes(run.Made), No: words.Cancel, Deletes: true, Do: func() {
+			Yes:   words.DeleteYes(left), No: words.Cancel, Deletes: true, Do: func() {
 				f.leaving = append(f.leaving, run)
 				f.app.queue.AddDeleting(words.DeletingFiles, results.Remove(run, maker().Memory))
 				f.again()

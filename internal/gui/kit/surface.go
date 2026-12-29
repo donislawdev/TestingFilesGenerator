@@ -3,6 +3,7 @@ package kit
 import (
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	ui "github.com/wailsapp/wails/v3/pkg/fluidui"
@@ -15,6 +16,7 @@ import (
 // through Post and through nothing else.
 type Surface struct {
 	tree  *ui.UI
+	door  door
 	whole func() Element
 	names int
 	// toasts are the short messages in the corner.
@@ -55,6 +57,7 @@ func (s *Surface) Content() ui.Element {
 func (s *Surface) Attach(tree *ui.UI) {
 	s.tree = tree
 	tree.SetSkin(face)
+	s.door.open(tree)
 }
 
 // Tree is what is on the screen, for a hand that uses it.
@@ -72,12 +75,39 @@ func Lettering() ui.FontFamily {
 	return ui.SansFont
 }
 
-// Post runs something on the thread of the window, after what is on now. It does
-// nothing once the window is gone.
-func (s *Surface) Post(do func()) {
-	if s.tree != nil {
-		s.tree.Post(do)
+// Post runs something on the thread of the window, after what is on now. Before
+// there is a window it waits for one, and once the window is gone it does nothing.
+func (s *Surface) Post(do func()) { s.door.post(do) }
+
+// door is where what a worker says comes in. It is the one thing here that is used
+// from other threads, so it alone is locked.
+type door struct {
+	mu    sync.Mutex
+	tree  *ui.UI
+	early []func()
+}
+
+func (d *door) post(do func()) {
+	d.mu.Lock()
+	tree := d.tree
+	if tree == nil {
+		d.early = append(d.early, do)
 	}
+	d.mu.Unlock()
+	if tree != nil {
+		// It wakes the system's part of the window, so nothing is held meanwhile.
+		tree.Post(do)
+	}
+}
+
+func (d *door) open(tree *ui.UI) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.tree = tree
+	for _, do := range d.early {
+		tree.Post(do)
+	}
+	d.early = nil
 }
 
 // Room is how much there is to use, and Low says that the window is too low for
@@ -290,6 +320,12 @@ func (s *Surface) Ask(q Ask) {
 	})
 }
 
+// Asked says that a question stands over the window and waits for its answer.
+func (s *Surface) Asked() bool {
+	_, there := s.tree.Lookup(idAsk)
+	return there
+}
+
 // answered takes the question away.
 func (s *Surface) answered() {
 	s.Post(func() {
@@ -299,19 +335,37 @@ func (s *Surface) answered() {
 	})
 }
 
+// reply is what a person says to one question. A quick hand presses twice before
+// the question is gone, and only the first press counts.
+type reply struct {
+	s     *Surface
+	given bool
+}
+
+func (r *reply) give(do func()) {
+	if r.given {
+		return
+	}
+	r.given = true
+	r.s.answered()
+	do()
+}
+
 func (s *Surface) question(q Ask) ui.Element {
 	rank := Main
 	if q.Deletes {
 		rank = Deletes
 	}
-	no := bareButton(Press{Word: q.No, Do: s.answered}).ID(idAsk + "-no")
-	yes := bareButton(Press{Word: q.Yes, Rank: rank, Do: func() { s.answered(); q.Do() }})
+	says := reply{s: s}
+	leave := func() { says.give(func() { /* everything stays as it is */ }) }
+	no := bareButton(Press{Word: q.No, Do: leave}).ID(idAsk + "-no")
+	yes := bareButton(Press{Word: q.Yes, Rank: rank, Do: func() { says.give(q.Do) }})
 	// A press beside it answers nothing, so nobody deletes or stops by a slip.
 	return ui.NewDialog(ui.DialogProps{Title: q.Title, Description: q.Body, Open: true, HideClose: true,
 		Options: ui.DialogOptions{StayOpen: true},
 		OnOpenChange: func(open bool) {
 			if !open {
-				s.answered()
+				leave()
 			}
 		}}, append(bare(q.About), ui.FlexRow(no, yes).Gap(float64(GapS)).Justify(ui.JustifyEnd).Fluid())...).ID(idAsk)
 }

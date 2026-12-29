@@ -189,13 +189,14 @@ func Filters(chosen string, options []Option, pick func(string)) Element {
 	return Element{group(chosen, options, true, pick).Wrap().NoShrink()}
 }
 
-// Pick is a list to choose one from, in the heading of a screen.
-func Pick(chosen string, options []Option, pick func(string)) Element {
+// Pick is a list to choose one from, in the heading of a screen. Nothing stands
+// beside it that says what it is, so it has a name for a screen reader.
+func Pick(name, chosen string, options []Option, pick func(string)) Element {
 	wide := size.pick
 	if th.mono {
 		wide *= 1.25
 	}
-	return Element{choice(chosen, options, pick).Width(ui.Px(wide))}
+	return Element{choice(chosen, options, pick).AccessibleName(name).Width(ui.Px(wide))}
 }
 
 // marked and unmarked put a sign before a value and take it off again. Nothing is

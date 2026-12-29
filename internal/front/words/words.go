@@ -452,7 +452,10 @@ func RulesDecide(n int64) string  { return "Your rules decide " + Grouped(n) }
 // Clock is the time of a day, the same for every country.
 func Clock(at time.Time) string { return at.Format("15:04") }
 
-// RunAt is one run in the list of runs of this session.
+// WhichRun is what a screen reader calls the list of runs of this session.
+const WhichRun = "Run to show"
+
+// RunAt is one run in that list.
 func RunAt(title, at string) string { return title + ", " + at }
 
 // DeleteFiles is the button that leads to that question. The number is of the whole
@@ -479,7 +482,7 @@ func Deleted(gone, stayed int64) string {
 	if stayed == 0 {
 		return Files(gone) + " deleted."
 	}
-	return Files(gone) + " deleted, " + Grouped(stayed) + " stayed because they were changed after the run or could not be deleted."
+	return Files(gone) + " deleted, " + Grouped(stayed) + " stayed, either changed after the run or impossible to delete."
 }
 
 // InstructionsStayed is said when the files of a run are gone and what the run

@@ -8,6 +8,8 @@ package jobs
 
 import (
 	"context"
+	"fmt"
+	"runtime/debug"
 	"slices"
 	"time"
 
@@ -146,9 +148,29 @@ func (q *Queue) start() {
 	go func() {
 		defer close(j.done)
 		defer cancel()
+		defer fell(q.post)
 		outcome := j.work(ctx, q.telling(j))
 		q.post(func() { q.ended(j, outcome) })
 	}()
+}
+
+// Beside does something next to a surface that is over soon and needs no place in
+// the queue.
+func Beside(post func(func()), do func()) {
+	go func() {
+		defer fell(post)
+		do()
+	}()
+}
+
+// fell hands a mistake in this program that ended some work to the thread of the
+// surface. On the thread of the work it would end the program without a word. The
+// thread of the surface has a way to tell a person first.
+func fell(post func(func())) {
+	if what := recover(); what != nil {
+		said := fmt.Sprintf("%v\n\n%s", what, debug.Stack())
+		post(func() { panic(said) })
+	}
 }
 
 // telling is what a worker says its progress to. It thins that out before

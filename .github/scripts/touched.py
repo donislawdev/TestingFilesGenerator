@@ -66,9 +66,10 @@ internal/gui/choosing.go
 internal/gui/host/desk.go
 internal/gui/host/host.go
 internal/gui/host/look.go
+internal/gui/kit/surface.go
 internal/gui/run_cgo.go
 internal/gui/screens/app.go
-internal/gui/screens/bar.go
+internal/gui/screens/gallery.go
 internal/gui/window/closing.go
 internal/gui/window/copycommand.go
 internal/gui/window/dropping.go

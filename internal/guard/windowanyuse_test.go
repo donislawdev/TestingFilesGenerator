@@ -194,10 +194,16 @@ func (w *anyWay) step(what byte, which int) error {
 	switch what % 8 {
 	case 0, 1, 2:
 		if things := h.Pressable(); len(things) > 0 {
-			if t := things[which%len(things)]; t.ID != "make" {
-				w.done = append(w.done, fmt.Sprintf("pressing the %s %q", t.Role, t.Name))
-				return h.At(t.At.X+t.At.W/2, t.At.Y+t.At.H/2)
+			t := things[which%len(things)]
+			if t.ID == "make" {
+				return nil
 			}
+			press, how := h.At, "pressing"
+			if what/8%4 == 0 {
+				press, how = h.Twice, "quickly pressing twice"
+			}
+			w.done = append(w.done, fmt.Sprintf("%s the %s %q", how, t.Role, t.Name))
+			return press(t.At.X+t.At.W/2, t.At.Y+t.At.H/2)
 		}
 	case 3, 4, 5:
 		if boxes := h.Fields(); len(boxes) > 0 {

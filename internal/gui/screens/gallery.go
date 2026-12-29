@@ -1,9 +1,12 @@
 package screens
 
 import (
+	"sync"
+
 	"github.com/donislawdev/TestingFilesGenerator/internal/describe"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/jobs"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
@@ -18,6 +21,9 @@ type gallery struct {
 	back        func()
 	pick        func(id string)
 	list        *kit.Slot
+	// sizes is the smallest file of each format, by its id. A tile says nothing of
+	// it until they are worked out.
+	sizes map[string]string
 	// again builds the whole screen once more, which empties the search box.
 	again func()
 }
@@ -25,6 +31,10 @@ type gallery struct {
 func newGallery(on *kit.Surface) *gallery {
 	g := &gallery{kind: catalog.Every}
 	g.list = on.Slot(g.found)
+	jobs.Beside(on.Post, func() {
+		sizes := smallest()
+		on.Post(func() { g.sizes = sizes })
+	})
 	return g
 }
 
@@ -69,9 +79,16 @@ func (g *gallery) found() kit.Element {
 	}
 	tiles := make([]kit.Tile, len(formats))
 	for i, f := range formats {
-		tiles[i] = kit.Tile{ID: f.ID, Sheet: sheetOf(f), Title: f.Title, Note: func() string { return words.SmallestIs(smallest(f.ID)) }}
+		tiles[i] = kit.Tile{ID: f.ID, Sheet: sheetOf(f), Title: f.Title, Note: func() string { return g.note(f.ID) }}
 	}
 	return kit.Tiles(words.Formats, tiles, g.pick)
+}
+
+func (g *gallery) note(id string) string {
+	if size := g.sizes[id]; size != "" {
+		return words.SmallestIs(size)
+	}
+	return ""
 }
 
 func (g *gallery) clear() {
@@ -101,19 +118,15 @@ func sheetOf(f catalog.Format) kit.Sheet { return kit.Sheet{Ending: f.Sheet, Kin
 // off a list. What is inside may be something else, and the reason says so.
 func sheetNamed(name string) kit.Sheet { return sheetOf(catalog.BySheet(endingOf(name))) }
 
-// smallestOf is what was worked out already. A format makes a trial file to know
-// it, so it is asked for the tiles a person sees and once for each.
-var smallestOf = map[string]string{}
-
-func smallest(id string) string {
-	if says, known := smallestOf[id]; known {
-		return says
+// smallest asks every format for its smallest file. A format makes trial files to
+// know it, which took 38 ms for all of them (2026-12-29), so this never runs while
+// the window is being drawn.
+var smallest = sync.OnceValue(func() map[string]string {
+	out := map[string]string{}
+	for _, f := range catalog.Formats() {
+		if d, err := format.Get(f.ID); err == nil {
+			out[f.ID] = text.HumanBytes(describe.SmallestAccepted(d))
+		}
 	}
-	d, err := format.Get(id)
-	if err != nil {
-		return ""
-	}
-	says := text.HumanBytes(describe.SmallestAccepted(d))
-	smallestOf[id] = says
-	return says
-}
+	return out
+})

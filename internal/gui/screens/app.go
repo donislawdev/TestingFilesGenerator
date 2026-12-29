@@ -110,15 +110,28 @@ func (a *App) goTo(place string) func() { return func() { a.Go(place) } }
 // again builds the open screen once more, for a change that moves its parts.
 func (a *App) again() { a.here.Fill() }
 
-// Keys are the presses that work on every screen.
+// Keys are the presses that work on every screen. None of them reaches past a
+// question: the toolkit keeps the mouse and Tab in it, and knows nothing of these.
 func (a *App) Keys() []Key {
-	return []Key{
+	all := []Key{
 		{"Ctrl+1", a.goTo(words.PlaceCreate)},
 		{"Ctrl+2", a.goTo(words.PlaceResults)},
 		{keyCreate, a.create.bar.start},
 		{keyPreview, a.create.outlook.show},
 		{keyCopy, a.create.bar.copy},
 		{keyStop, a.stop},
+	}
+	for i, k := range all {
+		all[i].Do = a.unlessAsked(k.Do)
+	}
+	return all
+}
+
+func (a *App) unlessAsked(do func()) func() {
+	return func() {
+		if !a.on.Asked() {
+			do()
+		}
 	}
 }
 
@@ -145,7 +158,7 @@ func (a *App) moved(j *jobs.Job) {
 		a.ended(j)
 	}
 	a.create.bar.moved(j)
-	a.found.moved(j)
+	a.found.moved()
 	if now == nil {
 		a.settle()
 	}
@@ -160,6 +173,24 @@ func (a *App) ended(j *jobs.Job) {
 		a.found.removed(out)
 		a.create.bar.removed(out.Run)
 	}
+}
+
+// stage is which work is on and how much waits behind it. As long as it is the same
+// one, all that changes is how far the work is, and the buttons beside that are left
+// as they are. A button that is built again under a finger never hears the finger go
+// up, and this happens ten times a second.
+type stage struct {
+	job    *jobs.Job
+	state  jobs.State
+	behind int
+}
+
+func (a *App) stage() stage {
+	now := a.queue.Now()
+	if now == nil {
+		return stage{}
+	}
+	return stage{now, now.State, len(a.queue.Behind())}
 }
 
 // busy is the thin bar under a place of the rail.
