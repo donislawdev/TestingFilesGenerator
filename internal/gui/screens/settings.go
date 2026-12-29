@@ -62,10 +62,7 @@ func (s *settings) cards() []page.Card {
 func (s *settings) screen() kit.Element {
 	cards := s.form.Cards(s.cards())
 	size, memory, assistants := cards[0], cards[1], cards[2]
-	theme := kit.Card(kit.Title(words.ThemeTitle), kit.Looks(s.looks(), func(id string) {
-		now := s.app.sys.Chosen()
-		s.app.sys.Choose(id, now.Whole, now.Text)
-	}))
+	theme := kit.Card(kit.Title(words.ThemeTitle), kit.Looks(s.looks(), func(id string) { s.app.sys.Choose(kept.InTheme(id)) }))
 	blocks := []kit.Element{theme, size, memory, assistants, s.remembered()}
 	switch s.app.on.Room() {
 	case kit.Usual:
@@ -91,20 +88,15 @@ func (s *settings) looks() []kit.LookTile {
 
 // ---- a change
 
+// sizeOf is what a size is chosen for, by its box.
+var sizeOf = map[string]func(int) kept.Choice{preferences.KeyWhole: kept.InSize, preferences.KeyText: kept.WithText}
+
 func (s *settings) put(at, value string) {
 	switch at {
 	case preferences.KeyWhole, preferences.KeyText:
-		now := s.app.sys.Chosen()
-		chosen, err := strconv.Atoi(value)
-		if err != nil {
-			return
+		if chosen, err := strconv.Atoi(value); err == nil {
+			s.app.sys.Choose(sizeOf[at](chosen))
 		}
-		if at == preferences.KeyWhole {
-			now.Whole = chosen
-		} else {
-			now.Text = chosen
-		}
-		s.app.sys.Choose(now.Theme, now.Whole, now.Text)
 		return
 	case preferences.KeyRead:
 		s.allowed.Read(value == "true")
@@ -138,24 +130,33 @@ func (s *settings) store() (assistants.Store, error) {
 // permitted hears that the file with the permissions was read or written.
 func (s *settings) permitted() {
 	s.app.exit.busy()
-	if s.app.exit.leave() || s.app.at != words.PlaceSettings {
+	if s.app.exit.leave() {
 		return
 	}
-	s.show()
-	s.folders.Fill()
+	unheard := s.allowed.Unheard()
+	if s.app.at == words.PlaceSettings {
+		s.show()
+		s.folders.Fill()
+		return
+	}
+	if unheard {
+		// Somebody who took a permission away has to know that it is still given.
+		title, why := s.allowed.Trouble()
+		s.app.on.Tell(kit.Careful, title, why)
+	}
 }
 
 // permissions is what stands under the switches: the folders the assistants work in, what
 // they may do now, and how to connect one.
 func (s *settings) permissions() kit.Element {
 	now := s.allowed
-	var parts []kit.Element
+	parts := []kit.Element{kit.Notice(kit.Plain, words.PrivacyTitle, text.AssistantsPrivacy())}
 	if now.Known && now.Set.Read {
 		parts = append(parts, s.opened()...)
 	}
 	parts = append(parts, kit.Hint(now.Says()))
-	if why := now.Why(); why != "" {
-		parts = append(parts, kit.Notice(kit.Careful, words.PermissionNotSaved, why))
+	if title, why := now.Trouble(); why != "" {
+		parts = append(parts, kit.Notice(kit.Careful, title, why))
 	}
 	if now.Known && now.Set.Read {
 		parts = append(parts, kit.Line(), kit.Title(words.SetUpTitle), s.setup())
@@ -235,9 +236,9 @@ func (s *settings) remembered() kit.Element {
 }
 
 func (s *settings) forget() {
-	s.app.keep.forget()
+	s.app.keep.forget(func() { s.app.on.Tell(kit.Fine, words.Forgotten, words.ForgottenBody) })
 	s.app.side.fit()
 	s.memory = nil
-	s.app.sys.Choose("", 0, 0)
-	s.app.on.Tell(kit.Fine, words.Forgotten, words.ForgottenBody)
+	s.app.limited()
+	s.app.sys.Choose(kept.InTheme(""), kept.InSize(0), kept.WithText(0))
 }

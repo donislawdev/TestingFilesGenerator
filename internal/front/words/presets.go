@@ -14,6 +14,7 @@ const (
 	FindsTitle    = "What it often finds"
 	WholeOfPreset = "Seed, list of files"
 	OursTitle     = "This set uses example values"
+	OursYours     = "If an example is right for your system, choose it or type it in, and this note goes away."
 	AboutThisSet  = "About this set"
 	QueueThem     = "Queue these files"
 	TotalLater    = "the total size is known once they are created"

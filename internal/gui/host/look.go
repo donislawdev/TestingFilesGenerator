@@ -38,10 +38,15 @@ func (l *look) text() float64 {
 	return float64(max(kit.TextSizes[0], min(n, kit.TextSizes[len(kit.TextSizes)-1]))) / 100
 }
 
-// wear puts the look on. It also puts a size right that this version does not
-// have.
+// take takes in what a person chose. A size this version does not have counts as the usual
+// one.
+func (l *look) take(choices ...kept.Choice) {
+	l.Look = l.With(choices...).Known(kit.WholeSizes, kit.TextSizes)
+}
+
+// wear puts the look on.
 func (l *look) wear() {
-	l.Look = l.Known(kit.WholeSizes, kit.TextSizes)
+	l.take()
 	if l.Width == 0 || l.Height == 0 {
 		l.Width, l.Height = kit.FirstWidth*l.whole()/100, kit.FirstHeight*l.whole()/100
 	}
@@ -73,10 +78,10 @@ func (h *Host) Offered() kept.Sizes {
 func (h *Host) Chosen() kept.Look { return h.look.Look }
 
 // Choose changes the look of the window that is open.
-func (h *Host) Choose(theme string, whole, text int) {
-	h.look.Theme, h.look.Whole, h.look.Text = theme, whole, text
+func (h *Host) Choose(choices ...kept.Choice) {
+	h.look.take(choices...)
 	h.dress()
-	h.o.Looked(h.look.Theme, h.look.Whole, h.look.Text)
+	h.o.Looked(choices...)
 }
 
 // Step goes to the next size up or down, the way browsers do it. Nought goes back
@@ -89,10 +94,11 @@ func (h *Host) Step(by int) {
 			return
 		}
 	}
-	if h.look.Whole = next; h.look.whole() != before {
+	size := kept.InSize(next)
+	if h.look.take(size); h.look.whole() != before {
 		h.dress()
 	}
-	h.o.Looked(h.look.Theme, h.look.Whole, h.look.Text)
+	h.o.Looked(size)
 }
 
 // dress puts the look on a window that is open, and builds the window again.

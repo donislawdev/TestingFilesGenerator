@@ -306,7 +306,8 @@ func choice(chosen string, options []Option, pick func(string)) ui.Element {
 }
 
 // group is a row of values with one of them on. The library turns the one that is on
-// off when it is pressed, and then none of them would be, so it is turned on again.
+// off when it is pressed, and then none of them would be, so it is turned on again. It
+// is picked as well: a value nobody chose yet is the person's own from then on.
 func group(chosen string, options []Option, apart bool, pick func(string)) ui.Element {
 	var row ui.Element
 	in := make([]ui.Choice, len(options))
@@ -316,9 +317,9 @@ func group(chosen string, options []Option, apart bool, pick func(string)) ui.El
 	row = ui.NewToggleGroup(ui.ToggleGroupProps{Options: in, Values: []string{marked(chosen)}, Spaced: apart, Variant: ui.Outline, OnChange: func(on []string) {
 		if len(on) == 0 {
 			turnOn(row, marked(chosen))
-			return
+		} else {
+			chosen = unmarked(on[0])
 		}
-		chosen = unmarked(on[0])
 		pick(chosen)
 	}})
 	return row

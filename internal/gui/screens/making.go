@@ -93,7 +93,7 @@ func (m *making) judged(refused error) {
 
 // refused says that something is wrong with the settings, and leads to it.
 func (m *making) refused() bool {
-	if m.outlook.refused == nil {
+	if m.outlook.refused == nil || !m.here() {
 		return false
 	}
 	m.judged(m.outlook.refused)

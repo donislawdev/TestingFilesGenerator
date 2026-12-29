@@ -58,9 +58,9 @@ func TestOneBadValueLosesNothingElse(t *testing.T) {
 		again func(*kept.Kept)
 	}{
 		"favorites":      {[]string{`"pdf"`, `["pdf",7]`}, func(k *kept.Kept) { k.Favorites = nil }, func(k *kept.Kept) { k.Favorite("txt", true) }},
-		"theme":          {[]string{"7", "[]"}, func(k *kept.Kept) { k.Theme = "" }, func(k *kept.Kept) { k.Wear("", 0, 0) }},
-		"interface_size": {[]string{`"100"`, "-5", "0", "1e9", "1.5"}, func(k *kept.Kept) { k.Whole = 0 }, func(k *kept.Kept) { k.Wear("dark", 0, 0) }},
-		"text_size":      {[]string{`"100"`, "-5"}, func(k *kept.Kept) { k.Text = 0 }, func(k *kept.Kept) { k.Wear("dark", 100, 0) }},
+		"theme":          {[]string{"7", "[]"}, func(k *kept.Kept) { k.Theme = "" }, func(k *kept.Kept) { k.Wear(kept.InTheme("")) }},
+		"interface_size": {[]string{`"100"`, "-5", "0", "1e9", "1.5"}, func(k *kept.Kept) { k.Whole = 0 }, func(k *kept.Kept) { k.Wear(kept.InSize(100)) }},
+		"text_size":      {[]string{`"100"`, "-5"}, func(k *kept.Kept) { k.Text = 0 }, func(k *kept.Kept) { k.Wear(kept.WithText(0)) }},
 		"window": {[]string{`{"width":0,"height":0}`, `{"width":1500}`, "[]", `{"width":1500,"height":99999999}`}, func(k *kept.Kept) { k.Window = kept.Window{} },
 			func(k *kept.Kept) { k.Stand(kept.Window{Width: 1200, Height: 700}) }},
 		"collapsed_sidebar": {[]string{`"yes"`, "1"}, func(k *kept.Kept) { k.Collapsed = false }, func(k *kept.Kept) { k.Collapse(false) }},

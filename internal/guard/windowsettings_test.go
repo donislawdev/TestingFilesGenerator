@@ -106,7 +106,7 @@ func TestWhatIsChosenIsThereNextTime(t *testing.T) {
 	file, folder := newFile(t), filepath.Join(t.TempDir(), "chosen by hand")
 	w := inSettings(t, t.TempDir(), file, settingsWindow)
 	w.does(w.Press("look-midnight"))
-	w.app.Looked("midnight", 125, 110)
+	w.app.Looked(kept.InSize(125), kept.WithText(110))
 	w.does(w.Press(text.MemoryWayCustom()))
 	w.does(w.Type(kit.ControlOf(preferences.KeyMemorySize), "3 GB"))
 	w.does(w.Press(words.PlaceCreate))

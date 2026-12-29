@@ -561,4 +561,20 @@ var probedPart2 = map[string]string{
 	"TestEveryPresetFitsTheWindow": "the canary of the look: a row too wide for its window and two controls in one place",
 
 	"TestTheFilesOpenAsATable": "the form has to be gone while the table is there, and back after",
+
+	"TestARefusedFolderKeepsNoPermissionAlive": "the file still allows reading while it is held, and the refused folder has to be named",
+
+	"TestALostPermissionIsToldAnywhere": "the same press on a sound file has to say nothing and to close the folder",
+
+	"TestADamagedPermissionIsNotCalledUnsaved": "the notice has to be there first, and to go once the permission is given again",
+
+	"TestOneChoiceLeavesTheRestOfTheLook": "the size of the newer program has to go once a size is chosen",
+
+	"TestForgottenIsSaidOnceItIsSo": "a sound file has to be said to be forgotten, and a damaged one never",
+
+	"TestForgettingTakesTheMemoryLimitOff": "the limit has to be in the command before it is forgotten",
+
+	"TestFilesAskedForAreMadeWhateverScreenIsOpen": "a change of the preset has to end the wait, so nothing is made",
+
+	"TestAnExampleIsConfirmedByPressingIt": "the note about examples has to stand there before the press",
 }

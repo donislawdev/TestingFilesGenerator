@@ -90,8 +90,8 @@ func Program(look kept.Look, errOut io.Writer) (*screens.App, *host.Host) {
 func Catalogue(look kept.Look, errOut io.Writer) (*kit.Surface, *host.Host) {
 	var h *host.Host
 	var on *kit.Surface
-	on = kit.NewSurface(func() kit.Element { return kit.Pieces(on, func(theme string) { h.Choose(theme, 0, 0) }) })
+	on = kit.NewSurface(func() kit.Element { return kit.Pieces(on, func(theme string) { h.Choose(kept.InTheme(theme)) }) })
 	h = host.New(host.Options{Title: text.WindowTitle(version.Version), ID: id, Icon: icon.PNG,
-		Surface: on, Look: look, Looked: func(string, int, int) { /* nothing is remembered here */ }, Closing: func() { /* nothing runs here that would have to end first */ }, Errors: errOut})
+		Surface: on, Look: look, Looked: func(...kept.Choice) { /* nothing is remembered here */ }, Closing: func() { /* nothing runs here that would have to end first */ }, Errors: errOut})
 	return on, h
 }

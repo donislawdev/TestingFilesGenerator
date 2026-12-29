@@ -60,8 +60,7 @@ func (e *exit) leave() bool {
 		return false
 	}
 	e.leaving = false
-	if allowed.Lost && !e.closing {
-		allowed.Lost = false
+	if allowed.Unheard() && !e.closing {
 		e.app.Go(words.PlaceSettings)
 		e.app.on.Tell(kit.Careful, words.PermissionNotSaved, words.PermissionKeptOpen)
 		return false

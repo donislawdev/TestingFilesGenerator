@@ -42,10 +42,9 @@ func (d *desk) Offered() kept.Sizes {
 	return kept.Sizes{Whole: kit.WholeSizes[:6], Text: kit.TextSizes, SystemText: 100}
 }
 
-func (d *desk) Choose(theme string, whole, text int) {
-	d.look.Theme, d.look.Whole, d.look.Text = theme, whole, text
-	d.look = d.look.Known(kit.WholeSizes, kit.TextSizes)
-	d.app.Looked(theme, whole, text)
+func (d *desk) Choose(choices ...kept.Choice) {
+	d.look = d.look.With(choices...).Known(kit.WholeSizes, kit.TextSizes)
+	d.app.Looked(choices...)
 	d.app.Surface().Rebuild()
 }
 

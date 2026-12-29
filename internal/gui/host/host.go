@@ -36,7 +36,7 @@ type Options struct {
 	Look      kept.Look
 	Keys      []Key
 	// Looked hears that the person gave the window another look, on the window's thread.
-	Looked func(theme string, whole, text int)
+	Looked func(choices ...kept.Choice)
 	// Closing is asked on the window's thread when a person closes the window
 	// while Busy. It ends with Close, or with nothing for a window that stays.
 	Closing func()

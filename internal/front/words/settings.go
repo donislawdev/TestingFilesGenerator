@@ -41,6 +41,8 @@ const (
 
 	PermissionReading  = "Reading what is allowed..."
 	PermissionNotSaved = "The permission was not saved"
+	PermissionUnread   = "What assistants may do cannot be read"
+	PrivacyTitle       = "What an assistant reads leaves this computer"
 	PermissionKeptOpen = "The window stayed open because of that. Close it again to leave without the change."
 
 	SetUpTitle     = "Set up an assistant"

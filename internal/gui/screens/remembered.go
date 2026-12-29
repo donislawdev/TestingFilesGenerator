@@ -31,11 +31,11 @@ func (m *memo) maker() state.Maker {
 	return state.Maker{Program: "tfg-gui", Memory: m.Now().MemoryLimit()}
 }
 
-// forget clears what is remembered. What the window would only note while it closes is not
-// written any more either, or it would come back.
-func (m *memo) forget() {
+// forget clears what is remembered, and done hears that the file is cleared. What the window
+// would only note while it closes is not written any more either, or it would come back.
+func (m *memo) forget(done func()) {
 	m.forgotten = true
-	m.Change((*kept.Kept).Forget)
+	m.Promise((*kept.Kept).Forget, done)
 }
 
 // finish ends what still goes on once the window is gone. stood is how large the person

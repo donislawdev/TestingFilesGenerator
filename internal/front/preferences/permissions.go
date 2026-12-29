@@ -2,6 +2,8 @@ package preferences
 
 import (
 	"runtime"
+	"slices"
+	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/assistants"
 	"github.com/donislawdev/TestingFilesGenerator/internal/commandline"
@@ -28,17 +30,22 @@ type Permissions struct {
 	// can be changed.
 	Set   assistants.Settings
 	Known bool
-	// Wrong is why the last change was not made, or why the file cannot be used.
-	Wrong error
-	// Lost says that a change was not saved.
-	Lost bool
+	// unusable is why the file cannot be used, as it was read last.
+	unusable error
+	// refused is why changes were not made. It stays until a person changes something
+	// again, however often the file is read meanwhile. unheard says that nobody was told.
+	refused []error
+	unheard bool
 
-	waiting []func(assistants.Store, *assistants.Settings) error
+	waiting []edit
 	saving  bool
 	// turn counts the times the file was asked. Only the last answer is about the file as
 	// it is.
 	turn int
 }
+
+// edit is a change for a store, which knows the folders it may open.
+type edit func(assistants.Store) assistants.Edit
 
 // NewPermissions is that, before the file is read. store finds the file.
 func NewPermissions(store func() (assistants.Store, error), post func(func()), changed func()) *Permissions {
@@ -55,38 +62,55 @@ func (p *Permissions) Look() {
 	}
 }
 
-// Read lets the assistants plan and read files, or stops them.
+// Read lets the assistants plan and read files, or stops them. Both begin anew where the
+// file cannot be used: that is how a person gives the permission again, or takes all of it
+// away.
 func (p *Permissions) Read(on bool) {
-	p.change(func(_ assistants.Store, s *assistants.Settings) error { s.Read = on; return nil })
+	p.change(func(assistants.Store) assistants.Edit {
+		return func(set assistants.Settings, _ error) (assistants.Settings, error) {
+			set.Read = on
+			return set, nil
+		}
+	})
 }
 
 // Act lets them make files.
 func (p *Permissions) Act(on bool) {
-	p.change(func(_ assistants.Store, s *assistants.Settings) error { s.Act = on; return nil })
+	p.partly(func(_ assistants.Store, set assistants.Settings) (assistants.Settings, error) {
+		set.Act = on
+		return set, nil
+	})
 }
 
 // Open opens a folder to them. One that holds more than test files is refused.
 func (p *Permissions) Open(folder string) {
-	p.change(func(in assistants.Store, s *assistants.Settings) error {
+	p.partly(func(in assistants.Store, set assistants.Settings) (assistants.Settings, error) {
 		full, err := in.Folder(folder)
-		if err == nil {
-			*s = s.With(full)
+		if err != nil {
+			return set, err
 		}
-		return err
+		return set.With(full), nil
 	})
 }
 
 // Close takes a folder off the list.
 func (p *Permissions) Close(folder string) {
-	p.change(func(_ assistants.Store, s *assistants.Settings) (err error) {
-		*s, _, err = s.Closed(folder)
-		return err
+	p.partly(func(_ assistants.Store, set assistants.Settings) (assistants.Settings, error) {
+		left, _, err := set.Closed(folder)
+		return left, err
 	})
 }
 
-func (p *Permissions) change(edit func(assistants.Store, *assistants.Settings) error) {
-	p.waiting = append(p.waiting, edit)
+func (p *Permissions) partly(do func(assistants.Store, assistants.Settings) (assistants.Settings, error)) {
+	p.change(func(in assistants.Store) assistants.Edit {
+		return assistants.Partly(func(set assistants.Settings) (assistants.Settings, error) { return do(in, set) })
+	})
+}
+
+func (p *Permissions) change(one edit) {
+	p.waiting = append(p.waiting, one)
 	if !p.saving {
+		p.refused, p.unheard = nil, false
 		p.next()
 	}
 	p.changed()
@@ -94,35 +118,37 @@ func (p *Permissions) change(edit func(assistants.Store, *assistants.Settings) e
 
 func (p *Permissions) next() {
 	edits := p.waiting
-	p.waiting, p.saving, p.Lost = nil, true, false
+	p.waiting, p.saving = nil, true
 	p.begin(edits)
 }
 
 // begin makes changes beside the surface, one after the other, and reads what the file
 // says then.
-func (p *Permissions) begin(edits []func(assistants.Store, *assistants.Settings) error) {
+func (p *Permissions) begin(edits []edit) {
 	p.turn++
 	turn := p.turn
 	jobs.Beside(p.post, func() {
-		store, refused := p.store()
-		if refused == nil {
+		var set assistants.Settings
+		var refused []error
+		store, unusable := p.store()
+		if unusable == nil {
 			refused = made(store, edits)
+			set, unusable = store.Load()
+		} else if len(edits) > 0 {
+			refused = []error{unusable}
 		}
-		lost := refused != nil && len(edits) > 0
-		set, unusable := store.Load()
-		if refused == nil {
-			refused = unusable
-		}
-		p.post(func() { p.came(turn, set, refused, lost) })
+		p.post(func() { p.came(turn, set, unusable, refused) })
 	})
 }
 
 // came takes in what the file says, unless it was asked again since.
-func (p *Permissions) came(turn int, set assistants.Settings, wrong error, lost bool) {
+func (p *Permissions) came(turn int, set assistants.Settings, unusable error, refused []error) {
 	if turn != p.turn {
 		return
 	}
-	p.Set, p.Known, p.Wrong, p.Lost, p.saving = set, true, wrong, lost, false
+	p.Set, p.Known, p.unusable, p.saving = set, true, unusable, false
+	p.refused = append(p.refused, refused...)
+	p.unheard = p.unheard || len(refused) > 0
 	if len(p.waiting) > 0 {
 		p.next()
 	}
@@ -168,12 +194,36 @@ func (p *Permissions) Says() string {
 	return text.AssistantsMayRead()
 }
 
-// Why is the last refusal for a person, or nothing.
-func (p *Permissions) Why() string {
-	if p.Wrong == nil {
-		return ""
+// Trouble is what a person has to know about the permissions: that a change was not made,
+// or that the file cannot be used, with why. Both are empty while all is well.
+func (p *Permissions) Trouble() (title, why string) {
+	switch {
+	case len(p.refused) > 0:
+		return words.PermissionNotSaved, sentences(p.refused)
+	case p.unusable != nil:
+		return words.PermissionUnread, sentences([]error{p.unusable})
 	}
-	return words.Sentence(core.ShownText(text.Refusal(p.Wrong, "")))
+	return "", ""
+}
+
+// Unheard says that a change was not made, once: whoever asks tells the person.
+func (p *Permissions) Unheard() bool {
+	if p.saving || !p.unheard {
+		return false
+	}
+	p.unheard = false
+	return true
+}
+
+// sentences are refusals for a person, each of them once.
+func sentences(refused []error) string {
+	var out []string
+	for _, err := range refused {
+		if says := words.Sentence(core.ShownText(text.Refusal(err, ""))); !slices.Contains(out, says) {
+			out = append(out, says)
+		}
+	}
+	return strings.Join(out, " ")
 }
 
 // Setups are the assistants there is a setup for, by their ids.
@@ -207,16 +257,14 @@ func Setup(id string) (string, bool) {
 	return app.Setup(assistants.Program(program.Path(), runtime.GOOS), runtime.GOOS), true
 }
 
-// made makes the changes one after the other, up to the first that cannot be.
-func made(store assistants.Store, edits []func(assistants.Store, *assistants.Settings) error) error {
-	for _, edit := range edits {
-		_, err := store.Change(func(set assistants.Settings, _ error) (assistants.Settings, error) {
-			err := edit(store, &set)
-			return set, err
-		})
-		if err != nil {
-			return err
+// made makes the changes one after the other and answers why some were not. One that is
+// refused keeps no other from being made: somebody who takes a permission away right after
+// a folder was refused has taken it away.
+func made(store assistants.Store, edits []edit) (refused []error) {
+	for _, one := range edits {
+		if _, err := store.Change(one(store)); err != nil {
+			refused = append(refused, err)
 		}
 	}
-	return nil
+	return refused
 }

@@ -35,7 +35,7 @@ type System interface {
 	// from on this screen, and Choose puts another one on. App.Looked hears of it.
 	Chosen() kept.Look
 	Offered() kept.Sizes
-	Choose(theme string, whole, text int)
+	Choose(choices ...kept.Choice)
 	// Busy says whether closing the window now would stop something.
 	Busy(on bool)
 	Close()
@@ -93,11 +93,11 @@ func (a *App) Surface() *kit.Surface { return a.on }
 
 // ---- what is remembered
 
-// Look is how the window looked when it was closed last, and Looked hears that the person
-// gave it another look.
+// Look is how the window looked when it was closed last, and Looked hears what the person
+// chose about it since.
 func (a *App) Look() kept.Look { return a.keep.Now().Look }
-func (a *App) Looked(theme string, whole, text int) {
-	a.keep.Change(func(k *kept.Kept) { k.Wear(theme, whole, text) })
+func (a *App) Looked(choices ...kept.Choice) {
+	a.keep.Change(func(k *kept.Kept) { k.Wear(choices...) })
 }
 
 // limited hears that runs may take another amount of memory from now on. What is set up

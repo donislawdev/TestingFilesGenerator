@@ -119,7 +119,7 @@ func (p *presets) said() kit.Element {
 	}
 	var out []kit.Element
 	if len(ours) > 0 {
-		out = append(out, kit.Notice(kit.Careful, words.OursTitle, strings.Join(ours, " ")))
+		out = append(out, kit.Notice(kit.Careful, words.OursTitle, strings.Join(append(ours, words.OursYours), " ")))
 	}
 	if len(about) > 0 {
 		out = append(out, kit.Card(kit.Title(words.AboutThisSet), kit.Bullets(about)))

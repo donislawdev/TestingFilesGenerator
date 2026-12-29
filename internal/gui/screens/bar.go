@@ -164,6 +164,12 @@ func (b *bar) start() {
 		b.slot.Fill()
 		return
 	}
+	b.begin()
+}
+
+// begin makes the files of the settings as they are now, whatever screen is open.
+func (b *bar) begin() {
+	m := b.m
 	title := m.of.RunTitle()
 	b.last = nil
 	b.mine = m.app.work.Add(title, results.Make(title, m.on.name(), m.outlook.settled))
@@ -171,13 +177,19 @@ func (b *bar) start() {
 }
 
 // settled hears that it is known what the settings come to, and does what was asked for
-// before that.
+// before that. The person may be on another screen by now: they asked for these files, and
+// a change of the settings would have ended it.
 func (b *bar) settled() {
-	if b.waits && b.m.here() {
-		b.asked = time.Time{}
-		b.start()
-	}
+	waits := b.waits
 	b.waits = false
+	refused := b.m.outlook.refused
+	switch {
+	case waits && refused == nil:
+		b.begin()
+		return
+	case waits && !b.m.refused():
+		b.m.app.on.Tell(kit.Careful, words.NotCreated, results.Reason(refused))
+	}
 	b.slot.Fill()
 }
 

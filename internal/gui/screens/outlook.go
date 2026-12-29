@@ -68,8 +68,8 @@ func (o *outlook) ask() {
 		o.settled, o.sum, o.look, o.m.wrong = state.Settled{}, state.Sum{}, state.Look{}, state.Wrong{}
 		return
 	}
-	if slow && o.m.app.at != o.m.on.name() {
-		// Nobody looks at it. It is worked out when they come back.
+	if slow && o.m.app.at != o.m.on.name() && !o.m.bar.waits {
+		// Nobody looks at it or waits for it. It is worked out when they come back.
 		o.asked.Forget()
 		return
 	}
@@ -158,9 +158,10 @@ func (o *outlook) element() kit.Element {
 	case !o.known && len(o.look.Rows) == 0:
 		return kit.SideCard(kit.Title(words.YouWillGet), kit.Hint(words.WillGetWait))
 	}
-	parts := append([]kit.Element{kit.Beside(kit.GapS, kit.Title(o.title()).Grow(), o.inFull())}, o.earlier()...)
+	parts := append([]kit.Element{kit.Title(o.title())}, o.earlier()...)
 	return kit.SideCard(append(parts,
 		kit.Items(listGet, kit.Files, 0, o.rows(), nil),
+		kit.Button(kit.Press{Word: words.Preview, Icon: "visibility", Tip: words.TipPreview, Keys: keyPreview, Do: o.toggle}).Wide(),
 		kit.Line(),
 		o.answer())...)
 }
@@ -315,11 +316,6 @@ func (o *outlook) toggle() {
 	}
 }
 
-// inFull is the button for that beside the short list.
-func (o *outlook) inFull() kit.Element {
-	return kit.PictureButton("visibility", kit.Press{Word: words.Preview, Tip: words.TipPreview, Keys: keyPreview, Do: o.toggle})
-}
-
 func (o *outlook) table() kit.Element {
 	bar := o.m.bar.slot.Element()
 	back := kit.Button(kit.Press{Word: words.BackToForm, Icon: "arrow-back", Keys: keyPreview, Do: o.toggle})
@@ -328,7 +324,7 @@ func (o *outlook) table() kit.Element {
 		if o.m.wrong.Any() {
 			says = words.WillGetNot
 		}
-		return kit.Workbench(kit.AboveBar(kit.Heading(words.Preview, says, back), kit.Space()), bar)
+		return kit.Workbench(kit.AboveBar(kit.Heading(words.YouWillGet, says, back), kit.Space()), bar)
 	}
 	says := words.PreviewBody(int64(len(o.look.Rows)), o.look.Sum.Files)
 	parts := append([]kit.Element{kit.Heading(o.title(), says, back)}, o.earlier()...)

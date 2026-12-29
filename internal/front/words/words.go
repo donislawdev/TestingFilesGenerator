@@ -222,9 +222,9 @@ const (
 	ExpectedAccepted = "Your system should accept every one of these files, because none of them is damaged or marked as one to reject. The answer for each file is saved beside the files too, in a list called the manifest, and your test can read it from there."
 	ExpectedOther    = "The answer for each file is saved beside the files, in a list called the manifest, and your test can read it from there. In Results you see it for every file, with the reason."
 
-	Preview     = "Preview"
+	Preview     = "Show details"
 	TipPreview  = "Shows the files in a table, with what your system should do with each of them and why. Nothing is written yet."
-	BackToForm  = "Back to the settings"
+	BackToForm  = "Back to the form"
 	Create      = "Create files"
 	TipCreateIt = "Writes the files, and beside them a list that says what your system should do with each."
 	Change      = "Change"
@@ -252,6 +252,7 @@ const (
 	TipCopyCommand = "Copies the command that creates the same files, for a terminal, a script or CI."
 	Copied         = "Command copied"
 	NotCopied      = "Nothing was copied"
+	NotCreated     = "The files were not created"
 	PathCopied     = "Path copied"
 	ClipboardBusy  = "Another program is holding the clipboard. Try again in a moment."
 

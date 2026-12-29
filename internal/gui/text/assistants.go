@@ -7,10 +7,15 @@ package text
 func SectionAssistants() string { return say("SectionAssistants", "AI assistants") }
 
 // AssistantsScope says what the section is for before anything in it can be
-// turned on: what an assistant gets, what it never gets, and where what it reads
-// goes, because that last one is not something this program can hold back.
+// turned on: what an assistant gets and what it never gets.
 func AssistantsScope() string {
-	return say("AssistantsScope", "An assistant app on this computer, such as Claude Desktop, Codex or VS Code, can plan test files with this program and make them for you. Everything is off until you turn it on here, and only the folders in the list are open to it. It never writes over a file and can remove only files it made itself. What it reads goes on to the company that runs the assistant, so add a folder made for test files.")
+	return say("AssistantsScope", "An assistant app on this computer, such as Claude Desktop, Codex or VS Code, can plan test files with this program and make them for you. Everything is off until you turn it on here, and only the folders you add are open to it. It never writes over a file and can remove only files it made itself.")
+}
+
+// AssistantsPrivacy says where what it reads goes, on its own, because that is not
+// something this program can hold back.
+func AssistantsPrivacy() string {
+	return say("AssistantsPrivacy", "What it reads goes on to the company that runs the assistant, so add a folder made for test files.")
 }
 
 func FieldAssistantsRead() string {
@@ -35,7 +40,7 @@ func ButtonTakeOffList() string { return say("ButtonTakeOffList", "Take off the 
 // The things the line under the list can say. Why a change did not take stands
 // over it in red, and is one of the engine's sentences.
 func AssistantsOff() string {
-	return say("AssistantsOff", "Assistants are allowed nothing. Let them plan first, then you can let them make files.")
+	return say("AssistantsOff", "Off. Assistants are not allowed to plan, read or make files.")
 }
 func AssistantsNoFolder() string {
 	return say("AssistantsNoFolder", "Assistants can plan. They cannot read or make files until you add a folder.")

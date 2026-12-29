@@ -158,13 +158,38 @@ func (k *Kept) Favorite(id string, on bool) {
 // usually is the size of everything while nobody chose one.
 const usually = 100
 
-// Wear takes in how the window looks. Its size is no part of that.
-func (k *Kept) Wear(theme string, whole, text int) {
+// Choice is one thing a person chose about the look. What they did not choose stays as the
+// file has it: another window may have changed it, or a newer program that knows more sizes.
+type Choice struct {
+	member string
+	put    func(*Look)
+}
+
+// InTheme is a theme by its id, InSize the size of everything and WithText that of the
+// letters, both in percent.
+func InTheme(id string) Choice { return Choice{memberTheme, func(l *Look) { l.Theme = id }} }
+func InSize(whole int) Choice {
 	if whole == usually {
 		whole = 0
 	}
-	k.Theme, k.Whole, k.Text = theme, whole, text
-	k.chose(memberTheme, memberWhole, memberText)
+	return Choice{memberWhole, func(l *Look) { l.Whole = whole }}
+}
+func WithText(size int) Choice { return Choice{memberText, func(l *Look) { l.Text = size }} }
+
+// With is the look after these choices.
+func (l Look) With(choices ...Choice) Look {
+	for _, c := range choices {
+		c.put(&l)
+	}
+	return l
+}
+
+// Wear takes in what a person chose about the look.
+func (k *Kept) Wear(choices ...Choice) {
+	k.Look = k.With(choices...)
+	for _, c := range choices {
+		k.chose(c.member)
+	}
 }
 
 // Stand takes in how large the window was.

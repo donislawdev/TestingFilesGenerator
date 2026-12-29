@@ -165,7 +165,7 @@ func settling() []Part {
 			{words.TextSize, "Only the text becomes larger, and the rows that hold it."},
 		}},
 		{Title: text.SectionMemory(), Says: []string{text.PreferencesMemoryScope()}},
-		{Title: text.SectionAssistants(), Says: []string{text.AssistantsScope()}, Steps: []string{
+		{Title: text.SectionAssistants(), Says: []string{text.AssistantsScope(), text.AssistantsPrivacy()}, Steps: []string{
 			"Turn on what you want to allow, and add a folder made for test files.",
 			"Choose your assistant under " + words.SetUpTitle + " and press " + text.ButtonCopySetup() + ".",
 			"Do what the sentence under the button says, then ask your assistant for test files.",

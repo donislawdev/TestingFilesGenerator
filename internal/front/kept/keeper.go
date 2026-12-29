@@ -37,17 +37,30 @@ type writing struct {
 }
 
 // chosen are the changes a person made, which are tried again until the file has them.
+// Nobody waits for them any more by then.
 func (w *writing) chosen() []edit {
-	return slices.DeleteFunc(slices.Clone(w.work), func(e edit) bool { return e.saved != nil })
+	var out []edit
+	for _, e := range w.work {
+		if !e.note {
+			out = append(out, edit{do: e.do})
+		}
+	}
+	return out
+}
+
+// promised says that a person waits to hear of one of them.
+func (w *writing) promised() bool {
+	return slices.ContainsFunc(w.work, func(e edit) bool { return !e.note && e.saved != nil })
 }
 
 // edit is a change on its way to the file.
 type edit struct {
 	do func(*Kept)
-	// saved hears that the file has it, on the thread of the surface. One that has a
-	// saved is a note of the program itself. Nobody misses it, so when the disk refuses
-	// it, it is let go of without a word.
+	// saved hears that the file has it, on the thread of the surface.
 	saved func()
+	// note is a note of the program itself. Nobody misses it, so when the disk refuses it,
+	// it is let go of without a word.
+	note bool
 }
 
 // NewKeeper is a keeper of what a file remembers. The file is read here, because the
@@ -79,6 +92,14 @@ func (k *Keeper) Change(do func(*Kept)) {
 	k.write()
 }
 
+// Promise is Change for something a person waits to hear of. saved hears that the file has
+// it, and a file that does not take it is told of even when that is known already.
+func (k *Keeper) Promise(do func(*Kept), saved func()) {
+	do(&k.now)
+	k.waiting = append(k.waiting, edit{do: do, saved: saved})
+	k.write()
+}
+
 // Ran counts a run that made every file, on the day it was made. ask hears when it is time
 // to ask for support, with the number of days the program was used. That is once in the
 // life of the file, and only after the file says that it happened: a program that stops
@@ -90,7 +111,7 @@ func (k *Keeper) Ran(day string, ask func(days uint)) {
 		return
 	}
 	var days uint
-	k.waiting = append(k.waiting, edit{do: func(to *Kept) { days = to.Ran(day) }, saved: func() {
+	k.waiting = append(k.waiting, edit{note: true, do: func(to *Kept) { days = to.Ran(day) }, saved: func() {
 		if days > 0 {
 			k.now.SupportAsked = true
 			ask(days)
@@ -118,6 +139,7 @@ func (k *Keeper) wrote(w *writing) {
 	if w.err != nil {
 		if chosen := w.chosen(); len(chosen) > 0 {
 			k.waiting = append(chosen, k.waiting...)
+			k.told = k.told && !w.promised()
 			k.tell(w.err)
 			return
 		}

@@ -131,8 +131,13 @@
   },
   "AssistantsOff": {
     "description": "Shown in the window.",
-    "hash": "sha256-a61029ea4f15",
-    "other": "Assistants are allowed nothing. Let them plan first, then you can let them make files."
+    "hash": "sha256-80a0dd15f816",
+    "other": "Off. Assistants are not allowed to plan, read or make files."
+  },
+  "AssistantsPrivacy": {
+    "description": "Shown in the window.",
+    "hash": "sha256-358e74a65b22",
+    "other": "What it reads goes on to the company that runs the assistant, so add a folder made for test files."
   },
   "AssistantsSaving": {
     "description": "Shown in the window.",
@@ -141,8 +146,8 @@
   },
   "AssistantsScope": {
     "description": "Shown in the window.",
-    "hash": "sha256-a799fb14b314",
-    "other": "An assistant app on this computer, such as Claude Desktop, Codex or VS Code, can plan test files with this program and make them for you. Everything is off until you turn it on here, and only the folders in the list are open to it. It never writes over a file and can remove only files it made itself. What it reads goes on to the company that runs the assistant, so add a folder made for test files."
+    "hash": "sha256-4ada4f14d1c0",
+    "other": "An assistant app on this computer, such as Claude Desktop, Codex or VS Code, can plan test files with this program and make them for you. Everything is off until you turn it on here, and only the folders you add are open to it. It never writes over a file and can remove only files it made itself."
   },
   "BatchHeading": {
     "description": "Shown in the window. Carries one value, {{.Number}}, which has to stay spelled exactly that way.",
