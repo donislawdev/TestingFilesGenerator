@@ -1,0 +1,108 @@
+package kept
+
+import (
+	"time"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/jobs"
+	"github.com/donislawdev/TestingFilesGenerator/internal/ownfile"
+)
+
+// Keeper holds what is remembered now and writes every change of it beside the window,
+// because a disk may take its time.
+//
+// It belongs to the thread of the surface. One write runs at a time and the changes made
+// meanwhile wait for it, so what was said last about a thing is what the file ends with.
+type Keeper struct {
+	now    Kept
+	file   ownfile.File
+	post   func(func())
+	failed func(error)
+	// told says that a person knows already that the file cannot be used. They hear of it
+	// again only when it worked in between.
+	told bool
+	// waiting are the changes the file does not have yet. Those a write could not make
+	// are among them, and go with the next one.
+	waiting []func(*Kept)
+	// over is closed when the write that runs now has ended, and nil while none runs.
+	over chan struct{}
+}
+
+// NewKeeper is a keeper of what a file remembers. The file is read here, because the
+// first screen shows it. failed hears of a file that cannot be read or written.
+func NewKeeper(file ownfile.File, post func(func()), failed func(error)) *Keeper {
+	k := &Keeper{file: file, post: post, failed: failed}
+	now, err := Read(file)
+	if err != nil {
+		post(func() { k.tell(err) })
+	}
+	k.now = now
+	return k
+}
+
+// Now is what is remembered. A change that could not be written is there too, until the
+// window is closed.
+func (k *Keeper) Now() Kept { return k.now }
+
+// Path is the file, for a sentence about it.
+func (k *Keeper) Path() string { return k.file.Path() }
+
+// Change changes what is remembered, here at once and in the file soon after.
+func (k *Keeper) Change(do func(*Kept)) {
+	do(&k.now)
+	k.waiting = append(k.waiting, do)
+	k.write()
+}
+
+func (k *Keeper) write() {
+	if k.over != nil || len(k.waiting) == 0 {
+		return
+	}
+	work, over := k.waiting, make(chan struct{})
+	k.waiting, k.over = nil, over
+	jobs.Beside(k.post, func() {
+		defer close(over)
+		err := change(k.file, work)
+		k.post(func() { k.wrote(work, err) })
+	})
+}
+
+// wrote hears the end of a write on the thread of the surface.
+func (k *Keeper) wrote(work []func(*Kept), err error) {
+	k.over = nil
+	if err != nil {
+		k.waiting = append(work, k.waiting...)
+		k.tell(err)
+		return
+	}
+	k.told = false
+	k.write()
+}
+
+func (k *Keeper) tell(err error) {
+	if !k.told {
+		k.told = true
+		k.failed(err)
+	}
+}
+
+// finishWithin is how long a window that is closed already waits for the disk.
+const finishWithin = 2 * time.Second
+
+// Finish writes what is not in the file yet. It is for the end of the program, when the
+// thread of the surface is gone and nothing posted to it is heard any more.
+func (k *Keeper) Finish() {
+	last := make(chan struct{})
+	jobs.Beside(k.post, func() {
+		defer close(last)
+		if k.over != nil {
+			<-k.over
+		}
+		if len(k.waiting) > 0 {
+			_ = change(k.file, k.waiting)
+		}
+	})
+	select {
+	case <-last:
+	case <-time.After(finishWithin):
+	}
+}

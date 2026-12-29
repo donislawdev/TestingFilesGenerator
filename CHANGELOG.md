@@ -14,6 +14,13 @@ because it turns other people's test suites red.
 
 ## [Unreleased]
 
+### Added
+
+- **Favorite formats.** Press the star on a format you use often, or Ctrl+D on
+  the keyboard. Favorites come first whenever you choose a format, a filter
+  shows them alone, and they are still there the next time you start the
+  program.
+
 ### Changed
 
 - **The desktop window is new.** Everything you put in a set of files stands on

@@ -95,7 +95,7 @@ func (b *bar) problem() kit.Element {
 		if part, _ := state.Position(at); part >= 0 {
 			what = words.NeedsChange(c.set.Title(part))
 		}
-		under = kit.Row(kit.GapS, kit.Button(kit.Press{Word: words.ShowIt, Rank: kit.InText, Tip: words.TipShowIt, Do: c.toWrong}))
+		under = kit.Row(kit.GapS, kit.Button(kit.Press{Word: words.ShowIt, Rank: kit.Inline, Tip: words.TipShowIt, Do: c.toWrong}))
 	}
 	return kit.Bar(kit.Bad.Picture(), kit.Told(what, under), kit.Button(kit.Press{Word: words.Create, Rank: kit.Main}).Off(true))
 }
@@ -250,7 +250,7 @@ func (b *bar) goesTo() kit.Element {
 }
 
 func (b *bar) change() kit.Element {
-	return kit.Button(kit.Press{Name: buttonFolder, Word: words.Change, Rank: kit.InText, Tip: words.TipFolder, Do: func() {
+	return kit.Button(kit.Press{Name: buttonFolder, Word: words.Change, Rank: kit.Inline, Tip: words.TipFolder, Do: func() {
 		b.c.app.sys.AskFolder(words.ChooseIn, words.UseFolder, b.folder(), func(path string) {
 			b.c.put(recipe.KeyOutputDir, path)
 		})

@@ -85,8 +85,9 @@ const (
 	Main
 	// Seldom is an action that is seldom needed: words alone.
 	Seldom
-	// InText is an action inside a sentence.
-	InText
+	// Inline is an action in a line of text or under a field. It has its line around
+	// it too: coloured words alone were not taken for something to press.
+	Inline
 	// Deletes is the button that takes something away for good.
 	Deletes
 )
@@ -97,11 +98,9 @@ func (k Rank) variant() ui.Variant {
 		return ui.Default
 	case Seldom:
 		return ui.Ghost
-	case InText:
-		return ui.Link
 	case Deletes:
 		return ui.Destructive
-	case Usually:
+	case Usually, Inline:
 	}
 	return ui.Outline
 }
@@ -167,9 +166,8 @@ func bareButton(p Press) ui.Element {
 	if p.Name != "" {
 		e = e.ID(p.Name)
 	}
-	if p.Rank == InText {
-		// It stands in a line of text, so it begins and ends where its words do.
-		return e.Height(ui.Px(math.Round(down(sizeInText)))).Padding(0)
+	if p.Rank == Inline {
+		return e.Height(ui.Px(math.Round(down(sizeSmall))))
 	}
 	return e.Height(ui.Px(size.control))
 }

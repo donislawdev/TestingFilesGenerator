@@ -7,16 +7,20 @@
 package screens
 
 import (
+	"errors"
 	"runtime/debug"
 	"time"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/jobs"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/kept"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/results"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/icon"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
+	"github.com/donislawdev/TestingFilesGenerator/internal/ownfile"
 )
 
 // System is what the window asks the computer for.
@@ -45,6 +49,8 @@ type App struct {
 
 	create *create
 	found  *found
+	// keep is what the window remembers from one start to the next.
+	keep *kept.Keeper
 	// spare gives memory back once the window has been left alone.
 	spare *time.Timer
 	// closing says that the window goes as soon as the work has stopped.
@@ -52,12 +58,13 @@ type App struct {
 }
 
 // New is the program at its first screen. folder is where the files go until
-// somebody says otherwise.
-func New(folder string) *App {
+// somebody says otherwise, and remembered the file with what the window remembers.
+func New(folder string, remembered ownfile.File) *App {
 	a := &App{at: words.PlaceCreate}
 	a.on = kit.NewSurface(func() kit.Element { return kit.Frame(a.marks(), a.here.Tall()) })
 	a.here = a.on.Slot(a.screen)
 	a.queue = jobs.New(a.on.Post, a.moved)
+	a.keep = kept.NewKeeper(remembered, a.on.Post, a.forgetful)
 	a.create, a.found = newCreate(a, state.NewSet(folder)), newFound(a)
 	a.rail = kit.Rail{Logo: kit.Logo(icon.PNG), Here: func() string { return a.at }, Busy: a.busy,
 		Upper: []kit.Place{
@@ -76,6 +83,22 @@ func New(folder string) *App {
 
 // maker is this program as the one that makes the files.
 func maker() state.Maker { return state.Maker{Program: "tfg-gui"} }
+
+// forgetful tells that what the window remembers could not be read or written.
+func (a *App) forgetful(err error) {
+	path := core.Shown(a.keep.Path())
+	switch {
+	case errors.Is(err, kept.ErrUnusable):
+		a.on.Tell(kit.Careful, words.SettingsUnusable, words.FixSettings(path))
+	case errors.Is(err, ownfile.ErrNoHome):
+		a.on.Tell(kit.Careful, words.SettingsUnsaved, words.NoHomeForSettings)
+	default:
+		a.on.Tell(kit.Careful, words.SettingsUnsaved, words.CheckSettingsFolder(path))
+	}
+}
+
+// Finish ends what still goes on once the window is gone.
+func (a *App) Finish() { a.keep.Finish() }
 
 // Use gives the program the computer it runs on.
 func (a *App) Use(sys System) { a.sys = sys }

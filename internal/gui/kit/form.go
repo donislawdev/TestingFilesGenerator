@@ -313,7 +313,7 @@ func (f *Form) wrong(p page.Field, under float64) Element {
 	}
 	says := []ui.Element{ui.Text(p.Problem).FontSize(textCaption).Color(th.bad).Fluid()}
 	for _, x := range p.Fixes {
-		says = append(says, bareButton(Press{Word: x.Label, Rank: InText, Do: func() { f.change(p.At, x.Value) }}))
+		says = append(says, bareButton(Press{Word: x.Label, Rank: Inline, Do: func() { f.change(p.At, x.Value) }}))
 	}
 	return Element{row(0, ui.FlexRow().Width(ui.Px(under)).NoShrink(), glyph("warning", sizeIconSmall, Bad.ink),
 		col(GapXS, says...).Align(ui.AlignStart).Grow(1).Basis(ui.Px(0)).Margin(0, 0, 0, edgeS)).Align(ui.AlignStart).Padding(edgeS-2, 0, 0, 0).Fluid()}

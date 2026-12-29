@@ -61,10 +61,12 @@ const (
 	lane       = 10
 	laneOfForm = 18
 
-	// sizeHelp is the question mark beside a name, and sizeInText a button in a line
-	// of text, both at 100%.
-	sizeHelp   = 22
-	sizeInText = 20
+	// sizeHelp is the question mark beside a name, sizeSmall a button in a line of
+	// text, and sizeStar the square around the star of a tile that can be pressed,
+	// all at 100%.
+	sizeHelp  = 22
+	sizeSmall = 26
+	sizeStar  = 40
 
 	// widthTip is as wide as an explanation may be: about sixty letters in a line. It
 	// opens tipAway from what it explains.
@@ -124,7 +126,7 @@ type sizes struct {
 	heights
 }
 
-type widths struct{ nav, set, side, label, field, number, pick float64 }
+type widths struct{ nav, set, side, label, field, number, pick, tileWide float64 }
 
 type heights struct{ control, place, part, bar, row, fold, mark, tile, file, tab float64 }
 
@@ -132,7 +134,7 @@ type heights struct{ control, place, part, bar, row, fold, mark, tile, file, tab
 func sizesFor(text float64) sizes {
 	n := func(at100 float64) float64 { return math.Round(at100 * text) }
 	return sizes{
-		widths{nav: n(88), set: n(236), side: n(290), label: n(172), field: n(440), number: n(112), pick: n(280)},
+		widths{nav: n(88), set: n(236), side: n(290), label: n(172), field: n(440), number: n(112), pick: n(280), tileWide: n(268)},
 		heights{control: n(36), place: n(58), part: n(60), bar: n(80), row: n(40), fold: n(44), mark: n(52), tile: n(74), file: n(36), tab: n(34)},
 	}
 }

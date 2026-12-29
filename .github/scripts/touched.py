@@ -59,6 +59,7 @@ internal/format/targz/framing.go
 internal/format/video/ahead.go
 internal/front/jobs/latest.go
 internal/front/jobs/queue.go
+internal/front/kept/keeper.go
 internal/gui/chooser/dialog_windows.go
 internal/gui/chooser/inspect_windows.go
 internal/gui/chooser/portal_linux.go
@@ -96,7 +97,7 @@ KINDS = {
         r"|^\.github/(gui-ldflags|build-gcflags|scripts/sbom_gate\.py)$"),
     "formats": re.compile(
         r"^go\.(mod|sum)$|^\.github/requirements-oracle|^internal/"
-        r"(?!(assistants|cli|commandline|guard|gui|legal|mcp|shellquote|site|version)/)"),
+        r"(?!(assistants|cli|commandline|front|guard|gui|legal|mcp|ownfile|shellquote|site|version)/)"),
     "packages": re.compile(r"^packaging/|^\.github/scripts/build_(packages|msi)\.py$"),
     "wrappers": re.compile(
         r"^(python|npm|examples)/|^server\.json$|^testdata/wrappers/|^\.github/requirements-pypi|^cmd/tfg/"

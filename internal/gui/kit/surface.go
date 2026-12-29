@@ -166,6 +166,7 @@ func (s *Surface) put(parent, id string, build func() ui.Element) {
 		s.Failed(err)
 		return
 	}
+	s.toasts.KeepFootClear(footOf(s.tree))
 	for name, at := range scrolled {
 		if w, there := s.tree.Lookup(scrollOf + name); there {
 			w.ScrollY = max(at, 0)
@@ -229,17 +230,25 @@ func (s *Surface) Tell(tone Tone, title, body string) {
 	if tone != Fine {
 		long *= 2
 	}
-	foot := 0.0
-	if _, there := s.tree.Lookup(idFoot); there {
-		// The buttons of the bar stay free under the message.
-		foot = size.bar
+	if body == "" {
+		long /= 2
 	}
-	s.toasts.KeepFootClear(foot)
+	s.toasts.KeepFootClear(footOf(s.tree))
 	if _, err := s.toasts.Add(ui.ToastOptions{Title: title, Description: body, Duration: long}); err != nil {
 		s.Failed(err)
 	}
 	// The toolkit only draws it, and by itself it is gone in a few seconds.
 	s.Say(strings.TrimSuffix(title, ".") + ". " + body)
+}
+
+// footOf is how much of the bottom of a window belongs to the bar of its screen, whose
+// buttons are the main ones. Messages stay above it, and one may still be there when the
+// person goes on to a screen that has a bar.
+func footOf(tree *ui.UI) float64 {
+	if _, there := tree.Lookup(idFoot); there {
+		return size.bar
+	}
+	return 0
 }
 
 // tellFor is long enough to read two sentences without hurry.

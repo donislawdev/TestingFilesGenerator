@@ -16,11 +16,13 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/kept"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/hand"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/screens"
+	"github.com/donislawdev/TestingFilesGenerator/internal/ownfile"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
 
@@ -54,9 +56,17 @@ func (s size) String() string { return fmt.Sprintf("%vx%v at %v%%", s.width, s.h
 
 func newVisit(t *testing.T, folder string, s size) *visit {
 	t.Helper()
+	return visitWith(t, folder, ownfile.At(filepath.Join(t.TempDir(), kept.FileName)), s)
+}
+
+// visitWith is a visit of somebody whose window remembers something already.
+func visitWith(t *testing.T, folder string, remembered ownfile.File, s size) *visit {
+	t.Helper()
 	wear(t, "", s.text)
-	w := &visit{t: t, app: screens.New(folder), desk: &desk{}}
+	w := &visit{t: t, app: screens.New(folder, remembered), desk: &desk{}}
 	w.app.Use(w.desk)
+	// What it remembers may still be on its way to the disk.
+	t.Cleanup(w.app.Finish)
 	w.app.Surface().Failed = func(err error) { t.Errorf("at %v: %v", s, err) }
 	h, err := hand.Without(w.app.Surface(), s.width, s.height, s.text)
 	if err != nil {

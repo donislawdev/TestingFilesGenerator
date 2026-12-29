@@ -47,7 +47,7 @@ func (s Store) Folder(named string) (string, error) {
 	if home, err := os.UserHomeDir(); err == nil && holds(full, info, home) {
 		return "", refusedFolder(full, core.Says("assistants.FolderHome", "it holds your whole home folder"))
 	}
-	if s.path != "" && holds(full, info, filepath.Dir(s.path)) {
+	if s.Path() != "" && holds(full, info, filepath.Dir(s.Path())) {
 		return "", refusedFolder(full, core.Says("assistants.FolderPermissions", "it holds the file with these permissions"))
 	}
 	return full, nil

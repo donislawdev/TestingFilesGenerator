@@ -8,12 +8,14 @@ import (
 	"runtime/debug"
 
 	_ "github.com/donislawdev/TestingFilesGenerator/internal/format/all" // puts every format in the registry
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/kept"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/host"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/icon"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/screens"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
+	"github.com/donislawdev/TestingFilesGenerator/internal/ownfile"
 	"github.com/donislawdev/TestingFilesGenerator/internal/version"
 )
 
@@ -32,7 +34,8 @@ func Run(args []string, errOut io.Writer) int {
 		_, h := Catalogue(host.Look{}, errOut)
 		return show(h, errOut)
 	}
-	_, h := Program(host.Look{}, errOut)
+	a, h := Program(host.Look{}, errOut)
+	defer a.Finish()
 	return show(h, errOut)
 }
 
@@ -65,7 +68,10 @@ func ReadLaunch(args []string) Launch {
 
 // Program is the program and its window, not on the screen yet.
 func Program(look host.Look, errOut io.Writer) (*screens.App, *host.Host) {
-	a := screens.New(state.StartingDirectory())
+	// An account with no home folder has no such file, which the window says when
+	// there is something to remember.
+	remembered, _ := ownfile.Named(kept.FileName)
+	a := screens.New(state.StartingDirectory(), remembered)
 	keys := make([]host.Key, 0, len(a.Keys()))
 	for _, k := range a.Keys() {
 		keys = append(keys, host.Key(k))

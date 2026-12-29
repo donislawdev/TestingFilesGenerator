@@ -135,6 +135,10 @@ var ownWork = map[string]bool{
 	// Drawn from two circles and a point, the geometry written beside it in
 	// heart.go. The owner's choice over an icon set's heart. docs/LICENSING.md.
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit icons/heart.svg": true,
+	// A star with five points, and the same one with a hole of its own shape, both
+	// worked out from two radiuses. docs/LICENSING.md.
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit icons/star.svg":       true,
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit icons/star-empty.svg": true,
 }
 
 // translatedHere are the languages whose words were written for this project:

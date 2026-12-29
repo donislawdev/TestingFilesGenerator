@@ -439,4 +439,18 @@ var probedPart2 = map[string]string{
 	"TestTheFolderOfferedAtStartIsAskedOfThisSystem": "its own canary - the third start, from a folder of nobody's, must offer another folder than the first two.",
 
 	"TestNoVersionIsReleasedWithoutAScreen": "its own canary - a tag with one thing waiting is held back, a branch with the same and a tag with nothing are not - and run on 2026-12-29 with GITHUB_REF_TYPE=tag: red, with the list.",
+
+	"TestAStarMakesAFavoriteAndMovesNothing": "a press beside the star opens the format, so the presses that did not were on the star",
+
+	"TestFavoritesAreThereAfterTheWindowIsClosed": "a window with a file of its own begins with the usual formats",
+
+	"TestAMessageLeavesTheMainButtonFree": "the place where the message stood before covers the button, by the same measure",
+
+	"TestAWindowSaysThatItsFileCannotBeRead": "an account with nothing to read yet hears nothing until its first star",
+
+	"TestAFileThatCannotBeReadIsNeverWrittenOver": "the same presses change a file that is ours",
+
+	"TestTwoWindowsKeepEachOthersFavorites": "the second window is shown not to know what the first one wrote",
+
+	"TestAFavoriteTheDiskRefusedIsSavedLater": "the refusal of the disk is waited for before the file is asked about",
 }

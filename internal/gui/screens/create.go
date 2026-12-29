@@ -57,7 +57,7 @@ type takenOut struct {
 
 func newCreate(a *App, set *state.Set) *create {
 	c := &create{app: a, set: set}
-	c.gallery = newGallery(a.on)
+	c.gallery = newGallery(a.on, a.keep)
 	c.gallery.again = a.again
 	c.form = kit.NewForm(a.on, c.put, c.press)
 	c.column, c.outlook, c.bar = newColumn(c), newOutlook(c), newBar(c)

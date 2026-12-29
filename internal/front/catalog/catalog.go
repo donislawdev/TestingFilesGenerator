@@ -158,6 +158,24 @@ var common = strings.Fields("pdf png jpg docx xlsx csv json zip")
 // Formats is every format in the order a list shows them.
 func Formats() []Format { return slices.Clone(formats) }
 
+// Among is those of the formats that are named, in the order of the names. A name of
+// none of them is a format this program does not have.
+func Among(formats []Format, ids []string) []Format {
+	var out []Format
+	for _, id := range ids {
+		if i := slices.IndexFunc(formats, func(f Format) bool { return f.ID == id }); i >= 0 {
+			out = append(out, formats[i])
+		}
+	}
+	return out
+}
+
+// Ahead is all of the formats, with the named ones before the others.
+func Ahead(formats []Format, ids []string) []Format {
+	rest := slices.DeleteFunc(slices.Clone(formats), func(f Format) bool { return slices.Contains(ids, f.ID) })
+	return append(Among(formats, ids), rest...)
+}
+
 // Of is one format of the list, or a plain one for an id that is not on it.
 func Of(id string) Format {
 	if i := slices.IndexFunc(formats, func(f Format) bool { return f.ID == id }); i >= 0 {

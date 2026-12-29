@@ -4,6 +4,8 @@ import (
 	"math"
 
 	ui "github.com/wailsapp/wails/v3/pkg/fluidui"
+
+	wording "github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 )
 
 // still is every place that scrolls. It stops at its end: the library would pull
@@ -98,33 +100,88 @@ type Tile struct {
 	ID    string
 	Sheet Sheet
 	Title string
-	// Note is asked for when the tile comes into view.
-	Note func() string
+	// Note and whether it is a favorite are asked for when the tile comes into view.
+	Note     func() string
+	Favorite func() bool
 }
 
-// Tiles is a grid that makes as many columns as there is room for.
-func Tiles(name string, tiles []Tile, pick func(id string)) Element {
+// spoken is the tile for a screen reader, which does not see its star.
+func (t Tile) spoken() string {
+	if t.Favorite() {
+		return wording.IsFavorite(t.Title)
+	}
+	return t.Title
+}
+
+// Tiles is a grid that makes as many columns as there is room for. A press on a tile
+// picks it, and a press on its star, or Ctrl+D as in a browser, is for star.
+func Tiles(name string, tiles []Tile, pick, star func(id string)) Element {
 	items := make([]ui.GridItem, len(tiles))
 	for i, t := range tiles {
 		items[i] = ui.GridItem{ID: t.ID, Data: t}
 	}
-	return Element{ringless(kept(name, still(ui.NewVirtualGrid(ui.VirtualGridOptions{Items: items, MinItemWidth: size.set / textScale, ItemHeight: size.tile / textScale, Gap: float64(GapM),
+	var grid *ui.VirtualGrid
+	return Element{ringless(kept(name, still(ui.NewVirtualGrid(ui.VirtualGridOptions{Items: items, MinItemWidth: size.tileWide / textScale, ItemHeight: size.tile / textScale, Gap: float64(GapM),
 		// The arrows only walk over the tiles, so nothing hears of a selection.
 		Label: name, OnActivate: pick,
-		OnPress: func(id string, _, _ float64) bool {
-			pick(id)
+		OnPress: func(id string, x, y float64) bool {
+			// A press is counted from the corner of its tile.
+			tile := grid.ItemBounds(id)
+			if holds(starOf(ui.Rect{W: tile.W, H: tile.H}), x, y) {
+				star(id)
+			} else {
+				pick(id)
+			}
 			return true
 		},
-		AccessibleLabel: func(it ui.GridItem, _ int) string { return it.Data.(Tile).Title },
+		OnKey: func(id string, key ui.Key, with ui.Modifiers) bool {
+			if id == "" || key != ui.KeyD || !with.Control && !with.Meta || with.Alt || with.Shift {
+				return false
+			}
+			star(id)
+			return true
+		},
+		AccessibleLabel: func(it ui.GridItem, _ int) string { return it.Data.(Tile).spoken() },
 		Paint: func(r *ui.Renderer, it ui.GridItem, _ int, b ui.Rect, s ui.GridItemState) {
 			it.Data.(Tile).draw(r, b, s)
-		}})))).Fill()}
+		}}).Into(&grid)))).Fill()}
+}
+
+// OnStar is where a hand presses the star of a tile.
+func OnStar(tile ui.Rect) (x, y float64) {
+	star := starOf(tile)
+	return star.X + star.W/2, star.Y + star.H/2
+}
+
+// starOf is the place of the star in a tile: what is pressed. The picture in the middle
+// of it is smaller.
+func starOf(b ui.Rect) ui.Rect {
+	side := down(sizeStar)
+	return ui.Rect{X: b.X + b.W - side - edgeS/2, Y: b.Y + (b.H-side)/2, W: side, H: side}
+}
+
+func holds(b ui.Rect, x, y float64) bool { return x >= b.X && x < b.X+b.W && y >= b.Y && y < b.Y+b.H }
+
+// drawStar shows whether the format is a favorite. An empty star is seen at rest too, or
+// nobody would know it is there.
+func (t Tile) drawStar(r *ui.Renderer, b ui.Rect, s ui.GridItemState) {
+	at := inside(starOf(b), down(sizeIcon))
+	switch {
+	case t.Favorite():
+		icon(r, at, "star", th.accent)
+	case s.Hovered || s.Focused:
+		icon(r, at, "star-empty", th.ink)
+	default:
+		icon(r, at, "star-empty", mix(th.card, th.faint, 0.7))
+	}
 }
 
 func (t Tile) draw(r *ui.Renderer, b ui.Rect, s ui.GridItemState) {
 	under := tileBack(r, b, s)
 	t.Sheet.draw(r, sheetTile.at(b.X+14, b.Y, 14), under)
-	x, w := b.X+64, b.W-76
+	t.drawStar(r, b, s)
+	x := b.X + 64
+	w := starOf(b).X - x
 	write(r, x, b.Y+down(16), w, t.Title, words{textBody, weightStrong, th.ink})
 	write(r, x, b.Y+down(38), w, t.Note(), words{textCaption, weightText, th.faint})
 }
