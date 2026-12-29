@@ -172,8 +172,7 @@ func TestAFavoriteRefusedWhileTheWindowClosesIsSaved(t *testing.T) {
 // file and writing it for so long that another one takes its turn and changes the file.
 func TestAChangeWhoseTurnWasTakenIsMadeOnTopOfTheOther(t *testing.T) {
 	file := ownfile.At(filepath.Join(t.TempDir(), "settings", "words.txt"))
-	var add func(word string, halted func()) error
-	add = func(word string, halted func()) error {
+	add := func(word string, halted func()) error {
 		return file.Change(func() ([]byte, error) {
 			was, err := file.Read()
 			if err != nil && !errors.Is(err, fs.ErrNotExist) {
