@@ -56,6 +56,9 @@ const (
 type Set struct {
 	Parts  []*Part
 	values values
+	// Number is what the names of the files get because the folder already holds
+	// some of them. Whoever looked says it, for the example beside the box of names.
+	Number int
 }
 
 // values is what somebody put into the boxes, by address.

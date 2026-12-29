@@ -147,6 +147,7 @@ def broken(*a):
 tv.workflow_text = lambda: {}
 tv.go_tools = broken
 tv.go_toolchain = lambda texts: [("go toolchain", "1.0", "current", None)]
+tv.copies = lambda now: [("our copy", "1.5", "current", None)]
 tv.renderer = lambda now: [("renderer", "2.0", "current", None)]
 tv.npm_packages = lambda texts, now: [("pkg (npm)", "3.0", "current", None)]
 tv.held = lambda texts: [("python", "4.0", "held", None)]
@@ -169,9 +170,40 @@ sys.exit(tv.main())
 	if !strings.Contains(said, "FAIL: planted failure") {
 		t.Errorf("the failed check is not named in what the run printed:\n%s", said)
 	}
-	for _, pin := range []string{"go toolchain", "renderer", "pkg (npm)", "python"} {
+	for _, pin := range []string{"go toolchain", "our copy", "renderer", "pkg (npm)", "python"} {
 		if !strings.Contains(said, pin) {
 			t.Errorf("the run did not print %q after the first check failed, so one failure hid it:\n%s", pin, said)
+		}
+	}
+}
+
+// A module go.mod takes from a copy of ours is one Dependabot does not raise, so
+// the weekly check has to ask about it, and to see that a release is newer than
+// the pre-release the copy was made of.
+//
+// Its own canary: the same release is not newer than itself.
+func TestTheToolVersionCheckAsksAboutOurCopies(t *testing.T) {
+	python := pythonForGate(t)
+	driver := `
+import datetime, sys
+sys.path.insert(0, sys.argv[1])
+import tool_versions as tv
+found = tv.copied_modules(open(sys.argv[2], encoding="utf-8").read())
+old = datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc)
+now = datetime.datetime(2026, 6, 1, tzinfo=datetime.timezone.utc)
+print("copies", *sorted(found))
+print("newer", tv.due("v3.3.0-nightly.20261228", {"v3.3.0": old}, now)[1])
+print("same", tv.due("v3.3.0", {"v3.3.0": old}, now)[1])
+print("older", tv.due("v3.3.0-nightly.20261228", {"v3.2.9": old}, now)[1])
+`
+	root := repoRoot(t)
+	out, err := exec.Command(python, "-B", "-c", driver, filepath.Join(root, ".github", "scripts"), filepath.Join(root, "go.mod")).CombinedOutput()
+	if err != nil {
+		t.Fatalf("running tool_versions: %v\n%s", err, out)
+	}
+	for _, want := range []string{"copies github.com/wailsapp/wails/v3", "newer v3.3.0", "same None", "older None"} {
+		if !strings.Contains(string(out), want) {
+			t.Errorf("the check does not answer %q:\n%s", want, out)
 		}
 	}
 }

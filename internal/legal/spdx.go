@@ -6,7 +6,7 @@
 // with exact versions - Go records them in the executable - and attaches a
 // licence to exactly one of them. The registry carries the licences, the SPDX
 // identifiers and the copyright lines, which are the half no scanner can infer,
-// and it carries the seven fonts and ninety-seven drawings that arrive inside a
+// and it carries the fonts, the drawings and the copied code that arrive inside a
 // module and are invisible to any question asked about modules.
 //
 // So the document is generated from the registry, and the scanner's job is to
@@ -57,6 +57,12 @@ type Binary struct {
 	// recorded. The runtime is not in here, because it is not a module - it is
 	// added from GoVersion.
 	Modules map[string]string
+
+	// Copies is which of them were built from a changed copy published under
+	// another name, because go.mod says so: module path to the copy, spelled as
+	// path@version. Whoever scans the binary finds that name, and whoever looks
+	// for advisories needs the other one, so the document gives both.
+	Copies map[string]string
 
 	// Packages is which of OUR OWN packages this binary links, by import path.
 	// Only one kind can matter to the registry: a package of ours that embeds
@@ -150,6 +156,9 @@ func (doc *spdxDocument) add(binary Binary, version string) {
 	})
 	for _, item := range carriedBy(binary) {
 		doc.contain(root, item)
+		if name, copied, found := strings.Cut(binary.Copies[item.Name], "@"); found {
+			doc.descend(root, item, name, copied)
+		}
 	}
 	for _, c := range companions {
 		if c.Binary == binary.Name {
@@ -225,6 +234,19 @@ func (doc *spdxDocument) contain(root string, item Item) {
 	})
 }
 
+// descend adds the copy a component was really built from, under the licence of
+// the original, and says which one it came from.
+func (doc *spdxDocument) descend(root string, original Item, name, version string) {
+	from := original.Name
+	original.Name, original.Version = name, version
+	doc.contain(root, original)
+	doc.Relationships = append(doc.Relationships, spdxRelationship{
+		SPDXElementID:      identifier("Package", name),
+		RelationshipType:   "DESCENDANT_OF",
+		RelatedSPDXElement: identifier("Package", from),
+	})
+}
+
 func (doc *spdxDocument) has(id string) bool {
 	for _, p := range doc.Packages {
 		if p.SPDXID == id {
@@ -252,7 +274,9 @@ func carriedBy(binary Binary) []Item {
 		}
 		items = append(items, moduleItem(path, binary.Modules[path], reviewed))
 	}
-	return append(items, embeddedItems(linkedSet(binary.Modules), binary.Packages)...)
+	linked := linkedSet(binary.Modules)
+	items = append(items, partItems(linked)...)
+	return append(items, embeddedItems(linked, binary.Packages)...)
 }
 
 func linkedSet(versions map[string]string) map[string]bool {
@@ -264,8 +288,8 @@ func linkedSet(versions map[string]string) map[string]bool {
 }
 
 // externalRefs carries the package URL, which is how a machine looks a module
-// up. Only modules have one - a font inside a module is not a package anybody
-// can fetch.
+// up. Only modules have one - a font inside a module, or code copied into it, is
+// not a package anybody can fetch, and neither has a version.
 func externalRefs(item Item) []spdxExternalRef {
 	if item.Embedded || item.Version == "" || !strings.Contains(item.Name, "/") {
 		return nil

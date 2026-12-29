@@ -45,7 +45,7 @@ func TestEveryFileEmbeddedFromSomebodyElseIsAccountedFor(t *testing.T) {
 		}
 	}
 
-	// The toolkit alone embeds 133 files, so a run that finds a handful found
+	// The window's library embeds more than a hundred files, so a run that finds a handful found
 	// a shell with cgo switched off rather than a tree with nothing in it.
 	// Without this the guard would pass by seeing nothing, which is the failure
 	// it is here to prevent.
@@ -135,7 +135,7 @@ var ownWork = map[string]bool{
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/icon chickpea.png": true,
 	// Drawn from two circles and a point, the geometry written beside it in
 	// heart.go. The owner's choice over an icon set's heart. docs/LICENSING.md.
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts heart.svg": true,
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit icons/heart.svg": true,
 }
 
 // translatedHere are the languages whose words were written for this project:
@@ -204,8 +204,10 @@ func TestEveryEmbeddedAssetIsNamedInTheNotices(t *testing.T) {
 		if !strings.Contains(text, asset.SPDX) {
 			t.Errorf("%s ships under %s and the notices never state that licence", asset.Name, asset.SPDX)
 		}
-		if asset.Copyright == "" {
-			t.Errorf("%s has no copyright line, and every licence here requires one to travel", asset.Name)
+		// The Apache licence hands on the lines a work came with, and a work can
+		// come with none.
+		if asset.Copyright == "" && asset.SPDX != "Apache-2.0" {
+			t.Errorf("%s has no copyright line, and its licence requires one to travel", asset.Name)
 		}
 	}
 }

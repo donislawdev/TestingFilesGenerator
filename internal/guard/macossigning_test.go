@@ -462,3 +462,28 @@ func TestThePublishedReleaseIsCheckedOnAMacAsWell(t *testing.T) {
 		}
 	}
 }
+
+// The oldest macOS is one number in three places: what the bundle tells the
+// system, and what the two workflows compile the window's Objective-C for. Code
+// compiled for a newer macOS than the bundle names starts on the older one and
+// falls over there, in front of somebody and never in CI.
+//
+// Its own canary: a workflow that names no version at all has to be refused.
+func TestTheOldestMacOSIsTheSameEverywhere(t *testing.T) {
+	said := regexp.MustCompile(`<key>LSMinimumSystemVersion</key>\s*<string>([0-9.]+)</string>`).FindStringSubmatch(bundleScript(t))
+	if said == nil {
+		t.Fatal("the bundle names no oldest macOS")
+	}
+	agrees := func(workflow string) bool {
+		flag := `"-O2 -g -mmacosx-version-min=` + said[1] + `"`
+		return strings.Contains(workflow, "CGO_CFLAGS: "+flag) && strings.Contains(workflow, "CGO_LDFLAGS: "+flag)
+	}
+	for _, name := range []string{"release.yml", "dev-build.yml"} {
+		if !agrees(withoutYamlComments(workflowText(t, name))) {
+			t.Errorf("%s does not compile the window for macOS %s, which make_app_bundle.sh says is the oldest it runs on", name, said[1])
+		}
+	}
+	if agrees("CGO_ENABLED: 1") {
+		t.Fatal("a workflow that names no version passes, so this cannot tell")
+	}
+}

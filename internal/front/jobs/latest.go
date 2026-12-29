@@ -43,6 +43,7 @@ func (l *Latest) answer(ctx context.Context, work func(ctx context.Context) (the
 	case l.turn <- struct{}{}:
 	}
 	defer func() { <-l.turn }()
+	defer fell(l.post)
 	if ctx.Err() != nil {
 		return
 	}

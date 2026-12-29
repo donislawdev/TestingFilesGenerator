@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// The one guard that builds the window with cgo is skipped by the test matrix
+// The guard that reads the window's import table is skipped by the test matrix
 // and run by a CI job of its own - two halves that only mean anything together.
 //
 // Half of that is a skip, and a skip is the shape this project has been caught
@@ -16,10 +16,10 @@ import (
 // green honestly. Here the ways are concrete. The matrix sets the variable and
 // the job misspells the test's name in its -run pattern, so go test says "no
 // tests to run" and exits 0. The test is renamed and the workflow is not. The
-// job ends up on a runner without gcc, the guard skips, and the step is green.
+// job ends up on a runner without Windows, the guard skips, and the step is green.
 // The variable is set in the job too, by a copy and paste, and the guard skips
 // everywhere. Each of those leaves every check green and the import table read
-// by nobody, which is the whole premise of the software renderer gone (O218).
+// by nobody, and a library planted beside the program could be loaded again.
 //
 // So this reads the guard's own source for the test's name and the variable it
 // consults, and holds ci.yml to both: exactly one job runs that test by name,
@@ -60,19 +60,18 @@ func TestTheImportTableGuardIsRunByTheJobThatNamesIt(t *testing.T) {
 
 	if !strings.Contains(block, "runs-on: windows-latest") {
 		t.Errorf("job %q runs %s somewhere other than windows-latest, where the guard skips because "+
-			"a Windows binary with cgo cannot be built there", job, name)
+			"it needs a program of Windows to compare with", job, name)
 	}
 	if strings.Contains(block, variable+":") {
 		t.Errorf("job %q sets %s, which asks the very guard it exists to run to skip", job, variable)
 	}
 	// The PASS line, because the two ways this step can be green on nothing
-	// were both measured: a pattern matching no test, and a skip on a runner
-	// without a C compiler. Reading the log for the test's own PASS line is
+	// were both measured: a pattern matching no test, and a skip. Reading the log for the test's own PASS line is
 	// what turns either into a red step.
 	if !strings.Contains(block, "'--- PASS: "+name+"'") {
 		t.Errorf("job %q does not read its log for the line '--- PASS: %s'.\n"+
 			"Without it the step is green when go test finds no such test and when the guard skips "+
-			"for want of gcc - measured, both exit 0.", job, name)
+			"on another system - measured, both exit 0.", job, name)
 	}
 	if !strings.Contains(block, "pipefail") {
 		t.Errorf("job %q pipes go test through tee without pipefail, so a failing go test is "+
@@ -85,12 +84,12 @@ func TestTheImportTableGuardIsRunByTheJobThatNamesIt(t *testing.T) {
 		t.Fatal("ci.yml has no job called test, so the matrix that is meant to skip the guard cannot be checked")
 	}
 	if !strings.Contains(matrix, variable+": \"1\"") {
-		t.Errorf("the test matrix does not set %s, so the cold cgo build this job exists to take out "+
-			"of the matrix is still in it - measured at 822 s against 434 s warm", variable)
+		t.Errorf("the test matrix does not set %s, so the matrix links the window "+
+			"a second time for a guard that has a job of its own", variable)
 	}
 }
 
-// importTableGuard reads the name of the guard that builds the window with cgo
+// importTableGuard reads the name of the guard of the import table
 // and the name of the variable it skips on, out of its own source.
 //
 // Anchored on the function whose first statement consults the variable, so

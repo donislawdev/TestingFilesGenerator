@@ -300,30 +300,38 @@ func recordNames(manifestName string, explains bool) []string {
 // a name this tool put together, so the files of one run stand together in a
 // listing (files-2_0001.pdf), and before the ending in a name somebody wrote
 // whole, a template or a preset's (invoice_0001-2.pdf, 10mb_under_1kb-2.bin).
+//
+// The ending is the one the format gave the file, asked once a target, because
+// ".tar.gz" is one ending and the last dot would split it.
 func numberedFile(f PlannedFile, n int, exts map[*Target]string) string {
-	if n < 2 {
-		return f.Name
-	}
-	return withNumber(f.Name, numberSpot(f, exts), n)
-}
-
-// numberSpot is where in f's name the number goes. The ending is the one the
-// format gave the file, asked once a target, because ".tar.gz" is one ending
-// and the last dot would split it.
-func numberSpot(f PlannedFile, exts map[*Target]string) int {
 	t := f.Target
-	if t == nil {
-		return beforeEnding(f.Name, f.Desc.Extension)
-	}
-	if t.NameTmpl == "" && strings.HasPrefix(f.Name, t.ID) {
-		return len(t.ID)
+	switch {
+	case n < 2:
+		return f.Name
+	case t == nil:
+		return NumberedName(f.Name, "", f.Desc.Extension, n)
+	case t.NameTmpl == "" && strings.HasPrefix(f.Name, t.ID):
+		return NumberedName(f.Name, t.ID, "", n)
 	}
 	ext, ok := exts[t]
 	if !ok {
 		ext = f.Desc.ExtensionFor(t.Properties)
 		exts[t] = ext
 	}
-	return beforeEnding(f.Name, ext)
+	return NumberedName(f.Name, "", ext, n)
+}
+
+// NumberedName is name as a run under number n writes it. batch is the batch the
+// name was put together from, or nothing when somebody wrote the name, and ext is
+// the ending of its format.
+func NumberedName(name, batch, ext string, n int) string {
+	switch {
+	case n < 2:
+		return name
+	case batch != "" && strings.HasPrefix(name, batch):
+		return withNumber(name, len(batch), n)
+	}
+	return withNumber(name, beforeEnding(name, ext), n)
 }
 
 // numberedRecord is the manifest name under number n - before its ".json".

@@ -10,6 +10,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/page"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/setting"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
@@ -64,10 +65,11 @@ func (s *Set) ordered(w Wrong) []string {
 // At says whether the box at an address is wrong.
 func (w Wrong) At(address string) bool { return w.at[address] != nil }
 
-// InWhole says that a setting of the whole set is wrong.
+// InWhole says that something on the form of the whole set is wrong. The folder is
+// not on it: it is chosen in the bar.
 func (w Wrong) InWhole() bool {
 	for at := range w.at {
-		if i, _ := Position(at); i < 0 {
+		if i, _ := Position(at); i < 0 && at != recipe.KeyOutputDir {
 			return true
 		}
 	}
@@ -90,14 +92,46 @@ func (w Wrong) Without(at string) Wrong {
 	return out
 }
 
+// Forgive is what is still wrong once somebody has changed the box at an address.
+// That box is taken to be right until it is judged again, and so is every box the
+// change took off the screen: nobody could be led to it.
+func (w Wrong) Forgive(s *Set, at string) Wrong {
+	out := w.Without(at)
+	// A form is made once for each part. An archive can hold a hundred wrong rows,
+	// and this runs with every letter that is typed.
+	forms := map[int]map[string]bool{}
+	for left := range w.at {
+		part, _ := Position(left)
+		if part < 0 {
+			continue
+		}
+		if forms[part] == nil {
+			forms[part] = boxesIn(s.Form(part, Wrong{}))
+		}
+		if !forms[part][left] {
+			out = out.Without(left)
+		}
+	}
+	return out
+}
+
+// boxesIn is the addresses of all the boxes of a form.
+func boxesIn(form []page.Card) map[string]bool {
+	out := map[string]bool{}
+	for _, f := range page.Fields(form) {
+		out[f.At] = true
+	}
+	return out
+}
+
 // Says is what is wrong with no box to stand under, and what is wrong with the
 // first box when there is one.
 func (w Wrong) Says() string {
 	if len(w.Loose) > 0 {
-		return core.ShownText(text.Refusal(w.Loose[0], ""))
+		return words.Sentence(core.ShownText(text.Refusal(w.Loose[0], "")))
 	}
 	if at := w.First(); at != "" {
-		return core.ShownText(text.Refusal(w.at[at], ""))
+		return words.Sentence(core.ShownText(text.Refusal(w.at[at], "")))
 	}
 	return ""
 }
@@ -206,7 +240,7 @@ func (w Wrong) on(f page.Field) page.Field {
 	if err == nil {
 		return f
 	}
-	f.Problem = core.ShownText(text.Refusal(err, f.Name))
+	f.Problem = words.Sentence(core.ShownText(text.Refusal(err, f.Name)))
 	for _, r := range setting.Remedies(err, f.Value) {
 		f.Fixes = append(f.Fixes, page.Fix{Label: r.Label, Value: r.Value})
 	}

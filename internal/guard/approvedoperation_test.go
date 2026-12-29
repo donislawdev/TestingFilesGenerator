@@ -127,7 +127,16 @@ func describeSource(from string) string {
 // the same thing. The canary above passes an unregistered name, so it could
 // not see any of this: a registered file with two spawns was forgiven both,
 // and then a registered file with any spawn was forgiven that one.
+//
+// Neither register holds a file since 2026-12-28, so the two entries this asks
+// about are planted here.
 func TestARegisteredFileIsForgivenOneOperationAndNoMore(t *testing.T) {
+	spawnsAllowed["internal/gui/again.go"] = approvedOperation{call: "exec.Command", from: "os.Executable", why: "planted"}
+	librariesLoadedByPath["internal/gui/software_windows.go"] = approvedOperation{call: "syscall.LoadDLL", from: "SoftwareFiles", why: "planted"}
+	t.Cleanup(func() {
+		clear(spawnsAllowed)
+		clear(librariesLoadedByPath)
+	})
 	header := "package p\n\nimport (\n\t\"os\"\n\t\"os/exec\"\n\t\"syscall\"\n)\n\n"
 	approved := "func f() {\n\texe, _ := os.Executable()\n\t_ = exec.Command(exe)\n}\n"
 	for _, c := range []struct {

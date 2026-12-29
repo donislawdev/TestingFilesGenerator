@@ -354,6 +354,18 @@ var probedPart2 = map[string]string{
 
 	"TestARefusedRunMakesNothingAndSaysWhy": "its own canary - the run has to end as refused with a reason, which a run that made files does not.",
 
+	"TestTheRuleOfTheWindowsThreadSeesWhatItForbids": "is a canary itself - a planted touch from beside the thread for each way there is, which has to be found.",
+
+	"TestEveryLicenceInsideALinkedModuleIsNamed": "its own canary - each part taken off the registry in turn, which has to be missed.",
+
+	"TestEveryCopiedPartIsInTheNoticesWithItsLicence": "its own canary - a part that does not exist, which must not be found in the notices.",
+
+	"TestTheBuildTagsFileNamesTheTagsOfTheWindow": "its own canaries - a line without each of the tags, and one where a tag is only a part of another word.",
+
+	"TestNothingLoadsALibraryBeforeTheRuleAboutThemIsSet": "its own canary - a rule that starts after everything else, which has to be objected to.",
+
+	"TestWindowsAcceptsTheRuleAboutItsLibraries": "with a flag Windows does not know in the call, it refused the rule and the guard was red (2026-12-29).",
+
 	"TestTheListBeforeARunNamesTheFilesItWrites": "its own canary - the names of the run before, which must not pass for the names of this one.",
 
 	"TestPlanningSaysHowFarItIs": "its own canaries - a plan that says nothing, one that goes back and one that stops short of the end.",
@@ -399,4 +411,82 @@ var probedPart2 = map[string]string{
 	"TestTheSmallestSizeIsOneOfTheWays": "its own canary - the same word where a format has no smallest size, which has to be refused.",
 
 	"TestDeletingSaysHowFarItIs": "its own canaries - silence, and a bar that goes back.",
+
+	"TestEveryThemeCanBeRead": "its own canary - grey on a little darker grey, which has to be refused.",
+
+	"TestEveryKindOfFieldHasAControl": "its own canary - a kind that does not exist, which has no control.",
+
+	"TestTheCatalogueShowsEveryPart": "its own canary - a part that does not exist, which is not shown, and at least 25 parts have to be found.",
+
+	"TestTheCatalogueOpensInEveryTheme": "its own canary - a tree with one part in it twice, which the library refuses.",
+
+	"TestOnlyThePackagesThatDrawKnowTheDrawingLibrary": "its own canaries - a screen that draws by itself, and a map, a page and a picture by address in the kit.",
+
+	"TestEverySettingFitsTheWindow": "its own canary - a row of twelve buttons in a window of 400, beside a row of two that fits.",
+
+	"TestTheKeyboardAloneMakesFiles": "red on 2026-12-29 with a search box that had no name, and asks for at least twelve stops.",
+
+	"TestFilesAreMadeSeenAndDeleted": "red on 2026-12-29 with boxes that lost their names, so that no wrong one was marked and the button to it led nowhere.",
+
+	"TestClosingWhileFilesAreMadeAsksFirst": "both answers are given one after the other, and only the second one closes. The run has to be stopped in the middle.",
+
+	"TestARunThatIsRefusedLeadsToWhy": "asks first that the same set is right on the screen before the folder is taken away.",
+
+	"TestAHeldKeyMakesOneRun": "its own canary - another press after the key was let go of, which has to make the files again.",
+
+	"TestDeletingIsNotCalledCreating": "both questions before closing are looked for, and only the one about deleting may be there.",
+
+	"TestTheToolVersionCheckAsksAboutOurCopies": "its own canary - a release compared with itself, which is not newer.",
+
+	"TestTheOldestMacOSIsTheSameEverywhere": "its own canary - a workflow that names no version, which has to be refused.",
+
+	"TestAWindowWithNoDesktopSaysWhatItNeeds": "its own canary - the command line refusing a command, which says something else.",
+
+	"TestAnyUseOfTheWindowKeepsItWorking": "its own canary - a window with one button that falls over, and what the ways have to have seen between them.",
+
+	"TestTheListOfFilesOutlivesItsSet": "with the list read together with the next set, as it was, the program falls over in it (2026-12-29).",
+
+	"TestTheDetailsOfAFileCanBeReadToTheirEnd": "asks first that the last button is out of sight. Before the details could be rolled there was nothing to roll them by (2026-12-29).",
+
+	"TestADamagedPartIsToldFromAWholeOne": "with the damage left out of the note, both parts read the same after one was damaged (2026-12-29).",
+
+	"TestEveryFileOfASetIsCountedByItsAnswer": "with only the rows of the look counted, 12 files of 500 were to be accepted (2026-12-29).",
+
+	"TestTheNextFilesAreNotTakenForTheOnesThatAreMade": "the same screen is asked for both headings, before and after the files are made, and the names it gives are looked for on the disk.",
+
+	"TestAButtonHeldWhileFilesAreMadeStillWorks": "the bar was made to build its buttons again at every progress, and all 20 000 files were made after Stop",
+
+	"TestDeletingOneRunLeavesTheOtherOnTheScreen": "the screen was made to go back to its first run after every deletion, and nobody was told how it ended",
+
+	"TestTheListIsOfTheFilesThatStayed": "the files were listed as the manifest has them, and the button went on offering to delete one that was gone",
+
+	"TestWorkThatFallsOverIsToldToThePerson": "plants three pieces of work that fall over, and with the net taken away the test run itself ends there",
+
+	"TestWhatIsSaidBeforeThereIsAWindowIsKept": "an early post was dropped as before, and the window heard only the last one",
+
+	"TestTheSBOMNamesTheCopyAModuleWasBuiltFrom": "asks for the same document without the copy and wants its name gone",
+
+	"TestAQuickHandChangesOnePart": "with the buttons bound to a place and not to the part they were drawn for, two quick presses changed two parts (2026-12-29).",
+
+	"TestAFilterStaysOnWhenItIsPressedAgain": "with the mark left to the library, a second press took it off and no filter was on (2026-12-29).",
+
+	"TestAQuestionGivesTheKeyboardBack": "with the question born open, as it was, the keyboard stayed at the button under it (2026-12-29).",
+
+	"TestARunThatEndsUnseenIsTold": "its own canary - a run that is watched, which has to come without a message - and red with every end only read out (2026-12-29).",
+
+	"TestClosingIsAskedAboutOnce": "with the answer forgotten the question came again over a window that was closing (2026-12-29).",
+
+	"TestAFileThatCameBackIsAFileAgain": "with a file marked as gone for good, one was listed where two are on the disk (2026-12-29).",
+
+	"TestAFilterCountsTheRowsItShows": "with the files that could not be made left out of the numbers, a filter said one fewer than it showed (2026-12-29).",
+
+	"TestAManifestThatStayedCanBeDeletedLater": "without the button under the empty list there was nothing left to press (2026-12-29).",
+
+	"TestWhatStayedIsNamedAfterTheLastRunIsGone": "with the sentence of an empty list in its place, nothing said where the page is (2026-12-29).",
+
+	"TestAProgramOfAMacIsShownAndNotStarted": "with every folder opened by its own path the programs among them were red (2026-12-29).",
+
+	"TestANameOfAPartIsNoWordOnAButton": "is a canary itself - short words planted where a name goes and where a person reads them.",
+
+	"TestAHeldButtonStaysUntilItIsLetGo": "with a part built again under a held button it was red (2026-12-29)",
 }

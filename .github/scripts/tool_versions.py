@@ -9,6 +9,8 @@ command or a file of our own, so nothing else will ever say it went stale:
 - the release of the software renderer in .github/mesa-dist-win - asked of
   that project's GitHub releases
 - `npm install package@version` in the workflows - asked of the npm registry
+- a module go.mod replaces with a copy of our own - asked of the Go module
+  proxy, because Dependabot does not raise a replaced module
 - python-version and the WiX version - held back on purpose, see HELD
 
 Reads the pins out of the repository rather than carrying its own copy, because
@@ -125,6 +127,18 @@ def release_key(version):
     return tuple(int(part) for part in bare.split("."))
 
 
+def pin_key(version):
+    """A pin as a tuple to compare with releases. A pre-release stands right before its release."""
+    key = release_key(version)
+    if key is not None:
+        return key
+    ahead = re.match(r"^v?(\d+(?:\.\d+)*)-", version)
+    if not ahead:
+        raise RuntimeError(f"the pin {version} is not a version this can compare")
+    *most, last = (int(part) for part in ahead.group(1).split("."))
+    return (*most, last - 0.5)
+
+
 def stamp(text):
     """A registry's timestamp as an aware datetime."""
     return datetime.datetime.fromisoformat(text.replace("Z", "+00:00"))
@@ -150,7 +164,7 @@ def due(pinned, released, now):
     released maps a version to when it was published. Only the newest release
     outside the hold is due. A newer one inside it is mentioned.
     """
-    mine = release_key(pinned)
+    mine = pin_key(pinned)
     later = sorted(
         ((release_key(v), v, when) for v, when in released.items()
          if release_key(v) is not None and release_key(v) > mine),
@@ -178,19 +192,42 @@ def go_tools(texts, now):
             found.setdefault(m.group(1), []).append(m.group(2))
     if not found:
         raise RuntimeError("no `go run module@version` was found in the workflows, so this checked nothing")
-    rows = []
-    for module, versions in sorted(found.items()):
-        pinned = single(versions, f"the version of {module}")
-        # Module paths are case encoded for the proxy: an upper case letter
-        # becomes "!" and the lower case letter. None of ours have one today,
-        # and doing it anyway costs a line and stops a silent 404 the day one does.
-        encoded = re.sub(r"[A-Z]", lambda c: "!" + c.group(0).lower(), module)
-        base = f"https://proxy.golang.org/{encoded}/@v/"
-        newer = [v for v in ask(base + "list", raw=True).split()
-                 if release_key(v) is not None and release_key(v) > release_key(pinned)]
-        released = {v: stamp(ask(base + v + ".info")["Time"]) for v in newer}
-        rows.append((module, pinned) + due(pinned, released, now))
-    return rows
+    return [module_row(module, single(versions, f"the version of {module}"), now)
+            for module, versions in sorted(found.items())]
+
+
+def module_row(module, pinned, now):
+    """One Go module against every release the module proxy knows."""
+    # Module paths are case encoded for the proxy: an upper case letter
+    # becomes "!" and the lower case letter. None of ours have one today,
+    # and doing it anyway costs a line and stops a silent 404 the day one does.
+    encoded = re.sub(r"[A-Z]", lambda c: "!" + c.group(0).lower(), module)
+    base = f"https://proxy.golang.org/{encoded}/@v/"
+    newer = [v for v in ask(base + "list", raw=True).split()
+             if release_key(v) is not None and release_key(v) > pin_key(pinned)]
+    released = {v: stamp(ask(base + v + ".info")["Time"]) for v in newer}
+    return (module, pinned) + due(pinned, released, now)
+
+
+def copied_modules(gomod):
+    """The modules go.mod takes from a published copy of ours, with the version each copy is of.
+
+    A module replaced with a folder of this repository is not one of them: what
+    it is a copy of is written beside it, and a guard compares the two.
+    """
+    copies = {}
+    for module in re.findall(r"^replace (\S+)(?: v\S+)? => \S+ v\S+$", gomod, re.M):
+        asked = re.search(r"^\s*(?:require )?" + re.escape(module) + r" (v\S+)", gomod, re.M)
+        if not asked:
+            raise RuntimeError(f"go.mod replaces {module} and never asks for it, so the version of the copy is unknown")
+        copies[module] = asked.group(1)
+    return copies
+
+
+def copies(now):
+    """The modules this program takes from a copy of ours - asked of the module proxy."""
+    found = copied_modules((ROOT / "go.mod").read_text(encoding="utf-8"))
+    return [module_row(module, pinned, now) for module, pinned in sorted(found.items())]
 
 
 def go_toolchain(texts):
@@ -332,7 +369,11 @@ def npm_packages(texts, now):
 def held(texts):
     """Pins the owner holds: a newer line is a note, a newer release inside the line is due."""
     rows = []
-    python = single(re.findall(r'python-version:\s*"([\d.]+)"', "\n".join(texts.values())), "python-version")
+    named = re.findall(r'python-version:\s*"([\d.]+)"', "\n".join(texts.values()))
+    if not named:
+        raise RuntimeError("no python-version was found in the workflows, so this checked nothing")
+    # The newest one. The older ones are the Pythons our package is tried on.
+    python = max(named, key=release_key)
     finals = [re.sub(r"^Python ", "", r["name"])
               for r in ask("https://www.python.org/api/v2/downloads/release/?is_published=true&pre_release=false")]
     finals = sorted((v for v in finals if release_key(v) is not None), key=release_key)
@@ -363,7 +404,7 @@ def main():
     # Every check runs even after one fails. A failure that ended the run left
     # every pin after it unread, and on 2026-11-16 and 2026-11-23 that was all
     # of them while the job said only what the first failure was.
-    for check in (lambda: go_tools(texts, now), lambda: go_toolchain(texts), lambda: renderer(now),
+    for check in (lambda: go_tools(texts, now), lambda: go_toolchain(texts), lambda: copies(now), lambda: renderer(now),
                   lambda: npm_packages(texts, now), lambda: held(texts)):
         try:
             rows.extend(check())
@@ -396,7 +437,8 @@ def main():
     print("ever say so. Raise each where it is written - .github/workflows, or .github/mesa-dist-win")
     print("together with internal/legal/companions.go and THIRD-PARTY-NOTICES.md - and check the new")
     print("version against this tree before merging. The last two of the Go tools to go stale had")
-    print("stopped working with the compiler entirely.")
+    print("stopped working with the compiler entirely. A module go.mod takes from our copy is raised by")
+    print("making the copy again from the new version, as the comment over its replace line says.")
     return 1
 
 

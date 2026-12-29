@@ -40,8 +40,8 @@
 				</container>
 			</container>
 			<widget pos="0,70" size="1092x1221" type="*parts.Scroll">
-				<container size="1092x2282">
-					<container pos="136,0" size="820x2282">
+				<container size="1092x2902">
+					<container pos="136,0" size="820x2902">
 						<container size="820x49">
 							<container pos="16,0" size="788x49">
 								<container size="788x24">
@@ -198,943 +198,970 @@
 								</container>
 							</container>
 						</container>
-						<container pos="0,979" size="820x850">
-							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x850" strokeColor="button" strokeWidth="1"/>
-							<container size="820x850">
-								<container pos="16,16" size="788x818">
+						<container pos="0,979" size="820x1387">
+							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x1387" strokeColor="button" strokeWidth="1"/>
+							<container size="820x1387">
+								<container pos="16,16" size="788x1355">
 									<text bold size="788x20" textSize="17">Third party code compiled in</text>
-									<container pos="0,36" size="788x782">
-										<container size="788x782">
+									<container pos="0,36" size="788x1319">
+										<container size="788x1319">
 											<container size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="209x16">Go runtime and standard library</text>
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="69x16">Ebitengine</text>
 														</widget>
 													</widget>
 												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="94x16">BSD-3-Clause</text>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="77x16">Apache-2.0</text>
 														</widget>
 													</widget>
 												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="211x16">Copyright 2009 The Go Authors</text>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="190x16">2013 The Ebitengine Authors</text>
 														</widget>
 													</widget>
 												</container>
 											</container>
 											<container pos="0,24" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="101x16">fyne.io/fyne/v2</text>
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="103x16">Embla Carousel</text>
 														</widget>
 													</widget>
 												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="94x16">BSD-3-Clause</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="295x16">(C) 2018 Fyne.io developers (see AUTHORS)</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,49" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="98x16">fyne.io/systray</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="77x16">Apache-2.0</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="254x16">2014 Brave New Software Project, Inc.</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,74" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="184x16">github.com/BurntSushi/toml</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
 															<text pos="6,6" size="25x16">MIT</text>
 														</widget>
 													</widget>
 												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="152x16">(c) 2013 TOML authors</text>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="116x16">(c) David Jerleke.</text>
 														</widget>
 													</widget>
 												</container>
 											</container>
-											<container pos="0,99" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="185x16">github.com/FyshOS/fancyfs</text>
+											<container pos="0,49" size="788x33">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="40x16">GLFW</text>
 														</widget>
 													</widget>
 												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="94x16">BSD-3-Clause</text>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="24x16">Zlib</text>
 														</widget>
 													</widget>
 												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="301x16">(C) 2025 FyshOS developers (see AUTHORS)</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,124" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="209x16">github.com/anthonynsimon/bild</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="25x16">MIT</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="200x16">(c) 2021 Anthony Najjar Simon</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,149" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="232x16">github.com/clipperhouse/uax29/v2</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="25x16">MIT</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="153x16">(c) 2020 Matt Sherman</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,174" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="185x16">github.com/fsnotify/fsnotify</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="94x16">BSD-3-Clause</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="208x16">Copyright 2012 The Go Authors</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,199" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="172x16">github.com/fyne-io/image</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="94x16">BSD-3-Clause</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="112x16">(c) 2022, Fyne.io</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,224" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="172x16">github.com/fyne-io/oksvg</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="94x16">BSD-3-Clause</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="161x16">(c) 2018, Steven R Wiley</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,249" size="788x33">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="189x16">github.com/gen2brain/gav1d</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="94x16">BSD-2-Clause</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x33">
-													<widget pos="-6,-6" size="432x45" type="*widget.Label">
-														<widget size="432x45" type="*widget.RichText">
-															<text pos="6,6" size="407x16">(c) 2018-2025 VideoLAN and dav1d authors, (c) 2016 Alliance</text>
-															<text pos="6,22" size="103x16">for Open Media</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,291" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="165x16">github.com/gen2brain/jxl</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="94x16">BSD-3-Clause</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="210x16">(c) the JPEG XL Project Authors</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,316" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="131x16">github.com/go-gl/gl</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="25x16">MIT</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="158x16">(c) 2014 Eric Woroshow</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,341" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="216x16">github.com/go-gl/glfw/v3.4/glfw</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="94x16">BSD-3-Clause</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="336x16">(c) 2012 The glfw3-go Authors. All rights reserved.</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,366" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="176x16">github.com/go-text/render</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="94x16">BSD-3-Clause</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="167x16">2021 The go-text authors</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,391" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="207x16">github.com/go-text/typesetting</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="94x16">BSD-3-Clause</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="167x16">2021 The go-text authors</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,415" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="180x16">github.com/goccy/go-yaml</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="25x16">MIT</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="174x16">(c) 2019 Masaaki Goshima</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,440" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="188x16">github.com/godbus/dbus/v5</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="94x16">BSD-2-Clause</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="402x16">(c) 2013, Georg Reinke (<guelfey at gmail dot com>), Google</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,465" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="218x16">github.com/jeandeaual/go-locale</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="25x16">MIT</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="169x16">(c) 2020 Alexis Jeandeau</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,490" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="195x16">github.com/jsummers/gobmp</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="25x16">MIT</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="201x16">(c) 2012-2015 Jason Summers</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,515" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="211x16">github.com/mattn/go-runewidth</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="25x16">MIT</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="194x16">(c) 2016 Yasuhiro Matsumoto</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,540" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="150x16">github.com/nfnt/resize</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="22x16">ISC</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="142x16">(c) 2012, Jan Schlicht</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,565" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="228x16">github.com/nicksnyder/go-i18n/v2</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="25x16">MIT</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="342x16">(c) 2014 Nick Snyder https://github.com/nicksnyder</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,590" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="183x16">github.com/rymdport/portal</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="77x16">Apache-2.0</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="0x16"></text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,615" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="171x16">github.com/srwiley/oksvg</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="94x16">BSD-3-Clause</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="161x16">(c) 2018, Steven R Wiley</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,640" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="177x16">github.com/srwiley/rasterx</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="94x16">BSD-3-Clause</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="161x16">(c) 2018, Steven R Wiley</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,665" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="174x16">github.com/yuin/goldmark</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="25x16">MIT</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="162x16">(c) 2019 Yusuke Inuzuka</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,690" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="129x16">golang.org/x/image</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="94x16">BSD-3-Clause</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="146x16">2009 The Go Authors.</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,715" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="110x16">golang.org/x/net</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="94x16">BSD-3-Clause</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="146x16">2009 The Go Authors.</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,740" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="111x16">golang.org/x/sys</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="94x16">BSD-3-Clause</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="146x16">2009 The Go Authors.</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,765" size="788x16">
-												<container size="236x16">
-													<widget pos="-6,-6" size="248x28" type="*widget.Label">
-														<widget size="248x28" type="*widget.RichText">
-															<text pos="6,6" size="114x16">golang.org/x/text</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="252,0" size="98x16">
-													<widget pos="-6,-6" size="110x28" type="*widget.Label">
-														<widget size="110x28" type="*widget.RichText">
-															<text pos="6,6" size="94x16">BSD-3-Clause</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="367,0" size="420x16">
-													<widget pos="-6,-6" size="432x28" type="*widget.Label">
-														<widget size="432x28" type="*widget.RichText">
-															<text pos="6,6" size="211x16">Copyright 2009 The Go Authors</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-										</container>
-									</container>
-								</container>
-							</container>
-						</container>
-						<container pos="0,1854" size="820x301">
-							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x301" strokeColor="button" strokeWidth="1"/>
-							<container size="820x301">
-								<container pos="16,16" size="788x269">
-									<text bold size="788x20" textSize="17">Files compiled in that are not code</text>
-									<container pos="0,36" size="788x233">
-										<container size="788x233">
-											<container size="788x33">
-												<container size="221x16">
-													<widget pos="-6,-6" size="233x28" type="*widget.Label">
-														<widget size="233x28" type="*widget.RichText">
-															<text pos="6,6" size="217x16">DejaVu Sans Mono for Powerline</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="237,0" size="104x16">
-													<widget pos="-6,-6" size="116x28" type="*widget.Label">
-														<widget size="116x28" type="*widget.RichText">
-															<text pos="6,6" size="100x16">Bitstream-Vera</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="357,0" size="430x33">
-													<widget pos="-6,-6" size="442x45" type="*widget.Label">
-														<widget size="442x45" type="*widget.RichText">
-															<text pos="6,6" size="381x16">Copyright (c) 2003 by Bitstream, Inc. All Rights Reserved.</text>
-															<text pos="6,22" size="245x16">DejaVu changes are in public domain</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,41" size="788x16">
-												<container size="221x16">
-													<widget pos="-6,-6" size="233x28" type="*widget.Label">
-														<widget size="233x28" type="*widget.RichText">
-															<text pos="6,6" size="102x16">EmojiOne Color</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="237,0" size="104x16">
-													<widget pos="-6,-6" size="116x28" type="*widget.Label">
-														<widget size="116x28" type="*widget.RichText">
-															<text pos="6,6" size="25x16">MIT</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="357,0" size="430x16">
-													<widget pos="-6,-6" size="442x28" type="*widget.Label">
-														<widget size="442x28" type="*widget.RichText">
-															<text pos="6,6" size="297x16">Copyright 2016 Adobe Systems Incorporated</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,66" size="788x16">
-												<container size="221x16">
-													<widget pos="-6,-6" size="233x28" type="*widget.Label">
-														<widget size="233x28" type="*widget.RichText">
-															<text pos="6,6" size="88x16">Fyne icon set</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="237,0" size="104x16">
-													<widget pos="-6,-6" size="116x28" type="*widget.Label">
-														<widget size="116x28" type="*widget.RichText">
-															<text pos="6,6" size="94x16">BSD-3-Clause</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="357,0" size="430x16">
-													<widget pos="-6,-6" size="442x28" type="*widget.Label">
-														<widget size="442x28" type="*widget.RichText">
-															<text pos="6,6" size="295x16">(C) 2018 Fyne.io developers (see AUTHORS)</text>
+												<container pos="481,0" size="306x33">
+													<widget pos="-6,-6" size="318x45" type="*widget.Label">
+														<widget size="318x45" type="*widget.RichText">
+															<text pos="6,6" size="241x16">(c) 2002-2006 Marcus Geelnard, (c)</text>
+															<text pos="6,22" size="172x16">2006-2019 Camilla Loewy</text>
 														</widget>
 													</widget>
 												</container>
 											</container>
 											<container pos="0,91" size="788x16">
-												<container size="221x16">
-													<widget pos="-6,-6" size="233x28" type="*widget.Label">
-														<widget size="233x28" type="*widget.RichText">
-															<text pos="6,6" size="88x16">Fyne shaders</text>
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="209x16">Go runtime and standard library</text>
 														</widget>
 													</widget>
 												</container>
-												<container pos="237,0" size="104x16">
-													<widget pos="-6,-6" size="116x28" type="*widget.Label">
-														<widget size="116x28" type="*widget.RichText">
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
 															<text pos="6,6" size="94x16">BSD-3-Clause</text>
 														</widget>
 													</widget>
 												</container>
-												<container pos="357,0" size="430x16">
-													<widget pos="-6,-6" size="442x28" type="*widget.Label">
-														<widget size="442x28" type="*widget.RichText">
-															<text pos="6,6" size="295x16">(C) 2018 Fyne.io developers (see AUTHORS)</text>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="211x16">Copyright 2009 The Go Authors</text>
 														</widget>
 													</widget>
 												</container>
 											</container>
 											<container pos="0,116" size="788x16">
-												<container size="221x16">
-													<widget pos="-6,-6" size="233x28" type="*widget.Label">
-														<widget size="233x28" type="*widget.RichText">
-															<text pos="6,6" size="112x16">Fyne translations</text>
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="164x16">Go sources in Ebitengine</text>
 														</widget>
 													</widget>
 												</container>
-												<container pos="237,0" size="104x16">
-													<widget pos="-6,-6" size="116x28" type="*widget.Label">
-														<widget size="116x28" type="*widget.RichText">
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
 															<text pos="6,6" size="94x16">BSD-3-Clause</text>
 														</widget>
 													</widget>
 												</container>
-												<container pos="357,0" size="430x16">
-													<widget pos="-6,-6" size="442x28" type="*widget.Label">
-														<widget size="442x28" type="*widget.RichText">
-															<text pos="6,6" size="295x16">(C) 2018 Fyne.io developers (see AUTHORS)</text>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="297x16">(c) 2009 The Go Authors. All rights reserved.</text>
 														</widget>
 													</widget>
 												</container>
 											</container>
-											<container pos="0,141" size="788x16">
-												<container size="221x16">
-													<widget pos="-6,-6" size="233x28" type="*widget.Label">
-														<widget size="233x28" type="*widget.RichText">
-															<text pos="6,6" size="30x16">Inter</text>
+											<container pos="0,141" size="788x186">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="61x16">HarfBuzz</text>
 														</widget>
 													</widget>
 												</container>
-												<container pos="237,0" size="104x16">
-													<widget pos="-6,-6" size="116x28" type="*widget.Label">
-														<widget size="116x28" type="*widget.RichText">
-															<text pos="6,6" size="47x16">OFL-1.1</text>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
 														</widget>
 													</widget>
 												</container>
-												<container pos="357,0" size="430x16">
-													<widget pos="-6,-6" size="442x28" type="*widget.Label">
-														<widget size="442x28" type="*widget.RichText">
-															<text pos="6,6" size="270x16">Copyright 2016 The Inter Project Authors</text>
-														</widget>
-													</widget>
-												</container>
-											</container>
-											<container pos="0,166" size="788x16">
-												<container size="221x16">
-													<widget pos="-6,-6" size="233x28" type="*widget.Label">
-														<widget size="233x28" type="*widget.RichText">
-															<text pos="6,6" size="119x16">Inter Bold outlines</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="237,0" size="104x16">
-													<widget pos="-6,-6" size="116x28" type="*widget.Label">
-														<widget size="116x28" type="*widget.RichText">
-															<text pos="6,6" size="47x16">OFL-1.1</text>
-														</widget>
-													</widget>
-												</container>
-												<container pos="357,0" size="430x16">
-													<widget pos="-6,-6" size="442x28" type="*widget.Label">
-														<widget size="442x28" type="*widget.RichText">
-															<text pos="6,6" size="270x16">Copyright 2016 The Inter Project Authors</text>
+												<container pos="481,0" size="306x186">
+													<widget pos="-6,-6" size="318x198" type="*widget.Label">
+														<widget size="318x198" type="*widget.RichText">
+															<text pos="6,6" size="288x16">(c) 2021 B. KUGLER, (c) 2010-2020 Google,</text>
+															<text pos="6,22" size="271x16">Inc., (c) 2018-2020 Ebrahim Byagowi, (c)</text>
+															<text pos="6,39" size="287x16">2019, 2020 Facebook, Inc., (c) 2012 Mozilla</text>
+															<text pos="6,56" size="282x16">Foundation, (c) 2011 Codethink Limited, (c)</text>
+															<text pos="6,73" size="265x16">2008, 2010 Nokia Corporation and/or its</text>
+															<text pos="6,90" size="286x16">subsidiary(-ies), (c) 2009 Keith Stribley, (c)</text>
+															<text pos="6,107" size="300x16">2009 Martin Hosken and SIL International, (c)</text>
+															<text pos="6,124" size="240x16">2007 Chris Wilson, (c) 2006 Behdad</text>
+															<text pos="6,141" size="286x16">Esfahbod, (c) 2005 David Turner, (c) 2004,</text>
+															<text pos="6,158" size="304x16">2007-2010 Red Hat, Inc., (c) 1998-2004 David</text>
+															<text pos="6,175" size="188x16">Turner and Werner Lemberg</text>
 														</widget>
 													</widget>
 												</container>
 											</container>
-											<container pos="0,191" size="788x16">
-												<container size="221x16">
-													<widget pos="-6,-6" size="233x28" type="*widget.Label">
-														<widget size="233x28" type="*widget.RichText">
-															<text pos="6,6" size="90x16">Inter Symbols</text>
+											<container pos="0,335" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="98x16">JBIG2 decoder</text>
 														</widget>
 													</widget>
 												</container>
-												<container pos="237,0" size="104x16">
-													<widget pos="-6,-6" size="116x28" type="*widget.Label">
-														<widget size="116x28" type="*widget.RichText">
-															<text pos="6,6" size="47x16">OFL-1.1</text>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="77x16">Apache-2.0</text>
 														</widget>
 													</widget>
 												</container>
-												<container pos="357,0" size="430x16">
-													<widget pos="-6,-6" size="442x28" type="*widget.Label">
-														<widget size="442x28" type="*widget.RichText">
-															<text pos="6,6" size="226x16">(c) 2020 The Inter Project Authors</text>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="0x16"></text>
 														</widget>
 													</widget>
 												</container>
 											</container>
-											<container pos="0,216" size="788x16">
-												<container size="221x16">
-													<widget pos="-6,-6" size="233x28" type="*widget.Label">
-														<widget size="233x28" type="*widget.RichText">
-															<text pos="6,6" size="68x16">Noto Sans</text>
+											<container pos="0,360" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="133x16">JPEG 2000 decoder</text>
 														</widget>
 													</widget>
 												</container>
-												<container pos="237,0" size="104x16">
-													<widget pos="-6,-6" size="116x28" type="*widget.Label">
-														<widget size="116x28" type="*widget.RichText">
-															<text pos="6,6" size="47x16">OFL-1.1</text>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="77x16">Apache-2.0</text>
 														</widget>
 													</widget>
 												</container>
-												<container pos="357,0" size="430x16">
-													<widget pos="-6,-6" size="442x28" type="*widget.Label">
-														<widget size="442x28" type="*widget.RichText">
-															<text pos="6,6" size="315x16">Copyright 2015 Google Inc. All Rights Reserved.</text>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="181x16">2025 go-jpeg2000 Authors</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,385" size="788x33">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="83x16">Lucide icons</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="86x16">ISC AND MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x33">
+													<widget pos="-6,-6" size="318x45" type="*widget.Label">
+														<widget size="318x45" type="*widget.RichText">
+															<text pos="6,6" size="286x16">(c) 2026 Lucide Icons and Contributors, (c)</text>
+															<text pos="6,22" size="166x16">2013-present Cole Bemis</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,427" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="27x16">Skia</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="94x16">BSD-3-Clause</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="258x16">(c) 2011 Google Inc. All rights reserved.</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,452" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="88x16">Unicode data</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="82x16">Unicode-3.0</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="182x16">(c) 1991-2026 Unicode, Inc.</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,477" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="219x16">github.com/charmbracelet/x/ansi</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="190x16">(c) 2023 Charmbracelet, Inc.</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,502" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="253x16">github.com/clipperhouse/displaywidth</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="152x16">(c) 2025 Matt Sherman</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,527" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="226x16">github.com/clipperhouse/stringish</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="152x16">(c) 2025 Matt Sherman</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,552" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="232x16">github.com/clipperhouse/uax29/v2</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="153x16">(c) 2020 Matt Sherman</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,577" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="234x16">github.com/ebitengine/hideconsole</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="77x16">Apache-2.0</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="0x16"></text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,602" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="201x16">github.com/ebitengine/purego</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="77x16">Apache-2.0</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="0x16"></text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,627" size="788x33">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="189x16">github.com/gen2brain/gav1d</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="94x16">BSD-2-Clause</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x33">
+													<widget pos="-6,-6" size="318x45" type="*widget.Label">
+														<widget size="318x45" type="*widget.RichText">
+															<text pos="6,6" size="293x16">(c) 2018-2025 VideoLAN and dav1d authors,</text>
+															<text pos="6,22" size="216x16">(c) 2016 Alliance for Open Media</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,669" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="165x16">github.com/gen2brain/jxl</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="94x16">BSD-3-Clause</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="210x16">(c) the JPEG XL Project Authors</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,694" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="171x16">github.com/go-ole/go-ole</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="231x16">(c) 2013-2017 Yasuhiro Matsumoto</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,718" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="180x16">github.com/goccy/go-yaml</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="174x16">(c) 2019 Masaaki Goshima</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,743" size="788x33">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="188x16">github.com/godbus/dbus/v5</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="94x16">BSD-2-Clause</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x33">
+													<widget pos="-6,-6" size="318x45" type="*widget.Label">
+														<widget size="318x45" type="*widget.RichText">
+															<text pos="6,6" size="300x16">(c) 2013, Georg Reinke (<guelfey at gmail dot</text>
+															<text pos="6,22" size="98x16">com>), Google</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,785" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="237x16">github.com/lucasb-eyer/go-colorful</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="139x16">(c) 2013 Lucas Beyer</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,810" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="211x16">github.com/mattn/go-runewidth</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="194x16">(c) 2016 Yasuhiro Matsumoto</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,835" size="788x33">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="228x16">github.com/nicksnyder/go-i18n/v2</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x33">
+													<widget pos="-6,-6" size="318x45" type="*widget.Label">
+														<widget size="318x45" type="*widget.RichText">
+															<text pos="6,6" size="138x16">(c) 2014 Nick Snyder</text>
+															<text pos="6,22" size="199x16">https://github.com/nicksnyder</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,877" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="177x16">github.com/srwiley/rasterx</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="94x16">BSD-3-Clause</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="161x16">(c) 2018, Steven R Wiley</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,902" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="198x16">github.com/wailsapp/wails/v3</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="198x16">(c) 2018-Present Lea Anthony</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,927" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="154x16">go-common-file-dialog</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="145x16">(c) 2019 Harry Phillips</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,952" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="52x16">go-gl/gl</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="158x16">(c) 2014 Eric Woroshow</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,977" size="788x33">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="69x16">go-gl/glfw</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="94x16">BSD-3-Clause</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x33">
+													<widget pos="-6,-6" size="318x45" type="*widget.Label">
+														<widget size="318x45" type="*widget.RichText">
+															<text pos="6,6" size="269x16">(c) 2012 The glfw3-go Authors. All rights</text>
+															<text pos="6,22" size="62x16">reserved.</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,1019" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="127x16">go-text/typesetting</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="187x16">Unlicense OR BSD-3-Clause</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="167x16">2021 The go-text authors</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,1044" size="788x33">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="91x16">go-webview2</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="22x16">ISC</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x33">
+													<widget pos="-6,-6" size="318x45" type="*widget.Label">
+														<widget size="318x45" type="*widget.RichText">
+															<text pos="6,6" size="267x16">(c) 2020 John Chadwick, (c) 2022 Wails</text>
+															<text pos="6,22" size="126x16">Project Developers</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,1085" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="129x16">golang.org/x/image</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="94x16">BSD-3-Clause</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="146x16">2009 The Go Authors.</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,1110" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="120x16">golang.org/x/sync</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="94x16">BSD-3-Clause</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="146x16">2009 The Go Authors.</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,1135" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="111x16">golang.org/x/sys</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="94x16">BSD-3-Clause</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="146x16">2009 The Go Authors.</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,1160" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="119x16">golang.org/x/term</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="94x16">BSD-3-Clause</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="146x16">2009 The Go Authors.</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,1185" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="114x16">golang.org/x/text</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="94x16">BSD-3-Clause</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="211x16">Copyright 2009 The Go Authors</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,1210" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="39x16">oksvg</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="94x16">BSD-3-Clause</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="161x16">(c) 2018, Steven R Wiley</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,1235" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="65x16">shadcn/ui</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="109x16">(c) 2023 shadcn</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,1260" size="788x16">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="108x16">tweakcn themes</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="77x16">Apache-2.0</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x16">
+													<widget pos="-6,-6" size="318x28" type="*widget.Label">
+														<widget size="318x28" type="*widget.RichText">
+															<text pos="6,6" size="0x16"></text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,1285" size="788x33">
+												<container size="257x16">
+													<widget pos="-6,-6" size="269x28" type="*widget.Label">
+														<widget size="269x28" type="*widget.RichText">
+															<text pos="6,6" size="92x16">w32 and winc</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="273,0" size="191x16">
+													<widget pos="-6,-6" size="203x28" type="*widget.Label">
+														<widget size="203x28" type="*widget.RichText">
+															<text pos="6,6" size="158x16">BSD-3-Clause AND MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="481,0" size="306x33">
+													<widget pos="-6,-6" size="318x45" type="*widget.Label">
+														<widget size="318x45" type="*widget.RichText">
+															<text pos="6,6" size="306x16">(c) 2010-2012 The w32 Authors, (c) 2019 winc</text>
+															<text pos="6,22" size="51x16">Authors</text>
 														</widget>
 													</widget>
 												</container>
@@ -1144,7 +1171,318 @@
 								</container>
 							</container>
 						</container>
-						<container pos="0,2180" size="820x102">
+						<container pos="0,2391" size="820x384">
+							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x384" strokeColor="button" strokeWidth="1"/>
+							<container size="820x384">
+								<container pos="16,16" size="788x352">
+									<text bold size="788x20" textSize="17">Files compiled in that are not code</text>
+									<container pos="0,36" size="788x316">
+										<container size="788x316">
+											<container size="788x16">
+												<container size="160x16">
+													<widget pos="-6,-6" size="172x28" type="*widget.Label">
+														<widget size="172x28" type="*widget.RichText">
+															<text pos="6,6" size="126x16">Ebitengine shaders</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="176,0" size="98x16">
+													<widget pos="-6,-6" size="110x28" type="*widget.Label">
+														<widget size="110x28" type="*widget.RichText">
+															<text pos="6,6" size="77x16">Apache-2.0</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="291,0" size="496x16">
+													<widget pos="-6,-6" size="508x28" type="*widget.Label">
+														<widget size="508x28" type="*widget.RichText">
+															<text pos="6,6" size="190x16">2013 The Ebitengine Authors</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,24" size="788x16">
+												<container size="160x16">
+													<widget pos="-6,-6" size="172x28" type="*widget.Label">
+														<widget size="172x28" type="*widget.RichText">
+															<text pos="6,6" size="103x16">FluidUI pictures</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="176,0" size="98x16">
+													<widget pos="-6,-6" size="110x28" type="*widget.Label">
+														<widget size="110x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="291,0" size="496x16">
+													<widget pos="-6,-6" size="508x28" type="*widget.Label">
+														<widget size="508x28" type="*widget.RichText">
+															<text pos="6,6" size="198x16">(c) 2018-Present Lea Anthony</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,49" size="788x16">
+												<container size="160x16">
+													<widget pos="-6,-6" size="172x28" type="*widget.Label">
+														<widget size="172x28" type="*widget.RichText">
+															<text pos="6,6" size="88x16">Fyne icon set</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="176,0" size="98x16">
+													<widget pos="-6,-6" size="110x28" type="*widget.Label">
+														<widget size="110x28" type="*widget.RichText">
+															<text pos="6,6" size="94x16">BSD-3-Clause</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="291,0" size="496x16">
+													<widget pos="-6,-6" size="508x28" type="*widget.Label">
+														<widget size="508x28" type="*widget.RichText">
+															<text pos="6,6" size="295x16">(C) 2018 Fyne.io developers (see AUTHORS)</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,74" size="788x16">
+												<container size="160x16">
+													<widget pos="-6,-6" size="172x28" type="*widget.Label">
+														<widget size="172x28" type="*widget.RichText">
+															<text pos="6,6" size="82x16">GitHub mark</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="176,0" size="98x16">
+													<widget pos="-6,-6" size="110x28" type="*widget.Label">
+														<widget size="110x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="291,0" size="496x16">
+													<widget pos="-6,-6" size="508x28" type="*widget.Label">
+														<widget size="508x28" type="*widget.RichText">
+															<text pos="6,6" size="134x16">(c) 2026 GitHub Inc.</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,99" size="788x16">
+												<container size="160x16">
+													<widget pos="-6,-6" size="172x28" type="*widget.Label">
+														<widget size="172x28" type="*widget.RichText">
+															<text pos="6,6" size="30x16">Inter</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="176,0" size="98x16">
+													<widget pos="-6,-6" size="110x28" type="*widget.Label">
+														<widget size="110x28" type="*widget.RichText">
+															<text pos="6,6" size="47x16">OFL-1.1</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="291,0" size="496x16">
+													<widget pos="-6,-6" size="508x28" type="*widget.Label">
+														<widget size="508x28" type="*widget.RichText">
+															<text pos="6,6" size="270x16">Copyright 2016 The Inter Project Authors</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,124" size="788x16">
+												<container size="160x16">
+													<widget pos="-6,-6" size="172x28" type="*widget.Label">
+														<widget size="172x28" type="*widget.RichText">
+															<text pos="6,6" size="119x16">Inter Bold outlines</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="176,0" size="98x16">
+													<widget pos="-6,-6" size="110x28" type="*widget.Label">
+														<widget size="110x28" type="*widget.RichText">
+															<text pos="6,6" size="47x16">OFL-1.1</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="291,0" size="496x16">
+													<widget pos="-6,-6" size="508x28" type="*widget.Label">
+														<widget size="508x28" type="*widget.RichText">
+															<text pos="6,6" size="270x16">Copyright 2016 The Inter Project Authors</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,149" size="788x16">
+												<container size="160x16">
+													<widget pos="-6,-6" size="172x28" type="*widget.Label">
+														<widget size="172x28" type="*widget.RichText">
+															<text pos="6,6" size="96x16">Ioskeley Mono</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="176,0" size="98x16">
+													<widget pos="-6,-6" size="110x28" type="*widget.Label">
+														<widget size="110x28" type="*widget.RichText">
+															<text pos="6,6" size="47x16">OFL-1.1</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="291,0" size="496x16">
+													<widget pos="-6,-6" size="508x28" type="*widget.Label">
+														<widget size="508x28" type="*widget.RichText">
+															<text pos="6,6" size="472x16">Copyright 2015-2026, Renzhi Li, and Copyright (c) 2025, Ahmed Hatem</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,174" size="788x16">
+												<container size="160x16">
+													<widget pos="-6,-6" size="172x28" type="*widget.Label">
+														<widget size="172x28" type="*widget.RichText">
+															<text pos="6,6" size="59x16">Manrope</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="176,0" size="98x16">
+													<widget pos="-6,-6" size="110x28" type="*widget.Label">
+														<widget size="110x28" type="*widget.RichText">
+															<text pos="6,6" size="47x16">OFL-1.1</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="291,0" size="496x16">
+													<widget pos="-6,-6" size="508x28" type="*widget.Label">
+														<widget size="508x28" type="*widget.RichText">
+															<text pos="6,6" size="299x16">Copyright 2019 The Manrope Project Authors</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,199" size="788x16">
+												<container size="160x16">
+													<widget pos="-6,-6" size="172x28" type="*widget.Label">
+														<widget size="172x28" type="*widget.RichText">
+															<text pos="6,6" size="156x16">Material Design wrench</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="176,0" size="98x16">
+													<widget pos="-6,-6" size="110x28" type="*widget.Label">
+														<widget size="110x28" type="*widget.RichText">
+															<text pos="6,6" size="77x16">Apache-2.0</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="291,0" size="496x16">
+													<widget pos="-6,-6" size="508x28" type="*widget.Label">
+														<widget size="508x28" type="*widget.RichText">
+															<text pos="6,6" size="0x16"></text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,224" size="788x16">
+												<container size="160x16">
+													<widget pos="-6,-6" size="172x28" type="*widget.Label">
+														<widget size="172x28" type="*widget.RichText">
+															<text pos="6,6" size="75x16">Wails icons</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="176,0" size="98x16">
+													<widget pos="-6,-6" size="110x28" type="*widget.Label">
+														<widget size="110x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="291,0" size="496x16">
+													<widget pos="-6,-6" size="508x28" type="*widget.Label">
+														<widget size="508x28" type="*widget.RichText">
+															<text pos="6,6" size="198x16">(c) 2018-Present Lea Anthony</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,249" size="788x16">
+												<container size="160x16">
+													<widget pos="-6,-6" size="172x28" type="*widget.Label">
+														<widget size="172x28" type="*widget.RichText">
+															<text pos="6,6" size="127x16">Wails page runtime</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="176,0" size="98x16">
+													<widget pos="-6,-6" size="110x28" type="*widget.Label">
+														<widget size="110x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="291,0" size="496x16">
+													<widget pos="-6,-6" size="508x28" type="*widget.Label">
+														<widget size="508x28" type="*widget.RichText">
+															<text pos="6,6" size="198x16">(c) 2018-Present Lea Anthony</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,274" size="788x16">
+												<container size="160x16">
+													<widget pos="-6,-6" size="172x28" type="*widget.Label">
+														<widget size="172x28" type="*widget.RichText">
+															<text pos="6,6" size="122x16">Wails update page</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="176,0" size="98x16">
+													<widget pos="-6,-6" size="110x28" type="*widget.Label">
+														<widget size="110x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="291,0" size="496x16">
+													<widget pos="-6,-6" size="508x28" type="*widget.Label">
+														<widget size="508x28" type="*widget.RichText">
+															<text pos="6,6" size="198x16">(c) 2018-Present Lea Anthony</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+											<container pos="0,299" size="788x16">
+												<container size="160x16">
+													<widget pos="-6,-6" size="172x28" type="*widget.Label">
+														<widget size="172x28" type="*widget.RichText">
+															<text pos="6,6" size="139x16">Wails window scripts</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="176,0" size="98x16">
+													<widget pos="-6,-6" size="110x28" type="*widget.Label">
+														<widget size="110x28" type="*widget.RichText">
+															<text pos="6,6" size="25x16">MIT</text>
+														</widget>
+													</widget>
+												</container>
+												<container pos="291,0" size="496x16">
+													<widget pos="-6,-6" size="508x28" type="*widget.Label">
+														<widget size="508x28" type="*widget.RichText">
+															<text pos="6,6" size="198x16">(c) 2018-Present Lea Anthony</text>
+														</widget>
+													</widget>
+												</container>
+											</container>
+										</container>
+									</container>
+								</container>
+							</container>
+						</container>
+						<container pos="0,2800" size="820x102">
 							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x102" strokeColor="button" strokeWidth="1"/>
 							<container size="820x102">
 								<container pos="16,16" size="788x70">
@@ -1188,8 +1526,8 @@
 					<linearGradient pos="0,-8" size="1092x8"/>
 				</widget>
 				<widget pos="1080,0" size="12x1221" type="*widget.scrollBarArea">
-					<widget pos="9,0" size="3x653" type="*widget.scrollBar">
-						<rectangle fillColor="scrollbar" radius="3" size="3x653"/>
+					<widget pos="9,0" size="3x513" type="*widget.scrollBar">
+						<rectangle fillColor="scrollbar" radius="3" size="3x513"/>
 					</widget>
 				</widget>
 			</widget>

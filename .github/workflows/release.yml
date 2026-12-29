@@ -261,11 +261,13 @@ jobs:
           # and nothing pretends to be.
           - macos-latest
     env:
-      # The window reaches OpenGL through C, so this one cannot be cross
-      # compiled the way the command line binary is. Each system builds its
-      # own, which is also the first time this project has built a real
-      # windowed binary anywhere but the owner's machine.
-      CGO_ENABLED: "1"
+      # Each system builds its own window. Only macOS needs a C compiler for it,
+      # because there it talks to the system through Objective-C. The flags name
+      # the oldest macOS that code is compiled for. It is the oldest the Go
+      # compiler supports, and make_app_bundle.sh says the same one.
+      CGO_ENABLED: ${{ matrix.os == 'macos-latest' && '1' || '0' }}
+      CGO_CFLAGS: "-O2 -g -mmacosx-version-min=13.0"
+      CGO_LDFLAGS: "-O2 -g -mmacosx-version-min=13.0"
     defaults:
       run:
         shell: bash
@@ -277,21 +279,6 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
         with:
           go-version: ${{ env.GO_VERSION }}
-
-      - name: graphics and windowing headers
-        if: runner.os == 'Linux'
-        # Taken from the toolkit's own CI rather than from a list somebody
-        # remembered. No GitHub runner carries these by default, and without
-        # them the toolkit's app package does not compile at all.
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            libgl1-mesa-dev \
-            libwayland-dev \
-            libx11-dev \
-            libxkbcommon-dev \
-            xorg-dev
 
       - name: build and package
         run: |

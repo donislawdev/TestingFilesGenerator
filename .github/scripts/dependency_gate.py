@@ -98,6 +98,19 @@ EXCEPTIONS = {
     # that. The two names are one package.
     "testing-files-generator": "this repository's npm package, linked into examples/playwright, MPL-2.0 held by a guard",
     "../../npm/testing-files-generator": "the same package, as the graph names it by its path",
+    # This project's own fork of Wails, which draws the window since 2026-12-29.
+    # GitHub reads no licence from a fork that is published by a tag alone. It
+    # is Wails' own MIT, in the LICENSE file of the pinned version, and what was
+    # copied into that module by others is listed with its licences in
+    # internal/legal/parts.go, which a guard holds to the files of the module.
+    "github.com/donislawdev/wails/v3": "our fork of Wails, MIT, read in the LICENSE file of the pinned version",
+    # Asked for by a part of Wails that this window does not use. No program
+    # here links it on Windows, Linux or macOS, asked of go list on 2026-12-29,
+    # and a guard wants every linked module in internal/legal/modules.go, where
+    # this one is not. Its code is Apache-2.0 with older parts under MIT. The
+    # third licence GitHub names, CC-BY-4.0, is of its documentation, as the
+    # first lines of its LICENSE say.
+    "github.com/modelcontextprotocol/go-sdk": "code under Apache-2.0 and MIT, documentation under CC-BY-4.0, linked by no program here",
 }
 
 # GitHub reports license: null for every action, measured on this repository on

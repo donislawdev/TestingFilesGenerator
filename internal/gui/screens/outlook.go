@@ -1,0 +1,259 @@
+package screens
+
+import (
+	"context"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
+	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
+	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/jobs"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/results"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
+	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
+)
+
+const (
+	listGet    = "you-will-get"
+	listListed = "preview"
+)
+
+// restFor is how long typing has to rest before the files are worked out. Half
+// a number is wrong more often than not, so nothing turns red before it either.
+const restFor = 250 * time.Millisecond
+
+// outlook is what the set will give: its first files, and what a system should
+// do with them. It stands beside the form, or in place of it in a window without
+// room for both.
+type outlook struct {
+	c     *create
+	slot  *kit.Slot
+	asked *jobs.Latest
+	// settled is the last set the engine took, sum what it comes to, and refused
+	// why the engine does not take the one on the screen.
+	settled state.Settled
+	sum     state.Sum
+	refused error
+	// look is the first files of a set. known says that it is the set as it is
+	// now, and until then the list stands as it was.
+	look  state.Look
+	known bool
+}
+
+func newOutlook(c *create) *outlook {
+	o := &outlook{c: c, asked: jobs.NewLatest(c.app.on.Post, restFor)}
+	o.slot = c.app.on.Slot(o.element)
+	return o
+}
+
+// ask works out what the set comes to. The rules are asked at once, and the
+// files are worked out beside the window when the typing has rested.
+func (o *outlook) ask() {
+	o.known, o.refused = false, nil
+	if len(o.c.set.Parts) == 0 {
+		o.asked.Forget()
+		o.settled, o.sum, o.look, o.c.wrong = state.Settled{}, state.Sum{}, state.Look{}, state.Wrong{}
+		return
+	}
+	set, refused := o.c.set.Settle(maker())
+	if o.refused = refused; refused == nil {
+		o.settled, o.sum = set, state.SumOf(set.Targets)
+	}
+	o.asked.Ask(func(ctx context.Context) func() {
+		look, err := state.Look{}, refused
+		if err == nil {
+			look, err = set.Look(ctx)
+		}
+		return func() { o.answered(look, err) }
+	})
+}
+
+// answered takes the files in, or why there are none.
+func (o *outlook) answered(look state.Look, refused error) {
+	o.look, o.known, o.refused = look, refused == nil, refused
+	if o.known {
+		o.c.set.Number = look.Number
+	}
+	o.c.judged(refused)
+}
+
+// files is how many the set makes.
+func (o *outlook) files() int64 { return o.sum.Files }
+
+// ---- beside the form
+
+func (o *outlook) element() kit.Element {
+	switch {
+	case o.c.wrong.Any():
+		return kit.SideCard(kit.Title(words.YouWillGet), kit.Hint(words.WillGetNot))
+	case !o.known && len(o.look.Rows) == 0:
+		return kit.SideCard(kit.Title(words.YouWillGet), kit.Hint(words.WillGetWait))
+	}
+	parts := []kit.Element{kit.Title(o.title())}
+	if o.look.Number > 1 {
+		parts = append(parts, kit.Hint(words.FolderUsed))
+	}
+	return kit.SideCard(append(parts,
+		kit.Items(listGet, kit.Files, 0, o.rows(), nil),
+		kit.Line(),
+		o.answer())...)
+}
+
+// title is what the list is of. While the bar speaks of files that are made, the
+// list is of the ones that would come next.
+func (o *outlook) title() string {
+	if o.c.bar.last != nil {
+		return words.NextRun(o.look.Sum.Files)
+	}
+	return words.WillGet(o.look.Sum.Files)
+}
+
+// rows is the first files of every part, and under them how many more there are
+// like them. The list never holds more than a person reads, however many files
+// the set makes.
+func (o *outlook) rows() []kit.Item {
+	var out []kit.Item
+	shown := make([]int64, len(o.look.Of.Targets))
+	for i, f := range o.look.Rows {
+		t := o.look.PartOf(i)
+		shown[f.Part]++
+		size := text.HumanBytes(f.Bytes)
+		if t.BoundaryLimit > 0 {
+			// Rounded, the three files around a limit are all as large.
+			size = core.ExactBytes(f.Bytes)
+		}
+		out = append(out, kit.Item{Sheet: sheetNamed(f.Name), Title: f.Name, End: size})
+		if i+1 < len(o.look.Rows) && o.look.Rows[i+1].Part == f.Part {
+			continue
+		}
+		if more := int64(len(t.Sizes)) - shown[f.Part]; more > 0 {
+			out = append(out, kit.Item{Title: words.MoreLike(more, catalog.Of(t.Format).Upper())})
+		}
+	}
+	return out
+}
+
+// answer is what a system should do with the files: in one line, or in numbers when
+// it is not the same for all of them.
+func (o *outlook) answer() kit.Element {
+	says, help := o.expected()
+	why := kit.Question(words.ExpectedTitle, help)
+	if says == words.AllAccepted {
+		return kit.Beside(kit.GapS, kit.Good(says).Grow(), why)
+	}
+	files := o.answers()
+	if len(files) == 1 {
+		return kit.Beside(kit.GapS, kit.Hint(says).Grow(), why)
+	}
+	var marks []kit.Mark
+	for _, one := range []struct {
+		answer string
+		says   func(int64) string
+		tone   kit.Tone
+	}{
+		{manifest.OutcomeAccept, words.ShouldAccept, kit.Fine},
+		{manifest.OutcomeReject, words.ShouldReject, kit.Bad},
+		{manifest.OutcomeUnspecified, words.RulesDecide, kit.Careful},
+	} {
+		if n := files[one.answer]; n > 0 {
+			marks = append(marks, kit.Mark{Says: one.says(n), Tone: one.tone})
+		}
+	}
+	return kit.Beside(kit.GapS, kit.Answers(marks...).Grow(), why)
+}
+
+// answers is how many files of the set have each of the three answers.
+func (o *outlook) answers() map[string]int64 {
+	out := map[string]int64{}
+	for outcome, files := range o.look.Outcomes() {
+		out[results.Answer(outcome)] += files
+	}
+	return out
+}
+
+func (o *outlook) expected() (says, help string) {
+	files := o.answers()
+	reject, decide := files[manifest.OutcomeReject], files[manifest.OutcomeUnspecified]
+	switch {
+	case reject == 0 && decide == 0:
+		return words.AllAccepted, words.ExpectedAccepted
+	case len(files) == 1 && reject > 0:
+		return words.AllRejected, words.ExpectedOther
+	case len(files) == 1:
+		return words.Decides, words.ExpectedOther
+	case reject > 0:
+		return words.SomeRejected(reject), words.ExpectedOther
+	}
+	return words.RulesDecide(decide), words.ExpectedOther
+}
+
+// ---- in place of the form
+
+// show opens the files as a table, where they are not on the screen already.
+func (o *outlook) show() {
+	c := o.c
+	if c.app.at != words.PlaceCreate || c.view != setting || c.app.on.Room() >= kit.Usual {
+		return
+	}
+	c.view = listing
+	c.app.again()
+}
+
+func (o *outlook) hide() {
+	o.c.view = setting
+	o.c.app.again()
+}
+
+func (o *outlook) table() kit.Element {
+	bar := o.c.bar.slot.Element()
+	back := kit.Button(kit.Press{Word: words.BackToForm, Do: o.hide})
+	if o.c.wrong.Any() || !o.known {
+		return kit.Workbench(kit.AboveBar(kit.Heading(words.Preview, words.WillGetNot, back), kit.Space()), bar)
+	}
+	says := words.PreviewBody(int64(len(o.look.Rows)), o.look.Sum.Files)
+	if o.look.Number > 1 {
+		says = words.InTurn(says, words.FolderUsed)
+	}
+	return kit.Workbench(kit.AboveBar(
+		kit.Heading(o.title(), says, back),
+		kit.Table(listListed, columns(), len(o.look.Rows), rowsOf(o.look), nil),
+	), bar)
+}
+
+// rowsOf are the files of one look. The screen may have the next one before the
+// table is built again.
+func rowsOf(look state.Look) func(int) kit.TableRow {
+	return func(i int) kit.TableRow { return rowOf(look.Rows[i], look.PartOf(i)) }
+}
+
+func rowOf(f state.LookRow, t engine.Target) kit.TableRow {
+	why := results.Because(f.Name, f.Bytes, results.Origin{Format: t.Format, Outcome: f.Outcome, Reason: f.Reason,
+		Damage: brokenBy(t.Damage), Limit: t.BoundaryLimit})
+	return kit.TableRow{Sheet: sheetNamed(f.Name), MarkIn: columnShould, Mark: markOf(f.Outcome),
+		Cells: []string{f.Name, words.Grouped(f.Bytes), results.Should(f.Outcome), why}}
+}
+
+func brokenBy(ways damage.Chain) string {
+	return results.BrokenBy(ways, func(way damage.Spec) string { return way.ID })
+}
+
+// ---- names
+
+func endingOf(name string) string { return strings.TrimPrefix(filepath.Ext(name), ".") }
+
+// nameInFull is what the letters of a format stand for. Where the register knows
+// no more than the letters, it is the name from the gallery.
+func nameInFull(f catalog.Format) string {
+	d, err := format.Get(f.ID)
+	if err != nil || !strings.Contains(d.Name, " ") {
+		return f.Title
+	}
+	return text.FormatName(f.ID, d.Name)
+}

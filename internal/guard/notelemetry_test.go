@@ -230,11 +230,9 @@ var allowedURLs = map[string]string{
 // networking.
 var allowedLibraries = map[string]string{
 	"kernel32.dll": "free disk space, and GetProcAddress for the call below",
-	"uxtheme.dll":  "the dark window menu, called by ordinal - see darkmenus_windows.go",
-	"dwmapi.dll":   "the dark title bar, one window attribute set and read back - see titlebar_windows.go",
-	"user32.dll":   "the system dialog shown when the toolkit could not open a window - see dialog_windows.go - and how far a notch of the mouse wheel scrolls, see wheel_windows.go",
+	"user32.dll":   "the dialog of the system that says why there is no window - see chooser/alert_windows.go",
 	"ole32.dll":    "COM, to make the file chooser of File Explorer and free what it hands back - see chooser/dialog_windows.go",
-	"shell32.dll":  "the folder a file chooser opens in, turned from a path into a shell item - see chooser/dialog_windows.go",
+	"shell32.dll":  "the folder a file chooser opens in, turned from a path into a shell item, and File Explorer asked to show a folder - see chooser/dialog_windows.go and chooser/show_windows.go",
 }
 
 // socketCalls are the low level calls that open or use a socket. syscall itself
@@ -327,64 +325,20 @@ func rawTelemetryFindings(src, rel string) []telemetryFinding {
 }
 
 // librariesLoadedByPath are the files allowed to name a library with something
-// other than a literal, which call may do it there, where the path has to
-// come from, and why. Read by two guards: this one, about a way out, and
-// hardening_test.go, about the search order - one declaration for the two,
-// because they ask about the same two calls.
+// other than a literal, which call may do it there, where the path has to come
+// from, and why. Empty since 2026-12-28, when the window changed: the library it
+// is drawn with loads what it needs, and internal/gui/onlysystem keeps those
+// loads inside the folder of the system.
 //
-// A computed name is normally the worst answer this guard can get - it cannot
-// read what is being loaded, so it cannot vouch for it. There is one case where
-// it is the SAFER answer and this is it: uxtheme.dll is not a KnownDLL, so
-// naming it plainly goes through the standard search order and the directory the
-// program was started from comes first in that order. Building an absolute path
-// under the system directory is what closes that, and an absolute path is by
-// definition not a literal.
-//
-// Measured on 2026-09-06: the KnownDLLs registry key holds thirty seven entries,
-// kernel32.dll is one of them and uxtheme.dll is not.
-//
-// The file is named rather than the shape, because the shape is exactly what
-// this guard cannot tell apart - and the function the path comes from is
-// named beside it, because THAT is what makes the path safe: what
-// SoftwareFiles answers is held by softwarerenderer_test.go to be under the
-// executable's directory, and what systemLibraryPath answers is under the
-// system directory by its own source.
-var librariesLoadedByPath = map[string]approvedOperation{
-	"internal/gui/darkmenus_windows.go": {call: "syscall.LoadDLL", from: "systemLibraryPath",
-		why: "the dark window menu, loaded from an absolute path under the system directory " +
-			"because uxtheme.dll is not a KnownDLL - see systemLibraryPath there"},
-	"internal/gui/titlebar_windows.go": {call: "syscall.LoadDLL", from: "systemLibraryPath",
-		why: "the dark title bar, loaded from an absolute path under the system directory " +
-			"because dwmapi.dll is not a KnownDLL either - the same answer as darkmenus_windows.go (O360)"},
-	// The second case, and the reason it is the safer answer is different:
-	// the path is under the executable's own directory rather than the
-	// system's, which is the trust the executable already carries, and a
-	// name would be looked for beside the program FIRST - so the load says
-	// which file it means instead of letting the loader pick one. Two files
-	// of Mesa, loaded in the order software.go names.
-	"internal/gui/software_windows.go": {call: "syscall.LoadDLL", from: "SoftwareFiles",
-		why: "the software renderer shipped beside the window, loaded from absolute paths under " +
-			"the executable's own directory - see LoadSoftwareRenderer there and docs/GUI-SOFTWARE-RENDERER-2026-09-17.md"},
-}
+// An entry names the file rather than the shape, because the shape is exactly
+// what this guard cannot tell apart, and the function the path comes from,
+// because that is what makes the path safe.
+var librariesLoadedByPath = map[string]approvedOperation{}
 
-// spawnsAllowed are the files allowed to start a process, which call, what
-// the program has to be answered by, and why.
-//
-// One, since 2026-09-17, and the reason it is allowed is the whole of what
-// it starts: THIS program, by the path os.Executable answers and no other,
-// with the arguments it was given plus one flag. That is how the window
-// gets a second process that can load the software renderer before the
-// toolkit asks the driver for anything - see startAgain. Nothing on the
-// search path and nothing beside the program can be what runs, so the way
-// out this guard exists to close - curl is one line away - stays closed.
-//
-// The command line binary never links this file's package, and
-// TestTheCommandLineBinaryCannotStartAProcess holds that separately, asked
-// of the compiler.
-var spawnsAllowed = map[string]approvedOperation{
-	"internal/gui/again.go": {call: "exec.Command", from: "os.Executable",
-		why: "starts this program again, by the path os.Executable answers - for the software renderer, and for Restart now on the Preferences screen - see ourselves there"},
-}
+// spawnsAllowed are the files allowed to start a process, which call, what the
+// program has to be answered by, and why. Empty since the same day: neither
+// binary starts another program by itself.
+var spawnsAllowed = map[string]approvedOperation{}
 
 // withoutRegisteredPathLoads drops the findings a registered file is allowed
 // to raise - ONE load by a computed path, ONE spawn, each the operation its
@@ -646,16 +600,16 @@ func TestEveryTelemetryExceptionStillNamesLiveCode(t *testing.T) {
 	// the forgiven ones are exactly what the scan no longer shows.
 	for rel, op := range librariesLoadedByPath {
 		if !operations[rel+"|library|"+op.call+"|"+op.from] {
-			t.Errorf("%s is allowed one %s of what %s answers, and holds no such load.\n"+
+			t.Errorf("%s is allowed one %s of what %s answers (%s), and holds no such load.\n"+
 				"Reason: a stale permission forgives whatever lands in that file next. Delete the line, "+
-				"or if the load moved to another call or another source, that is a new decision - write it.", rel, op.call, op.from)
+				"or if the load moved to another call or another source, that is a new decision - write it.", rel, op.call, op.from, op.why)
 		}
 	}
 	for rel, op := range spawnsAllowed {
 		if !operations[rel+"|spawn|"+op.call+"|"+op.from] {
-			t.Errorf("%s is allowed one %s of what %s answers, and holds no such spawn.\n"+
+			t.Errorf("%s is allowed one %s of what %s answers (%s), and holds no such spawn.\n"+
 				"Reason: the same - and this one forgives the exact call that walks past every other guard here. Delete the line, "+
-				"or if the spawn moved to another call or another program, that is a new decision - write it.", rel, op.call, op.from)
+				"or if the spawn moved to another call or another program, that is a new decision - write it.", rel, op.call, op.from, op.why)
 		}
 	}
 

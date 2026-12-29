@@ -43,6 +43,10 @@ const (
 
 	SetHeading   = "Files in this set"
 	WholeHeading = "For the whole set"
+	CardContent  = "Content"
+	ContentSays  = "The same settings and the same seed always make the same files."
+	CardRecord   = "Manifest and folder"
+	RecordSays   = "The manifest is a list saved beside the files. It says what your system should do with each of them, so a test can read it."
 	AddFormat    = "Add another format"
 	PartCopy     = "Copy this part"
 	PartRemove   = "Remove this part"
@@ -82,7 +86,7 @@ func SmallestIs(size string) string { return "from " + size }
 
 const (
 	CardSize   = "Size and number"
-	CardInside = "Files inside"
+	CardInside = "Files you put inside"
 	CardBeside = "Attached files"
 	CardNoOwn  = "This format has no settings of its own."
 
@@ -101,7 +105,6 @@ const (
 
 	GroupExpected     = "Expected result and notes"
 	GroupExpectedNote = "What your system should do with these files, and why"
-	WorkedOut         = "worked out"
 	NotStated         = "not stated"
 	Automatic         = "automatic"
 	FromContents      = "from the files inside"
@@ -112,7 +115,7 @@ const (
 	InsideSize   = "Size of each"
 	InsideAdd    = "Add files"
 	InsideDrop   = "Remove these files"
-	InsideSays   = "Leave the exact size empty and it follows from the files you put in."
+	InsideSays   = "Until you add some, the archive holds what the settings below say. Leave the exact size empty and it follows from the files you put in."
 	BesideSays   = "Each file you create carries these attachments."
 	UsedFolder   = "Add to a used folder"
 )
@@ -192,6 +195,10 @@ func FromTo(least, most string) string { return "from " + least + " to " + most 
 // AroundLimit is a boundary set under the name of a part.
 func AroundLimit(limit string) string { return "around " + limit }
 
+// Damaged is what stands under the name of a part whose files are broken on
+// purpose: how large they are, and that.
+func Damaged(sizes string) string { return sizes + ", damaged" }
+
 // Inside is how many files an archive holds, under the name of a part.
 func Inside(n int64) string { return Files(n) + " inside" }
 
@@ -206,9 +213,7 @@ const (
 	WillGetNot       = "The files show here when every setting is right."
 	AllAccepted      = "All should be accepted"
 	AllRejected      = "All should be rejected"
-	Mixed            = "Some should be rejected"
 	Decides          = "Your rules decide"
-	SomeDecide       = "Some depend on your rules"
 	ExpectedTitle    = "Expected result"
 	ExpectedAccepted = "Your system should accept every one of these files, because none of them is damaged or marked as one to reject. The answer for each file is saved beside the files too, in a list called the manifest, and your test can read it from there."
 	ExpectedOther    = "The answer for each file is saved beside the files, in a list called the manifest, and your test can read it from there. In Results you see it for every file, with the reason."
@@ -247,6 +252,8 @@ const (
 
 	BrowserDidNotOpen = "The browser did not open"
 	FolderDidNotOpen  = "The folder did not open"
+	NoFolderChosen    = "No folder was chosen"
+	ChooserFailed     = "The window for choosing a folder did not open, or did not say which folder it was. Try again."
 )
 
 // DidNotOpen says which folder it was and what to look at.
@@ -254,11 +261,27 @@ func DidNotOpen(path string) string {
 	return "It may have been moved or deleted since: " + path
 }
 
-// LastWords is what a person reads when the window cannot go on, or was never
-// there. Nothing of the program is on the screen then but this.
+// DidNotStart is what a person reads when the window never came up: why, what it
+// needs on this system when that is worth saying, and what works without it.
+func DidNotStart(cause, needs string) string {
+	said := "The window could not be opened: " + Ended(cause) + " "
+	if needs != "" {
+		said += needs + " "
+	}
+	return said + "Everything the window does also works in a terminal, starting with: tfg --help"
+}
+
+// What a window needs on Linux, where not every computer has it.
+const (
+	NoDesktop    = "there is no desktop here to show it on"
+	NeedsOnLinux = "On Linux it needs a desktop and GTK 4.12 or newer, which is the package gtk4 or libgtk-4-1."
+)
+
+// LastWords is what a person reads when the window cannot go on. Nothing of the
+// program is on the screen then but this.
 func LastWords(cause string) string {
 	return "The program had to close because of an error: " + cause + "\n\n" +
-		"Files that were already made are whole. Everything this window does also works in a terminal, starting with: tfg --help"
+		"Files that were already created are whole. Everything this window does also works in a terminal, starting with: tfg --help"
 }
 
 // PreviewBody says what the list before a run is, and that it is not all of it.
@@ -270,7 +293,10 @@ func PreviewBody(shown, files int64) string {
 }
 
 // CreateNext is the button that puts one more run behind the one that is going.
-func CreateNext(files int64) string { return "Then create " + Files(files) }
+func CreateNext(files int64) string { return "Queue " + Files(files) }
+
+// SomeRejected is how many files of a mixed set should not get in.
+func SomeRejected(files int64) string { return Grouped(files) + " should be rejected" }
 
 // WaitingToo is how many runs wait for the one that is going.
 func WaitingToo(n int64) string {
@@ -300,7 +326,19 @@ func Ended(s string) string {
 	return s + "."
 }
 
-// PlannedOf is how many files have their size and name, beside PlanningNow.
+// Sentence is a refusal as a sentence of its own. The engine writes one to stand
+// after the name of the program, so it begins small and has no full stop. What is
+// no plain word, as the name of a file, is left as it is.
+func Sentence(s string) string {
+	word, _, _ := strings.Cut(s, " ")
+	if word != "" && strings.IndexFunc(word, func(r rune) bool { return !unicode.IsLetter(r) }) < 0 {
+		s = first(s, unicode.ToUpper)
+	}
+	return Ended(s)
+}
+
+// PlannedOf is how many files have their size and name, beside PlanningNow, or
+// were looked at, beside CheckingFiles.
 func PlannedOf(done, total int64) string { return Grouped(done) + " of " + Grouped(total) }
 
 // DamagedSo is a file broken on purpose, in the column that says why.
@@ -311,6 +349,10 @@ func InTurn(a, b string) string { return Ended(a) + " " + b }
 
 // WillGet is the heading of the list on the right.
 func WillGet(files int64) string { return "You will get " + Files(files) }
+
+// NextRun is that heading once the files are made. The names under it are not the
+// ones on the disk then.
+func NextRun(files int64) string { return "Next run: " + Files(files) }
 
 // MoreLike is the last row of a list that shows only the first files of a part.
 func MoreLike(n int64, format string) string {
@@ -337,6 +379,11 @@ func CreatingFile(at, of int64) string {
 	return "Creating file " + Grouped(at) + " of " + Grouped(of)
 }
 
+// DeletingFile is how far deleting the files of a run is.
+func DeletingFile(at, of int64) string {
+	return "Deleting file " + Grouped(at) + " of " + Grouped(of)
+}
+
 // DoneOf is how much of a run is written.
 func DoneOf(done, total string) string { return done + " of " + total }
 
@@ -347,8 +394,6 @@ const (
 	NoFilesBody  = "The files you create show here, with what your system should do with each of them."
 	ChooseFormat = "Choose a format"
 	OpenFolder   = "Open folder"
-	DeleteFiles  = "Delete these files..."
-	TipDelete    = "Deletes only the files this run created. You confirm it first."
 	Cancel       = "Cancel"
 
 	ColumnFile   = "File"
@@ -366,8 +411,6 @@ const (
 	DetailReason   = "Reason in the manifest"
 	NoFileHere     = "No file has this answer."
 	Noted          = "Good to know"
-	DeletingFiles  = "Deleting files"
-	DeletedStayed  = "A file that was changed after the run is never deleted. The manifest stays with the files that are left."
 	ShowInFolder   = "Show in folder"
 	CopyPath       = "Copy path"
 	CloseDetail    = "Close the details"
@@ -406,31 +449,11 @@ func RulesDecide(n int64) string  { return "Your rules decide " + Grouped(n) }
 // Clock is the time of a day, the same for every country.
 func Clock(at time.Time) string { return at.Format("15:04") }
 
-// RunAt is one run in the list of runs of this session.
+// WhichRun is what a screen reader calls the list of runs of this session.
+const WhichRun = "Run to show"
+
+// RunAt is one run in that list.
 func RunAt(title, at string) string { return title + ", " + at }
-
-// DeleteAsk is the question before the files of a run are deleted.
-func DeleteAsk(files int64) string { return "Delete " + Files(files) + "?" }
-
-// DeleteBody says what stays and that it cannot be undone.
-const DeleteBody = "A file that was changed after the run stays, and so does everything the run did not create. This cannot be undone."
-
-// DeleteYes is the button that does it.
-func DeleteYes(files int64) string { return "Delete " + Files(files) }
-
-// Deleted is what was deleted, and how many files stayed.
-func Deleted(gone, stayed int64) string {
-	if stayed == 0 {
-		return Files(gone) + " deleted."
-	}
-	return Files(gone) + " deleted, " + Grouped(stayed) + " stayed because they were changed after the run or could not be deleted."
-}
-
-// InstructionsStayed is said when the files of a run are gone and what the run
-// wrote about them is not.
-func InstructionsStayed(path string) string {
-	return "The instructions of this run were changed after it, so they are still there: " + path
-}
 
 // Why is the reason beside the answer, for a file with no rule of its own.
 const (
@@ -462,6 +485,10 @@ const (
 	CloseBody = "Close the window and the run stops. The files that are ready stay, and the manifest lists them."
 	CloseYes  = "Stop and close"
 	CloseNo   = "Keep creating files"
+
+	CloseDeleting     = "Files are still being deleted"
+	CloseDeletingBody = "Close the window and deleting stops. The files that are left stay, and so does the manifest that lists them."
+	CloseDeletingNo   = "Keep deleting"
 )
 
 // ---- numbers

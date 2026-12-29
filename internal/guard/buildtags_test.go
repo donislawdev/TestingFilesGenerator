@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"image"
 	"image/color"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -55,6 +57,31 @@ func TestTheBuildTagsFileNamesTheTagThatKeepsTheEncoderInsideItsBuffers(t *testi
 			"Why it matters: the AVIF encoder's AVX2 path reads out of bounds and kills the process on some picture sizes - measured at 640x256, in two runs out of three.\n"+
 			"What to do: put noasm back in %s. If a later version of the encoder fixes the assembly, retire the tag deliberately and say so here.", tags, buildTagsFile)
 	}
+}
+
+// The two tags of the window, since 2026-12-28. They change nothing in tfg: no
+// module it links reads them.
+func TestTheBuildTagsFileNamesTheTagsOfTheWindow(t *testing.T) {
+	for _, tag := range tagsNotNamed(buildTags()) {
+		t.Errorf("%s does not name %s, and %s", buildTagsFile, tag, tagsOfTheWindow[tag])
+	}
+	// The canaries: each of them left out, and one that is only a part of a word.
+	for line, missing := range map[string]string{"noasm,production": "fluidui", "noasm,fluidui": "production", "fluidui,nonproduction": "production"} {
+		if got := tagsNotNamed(line); !slices.Equal(got, []string{missing}) {
+			t.Fatalf("in %q the missing tag is %s, and %v is found", line, missing, got)
+		}
+	}
+}
+
+var tagsOfTheWindow = map[string]string{
+	"fluidui":    "on Linux the window's library has two ways to reach the system, and this one needs no C compiler and no development packages",
+	"production": "without it the library prints what it does, opens developer tools and listens to variables meant for its own tests",
+}
+
+// tagsNotNamed is the tags of the window that a line of tags leaves out.
+func tagsNotNamed(line string) []string {
+	named := strings.Split(line, ",")
+	return slices.DeleteFunc(slices.Sorted(maps.Keys(tagsOfTheWindow)), func(tag string) bool { return slices.Contains(named, tag) })
 }
 
 // Every command in the workflows that compiles or tests our own code has to
@@ -158,7 +185,7 @@ func TestABuildWithoutTheBuildTagsRefusesAndSaysWhy(t *testing.T) {
 	// tools/linux-check.py uses, which has no Go in it by design. It was the
 	// only test of the suite to fail there, and it blamed the refusal rather
 	// than the environment. Same idiom and same reason as
-	// TestABuildWithNoWindowInItSaysSoAndKeepsStandardOutputEmpty.
+	// TestAWindowWithNoDesktopSaysWhatItNeeds.
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skipf("no Go toolchain here, so no build can be refused: %v", err)
 	}

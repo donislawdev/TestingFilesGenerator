@@ -27,6 +27,7 @@ import (
 // Keyed by file and by the function the call sits in, never by line, so moving
 // code inside a function does not make the list lie (pitfall 11).
 var contextRoots = map[string]string{
+	"internal/gui/host/ask_linux.go askTheSystem":             "the chooser of the system waits for a person, and the system ends it when the window goes",
 	"internal/front/jobs/queue.go Queue.start":                "a job begins here, and Stop or closing the program is what stops it",
 	"internal/front/jobs/latest.go Latest.Ask":                "a question about the settings on the screen begins here, and the next question is what stops it",
 	"cmd/tfg/main.go main":                                    "the process's own context, the one the signal cancels",

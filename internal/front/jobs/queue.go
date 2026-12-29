@@ -8,6 +8,8 @@ package jobs
 
 import (
 	"context"
+	"fmt"
+	"runtime/debug"
 	"slices"
 	"time"
 
@@ -62,7 +64,10 @@ const (
 
 // Job is one piece of work and how it is going.
 type Job struct {
-	Title    string
+	Title string
+	// Deletes says that the job takes files away and makes none, so a surface
+	// knows what to call it before it has said anything itself.
+	Deletes  bool
 	State    State
 	Progress Progress
 	// Elapsed is how long it had run when it last said how far it was.
@@ -96,8 +101,15 @@ func New(post func(func()), changed func(*Job)) *Queue {
 }
 
 // Add puts work at the end of the queue, and starts it when nothing is before it.
-func (q *Queue) Add(title string, work Work) *Job {
-	j := &Job{Title: title, work: work, done: make(chan struct{})}
+func (q *Queue) Add(title string, work Work) *Job { return q.add(&Job{Title: title, work: work}) }
+
+// AddDeleting is Add for work that takes files away.
+func (q *Queue) AddDeleting(title string, work Work) *Job {
+	return q.add(&Job{Title: title, Deletes: true, work: work})
+}
+
+func (q *Queue) add(j *Job) *Job {
+	j.done = make(chan struct{})
 	if q.shut {
 		j.State = Dropped
 		return j
@@ -136,9 +148,29 @@ func (q *Queue) start() {
 	go func() {
 		defer close(j.done)
 		defer cancel()
+		defer fell(q.post)
 		outcome := j.work(ctx, q.telling(j))
 		q.post(func() { q.ended(j, outcome) })
 	}()
+}
+
+// Beside does something next to a surface that is over soon and needs no place in
+// the queue.
+func Beside(post func(func()), do func()) {
+	go func() {
+		defer fell(post)
+		do()
+	}()
+}
+
+// fell hands a mistake in this program that ended some work to the thread of the
+// surface. On the thread of the work it would end the program without a word. The
+// thread of the surface has a way to tell a person first.
+func fell(post func(func())) {
+	if what := recover(); what != nil {
+		said := fmt.Sprintf("%v\n\n%s", what, debug.Stack())
+		post(func() { panic(said) })
+	}
 }
 
 // telling is what a worker says its progress to. It thins that out before

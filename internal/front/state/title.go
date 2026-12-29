@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
@@ -28,9 +29,17 @@ func (s *Set) Title(at int) string {
 	return words.Part(count, catalog.Of(p.Format).Upper())
 }
 
-// Note is how large its files are, under the title.
+// Note is how large its files are, under the title, and whether they are damaged:
+// two parts of one format are often the same files, whole and broken.
 func (s *Set) Note(at int) string {
 	p := s.Parts[at]
+	if p.Value(core.KeyDamage) != "" {
+		return words.Damaged(sizesOf(p))
+	}
+	return sizesOf(p)
+}
+
+func sizesOf(p *Part) string {
 	switch p.Value(KeyWay) {
 	case WayRange:
 		return words.FromTo(sizeSaid(p.Value(KeyLeast)), sizeSaid(p.Value(KeyMost)))

@@ -23,7 +23,8 @@ const (
 	CardSize   = "size"
 	CardInside = "inside"
 	CardOwn    = "own"
-	CardWhole  = "whole"
+	CardSame   = "same"
+	CardRecord = "record"
 )
 
 // form is one part being written down as cards.
@@ -32,11 +33,13 @@ type form struct {
 	at    int
 	desc  format.Descriptor
 	wrong Wrong
+	// number is what the names of the files carry in a used folder.
+	number int
 }
 
 // Form is the settings of the part at a place of the set, as cards.
 func (s *Set) Form(at int, wrong Wrong) []page.Card {
-	f := form{part: s.Parts[at], at: at, desc: s.Parts[at].descriptor(), wrong: wrong}
+	f := form{part: s.Parts[at], at: at, desc: s.Parts[at].descriptor(), wrong: wrong, number: s.Number}
 	switch {
 	case f.desc.Container == nil:
 		return []page.Card{f.basics(), f.own()}
@@ -56,12 +59,15 @@ func (s *Set) Whole(wrong Wrong) []page.Card {
 	seed.Empty = "0"
 	record := field(recipe.KeyOutputManifest, text.FieldManifest(), text.HintManifest()+" "+text.DetailManifest(), page.Text)
 	record.Empty = engine.DefaultManifestName
-	return []page.Card{{ID: CardWhole, Title: words.WholeHeading, Groups: []page.Group{{Fields: []page.Field{
-		seed,
-		field(recipe.KeyDefaultsLabel, text.FieldLabel(), text.DetailLabel(), page.Switch),
-		record,
-		field(KeyNumber, words.UsedFolder, text.DetailNumberIfTaken(), page.Switch),
-	}}}}}
+	card := func(id, title, says string, fields ...page.Field) page.Card {
+		return page.Card{ID: id, Title: title, Says: says, Groups: []page.Group{{Fields: fields}}}
+	}
+	return []page.Card{
+		card(CardSame, words.CardContent, words.ContentSays, seed,
+			field(recipe.KeyDefaultsLabel, text.FieldLabel(), text.DetailLabel(), page.Switch)),
+		card(CardRecord, words.CardRecord, words.RecordSays, record,
+			field(KeyNumber, words.UsedFolder, text.DetailNumberIfTaken(), page.Switch)),
+	}
 }
 
 // field is one setting of the part, holding what the part holds.
@@ -81,7 +87,7 @@ func (f form) basics() page.Card {
 		fields = append(fields, many)
 	}
 	names := f.field(recipe.KeyName, words.FileNames, words.FileNamesHelp, page.Text)
-	names.Empty, names.Beside = f.part.ID+"_{n}", words.FirstName(f.part.firstName())
+	names.Empty, names.Beside = f.part.ID+"_{n}", words.FirstName(f.part.firstName(f.number))
 	broken := f.field(core.KeyDamage, words.Damage, words.DamageHelp, page.Choice)
 	broken.Options, broken.Shapes = f.damages(), true
 	fields = append(append(fields, names, broken), f.damageSettings()...)
@@ -165,7 +171,7 @@ func (f form) notes() page.Group {
 	outcome := f.field(recipe.KeyExpected, text.FieldExpected(), text.HintExpected()+" "+text.DetailExpected(), page.Choice)
 	unsaid := words.NotStated
 	if f.part.judged() {
-		unsaid = words.WorkedOut
+		unsaid = words.Automatic
 	}
 	outcome.Options, outcome.Shapes = choices(recipe.KeyExpected, recipe.Outcomes(), unsaid), true
 	fields := []page.Field{outcome}
@@ -203,7 +209,7 @@ func (f form) inside(title, says string) page.Card {
 		many := f.field(insideKey(row, recipe.KeyCount), words.InsideCount, "", page.Number)
 		many.Empty = countUnsaid
 		card.Groups = append(card.Groups, page.Group{
-			ID: "inside-" + strconv.Itoa(row), InRow: true, Drop: core.TargetAddress(f.at+1, core.KeyContains+"["+strconv.Itoa(row)+"]"),
+			ID: "inside-" + strconv.Itoa(row), InRow: true, Note: words.InsideDrop, Drop: core.TargetAddress(f.at+1, core.KeyContains+"["+strconv.Itoa(row)+"]"),
 			Fields: []page.Field{
 				many,
 				kind,

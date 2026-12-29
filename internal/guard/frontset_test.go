@@ -3,6 +3,7 @@ package guard
 import (
 	"context"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -303,6 +304,14 @@ func TestAFirstLetterCanBeAnyLetter(t *testing.T) {
 	if words.InSentence("") != "" || words.InSentence("\u017b\u00f3\u0142ty") != "\u017c\u00f3\u0142ty" {
 		t.Error("a sentence that begins with a letter of two bytes, or with none, is broken inside another one")
 	}
+	for said, want := range map[string]string{
+		"the folder is a file": "The folder is a file.", "PDF cannot be smaller.": "PDF cannot be smaller.",
+		"pdf_0001.pdf is there already": "pdf_0001.pdf is there already.", "targets[1].size is no size": "targets[1].size is no size.",
+	} {
+		if got := words.Sentence(said); got != want {
+			t.Errorf("the refusal %q is shown as %q", said, got)
+		}
+	}
 }
 
 // FuzzSetOnTheScreen does what somebody can do to a set, in any order and with
@@ -456,4 +465,47 @@ func everythingWrong(set *state.Set, wrong state.Wrong) string {
 		out = append(out, "at a box that is not there: "+at)
 	}
 	return strings.Join(out, " | ")
+}
+
+// TestADamagedPartIsToldFromAWholeOne puts the same files into a set twice and
+// breaks the second ones. What stands under their names is all a person has to tell
+// the two apart by in the list of the set.
+func TestADamagedPartIsToldFromAWholeOne(t *testing.T) {
+	set := state.NewSet(t.TempDir())
+	set.Copy(set.Add("pdf"))
+	if set.Note(0) != set.Note(1) {
+		t.Fatalf("a part and its copy are told apart already, by %q and %q", set.Note(0), set.Note(1))
+	}
+	set.Put(core.TargetAddress(2, core.KeyDamage), damage.Truncate)
+	if set.Note(0) == set.Note(1) {
+		t.Errorf("both parts say %q, and the files of one are damaged", set.Note(0))
+	}
+}
+
+// TestEveryFileOfASetIsCountedByItsAnswer asks a set of three parts what a system
+// should do with its files. The look holds the first files of each part alone, and
+// the numbers have to be of all of them.
+func TestEveryFileOfASetIsCountedByItsAnswer(t *testing.T) {
+	set := state.NewSet(t.TempDir())
+	for _, id := range []string{"txt", "pdf", "png"} {
+		set.Add(id)
+	}
+	for at, value := range map[string]string{
+		core.TargetAddress(1, recipe.KeyCount): "500", core.TargetAddress(1, recipe.KeySize): "1 KB",
+		core.TargetAddress(2, recipe.KeyCount): "2", core.TargetAddress(2, core.KeyDamage): damage.Truncate,
+		core.TargetAddress(3, state.KeyWay): state.WayLimit,
+	} {
+		set.Put(at, value)
+	}
+	look, wrong := looked(t, set)
+	if wrong.Any() {
+		t.Fatalf("the set is refused: %s", wrong.Says())
+	}
+	if len(look.Rows) >= 500 {
+		t.Fatalf("the look holds %d files, so counting them would do", len(look.Rows))
+	}
+	want := map[string]int64{manifest.OutcomeAccept: 500, manifest.OutcomeReject: 2, manifest.OutcomeUnspecified: 3}
+	if got := look.Outcomes(); !maps.Equal(got, want) {
+		t.Errorf("the files are counted as %v, and there are %v", got, want)
+	}
 }
