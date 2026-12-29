@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"go/types"
 	"io/fs"
 	"path/filepath"
 	"strings"
@@ -133,32 +134,25 @@ func loadedName(call *ast.CallExpr) string {
 	return strings.Trim(lit.Value, `"`)
 }
 
-// The text catalogue is loaded from exactly one place.
+// The text catalogue is loaded from one place at most.
 //
 // internal/gui/text keeps the localiser in a package variable with no lock:
 // Load writes it, and say, sayf and sayN read it on every string the window
-// draws. That is safe because it happens once, in run, before the first screen
-// exists - and that is a constraint rather than a property of the code.
+// draws. That is safe while it happens once, before the first screen exists -
+// and that is a constraint rather than a property of the code. A second caller
+// makes it a write racing every read on the thread of the window.
 //
-// A second caller makes it a write racing every read on the interface thread. A
-// language switch is the obvious one and LoadBuiltIn's own comment names it as
-// its own piece of work. The race detector would not necessarily say so, because
-// fyne.Do runs on the calling goroutine under the test driver, which is exactly
-// the condition that hides threading defects in this tree.
-//
-// So the constraint is held here rather than defended with an atomic pointer
-// nothing in this build could redden - a shape this project removes rather than
-// keeps. Whoever adds the language switch meets this guard and starts from the
-// sentence on the variable. Raised by an outside review on 2026-09-05.
+// The window speaks English alone today and loads nothing. Whoever gives it its
+// languages back adds the one place here, with why it is before the first screen,
+// and starts from the sentence on the variable.
 func TestTheTextCatalogueIsLoadedFromOnePlaceOnly(t *testing.T) {
 	root := repoRoot(t)
 
 	// Where the one call is allowed to be, and why. An entry naming a file that
 	// no longer calls it is a failure below rather than a comment nobody reads.
-	allowed := map[string]string{
-		"internal/gui/run_cgo.go": "before the first screen is built, which is what makes a plain variable enough",
-	}
+	allowed := map[string]string{}
 
+	read := 0
 	found := map[string]int{}
 	err := filepath.WalkDir(filepath.Join(root, "internal"), func(path string, d fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
@@ -178,29 +172,10 @@ func TestTheTextCatalogueIsLoadedFromOnePlaceOnly(t *testing.T) {
 			return nil
 		}
 
-		fset := token.NewFileSet()
-		file, perr := parser.ParseFile(fset, path, nil, 0)
-		if perr != nil {
-			return perr
+		read++
+		if n := loadsOfTheCatalogue(parsedFile(t, path)); n > 0 {
+			found[rel] = n
 		}
-		ast.Inspect(file, func(n ast.Node) bool {
-			call, ok := n.(*ast.CallExpr)
-			if !ok {
-				return true
-			}
-			sel, ok := call.Fun.(*ast.SelectorExpr)
-			if !ok {
-				return true
-			}
-			pkg, ok := sel.X.(*ast.Ident)
-			if !ok || pkg.Name != "text" {
-				return true
-			}
-			if sel.Sel.Name == "Load" || sel.Sel.Name == "LoadBuiltIn" {
-				found[rel]++
-			}
-			return true
-		})
 		return nil
 	})
 	if err != nil {
@@ -219,16 +194,31 @@ func TestTheTextCatalogueIsLoadedFromOnePlaceOnly(t *testing.T) {
 				"see the comment on it.", rel)
 		}
 	}
-	if total != 1 {
-		t.Errorf("the text catalogue is loaded %d times and it has to be loaded exactly once: %v.\n"+
+	if total > 1 {
+		t.Errorf("the text catalogue is loaded %d times and it may be loaded once: %v.\n"+
 			"Once is what makes a variable with no lock enough.", total, found)
 	}
-	for rel, why := range allowed {
-		if found[rel] == 0 {
-			t.Errorf("%s is listed as the one place that loads the text catalogue (%s) and it does "+
-				"not load it.\nDelete the entry, or move it to wherever the call went - a standing "+
-				"exception for code that has gone quietly covers the next thing that lands there.",
-				rel, why)
-		}
+
+	// The canary, because nothing loads it today: the reader has to see a call.
+	planted, err := parser.ParseFile(token.NewFileSet(), "planted.go", "package p\nfunc f() { _ = text.LoadBuiltIn(\"pl\"); text.Load(a, b) }\n", 0)
+	if err != nil {
+		t.Fatal(err)
 	}
+	if n := loadsOfTheCatalogue(planted); n != 2 || read < 100 {
+		t.Fatalf("%d of 2 planted loads were seen and %d file(s) were read, so this guard asks nothing", n, read)
+	}
+}
+
+// loadsOfTheCatalogue counts the calls in a file that load the words of the window.
+func loadsOfTheCatalogue(file *ast.File) (n int) {
+	ast.Inspect(file, func(node ast.Node) bool {
+		if call, ok := node.(*ast.CallExpr); ok {
+			switch types.ExprString(call.Fun) {
+			case "text.Load", "text.LoadBuiltIn":
+				n++
+			}
+		}
+		return true
+	})
+	return n
 }

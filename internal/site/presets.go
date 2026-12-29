@@ -200,7 +200,7 @@ type SettingRow struct {
 // two backticks, a backtick without a partner kept as it is. Split here rather
 // than through core.Pieces because this package imports nothing of ours (the
 // layer table in internal/guard/layers_test.go), and
-// TestEveryValueToTypeIsShownAsAValue holds every published value to the
+// TestThePagesOfPresetsShowAValueToTypeAsAValue holds every published value to the
 // values core.Literals reads out of the same words.
 func withCode(s string) template.HTML {
 	parts := strings.Split(s, "`")

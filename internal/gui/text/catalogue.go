@@ -33,26 +33,10 @@ import (
 //go:embed locale
 var builtIn embed.FS
 
-// The library rather than the toolkit's wrapper around the same library, and
-// the reason is measured rather than architectural.
-//
-// fyne.io/fyne/v2/lang offers exactly this and is already linked into the window
-// binary, so it was the obvious choice and was built first. Then it was run on
-// this machine, which is set to pl-PL: the toolkit ships its own Polish, so
-// Polish is a language it KNOWS, and every message of ours missing from it was
-// written to the log as "Translation failure". Measured on 2026-08-25 -
-// thirty three lines from building ONE screen, and English on the screen the
-// whole time. A fallback that is loud is not a fallback, and this project has
-// already written down what a warning nobody can act on does: it teaches people
-// to ignore the log.
-//
 // go-i18n answers a missing message with the default it was handed and says
-// nothing, which is the behaviour a fallback has to have. It is not a new
-// module either - the toolkit requires it, so it was already in the graph and
-// already in the window binary. This build pins the version the toolkit
-// resolved rather than the newest, because moving it would move a dependency of
-// the toolkit and that is a question about byte stability rather than about
-// translations. See docs/STACK.md.
+// nothing, which is what a fallback has to do: a sentence nobody has translated
+// yet is shown in English, and no log fills with warnings nobody can act on.
+//
 // WRITTEN ONCE, BEFORE ANY SCREEN EXISTS, AND NEVER AGAIN. That is what makes a
 // plain variable enough here, and it is a constraint rather than an accident:
 // Load writes it, say, sayf and sayN read it on every string the window draws,
@@ -62,9 +46,8 @@ var builtIn embed.FS
 // built, and a guard holds it there. The moment something calls Load a second
 // time - a language switch is the obvious one, and LoadBuiltIn's own comment
 // names it as its own piece of work - this becomes a write racing every read on
-// the interface thread. The race detector will not necessarily say so either,
-// because fyne.Do runs on the calling goroutine under the test driver, which is
-// exactly the condition that hides threading defects in this tree.
+// the interface thread, and the race detector sees that only where a guard happens
+// to do both at once.
 //
 // An atomic pointer would make the write safe and would be a defence nothing in
 // this build can redden, which is a shape this project takes out rather than
@@ -275,33 +258,6 @@ func carries(bundle *i18n.Bundle, asked string) bool {
 		}
 	}
 	return false
-}
-
-// ToolkitFolder is where the words of the graphics toolkit are kept, inside
-// the folder of the window's catalogue. Never loaded into the window's own
-// catalogue - they are the toolkit's, and are handed to it.
-const ToolkitFolder = "toolkit"
-
-// ToolkitWords is the toolkit's words in the language this window speaks, as a
-// catalogue file the toolkit reads: the language's own file, the English one
-// for a language that has none, and the English disguised in Pseudo.
-func ToolkitWords() ([]byte, error) {
-	raw, err := fs.ReadFile(builtIn, path.Join("locale", ToolkitFolder, Speaking()+".json"))
-	if err != nil {
-		raw, err = fs.ReadFile(builtIn, path.Join("locale", ToolkitFolder, English+".json"))
-	}
-	if err != nil || !pseudo {
-		return raw, err
-	}
-	var entries map[string]map[string]string
-	if err := json.Unmarshal(raw, &entries); err != nil {
-		return nil, err
-	}
-	disguised := map[string]map[string]string{}
-	for key, entry := range entries {
-		disguised[key] = map[string]string{"other": pseudoOf(entry["other"])}
-	}
-	return json.Marshal(disguised)
 }
 
 // LoadBuiltIn is Load over the catalogue compiled into this program.

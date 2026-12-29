@@ -175,17 +175,13 @@ var layer = map[string]int{
 	// The server for AI assistants, a surface like the two around it. The
 	// command line starts it, and it writes commands as text the way the window
 	// does. Both edges are in the list below.
-	"internal/mcp":           5,
-	"internal/gui":           5,
-	"internal/gui/parts":     5,
-	"internal/gui/icon":      5,
-	"internal/gui/font":      5,
-	"internal/gui/catalogue": 5,
-	"internal/gui/chooser":   5,
-	"internal/gui/text":      5,
-	"internal/gui/window":    5,
+	"internal/mcp":         5,
+	"internal/gui/icon":    5,
+	"internal/gui/font":    5,
+	"internal/gui/chooser": 5,
+	"internal/gui/text":    5,
 	// What a surface with a screen shows, as data: the settings of a set, the
-	// words, the runs and their results. It knows no toolkit, so the window and
+	// words, the runs and their results. It draws nothing, so the window and
 	// the screen for a terminal show one thing and each draws it its own way
 	// (docs/GUI-PROJEKT-2026-12-28.md section 4). On the surface layer because it
 	// speaks the window's language, which internal/gui/text holds.
@@ -376,25 +372,15 @@ var sameLayerAllowed = map[string][]string{
 	// be good.
 	"internal/recipe": {"internal/damage"},
 
-	// The window is composed of parts and the parts know nothing about
-	// windows. That direction is what lets a part be rendered on its own,
-	// which is where the golden images sit - an image of a whole screen
-	// changes with every layout change and stops being looked at.
-	"internal/gui/window": {"internal/gui/parts", "internal/gui/text", "internal/commandline", "internal/front/setting", "internal/front/state", "internal/front/jobs", "internal/front/command"},
-	// The sentences the window shows. It imports nothing of ours - a text
-	// package that reached for the engine to word a message would put half a
-	// message here and half where the engine says it, which is how two
-	// wordings for one thing start.
-	// And the typeface, since 2026-09-15: bytes of a font and nothing else,
-	// which the theme in parts hands to the toolkit.
-	"internal/gui/parts": {"internal/gui/text", "internal/gui/font", "internal/front/setting"},
-	// What the settings say about themselves is shared with the window that
-	// comes after this one, so the controls ask it rather than hold it.
+	// The sentences the window shows import nothing of ours: a text package that
+	// reached for the engine to word a message would put half a message here and
+	// half where the engine says it, which is how two wordings for one thing
+	// start. What the settings say about themselves asks them.
 	"internal/front/setting": {"internal/gui/text"},
 	"internal/front/results": {"internal/front/catalog", "internal/front/jobs", "internal/front/state", "internal/front/words", "internal/gui/text"},
 	"internal/front/state":   {"internal/front/catalog", "internal/front/page", "internal/front/setting", "internal/front/words", "internal/gui/text"},
 	"internal/front/command": {"internal/commandline", "internal/front/state", "internal/gui/text"},
-	// The new window. A part knows the fields and formats it draws and nothing
+	// The window. A part knows the fields and formats it draws and nothing
 	// of what they are for, the window of the system knows only the surface it
 	// shows, and a screen is the one place that knows both the state and the
 	// parts.
@@ -404,34 +390,13 @@ var sameLayerAllowed = map[string][]string{
 	"internal/gui/screens": {"internal/front/catalog", "internal/front/command", "internal/front/jobs", "internal/front/page", "internal/front/results",
 		"internal/front/state", "internal/front/words", "internal/gui/icon", "internal/gui/kit", "internal/gui/text"},
 	"internal/gui/app": {"internal/front/state", "internal/gui/host", "internal/gui/icon", "internal/gui/kit", "internal/gui/screens", "internal/gui/text"},
-	// And the package that opens a real window reaches all three. It is the
-	// only one that touches the toolkit's app package, so it is the only one
-	// that needs a C compiler.
-	//
-	// The text package joined that list on 2026-08-13, when the two sentences
-	// this package says were moved into it: the title on the window itself, and
-	// what the build without C support prints instead of opening one. They had
-	// been literals here since there was a window, and no guard could see them
-	// - the one that watches for words outside the text package worked from a
-	// list of the calls that show text, and nobody had put the toolkit's
-	// NewWindow on it. The rule is the other way round now.
-	//
-	// The chooser of the system joined it on 2026-12-14: the package that
-	// opens the real window is the one that knows which window a chooser
-	// stands over, and the chooser knows nothing of ours, so a guard can ask
-	// it without a window (docs/SYSTEM-CHOOSER-2026-12-14.md).
-	"internal/gui": {"internal/gui/window", "internal/gui/parts", "internal/gui/text", "internal/gui/icon", "internal/gui/catalogue", "internal/gui/chooser"},
-	// The catalogue draws the parts and nothing else of ours: it is a screen
-	// for whoever builds the window, and a screen that reached the engine
-	// would be a fifth work screen.
-	"internal/gui/catalogue": {"internal/gui/parts"},
 }
 
 // Edges that a plain layer number would allow but that must never exist.
 var denied = map[string][]string{
-	// Importing the window would pull in the graphics toolkit and with it
-	// CGO, and the command line binary would stop cross compiling.
-	"cmd/tfg": {"internal/gui"},
+	// Importing the window would pull in the library that draws it, and with it
+	// a network package the command line promises not to carry.
+	"cmd/tfg": {"internal/gui/app"},
 }
 
 // testOnly packages sit outside the ladder. Only tests import them.

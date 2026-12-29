@@ -18,9 +18,6 @@ import (
 	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/cli"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool/checksum"
 )
@@ -459,95 +456,6 @@ func TestAStoppedWriteLeavesNothing(t *testing.T) {
 		if e.Name() != "big.bin" && e.Name() != "small.txt" {
 			t.Errorf("a stopped run left %s in the folder", e.Name())
 		}
-	}
-}
-
-// TestTheToolsTabWritesAndChecksAFolder runs both folder tools from the
-// screen, through the pickers a person uses: the folder picker for the folder
-// and the file picker for the checksum file, each asked, each answer landing
-// in its box. Then the screen has to say what the command line says.
-func TestTheToolsTabWritesAndChecksAFolder(t *testing.T) {
-	dir := folderOf(t, map[string]string{"a.txt": "abc", "sub/b.txt": "b"})
-	host := newFakeHost(t)
-	host.picked = dir
-	window.Open(host)
-	screen := selectTab(t, host.content, text.TabTools())
-	menu := chooserUnder(t, screen, text.FieldTool())
-
-	write, _ := tool.Get(checksum.WriteID)
-	menu.SetSelected(text.ToolChoice(write.ID, write.Question))
-	pressNamed(t, screen, text.ButtonChoose())
-	if host.asked == 0 {
-		t.Fatal("the browse button of checksum-write asked nobody for a folder")
-	}
-	if got := entryUnder(t, screen, text.SettingLabel(checksum.InputFolder)).Text; got != dir {
-		t.Fatalf("%s was chosen and the box holds %q", dir, got)
-	}
-	pressNamed(t, screen, text.ButtonRunTool())
-	host.waitForWork()
-	sums := filepath.Join(dir, "SHA256SUMS")
-	if _, err := os.Stat(sums); err != nil {
-		t.Fatalf("Run on checksum-write wrote no checksum file: %v\nThe screen says:\n%s", err, allText(screen))
-	}
-	if words := allText(screen); !strings.Contains(words, text.ToolNote(write.ID, "written", write.NoteSays("written"))) {
-		t.Errorf("the screen does not say the file was written. It says:\n%s", words)
-	}
-
-	check, _ := tool.Get(checksum.CheckID)
-	menu.SetSelected(text.ToolChoice(check.ID, check.Question))
-	host.pickedFile = sums
-	pressNamed(t, screen, text.ButtonChoose())
-	pressNamed(t, screen, text.ButtonRunTool())
-	host.waitForWork()
-	if words := allText(screen); !strings.Contains(words, text.ToolListMatches("SHA256SUMS")) {
-		t.Errorf("the folder is what its checksum file says and the screen does not say so. It says:\n%s", words)
-	}
-	if err := os.WriteFile(filepath.Join(dir, "a.txt"), []byte("changed"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	pressNamed(t, screen, text.ButtonRunTool())
-	host.waitForWork()
-	if words := allText(screen); !strings.Contains(words, text.ToolListDoesNotMatch("SHA256SUMS")) || !strings.Contains(words, "a.txt") {
-		t.Errorf("a.txt changed and the screen does not say which file does not match. It says:\n%s", words)
-	}
-}
-
-// TestTheToolsTabCutsALongListShort checks a checksum file listing more
-// missing files than the screen draws, and holds the screen to drawing the
-// first NoteItemsShown and saying how many more there are - a folder that
-// moved lists every one of its files as missing, and a hundred thousand
-// lines drawn on a canvas is a window that stops answering.
-func TestTheToolsTabCutsALongListShort(t *testing.T) {
-	dir := t.TempDir()
-	var body strings.Builder
-	listed := 25
-	for i := 1; i <= listed; i++ {
-		body.WriteString(fmt.Sprintf("%s  missing-%02d.txt\n", abcSHA256, i))
-	}
-	sums := filepath.Join(dir, "SHA256SUMS")
-	if err := os.WriteFile(sums, []byte(body.String()), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	host := newFakeHost(t)
-	host.pickedFile = sums
-	window.Open(host)
-	screen := selectTab(t, host.content, text.TabTools())
-	check, _ := tool.Get(checksum.CheckID)
-	chooserUnder(t, screen, text.FieldTool()).SetSelected(text.ToolChoice(check.ID, check.Question))
-	pressNamed(t, screen, text.ButtonChoose())
-	pressNamed(t, screen, text.ButtonRunTool())
-	host.waitForWork()
-
-	words := allText(screen)
-	shown := parts.NoteItemsShown
-	if !strings.Contains(words, fmt.Sprintf("missing-%02d.txt", shown)) {
-		t.Fatalf("the screen does not show the first %d missing files at all, so this guard read a screen that is not the result. It says:\n%s", shown, words)
-	}
-	if strings.Contains(words, fmt.Sprintf("missing-%02d.txt", shown+1)) {
-		t.Errorf("the screen draws more than %d items of one note", shown)
-	}
-	if want := text.ToolMoreItems(listed-shown, check.ID); !strings.Contains(words, want) {
-		t.Errorf("the screen cut the list short without saying %q. It says:\n%s", want, words)
 	}
 }
 

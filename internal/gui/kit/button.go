@@ -121,11 +121,19 @@ type Press struct {
 // Button is a button with a word on it.
 func Button(p Press) Element { return Element{withTip(ui.HoverTop, bareButton(p), p.Tip, p.Keys)} }
 
-// finger is the button that is held down now, and what waits until it is let go.
+// finger is the button that is held down now and since when, and what waits until it is
+// let go.
 var finger = struct {
 	on    *ui.Widget
+	since time.Time
 	waits map[*Slot]bool
 }{waits: map[*Slot]bool{}}
+
+// longPress is how long a part of the window waits for a finger, counted from the press.
+// A system can take a press away and tell nobody, and then no finger ever goes up. The
+// price is a button that somebody really holds longer than this, in a part that is to
+// change meanwhile: it is built again under the finger, and letting go does nothing.
+const longPress = 10 * time.Second
 
 // pressed is what every button of the window is made of. The toolkit does what a button
 // is for when the finger goes up over the very widget it went down on, so a part of the
@@ -135,7 +143,7 @@ func pressed(word string, look ui.Variant, do func()) ui.Element {
 	e.Widget.OnPointer = func(p ui.PointerEvent) bool {
 		switch p.Phase {
 		case ui.PointerPress:
-			finger.on = e.Widget
+			finger.on, finger.since = e.Widget, time.Now()
 		case ui.PointerRelease, ui.PointerCancel:
 			fingerUp()
 		case ui.PointerMove:

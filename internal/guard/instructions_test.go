@@ -12,7 +12,6 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/cli"
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
@@ -325,37 +324,6 @@ func TestCleanupLeavesInstructionsNotNamedAfterItsManifest(t *testing.T) {
 	}
 }
 
-// The window says instructions it could not write the way the command line
-// does - the path with a character nobody can see written as its escape, in
-// the name and in the system's own sentence, which carries the path again.
-func TestTheWindowSaysInstructionsItCouldNotWriteWithTheEscape(t *testing.T) {
-	out := filepath.Join(t.TempDir(), "out"+rightToLeft+"dir")
-	blocker := core.SiblingPath(filepath.Join(out, instructionsName), core.WritingMarker)
-	if err := os.MkdirAll(blocker, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	host, content := presetScreen(t)
-	choosePreset(t, content, "tabular-import")
-	fill(t, content, text.FieldOutputDir(), out)
-	press(t, content, text.ButtonGenerate())
-	waitForManifest(t, host, out)
-	join(host)
-
-	// The box itself holds what was typed, raw, which is right for a box - and
-	// it is the only place the raw path may stand. Taken out once rather than
-	// everywhere: the message carries the path too, and taking every copy out
-	// would take out exactly the raw one this guard is looking for.
-	said := everythingSaid(content)
-	if n := strings.Count(said, out); n != 1 {
-		t.Errorf("the output directory stands raw %d times on the screen, and only its own box may hold it:\n%s", n, said)
-	}
-	said = strings.Replace(said, out, "", 1)
-	if !strings.Contains(said, "instructions could not be saved") {
-		t.Fatalf("the window did not say the instructions were not written, so this guard checked nothing:\n%s", said)
-	}
-	saysNothingUnseen(t, "the window's line about instructions it could not write", said)
-}
-
 // purposeRun generates one file with a purpose and gives the output
 // directory, the manifest and the instructions beside it.
 func purposeRun(t *testing.T) (out, mf, instructions string) {
@@ -500,29 +468,6 @@ func TestInstructionsThatCannotBeWrittenAreSaidAndNotPretended(t *testing.T) {
 	}
 	if got := recordedInstructions(t, out); got != "" {
 		t.Errorf("the manifest names instructions %q that were never written", got)
-	}
-}
-
-// The preset screen offers the instructions its run wrote, and opens that file.
-func TestTheWindowOpensTheInstructionsItsRunWrote(t *testing.T) {
-	dir := t.TempDir()
-	host, content := presetScreen(t)
-	choosePreset(t, content, "filename-handling")
-	fill(t, content, text.FieldOutputDir(), dir)
-	if shownButton(content, text.ButtonOpenInstructions()) != nil {
-		t.Fatal("the button is on the screen before anything was written")
-	}
-	press(t, content, text.ButtonGenerate())
-	waitForManifest(t, host, dir)
-	join(host)
-
-	button := shownButton(content, text.ButtonOpenInstructions())
-	if button == nil {
-		t.Fatal("the run wrote instructions and the window offers no way to open them")
-	}
-	button.OnTapped()
-	if want := filepath.Join(dir, instructionsName); host.file != want || host.fileCount != 1 {
-		t.Errorf("the button opened %q (%d times), and the instructions are %q", host.file, host.fileCount, want)
 	}
 }
 

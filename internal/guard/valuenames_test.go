@@ -4,15 +4,9 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
-	"strings"
 	"testing"
 
-	"fyne.io/fyne/v2/test"
-
-	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
-	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 )
 
 // A list shows its values by names in the language of the window, and English
@@ -43,60 +37,6 @@ func TestEveryNameWrittenByHandBelongsToADeclaredValue(t *testing.T) {
 	// The canary: a name for a value nothing declares has to be found.
 	if len(namesLeftBehind([]text.NamedChoice{{Of: "content", Value: "no-such-value"}}, declared)) == 0 {
 		t.Error("canary: a name for a value nothing declares was taken")
-	}
-}
-
-// TestTheEnglishWindowShowsAListValueByItsName asks the English window, not
-// the catalogue: registry/en.json is written from the names, so a window that
-// stopped asking for them would leave every guard reading the file green.
-//
-// Every value of every list is asked of the function each list and sentence
-// draws through, and one value is read off the screen twice - in the closed
-// menu, and in the line a folded section of settings says about itself.
-func TestTheEnglishWindowShowsAListValueByItsName(t *testing.T) {
-	if got := text.AllowedWholeNumber(); got != "whole number" {
-		t.Fatalf("this process speaks another language (%q), so nothing here is English to ask", got)
-	}
-	english := registryFiles(t)[text.English]
-	asked := 0
-	for _, l := range declaredLists() {
-		for _, v := range l.values {
-			want := english[text.ChoiceKey(l.setting, v)]["other"]
-			if got := text.ChoiceName(l.setting, v); got != want {
-				t.Errorf("%s %s: the window calls %s %q and registry/en.json %q", l.owner, l.setting, v, got, want)
-			}
-			asked++
-		}
-	}
-	if asked < 200 {
-		t.Fatalf("asked about %d value(s), so the lists were not read", asked)
-	}
-
-	wav, err := format.Get("wav")
-	if err != nil {
-		t.Fatal(err)
-	}
-	screen := window.NewGenerate(newFakeHost(t))
-	chooserIn(t, screen.Fields(), engine.SettingFormat).SetSelected(wav.ID)
-	settings := text.SettingsFor(wav.ID)
-	openFold(t, screen.Object(), "", settings)
-	content := chooserIn(t, screen.Fields(), "content")
-	test.NewTempWindow(t, content)
-	content.SetSelected("sweep")
-	name := text.ChoiceName("content", "sweep")
-	if name == "sweep" {
-		t.Fatal("sweep is named as it is written, so nothing here tells a name from a value")
-	}
-	if shown := wordsInTheBox(t, content).Text; shown != name {
-		t.Errorf("the menu of what a wav sounds like shows %q for sweep, where its name is %q", shown, name)
-	}
-	if content.Selected != "sweep" {
-		t.Errorf("the menu hands back %q, and a recipe needs sweep", content.Selected)
-	}
-	foldTitled(t, screen.Object(), "", settings).Tapped(nil)
-	said := shownText(screen.Object())
-	if !strings.Contains(said, name) || valueWord("sweep").MatchString(said) {
-		t.Errorf("the folded settings of a wav do not say %q for sweep:\n%s", name, said)
 	}
 }
 

@@ -14,13 +14,13 @@ import (
 //
 // Planning is the wrong tool for a number that changes on every keystroke:
 // planning a picture encodes it, and two thousand PNGs cost 16 to 23 seconds
-// of it (see onPreview). The arithmetic here costs what adding a few numbers
+// of it. The arithmetic here costs what adding a few numbers
 // costs, so it can be redone every time a box changes. What it cannot know
 // it says it cannot know, rather than guessing: a size drawn from a range is
 // drawn when the run is planned, and a container sized by its contents is
 // sized when it is built.
 //
-// A type that knows nothing about the toolkit, on purpose - GUI rule 15 of
+// A type that knows nothing about what draws it, on purpose - GUI rule 15 of
 // CLAUDE.md. It can be asked without a window, and the guard that asks it
 // does exactly that.
 
@@ -33,8 +33,7 @@ type Sum struct {
 	Least, Most int64
 	// certainty says how far the two bounds can be trusted.
 	certainty certainty
-	// Formats is every format the targets name, each once, sorted - the same
-	// rule formatsOf applies to a plan, and for the same reason: the order
+	// Formats is every format the targets name, each once, sorted: the order
 	// targets were typed in is not something to show as if it meant anything.
 	Formats []string
 }
@@ -161,42 +160,4 @@ func (s Sum) Rounded() string {
 		// Every size is on the form, so the total below is the answer.
 	}
 	return text.HumanBytes(s.Least)
-}
-
-// Exactly is the summary of a plan: the sizes are drawn by now, so the two
-// bounds meet and the total is what the disk will hold.
-func Exactly(planned []engine.PlannedFile) Sum {
-	total := engine.TotalBytes(planned)
-	return Sum{
-		Files:     int64(len(planned)),
-		Least:     total,
-		Most:      total,
-		certainty: stated,
-		Formats:   formatsOf(planned),
-	}
-}
-
-// formatsOf is what kinds of file the run would produce, each named once.
-//
-// Read off the plan rather than off the screen, which is what makes it true on
-// both screens. The generate screen has the answer in a menu, and the preset
-// screen does not have it anywhere: a preset states its own targets, so the
-// only place that knows is the plan they came to. A set built in a format
-// nobody chose is exactly the thing somebody wants to catch before it is
-// written.
-//
-// Sorted, so a run of several kinds reads the same way twice. Plans keep the
-// order of the targets they came from, and that order is not something to show
-// somebody as if it meant anything.
-func formatsOf(planned []engine.PlannedFile) []string {
-	seen := map[string]bool{}
-	var out []string
-	for _, p := range planned {
-		if id := p.Desc.ID; id != "" && !seen[id] {
-			seen[id] = true
-			out = append(out, id)
-		}
-	}
-	sort.Strings(out)
-	return out
 }

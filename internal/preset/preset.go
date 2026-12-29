@@ -69,7 +69,7 @@ type Preset struct {
 	// preset of unusual file names would have made text files from the command
 	// line and PDFs from the window - one preset, two sets (D1). Expand applies
 	// the default itself, and
-	// TestEveryFlagAPresetReadsDefaultsToOneValueOnBothSurfaces holds the two
+	// TestAFlagAPresetReadsStandsInWithTheValueItDeclares holds the two
 	// together.
 	ReadDefaults map[string]string
 

@@ -41,7 +41,8 @@ be about it writing something other than what it was asked to.
 **It makes no network connections of any kind.** No telemetry, no update check, no
 cloud client, nothing downloaded while it runs. Measured rather than promised: the
 command line binary does not link a network package at all. The window binary links
-one because the graphical toolkit imports it, and nothing in this project calls it -
+one because the library that draws the window imports it, and nothing in this project
+calls it -
 a guard refuses a network import inside our own window code, and the `Donate` button
 hands a link to your browser rather than fetching anything.
 
@@ -73,16 +74,15 @@ its attestation: `gh attestation verify <file> --repo donislawdev/TestingFilesGe
 files as published, after signing, so it fits every download. The build provenance
 fits only the unsigned Linux ones, because signing changes the bytes it describes.
 
-**The Windows window archive carries one thing this project did not write:** a
-software OpenGL renderer, two files of Mesa llvmpipe in an `opengl` folder next to
-the program, for machines whose graphics driver offers no OpenGL 2.1. The release
-workflow downloads them from a pinned release of the project that builds them,
-checks the archive's SHA-256 and each file's own before unpacking anything, and
-signs both files with the same certificate as the program. The sums they were
-reviewed at are in `THIRD-PARTY-NOTICES.md`. The program loads them only by their
-absolute path under its own directory, and only in two cases: after the driver has
-refused, or when asked with `--software-gl`. Never by name from the search path,
-and never otherwise.
+**Up to version 1.0.0 the Windows window archive carries one thing this project did
+not write:** a software OpenGL renderer, two files of Mesa llvmpipe in an `opengl`
+folder next to the program, for machines whose graphics driver offers no OpenGL 2.1.
+Both files are signed with the same certificate as the program, and the sums they were
+reviewed at are in the `THIRD-PARTY-NOTICES.md` of that archive. The program loads them
+only by their absolute path under its own directory, and only in two cases: after the
+driver has refused, or when asked with `--software-gl`. Never by name from the search
+path, and never otherwise. Later versions draw their window without them and carry no
+such files.
 
 ### In scope
 

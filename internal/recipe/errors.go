@@ -84,7 +84,7 @@ func (p Problem) Error() string { return p.String() }
 // by.
 //
 // The window places a refusal by asking whether it implements this - see
-// runner.refuse in internal/gui/window - and the engine, the format registry
+// internal/front/state - and the engine, the format registry
 // and the preset package all answer it already. Answering it here means a
 // refused recipe is placed the same way as everything else rather than by a
 // branch that knows what a recipe problem is.

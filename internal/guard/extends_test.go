@@ -12,8 +12,6 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/cli"
 	_ "github.com/donislawdev/TestingFilesGenerator/internal/format/all"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
@@ -166,128 +164,6 @@ func TestARecipeBuildingOnAPresetGivesTheBytesOfTheEjectedOneWithItsTargetsAppen
 	}
 }
 
-// The batch screen, with the switch on, produces the bytes the file produces.
-//
-// The window is the third road to the same run, and it is pressed rather
-// than looked at: the switch is turned on, the limit typed, the format
-// chosen, one batch filled in, Generate pressed, and the manifest read back
-// and compared with the one the command line wrote from the equivalent file.
-// A screen that drew the section and dropped the choice on the way to the
-// engine would produce seven files fewer and a different record.
-func TestARecipeBuiltOnAPresetFromTheWindowGivesTheBytesTheFileGives(t *testing.T) {
-	root := t.TempDir()
-	fromWindow := filepath.Join(root, "window")
-	fromFile := filepath.Join(root, "file")
-
-	host := newFakeHost(t)
-	screen := window.NewRecipe(host)
-	content := screen.Object()
-	t.Cleanup(func() { join(host) })
-
-	// Turned on through the control itself, which fires the same change a
-	// press does and rebuilds the form with the preset's fields on it.
-	switchOn := checkNamed(content, text.FieldBuildOnPreset())
-	if switchOn == nil {
-		t.Fatal("there is no switch to build on a preset on the batch screen")
-	}
-	switchOn.SetChecked(true)
-	// Named rather than left to the section's opening choice, which is the
-	// first preset in order and moved the day one sorting earlier arrived.
-	//
-	// Reached through the tree rather than through the registry, because the
-	// control registered at "extends" is the menu inside its width wrapper.
-	// The fields are taken AFTER the choice, because choosing rebuilds them.
-	chooserUnder(t, content, text.FieldBasePreset()).SetSelected("size-boundaries")
-	fields := screen.Fields()
-	setBox(t, fields, recipe.KeyWith+".limit", "4mb")
-	chooserIn(t, fields, recipe.KeyWith+".format").SetSelected("txt")
-	setBox(t, fields, recipe.TargetAddress(1, recipe.KeyID), "mine")
-	chooserIn(t, fields, recipe.TargetAddress(1, recipe.KeyFormat)).SetSelected("txt")
-	setBox(t, fields, recipe.TargetAddress(1, recipe.KeySize), "100")
-	setBox(t, fields, recipe.KeySeed, "7")
-	entryUnder(t, content, text.FieldOutputDir()).SetText(fromWindow)
-	press(t, content, text.ButtonGenerate())
-	join(host)
-
-	// No defaults section: the label switch on this screen starts on, as a
-	// recipe file with no such section has it. It started off until
-	// 2026-09-22, and this guard was what showed it - every byte differed
-	// between the two roads for a reason that was not this section's (O231).
-	file := filepath.Join(root, "same.yaml")
-	if err := os.WriteFile(file, []byte(
-		"version: 1\nseed: 7\nextends: preset:size-boundaries\nwith:\n  limit: 4mb\n  format: txt\n"+
-			"targets:\n  - id: mine\n    format: txt\n    count: 1\n    size: 100\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	b := runAndReadManifest(t, fromFile, []string{"generate", file, "--out", fromFile})
-	a := wholeManifest(t, filepath.Join(fromWindow, "manifest.json"))
-
-	if a.Run.Preset == nil || a.Run.Preset.ID != "size-boundaries" {
-		t.Fatalf("the window recorded run.preset %+v, so the switch never reached the recipe", a.Run.Preset)
-	}
-	if got := strings.Join(a.Run.Preset.Defaulted, ","); got != "spread" {
-		t.Errorf("the window recorded defaulted %q, and only spread was left alone", got)
-	}
-	if len(a.Files) != len(b.Files) || len(a.Files) != 8 {
-		t.Fatalf("the window wrote %d files and the file %d, and both describe eight", len(a.Files), len(b.Files))
-	}
-	for i := range a.Files {
-		if a.Files[i].Path != b.Files[i].Path || a.Files[i].Hashes.SHA256 != b.Files[i].Hashes.SHA256 {
-			t.Errorf("file %d: the window wrote %s %s and the file %s %s", i,
-				a.Files[i].Path, a.Files[i].Hashes.SHA256, b.Files[i].Path, b.Files[i].Hashes.SHA256)
-		}
-	}
-}
-
-// The batch screen can run a preset's set alone: the switch on, the only
-// batch removed, and Generate pressed.
-//
-// A recipe of extends and nothing else is legal - it is a preset run kept in
-// a repository - and the screen could not produce one until an outside
-// review of #119 said so: the last batch had no Remove button. Pressed
-// rather than looked at, and the manifest read back: seven files, all the
-// preset's, and the preset recorded. Then the switch goes off again and a
-// batch is back, because a form with nothing on it can produce nothing.
-func TestTheBatchScreenCanRunAPresetsSetAlone(t *testing.T) {
-	dir := t.TempDir()
-	host := newFakeHost(t)
-	screen := window.NewRecipe(host)
-	content := screen.Object()
-	t.Cleanup(func() { join(host) })
-
-	if buttonNamed(content, text.ButtonRemoveBatch()) != nil {
-		t.Fatal("the only batch offers Remove before the switch is on, and a screen with nothing on it can produce nothing")
-	}
-	switchOn := checkNamed(content, text.FieldBuildOnPreset())
-	switchOn.SetChecked(true)
-	press(t, content, text.ButtonRemoveBatch())
-	if screen.FirstField() != switchOn {
-		t.Error("with no batch left, the keyboard does not start at the switch")
-	}
-
-	// Named rather than left to the section's opening choice. See above.
-	chooserUnder(t, content, text.FieldBasePreset()).SetSelected("size-boundaries")
-	fields := screen.Fields()
-	setBox(t, fields, recipe.KeyWith+".limit", "4mb")
-	chooserIn(t, fields, recipe.KeyWith+".format").SetSelected("txt")
-	entryUnder(t, content, text.FieldOutputDir()).SetText(dir)
-	press(t, content, text.ButtonGenerate())
-	join(host)
-
-	m := wholeManifest(t, filepath.Join(dir, "manifest.json"))
-	if len(m.Files) != 7 {
-		t.Fatalf("the window wrote %d files, and the preset's set alone is seven", len(m.Files))
-	}
-	if m.Run.Preset == nil || m.Run.Preset.ID != "size-boundaries" {
-		t.Errorf("the manifest records run.preset %+v", m.Run.Preset)
-	}
-
-	switchOn.SetChecked(false)
-	if screen.FirstField() == switchOn {
-		t.Error("with the switch off and no batch, the screen has nothing to produce and no batch came back")
-	}
-}
-
 // Every refusal about the preset side of a recipe names the line it is about.
 //
 // A screen marks a box by the address a refusal carries and the command line
@@ -352,10 +228,10 @@ func TestEveryRefusalAboutThePresetSideOfARecipeNamesItsLine(t *testing.T) {
 //
 // recipe.Parse cannot expand a preset and refuses a file that names one, so
 // a surface reading a file through it would turn away every recipe built on
-// a preset with a sentence about a reader. The three places that read
-// expansions rather than files - the budget of a preset, a --preset run, and
-// the preset screen - are named by file, and everything else in cli, gui and
-// mcp, and in what they describe a preset with, has to go through
+// a preset with a sentence about a reader. The two places that read
+// expansions rather than files - the budget of a preset and a --preset run -
+// are named by file, and everything else in cli, front, gui and mcp, and in
+// what they describe a preset with, has to go through
 // preset.ReadRecipe. Read from the source, the way the layer guard reads
 // imports.
 func TestEveryRecipeFileIsReadThroughTheDoorThatKnowsPresets(t *testing.T) {
@@ -363,12 +239,11 @@ func TestEveryRecipeFileIsReadThroughTheDoorThatKnowsPresets(t *testing.T) {
 	// The files that parse an EXPANSION, which has no extends by the rule
 	// above, and so may use Parse.
 	allowed := map[string]bool{
-		filepath.Join("internal", "cli", "preset.go"):           true,
-		filepath.Join("internal", "gui", "window", "preset.go"): true,
-		filepath.Join("internal", "describe", "preset.go"):      true,
+		filepath.Join("internal", "cli", "preset.go"):      true,
+		filepath.Join("internal", "describe", "preset.go"): true,
 	}
 	seen := 0
-	for _, dir := range []string{"internal/cli", "internal/gui", "internal/mcp", "internal/describe"} {
+	for _, dir := range []string{"internal/cli", "internal/front", "internal/gui", "internal/mcp", "internal/describe"} {
 		err := filepath.Walk(filepath.Join(root, dir), func(path string, info os.FileInfo, err error) error {
 			if err != nil || info.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
 				return err
@@ -395,10 +270,10 @@ func TestEveryRecipeFileIsReadThroughTheDoorThatKnowsPresets(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	// The three allowed call sites are read today. A walk that found none
+	// The two allowed call sites are read today. A walk that found none
 	// would have stopped seeing the call rather than proved the rule.
-	if seen < 3 {
-		t.Errorf("%d calls of recipe.Parse were found in the surfaces, and there are three that parse expansions - "+
+	if seen < 2 {
+		t.Errorf("%d calls of recipe.Parse were found in the surfaces, and there are two that parse expansions - "+
 			"either they moved or the way this reads them stopped working", seen)
 	}
 }

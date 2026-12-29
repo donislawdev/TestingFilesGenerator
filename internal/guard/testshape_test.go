@@ -39,7 +39,7 @@ const (
 	crowdingTestFileLines     = 545
 	crowdingTestFunctionLines = 161
 
-	crowdedTestFiles     = 3
+	crowdedTestFiles     = 2
 	crowdedTestFunctions = 1
 )
 

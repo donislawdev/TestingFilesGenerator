@@ -50,13 +50,10 @@ read it again before a release that adds something people would look for.
 
 ## What each package has to get right
 
-**WinGet.** `ArchiveBinariesDependOnPath: true`, in both. Without it WinGet reaches
-the program through a symbolic link, and the window started that way looks for
-its software renderer next to the link rather than in the `opengl` folder beside
-the real file. With it, WinGet makes no link and puts the package's folder on
-`PATH`. The command line would work either way, but without the field its shape
-depends on the machine - a link where symbolic links are allowed, the folder on
-`PATH` where they are not. One cost of the field is not
+**WinGet.** `ArchiveBinariesDependOnPath: true`, in both. With it, WinGet puts the
+package's folder on `PATH` on every machine. Without it the shape depends on the
+machine - a symbolic link where those are allowed, the folder on `PATH` where they
+are not - and a program started through a link does not find what lies beside it. One cost of the field is not
 ours to fix. WinGet 1.29.380 left the package's folder on `PATH` after an
 uninstall, for both of these packages, in machine scope on Windows Server 2025
 and in user scope on Windows 11 - measured on 2026-09-25, the entry stays and
@@ -143,11 +140,10 @@ release in every pull request and installs it on a Windows runner.
 
 What it does, each line measured on Windows Server 2025 before it was written:
 
-- **For the machine.** `Program Files\Testing Files Generator` with both programs,
-  the software renderer in `opengl` and the three documents. The folder goes on
-  the machine's `PATH` once, at the end, and comes off at uninstall. The software
-  renderer stays one level down, because a library named `opengl32.dll` in a
-  folder on `PATH` is one other programs would load.
+- **For the machine.** `Program Files\Testing Files Generator` with both programs
+  and the three documents. The folder goes on the machine's `PATH` once, at the end,
+  and comes off at uninstall. No library ever lies in it, because one in a folder on
+  `PATH` is one other programs would load.
 - **The window in the Start menu,** started in the install folder. The window
   recognises its own folder and offers `tfg-out` in the home folder of whoever
   opened it. The shortcut cannot say that itself - Windows Installer expands a

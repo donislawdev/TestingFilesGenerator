@@ -5,18 +5,10 @@ import (
 	"fmt"
 	"maps"
 	"slices"
-	"strings"
 	"testing"
 
-	"fyne.io/fyne/v2"
-
-	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
-	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
 
 // A setting that changes a file only while another setting has some values
@@ -312,103 +304,5 @@ func TestJoiningTheConditionThatAlwaysHoldsKeepsWhatItMeans(t *testing.T) {
 	why := otlp.Properties[i].OnlyWhen.Because
 	if got := always.For(why).And(placeholder).Because; got.ID() != why.ID() {
 		t.Errorf("the reason given on the condition that always holds was lost by And: %q", got.ID())
-	}
-}
-
-// TestAPlaceholderSettingIsOnTheScreenExactlyWhileItApplies walks both
-// screens through the content of a png and asks, after each step, which rows
-// are on the screen - read off the declaration, not off a list of names - and
-// what the run is told.
-//
-// One value in the background box all the way through, and a bad one: with
-// the content on placeholder the run refuses it, which proves the refusal
-// reaches the box, and with the content on the test pattern the same value
-// has to reach nothing at all. Back on placeholder the box still holds it.
-func TestAPlaceholderSettingIsOnTheScreenExactlyWhileItApplies(t *testing.T) {
-	png, err := format.Get("png")
-	if err != nil {
-		t.Fatal(err)
-	}
-	heading := ""
-	for _, p := range png.Properties {
-		if p.Group != "" && !p.OnlyWhen.IsZero() {
-			heading = text.SettingGroup(text.FormatOwner("png"), p.Group)
-		}
-	}
-	if heading == "" {
-		t.Fatal("png declares no block of settings with a condition, so this guard asks nothing")
-	}
-
-	single := window.NewGenerate(newFakeHost(t))
-	several := window.NewRecipe(newFakeHost(t))
-	for _, s := range []struct {
-		name    string
-		object  fyne.CanvasObject
-		fields  *parts.Fields
-		format  string
-		at      func(string) string
-		settled func()
-	}{
-		{"the single batch screen", single.Object(), single.Fields(), engine.SettingFormat,
-			func(name string) string { return name }, single.Settled},
-		{"the batch screen", several.Object(), several.Fields(), recipe.TargetAddress(1, recipe.KeyFormat),
-			func(name string) string { return recipe.TargetAddress(1, core.KeyProperties+"."+name) }, several.Settled},
-	} {
-		chooserIn(t, s.fields, s.format).SetSelected("png")
-		openFold(t, s.object, "", text.SettingsFor("png"))
-		content := chooserIn(t, s.fields, s.at("content"))
-		rows := func(step, value string) {
-			t.Helper()
-			for _, p := range png.Properties {
-				want := p.Applies(png.Properties, func(name string) string {
-					if name == "content" {
-						return value
-					}
-					return ""
-				})
-				if got := s.fields.Lookup(s.at(p.Name)).Object().Visible(); got != want {
-					t.Errorf("%s, %s: the row of %s is shown=%v, where %v was due", s.name, step, p.Name, got, want)
-				}
-			}
-			// The heading stays since 2026-12-02, and with the rows hidden
-			// the line under it names them and the change that shows them
-			// (hiddenline_test.go) - a block simply gone was a block nobody
-			// knew to look for.
-			lines := strings.Split(shownText(s.object), "\n")
-			if !slices.Contains(lines, heading) {
-				t.Errorf("%s, %s: the heading %q is gone", s.name, step, heading)
-			}
-			named := namedInALine(lines, text.SettingLabel("background"))
-			if want := value != "placeholder"; named != want {
-				t.Errorf("%s, %s: a line names the hidden background=%v, where %v was due", s.name, step, named, want)
-			}
-		}
-		preview := func() string {
-			t.Helper()
-			pressNamed(t, s.object, text.ButtonPreview())
-			s.settled()
-			return anyRefusal(s.object)
-		}
-
-		rows("the format just chosen", "test")
-		content.SetSelected("placeholder")
-		rows("the content on placeholder", "placeholder")
-		setBox(t, s.fields, s.at("background"), "zzz")
-		if saidBy(t, s.fields, s.at("background")) == "" && preview() == "" {
-			t.Fatalf("%s: the background zzz on a placeholder was not refused, so nothing below can "+
-				"tell a value sent from a value kept", s.name)
-		}
-		content.SetSelected("test")
-		rows("the content back on the test pattern", "test")
-		if said := preview(); said != "" {
-			t.Errorf("%s: with the background box hidden the run was refused, so what it held was "+
-				"sent:\n%s", s.name, said)
-		}
-		content.SetSelected("placeholder")
-		rows("the content on placeholder again", "placeholder")
-		if got := boxText(t, s.fields, s.at("background")); got != "zzz" {
-			t.Errorf("%s: the background box came back holding %q - what was typed in it went with "+
-				"the row", s.name, got)
-		}
 	}
 }

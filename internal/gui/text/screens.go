@@ -151,16 +151,13 @@ func SectionLicence() string       { return say("SectionLicence", "Licence") }
 func SectionSource() string        { return say("SectionSource", "Source code") }
 func SectionSupport() string       { return say("SectionSupport", "Support") }
 
-// The three headings over what this binary carries that somebody else wrote.
+// The two headings over what this binary carries that somebody else wrote.
 //
-// They are three rather than one because the difference matters to whoever is
+// They are two rather than one because the difference matters to whoever is
 // reading: a library and a font are not the same kind of thing, they arrive
 // under different licences, and a person checking whether they may ship this
 // is asking about both. Seven fonts and ninety-seven drawings sat unnamed
 // until 2026-08-28 precisely because everything only ever counted libraries.
-// The third, since 2026-09-17, is what ships NEXT to the binary rather than
-// in it - the software renderer in the Windows archive - which no list of
-// what was compiled in could ever name.
 //
 // The values under them - names, versions, licence identifiers - are not
 // translated. They are the same in every language, and the program reads them
@@ -168,9 +165,6 @@ func SectionSupport() string       { return say("SectionSupport", "Support") }
 func SectionCarriedCode() string { return say("SectionCarriedCode", "Third party code compiled in") }
 func SectionCarriedFiles() string {
 	return say("SectionCarriedFiles", "Files compiled in that are not code")
-}
-func SectionCarriedBeside() string {
-	return say("SectionCarriedBeside", "Shipped beside the program on Windows")
 }
 
 // Field labels on the generate screen, in the order somebody fills them in.
@@ -287,8 +281,8 @@ func PresetCatchesHeading() string { return say("PresetCatchesHeading", "Typical
 // PresetCatchesItem is gone as of 2026-08-12. It put the list marker into the
 // string - "   - " in front of the words - so the marker sat on the text
 // baseline and wrapped along with it, and a wrapped item carried on underneath
-// its own marker. The marker is a column of its own now, drawn by parts.Bullets,
-// which leaves nothing here to word.
+// its own marker. The marker is a column of its own, which leaves nothing here to
+// word.
 
 // PlaceholderWorkedOut stands in a format setting the format decides for
 // itself when nobody states it. A declaration with no default means the answer
@@ -305,8 +299,7 @@ func PlaceholderNotSet() string { return say("PlaceholderNotSet", "not set") }
 // PlaceholderLeftEmpty: "default: no limit".
 func PlaceholderNoLimit() string { return say("PlaceholderNoLimit", "no limit") }
 
-// PlaceholderChooseOne stands in a menu nothing has been chosen in yet. The
-// words are the toolkit's own, which it puts in every empty menu in English.
+// PlaceholderChooseOne stands in a menu nothing has been chosen in yet.
 func PlaceholderChooseOne() string { return say("PlaceholderChooseOne", "(Select one)") }
 
 // PlaceholderFilter stands in the box at the top of an open list of formats,
@@ -378,26 +371,6 @@ func PlaceholderLeftEmpty(declared string) string {
 	return sayf("PlaceholderLeftEmpty", "default: {{.Value}}", map[string]any{"Value": declared})
 }
 
-// ChoiceLeftAlone is gone, and the reason it existed is worth keeping because
-// the colour measurement in it is still true.
-//
-// It made the first entry of a menu read "not stated - pdf", so that a default
-// nobody picked could be told apart from a value somebody chose. The toolkit
-// draws a menu's placeholder in the ordinary foreground colour - measured on
-// 2026-08-19 at RGB(230,230,230), against RGB(157,163,168) for a text box's
-// placeholder, which the toolkit does dim - so colour could not carry that
-// difference and words had to.
-//
-// What was never checked is whether anything downstream WANTED the difference.
-// Measured on 2026-08-27 at both ends: a format setting reaches the manifest
-// expanded either way, and a preset's defaulted is built from declared
-// parameters, which no menu on that screen is. Nothing read it, so five menus
-// carried a third entry that did nothing. Removed on 2026-08-27, by the owner's
-// decision, with the measurement in parts.choiceField.
-//
-// PlaceholderNotStated stays. It is a different thing: a menu with no declared
-// default, where nothing chosen really does mean nothing stated, and the
-// manifest really does record it as unspecified.
 // The damage field. A file broken on purpose is the one thing this tool makes
 // that is not well formed, so the words around it say what will happen rather
 // than what it is called.

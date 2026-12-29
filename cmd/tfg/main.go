@@ -2,8 +2,8 @@
 // should react to them.
 //
 // This binary builds without CGO on every supported system. It must never
-// import the gui package - that would pull in the graphics toolkit and end
-// cross compilation.
+// import what draws the window - that would pull in a library with a network
+// package in it, which this program promises not to carry.
 package main
 
 import (

@@ -96,9 +96,8 @@ jobs:
       #
       # --no-call-analysis=go because it cannot work here and fails loudly
       # when tried. It compiles the tree, and this tree refuses to compile
-      # without the tags in .github/build-tags and a C compiler with the
-      # headers of the window's toolkit, neither of which the scanner's image
-      # carries. Measured 2026-10-14: hundreds of compile errors in the log, and
+      # without the tags in .github/build-tags, which the scanner cannot be
+      # given. Measured 2026-10-14: hundreds of compile errors in the log, and
       # every Go advisory reported as if called anyway. Whether a vulnerable
       # function is reachable is what the govulncheck job answers.
       - name: scan the branch this merges into

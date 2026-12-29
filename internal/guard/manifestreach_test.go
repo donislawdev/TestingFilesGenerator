@@ -200,12 +200,3 @@ func runCLI(t *testing.T, args ...string) string {
 	cli.Run(context.Background(), args, &out, &errOut)
 	return out.String() + errOut.String()
 }
-
-// firstLines trims a long document down for a failure message.
-func firstLines(s string, n int) string {
-	lines := strings.Split(s, "\n")
-	if len(lines) > n {
-		lines = lines[:n]
-	}
-	return strings.Join(lines, "\n")
-}

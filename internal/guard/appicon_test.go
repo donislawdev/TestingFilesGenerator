@@ -4,28 +4,25 @@ import (
 	"bytes"
 	"encoding/binary"
 	"go/ast"
-	"go/parser"
-	"go/printer"
-	"go/token"
+	"go/types"
 	"image"
 	"image/png"
 	"os"
 	"path/filepath"
-	"strings"
+	"slices"
 	"testing"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/icon"
 )
 
 // What this defends. The desktop shows our picture for this program - in the
-// taskbar, in the switcher and on the window - rather than the toolkit's own
-// logo.
+// taskbar, in the switcher and on the window - rather than somebody else's.
 //
 // Three things have to hold and each fails on its own, which is why this asks
 // three questions instead of checking that a file exists. A file existing is
 // the one thing that proves nothing: the picture can be blank, the package can
 // be in the tree without being linked, and it can be linked without anybody
-// handing it to the toolkit.
+// handing it to the window.
 //
 // The transparent corners are not a detail, they are a decision. The owner
 // chose the picture with no plate behind it on 2026-08-13, and a plate is
@@ -49,7 +46,7 @@ func TestTheWindowShipsTheIconWeDrew(t *testing.T) {
 			"into a square box and a rectangle arrives squashed", bounds.Dx(), bounds.Dy())
 	}
 	if bounds.Dx() < 128 {
-		t.Errorf("the icon is %d px across, which is smaller than the 256 the toolkit asks for. "+
+		t.Errorf("the icon is %d px across, which is smaller than the 256 a desktop asks for. "+
 			"Scaling up is the one direction that cannot be done without showing", bounds.Dx())
 	}
 
@@ -97,7 +94,7 @@ func TestTheWindowShipsTheIconWeDrew(t *testing.T) {
 	const pkg = "github.com/donislawdev/TestingFilesGenerator/internal/gui/icon"
 	linked := false
 	// Relative to this package, because that is where the test runs from.
-	for _, dep := range linkedWithCGO(t, "../../cmd/tfg-gui") {
+	for _, dep := range linkedAsReleased(t, "../../cmd/tfg-gui") {
 		if dep == pkg {
 			linked = true
 			break
@@ -110,35 +107,35 @@ func TestTheWindowShipsTheIconWeDrew(t *testing.T) {
 
 	// And the other direction, which is the one that goes wrong by accident.
 	// The command line has no window and no use for a picture, and the day
-	// somebody moves this import out from behind the cgo tag it starts
-	// carrying thirty kilobytes it never shows.
-	for _, dep := range linkedWithCGO(t, "../../cmd/tfg") {
+	// somebody imports it there by accident it starts carrying thirty kilobytes
+	// it never shows.
+	for _, dep := range linkedAsReleased(t, "../../cmd/tfg") {
 		if dep == pkg {
 			t.Errorf("the command line binary links %s. It has no window to put an icon on, "+
 				"so this is weight it carries and never uses", pkg)
 		}
 	}
 
-	// Handed over. Linking the bytes and never giving them to the toolkit
-	// leaves the desktop showing the toolkit's own logo, and nothing above
-	// would notice.
-	if !handsTheIconToTheToolkit(t) {
-		t.Errorf("nothing in internal/gui/run_cgo.go passes icon.PNG to SetIcon, so the toolkit " +
-			"keeps its own logo and the picture we ship is never shown")
+	// Handed over. Linking the bytes and never giving them to the window leaves
+	// the desktop showing a picture that is not ours, and nothing above would
+	// notice. Read through the parser, so a comment naming the field cannot stand
+	// in for it.
+	if given := windowsWithAnIcon(t); given.without > 0 || given.with == 0 {
+		t.Errorf("%d window(s) of internal/gui/app are made with icon.PNG as their Icon and %d without it",
+			given.with, given.without)
 	}
 }
 
 // What this defends. The picture on the TASKBAR button and in File Explorer,
-// which on Windows is a different icon from the one the toolkit draws on the
+// which on Windows is a different icon from the one the program gives to its
 // window - and finding that out cost a real report from a real taskbar.
 //
-// On 2026-08-13 app.SetIcon was in place and working: the window wore our
-// chickpea. The taskbar wore the placeholder Windows draws for a binary with no
+// On 2026-08-13 the window had been given the picture and wore our chickpea. The taskbar wore the placeholder Windows draws for a binary with no
 // icon resource, because a resource compiled INTO the exe is where that one
 // comes from. Every guard was green, because every guard was asking about the
-// toolkit.
+// window.
 //
-// So there are three committed artefacts for one drawing - the PNG the toolkit
+// So there are three committed artefacts for one drawing - the PNG the window
 // gets, the ICO Windows wants, and the object file the linker pulls in - and
 // three copies of one thing is a staleness problem waiting to happen. Somebody
 // redraws the icon, regenerates the PNG, and the taskbar keeps the old picture
@@ -232,39 +229,29 @@ func TestTheTaskbarIconIsTheSameDrawingAsTheWindowIcon(t *testing.T) {
 	}
 }
 
-// handsTheIconToTheToolkit looks for the one call that matters, through the
-// parser rather than through the file text - so that a mention of SetIcon in a
-// comment explaining the call cannot stand in for the call.
-func handsTheIconToTheToolkit(t *testing.T) bool {
+// iconsGiven is how many windows are made with our picture and how many without.
+type iconsGiven struct{ with, without int }
+
+// windowsWithAnIcon reads every host.Options the program makes a window from.
+func windowsWithAnIcon(t *testing.T) iconsGiven {
 	t.Helper()
-	path := filepath.Join(repoRoot(t), "internal", "gui", "run_cgo.go")
-
-	fset := token.NewFileSet()
-	parsed, err := parser.ParseFile(fset, path, nil, 0)
-	if err != nil {
-		t.Fatalf("parsing %s: %v", path, err)
-	}
-
-	found := false
+	parsed := parsedFile(t, filepath.Join(repoRoot(t), "internal", "gui", "app", "app.go"))
+	var given iconsGiven
 	ast.Inspect(parsed, func(n ast.Node) bool {
-		call, isCall := n.(*ast.CallExpr)
-		if !isCall {
+		made, ok := n.(*ast.CompositeLit)
+		if !ok || types.ExprString(made.Type) != "host.Options" {
 			return true
 		}
-		selector, isSelector := call.Fun.(*ast.SelectorExpr)
-		if !isSelector || selector.Sel.Name != "SetIcon" {
-			return true
-		}
-		for _, arg := range call.Args {
-			var written bytes.Buffer
-			if err := printer.Fprint(&written, fset, arg); err != nil {
-				continue
-			}
-			if strings.Contains(written.String(), "icon.PNG") {
-				found = true
-			}
+		ours := slices.ContainsFunc(made.Elts, func(e ast.Expr) bool {
+			field, ok := e.(*ast.KeyValueExpr)
+			return ok && types.ExprString(field.Key) == "Icon" && types.ExprString(field.Value) == "icon.PNG"
+		})
+		if ours {
+			given.with++
+		} else {
+			given.without++
 		}
 		return true
 	})
-	return found
+	return given
 }

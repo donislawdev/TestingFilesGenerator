@@ -62,15 +62,12 @@ ALLOWED = frozenset({
     # blocked the next time they moved.
     "LicenseRef-scancode-google-patent-license-golang",
 
-    # Fonts. GitHub reports fyne.io/fyne/v2 as "BSD-3-Clause AND OFL-1.1",
-    # measured on 2026-10-14 for both v2.8.1 and v2.8.2, because the toolkit
-    # carries Noto Sans and Inter Symbols in theme/font. Both are already
-    # compiled into the window and named in THIRD-PARTY-NOTICES.md with the
-    # full licence text, beside the Inter this project embeds itself. The OFL
-    # permits a font to be bundled with any software, and a font is data the
-    # program draws with rather than code linked into it, so it puts nothing
-    # on the GPL-3.0 code around it. Recorded here on the day the toolkit
-    # moved, which was the first time the gate saw it.
+    # Fonts. The library the window is drawn with carries three, and they are
+    # named in THIRD-PARTY-NOTICES.md with the full licence text, beside the
+    # letters this project draws its placeholder pictures with. The OFL permits
+    # a font to be bundled with any software, and a font is data the program
+    # draws with rather than code linked into it, so it puts nothing on the
+    # GPL-3.0 code around it.
     "OFL-1.1",
 })
 
@@ -78,17 +75,6 @@ ALLOWED = frozenset({
 # looked at. A name here is a decision with a reason, not a way to make a red
 # build green - and it names one package, never a whole ecosystem.
 EXCEPTIONS = {
-    # The OpenGL binding, carried as a copy in this repository since
-    # 2026-09-17 and named by go.mod through a replace directive. GitHub's
-    # graph reports the directory as a new dependency with no licence, because
-    # a directory is not a package on any registry. The licence is the copied
-    # module's own MIT, in the LICENSE file that travels with the directory,
-    # and the bytes are the published module plus one patch - which is what
-    # TestTheOpenGLBindingIsThePinnedModulePlusExactlyThePatch holds, by
-    # downloading the pinned version and comparing. The reason for the copy is
-    # in third_party/go-gl-gl/PATCH.md. This names one directory, and a second
-    # copy of something else needs a line of its own here.
-    "./third_party/go-gl-gl": "a copy of github.com/go-gl/gl, MIT, held to the published module plus one patch by a guard",
     # This repository's own npm package, linked into its Playwright example
     # with file: since 2026-11-04 (#220). The graph reports it twice with no
     # licence, once by its name and once by its path, measured on that pull

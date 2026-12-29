@@ -37,7 +37,6 @@ var notThroughTheCatalogue = map[string]string{
 	"WindowTitle":             "the name of the program, which is not translated. It is the same three words in every language, and a catalogue entry for it would be an invitation to change them.",
 	"HeadingAbout":            "the same name again, at the top of the About screen. Same reason.",
 	"CatalogueNotLoaded":      "the sentence saying the catalogue could not be read. It cannot come from the catalogue - that is what it is about - so this one is English wherever it appears, and it is written to a terminal rather than to the window.",
-	"NoWindowInThisBuild":     "written to standard error by a window binary with no window in it, so it is terminal text and D9 keeps the terminal English forever.",
 	"PlaceholderNameTemplate": "an example of a file name template, so it is a value somebody could type rather than a sentence. Translating it would produce an example that does not work.",
 	"SupportURL":              "an address.",
 	"respelled":               "the English labels of a few setting keys. They reach a translator through the registry catalogue, as Label entries beside every other label, rather than through this package's - TestEveryLabelWrittenByHandBelongsToADeclaredSetting asks that they do.",

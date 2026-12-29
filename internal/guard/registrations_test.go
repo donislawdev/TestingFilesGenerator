@@ -3,6 +3,7 @@ package guard
 import (
 	"os"
 	"os/exec"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -31,12 +32,9 @@ import (
 func TestBothBinariesCarryTheFormatRegistrations(t *testing.T) {
 	const registrations = "github.com/donislawdev/TestingFilesGenerator/internal/format/all"
 
-	// Relative to this package, because that is where the test runs from. And
-	// the window is asked about with C support on, because that is the build
-	// that has a window in it - with CGO off the binary is the stub that says
-	// so, links neither the screens nor the formats, and is right not to.
+	// Relative to this package, because that is where the test runs from.
 	for _, target := range []string{"../../cmd/tfg", "../../cmd/tfg-gui"} {
-		linked := linkedWithCGO(t, target)
+		linked := linkedAsReleased(t, target)
 
 		found := false
 		for _, p := range linked {
@@ -68,16 +66,12 @@ func TestBothBinariesCarryTheFormatRegistrations(t *testing.T) {
 	}
 }
 
-// linkedWithCGO asks what a build with C support pulls in.
-//
-// Listing is not compiling, so no C compiler is needed here - the setting only
-// decides which files the build constraints let in. Without it the window
-// binary lists as the stub that has no window, and this guard would then be
-// asking about a build nobody runs.
-func linkedWithCGO(t *testing.T, target string) []string {
+// linkedAsReleased asks what a target links on this system, built the way a
+// release is.
+func linkedAsReleased(t *testing.T, target string) []string {
 	t.Helper()
 	cmd := exec.Command("go", "list", "-tags", buildTags(), "-deps", target)
-	cmd.Env = append(os.Environ(), "CGO_ENABLED=1")
+	cmd.Env = append(os.Environ(), "CGO_ENABLED="+cgoFor(runtime.GOOS))
 	out, err := cmd.Output()
 	if err != nil {
 		t.Skipf("go list is not available here: %v", err)

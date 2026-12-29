@@ -11,57 +11,23 @@ import (
 	"testing"
 )
 
-// O63: everything the window is told from a worker crosses through fyne.Do.
+// Everything the window is told from beside its thread crosses through Post.
 //
-// Fyne 2.8 requires it and says so at every start - "this application has not
-// been migrated to the fyne.Do threading model" - and adds that the next major
-// release takes the safety net away. engine.Options.OnProgress is called from
-// the goroutine doing the writing, which is exactly the shape the warning is
-// about.
+// All of the window belongs to one thread, and the library it is drawn with takes
+// no locks. engine.Options.OnProgress is called from the goroutine doing the
+// writing, so what it says has to be handed over (O63).
 //
-// This guard is static, and that is a measurement rather than a preference.
-// Measured on 2026-08-05 against Fyne v2.8.0:
+// The rule is read from the code rather than run, because a run that touches the
+// window from beside its thread usually goes well: the race is inside the library,
+// and it shows on the day two goroutines meet there.
 //
-//	fyne.Do under the test driver runs the function on the CALLING goroutine
-//	a widget setter called straight from a worker does not complain at all
-//
-// So a test that starts a run and watches the screen proves nothing about
-// threading, and -race sees nothing either, because the race is inside the
-// toolkit rather than in our memory. What is left is reading the code, and
-// reading it by hand is the thing that stops happening in week three.
-//
-// The rule is deny by default. Inside a body that runs off the interface
-// thread, a call that changes what is on screen has to sit inside a fyne.Do
-// closure. Anything else - the engine, the disk, arithmetic - is free.
+// The rule is deny by default. Inside a body that runs beside the thread, a call
+// that changes what is on the screen has to sit inside a Post closure. Anything
+// else - the engine, the disk, arithmetic - is free. Calls are known by name,
+// because these files are parsed rather than type checked: a method of ours that
+// shares a name costs a false positive and never a false negative.
 
-// interfaceCalls are the calls that change what is on screen.
-//
-// By name rather than by type, because these files are parsed rather than type
-// checked. Being a name, it can be fooled by a method of ours that happens to
-// share one - which costs a false positive and never a false negative, and that
-// is the right way round for a rule about threading.
-var interfaceCalls = map[string]bool{
-	"SetText": true, "SetValue": true, "SetContent": true, "SetChecked": true,
-	"SetSelected": true, "SetOptions": true, "SetPlaceHolder": true,
-	"SetCloseIntercept": true, "Refresh": true, "Show": true, "Hide": true,
-	"Enable": true, "Disable": true, "RemoveAll": true, "Resize": true,
-	"Say": true, "Clear": true, "Close": true,
-}
-
-// interfaceFields are the fields of a widget that can be written to instead of
-// being set through a method. Assigning to one is the same crossing by a
-// quieter route, and a rule that only watched calls would wave it through.
-var interfaceFields = map[string]bool{
-	"Text": true, "Value": true, "Options": true, "Selected": true,
-	"Checked": true, "Content": true, "Importance": true, "Wrapping": true,
-}
-
-// marshalling are the two ways onto the interface thread.
-var marshalling = map[string]bool{"Do": true, "DoAndWait": true}
-
-// A threadRule is what the rule above comes to for one window. There are two
-// since 2026-12-28, when the window was made anew with another library: that one
-// has its own way across and its own calls that change the screen.
+// A threadRule is the rule above, as the packages it is about and the names it knows.
 type threadRule struct {
 	// covers says which packages the rule is about.
 	covers func(rel string) bool
@@ -72,32 +38,19 @@ type threadRule struct {
 	calls  func(name string) bool
 	writes func(field string) bool
 	// answers is the name of the call whose function ends with another one, which
-	// that call runs on the thread by itself. The old window had none.
+	// that call runs on the thread by itself.
 	answers string
 	// say is what a red guard tells.
 	say string
 }
 
-// newWindow are the packages of the window that is made with FluidUI.
-var newWindow = map[string]bool{
+// ofTheWindow are the packages that belong to the thread of the window.
+var ofTheWindow = map[string]bool{
 	"internal/gui/app": true, "internal/gui/hand": true, "internal/gui/host": true,
 	"internal/gui/kit": true, "internal/gui/screens": true,
 }
 
-var fyneRule = threadRule{
-	// The chooser belongs to both windows and draws in neither: it asks the system.
-	covers: func(rel string) bool {
-		return strings.HasPrefix(rel, "internal/gui") && !newWindow[rel] && rel != "internal/gui/chooser"
-	},
-	across: isMarshalling,
-	calls:  func(name string) bool { return interfaceCalls[name] },
-	writes: func(field string) bool { return interfaceFields[field] },
-	say: "Fyne 2.8 warns about this at every start and the next major release stops tolerating it. " +
-		"Neither -race nor the test driver can see it, which is why this is read rather than run - " +
-		"measured 2026-08-05, see O63. Wrap the change in fyne.Do(func() { ... }).",
-}
-
-// postRule is the rule of the new window. The calls it forbids beside the thread
+// postRule is the rule of the window. The calls it forbids beside the thread
 // are every method of a part of the window or of a screen, read from the code, so
 // a method written tomorrow is on the list tomorrow. Writing any field is the
 // same crossing, because all of a screen belongs to the thread.
@@ -121,7 +74,7 @@ func postRule(t *testing.T) threadRule {
 		t.Fatalf("only %d methods of the window were found, so the rule would forbid next to nothing", len(names))
 	}
 	return threadRule{
-		covers: func(rel string) bool { return newWindow[rel] },
+		covers: func(rel string) bool { return ofTheWindow[rel] },
 		across: func(sel *ast.SelectorExpr) bool { return sel.Sel.Name == "Post" },
 		calls:  func(name string) bool { return names[name] },
 		writes: func(string) bool { return true },
@@ -142,12 +95,10 @@ func parsedFile(t *testing.T, path string) *ast.File {
 }
 
 func TestTheWindowIsOnlyTouchedFromTheInterfaceThread(t *testing.T) {
-	for name, rule := range map[string]threadRule{"the old window": fyneRule, "the new window": postRule(t)} {
-		t.Run(name, func(t *testing.T) { rule.check(t) })
-	}
+	postRule(t).check(t)
 }
 
-// The rule of the new window is asked about code that breaks it in each of the
+// The rule is asked about code that breaks it in each of the
 // ways there are, and about the way that is right.
 func TestTheRuleOfTheWindowsThreadSeesWhatItForbids(t *testing.T) {
 	rule := postRule(t)
@@ -164,12 +115,13 @@ func TestTheRuleOfTheWindowsThreadSeesWhatItForbids(t *testing.T) {
 		`go func() { run(func() func() { return func() { s.slot.Fill() } }) }()`:                     1,
 		`s.asked.Ask(func(ctx C) func() { run(func() func() { return func() { s.slot.Fill() } }) })`: 1,
 		`go func() { n := work(); s.on.Post(func() { s.number = n; helper() }) }()`:                  0,
+		`time.AfterFunc(d, func() { s.on.Post(s.slot.late) })`:                                       0,
 		`s.slot.Fill()`:          0,
 		`go func() { asks() }()`: 0,
 	} {
 		fset := token.NewFileSet()
 		file, err := parser.ParseFile(fset, "planted.go", "package p\nfunc f(s *S) { "+body+" }\nfunc helper() { slot.Swap() }\nfunc asks() { on.Post(func() { slot.Swap() }) }\n"+
-			"func change() func() { return func() { slot.Swap() } }\n", 0)
+			"func change() func() { return func() { slot.Swap() } }\nfunc (s *S) Post(do func()) { slot.Swap() }\n", 0)
 		if err != nil {
 			t.Fatalf("the planted code does not parse: %v\n%s", err, body)
 		}
@@ -266,7 +218,7 @@ func (rule threadRule) touchers(files []*ast.File) map[string]bool {
 				if id, ok := call.Fun.(*ast.Ident); ok {
 					calls[name] = append(calls[name], id.Name)
 				}
-				if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
+				if sel, ok := call.Fun.(*ast.SelectorExpr); ok && !rule.across(sel) {
 					calls[name] = append(calls[name], sel.Sel.Name)
 				}
 			}
@@ -306,13 +258,6 @@ func (rule threadRule) touches(n ast.Node) bool {
 		}
 	}
 	return false
-}
-
-// isMarshalling reports whether a call is fyne.Do or fyne.DoAndWait, which are
-// the way across rather than a crossing.
-func isMarshalling(sel *ast.SelectorExpr) bool {
-	id, ok := sel.X.(*ast.Ident)
-	return ok && id.Name == "fyne" && marshalling[sel.Sel.Name]
 }
 
 // calledBeside are the calls that run what they are given beside the thread of
@@ -384,6 +329,10 @@ func (rule threadRule) crossings(fset *token.FileSet, rel string, off offThread,
 			if !ok {
 				return true
 			}
+			// The way across is no crossing, also in the file that defines it.
+			if sel, ok := call.Fun.(*ast.SelectorExpr); ok && rule.across(sel) {
+				return true
+			}
 			name := calledName(call)
 			if name == "" || !touches[name] {
 				return true
@@ -451,9 +400,6 @@ func calledName(call *ast.CallExpr) string {
 	case *ast.Ident:
 		return fn.Name
 	case *ast.SelectorExpr:
-		if isMarshalling(fn) {
-			return ""
-		}
 		return fn.Sel.Name
 	}
 	return ""

@@ -148,7 +148,6 @@ tv.workflow_text = lambda: {}
 tv.go_tools = broken
 tv.go_toolchain = lambda texts: [("go toolchain", "1.0", "current", None)]
 tv.copies = lambda now: [("our copy", "1.5", "current", None)]
-tv.renderer = lambda now: [("renderer", "2.0", "current", None)]
 tv.npm_packages = lambda texts, now: [("pkg (npm)", "3.0", "current", None)]
 tv.held = lambda texts: [("python", "4.0", "held", None)]
 sys.exit(tv.main())
@@ -170,7 +169,7 @@ sys.exit(tv.main())
 	if !strings.Contains(said, "FAIL: planted failure") {
 		t.Errorf("the failed check is not named in what the run printed:\n%s", said)
 	}
-	for _, pin := range []string{"go toolchain", "our copy", "renderer", "pkg (npm)", "python"} {
+	for _, pin := range []string{"go toolchain", "our copy", "pkg (npm)", "python"} {
 		if !strings.Contains(said, pin) {
 			t.Errorf("the run did not print %q after the first check failed, so one failure hid it:\n%s", pin, said)
 		}

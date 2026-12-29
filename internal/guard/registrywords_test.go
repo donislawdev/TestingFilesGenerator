@@ -14,15 +14,11 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"fyne.io/fyne/v2"
-
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/setting"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
 )
@@ -320,95 +316,6 @@ func TestThePresetsSayInTheWindowWhatTheySayOnTheSite(t *testing.T) {
 	if compared == 0 {
 		t.Fatal("no language has both a site and registry words, so this guard compared nothing")
 	}
-}
-
-// registryPseudoChild puts the next guard in a process of its own, for the
-// reason translation_test.go gives.
-const registryPseudoChild = "TFG_REGISTRY_PSEUDO_CHILD"
-
-// TestNoSentenceOfTheRegistriesReachesTheWindowUndisguised is what proves the
-// window asks for the registries' sentences rather than drawing them.
-//
-// Every other guard here holds the files. None of them would notice a screen
-// that put a format's Detail on the screen directly - the file would be
-// complete and the Polish window would show English. So this opens the window
-// in the pseudo language, which disguises every sentence that is looked up,
-// chooses every format and every preset in turn, and fails on any registry
-// sentence that arrives as it is written.
-func TestNoSentenceOfTheRegistriesReachesTheWindowUndisguised(t *testing.T) {
-	if os.Getenv(registryPseudoChild) == "1" {
-		registryInPseudo(t)
-		return
-	}
-	run := exec.Command(os.Args[0],
-		"-test.run=^TestNoSentenceOfTheRegistriesReachesTheWindowUndisguised$", "-test.v")
-	run.Env = append(os.Environ(), registryPseudoChild+"=1")
-	out, err := run.CombinedOutput()
-	if err != nil {
-		t.Fatalf("a sentence of the registries reached the window undisguised:\n%s", out)
-	}
-	if !strings.Contains(string(out), "PASS") {
-		t.Fatalf("the child said nothing about passing, which means it never ran:\n%s", out)
-	}
-}
-
-func registryInPseudo(t *testing.T) {
-	t.Helper()
-	// Sentences rather than every word: a label of one short word may be
-	// made of letters the pseudo language leaves alone.
-	var sentences []string
-	for _, w := range text.RegistryWords() {
-		if strings.Count(w.English, " ") >= 3 {
-			sentences = append(sentences, w.English)
-		}
-	}
-	if err := text.LoadBuiltIn(text.Pseudo); err != nil {
-		t.Fatalf("the pseudo language would not load: %v", err)
-	}
-	host := newFakeHost(t)
-	window.Open(host)
-	undisguised := func(where, said string) {
-		for _, s := range sentences {
-			if strings.Contains(said, s) {
-				t.Errorf("%s shows %q as the registry wrote it", where, s)
-			}
-		}
-	}
-
-	generate := selectTab(t, host.content, text.TabOneTarget())
-	for _, id := range format.IDs() {
-		chooseFormat(t, generate, id)
-		undisguised("the single batch screen with "+id, saidOn(generate))
-	}
-	// Proof the walk reached the sentences at all: a setting's sentence waits
-	// behind the button beside its name, and the disguised one is there.
-	pdf, _ := format.Get("pdf")
-	chooseFormat(t, generate, "pdf")
-	want := text.SettingDetail(text.FormatOwner("pdf"), pdf.Properties[0].Name, pdf.Properties[0].Detail)
-	if !strings.Contains(saidOn(generate), want) {
-		t.Fatalf("the single batch screen with pdf does not say %q, so this walk reads nothing it should", want)
-	}
-
-	presets := selectTab(t, host.content, text.TabPresets())
-	for _, id := range preset.IDs() {
-		choose(t, presets, text.FieldPreset(), id)
-		undisguised("the presets screen with "+id, saidOn(presets))
-	}
-}
-
-// saidOn is everything a screen says: the words drawn on it and what waits
-// behind every button that explains a field, which is where a setting's
-// sentence goes (parts.alsoSaying).
-func saidOn(o fyne.CanvasObject) string {
-	var b strings.Builder
-	b.WriteString(textIn(o))
-	walk(o, func(obj fyne.CanvasObject) {
-		if d, is := obj.(*parts.DetailButton); is {
-			b.WriteString(d.Explanation())
-			b.WriteString("\n")
-		}
-	})
-	return b.String()
 }
 
 // registryPolishChild and registryCopyChild put the next two guards in

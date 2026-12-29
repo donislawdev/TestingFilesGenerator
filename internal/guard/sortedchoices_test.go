@@ -5,8 +5,6 @@ import (
 	"testing"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
 )
 
@@ -90,72 +88,6 @@ func TestAClosedSetOfNumbersIsInNumericOrder(t *testing.T) {
 	if got := strings.Join(mixed, ","); got != "1,9,auto" {
 		t.Errorf("a mixed set came out as %s", got)
 	}
-}
-
-// What the menu offers is what the declaration says, in that order.
-//
-// The other half of the sort, and the half that cannot be seen from either side
-// alone: the registry is in order and a window is free to draw a menu from its
-// own copy. Measured through the tree rather than by reading the code, because
-// the failure this catches is a menu built from a list somebody typed.
-func TestAMenuOffersItsChoicesInTheDeclaredOrder(t *testing.T) {
-	_, content := screen(t)
-	picker := controlUnder(content, text.FieldFormat()).(*parts.Chooser)
-
-	checked := 0
-	for _, d := range format.All() {
-		picker.SetSelected(d.ID)
-		for _, p := range d.Properties {
-			if len(p.Choices) == 0 {
-				continue
-			}
-			menu, ok := controlUnder(content, text.SettingLabel(p.Name)).(*parts.Chooser)
-			if !ok {
-				t.Errorf("%s.%s is a closed set and the window draws %T for it",
-					d.ID, p.Name, controlUnder(content, text.SettingLabel(p.Name)))
-				continue
-			}
-			checked++
-			// The declared values, all of them and nothing else, in the order
-			// the declaration lists them.
-			//
-			// A setting with a declared default used to get one extra entry in
-			// front of them reading "not stated - a4". It came off on
-			// 2026-08-27: what it was for was letting the manifest record the
-			// value as defaulted, and measuring both ends showed the manifest
-			// never does that for anything drawn as a menu. See
-			// parts.choiceField.
-			want := p.Choices
-			if got, want := strings.Join(menu.Options, ","), strings.Join(want, ","); got != want {
-				t.Errorf("the menu for %s.%s offers %s and it should offer %s", d.ID, p.Name, got, want)
-			}
-		}
-	}
-	if checked == 0 {
-		t.Fatal("no menu was examined - this guard would pass without checking anything")
-	}
-	t.Logf("%d menu(s) drawn in the order their declaration lists", checked)
-}
-
-// The two lists somebody chooses a screen's subject from are in order too.
-//
-// Formats and presets come from registries keyed by id, and a map hands its
-// keys back in whatever order it likes. Both registries sort already and
-// neither says out loud that a screen depends on it.
-func TestTheFormatAndPresetMenusAreInOrder(t *testing.T) {
-	_, generate := screen(t)
-	if got := controlUnder(generate, text.FieldFormat()).(*parts.Chooser).Options; !sorted(got) {
-		t.Errorf("the format menu offers %v", got)
-	}
-
-	_, presets := presetScreen(t)
-	if got := controlUnder(presets, text.FieldPreset()).(*parts.Chooser).Options; !sorted(got) {
-		t.Errorf("the preset menu offers %v", got)
-	}
-}
-
-func sorted(values []string) bool {
-	return strings.Join(values, ",") == strings.Join(inOrder(values), ",")
 }
 
 // inOrder is a copy of a set, sorted. A copy because the sort works in place

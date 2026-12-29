@@ -216,13 +216,6 @@ func siteUnderTest(t *testing.T) site.Site {
 			// Every size drawn on its own, and the small ones are a plainer
 			// drawing. That is the one a browser tab shows.
 			"favicon.ico": filepath.Join(repoRoot(t), "internal", "gui", "icon", "chickpea.ico"),
-			// The screens of the desktop app page are the references the
-			// window guards render with the real toolkit, so a change to a
-			// screen is a change to the page and turns the site guard red.
-			"assets/window/single-batch.png":    filepath.Join(repoRoot(t), "internal", "guard", "testdata", "screens", "generate.png"),
-			"assets/window/presets.png":         filepath.Join(repoRoot(t), "internal", "guard", "testdata", "screens", "preset.png"),
-			"assets/window/several-batches.png": filepath.Join(repoRoot(t), "internal", "guard", "testdata", "screens", "recipe.png"),
-			"assets/window/tools.png":           filepath.Join(repoRoot(t), "internal", "guard", "testdata", "screens", "tools-result.png"),
 			// Published beside the files it makes, so the command on the page
 			// has its recipe one click away.
 			site.SamplesDir + "/samples.yaml": filepath.Join(repoRoot(t), filepath.FromSlash(sampleFilesRecipe)),

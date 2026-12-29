@@ -23,7 +23,7 @@ import (
 // RC7 has always reported every problem at once, and the sentences have always
 // named the target: "target 2 has no id". That is the right thing to read and
 // the wrong thing to look a widget up by. The window marks the box a refusal is
-// about by asking a registry keyed on the setting (internal/gui/parts.Fields),
+// about by looking the setting up by its address (internal/front/state),
 // so a screen that edits a recipe would have had to take the sentence apart to
 // find the box - and the sentence names a target by its id, which is exactly the
 // thing a target refused for having no id does not have.

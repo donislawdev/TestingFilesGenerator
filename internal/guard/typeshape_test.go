@@ -35,20 +35,10 @@ import (
 // Down is routine. Up is the owner's decision, the same as every other ceiling
 // in this package.
 const (
-	// Measured 2026-09-21. Until then both were internal/gui/window.runner,
-	// which is the screen that drives a run - it held the widgets, the
-	// progress state and the cancel plumbing at once, and stood ON both
-	// ceilings. The busy state and its four controls left it that day for a
-	// type of their own (runbusy.go), and the ratchet moved down to the next
-	// widest: parts.Fields by methods, window.batch by fields.
-	//
-	// Lowered from 26 on 2026-09-23. The runner was one method past this and
-	// one field past the one below when the manifest got a button beside the
-	// folder's, and the ceiling is a ratchet - so what a finished run leaves
-	// behind and the way to each of it left for a type of their own
-	// (runoffers.go), taking two buttons, two paths and two ways to open
-	// them with it. The widest type by methods is parts.Fields now.
-	mostMethods = 25
+	// Lowered from 25 methods on 2026-12-29, when the window was made anew and
+	// its widest type went with the old one. A new type has had at most twenty
+	// since then, so the ceiling is that rule for the whole tree.
+	mostMethods = 20
 	mostFields  = 21
 
 	// What counts as crowding, in the shape this package already uses
@@ -57,17 +47,18 @@ const (
 	// band written as a fraction reshapes itself every time the ceiling moves,
 	// and a band that moves under the thing it is watching says nothing.
 	//
+	// Fields alone. Methods had a band of their own at twenty one, and since the
+	// ceiling came down to twenty nothing could reach it.
+	//
 	// Set at roughly three quarters of the ceiling and then measured, which is
 	// the order that matters - a threshold picked first and measured second is
 	// a guess with a gate around it.
-	crowdingMethods = 21
-	crowdingFields  = 17
+	crowdingFields = 17
 
-	// Caps measured on the tree of 2026-09-07 and then frozen. Like every count
-	// in this package these only go down, and raising one to turn a run green is
-	// the same act as raising a ceiling.
-	crowdedMethodTypes = 3
-	crowdedFieldTypes  = 4
+	// Measured on the tree and then frozen. Like every count in this package it
+	// only goes down, and raising it to turn a run green is the same act as
+	// raising a ceiling. Lowered from 4 on 2026-12-29 with the old window.
+	crowdedFieldTypes = 1
 )
 
 // typeSize is one named type with the two counts this axis watches.
@@ -80,8 +71,8 @@ const (
 // embedded type is state the reader still has to know about. A type that is not
 // a struct has no fields and simply does not appear in that half.
 type typeSize struct {
-	name    string // internal/gui/window.runner
-	where   string // internal/gui/window/run.go:112
+	name    string // internal/gui/screens.create
+	where   string // internal/gui/screens/create.go:31
 	methods int
 	fields  int
 }
@@ -97,12 +88,9 @@ type typeSize struct {
 // assumed, because a pinned count that moves with the environment is the shape
 // this project has in its own table of environmental noise. build.ImportDir
 // applies the constraints of the machine it runs on, so a type behind a tag is
-// invisible on a build that does not carry the tag. Two files declare types
-// that way: internal/gui/run_cgo.go behind cgo, holding desktop with 5 methods
-// and stored with 4, and internal/format/avif/requiretag.go behind !noasm,
-// holding a struct with no fields at all. Every one of them is far below both
-// ceilings and below both bands, so CGO_ENABLED and the build tags cannot move
-// any number in this file. A large type added behind a tag would break that,
+// invisible on a build that does not carry the tag. The types declared that way
+// are small and far below both ceilings, so CGO_ENABLED and the build tags cannot
+// move any number in this file. A large type added behind a tag would break that,
 // and it would show up as a pinning failure on one platform only.
 func measureTypes(t *testing.T) []typeSize {
 	t.Helper()
@@ -252,7 +240,7 @@ func TestNoTypeHasGrownPastWhatAPersonCanHoldInTheirHead(t *testing.T) {
 	}
 }
 
-// typeCrowd names the types already inside each band.
+// typeCrowd names the types already inside the band.
 //
 // One copy of the question, called by the count and by the pinning test below,
 // because two copies of "what counts as crowded" is two places for it to drift.
@@ -260,30 +248,22 @@ func TestNoTypeHasGrownPastWhatAPersonCanHoldInTheirHead(t *testing.T) {
 // a band that stopped being a number of things and went back to a share of the
 // ceiling would reshape itself under every axis at once, and one mutation
 // already watches exactly that.
-func typeCrowd(sizes []typeSize) (byMethods, byFields []string) {
+func typeCrowd(sizes []typeSize) (byFields []string) {
 	for _, ts := range sizes {
-		if crowding(ts.methods, crowdingMethods) {
-			byMethods = append(byMethods, fmt.Sprintf("%s (%d)", ts.name, ts.methods))
-		}
 		if crowding(ts.fields, crowdingFields) {
 			byFields = append(byFields, fmt.Sprintf("%s (%d)", ts.name, ts.fields))
 		}
 	}
-	sort.Strings(byMethods)
 	sort.Strings(byFields)
-	return byMethods, byFields
+	return byFields
 }
 
 func TestNoSecondTypeIsCreepingUpOnTheTypeCeilings(t *testing.T) {
 	// The second knob, for the reason crowding_test.go gives at length: a
 	// ceiling on the worst single type sees one thing growing to a record and is
 	// blind to two of them climbing together, neither a record.
-	byMethods, byFields := typeCrowd(measureTypes(t))
+	byFields := typeCrowd(measureTypes(t))
 
-	if len(byMethods) > crowdedMethodTypes {
-		t.Errorf("%d type(s) reach %d methods and at most %d may - move behaviour out of one before adding another:\n  %s",
-			len(byMethods), crowdingMethods, crowdedMethodTypes, strings.Join(byMethods, "\n  "))
-	}
 	if len(byFields) > crowdedFieldTypes {
 		t.Errorf("%d type(s) reach %d fields and at most %d may - move state out of one before adding another:\n  %s",
 			len(byFields), crowdingFields, crowdedFieldTypes, strings.Join(byFields, "\n  "))
@@ -307,8 +287,7 @@ func TestTheTypeCeilingsAreTodaysMeasurementAndNotALooserNumber(t *testing.T) {
 			worstFields, fieldHolder = ts.fields, ts.name
 		}
 	}
-	inMethodBand, inFieldBand := typeCrowd(sizes)
-	crowdedByMethods, crowdedByFields := len(inMethodBand), len(inFieldBand)
+	crowdedByFields := len(typeCrowd(sizes))
 
 	if worstMethods != mostMethods {
 		t.Errorf("mostMethods is %d and the widest type is %s at %d - move the ceiling to %d.",
@@ -318,16 +297,11 @@ func TestTheTypeCeilingsAreTodaysMeasurementAndNotALooserNumber(t *testing.T) {
 		t.Errorf("mostFields is %d and the widest type is %s at %d - move the ceiling to %d.",
 			mostFields, fieldHolder, worstFields, worstFields)
 	}
-	if crowdedByMethods != crowdedMethodTypes {
-		t.Errorf("crowdedMethodTypes is %d and %d type(s) reach %d methods - lower it to %d.",
-			crowdedMethodTypes, crowdedByMethods, crowdingMethods, crowdedByMethods)
-	}
 	if crowdedByFields != crowdedFieldTypes {
 		t.Errorf("crowdedFieldTypes is %d and %d type(s) reach %d fields - lower it to %d.",
 			crowdedFieldTypes, crowdedByFields, crowdingFields, crowdedByFields)
 	}
 
-	t.Logf("%d types, worst %d methods (%s) and %d fields (%s), crowding %d by methods and %d by fields",
-		len(sizes), worstMethods, methodHolder, worstFields, fieldHolder,
-		crowdedByMethods, crowdedByFields)
+	t.Logf("%d types, worst %d methods (%s) and %d fields (%s), crowding %d by fields",
+		len(sizes), worstMethods, methodHolder, worstFields, fieldHolder, crowdedByFields)
 }

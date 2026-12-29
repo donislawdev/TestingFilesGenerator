@@ -13,9 +13,9 @@ import (
 
 // C written in this tree lives only in the files named here, each with why.
 //
-// The window is built with C because the toolkit draws through it, and that
-// C is the toolkit's and the OpenGL binding's (third_party, gogl_test.go).
-// Our own C is the place a memory error can come from that no Go guard sees,
+// On Windows and Linux the programs are built without a C compiler, and on macOS
+// the window needs one for the Objective-C of the library it is drawn with. Our
+// own C is the place a memory error can come from that no Go guard sees,
 // so writing any is a decision rather than a habit, the way concurrency is
 // (concurrency_test.go). The first file, on 2026-12-14, asks the open panel
 // of macOS, which AppKit offers in Objective-C alone. The dialog of Windows
@@ -27,9 +27,8 @@ var mayWriteC = map[string]string{
 // notOurs is every folder of the root that holds C or Go somebody else wrote,
 // or that is no part of what is built, with why it is not read.
 var notOurs = map[string]string{
-	"third_party": "the OpenGL binding the toolkit draws through, a copy held to its module by gogl_test.go",
-	"tools":       "probes and scripts of a repository of their own, never built into a program people get",
-	"docs":        "documents of a repository of their own",
+	"tools": "probes and scripts of a repository of their own, never built into a program people get",
+	"docs":  "documents of a repository of their own",
 }
 
 // Every file of ours that holds C is named, and every file named holds some.

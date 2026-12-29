@@ -71,9 +71,7 @@
     </StandardDirectory>
 
     <!--
-      The two archives in one folder, as they are. The window finds its
-      software renderer in the opengl folder beside it, so the shape of this
-      folder is part of the program.
+      The two archives in one folder, as they are.
     -->
     <ComponentGroup Id="Programs" Directory="INSTALLFOLDER">
       <Files Include="$(PayloadDir)\**" />
@@ -82,8 +80,8 @@
     <!--
       The folder on the machine's PATH, once, so tfg answers in every account
       and for a build agent that runs as a service. Only the folder the
-      programs are in: the software renderer's opengl32.dll is one level down,
-      because a library of that name on PATH is one other programs would load.
+      programs are in, and no library lies there: one on PATH is one other
+      programs would load.
       Permanent="no" takes the entry off again at uninstall.
     -->
     <ComponentGroup Id="OnThePath" Directory="INSTALLFOLDER">

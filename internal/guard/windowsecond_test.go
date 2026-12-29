@@ -1,6 +1,7 @@
 package guard
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -353,47 +354,94 @@ func TestAProgramOfAMacIsShownAndNotStarted(t *testing.T) {
 	})
 }
 
+// aHeldButton is a window with a button that is held down, and beside it a part with no
+// button. built is how many times each of the two was built, and done how many times the
+// button did what it is for.
+type aHeldButton struct {
+	hand           *hand.Hand
+	inside, beside *kit.Slot
+	built, other   int
+	done           int
+	letGo          func() error
+}
+
+func holdAButton(t *testing.T) *aHeldButton {
+	t.Helper()
+	b := &aHeldButton{}
+	on := kit.NewSurface(func() kit.Element { return kit.Column(kit.GapS, b.inside.Element(), b.beside.Element()) })
+	b.inside = on.Slot(func() kit.Element {
+		b.built++
+		return kit.Row(kit.GapS, kit.Button(kit.Press{Name: "held", Word: "Press " + strconv.Itoa(b.built), Do: func() { b.done++ }}))
+	})
+	b.beside = on.Slot(func() kit.Element { b.other++; return kit.Space() })
+	var err error
+	if b.hand, err = hand.Without(on, 400, 300, 1); err != nil {
+		t.Fatal(err)
+	}
+	if b.letGo, err = b.hand.Hold("held"); err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+// fills asks for both parts to be built again.
+func (b *aHeldButton) fills(t *testing.T) {
+	t.Helper()
+	b.inside.Fill()
+	b.beside.Fill()
+	if err := b.hand.Settle(); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // TestAHeldButtonStaysUntilItIsLetGo holds a button while the part of the window that it
 // is in is to be built again. It has to be the same button until the finger goes up, do
 // what it is for once, and only then may the part change.
 func TestAHeldButtonStaysUntilItIsLetGo(t *testing.T) {
-	var inside, beside *kit.Slot
-	built, other, done := 0, 0, 0
-	on := kit.NewSurface(func() kit.Element { return kit.Column(kit.GapS, inside.Element(), beside.Element()) })
-	inside = on.Slot(func() kit.Element {
-		built++
-		return kit.Row(kit.GapS, kit.Button(kit.Press{Name: "held", Word: "Press " + strconv.Itoa(built), Do: func() { done++ }}))
-	})
-	beside = on.Slot(func() kit.Element { other++; return kit.Space() })
-	h, err := hand.Without(on, 400, 300, 1)
-	if err != nil {
+	b := holdAButton(t)
+	for range 3 {
+		b.fills(t)
+	}
+	if b.built != 1 || b.other != 4 || b.done != 0 {
+		t.Fatalf("under a held button its part was built %d times, the part beside it %d times, and the button worked %d times", b.built, b.other, b.done)
+	}
+	if err := errors.Join(b.letGo(), b.hand.Settle()); err != nil {
 		t.Fatal(err)
 	}
-	does := func(err error) {
-		t.Helper()
-		if err != nil {
-			t.Fatal(err)
-		}
-	}
-	letGo, err := h.Hold("held")
-	does(err)
-	for range 3 {
-		inside.Fill()
-		beside.Fill()
-		does(h.Settle())
-	}
-	if built != 1 || other != 4 || done != 0 {
-		t.Fatalf("under a held button its part was built %d times, the part beside it %d times, and the button worked %d times", built, other, done)
-	}
-	does(letGo())
-	does(h.Settle())
-	if done != 1 || built != 2 {
-		t.Errorf("after the button was let go it worked %d times and its part was built %d times", done, built)
+	if b.done != 1 || b.built != 2 {
+		t.Errorf("after the button was let go it worked %d times and its part was built %d times", b.done, b.built)
 	}
 	// Nothing is held now, so nothing waits.
-	inside.Fill()
-	does(h.Settle())
-	if built != 3 {
-		t.Errorf("with no button held the part was built %d times and not 3", built)
+	b.fills(t)
+	if b.built != 3 {
+		t.Errorf("with no button held the part was built %d times and not 3", b.built)
 	}
+}
+
+// TestAPartDoesNotWaitForAFingerForever takes a press away without a word, as a system
+// can. What the part shows may be old for ten seconds from the press and no longer,
+// however late in them it was asked to change.
+func TestAPartDoesNotWaitForAFingerForever(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		b := holdAButton(t)
+		time.Sleep(9 * time.Second)
+		b.fills(t)
+		for _, c := range []struct {
+			later time.Duration
+			built int
+		}{{900 * time.Millisecond, 1}, {200 * time.Millisecond, 2}} {
+			time.Sleep(c.later)
+			synctest.Wait()
+			if err := b.hand.Settle(); err != nil {
+				t.Fatal(err)
+			}
+			if b.built != c.built {
+				t.Fatalf("ten seconds after a press that never ended, give or take a tenth, the part was built %d times and not %d", b.built, c.built)
+			}
+		}
+		b.fills(t)
+		if b.built != 3 {
+			t.Errorf("after that the part waits again, it was built %d times and not 3", b.built)
+		}
+	})
 }

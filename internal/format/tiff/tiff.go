@@ -12,8 +12,9 @@
 // gates Predictor on the one it cannot do, writes little-endian only and emits
 // a single directory - two of the four variant axes this project documents. It
 // would also have been the first outside encoder inside the byte stability
-// contract D11, and its version is raised by the window toolkit rather than by
-// us, so updating Fyne would have moved TIFF hashes in the command line binary.
+// contract D11, and its version is raised by whatever library draws the window
+// rather than by us, so updating that one would have moved TIFF hashes in the
+// command line binary.
 //
 // The padding channel is the gap between the header and the pixel data, which
 // StripOffsets points past. That is the one candidate of five the format

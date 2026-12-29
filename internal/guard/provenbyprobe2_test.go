@@ -4,49 +4,15 @@ package guard
 // provenbyprobe_test.go. A new entry goes here, at the end, and when this file
 // reaches the crowding band of testshape_test.go a third part starts.
 var probedPart2 = map[string]string{
-	// The Copy command button, 2026-11-25 (docs, the analysis of that day).
-	// Each was broken by hand once and restored, and the ones on real shells
-	// carry a canary of their own.
-	"TestACommandCopiedFromSingleBatchMakesTheFilesTheWindowMakes": "broken by hand on 2026-11-25 by taking the seed the form " +
-		"states as the command line's default, so the line left out --seed 42: red, the files differed.",
-	"TestACommandCopiedFromPresetsMakesTheFilesTheWindowMakes": "broken by hand on 2026-11-25 the same way on the Presets " +
-		"screen, the line leaving out --seed 7: red.",
-	"TestACommandCopiedFromToolsReadsTheFileTheBoxNames": "broken by hand on 2026-11-25 by leaving the file out of the line: " +
-		"red, the command refused. The checksum it asks for is worked out in the guard, not by the tool.",
-	"TestCopyCommandRefusesWhatGenerateRefusesAndCopiesNothing": "its own canary - the same form with the box put right must " +
-		"copy a line, so an empty clipboard is a refusal and not a press that reached nothing.",
 	"TestEveryValueReachesTheProgramAsItWasWritten": "its own canary - a line written badly on purpose, a bare -foo.txt in " +
 		"PowerShell and a bare $HOME in sh, must not arrive whole, and a line with an extra '' must arrive with the empty " +
 		"argument - and broken by hand on 2026-11-25 by no longer doubling the typographic quote U+2019: red in PowerShell 7, " +
 		"the quote closed the value and split the line. The empty argument canary was red with a reader that skipped empty lines.",
-	"TestACommandCopiedFromSeveralBatchesMakesTheFilesTheWindowMakes": "its own canary - the same script with quoting that " +
-		"expands must save something other than the recipe - and broken by hand on 2026-11-25 by leaving the seed out of the " +
-		"saved recipe: red in pwsh and powershell, the files differed. Also red with an emptied output folder no longer refused. " +
-		"Leaving -Encoding utf8 out stayed GREEN on this machine, whose code page is UTF-8 (65001), so 5.1 writes UTF-8 anyway.",
 	"TestTheLineStartsTfgTheWayThisComputerFindsIt": "its own canary in every case that finds tfg - the same machine without " +
 		"the file must find nothing.",
 	"TestAValueNoLineCanCarryIsRefusedUnderItsSetting": "every row requires a refusal of one kind under one setting, so a " +
 		"writer that refused nothing, or refused under another name, fails every row. The rows of a saved text were red on " +
 		"2026-11-25 with the check of the line that ends it switched off.",
-	// The review of #264, 2026-11-26 (docs/REVIEW-264-2026-11-25.md). Each was
-	// broken once through go test -overlay, the tree untouched, and the row
-	// for an emptied batch name of the guard above was red the same way with
-	// the window no longer asking engine.MissingID.
-	"TestTheBarsButtonsNeverStandOverOneAnother": "its own canary - a bar whose offers stand in a row that cannot wrap, in " +
-		"a column as wide as the window allows, must be found with buttons over one another - and broken on 2026-11-26 by " +
-		"building the work screens' row with ButtonRow again: red.",
-	"TestTheFormDoesNotMoveWhenARunStartsAfterOneThatOfferedSomething": "broken on 2026-11-26 by no longer holding the row " +
-		"before the offers are taken away: red, the form grew 41 px at the press of Generate. It asserts that the offers " +
-		"stood on a line of their own first, or it asks nothing.",
-	"TestCopyCommandLeavesTheWindowFreeWhileItLooksForTfg": "broken on 2026-11-26, after the review of #266 moved the " +
-		"hold inside the search, by searching on the thread of the press: red, the press had not returned. And by " +
-		"starting a search per press: red, three searches for three presses. It asks that the line of the last press " +
-		"reaches the clipboard once the search is let go, so a press that copied nothing does not pass.",
-	"TestARefusedPressCopiesNothingWhileAnEarlierSearchAnswers": "broken on 2026-11-26 by forgetting the earlier " +
-		"press only after the form was taken: red, the earlier search copied its line over the refusal. It asserts " +
-		"the refusal first.",
-	"TestAnOfferWiderThanTheRunButtonsStaysInsideTheBar": "broken on 2026-11-26 by leaving the widest offer out of " +
-		"the row's minimum: red, the offer ended at 423 px in a window 107 px wide.",
 	// O375, 2026-12-01. Each broken once through go test -overlay, the tree
 	// untouched.
 	"TestAPatternNoShellTurnedIntoNamesIsRefusedWithAdvice": "its own canary - the answer PowerShell got before the " +
@@ -105,7 +71,6 @@ var probedPart2 = map[string]string{
 	"TestEveryPlaceADamageAimsAtIsMarkedByAFormat":              "it compares two lists the registries hold, red the day one names a place the other does not.",
 	"TestADamageAimedAtAPlaceTrustsOnlyAMarkMadeInTime":         "broken on 2026-12-16 by trusting a place marked after its first byte had gone out: red.",
 	"TestADamageAimedAtAPlaceIsRefusedForAFormatWithoutIt":      "its controls, the same damages on a PDF, must all be planned, so refusing every one is red.",
-	"TestADamageTheNewFormatCannotTakeStaysChosenAndIsRefused":  "it asserts the damage was chosen on a PDF first, so a screen that never offered it is red.",
 	"TestThePdfPresetTakesThePagesThePdfDeclares":               "its own canary - a preset taking a page more than the PDF must be reported.",
 	"TestARefusedRecipeKeepsItsPasswordsOutOfTheRefusal":        "its own canaries - a refusal quoting a password, and one with a lone full stop, must be seen.",
 	// The request kits of api-requests, 2026-12-16.
@@ -147,9 +112,6 @@ var probedPart2 = map[string]string{
 		"and broken on 2026-12-16 by sharing a body from the floor rather than the end of the gap: red, a GIF body of 801 B did not plan.",
 	"TestTheCountRefusalOffersOnlyWhatBuilds": "its own canary - fewer files under the file-limit as it was must be refused - " +
 		"and broken on 2026-12-16 by offering fewer files without asking the share: red, max-files 2 was offered and refused.",
-	"TestALimitBoxSaysTheDefaultOfTheServerChosenAboveIt": "it asserts that each box said at least two things across the stacks, " +
-		"so a box that never moved cannot pass, and its own canary reads the last box against another stack's default - " +
-		"and broken on 2026-12-17 by taking sayDefaults out of applying.show: red, sixteen lines, every box empty.",
 	"TestADefaultByAChoiceIsRefusedWhereNothingCouldKeepIt": "its own canary - a declaration that keeps every rule must be taken - " +
 		"and eight broken declarations, each of which has to be refused, so a check that refused everything or nothing is red.",
 	// The Bruno kit, 2026-12-21, each broken once through go test.
@@ -167,11 +129,6 @@ var probedPart2 = map[string]string{
 		"and broken on 2026-12-21 by leaving default_by out: red for both listings.",
 	"TestEveryWholeTreeTestRunStatesItsOwnTimeout": "it asserts that it found the runs it judges - " +
 		"and broken on 2026-12-21 by taking -timeout off the guards of a part in ci.yml: red with the name of that step.",
-	// Damage lost between the window and the engine, 2026-12-22. Both were
-	// written before the fix, on the code of 0.7.0.
-	"TestARunOfBatchesFromTheWindowIsReallyDamaged": "red on 0.7.0 as it was released: the first byte of the file was whole and the manifest recorded no damage.",
-	"TestAPresetThatDamagesFilesIsTheSameOnBothSurfaces": "it asserts that the preset damages something - " +
-		"and red on 0.7.0 as it was released, for all seven damaged files of pdf-intake.",
 	"TestEveryFieldOfARecipeTargetReachesTheEngine": "its own canary - a converter that drops the damage, as the one of 0.7.0 did, is caught - " +
 		"and it asserts that the walk reached a field inside a damage, a group of contents, the notes and a range.",
 	"TestARunKeepsItsOwnCopyOfThePresetRecord": "it asserts that the record holds a value given and a value defaulted - " +
@@ -210,26 +167,9 @@ var probedPart2 = map[string]string{
 		"out of the answer, and by answering it two bytes short: red both times.",
 	"TestARecipeIsHandedOverWhileNothingMayBeWritten": "broken on 2026-12-22 by sending a recipe back to the assistant that " +
 		"wrote it, and by leaving a long one out without a word: red both times.",
-	"TestTheWindowGivesAndTakesBackWhatAssistantsMayDo": "every press is compared with the file a server reads, and the " +
-		"steps want opposite answers one after another, so a switch that wrote nothing or always the same fails.",
-	"TestTheWindowShowsWhatTheCommandLineAllowed": "its own canary, a file cut in the middle must be one nobody can use - " +
-		"and broken on 2026-12-22 by writing what the screen showed and not what the file says, and by not reading the " +
-		"file again on the way back to the screen: red both times.",
-	"TestAFolderNotToGiveIsRefusedInTheWindow": "its own canary, an ordinary folder is opened by the same press - and " +
-		"broken on 2026-12-22 by opening a folder without asking whether it is one to give, and by not saying that a " +
-		"change was not saved: red both times.",
-	"TestClosingTheWindowWaitsForThePermissionToBeWritten": "its own canary, the file must be unchanged while another program " +
-		"has the turn - and broken on 2026-12-22 by closing without asking whether a change is being written: red.",
-	"TestAChangeThatWasNotSavedKeepsTheWindowOpen": "its own canary, the file must still allow what it allowed - and broken on 2026-12-22 by letting the " +
-		"window go all the same, by asking for the restart before the end, by leaving the screen where it was and by " +
-		"reading the file while the window starts: red each time.",
-	"TestTheListOfLanguagesLoadsNoFontUntilItIsOpened": "its own canary, the toolkit asked for the same names loads the fonts. " +
-		"Red on the code before the fix on 2026-12-25: 82 MB for the list alone, and 127 KB after it.",
 	"TestAFlagThatCannotBeReadIsRefusedInPlainWords":  "its own canary, the flag package asked about the same number has to use the words the test looks for.",
 	"TestAFileThatIsNoManifestIsRefusedInPlainWords":  "its own canary, encoding/json asked about the same bytes has to use the words the test looks for.",
 	"TestAFlagTypedWithAHiddenCharacterIsShownWithIt": "its own canary, the flag package alone repeats such a flag as it was typed.",
-	"TestTheSetupCopiedInTheWindowStartsTheTfgOfThisComputer": "broken on 2026-12-22 by naming tfg without its path: red " +
-		"at the first app. The last press, with no tfg to find, must leave the clipboard empty.",
 	"TestAnAssistantIsNotKeptWaitingByAPipe": "red on macOS on 2026-12-22 while a pipe given as the folder to compare was " +
 		"answered as one that differs. The wait itself was seen in the program before the fix: no answer within 40 s.",
 	// What the review of the server found, 2026-12-22. Each broken with tools/break-once.py, the tree untouched.
@@ -287,8 +227,6 @@ var probedPart2 = map[string]string{
 	"TestTheAssistantPagesShowWhatTheServerOffers": "broken on 2026-12-22 by renaming a tool in the server and not on the " +
 		"page, by a recipe with a key it does not have, and by a row left out of one tool while another has the same: red each time.",
 	"TestAPathListComesBackAsItWasWritten":                   "its own canary - paths joined with line breaks alone, which have to come back otherwise.",
-	"TestAListOfPathsGrowsUntilARunHasReadIt":                "its own canary - a box that does not grow, handed the same folders, has to hold something else.",
-	"TestALongTableIsShownShortAndCopiedWhole":               "its own canary - the rows the window draws and no others, which may not pass for all of them.",
 	"TestDuplicatesFindsWhatReadingEveryFileFinds":           "its own canaries - the right answer with a group taken out and with one that is not there, both of which have to differ. Red on 2026-12-24 over empty files in a folder there twice, where the search it is held to was wrong.",
 	"TestDuplicatesSaysWhatItLeftOut":                        "red on 2026-12-24 when the copies under the size asked for were counted one short of the table.",
 	"TestAFileNobodyCouldReadIsNotCalledDifferent":           "red on 2026-12-24 on Linux and macOS, when such a run ended with 0 and said no two files are the same.",
@@ -313,8 +251,6 @@ var probedPart2 = map[string]string{
 	"TestAPhotoWhoseCopyCannotBeWrittenStopsNoOtherPlace":    "its own canary - the closed folder on its own, which has to end as a refusal.",
 	"TestAFolderGivenTwiceIsWorkedOnOnce":                    "its own canary - two folders beside each other, which stay two.",
 	"TestACopyWithAnotherNameElsewhereFreesNothing":          "its own canary - the same two files before the second name, which free the size of one.",
-	"TestADropMadeForOneToolIsNotGivenToTheNext":             "its own canary - the same drop with the tool left as it was, which lands.",
-	"TestABoxOfOnePathHandsItOverAsItWasTyped":               "its own canary - a box of several paths, which reads the same text as two.",
 	"TestASizeUnderTheLeastASettingTakesIsRefused":           "its own canary - a setting that takes any size, asked for the same one.",
 	"TestAMarkedValueOfAListIsInAList":                       "its own canary - a description marking mixde beside a list of mixed, which has to be named.",
 	"TestTheReadmeNamesEveryLanguageOfTheWindow":             "its own canaries - a language more in the build and a language fewer, both of which have to be found.",
@@ -489,4 +425,18 @@ var probedPart2 = map[string]string{
 	"TestANameOfAPartIsNoWordOnAButton": "is a canary itself - short words planted where a name goes and where a person reads them.",
 
 	"TestAHeldButtonStaysUntilItIsLetGo": "with a part built again under a held button it was red (2026-12-29)",
+
+	"TestAPartDoesNotWaitForAFingerForever": "with a part that waits for ten hours in place of ten seconds it was red (2026-12-29)",
+
+	"TestARefusalIsShownInThePartThatCausedIt": "its own canary - the set before anything is spoiled, in which nothing is wrong, and a part before the spoiled one with the same boxes.",
+
+	"TestAFlagAPresetReadsStandsInWithTheValueItDeclares": "its own canary - another value of the flag, which has to make another set.",
+
+	"TestThePagesOfPresetsShowAValueToTypeAsAValue": "its own canary - a value shown as plain words and a backtick left on the page.",
+
+	"TestEveryBoxChangesWhatIsMade": "its own canary - a value put at an address no box has must be seen as lost, and the same set made twice must come out the same.",
+
+	"TestTheFolderOfferedAtStartIsAskedOfThisSystem": "its own canary - the third start, from a folder of nobody's, must offer another folder than the first two.",
+
+	"TestNoVersionIsReleasedWithoutAScreen": "its own canary - a tag with one thing waiting is held back, a branch with the same and a tag with nothing are not - and run on 2026-12-29 with GITHUB_REF_TYPE=tag: red, with the list.",
 }

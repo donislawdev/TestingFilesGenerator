@@ -47,17 +47,8 @@ import (
 // A name that is here and NO LONGER cited is a failure too. Otherwise the list
 // would quietly become the place drift hides.
 var notYetJustified = []string{
-	"actionbar_test.go",
-	"darkmenus_test.go",
 	"doccomments_test.go",
-	"everyfield_test.go",
 	"exeproperties_test.go",
-	"foldedsections_test.go",
-
-	"keyboard_test.go",
-	"livecheck_test.go",
-	"openlist_test.go",
-	"recipescreen_test.go",
 	"refusaladdress_test.go",
 }
 

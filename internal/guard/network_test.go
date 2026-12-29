@@ -14,9 +14,9 @@ import (
 // stands. See docs/PRODUCT.md section 9.
 func networkBanned(rel string) bool {
 	switch rel {
-	case "internal/gui", "cmd/tfg-gui":
-		// The graphics toolkit brings its own dependency tree that we do not
-		// control. Putting the window under this rule risks a red build for a
+	case "cmd/tfg-gui":
+		// The library the window is drawn with brings a dependency tree that we do
+		// not control. Putting the window under this rule risks a red build for a
 		// reason we cannot fix, and the usual answer to that is dropping the
 		// rule everywhere. Isolation of the window rides on the traffic
 		// monitor instead.

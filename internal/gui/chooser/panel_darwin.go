@@ -190,8 +190,8 @@ const (
 // a person to answer.
 //
 // It is called on the thread that draws, which on macOS is the main thread,
-// the only one AppKit shows a window from, and the toolkit keeps its drawing
-// on it from the start. The panel runs there until it closes and the window
+// the only one AppKit shows a window from, and our window is drawn on it from
+// the start. The panel runs there until it closes and the window
 // waits meanwhile, so nothing in it can be pressed. Work in the background
 // goes on, and what it hands to the window is drawn once the panel closes.
 //

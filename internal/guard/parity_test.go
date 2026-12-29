@@ -1,6 +1,8 @@
 package guard
 
 import (
+	"os"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -40,104 +42,18 @@ import (
 // that is dropped on the way to the engine looks exactly like drawing one that
 // works.
 //
-// Filled on 2026-08-05 with the first generate window. It had been empty since
-// the guard was armed on 2026-08-03, which was the point: the distance started
-// as the whole list rather than as whatever was left after nobody was watching.
-//
-// This is where the section keys used to be ruled out, and the paragraph is
-// replaced rather than deleted because it explained a real thing. It said
-// recipe:targets and recipe:output name a part of a document rather than a
-// setting, that no control corresponds to either, and that the window produced
-// one target rather than a list - building an engine target directly and writing
-// no recipe. It ended "they arrive with the screen that edits recipes", and on
-// 2026-08-18 that screen arrived. It composes a document and the run is made
-// from what comes back out of it, so the sections are produced rather than
-// merely named.
+// Read again on 2026-12-29 for the window that was made anew: what it does not
+// offer yet stands on waitingForTheirScreen below.
 var reachableFromTheWindow = []string{
-	// A named question, its parameters drawn by the same code that draws a
-	// format's settings - because a preset parameter IS a format.Property.
-	// TestTheWindowOffersEveryPresetThereIs and the two beside it, one of which
-	// runs the same preset from both surfaces and compares the bytes.
-	"preset:size-boundaries",
-	"preset:size-boundaries.limit",
-	"preset:size-boundaries.spread",
-	// The second preset and its one parameter. Pressed on the screen by
-	// TestThePresetScreenBuildsTheMinimalSetTheCommandLineBuilds, which types
-	// a list of formats into the box and compares the run with the one the
-	// command line makes from the same list.
-	"preset:empty-and-minimal",
-	"preset:empty-and-minimal.formats",
-	// The global flag this preset supplies a value for, drawn from
-	// preset.Global and pressed by TestThePresetScreenCanBuildTheSetInAnyFormat,
-	// which runs the set and reads the bytes back rather than looking at the
-	// menu.
-	"preset:size-boundaries.format",
-
-	// The three presets of 2026-09-22, and every parameter of each. Drawn by
-	// the same code as the two above, because a preset parameter IS a
-	// format.Property - which is what made far-over, the first closed set any
-	// preset has declared, arrive as a menu with no window code at all.
-	"preset:text-encoding",
-	"preset:text-encoding.sample",
-	"preset:tabular-import",
-	"preset:tabular-import.rows",
-	"preset:tabular-import.columns",
-	"preset:pdf-intake",
-	"preset:pdf-intake.pages",
-	"preset:upload-validation",
-	"preset:upload-validation.limit",
-	"preset:upload-validation.allow",
-	"preset:upload-validation.deny",
-	"preset:upload-validation.far-over",
-	"preset:upload-validation.bulk",
-	// The server set, 2026-12-16, drawn by the same code: a stack is a menu,
-	// the limits are boxes, and the format it reads is the global flag the
-	// Presets screen offers for every set that reads one.
-	"preset:server-limits",
-	"preset:server-limits.stack",
-	"preset:server-limits.body-limit",
-	"preset:server-limits.file-limit",
-	"preset:server-limits.max-files",
-	"preset:server-limits.format",
-
-	// The preset of unusual file names, 2026-09-24, and the global flag it
-	// gives txt to. Run from the screen by
-	// TestThePresetScreenWritesTheNamesTheCommandLineWrites, and the menu's
-	// first value asked by TestEveryFlagAPresetReadsDefaultsToOneValueOnBothSurfaces.
-	"preset:filename-handling",
-	"preset:filename-handling.format",
-
-	// The preset of picture sizes, 2026-11-17, with every parameter and the
-	// global flag it gives jpg to. Run from the screen with all three stated
-	// by TestThePresetScreenBuildsThePictureSizesTheCommandLineBuilds, which
-	// compares the pictures with the command line's byte for byte.
-	"preset:picture-sizes",
-	"preset:picture-sizes.groups",
-	"preset:picture-sizes.content",
-	"preset:picture-sizes.format",
-
-	// A recipe that builds on a preset, since 2026-09-22: the switch and the
-	// menu on the batch screen are the extends key, and the chosen preset's
-	// parameters under it are the with section, drawn from the declaration
-	// the way the preset screen draws them. Pressed rather than looked at:
-	// TestARecipeBuiltOnAPresetFromTheWindowGivesTheBytesTheFileGives runs
-	// the same recipe from the batch screen and from a file and compares
-	// the manifests.
-	"recipe:extends",
-	"recipe:with",
-
 	// What to break about the files, drawn from the damage registry rather
 	// than listed in the window, with the parameters of whatever is chosen
 	// drawn by the same call that draws a format's settings.
 	//
-	// Pressed rather than looked at: TestARunFromTheWindowIsReallyDamaged sets
-	// the menu and a parameter, presses Generate and reads the BYTES back, so
-	// a window that drew the control and dropped the choice on the way to the
-	// engine would redden here rather than passing as a drawn box.
+	// TestEveryBoxChangesWhatIsMade and TestARunLeavesWhatItsListSays.
 	"recipe:targets.damage",
 
 	// Every format the registry holds, taken from the registry itself rather
-	// than listed in the window. TestTheWindowOffersEveryFormatTheRegistryHas.
+	// than listed in the window. TestEveryFormatIsMadeFromWhatTheScreenStartsWith.
 	"format:bmp",
 	"format:docx",
 	"format:csv",
@@ -190,7 +106,7 @@ var reachableFromTheWindow = []string{
 	// control, the range and the closed set become the sentence under it, and
 	// the refusal comes from the registry in the registry's words. A format that
 	// gains a property gains its field with no window code.
-	// TestTheWindowDrawsAFieldForEveryDeclaredProperty.
+	// TestEverySettingFitsTheWindow.
 	"property:bmp.height",
 	"property:env.bom",
 	"property:env.export",
@@ -499,9 +415,8 @@ var reachableFromTheWindow = []string{
 	"property:zip.entry_size",
 	"property:zip.password",
 
-	// One target's worth of settings, each with a field and each found again in
-	// the manifest of a run started from the window.
-	// TestWhatIsTypedOnTheScreenIsWhatGetsWritten.
+	// The settings of a part and of the whole run, each in a box whose value
+	// reaches the engine: TestEveryBoxChangesWhatIsMade.
 	"recipe:output.dir",
 	"recipe:seed",
 	"recipe:targets.count",
@@ -512,18 +427,7 @@ var reachableFromTheWindow = []string{
 	"recipe:targets.properties",
 	"recipe:targets.size",
 
-	// The recipe screen, 2026-08-18. Several batches in one run, with the ways
-	// of asking that one target's worth of form had no room for.
-	//
-	// Every one of these is pressed by TestWhatIsTypedOnTheRecipeScreenIsWhatGetsWritten,
-	// which runs the screen and reads the manifest off the disk - the narrow bar
-	// this list is meant to be held to, rather than "there is a box for it".
-	//
-	// The three section keys arrive here because the screen composes a document
-	// with those sections in it and the run is made from what comes back out.
-	// They were absent before for the reason written above: no control
-	// corresponds to a section, and the screens that produced one target wrote
-	// no recipe at all.
+	// Several parts in one run.
 	"recipe:targets",
 	"recipe:targets.group",
 	// The box under the batch's manifest notes, since 2026-09-25.
@@ -539,59 +443,35 @@ var reachableFromTheWindow = []string{
 	"recipe:defaults.label",
 	"recipe:output",
 	"recipe:output.manifest",
-
-	// The tools. Every tool, what it works on and every setting it takes are
-	// drawn from the declaration on the Tools tab - held by
-	// TestTheToolsScreenOffersEveryToolWithEveryBox, which walks the registry
-	// rather than this list, and by TestTheWindowRunsAToolAndSaysWhatTheCommandLineSays.
-	"tool:checksum",
-	"tool:checksum.algorithm",
-	"tool:checksum.expected",
-	"tool:checksum.file",
-	// Held by TestTheToolsTabWritesAndChecksAFolder as well, which runs both
-	// from the screen through the pickers.
-	"tool:checksum-check",
-	"tool:checksum-check.checksum_file",
-	"tool:checksum-write",
-	"tool:checksum-write.algorithm",
-	"tool:checksum-write.folder",
-	// Held by TestTheToolsTabLooksIntoAnArchive, which runs it from the
-	// screen with the limit set and holds what it says to the command line.
-	"tool:archive-scan",
-	"tool:archive-scan.archive",
-	"tool:archive-scan.unpacked_limit",
-	// The two that take a list of paths and answer with a table, held by
-	// TestAListOfPathsGrowsUntilARunHasReadIt and
-	// TestALongTableIsShownShortAndCopiedWhole as well.
-	"tool:duplicates",
-	"tool:duplicates.at_least",
-	"tool:duplicates.folders",
-	"tool:duplicates.hidden",
-	"tool:duplicates.kind",
-	"tool:photo-fit",
-	"tool:photo-fit.dimensions",
-	"tool:photo-fit.limit",
-	"tool:photo-fit.longest_side",
-	"tool:photo-fit.photos",
-	"tool:photo-fit.save_as",
-	// The request kits and their judge, drawn from the declaration the same
-	// way and held by the two guards above it.
-	"tool:api-requests",
-	"tool:api-requests.accept",
-	"tool:api-requests.auth",
-	"tool:api-requests.field",
-	"tool:api-requests.manifest",
-	"tool:api-requests.method",
-	"tool:api-requests.output",
-	"tool:api-requests.reject",
-	"tool:api-requests.target",
-	"tool:api-requests.url",
-	"tool:api-judge",
-	"tool:api-judge.accept",
-	"tool:api-judge.manifest",
-	"tool:api-judge.reject",
-	"tool:api-judge.results",
 }
+
+// waitingForTheirScreen is what the window of release 1.0.0 offered and the one
+// built in its place does not offer yet: presets, recipes that build on one, and
+// tools. No version is released before this list is empty, which
+// TestNoVersionIsReleasedWithoutAScreen holds a tag to, and each entry goes back to the
+// list above with a guard that presses it.
+var waitingForTheirScreen = strings.Fields(`
+	preset:size-boundaries preset:size-boundaries.limit preset:size-boundaries.spread
+	preset:empty-and-minimal preset:empty-and-minimal.formats
+	preset:size-boundaries.format
+	preset:text-encoding preset:text-encoding.sample
+	preset:tabular-import preset:tabular-import.rows preset:tabular-import.columns
+	preset:pdf-intake preset:pdf-intake.pages
+	preset:upload-validation preset:upload-validation.limit preset:upload-validation.allow preset:upload-validation.deny preset:upload-validation.far-over preset:upload-validation.bulk
+	preset:server-limits preset:server-limits.stack preset:server-limits.body-limit preset:server-limits.file-limit preset:server-limits.max-files preset:server-limits.format
+	preset:filename-handling preset:filename-handling.format
+	preset:picture-sizes preset:picture-sizes.groups preset:picture-sizes.content preset:picture-sizes.format
+	recipe:extends
+	recipe:with
+	tool:checksum tool:checksum.algorithm tool:checksum.expected tool:checksum.file
+	tool:checksum-check tool:checksum-check.checksum_file
+	tool:checksum-write tool:checksum-write.algorithm tool:checksum-write.folder
+	tool:archive-scan tool:archive-scan.archive tool:archive-scan.unpacked_limit
+	tool:duplicates tool:duplicates.at_least tool:duplicates.folders tool:duplicates.hidden tool:duplicates.kind
+	tool:photo-fit tool:photo-fit.dimensions tool:photo-fit.limit tool:photo-fit.longest_side tool:photo-fit.photos tool:photo-fit.save_as
+	tool:api-requests tool:api-requests.accept tool:api-requests.auth tool:api-requests.field tool:api-requests.manifest tool:api-requests.method tool:api-requests.output tool:api-requests.reject tool:api-requests.target tool:api-requests.url
+	tool:api-judge tool:api-judge.accept tool:api-judge.manifest tool:api-judge.reject tool:api-judge.results
+`)
 
 // notYetReachable is everything the engine can do that the window cannot.
 //
@@ -702,7 +582,7 @@ func TestEveryEngineCapabilityIsClassifiedForBothSurfaces(t *testing.T) {
 		reachable[c] = true
 	}
 	pending := map[string]bool{}
-	for _, c := range notYetReachable {
+	for _, c := range slices.Concat(notYetReachable, waitingForTheirScreen) {
 		pending[c] = true
 	}
 
@@ -730,15 +610,33 @@ func TestEveryEngineCapabilityIsClassifiedForBothSurfaces(t *testing.T) {
 
 	// A list that outlived what it described would quietly overstate how close
 	// the two surfaces are.
-	for _, c := range append(append([]string{}, reachableFromTheWindow...), notYetReachable...) {
+	for _, c := range slices.Concat(reachableFromTheWindow, waitingForTheirScreen, notYetReachable) {
 		if !known[c] {
 			t.Errorf("%s is classified and the engine no longer has it - remove the entry", c)
 		}
 	}
 
-	t.Logf("D1 parity: %d of %d capabilities reachable from the window, %d still to go",
-		len(reachableFromTheWindow), len(all), len(notYetReachable))
+	t.Logf("D1 parity: %d of %d capabilities reachable from the window, %d wait for their screen, %d still to go",
+		len(reachableFromTheWindow), len(all), len(waitingForTheirScreen), len(notYetReachable))
 }
+
+// TestNoVersionIsReleasedWithoutAScreen is red on a tag while something the window of the
+// last release could do waits for its screen. The release workflow runs every guard before
+// it builds anything, so a tag put here by mistake makes no release.
+//
+// The canary is a tag with one thing waiting, and a branch with the same.
+func TestNoVersionIsReleasedWithoutAScreen(t *testing.T) {
+	if one := []string{"preset:x"}; !heldBack("tag", one) || heldBack("branch", one) || heldBack("tag", nil) {
+		t.Fatal("a tag with a screen missing passes, or a branch does not, so this cannot tell")
+	}
+	if heldBack(os.Getenv("GITHUB_REF_TYPE"), waitingForTheirScreen) {
+		t.Errorf("this is a version, and the window still cannot do what the last one could:\n  %s",
+			strings.Join(waitingForTheirScreen, "\n  "))
+	}
+}
+
+// heldBack is whether a build from a branch or a tag, as GitHub names them, has to wait.
+func heldBack(from string, waiting []string) bool { return from == "tag" && len(waiting) > 0 }
 
 func plural(n int) string {
 	if n == 1 {

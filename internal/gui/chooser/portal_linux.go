@@ -14,8 +14,8 @@ import (
 	"github.com/godbus/dbus/v5"
 )
 
-// The client is written here on godbus rather than taken from the toolkit's
-// own, github.com/rymdport/portal, which carries a file chooser too. Read at
+// The client is written here on godbus rather than taken from
+// github.com/rymdport/portal, which carries a file chooser too. Read at
 // v0.4.2 in QA Data Generator (DEC-351 there), it does two things a chooser
 // cannot afford: it decodes the address it is answered with as a query rather
 // than a path, so a plus in the name of a file comes back as a space and
@@ -26,9 +26,8 @@ import (
 // own, listening for the one answer to the one request it made, and the
 // address is read as the path it is.
 //
-// The session bus is a socket of this computer, not a network, and the
-// toolkit talks to it already for the desktop's colours and for opening
-// addresses (D16, docs/SYSTEM-CHOOSER-2026-12-14.md).
+// The session bus is a socket of this computer, not a network
+// (D16, docs/SYSTEM-CHOOSER-2026-12-14.md).
 
 // x11Parent names an X11 window the way the portal reads it, and no window as
 // nothing.
@@ -88,7 +87,7 @@ const closeWait = 2 * time.Second
 func Ask(asked context.Context, question Question) Answer {
 	// A connection of its own, never the shared one, so the only signals on
 	// it are the ones this question asked for and closing it ends nothing
-	// the toolkit is listening to.
+	// another part of the window is listening to.
 	address := sessionBus()
 	if address == "" {
 		return notShown(asked)

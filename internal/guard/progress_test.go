@@ -163,7 +163,7 @@ func TestProgressStaysOffWhenNothingIsWatching(t *testing.T) {
 // No two reports are ever in flight at once, which is what the window's rate
 // limiter is built on.
 //
-// throttle in internal/gui/window keeps a time.Time and reads and writes it
+// Pace in internal/front/jobs keeps a time.Time and reads and writes it
 // without a mutex, and the command line bar moves last and printed the same
 // way. Both are correct for one reason: Options.OnProgress says what a caller
 // may assume. An outside review read the window on its own, saw shared state

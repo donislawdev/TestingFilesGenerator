@@ -62,24 +62,12 @@ internal/front/jobs/queue.go
 internal/gui/chooser/dialog_windows.go
 internal/gui/chooser/inspect_windows.go
 internal/gui/chooser/portal_linux.go
-internal/gui/choosing.go
 internal/gui/host/desk.go
 internal/gui/host/host.go
 internal/gui/host/look.go
 internal/gui/kit/surface.go
-internal/gui/run_cgo.go
 internal/gui/screens/app.go
 internal/gui/screens/gallery.go
-internal/gui/window/closing.go
-internal/gui/window/copycommand.go
-internal/gui/window/dropping.go
-internal/gui/window/prefassistantssetup.go
-internal/gui/window/prefassistantswrite.go
-internal/gui/window/recipeopen.go
-internal/gui/window/run.go
-internal/gui/window/tidy.go
-internal/gui/window/tools.go
-internal/gui/window/work.go
 internal/mcp/jobs.go
 internal/mcp/plan.go
 internal/mcp/protocol/calls.go
@@ -99,13 +87,13 @@ MACHINERY = re.compile(
 
 # What the race detector is asked about beside a file that may be concurrent:
 # another toolchain or dependency, and the weights its guards are picked by.
-RACE_TOO = re.compile(r"^go\.mod$|^third_party/|^\.github/race-weights$")
+RACE_TOO = re.compile(r"^go\.mod$|^\.github/race-weights$")
 
 KINDS = {
-    "go": re.compile(r"\.go$|^go\.(mod|sum)$|^third_party/|^\.golangci\.yml$|^staticcheck\.conf$"),
+    "go": re.compile(r"\.go$|^go\.(mod|sum)$|^\.golangci\.yml$|^staticcheck\.conf$"),
     "modules": re.compile(
-        r"^go\.(mod|sum)$|^third_party/|^cmd/tfg-gui/|^internal/legal/|^internal/gui/[^/]+\.go$"
-        r"|^\.github/(gui-ldflags|build-gcflags|scripts/sbom_gate\.py)$|^internal/guard/noimport_test\.go$"),
+        r"^go\.(mod|sum)$|^cmd/tfg-gui/|^internal/legal/"
+        r"|^\.github/(gui-ldflags|build-gcflags|scripts/sbom_gate\.py)$"),
     "formats": re.compile(
         r"^go\.(mod|sum)$|^\.github/requirements-oracle|^internal/"
         r"(?!(assistants|cli|commandline|guard|gui|legal|mcp|shellquote|site|version)/)"),
@@ -196,7 +184,7 @@ def changed_between(before, after):
 
 
 def changes_an_import(before, after):
-    return bool(IMPORT.search(run("git", "diff", "-U0", "--no-renames", before, after, "--", "*.go", ":!*_test.go", ":!third_party")))
+    return bool(IMPORT.search(run("git", "diff", "-U0", "--no-renames", before, after, "--", "*.go", ":!*_test.go")))
 
 
 def mark_of(tree_of, base):

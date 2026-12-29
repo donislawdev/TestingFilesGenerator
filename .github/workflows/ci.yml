@@ -135,11 +135,6 @@ jobs:
       # included. On macOS the window talks to the system through Objective-C,
       # so that one runner builds with the compiler it already has.
       CGO_ENABLED: ${{ matrix.os == 'macos-latest' && '1' || '0' }}
-      # The guard that reads what the finished window asks Windows for has a job
-      # of its own below, and this asks it to skip here. The variable is named in
-      # exactly one place, internal/guard/noimport_test.go, and a guard there
-      # holds this job to setting it and the imports job to not setting it.
-      TFG_IMPORT_TABLE_JOB: "1"
     steps:
       # Every checkout in these workflows turns the token off. The checkout
       # keeps the job's token in .git/config unless told not to, and the jobs
@@ -173,87 +168,21 @@ jobs:
         # question. A new one arriving as somebody's transitive import has
         # to be visible rather than discovered later.
         #
-        # Two questions rather than one, since the graphics toolkit arrived
-        # on 2026-08-05. The graph below is 65 modules and most of them are
-        # Fyne's. Their licences were measured before it was added and every
-        # one in the linked set is permissive and one way compatible with
-        # GPL-3.0: 13 BSD-3, 9 MIT, 1 Apache-2.0, 1 BSD-2, 1 ISC.
+        # Two questions, because they protect two different things.
         #
-        # Changed once since, on 2026-08-05, when the window gained a
-        # folder picker. github.com/FyshOS/fancyfs was already named here
-        # because the toolkit requires it - importing the dialog package
-        # moved it from named to downloaded, checksummed and compiled in.
-        # Checked before it was accepted: BSD-3, 129 lines, written by the
-        # toolkit's own author, and reached from one line of the dialog
-        # package where it decorates folder icons. Tidying after it pruned
-        # github.com/kr/text from go.mod, which took github.com/creack/pty
-        # out of the graph, taking the count from 69 to 68.
-        #
-        # Changed again on 2026-08-27, when the toolkit went to 2.8.1. Three
-        # modules left the graph and none of them was ours to begin with -
-        # github.com/felixge/fgprof, github.com/google/pprof and
-        # github.com/pkg/profile all arrived through Fyne's own tooling and
-        # that release no longer asks for them, taking the count from 68 to
-        # 65. A fourth, github.com/fredbi/uri, stayed in the graph and left
-        # the linked set instead: 2.8.1 parses addresses itself. That is the
-        # difference these two questions exist to keep apart, so it is worth
-        # saying which one moved - the notices file tracks the linked set and
-        # dropped it, this list tracks the graph and keeps it.
-        #
-        # Changed on 2026-08-31 by a Dependabot bump, and it is the exact case
-        # the second paragraph of .github/dependabot.yml warns about. Taking
-        # github.com/nicksnyder/go-i18n/v2 from 2.5.1 to 2.6.1 pulled a module
-        # nobody asked for into the graph: go.yaml.in/yaml/v3, which is the
-        # same yaml library as gopkg.in/yaml.v3 under the module path that
-        # project moved to. Both are in the graph now, because other modules
-        # still ask for the old path.
-        #
-        # Its licence was read from the pinned version rather than off a web
-        # page: LICENSE is MIT and Apache-2.0 together - the files ported from
-        # libyaml keep the MIT of the original C, the rest is Apache-2.0 with a
-        # NOTICE from Canonical - and both are one way compatible with GPL-3.0.
-        # It is in the GRAPH and linked into NEITHER binary, which is the
-        # distinction these two questions exist to keep apart, so it belongs
-        # here and not in the notices. The count went 67 to 68.
-        #
-        # Changed on 2026-08-29 when AVIF arrived, and again on 2026-08-31
-        # when JPEG XL did: github.com/gen2brain/gav1d and then
-        # github.com/gen2brain/jxl, both picture encoders written in Go with
-        # empty go.mod files of their own, so neither brought anything else
-        # into the graph. Both licences were read out of the pinned module
-        # rather than off a web page - BSD-2-Clause with an AOM patent grant,
-        # and BSD-3-Clause with a Google patent grant - and both are one way
-        # compatible with GPL-3.0. The count went 65 to 66 to 67.
-        #
-        # Worth saying plainly, because it is the failure this comment exists
-        # to prevent: the sentence above went stale on 2026-08-29 and nobody
-        # noticed. It still said 65 while the list held 66, because AVIF
-        # updated the list and not the prose. The list is checked by the job
-        # below and the prose is checked by nobody.
-        #
-        # Unchanged on 2026-09-17, when github.com/go-gl/gl gained a replace
-        # directive pointing at a copy under third_party, and that is worth
-        # saying because it looks like the kind of change this list exists to
-        # notice. go list still reports the module under its own path, so
-        # the list below is the same - what moved is where the bytes come
-        # from, and two guards hold that instead: one keeps the copy equal to
-        # the published version plus exactly the one patch its PATCH.md
-        # describes, and one reads the built window binary's import table.
-        # go.sum no longer carries the module's sum, because a replaced
-        # module has none there. The sum lives in that PATCH.md now.
-        #
-        # Changed on 2026-12-29, when the window was drawn anew by the library
-        # of Wails: 21 modules more, 68 to 89. The window links nine of them, and
-        # their licences are in THIRD-PARTY-NOTICES.md. The rest is what those
-        # nine ask for in tests and in parts of Wails this window has no use
-        # for. The list gets shorter again when the old window goes.
+        # The first is the whole graph, and most of it is asked for by the
+        # library the window is drawn with. A module nobody asked for turns this
+        # red, and before it goes on the list its licence is read from the
+        # LICENSE file of the pinned version. A module can stand in the graph and
+        # be linked into neither binary, so this list is longer than the one in
+        # THIRD-PARTY-NOTICES.md, which names what ships.
         #
         # The second question protects what ships to most people. The
-        # command line binary links exactly four external modules and the
-        # toolkit is not among them, so a build for a server carries no
-        # window, no OpenGL and - see internal/guard - no socket.
+        # command line binary links exactly five external modules and none of
+        # them draws anything, so a build for a server carries no window and
+        # - see internal/guard - no socket.
         #
-        # Five on Linux and macOS since 2026-09-29 (O252): golang.org/x/sys,
+        # Six on Linux and macOS since 2026-09-29 (O252): golang.org/x/sys,
         # for the one call that gives a finished file its name without
         # replacing anything there - renameat2 with RENAME_NOREPLACE and
         # renamex_np with RENAME_EXCL. Already in the graph at the same
@@ -270,83 +199,36 @@ jobs:
           # instead of seven and went green whatever it was given.
           expected=$(printf '%s\n' \
             cloud.google.com/go/compute/metadata \
-            fyne.io/fyne/v2 \
-            fyne.io/systray \
             github.com/BurntSushi/toml \
-            github.com/FyshOS/fancyfs \
-            github.com/akavel/rsrc \
-            github.com/anthonynsimon/bild \
             github.com/bits-and-blooms/bitset \
             github.com/charmbracelet/x/ansi \
             github.com/clipperhouse/displaywidth \
             github.com/clipperhouse/stringish \
             github.com/clipperhouse/uax29/v2 \
             github.com/coder/websocket \
-            github.com/cpuguy83/go-md2man/v2 \
-            github.com/davecgh/go-spew \
             github.com/ebitengine/gomobile \
             github.com/ebitengine/hideconsole \
             github.com/ebitengine/purego \
-            github.com/fogleman/gg \
-            github.com/fredbi/uri \
-            github.com/fsnotify/fsnotify \
-            github.com/fyne-io/gl-js \
-            github.com/fyne-io/glfw-js \
-            github.com/fyne-io/image \
-            github.com/fyne-io/oksvg \
             github.com/gen2brain/gav1d \
             github.com/gen2brain/jxl \
-            github.com/go-gl/gl \
-            github.com/go-gl/glfw/v3.4/glfw \
             github.com/go-ole/go-ole \
-            github.com/go-text/render \
-            github.com/go-text/typesetting \
-            github.com/go-text/typesetting-utils \
             github.com/goccy/go-yaml \
             github.com/godbus/dbus/v5 \
             github.com/golang-jwt/jwt/v5 \
-            github.com/golang/freetype \
             github.com/google/go-cmp \
             github.com/google/jsonschema-go \
-            github.com/hack-pad/go-indexeddb \
-            github.com/hack-pad/safejs \
-            github.com/inconshreveable/mousetrap \
-            github.com/jackmordaunt/icns/v2 \
-            github.com/jeandeaual/go-locale \
-            github.com/josephspurrier/goversioninfo \
-            github.com/jsummers/gobmp \
-            github.com/kr/text \
             github.com/lucasb-eyer/go-colorful \
-            github.com/lucor/goinfo \
             github.com/mattn/go-runewidth \
-            github.com/mcuadros/go-version \
             github.com/modelcontextprotocol/go-sdk \
-            github.com/natefinch/atomic \
-            github.com/nfnt/resize \
             github.com/nicksnyder/go-i18n/v2 \
-            github.com/niemeyer/pretty \
-            github.com/pmezard/go-difflib \
-            github.com/russross/blackfriday/v2 \
-            github.com/rymdport/portal \
             github.com/segmentio/asm \
             github.com/segmentio/encoding \
-            github.com/spf13/cobra \
-            github.com/spf13/pflag \
-            github.com/srwiley/oksvg \
             github.com/srwiley/rasterx \
-            github.com/stretchr/objx \
-            github.com/stretchr/testify \
-            github.com/urfave/cli/v2 \
             github.com/wailsapp/wails/v3 \
-            github.com/xrash/smetrics \
             github.com/yosida95/uritemplate/v3 \
-            github.com/yuin/goldmark \
             go.yaml.in/yaml/v3 \
-            golang.org/x/crypto \
             golang.org/x/image \
-            golang.org/x/mobile \
             golang.org/x/mod \
-            golang.org/x/net \
             golang.org/x/oauth2 \
             golang.org/x/sync \
             golang.org/x/sys \
@@ -354,10 +236,7 @@ jobs:
             golang.org/x/text \
             golang.org/x/tools \
             golang.org/x/tools/go/expect \
-            golang.org/x/tools/go/packages/packagestest \
-            golang.org/x/tools/go/vcs \
-            gopkg.in/check.v1 \
-            gopkg.in/yaml.v3)
+            golang.org/x/tools/go/packages/packagestest)
           # LC_ALL=C on every sort here, and on the written list too. Measured on
           # 2026-08-20, the first run this job ever had on macOS: both lists
           # held the same 68 modules and the comparison still failed, because
@@ -458,43 +337,6 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
-  imports:
-    name: import table of the window binary
-    # One guard in a job of its own: TestTheWindowBinaryAsksForNoLibraryButTheKernel
-    # links tfg-gui.exe the way a release does and reads which libraries it asks
-    # Windows for before its first line runs. It had the job to itself while that
-    # build needed a C compiler and took minutes. It no longer does, and the job
-    # stays because the rules of main wait for a check of this name.
-    #
-    # A step like this can be green on nothing: go test with a -run pattern that
-    # matches no test exits 0 saying "no tests to run", and a guard that skips
-    # exits 0 too. So the log is read for the PASS line of the one test this job
-    # exists for, under pipefail so a failing go test is not hidden behind tee.
-    # The name in the pattern is held equal to the function in
-    # internal/guard/noimport_test.go by a guard.
-    # Runs for a change of modules or of what the window is built from.
-    needs: touched
-    if: ${{ !cancelled() && needs.touched.outputs.modules != 'false' }}
-    runs-on: windows-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
-        with:
-          go-version: ${{ env.GO_VERSION }}
-          check-latest: false
-          cache: true
-
-      - name: the window asks for no library before its first line
-        run: |
-          set -euo pipefail
-          go test -tags "$(cat .github/build-tags)" ./internal/guard/ -count=1 -run '^TestTheWindowBinaryAsksForNoLibraryButTheKernel$' -v -timeout 12m 2>&1 | tee import-table.log
-          grep -q -- '--- PASS: TestTheWindowBinaryAsksForNoLibraryButTheKernel' import-table.log
-        shell: bash
-
   packages:
     name: the Chocolatey packages install and leave
     # What the packages DO, asked on a clean Windows machine rather than read
@@ -505,10 +347,9 @@ jobs:
     # release, installs them the way a person does - the archives come from
     # the release page and are checked against its checksums - and asks the
     # machine what happened: the command answers with the version, the window's
-    # shim does not wait, the software renderer lies beside the window, the
-    # Start menu shortcut starts in the user's profile. Then it removes them and
-    # asks again, including whether a shortcut of somebody else's under the same
-    # name was left alone - by the uninstall, and by an install that found it
+    # shim does not wait, the Start menu shortcut starts in the user's profile.
+    # Then it removes them and asks again, including whether a shortcut of
+    # somebody else's under the same name was left alone - by the uninstall, and by an install that found it
     # there, which is what the program's Windows installer leaves.
     #
     # Against the LATEST release, because a package can only point at one that
@@ -595,10 +436,6 @@ jobs:
           Check ($cliShim -match "GUI: 'False'" -and $cliShim.Contains($cli)) "the tfg shim waits for the command line, so a script reads its exit code"
           $windowShim = (& (Join-Path $bin 'tfg-gui.exe') --shimgen-help 2>&1) -join "`n"
           Check ($windowShim -match "GUI: 'True'" -and $windowShim.Contains($window)) "the tfg-gui shim does not hold the terminal"
-
-          foreach ($file in 'opengl32.dll', 'libgallium_wgl.dll') {
-            Check (Test-Path (Join-Path (Split-Path $window) "opengl\$file")) "the software renderer's $file lies beside the window"
-          }
 
           $shell = New-Object -ComObject WScript.Shell
           Check (Test-Path $shortcut) "the Start menu shortcut is there"
@@ -796,7 +633,7 @@ jobs:
             Check ($e.Count -eq 1 -and $e[0].DisplayVersion -eq $env:VERSION) "one entry in Programs and Features, at $env:VERSION ($(($e | ForEach-Object { $_.DisplayVersion }) -join ', '))"
             Check ((Listing) -eq $want) "the folder holds exactly the two archives ($(Listing))"
             Check (@(OnPath).Count -eq 1) "the folder is on the machine PATH once ($(@(OnPath).Count))"
-            Check (-not (Test-Path (Join-Path $dir 'opengl32.dll'))) "opengl32.dll is not in the folder on PATH, where other programs would load it"
+            Check (@(Get-ChildItem -LiteralPath $dir -Filter '*.dll').Count -eq 0) "no library lies in the folder on PATH, where other programs would load it"
             # Asked from a new process, with the PATH a new terminal would read.
             $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
             $said = ((& cmd.exe /c 'tfg version' 2>&1) | Out-String).Trim()
@@ -855,6 +692,9 @@ jobs:
     if: ${{ !cancelled() && needs.touched.outputs.tests != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # The tree is read the way it is built for a release on Linux.
+      CGO_ENABLED: "0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -865,21 +705,6 @@ jobs:
           go-version: ${{ env.GO_VERSION }}
           check-latest: false
           cache: true
-
-      - name: the headers the toolkit needs
-        # The window reaches OpenGL through C, so anything that builds or
-        # analyses the whole tree on Linux compiles GLFW - and no runner carries
-        # its headers. Measured on 2026-08-20, the first run after the
-        # repository went public and so the first one this job has ever had
-        # against the toolkit: "wayland-client-core.h: No such file or
-        # directory", and the job never reached our code at all.
-        #
-        # Taken from the toolkit's own CI rather than from a remembered list.
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends             libgl1-mesa-dev             libwayland-dev             libx11-dev             libxkbcommon-dev             xorg-dev
-        shell: bash
 
       - name: govulncheck
         # The official Go vulnerability scanner. BSD-3-Clause, read from the
@@ -902,6 +727,9 @@ jobs:
     if: ${{ !cancelled() && needs.touched.outputs.go != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # The tree is read the way it is built for a release on Linux.
+      CGO_ENABLED: "0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -912,21 +740,6 @@ jobs:
           go-version: ${{ env.GO_VERSION }}
           check-latest: false
           cache: true
-
-      - name: the headers the toolkit needs
-        # The window reaches OpenGL through C, so anything that builds or
-        # analyses the whole tree on Linux compiles GLFW - and no runner carries
-        # its headers. Measured on 2026-08-20, the first run after the
-        # repository went public and so the first one this job has ever had
-        # against the toolkit: "wayland-client-core.h: No such file or
-        # directory", and the job never reached our code at all.
-        #
-        # Taken from the toolkit's own CI rather than from a remembered list.
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends             libgl1-mesa-dev             libwayland-dev             libx11-dev             libxkbcommon-dev             xorg-dev
-        shell: bash
 
       - name: staticcheck
         # MIT, pinned. Run rather than imported, so it never enters go.mod and
@@ -950,6 +763,9 @@ jobs:
     if: ${{ !cancelled() && needs.touched.outputs.go != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # The tree is read the way it is built for a release on Linux.
+      CGO_ENABLED: "0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -960,16 +776,6 @@ jobs:
           go-version: ${{ env.GO_VERSION }}
           check-latest: false
           cache: true
-
-      - name: the headers the toolkit needs
-        # The same reason as in the staticcheck job above: anything that
-        # analyses the whole tree on Linux compiles GLFW through C, and no
-        # runner carries its headers.
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends             libgl1-mesa-dev             libwayland-dev             libx11-dev             libxkbcommon-dev             xorg-dev
-        shell: bash
 
       - name: the configuration is valid
         # Run separately and first, because a plain run ACCEPTS a configuration
@@ -1141,9 +947,9 @@ jobs:
         part: ${{ fromJSON(needs.touched.outputs.weekly == 'false' && '[0]' || '[0, 1, 2]') }}
     timeout-minutes: 45
     env:
-      # The one thing in this project that needs a C toolchain. Linux runners
-      # ship one, so this job carries the cost and the matrix above stays on
-      # CGO_ENABLED=0 and stays fast.
+      # The race detector needs a C toolchain. Linux runners ship one, so this
+      # job carries the cost and the matrix above stays on CGO_ENABLED=0 there
+      # and stays fast.
       CGO_ENABLED: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -1156,32 +962,14 @@ jobs:
           check-latest: false
           cache: true
 
-      - name: the headers the toolkit needs
-        # The window reaches OpenGL through C, so anything that builds or
-        # analyses the whole tree on Linux compiles GLFW - and no runner carries
-        # its headers. Measured on 2026-08-20, the first run after the
-        # repository went public and so the first one this job has ever had
-        # against the toolkit: "wayland-client-core.h: No such file or
-        # directory", and the job never reached our code at all.
-        #
-        # Taken from the toolkit's own CI rather than from a remembered list.
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends             libgl1-mesa-dev             libwayland-dev             libx11-dev             libxkbcommon-dev             xorg-dev
-        shell: bash
-
       - name: the modules, fetched again when the proxy breaks off
         # O364. The module cache setup-go restores is saved by the job that
-        # finishes first, and that one builds without CGO, so this job fetches
-        # the toolkit's Linux modules on every run - 28 of them on main
-        # (2026-11-16). On 2026-11-18 proxy.golang.org broke a stream off in
-        # the middle twice ("stream error ... INTERNAL_ERROR"), and go test
-        # ended "[setup failed]" before it reached a test. Three tries with a
-        # pause between them: a dropped stream is fetched again, and a proxy
-        # that is down still fails the job, by name. With no argument go mod
-        # download fetches every module go.mod requires, which since go 1.17
-        # is every module a build or test of this module needs.
+        # finishes first, which may have needed fewer modules than this one. On
+        # 2026-11-18 proxy.golang.org broke a stream off in the middle twice
+        # ("stream error ... INTERNAL_ERROR"), and go test ended "[setup failed]"
+        # before it reached a test. Three tries with a pause between them: a
+        # dropped stream is fetched again, and a proxy that is down still fails
+        # the job, by name.
         timeout-minutes: 10
         run: |
           set -euo pipefail

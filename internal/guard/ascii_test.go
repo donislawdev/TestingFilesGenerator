@@ -61,10 +61,6 @@ var englishFiles = []string{
 	// listing it safe - the wording of somebody else's licence is not ours to
 	// tidy.
 	"THIRD-PARTY-NOTICES.md",
-	// The note beside the copy of the OpenGL binding, added 2026-09-17 with
-	// the copy. Repository text somebody reads to learn what was changed in
-	// a module they thought they knew - the same criterion again.
-	"third_party/go-gl-gl/PATCH.md",
 	// The npm package's page and its example's, added 2026-11-04 with them.
 	// The first is what npm shows a person deciding whether to install it,
 	// the second what they read before running it - the same criterion again.

@@ -161,10 +161,4 @@ func TestTheWorkflowScansBothBinariesAndReadsTheReport(t *testing.T) {
 				"project has already paid for once.", want)
 		}
 	}
-
-	// The window is where the fonts are. A job scanning only the command line
-	// would pass while the thing the registry exists for went unchecked.
-	if !strings.Contains(workflow, "libgl1-mesa-dev") {
-		t.Error("the workflow does not install the headers the window needs, so it cannot have built it")
-	}
 }

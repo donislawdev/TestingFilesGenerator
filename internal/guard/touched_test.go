@@ -51,8 +51,9 @@ func TestAChangeRunsTheJobsItNeeds(t *testing.T) {
 		{"README.md", nil},
 		{"web/public/index.html", nil},
 		{"internal/format/png/png.go", []string{"go", "formats"}},
-		{"internal/gui/window/labels.go", []string{"go"}},
-		{"internal/gui/run_cgo.go", []string{"go", "modules", "race"}},
+		{"internal/gui/kit/button.go", []string{"go"}},
+		{"internal/gui/kit/surface.go", []string{"go", "race"}},
+		{"cmd/tfg-gui/main.go", []string{"go", "modules"}},
 		{"internal/engine/parallel.go", []string{"go", "formats", "race"}},
 		{"internal/mcp/protocol/wire.go", []string{"go", "race"}},
 		{"internal/cli/generate.go", []string{"go", "wrappers"}},
@@ -211,7 +212,6 @@ cases = {
     "other files": put(None, "tree", "other"),
     "the same files on another main": put(None, "base", "moved"),
     "modules changed": put(None, "files", ["go.sum"]),
-    "modules of a copy changed": put(None, "files", ["third_party/go-gl-gl/go.mod"]),
     "a mark of another workflow": put(RUN, "path", ".github/workflows/x.yml"),
     "a mark of a run by hand": put(RUN, "event", "workflow_dispatch"),
     "a fork": put(RUN, "head_repository", {"full_name": "x/r"}),
@@ -226,7 +226,7 @@ for name, change in cases.items():
 
 diffs = {
     "import +": '+\t"net/http"\n',
-    "import -": '-\tfyneapp "fyne.io/fyne/v2/app"\n',
+    "import -": '-\tcopied "example.com/library/v2/app"\n',
     "import alone": '+import _ "embed"\n',
     "import and a comment": '+\t"net/http" // for the probe\n',
     "text": '+\tfmt.Println("net/http")\n+\t"a line of a list",\n-// "net"\n',
@@ -255,16 +255,16 @@ func TestMainIsTestedAgainUnlessAPullRequestPassedWithTheSameFiles(t *testing.T)
 		t.Fatalf("asking touched.py about merges: %v\n%s", err, errOut.String())
 	}
 	lines := strings.Split(strings.TrimSpace(strings.ReplaceAll(string(out), "\r\n", "\n")), "\n")
-	if len(lines) != 19 {
-		t.Fatalf("%d questions were answered, and there are 19:\n%s", len(lines), out)
+	if len(lines) != 18 {
+		t.Fatalf("%d questions were answered, and there are 18:\n%s", len(lines), out)
 	}
-	for _, line := range lines[:13] {
+	for _, line := range lines[:12] {
 		name, why, _ := strings.Cut(line, "\t")
 		if again := why != "None"; again == (name == "the same files") {
 			t.Errorf("a merge with %s: main tested again is %v (%s)", name, again, why)
 		}
 	}
-	if got, want := strings.Join(lines[13:], ", "), "import +\tTrue, import -\tTrue, import alone\tTrue, import and a comment\tTrue, text\tFalse, modules\ttrue false"; got != want {
+	if got, want := strings.Join(lines[12:], ", "), "import +\tTrue, import -\tTrue, import alone\tTrue, import and a comment\tTrue, text\tFalse, modules\ttrue false"; got != want {
 		t.Errorf("changes of imports were read as %q, and they are %q", got, want)
 	}
 }

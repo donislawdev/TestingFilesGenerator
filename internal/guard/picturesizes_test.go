@@ -16,7 +16,6 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/cli"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
 )
 
@@ -176,75 +175,5 @@ func TestThePictureSizesSetSaysWhatTheFormatCannotDraw(t *testing.T) {
 	// placeholder still builds the set.
 	if _, err := preset.Expand("picture-sizes", preset.Args{"format": "avif", "groups": "avatars"}); err != nil {
 		t.Errorf("a set of AVIF avatars with the test pattern was refused: %v", err)
-	}
-}
-
-// One preset, both surfaces, the same bytes - with every parameter stated on
-// the screen, because the defaults are the one value a box that drops what was
-// typed into it cannot be told apart by.
-func TestThePresetScreenBuildsThePictureSizesTheCommandLineBuilds(t *testing.T) {
-	root := t.TempDir()
-	fromCLI := filepath.Join(root, "cli")
-	fromWindow := filepath.Join(root, "window")
-
-	var out, errOut bytes.Buffer
-	if code := cli.Run(context.Background(), []string{
-		"generate", "--preset", "picture-sizes", "--groups", "avatars", "--content", "placeholder",
-		"--format", "png", "--out", fromCLI,
-	}, &out, &errOut); code != cli.ExitOK {
-		t.Fatalf("the command line refused the preset: exit %d\n%s", code, errOut.String())
-	}
-
-	host, content := presetScreen(t)
-	choosePreset(t, content, "picture-sizes")
-	fill(t, content, text.FieldOutputDir(), fromWindow)
-	fill(t, content, text.SettingLabel("groups"), "avatars")
-	choose(t, content, text.SettingLabel("content"), "placeholder")
-	choose(t, content, text.SettingLabel("format"), "png")
-	press(t, content, "Generate")
-	waitForManifest(t, host, fromWindow)
-	join(host)
-
-	cliNames, windowNames := namesIn(t, fromCLI), namesIn(t, fromWindow)
-	if strings.Join(cliNames, " ") != strings.Join(windowNames, " ") {
-		t.Fatalf("the two surfaces produced different files.\n  command line: %v\n  window:       %v",
-			cliNames, windowNames)
-	}
-	// Five avatars on 2026-11-17. Asserted rather than logged, because an
-	// equality between two empty sets proves nothing.
-	const wanted = 5
-	if len(cliNames) != wanted+2 {
-		t.Fatalf("the preset produced %d thing(s), %d pictures, a manifest and its instructions were expected: %v",
-			len(cliNames), wanted, cliNames)
-	}
-	compared := 0
-	for _, name := range cliNames {
-		if name == "manifest.json" {
-			continue
-		}
-		a, err := os.ReadFile(filepath.Join(fromCLI, name))
-		if err != nil {
-			t.Fatalf("reading %s from the command line run: %v", name, err)
-		}
-		b, err := os.ReadFile(filepath.Join(fromWindow, name))
-		if err != nil {
-			t.Fatalf("reading %s from the window run: %v", name, err)
-		}
-		if !bytes.Equal(a, b) {
-			t.Errorf("%s differs between the surfaces: %d B from the command line, %d B from the window",
-				name, len(a), len(b))
-		}
-		if !isRecord(name) {
-			compared++
-		}
-	}
-	if compared != wanted {
-		t.Fatalf("%d pictures were compared and %d were expected", compared, wanted)
-	}
-	if a, b := presetBlock(manifestText(t, fromCLI)), presetBlock(manifestText(t, fromWindow)); a != b {
-		t.Errorf("the preset blocks differ.\n  command line: %s\n  window:       %s", a, b)
-	}
-	if !strings.Contains(manifestText(t, fromWindow), `"content": "placeholder"`) {
-		t.Error("the window's manifest does not record the placeholder chosen on the screen")
 	}
 }

@@ -10,15 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"fyne.io/fyne/v2"
-	"fyne.io/fyne/v2/widget"
-
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
-	"github.com/donislawdev/TestingFilesGenerator/internal/front/setting"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
 )
 
@@ -45,7 +38,7 @@ func TestAValueToTypeIsTheSameInEveryLanguage(t *testing.T) {
 
 	root := repoRoot(t)
 	marked := 0
-	for _, dir := range []string{"", "registry", "said", "toolkit"} {
+	for _, dir := range []string{"", "registry", "said"} {
 		base := filepath.Join(root, "internal", "gui", "text", "locale", dir)
 		english := catalogueTexts(t, filepath.Join(base, "en.json"))
 		marked += countMarked(english)
@@ -154,6 +147,75 @@ func unlistedValues(props []format.Property) []string {
 	return out
 }
 
+// TestThePagesOfPresetsShowAValueToTypeAsAValue asks every published page of a
+// preset whose settings name values to type for those values in <code>, and for no
+// backtick left on it. The site splits the marks itself, since it imports nothing
+// of ours, so it is held to the values core.Literals reads out of the same words.
+func TestThePagesOfPresetsShowAValueToTypeAsAValue(t *testing.T) {
+	wanted := map[string][]string{}
+	for _, p := range preset.All() {
+		for _, param := range p.Parameters {
+			wanted[p.ID] = append(append(wanted[p.ID], core.Literals(param.Detail)...), siteTakes(param)...)
+		}
+	}
+	published := map[string]int{}
+	root := filepath.Join(repoRoot(t), "web", "public")
+	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		id := filepath.Base(filepath.Dir(path))
+		if err != nil || d.IsDir() || filepath.Base(path) != "index.html" || len(wanted[id]) == 0 {
+			return err
+		}
+		page, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		published[id]++
+		for _, wrong := range shownAsWords(string(page), wanted[id]) {
+			t.Errorf("%s: %s", filepath.ToSlash(strings.TrimPrefix(path, root)), wrong)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for id, values := range wanted {
+		if len(values) > 0 && published[id] == 0 {
+			t.Errorf("no published page of the %s preset was read, so the site was not asked about %q", id, values)
+		}
+	}
+	// The canary: a value in plain words and a mark left on the page are both seen.
+	if wrong := shownAsWords("<p>Leave it at `all`.</p>", []string{"all"}); len(wrong) != 2 || len(published) < 2 {
+		t.Fatalf("a page that shows a value as words is wrong in %q, and pages of %d preset(s) were read", wrong, len(published))
+	}
+}
+
+// shownAsWords is every value a page does not show in <code>, and the marks left on it.
+func shownAsWords(page string, values []string) (wrong []string) {
+	if strings.Contains(page, core.Backtick) {
+		wrong = append(wrong, "a backtick is published on the page")
+	}
+	for _, v := range values {
+		if !strings.Contains(page, "<code>"+v+"</code>") {
+			wrong = append(wrong, fmt.Sprintf("%q is not published as a value, in <code>", v))
+		}
+	}
+	return wrong
+}
+
+// siteTakes is the values the settings table of the site shows as code for p:
+// each choice, the default, the values its shape marks, and 2mb for a size.
+func siteTakes(p format.Property) []string {
+	out := slices.Clone(p.Choices)
+	if p.Default != "" {
+		out = append(out, p.Default)
+	}
+	out = append(out, core.Literals(p.Shape)...)
+	if p.Kind == format.PropertySize {
+		out = append(out, "2mb")
+	}
+	return out
+}
+
 func sortedLiterals(s string) []string {
 	l := core.Literals(s)
 	slices.Sort(l)
@@ -220,179 +282,4 @@ func readJSON(t *testing.T, path string, into any) {
 	if err := json.Unmarshal(b, into); err != nil {
 		t.Fatalf("%s: %v", path, err)
 	}
-}
-
-// TestEveryValueToTypeIsShownAsAValue asks the three surfaces that draw a
-// marked description to draw its values as values and its marks nowhere.
-//
-// The window, through the very explanation the button beside the size box
-// opens, and through parts.Explanation for every description a setting
-// declares - each value in the type of code in the literal ink, the words
-// round it as they are, and no backtick left on the screen. The site, through
-// every published preset page: the values in <code>, no backtick. The command
-// line prints the marks as they are, which is what the CLI guards already
-// read.
-func TestEveryValueToTypeIsShownAsAValue(t *testing.T) {
-	// The canary: plain Prose of a marked text draws no value as code, and
-	// the check below has to say so.
-	if problems := drawnAsValues(parts.Prose("Leave it at `all`."), "Leave it at `all`."); len(problems) == 0 {
-		t.Fatal("canary: a paragraph drawing the backticks as they are passed, so this reads nothing")
-	}
-
-	descriptions := declaredDescriptions()
-	if countMarked(descriptions) < 8 {
-		t.Fatalf("%d declared descriptions name a value to type - fewer than were marked on 2026-11-18", countMarked(descriptions))
-	}
-	for where, said := range descriptions {
-		for _, p := range drawnAsValues(parts.Explanation(said), said) {
-			t.Errorf("%s: %s", where, p)
-		}
-	}
-
-	// The real button: the explanation of the size box on Single batch.
-	g := window.NewGenerate(newFakeHost(t))
-	button := explanationBeside(t, g.Object(), text.FieldSize())
-	button.Tapped(&fyne.PointEvent{})
-	if button.Shown() == nil {
-		t.Fatal("the explanation of the size box did not open")
-	}
-	for _, p := range drawnAsValues(button.Shown(), text.DetailSize()) {
-		t.Errorf("the explanation of the size box: %s", p)
-	}
-	button.Tapped(&fyne.PointEvent{})
-
-	// The site splits the marks itself, since it imports nothing of ours, so
-	// every published page of a preset whose description names values is held
-	// to the values core.Literals reads out of the program's own words.
-	wanted := map[string][]string{}
-	for _, p := range preset.All() {
-		for _, param := range p.Parameters {
-			wanted[p.ID] = append(wanted[p.ID], core.Literals(param.Detail)...)
-			// And what it takes: its choices, its default and the values its
-			// shape names (O358). The site's words for a size or a length of
-			// time are its own and shorter, so a size names 2mb alone.
-			wanted[p.ID] = append(wanted[p.ID], siteTakes(param)...)
-		}
-	}
-	published := map[string]int{}
-	root := filepath.Join(repoRoot(t), "web", "public")
-	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() || filepath.Base(path) != "index.html" {
-			return err
-		}
-		id := filepath.Base(filepath.Dir(path))
-		if len(wanted[id]) == 0 {
-			return nil
-		}
-		b, err := os.ReadFile(path)
-		if err != nil {
-			return err
-		}
-		page, rel := string(b), filepath.ToSlash(strings.TrimPrefix(path, root))
-		published[id]++
-		if strings.Contains(page, core.Backtick) {
-			t.Errorf("%s: a backtick is published on the page", rel)
-		}
-		for _, v := range wanted[id] {
-			if !strings.Contains(page, "<code>"+v+"</code>") {
-				t.Errorf("%s: %q is not published as a value, in <code>", rel, v)
-			}
-		}
-		return nil
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	for id, values := range wanted {
-		if len(values) > 0 && published[id] == 0 {
-			t.Errorf("no published page of the %s preset was read, so the site was not asked about %q", id, values)
-		}
-	}
-	if len(published) < 2 {
-		t.Fatalf("published pages of %d preset(s) naming values were read - two name them since 2026-11-18", len(published))
-	}
-}
-
-// drawnAsValues is what is wrong with how o draws said: a backtick on the
-// screen, a value not drawn in the type of code in the literal ink, or words
-// that are not the description's.
-func drawnAsValues(o fyne.CanvasObject, said string) []string {
-	var values, words []string
-	var problems []string
-	walk(o, func(obj fyne.CanvasObject) {
-		// A description naming no value is drawn as Prose, a label.
-		if label, ok := obj.(*widget.Label); ok {
-			if strings.Contains(label.Text, core.Backtick) {
-				problems = append(problems, fmt.Sprintf("%q draws its backticks", label.Text))
-			}
-			words = append(words, label.Text)
-			return
-		}
-		rich, ok := obj.(*widget.RichText)
-		if !ok {
-			return
-		}
-		for _, seg := range rich.Segments {
-			ts, ok := seg.(*widget.TextSegment)
-			if !ok {
-				continue
-			}
-			if strings.Contains(ts.Text, core.Backtick) {
-				problems = append(problems, fmt.Sprintf("%q draws its backticks", ts.Text))
-			}
-			words = append(words, ts.Text)
-			if ts.Style.TextStyle.Monospace && ts.Style.ColorName == parts.ColorNameLiteral {
-				values = append(values, ts.Text)
-			}
-		}
-	})
-	if want := core.Literals(said); !slices.Equal(values, want) {
-		problems = append(problems, fmt.Sprintf("draws %q as values where the description names %q", values, want))
-	}
-	if plain := strings.ReplaceAll(said, core.Backtick, ""); !strings.Contains(strings.Join(words, ""), plain) {
-		problems = append(problems, "does not draw the words of the description")
-	}
-	return problems
-}
-
-// declaredDescriptions is the description of every setting a format or a
-// preset declares, and of every box of the two batch screens, by where it is.
-func declaredDescriptions() map[string]string {
-	out := map[string]string{
-		"Size":         text.DetailSize(),
-		"Size range":   text.DetailSizeRange(),
-		"Boundary":     text.DetailBoundary(),
-		"File names":   text.DetailNameTemplate(),
-		"Seed":         text.DetailSeed(),
-		"Smallest why": text.SmallestNeedsTheSides(),
-	}
-	// The start of every explanation as the window words it - what a setting
-	// takes, its choices and its default, marked since O358.
-	for _, d := range format.All() {
-		for _, p := range d.Properties {
-			out[d.ID+"."+p.Name] = p.Detail
-			out[d.ID+"."+p.Name+" takes"] = setting.Allowed(p)
-		}
-	}
-	for _, p := range preset.All() {
-		for _, param := range p.Parameters {
-			out["preset "+p.ID+"."+param.Name] = param.Detail
-			out["preset "+p.ID+"."+param.Name+" takes"] = setting.Allowed(param)
-		}
-	}
-	return out
-}
-
-// siteTakes is the values the settings table of the site shows as code for p:
-// each choice, the default, the values its shape marks, and 2mb for a size.
-func siteTakes(p format.Property) []string {
-	out := slices.Clone(p.Choices)
-	if p.Default != "" {
-		out = append(out, p.Default)
-	}
-	out = append(out, core.Literals(p.Shape)...)
-	if p.Kind == format.PropertySize {
-		out = append(out, "2mb")
-	}
-	return out
 }

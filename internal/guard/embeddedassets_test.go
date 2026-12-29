@@ -12,10 +12,10 @@ import (
 
 // A module list cannot see a font.
 //
-// Measured on 2026-08-27: the window binary carries seven font files and
-// ninety-seven images that arrive from inside fyne.io/fyne/v2, under the Open
-// Font License, the Bitstream Vera licence and MIT - and the notices named none
-// of them. Nothing could have caught it. Every mechanism this project had asked
+// Measured on 2026-08-27: the window binary carried seven font files and
+// ninety-seven images from inside the library it was drawn with then, under the
+// Open Font License, the Bitstream Vera licence and MIT - and the notices named
+// none of them. Nothing could have caught it. Every mechanism this project had asked
 // about MODULES: go list -deps reports modules, the dependency gate reviews the
 // module graph a pull request adds, a scanner reads the modules recorded in the
 // binary, and the notices guard compares that list with a table. A font is not
@@ -45,13 +45,12 @@ func TestEveryFileEmbeddedFromSomebodyElseIsAccountedFor(t *testing.T) {
 		}
 	}
 
-	// The window's library embeds more than a hundred files, so a run that finds a handful found
-	// a shell with cgo switched off rather than a tree with nothing in it.
-	// Without this the guard would pass by seeing nothing, which is the failure
-	// it is here to prevent.
+	// The window's library embeds more than a hundred files, so a run that finds a
+	// handful did not see the window. Without this the guard would pass by seeing
+	// nothing, which is the failure it is here to prevent.
 	if total < 50 {
 		t.Fatalf("only %d embedded file(s) were found across both binaries and three systems, "+
-			"which is too few to be the real set - check that cgo is enabled in this shell", total)
+			"which is too few to be the real set - check that the window is asked about with the tags in .github/build-tags", total)
 	}
 
 	var stale []string
@@ -147,14 +146,11 @@ var translatedHere = []string{
 	"pt-BR", "ro", "ru", "tr", "uk", "vi", "zh-Hans", "zh-Hant",
 }
 
-// A language is four files: the window's own words, the sentences of the
-// registries, those of the engine, and the words the toolkit asks for. A key
-// of the last is the id the toolkit's code passes to lang.L - an interface's
-// name, the way a setting's key is - and nothing is taken from the toolkit's
-// own translation files.
+// A language is three files: the window's own words, the sentences of the
+// registries and those of the engine.
 func init() {
 	for _, tag := range translatedHere {
-		for _, folder := range []string{"", "registry/", "said/", "toolkit/"} {
+		for _, folder := range []string{"", "registry/", "said/"} {
 			ownWork["github.com/donislawdev/TestingFilesGenerator/internal/gui/text locale/"+folder+tag+".json"] = true
 		}
 	}

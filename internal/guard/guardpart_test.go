@@ -95,7 +95,7 @@ func runThePartListed(path string) error {
 // has a deadline and a part that reached a third test fails here in seconds
 // rather than in eighteen minutes.
 func TestAPartRunsTheTestsItIsHandedAndNoOther(t *testing.T) {
-	part := []string{"TestAGridAsksEveryPartOfAFieldForItsSizeOnce", "TestANewBatchIsTheOneOpen"}
+	part := []string{"TestAFirstLetterCanBeAnyLetter", "TestANumberInANameIsNoEnding"}
 	module := t.TempDir()
 	writeOrFail(t, filepath.Join(module, "go.mod"), []byte("module part\n"))
 	writeOrFail(t, filepath.Join(module, "mine.txt"), []byte(strings.Join(part, "\n")+"\n"))

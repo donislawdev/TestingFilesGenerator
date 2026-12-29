@@ -597,3 +597,12 @@ func apiKitCanaries(t *testing.T) {
 		t.Fatal("a collection that is not JSON passes")
 	}
 }
+
+func mustRead(t *testing.T, path string) []byte {
+	t.Helper()
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("%v", err)
+	}
+	return raw
+}

@@ -10,9 +10,8 @@ $ErrorActionPreference = 'Stop'
 $toolsDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 $programDir = Join-Path $toolsDir '{{PROGRAM}}'
 
-# Into a folder of its own, exactly as the archive holds it: the window looks
-# for the software renderer in the opengl folder beside itself, and finds it
-# only when the two stay together.
+# Into a folder of its own, exactly as the archive holds it, so nothing of the
+# package's own scripts lies beside the program.
 Install-ChocolateyZipPackage `
     -PackageName '{{CHOCO_ID}}' `
     -Url64bit '{{URL_AMD64}}' `

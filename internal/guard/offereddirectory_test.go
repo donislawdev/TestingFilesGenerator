@@ -8,8 +8,6 @@ import (
 	"testing"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 )
 
 // What this defends. The window never offers to write into a directory it was
@@ -66,6 +64,31 @@ func TestTheWindowOffersTheHomeDirectoryWhenStartedWhereItShouldNotWrite(t *test
 	}
 }
 
+// TestTheFolderOfferedAtStartIsAskedOfThisSystem calls what the window calls, with this
+// process standing where a window can be started: in the folder of its own program, in
+// the root of a disk, and anywhere else. The guard above hands the rule its three folders
+// itself, so it stays green when the window asks the system for the wrong ones.
+func TestTheFolderOfferedAtStartIsAskedOfThisSystem(t *testing.T) {
+	home, elsewhere := t.TempDir(), t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	program, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	atHome := filepath.Join(home, state.OutputFolderName)
+	for _, c := range []struct{ what, working, want string }{
+		{"in the folder of its own program", filepath.Dir(program), atHome},
+		{"in the root of a disk", rootOf(home), atHome},
+		{"anywhere else", elsewhere, filepath.Join(elsewhere, state.OutputFolderName)},
+	} {
+		t.Chdir(c.working)
+		if got := state.StartingDirectory(); got != c.want {
+			t.Errorf("started %s the window offers %s and not %s", c.what, got, c.want)
+		}
+	}
+}
+
 // A folder the old offer left in the remembered settings is not offered again.
 //
 // Closing the window writes down whatever the box held, chosen or not, so a
@@ -107,111 +130,6 @@ func TestAFolderTheOldOfferLeftBehindIsNotOfferedAgain(t *testing.T) {
 			}
 		})
 	}
-}
-
-// And the window really does pass over it at start. The rule above is only
-// half of the fix: without the call where the remembered folder is handed to
-// the screens, the value left by the old offer comes back regardless.
-//
-// Both places the old offer could leave: the root of a disk, and the
-// directory of the program that is running - here the test binary, so handing
-// the rule no program directory at this call turns the second case red.
-func TestTheWindowDoesNotOfferTheFolderTheOldOfferLeftBehind(t *testing.T) {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		t.Skipf("this system has no home directory, so the fixed offer has nowhere to go: %v", err)
-	}
-	program := testBinaryDirectory(t)
-
-	for _, c := range []struct{ what, stale string }{
-		{"under the root of a disk", filepath.Join(rootOf(home), state.OutputFolderName)},
-		{"under the program's own directory", filepath.Join(program, state.OutputFolderName)},
-	} {
-		stale := c.stale
-		t.Run(c.what, func(t *testing.T) {
-			if !state.LeftByTheOldOffer(stale, program) {
-				t.Fatalf("%s does not count as left by the old offer, so this would test the wrong thing", stale)
-			}
-			host := newFakeHost(t)
-			host.Remembered().RememberDirectory(stale)
-			window.Open(host)
-			if host.content == nil {
-				t.Fatal("opening the window put no screen in it")
-			}
-			for _, tab := range []string{text.TabOneTarget(), text.TabPresets(), text.TabRecipe()} {
-				screen := selectTab(t, host.content, tab)
-				box := entryUnder(t, screen, text.FieldOutputDir())
-				if box == nil {
-					t.Fatalf("the %s screen has no output directory box", tab)
-				}
-				if box.Text == stale {
-					t.Errorf("the %s screen offers %s, which the old offer left in the remembered settings "+
-						"and which can never be written into", tab, stale)
-				}
-				if !hasSuffix(box.Text, state.OutputFolderName) {
-					t.Errorf("the %s screen offers %q instead of the folder of our own", tab, box.Text)
-				}
-			}
-		})
-	}
-}
-
-// And the window really does ask the rule when it starts. The first guard in
-// this file hands OfferedDirectory three paths of its own, so a window that
-// stopped asking it - or asked it without the program's directory - would
-// leave that guard green, and under go test the working directory is the
-// package directory, which no rule sends anywhere else. This one stands the
-// test binary where a double click and Finder stand a program, with a home
-// directory of its own, and reads the box on every screen (outside review of
-// #146).
-func TestTheWindowStartedWhereItShouldNotWriteOffersTheHomeDirectory(t *testing.T) {
-	program := testBinaryDirectory(t)
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	t.Setenv("USERPROFILE", home)
-	if got, err := os.UserHomeDir(); err != nil || got != home {
-		t.Fatalf("the home directory is %q (%v) after setting it to %s, so the cases below would test the wrong thing", got, err, home)
-	}
-	want := filepath.Join(home, state.OutputFolderName)
-
-	for _, c := range []struct{ what, dir string }{
-		{"started in its own directory, as a double click or a shortcut starts it", program},
-		{"started in the root of a disk, as macOS starts it from Finder", rootOf(program)},
-	} {
-		t.Run(c.what, func(t *testing.T) {
-			t.Chdir(c.dir)
-			if here, err := os.Getwd(); err != nil || !sameDirectoryHere(t, here, c.dir) {
-				t.Fatalf("the working directory is %q (%v) rather than %s, so this would test the wrong thing", here, err, c.dir)
-			}
-			host := newFakeHost(t)
-			window.Open(host)
-			if host.content == nil {
-				t.Fatal("opening the window put no screen in it")
-			}
-			for _, tab := range []string{text.TabOneTarget(), text.TabPresets(), text.TabRecipe()} {
-				screen := selectTab(t, host.content, tab)
-				box := entryUnder(t, screen, text.FieldOutputDir())
-				if box == nil {
-					t.Fatalf("the %s screen has no output directory box", tab)
-				}
-				if box.Text != want {
-					t.Errorf("%s in %s, the %s screen offers %q.\nWant %s: neither is a place to write "+
-						"ten thousand files into.", c.what, c.dir, tab, box.Text, want)
-				}
-			}
-		})
-	}
-}
-
-// testBinaryDirectory is the directory of the program that is running, which
-// under go test is the test binary - the same answer the window gets.
-func testBinaryDirectory(t *testing.T) string {
-	t.Helper()
-	exe, err := os.Executable()
-	if err != nil {
-		t.Fatalf("the test binary cannot say where it lives: %v", err)
-	}
-	return filepath.Dir(exe)
 }
 
 // anotherSpelling is the same directory under a different text, and says how

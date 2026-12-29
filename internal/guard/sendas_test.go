@@ -9,7 +9,6 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/cli"
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
@@ -506,42 +505,6 @@ func separatorOf(p string) string {
 		return "backslash"
 	}
 	return "slash"
-}
-
-// The preset screen writes the same four names the command line does.
-//
-// The window turns a recipe target into an engine target with a list of fields
-// of its own, on the same layer as the command line's, so nothing shares them.
-// A field left off that list is a setting the window drops without a word,
-// which is how a set run from the screen would upload four ordinary names and
-// test nothing.
-func TestThePresetScreenKeepsTheNameAFileIsSentUnder(t *testing.T) {
-	fromCLI, fromWindow := t.TempDir(), t.TempDir()
-	if code, _, said := run(t, "generate", "--preset", "upload-validation", "--limit", "64kb", "--out", fromCLI); code != cli.ExitOK {
-		t.Fatalf("the command line refused the preset: exit %d\n%s", code, said)
-	}
-
-	host, content := presetScreen(t)
-	choosePreset(t, content, "upload-validation")
-	fill(t, content, text.FieldOutputDir(), fromWindow)
-	fill(t, content, text.SettingLabel("limit"), "64kb")
-	press(t, content, "Generate")
-	waitForManifest(t, host, fromWindow)
-	join(host)
-
-	want, got := sentUnderAnotherName(t, fromCLI), sentUnderAnotherName(t, fromWindow)
-	if len(want) != 4 {
-		t.Fatalf("the command line run carries %d names to send files under, expected four - without them this compares nothing", len(want))
-	}
-	if len(got) != len(want) {
-		t.Fatalf("the window run carries %d names to send files under and the command line run %d", len(got), len(want))
-	}
-	for name, f := range want {
-		w, ok := got[name]
-		if !ok || *w.SendAs != *f.SendAs {
-			t.Errorf("%s is sent as %q from the command line and as %v from the window", name, *f.SendAs, w.SendAs)
-		}
-	}
 }
 
 // An entry of the manifest keeps its keys where they were: the name to send a

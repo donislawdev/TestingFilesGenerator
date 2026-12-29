@@ -56,7 +56,7 @@ PLACEHOLDER = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
 # read 2026-11-02), so every field the templates write means what it did.
 WINGET_SCHEMA = "1.28.0"
 
-# Held by a guard to internal/gui/run_cgo.go and internal/legal/spdx.go.
+# Held by a guard to internal/front/words/words.go and internal/legal/spdx.go.
 APP_NAME = "Testing Files Generator"
 LICENCE = "GPL-3.0-only"
 

@@ -50,7 +50,7 @@ func TestEveryAssetOfOurOwnIsSpelledAsGoListSpellsIt(t *testing.T) {
 	}
 }
 
-// The command line binary has no toolkit and carries only the embedded bytes
+// The command line binary draws no window and carries only the embedded bytes
 // the registry marks CommandLine - today the outlines a placeholder picture's
 // letters are drawn with - and the notices say so in as many words. Nothing
 // structural keeps it that way: a package of ours that embeds a font is a
@@ -161,9 +161,8 @@ func ours(t *testing.T) []legal.Asset {
 }
 
 // ourPackagesLinkedBy asks the compiler which packages of this module one
-// target links, on every system a release is built for. CGO is on for the
-// reason written beside the notices guard: with it off the window's toolkit
-// hides its dependencies and the answer is a stub.
+// target links, on every system a release is built for, with CGO the way that
+// system's release has it (linkedAsReleased).
 //
 // withTests asks about the target's TEST binary rather than the package: the
 // guard package itself is one doc.go, and everything it links it links from

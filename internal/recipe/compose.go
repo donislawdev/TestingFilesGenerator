@@ -45,7 +45,7 @@ import (
 // laziness. A size is "2mb" until Parse says otherwise, a count is "ten" until
 // Parse refuses it, and the refusal that comes back names the setting - so the
 // box that was wrong gets marked without the window ever having parsed
-// anything. See internal/gui/window and docs/GUI.md section 2, G1.
+// anything. See internal/front/state and docs/GUI.md section 2, G1.
 //
 // An empty string is left out of the document entirely, which is how a surface
 // says "I did not state this". Untouchable rule 5 needs that difference to
