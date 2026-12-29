@@ -70,9 +70,8 @@ func main() {
 
 // describeBinaries asks what each of the two binaries links.
 //
-// CGO is on for both, because with it off the toolkit hides behind build
-// constraints and the window lists as the stub that has no window - a document
-// that would then claim the window ships two libraries.
+// Each is asked the way it is released: with the build tags every binary has, and
+// with C on macOS alone.
 func describeBinaries() ([]legal.Binary, error) {
 	var binaries []legal.Binary
 	for _, target := range []struct{ name, path string }{
@@ -150,8 +149,7 @@ func merge(into, found map[string]string, goos string) error {
 	return nil
 }
 
-// linkedOn asks one system, with the tags the binaries are built with. CGO is on
-// because the window's library is behind it on macOS.
+// linkedOn asks one system, with the tags the binaries are built with.
 func linkedOn(target, goos string) (links, error) {
 	tags, err := os.ReadFile(".github/build-tags")
 	if err != nil {
@@ -161,7 +159,11 @@ func linkedOn(target, goos string) (links, error) {
 	// two literals in describeBinaries - nothing here comes from outside.
 	cmd := exec.Command("go", "list", "-tags", strings.TrimSpace(string(tags)), "-deps", "-f",
 		"{{with .Module}}{{.Path}}@{{.Version}}{{end}}|{{with .Module}}{{with .Replace}}{{.Path}}@{{.Version}}{{end}}{{end}}|{{.ImportPath}}", target)
-	cmd.Env = append(os.Environ(), "CGO_ENABLED=1", "GOOS="+goos)
+	cgo := "0"
+	if goos == "darwin" {
+		cgo = "1"
+	}
+	cmd.Env = append(os.Environ(), "CGO_ENABLED="+cgo, "GOOS="+goos)
 	cmd.Stderr = os.Stderr
 	out, err := cmd.Output()
 	if err != nil {

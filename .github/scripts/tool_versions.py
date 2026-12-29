@@ -6,8 +6,6 @@ command or a file of our own, so nothing else will ever say it went stale:
 
 - `go run module@version` in the workflows - asked of the Go module proxy
 - GO_VERSION in the workflows - asked of go.dev/dl
-- the release of the software renderer in .github/mesa-dist-win - asked of
-  that project's GitHub releases
 - `npm install package@version` in the workflows - asked of the npm registry
 - a module go.mod replaces with a copy of our own - asked of the Go module
   proxy, because Dependabot does not raise a replaced module
@@ -65,8 +63,6 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 WORKFLOWS = ROOT / ".github" / "workflows"
-RENDERER_PIN = ROOT / ".github" / "mesa-dist-win"
-RENDERER_PROJECT = "pal1000/mesa-dist-win"
 
 HOLD = datetime.timedelta(days=7)
 
@@ -247,21 +243,6 @@ def go_toolchain(texts):
     return [("go (GO_VERSION)", pinned, "current" + note, None)]
 
 
-def renderer(now):
-    """The release of the software renderer the Windows archive carries."""
-    text = RENDERER_PIN.read_text(encoding="utf-8")
-    m = re.search(r"^version=(\S+)$", text, re.M)
-    if not m:
-        raise RuntimeError(f"{RENDERER_PIN.name} names no version, so this checked nothing")
-    pinned = m.group(1)
-    released = {
-        r["tag_name"]: stamp(r["published_at"])
-        for r in ask(f"https://api.github.com/repos/{RENDERER_PROJECT}/releases?per_page=30")
-        if not r.get("draft") and not r.get("prerelease") and r.get("published_at")
-    }
-    return [(RENDERER_PROJECT, pinned) + due(pinned, released, now)]
-
-
 # The options of npm install the workflows pass a value to, so the word after
 # one is that value and not a package.
 NPM_VALUE_OPTIONS = {"--prefix", "--registry", "--tag", "--cache", "-C"}
@@ -404,7 +385,7 @@ def main():
     # Every check runs even after one fails. A failure that ended the run left
     # every pin after it unread, and on 2026-11-16 and 2026-11-23 that was all
     # of them while the job said only what the first failure was.
-    for check in (lambda: go_tools(texts, now), lambda: go_toolchain(texts), lambda: copies(now), lambda: renderer(now),
+    for check in (lambda: go_tools(texts, now), lambda: go_toolchain(texts), lambda: copies(now),
                   lambda: npm_packages(texts, now), lambda: held(texts)):
         try:
             rows.extend(check())
@@ -434,11 +415,10 @@ def main():
     print()
     print("Nothing else watches these. Dependabot reads go.mod, `uses:` and requirements-semgrep.in,")
     print("and these are shell commands and files of our own, so this job is the only thing that will")
-    print("ever say so. Raise each where it is written - .github/workflows, or .github/mesa-dist-win")
-    print("together with internal/legal/companions.go and THIRD-PARTY-NOTICES.md - and check the new")
-    print("version against this tree before merging. The last two of the Go tools to go stale had")
-    print("stopped working with the compiler entirely. A module go.mod takes from our copy is raised by")
-    print("making the copy again from the new version, as the comment over its replace line says.")
+    print("ever say so. Raise each where it is written, in .github/workflows, and check the new version")
+    print("against this tree before merging. The last two of the Go tools to go stale had stopped")
+    print("working with the compiler entirely. A module go.mod takes from our copy is raised by making")
+    print("the copy again from the new version, as the comment over its replace line says.")
     return 1
 
 

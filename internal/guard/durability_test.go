@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"go/types"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -219,4 +220,17 @@ func TestSavingAManifestTellsAnEmptySlotFromAnUnreadableOne(t *testing.T) {
 		t.Error("manifest.Claim does not tell a missing file from a failure to look at one, " +
 			"so a path it cannot examine is answered in words about a manifest that is already there")
 	}
+}
+
+// receiverOf is the receiver's name and type of a method, both empty for a
+// plain function. A pointer receiver reports the type it points at.
+func receiverOf(fn *ast.FuncDecl) (ident, typeName string) {
+	if fn.Recv == nil || len(fn.Recv.List) != 1 {
+		return "", ""
+	}
+	recv := fn.Recv.List[0]
+	if len(recv.Names) == 1 {
+		ident = recv.Names[0].Name
+	}
+	return ident, strings.TrimPrefix(types.ExprString(recv.Type), "*")
 }

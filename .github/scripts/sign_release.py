@@ -378,8 +378,7 @@ def files_under(work):
     archive was put back together from os.listdir, which names a directory
     and none of its contents, and zipfile writes a directory entry for a
     directory and nothing more - so a subdirectory came out of the signing
-    EMPTY, with no error and a valid archive. Nothing shipped in a
-    subdirectory until the software renderer did, so nothing had noticed.
+    EMPTY, with no error and a valid archive.
     """
     found = []
     for base, _dirs, names in os.walk(work):
@@ -403,11 +402,8 @@ def sign_archive(path, thumbprint, pin, signtool, dry_run):
     if len(programs) != 1:
         raise SystemExit("sign_release: %s holds %d programs, expected one"
                          % (os.path.basename(path), len(programs)))
-    # The libraries beside the program too: the software renderer in the
-    # window's archive. Their bytes are somebody else's and reviewed as such
-    # (internal/legal/companions.go), and the signature says this release
-    # vouches for exactly these bytes next to its program - a library beside
-    # a signed program is otherwise the one file a tamperer would swap.
+    # Every library beside the program too, if an archive holds one: a library
+    # beside a signed program is otherwise the one file a tamperer would swap.
     signed = programs + [n for n in inside if n.endswith(".dll")]
 
     for name in signed:

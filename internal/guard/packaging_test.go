@@ -635,7 +635,7 @@ func TestThePackageTextFollowsThePunctuationRule(t *testing.T) {
 func TestThePackagesNameTheProductAndLicenceTheProgramDoes(t *testing.T) {
 	script := readRepoFile(t, ".github/scripts/build_packages.py")
 	for _, pair := range []struct{ what, ours, theirs, file string }{
-		{"the product name", `(?m)^APP_NAME = "([^"]+)"$`, `(?m)^\s+Name:\s+"([^"]+)",$`, "internal/gui/run_cgo.go"},
+		{"the product name", `(?m)^APP_NAME = "([^"]+)"$`, `(?m)^\s+Program = "([^"]+)"$`, "internal/front/words/words.go"},
 		{"the licence", `(?m)^LICENCE = "([^"]+)"$`, `(?m)^const ourLicence = "([^"]+)"$`, "internal/legal/spdx.go"},
 	} {
 		ours := regexp.MustCompile(pair.ours).FindStringSubmatch(script)

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -307,4 +308,43 @@ func TestSettlingARecipeLeavesNothingBesideIt(t *testing.T) {
 		}
 	}
 	_ = engine.DefaultManifestName
+}
+
+// ciJobs cuts the workflow into its jobs, keyed by job name, with comments
+// taken out of each. A job runs from its key to the next key at the same
+// indentation, the way nextJobAfter reads it, and only keys under jobs: count -
+// the same correction the timeout guard needed, because the triggers under on:
+// sit at that indentation too. Cut before the comments go rather than after,
+// because a comment line at a job's indentation is a line nextJobAfter knows to
+// step over and a blank one is not.
+func ciJobs(text string) map[string]string {
+	_, after, found := strings.Cut(text, "\njobs:")
+	if !found {
+		return nil
+	}
+	jobs := map[string]string{}
+	key := regexp.MustCompile(`^  ([A-Za-z_][A-Za-z0-9_-]*):`)
+	for after != "" {
+		nl := strings.Index(after, "\n")
+		var line string
+		if nl < 0 {
+			line, after = after, ""
+		} else {
+			line, after = after[:nl], after[nl+1:]
+		}
+		m := key.FindStringSubmatch(line)
+		if m == nil {
+			continue
+		}
+		block := line + "\n" + after
+		end := nextJobAfter(block)
+		if end > 0 {
+			jobs[m[1]] = withoutYamlComments(block[:end])
+			after = block[end:]
+		} else {
+			jobs[m[1]] = withoutYamlComments(block)
+			after = ""
+		}
+	}
+	return jobs
 }

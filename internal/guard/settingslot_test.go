@@ -8,8 +8,6 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	_ "github.com/donislawdev/TestingFilesGenerator/internal/format/all"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
 
@@ -159,97 +157,4 @@ func TestNoRefusalEverShowsASlotToAPerson(t *testing.T) {
 	}
 	leaks(t, "the command line", value.Error())
 	leaks(t, "a window", value.InTheWordsOf("Width"))
-}
-
-// TestEveryNameARefusalCanBeGivenTakesTheArticleThisRuleGivesIt holds the
-// article rule to the names it is actually used with.
-//
-// core.ArticleFor answers from the first written letter, which is not the whole
-// of English - "an hour" and "a university" both break it. That is safe only
-// while every name either surface can put after a slot obeys it, and those
-// names are ours: the recipe keys are a closed list and so are the labels above
-// the boxes.
-//
-// The expected article is written out per name rather than worked out, because
-// a table computed by the rule under test agrees with the rule whatever the
-// rule says. A name with no entry is a failure rather than a pass, so the first
-// setting or label added after this comes here to be read out loud.
-func TestEveryNameARefusalCanBeGivenTakesTheArticleThisRuleGivesIt(t *testing.T) {
-	want := map[string]string{
-		// Recipe keys, which is what the command line prints.
-		"id": "an", "count": "a", "name": "a", "size": "a", "format": "a",
-		"seed": "a", "label": "a", "dir": "a", "group": "a", "boundary": "a",
-		"size-range": "a", "expected": "an", "reason": "a", "manifest": "a",
-		"contains": "a", "preset": "a", "limit": "a", "spread": "a",
-		"width": "a", "height": "a", "quality": "a", "pages": "a",
-		"entries": "an", "bit_depth": "a", "sample_rate": "a", "channels": "a",
-		"paragraphs": "a", "rows": "a", "columns": "a", "slides": "a",
-		"depth": "a", "colours": "a", "records": "a", "lines": "a",
-		"damage": "a", "bytes": "a", "formats": "a", "purpose": "a",
-		"send-as": "a",
-		// The switch beside the output directory, named as the command line's
-		// flag for the same answer.
-		"number-if-taken": "a",
-		// The batch screen's base section: the switch, and the two recipe
-		// keys behind it. The parameters under with.<name> arrive as the
-		// preset's own names, which are above.
-		"start_from_preset": "a", "extends": "an", "with": "a",
-		// Labels, which is what a window shows.
-		"Batch name": "a", "How many files": "a", "File names": "a", "Size": "a",
-		"Damage": "a", "Purpose": "a", "Send as": "a",
-		"Format": "a", "Seed": "a", "Output folder": "an", "Kind of case": "a",
-		"Around a limit": "an", "Size range": "a", "Expected outcome": "an",
-		"Limit to test": "a", "One size": "a", "A range": "a",
-		"Rule being tested": "a", "Manifest file name": "a", "Preset": "a",
-		"Limit": "a", "Spread": "a", "Width": "a", "Height": "a", "Quality": "a",
-		"Formats":             "a",
-		"Label in each file":  "a",
-		"Start from a preset": "a", "Preset to build on": "a",
-		"Add beside earlier runs": "an",
-	}
-
-	check := func(name, source string) {
-		t.Helper()
-		article, listed := want[name]
-		if !listed {
-			t.Errorf("%s is named %q and no article is written down for it.\n"+
-				"Add it to this guard, reading the sentence out loud first - the rule in core.ArticleFor\n"+
-				"answers from the first letter and cannot be trusted to know about a name like \"hour\".",
-				source, name)
-			return
-		}
-		got := core.InTheWordsOf(core.ArticleSlot+" "+core.SettingSlot, name)
-		if want := article + " " + name; got != want {
-			t.Errorf("%s is named %q and a refusal says %q where it should say %q",
-				source, name, got, want)
-		}
-	}
-
-	// Every box either window screen draws, by both of its names. This is the
-	// real list rather than a copy of it, so a field added to a screen arrives
-	// here without anybody remembering to bring it.
-	host := newFakeHost(t)
-	seen := map[string]bool{}
-	for _, s := range []struct {
-		name   string
-		fields *parts.Fields
-	}{
-		{"the generate screen", window.NewGenerate(host).Fields()},
-		{"the preset screen", window.NewPreset(host).Fields()},
-		{"the batches screen", window.NewRecipe(host).Fields()},
-	} {
-		for _, f := range s.fields.All() {
-			if key := core.LastSettingSegment(f.Setting); key != "" && !seen[key] {
-				seen[key] = true
-				check(key, "a setting on "+s.name)
-			}
-			if f.Label != "" && !seen[f.Label] {
-				seen[f.Label] = true
-				check(f.Label, "a box on "+s.name)
-			}
-		}
-	}
-	if len(seen) == 0 {
-		t.Fatal("no name was collected, so this guard is asserting about nothing")
-	}
 }

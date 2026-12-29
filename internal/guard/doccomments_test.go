@@ -24,7 +24,7 @@ import (
 // a cut short run were showing as the documentation of a helper and of a struct
 // of counters. A scan of the tree found two more of the same shape, in packages
 // the review never opened: core.BoundarySizes had given its two paragraphs to
-// ParseBoundary, and parts.ToggleSaying opened by defining a different type.
+// ParseBoundary, and one of the window's opened by defining a different type.
 //
 // The rule is deliberately narrower than "every exported declaration has a
 // comment". That wider rule is what revive offers and it does not fit here: the

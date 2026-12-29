@@ -8,7 +8,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 	"github.com/donislawdev/TestingFilesGenerator/internal/legal"
 )
 
@@ -57,25 +56,6 @@ func TestTheLicenceCommandListsWhatTheBinaryLinks(t *testing.T) {
 	for _, want := range []string{"go1.", "v"} {
 		if !strings.Contains(said, want) {
 			t.Errorf("the licence command names no version (looking for %q)", want)
-		}
-	}
-}
-
-// The window has to say the same, or the two surfaces disagree about what the
-// program is made of - and the one somebody reads is whichever they happened to
-// download. D1 says the surfaces do not drift, and a licence is the worst place
-// to start.
-func TestTheWindowShowsTheSameLicencesAsTheCommandDoes(t *testing.T) {
-	shown := textIn(window.About(newFakeHost(t)))
-	if len(legal.Reviewed()) < 20 {
-		t.Fatalf("the registry holds %d entries, too few to be the real set", len(legal.Reviewed()))
-	}
-	for _, item := range legal.Reviewed() {
-		if !strings.Contains(shown, item.Name) {
-			t.Errorf("the about screen never names %q, which this binary carries", item.Name)
-		}
-		if !strings.Contains(shown, item.SPDX) {
-			t.Errorf("the about screen names %q and not the licence it ships under", item.Name)
 		}
 	}
 }

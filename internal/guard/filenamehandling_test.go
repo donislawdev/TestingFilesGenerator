@@ -3,7 +3,6 @@ package guard
 import (
 	"bytes"
 	"context"
-	"os"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -16,7 +15,6 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	_ "github.com/donislawdev/TestingFilesGenerator/internal/format/all"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
@@ -242,41 +240,6 @@ func TestTheFileNamePresetWritesEveryNameByteForByte(t *testing.T) {
 		}
 		if code := cli.Run(context.Background(), []string{"verify", filepath.Join(dir, "manifest.json")}, &out, &errOut); code != cli.ExitOK {
 			t.Errorf("%v: verify ended %d:\n%s", args, code, errOut.String())
-		}
-	}
-}
-
-// One preset, both surfaces, the same files - the names are the point, so the
-// window has to write the same fifty.
-func TestThePresetScreenWritesTheNamesTheCommandLineWrites(t *testing.T) {
-	fromCLI, fromWindow := t.TempDir(), t.TempDir()
-	var out, errOut bytes.Buffer
-	if code := cli.Run(context.Background(), []string{"generate", "--preset", "filename-handling", "--out", fromCLI}, &out, &errOut); code != cli.ExitOK {
-		t.Fatalf("the command line refused the preset: exit %d\n%s", code, errOut.String())
-	}
-
-	host, content := presetScreen(t)
-	choosePreset(t, content, "filename-handling")
-	fill(t, content, text.FieldOutputDir(), fromWindow)
-	press(t, content, "Generate")
-	waitForManifest(t, host, fromWindow)
-	join(host)
-
-	cliNames, windowNames := namesIn(t, fromCLI), namesIn(t, fromWindow)
-	if len(cliNames) != 52 {
-		t.Fatalf("the command line wrote %d things and fifty files, a manifest and its instructions were expected", len(cliNames))
-	}
-	if strings.Join(cliNames, "\x00") != strings.Join(windowNames, "\x00") {
-		t.Fatalf("the two surfaces wrote different names:\n  command line %+q\n  window       %+q", cliNames, windowNames)
-	}
-	for _, name := range cliNames {
-		if name == "manifest.json" {
-			continue
-		}
-		a, errA := os.ReadFile(filepath.Join(fromCLI, name))
-		b, errB := os.ReadFile(filepath.Join(fromWindow, name))
-		if errA != nil || errB != nil || !bytes.Equal(a, b) {
-			t.Errorf("%+q differs between the surfaces (%v, %v)", name, errA, errB)
 		}
 	}
 }

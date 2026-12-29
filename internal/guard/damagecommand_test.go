@@ -19,8 +19,7 @@ import (
 
 // The command line says what a damage TAKES, not only that it exists.
 //
-// This is the other half of TestTheWindowDrawsAFieldForEveryDamageParameter.
-// The window drew the settings of a chosen damage from the declaration on the
+// This is the other half of TestEverySettingFitsTheWindow. The window drew the settings of a chosen damage from the declaration on the
 // day damage arrived, and the command line named the damages and stopped
 // there: to learn that zero-head takes bytes, and that bytes runs from 4 to
 // 4096, the only way was to type a wrong value and read the refusal.

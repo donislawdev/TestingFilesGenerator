@@ -1,7 +1,7 @@
 package text
 
-// What stands where a batch was removed, until the next change to the list -
-// parts.UndoLine. Apart from screens.go, which stood at the longest a file here
+// What stands where a batch was removed, until the next change to the list.
+// Apart from screens.go, which stood at the longest a file here
 // may be.
 
 // BatchRemoved says which batch went, in the words its folded head said:

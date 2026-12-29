@@ -310,32 +310,6 @@ func TestTheLinesAboutARunShowANameNobodyCanReadAsAnEscape(t *testing.T) {
 	saysNothingUnseen(t, "a refusal of a directory inside a file", underAFile)
 }
 
-// The window says the same about an output directory as the command line: a
-// folder named with a character nobody can see is shown with the escape,
-// under the box it is about and at the foot of the form.
-func TestTheWindowShowsADirectoryNobodyCanReadAsAnEscape(t *testing.T) {
-	parent := t.TempDir()
-	file := filepath.Join(parent, "out"+rightToLeft+"file")
-	if err := os.WriteFile(file, []byte("x"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	for _, out := range []string{file, filepath.Join(file, "sub")} {
-		host, content := presetScreen(t)
-		choosePreset(t, content, "filename-handling")
-		fill(t, content, text.FieldOutputDir(), out)
-		press(t, content, "Generate")
-		join(host)
-
-		said := everythingSaid(content)
-		// The box itself holds what was typed, raw, which is right for a box.
-		said = strings.ReplaceAll(said, out, "")
-		if !strings.Contains(said, "out"+escapeOf(rightToLeft)+"file") {
-			t.Fatalf("the window did not refuse %+q, or refused it without naming it:\n%s", out, said)
-		}
-		saysNothingUnseen(t, "the window's refusal of "+out, said)
-	}
-}
-
 // The window's own words for the same four refusals the command line is asked
 // about above: two names that collide, a name already taken, an output
 // directory that is a file, and one another run is holding.
@@ -344,8 +318,8 @@ func TestTheWindowShowsADirectoryNobodyCanReadAsAnEscape(t *testing.T) {
 // O241), which covers the name each of these sentences escapes as well - so
 // the guards above stay green with either of the two taken away, and the CI
 // run of 2026-10-15 scored all four of these escapes as HOLES. The window has
-// no such funnel for a refusal it puts under a box: parts.Fields hands
-// text.Refusal of the error to the box as it is. A sentence the engine wrote
+// no such funnel for a refusal it puts under a box: the box is handed
+// text.Refusal of the error as it is. A sentence the engine wrote
 // reaches the screen with only the escape it made itself, so that escape is
 // asked for here, through the words the window would say, and nowhere is it
 // covered twice.

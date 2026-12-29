@@ -280,24 +280,11 @@ func TimeLeft(roughly string) string {
 // WindowTitle is what the desktop shows in the title bar and in the task
 // switcher, with the version so that a screenshot says which build it is.
 //
-// Here since 2026-08-13, and it had been a literal in the file that opens the
-// window since the day there was a window. The guard could not see it: it
-// worked from a list of the calls that show text, and nobody had thought to put
-// the toolkit's NewWindow on that list. Which is the argument for the rule
-// being the other way round.
+// Its words live here although no language changes them, because a guard asks that
+// no text of the window is written anywhere else.
 func WindowTitle(version string) string {
 	return "Testing Files Generator " + version
 }
-
-// NoWindowInThisBuild is what the window binary says when it was compiled
-// without the C support its toolkit needs.
-//
-// Four parts, D6: what cannot be done, why, what works instead, and what to do
-// about it.
-const NoWindowInThisBuild = "tfg-gui: this build has no window in it. It was compiled without C support, " +
-	"which the graphics toolkit needs to reach OpenGL. Every feature is available " +
-	"from the command line, which needs neither - run \"tfg --help\". " +
-	"To get a window, use a tfg-gui built for your system rather than this one."
 
 // CatalogueNotLoaded is what the window binary says when the translations it
 // carries could not be read.
@@ -313,114 +300,6 @@ const NoWindowInThisBuild = "tfg-gui: this build has no window in it. It was com
 func CatalogueNotLoaded(err error) string {
 	return "tfg-gui: the translations built into this program could not be read, " +
 		"so the window is in English: " + err.Error()
-}
-
-// WindowRefusedTitle is over the one dialog this program can show without a
-// window of its own: the toolkit could not open one.
-func WindowRefusedTitle() string {
-	return say("WindowRefusedTitle", "Testing Files Generator could not open its window")
-}
-
-// WindowRefused is what the window binary says when the toolkit could not
-// create a window at all - measured on a virtual machine without 3D
-// acceleration, where the graphics driver offers no OpenGL (O218).
-//
-// Four parts, D6: what did not happen, why, what works instead, and what to
-// do about it. The cause is the toolkit's own sentence about the driver,
-// quoted rather than said, so it stays in English whatever the language -
-// and it is left out rather than quoted empty when the toolkit gave none.
-//
-// Through the catalogue although it may reach a terminal: it is the same
-// sentence in the dialog and on standard error, and the dialog is read by
-// the person the window was for.
-func WindowRefused(cause string) string {
-	// One literal each, however long: the catalogue is written from the
-	// calls a script can see, and a sentence built from pieces is invisible
-	// to it.
-	if cause == "" {
-		return say("WindowRefusedNoCause", "The window could not be opened. It draws through OpenGL 2.1, and the graphics toolkit could not get that from the driver on this computer. Everything the window does is also on the command line - run \"tfg --help\" - and that needs no graphics driver. To get the window, use a graphics driver that provides OpenGL 2.1.")
-	}
-	return sayf("WindowRefused", "The window could not be opened. It draws through OpenGL 2.1, and the graphics toolkit could not get that from the driver on this computer. The toolkit said: {{.Cause}}. Everything the window does is also on the command line - run \"tfg --help\" - and that needs no graphics driver. To get the window, use a graphics driver that provides OpenGL 2.1.", map[string]any{"Cause": cause})
-}
-
-// The software renderer shipped beside the window binary on Windows: what
-// the window says when it starts again with it, when it draws with it, and
-// when it could not. See internal/gui/software.go for the mechanism. The
-// sentences below name the renderer's files and folder, which are file names
-// rather than words and are not translated.
-
-// StartingAgainWithSoftwareRenderer is the line the first process writes to
-// standard error before it starts the second one: the first attempt gave no
-// window, and this is what is being done about it.
-//
-// Written as a note rather than a finding, and the owner asked for that on
-// 2026-09-17. The sentence used to state that the driver offers no OpenGL
-// 2.1, which is the usual cause and the one measured (O218) - but the only
-// thing the program has actually checked at this point is that the toolkit
-// refused a window. Stating the cause as a fact would be a claim the code
-// never made, on the one machine where somebody is reading standard error
-// to find out what happened.
-func StartingAgainWithSoftwareRenderer() string {
-	return say("RendererStartingAgain", "The first attempt to open a window did not succeed - usually a graphics driver without OpenGL 2.1. Starting again with the software renderer shipped beside the program.")
-}
-
-// DrawingWithSoftwareRenderer is what a window drawn in software says about
-// itself, on standard error when it starts and on the About screen while it
-// is open. True whether the window got there by itself or was asked for it
-// with --software-gl, which is why it says what is happening and not why.
-func DrawingWithSoftwareRenderer() string {
-	return say("RendererDrawing", "This window is drawn by the software renderer shipped beside the program (Mesa llvmpipe), not by the graphics driver. Everything works. Drawing is slower than with a driver that provides OpenGL 2.1.")
-}
-
-// RendererNotBeside is what the refusal adds on Windows when the renderer's
-// file is not where the archive put it.
-func RendererNotBeside(path string) string {
-	return sayf("RendererNotBeside", "The software renderer that ships with the Windows archive was not found beside the program - {{.Path}} is missing. Put the opengl folder from the archive back next to tfg-gui.exe, or use a graphics driver that provides OpenGL 2.1.", map[string]any{"Path": path})
-}
-
-// RendererNotReadable is what the refusal adds on Windows when a file of the
-// renderer is there and could not be looked at - the advice differs from a
-// missing file's, because putting the folder back does nothing for a file
-// the person may not read.
-func RendererNotReadable(err error) string {
-	return sayf("RendererNotReadable", "A file of the software renderer beside the program could not be read: {{.Error}}. Check who may read the opengl folder next to tfg-gui.exe, or use a graphics driver that provides OpenGL 2.1.", map[string]any{"Error": withoutFullStop(err)})
-}
-
-// RendererStartFailed is what the refusal adds when the second process,
-// the one that would have loaded the renderer, could not be started.
-func RendererStartFailed(err error) string {
-	return sayf("RendererStartFailed", "Starting the program again with the software renderer did not work: {{.Error}}.", map[string]any{"Error": withoutFullStop(err)})
-}
-
-// RendererNotLoaded is what the window says when it was asked to draw with
-// the renderer and could not load it. On standard error as it happens, and
-// in the refusal if the driver then refuses too.
-func RendererNotLoaded(err error) string {
-	return sayf("RendererNotLoaded", "The software renderer shipped beside the program could not be loaded: {{.Error}}.", map[string]any{"Error": withoutFullStop(err)})
-}
-
-// withoutFullStop is an error's words without the full stop Windows ends
-// its own with, for a sentence that supplies its own. Measured on
-// 2026-09-17: "The specified module could not be found." arrived with one
-// and the sentence around it ended with two.
-//
-// The words are the system's own, in the system's language, so they go through
-// Refusal, which puts ours in their place with the number beside them (O251).
-func withoutFullStop(err error) string {
-	return strings.TrimSuffix(strings.TrimSpace(Refusal(err, "")), ".")
-}
-
-// RendererDidNotHelp is what the refusal adds when the renderer was loaded
-// and the toolkit still could not open a window with it.
-func RendererDidNotHelp() string {
-	return say("RendererDidNotHelp", "The software renderer shipped beside the program was loaded, and the graphics toolkit still could not open a window with it.")
-}
-
-// RendererNotShipped is what --software-gl answers on a system the
-// renderer does not ship for. Said rather than ignored, because a flag
-// that does nothing in silence is one somebody waits on.
-func RendererNotShipped() string {
-	return say("RendererNotShipped", "No software renderer ships for this system, so this flag changes nothing here.")
 }
 
 // NotAWholeNumber refuses a box that should hold digits and does not.

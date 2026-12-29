@@ -12,10 +12,10 @@ import (
 
 // A module list cannot see a font.
 //
-// Measured on 2026-08-27: the window binary carries seven font files and
-// ninety-seven images that arrive from inside fyne.io/fyne/v2, under the Open
-// Font License, the Bitstream Vera licence and MIT - and the notices named none
-// of them. Nothing could have caught it. Every mechanism this project had asked
+// Measured on 2026-08-27: the window binary carried seven font files and
+// ninety-seven images from inside the library it was drawn with then, under the
+// Open Font License, the Bitstream Vera licence and MIT - and the notices named
+// none of them. Nothing could have caught it. Every mechanism this project had asked
 // about MODULES: go list -deps reports modules, the dependency gate reviews the
 // module graph a pull request adds, a scanner reads the modules recorded in the
 // binary, and the notices guard compares that list with a table. A font is not
@@ -147,14 +147,11 @@ var translatedHere = []string{
 	"pt-BR", "ro", "ru", "tr", "uk", "vi", "zh-Hans", "zh-Hant",
 }
 
-// A language is four files: the window's own words, the sentences of the
-// registries, those of the engine, and the words the toolkit asks for. A key
-// of the last is the id the toolkit's code passes to lang.L - an interface's
-// name, the way a setting's key is - and nothing is taken from the toolkit's
-// own translation files.
+// A language is three files: the window's own words, the sentences of the
+// registries and those of the engine.
 func init() {
 	for _, tag := range translatedHere {
-		for _, folder := range []string{"", "registry/", "said/", "toolkit/"} {
+		for _, folder := range []string{"", "registry/", "said/"} {
 			ownWork["github.com/donislawdev/TestingFilesGenerator/internal/gui/text locale/"+folder+tag+".json"] = true
 		}
 	}

@@ -78,9 +78,8 @@ linters:
     # closed sets - audit.Kind, format.PropertyKind, format.Fidelity and four
     # more - so the switch that misses a new one is a real shape here.
     #
-    # Measured 2026-08-27: 12 findings raw, 3 once a switch with a default is
-    # taken as complete and the toolkit's own key enum is left out. All three
-    # were read and all three were correct, so each is now named explicitly
+    # Measured 2026-08-27: 3 findings once a switch with a default is taken as
+    # complete. All three were read and all three were correct, so each is now named explicitly
     # rather than silenced - the code says the case was considered.
     - exhaustive
 
@@ -112,12 +111,6 @@ linters:
     exhaustive:
       # A switch with a default has said what it does about everything else.
       default-signifies-exhaustive: true
-      # fyne.KeyName has 70 members, so a switch on a keystroke would have to
-      # list every key on the keyboard to satisfy this. Somebody else's enum,
-      # and not one we can be complete about. A list since v2.15.0, which
-      # refuses the old ignore-enum-types in config verify.
-      ignore-types:
-        - "KeyName$"
 
     gosec:
       # Every entry is a measurement, not a preference. The count beside each

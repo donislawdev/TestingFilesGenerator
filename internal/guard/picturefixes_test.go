@@ -11,8 +11,6 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	_ "github.com/donislawdev/TestingFilesGenerator/internal/format/all"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/setting"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 )
 
 // What this defends. Every button under a refusal of a size puts in the box a
@@ -169,54 +167,4 @@ func planFixCase(t *testing.T, c fixCase, value string) error {
 	}
 	_, err := engine.Plan([]engine.Target{target}, engine.Options{OutDir: t.TempDir(), Seed: 7, Command: "guard", ManifestName: "manifest.json"})
 	return err
-}
-
-// TestBothButtonsUnderABatchOfSmallPicturesAreAcceptedInTheWindow presses both
-// buttons on the screen the owner reported from: three PNGs of 320x240 asked
-// for 1 B. The function the buttons are made from is asked for every format
-// above. This asks that the window shows both, in that order, and that what
-// each puts in the box is accepted by the next preview.
-func TestBothButtonsUnderABatchOfSmallPicturesAreAcceptedInTheWindow(t *testing.T) {
-	screen := window.NewGenerate(newFakeHost(t))
-	body := screen.Object()
-	fields := screen.Fields()
-	chooserIn(t, fields, "format").SetSelected("png")
-	setBox(t, fields, "width", "320")
-	setBox(t, fields, "height", "240")
-	setBox(t, fields, engine.SettingCount, "3")
-
-	refused := func() []string {
-		t.Helper()
-		setBox(t, fields, core.SettingSize, "1")
-		pressNamed(t, body, text.ButtonPreview())
-		screen.Settled()
-		offered := fields.Lookup(core.SettingSize).Offered()
-		if len(offered) != 2 || offered[1] != text.UseSmallestForEach() {
-			t.Fatalf("three 320x240 PNGs at 1 B offer %q, where the smallest size and %q were due.\n%s",
-				offered, text.UseSmallestForEach(), allSaid(fields))
-		}
-		return offered
-	}
-	// Refused afresh before each press, so the second button is pressed under
-	// a refusal of its own rather than after the first one has put it right.
-	for i := 0; i < 2; i++ {
-		label := refused()[i]
-		pressNamed(t, body, label)
-		put := boxText(t, fields, core.SettingSize)
-		pressNamed(t, body, text.ButtonPreview())
-		screen.Settled()
-		if said := saidBy(t, fields, core.SettingSize); said != "" {
-			t.Errorf("the button %q put %q in the size box and the preview refused it: %q", label, put, said)
-		}
-		// The switch beside the box follows what the button put in it, so
-		// the screen does not say one size while the run makes the smallest.
-		want := text.SizeWayExact()
-		if put == core.SizeSmallest {
-			want = text.SizeWaySmallest()
-		}
-		if got := sizeWaySwitch(t, body).Selected; got != want {
-			t.Errorf("the button %q put %q in the size box and the switch beside it reads %q, where %q was due",
-				label, put, got, want)
-		}
-	}
 }

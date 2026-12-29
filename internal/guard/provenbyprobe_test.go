@@ -68,8 +68,6 @@ var probedPart1 = map[string]string{
 	"TestAFlattenedCurveStaysWithinASixteenthOfAPixel": "its own canary - the review's curve with one line fewer than the count " +
 		"must stray past a sixteenth of a pixel - and red on 2026-11-16 against a count taken from the larger coordinate, on a curve " +
 		"bent along a diagonal.",
-	"TestTheLineSaysASmallestPictureIsKnownAfterPreview": "its own canary - the same form at a stated size must say its total, so the " +
-		"line is this form's - and red on 2026-11-16 when the summary's smallest branch was switched off by hand: the line said 0 B.",
 	"TestSmallestSaysWhyItCannotBeAnswered": "its own canaries - the same picture with a width and height must be planned, and so must " +
 		"a damage the smallest file can hold, so each refusal is about smallest rather than about the picture or the damage.",
 	"TestAColourAfterAHashInARecipeIsNotLostInSilence": "its own canary - the same colour without the hash must run - and red on " +
@@ -89,37 +87,13 @@ var probedPart1 = map[string]string{
 	"TestANameTheNumberMakesTooLongIsRefusedBeforeAnythingIsWritten": "broken on 2026-11-14 by dropping the refusal of the numbered name: red, the run went ahead.",
 	"TestTheCommandLineNumbersOnlyWhenTold": "its own control - the same second run without the flag must be refused - and broken on 2026-11-14 " +
 		"by leaving --number-if-taken unwired: red, the run with it ended 5.",
-	"TestTheSwitchBesideTheFolderDecidesWhatASecondRunDoesOnEveryScreen": "its own control - the same run with the switch off must be refused - " +
-		"and broken on 2026-11-14 by the batch screen not passing the switch to the run: red, no manifest-2.json.",
-	"TestTheSwitchTravelsAndIsRememberedWithTheFolder": "broken on 2026-11-14 three times: not carried to the next screen, not written down " +
-		"at the close, not given back at the start. Red each time.",
 	"TestARunNoteOpensWithACapitalUnlessItOpensWithAName": "broken on 2026-11-14 both ways: text.Line never giving a capital, and always " +
 		"giving one - red, files_0001.txt became Files_0001.txt (docs/REVIEW-246-2026-11-14.md).",
-	// Broken once each on 2026-11-14 while they were written, one change at a
-	// time and restored (docs/DRAG-DROP-2026-11-14.md section 13).
-	"TestEveryControlOfAFieldIsOffWhileARunOwnsTheScreen": "its own canary - a live button must be reported live - and red on 2026-11-14 " +
-		"before Fields.Freeze walked every control of a field: Choose... stood live beside the frozen output directory.",
-	"TestADropGoesWhereItsRulesSay": "its own canaries - three planted decisions (always the first box, busy ignored, the position " +
-		"asked when one box takes the kind) must each fail a row.",
-	"TestAFolderDroppedOnAWorkScreenBecomesItsOutputDirectory": "broken on 2026-11-14 three times: the drop sent to the first screen " +
-		"whatever was on show, the path kept with the toolkit's forward slashes, and SetText left out. Red each time.",
-	"TestADroppedPathComesBackOutOfTheToolkitAsItWent": "its own canary - the escaped address must not come back as the path.",
-	"TestADropOnTheToolsTabFollowsWhatTheChosenToolTakes": "broken on 2026-11-14 five times: the first screen whatever was on show, " +
-		"forward slashes kept, SetText left out, a file put into a folder box, and a refusal with no sentence. Red each time.",
-	"TestADropTheBoxCannotTakeSaysWhyAndChangesNothing": "broken on 2026-11-14 twice: a file put into a folder box, and a refusal " +
-		"with no sentence. Red both times.",
-	"TestADropWhileWorkOwnsTheScreenChangesNothing": "its own positive control - the same drop on an idle screen must say something - " +
-		"and broken on 2026-11-14 by handing the decision false for busy: red.",
-	"TestADropMadeDuringWorkStaysOutWhenTheDiskAnswersAfterIt": "its own positive control - the same drop on an idle screen must land - " +
-		"and broken on 2026-11-14 by taking out the busy check before the disk is asked: red (docs/REVIEW-245-2026-11-14.md).",
-	"TestAPathTypedWhileTheDiskIsAskedIsNotWrittenOver": "its own positive control - with nothing typed the drop must land - " +
-		"and broken on 2026-11-14 by no longer asking whether a path box was typed into: red (docs/REVIEW-245-2026-11-14.md).",
 	// Broken once each on 2026-11-12 while they were written, one change at a
 	// time and restored (docs/DAMAGE-SETTINGS-LABEL-2026-11-12.md). The first
 	// also carries a canary of its own check.
 	"TestEveryDamageSettingItsDeclarationForbidsIsRefusedWithoutARecipe": "its own canary - a plan that went through and a refusal about the first entry of the chain, both rejected by its check - and broken on 2026-11-12 " +
 		"by taking damage.Chain.Check out of engine.prepareDamage: red, every value went through.",
-	"TestADamageSettingOutsideItsRangeIsRefusedUnderItsBox": "broken on 2026-11-12 by taking damage.Chain.Check out of engine.prepareDamage: red, the window wrote the file and the box said nothing.",
 	"TestADamagedFileStatesItsSizeOnDiskAndItsDamage": "its own canary - the label it was written against, naming the size before the damage and no damage, rejected by its check - and broken on 2026-11-12 " +
 		"twice: Request.LabelSized ignoring OnDisk, and leaving the damage out. Red both times. A second canary for the label of a drawing, " +
 		"and broken on 2026-11-16 by leaving the damage out of Request.PictureLabel: red, the SVG did not carry it.",
@@ -135,12 +109,6 @@ var probedPart1 = map[string]string{
 	"TestSmallestWithTheLabelIsThePictureAlone": "a canary of its own - a hundred bytes over the smallest png has to fail - a " +
 		"reach check that some format drew its label, and broken by hand on 2026-11-16 by giving the picture label its size " +
 		"again: red, avif, gif, jpg and jxl among the first lines (O350).",
-	"TestBothButtonsUnderABatchOfSmallPicturesAreAcceptedInTheWindow": "broken by hand on 2026-11-16 by leaving the number at the " +
-		"first file's minimum: red, the preview refused 1573 B for three PNGs needing 1574 B. Broken again on 2026-11-17 by " +
-		"leaving the switch where it was when smallest is typed into the box: red, the switch read One size.",
-	"TestSmallestIsOfferedForExactlyTheFormatsTheEngineTakesItFor": "a canary of its own - a window offering smallest for every " +
-		"format has to disagree with the engine - a reach check that the engine both took and refused smallest, and broken by " +
-		"hand on 2026-11-17 by offering smallest for every format: red on both screens.",
 	"TestAPlanIsTheSameHoweverManyFilesArePlannedAtOnce": "a canary of its own - two plans of different seeds have to be " +
 		"told apart - a reach check that the pictures were planned beside each other and that each refusal case is refused, " +
 		"and broken by hand on 2026-11-18 three ways: answers put in the wrong place, the walk reading past a refusal and " +
@@ -148,9 +116,6 @@ var probedPart1 = map[string]string{
 	"TestThePicturesPlannedAtOnceHoldNoMoreThanTheMemorySettingLeaves": "a reach check of its own - with room to spare the " +
 		"pictures have to be seen planned beside each other - and broken by hand on 2026-11-18 by dropping the memory bound " +
 		"and by not planning the first file of a target alone: red both times.",
-	"TestANewBatchIsTheOneOpen": "a reach check of its own - the screen has to open with one open batch and the " +
-		"first batch has to be shut before it is opened again - and broken by hand on 2026-11-18 by taking out what " +
-		"foldAbove sets: red, every batch left open.",
 	"TestAPartRunsTheTestsItIsHandedAndNoOther": "three children of its own, one of them a refusal, each with a deadline - " +
 		"and broken by hand on 2026-11-18 by a TestMain that ignores the file: red after 90 s, the child ran the whole package " +
 		"from its first test. Broken by hand again that day by a TestMain that reads a relative path from the package's " +
@@ -186,9 +151,6 @@ var probedPart1 = map[string]string{
 	"TestAWalkThatRemembersWritesTheBytesOfOneThatMeasuresAgain": "it asks that it reached ten picture formats and three " +
 		"placeholders. Broken by hand on 2026-11-18 by a Measure that hands back what it kept for another key: red in the " +
 		"walk without a size of jpg, png, gif and ico.",
-	"TestWindowsHoldsTheTitleBarDarkOnceAsked": "a canary of its own - a window nobody asked about has to read as " +
-		"not dark before the asked one may read as dark - and a window of none has to be refused. What it cannot see, the " +
-		"look of the bar, was measured on Windows Server 2025 on 2026-11-18: 243 before, 32 after.",
 	"TestTheSampleFilesPageOffersAFileOfEveryFormat": "a canary of its own - a planted set missing a format and two " +
 		"sections, with an undamaged corrupt file, has to give every gap. Broken by hand on 2026-11-23 by taking the webp " +
 		"target out of web/samples/samples.yaml, and by taking the checksum-check line out of pages.yml: red both times.",
@@ -213,10 +175,6 @@ var probedPart1 = map[string]string{
 		"given has to fail the same cases. Broken by hand on 2026-11-23 by the npm.yml, pypi.yml and docker.yml of " +
 		"main before the change: red six times, each of the three sending a published release candidate and taking " +
 		"one by hand.",
-	"TestTheTitleBarIsAskedForAgainAfterEveryChangeOfSettings": "a canary of its own - an ask made straight from the " +
-		"listener, before the toolkit's answer, has to leave the bar light. Broken by hand on 2026-11-18 by " +
-		"KeepTitleBarDark without fyne.Do: red. On a real window that day a build without KeepTitleBarDark left the bar " +
-		"light after the desktop went to dark apps and back, attribute 0 and caption 243, where the build with it kept 1 and 32.",
 	"TestACaseWritingThroughALinkSkipsOnlyWhereTheHostRefusesAFreeName": "a table of its own, asked of " +
 		"requireNewNamesThroughLinkWith rather than of the predicate, as TestACaseBuiltOnALinkSkipsOnlyOffCI is. Broken by " +
 		"hand on 2026-11-18 by every refusal counted as the host's and by the host's refusal skipped on CI: red both times. " +
@@ -226,85 +184,31 @@ var probedPart1 = map[string]string{
 	"TestEveryMeasurementIsAFunctionOfItsKeyAlone": "a table of canaries of its own - a closure, a variable and a method " +
 		"value have to be found, a function of the package not - and it asks that it reached jpg and avif. Broken by hand " +
 		"on 2026-11-18 by a closure in jpg's chooseSize: red.",
-	"TestAGridAsksEveryPartOfAFieldForItsSizeOnce": "a canary of its own - a sentence behind a layout that asks it twice " +
-		"has to be found - every counted thing asked exactly once, so a field the grid never reached is red too, and run on " +
-		"2026-11-18 against the grid before the change: red, a field asked 5 times and a field in a group 15.",
 	"TestAValueToTypeIsTheSameInEveryLanguage": "a canary of its own - a translation that changed `all` into `wszystko` " +
 		"has to disagree - a reach check of how many marked texts the catalogues and the site carry, and broken by hand on " +
 		"2026-11-18 by changing one value in the Polish registry and by making no value ever a value: red both times.",
-	"TestEveryValueToTypeIsShownAsAValue": "a canary of its own - Prose of a marked text, drawing the backticks, has to be " +
-		"told apart - a reach check of the declared descriptions that name a value, and broken by hand on 2026-11-18 three " +
-		"ways: the explanation box drawing Prose, a value without the type of code, the published preset page without " +
-		"<code>: red each time.",
-	"TestSmallestCannotBeChosenUntilTheWidthAndHeightAreSet": "a canary of its own - a switch holding Smallest for every picture " +
-		"has to disagree with the engine, which takes it for svg at its defaults - a reach check that the engine both took and " +
-		"refused it, and broken by hand on 2026-11-18 six ways: never held, a press choosing a held option, the keys stepping " +
-		"onto it, no reason under the pointer, the batch screen not following what is typed, the declared sides ignored - red " +
-		"each time (the press only after each way of reaching it was asked on its own: End stepped back off it).",
-	"TestAPlaceholderSettingIsOnTheScreenExactlyWhileItApplies": "the bad background is refused while it is shown, so the " +
-		"preview is known to reach the box, and broken by hand on 2026-11-17 four ways - every row always shown, a hidden value " +
-		"sent, the menu not wired to show the rows again, the heading never hidden: red each time.",
 	"TestASettingThatChangesNothingIsRefusedRatherThanIgnored": "a canary of its own - the same question asked of the " +
 		"generator alone, which leaves the refusal to the declaration since 2026-12-01, has to be found silent - the same request " +
 		"without the setting taken first, and broken by hand on 2026-11-17 by letting text through on the test pattern: red, " +
 		"png, jpg and svg.",
 	"TestEveryRuleBetweenSettingsIsDeclared": "a canary of its own - an xml whose generator refuses a byte order mark " +
 		"beside utf-8, which nothing declares, has to be found - and a floor of 5000 requests asked.",
-	// Written on 2026-12-02 for a review of #275, each run once on the code
-	// before its fix.
-	"TestARequirementStaysUnderItsBoxWhileAnyRuleAsksIt": "red on 2026-12-02 before the fix, on its first step: " +
-		"mixed page sizes on one page left the box of pages quiet, the rule on orientation taking back what the one " +
-		"on page_size had said.",
-	"TestAFoldedBlockSaysOnlyWhatStillApplies": "red on 2026-12-02 before the fix: with the signal turned to metrics " +
-		"the folded pitfalls still said \"ID encoding base64\".",
 	"TestJoiningTheConditionThatAlwaysHoldsKeepsWhatItMeans": "red on 2026-12-02 before the fix in all four joins: " +
 		"And with the empty condition on either side applied beside the test pattern, and Or did not.",
 	// Written on 2026-12-02 with the line naming hidden settings
 	// (docs/USTAWIENIA-WARUNKOWE-2026-12-01.md section 10).
 	"TestTheChangeALineNamesBringsTheSettingBack": "a canary of its own - a line saying the depth of otlp appears " +
 		"when the signal is logs has to be caught - and a floor of 500 hidden settings asked about.",
-	"TestEveryHiddenSettingIsNamedOnTheScreen": "broken by hand on 2026-12-02 by leaving every line empty: red in 202 " +
-		"places, each a hidden setting no line named.",
 	"TestAFileTooSmallForItsPicturesIsRefusedBeforeAnyIsMade": "broken by hand on 2026-12-02 three times: without the " +
 		"check in rtf the plan ran into the deadline, a floor twice too high was accepted at the floor in all three " +
 		"formats, and the floor applied to every count lost the exact refusal at 16 pictures.",
-	"TestASecondRunIntoOneFolderIsSaidWholeUnderTheButtons": "broken by hand on 2026-12-02 with two lines kept " +
-		"instead of three: red, 51 px of words in 34 px of room.",
 	"TestADamagedFileTooSmallForItsPicturesIsRefusedAtTheirFloor": "broken by hand on 2026-12-02 by walking from " +
 		"the floor again: red in rtf, eml and html, each with the exact refusal after 3.5 s of pictures.",
-	"TestChooseIsOffUntilThePickerAnswers": "broken by hand on 2026-12-02 by leaving the button on: red, two " +
-		"pickers asked for and the button live.",
-	"TestAPickerDoesNotOpenInAFolderTooLargeToListAtOnce": "broken by hand on 2026-12-02 by opening in the " +
-		"nearest folder whatever it holds: red on the crowded folder and on the path under it.",
-	"TestNothingChangesTheListOfBatchesWhileARunOwnsTheScreen": "a canary of its own for the check of live " +
-		"controls, and broken by hand on 2026-12-02 by leaving Undo out of the freeze: red on Undo. And on " +
-		"2026-12-07 by leaving Open recipe out of it: red on Open recipe.",
-	"TestARemovedBatchComesBackWithUndo": "broken by hand on 2026-12-02 twice: Undo putting the batch back at the " +
-		"end went red on the order, and the line left out of the screen went red on the missing sentence.",
 	// Open recipe, 2026-12-07 (docs/OPEN-RECIPE-2026-12-07.md). Each broken
 	// once by a script that changed one line, ran the guard and put it back.
 	"TestARecipeTakenApartComposesTheSameRun": "its own canary - every recipe that breaks its files, composed " +
 		"without the damage, must read as another run - and red on 2026-12-07 on the five gallery recipes with " +
 		"damage before Decompose read it.",
-	"TestEveryReadyMadeRecipeOpensOnTheScreenAsTheRecipeItIs": "its own canary - a count changed on the screen " +
-		"must compare as another recipe - and broken on 2026-12-07 seven ways: the folder not taken from the " +
-		"recipe's, the group, the send-as name, the damage settings or the files inside not put in, the label " +
-		"switch left on and the size way not chosen. Red on each.",
-	"TestARecipeThatIsNotOpenedLeavesTheScreenAsItWas": "broken on 2026-12-07 by swapping the form in whatever " +
-		"could not be shown, red on two damages, and by a ceiling a hundred times higher, red on too many batches.",
-	"TestUndoAfterOpeningARecipePutsBackTheFormThatWasThere": "broken on 2026-12-07 by Undo leaving the seed " +
-		"as opened, and by an Undo that puts nothing back: red on the copied recipe both times.",
-	"TestACopiedBatchIsTheBatchItWasCopiedFrom": "red on 2026-12-07 on the Duplicate it was written against, " +
-		"which lost a format setting, the files inside an archive and the damage of a batch.",
-	"TestARefusalAboutADamageSettingMarksTheBoxOfThatBatch": "broken on 2026-12-07 by registering the damage " +
-		"settings under the address of a batch's own settings: red, nothing marked at the damage setting.",
-	"TestOpenRecipeBesideTheTitleMovesNothingAndCoversNothing": "its own canary - two planted bands that overlap " +
-		"must meet and two that touch must not - and broken on 2026-12-07 three ways in parts.titleLine: the line " +
-		"grown to the button's height, the button at the top of the line, the title given the whole line. Red on each.",
-	// From the review of #280, 2026-12-08 (docs/REVIEW-280-2026-12-08.md).
-	"TestAFileReadWhileARunWentChangesNothing": "asserts the state it stands in - Open recipe off while the file is held, " +
-		"on again once Preview ended, and the same file opened afterwards with nothing in between - and broken once by hand on " +
-		"2026-12-08 by dropping the comparison of the runs seen since the file was chosen: red.",
 	"TestAnArchiveHoldingNothingStaysAnArchiveHoldingNothing": "its own canary - the recipe with no contains has to come back " +
 		"with none - and broken once by hand on 2026-12-08 two ways, Compose writing only a list with entries and Decompose " +
 		"dropping an empty one: red on each.",
@@ -319,8 +223,6 @@ var probedPart1 = map[string]string{
 		"found - and a floor on how many names there are.",
 	"TestNoListShowsAValueSpelledAsARecipeKey": "a canary of its own - a list showing record-per-line as it is has to be found " +
 		"- and each standard token let through has to still be a declared value.",
-	"TestTheEnglishWindowShowsAListValueByItsName": "broken by hand on 2026-11-17 twice, ChoiceName saying the value and the " +
-		"folded summary saying the value: red both times. It reads the window, so a stale registry/en.json cannot hide either.",
 	"TestTheEnglishWindowRewordsOnlyNamesAndLabels": "a canary of its own - a planted sentence has to come out reworded, " +
 		"names and labels in and no quotes - a floor on the refusals and the names they carry, and broken by hand on " +
 		"2026-11-17 six ways (names, labels, a sentence inside, quotes, a wrapper at the foot, a join): red every time.",
@@ -329,31 +231,14 @@ var probedPart1 = map[string]string{
 		"keys, the values and the refusals a window was asked about, and broken by hand on 2026-11-17 seven ways (no " +
 		"phrases, a sentence inside not laid out, a place of the recipe not reworded, the sentence itself not laid out, " +
 		"a phrase dropping a value, Polish saying a key, a listed sentence shown): red every time.",
-	"TestEveryScrollingAreaMovesAsFarAsTheSystemSays": "a canary of its own - the toolkit's bare scroll turned " +
-		"one notch has to be told apart from the system's distance - every screen asserted to have something below " +
-		"its fold, and broken by hand on 2026-11-17 three ways (the wheel left at the toolkit's step, a screen on " +
-		"the toolkit's own area, a whole view at a time ignored): red every time.",
-	"TestTheWheelStepIsTheToolkitsStep": "a canary of its own - a declared step of 31 has to be read as 31 - and " +
-		"broken by hand on 2026-11-17 by taking the toolkit's step for 20: red.",
-	"TestTheWheelLinesAreWhatWindowsIsSetTo": "a canary of its own - reg.exe's line for a setting of 7 has to read " +
-		"as 7 - and broken by hand on 2026-11-17 by reading the system's answer one too high: red.",
 	"TestEveryPictureOfTheSizesSetIsTheSizeItIsNamed": "a canary of its own - a picture named for another size has " +
 		"to be caught and one named for its own size let through - a floor on the pictures read back, and broken by " +
 		"hand on 2026-11-17 two ways (width and height swapped, a size with two uses made two files): red both times.",
 	"TestThePictureSizesSetSaysWhatTheFormatCannotDraw": "broken by hand on 2026-11-17 two ways (the placeholder let " +
 		"through for a format without one, the sizes left out not said): red both times, the first by naming the " +
 		"wrong setting to change.",
-	"TestThePresetScreenBuildsThePictureSizesTheCommandLineBuilds": "asserts the count of pictures it compared, and " +
-		"broken by hand on 2026-11-17 by the preset screen not sending its menu: red, the pictures differ.",
 	"TestARefusalWithNoBoxNamesItsSettingsByTheirLabels": "broken by hand on 2026-11-17 by giving the foot of the form " +
 		"no name to put in: red in English (the two keys) and in Polish (the empty place) alike.",
-	"TestTheWindowSaysASwitchAsOnOrOff": "a canary of its own - the line it was written against, Guides true, has to be " +
-		"found - a floor on how many switches are asked, and broken by hand on 2026-11-17 three ways (the folded line, " +
-		"the explanation saying true or false, the explanation naming the wrong start): red every time.",
-	"TestTheSizeSwitchAndTheSizeBoxNeverSayDifferentThings": "a refusal at the size box asked before the acceptance, so the " +
-		"preview is known to be able to refuse, and broken by hand on 2026-11-17 four ways - typing smallest leaving the switch, " +
-		"choosing Smallest writing nothing, leaving Smallest putting nothing back, a switch losing its choice saying nothing: red " +
-		"each time.",
 	"TestATruncatedTextSaysHowMuchWasCut": "broken on 2026-11-12 twice: Request.LabelSized ignoring OnDisk, and leaving the damage out. Red both times.",
 	"TestALongDamageLabelLeavesEveryFormatWhole": "broken on 2026-11-12 by letting damage.Chain.Label return the whole chain past LabelLimit: red, " +
 		"its own reach check says forty damages no longer fit the limit (docs/REVIEW-234-2026-11-12.md).",
@@ -404,10 +289,6 @@ var probedPart1 = map[string]string{
 		"docx at 610 B, xlsx at 863 B, pptx at 2405 B.",
 	"TestACutTakesTheShareOfTheContentItIsAskedFor": "its own canaries - a cut that kept all its content must not pass for one that took half, and txt listed as " +
 		"not cutting at the share must be reported - and broken on 2026-11-12 by never telling png where its cut falls: red in all six of its files.",
-	"TestAGuardThatDrawsAfterALongPauseStillDraws": "its own canary - the box drawn after test.NewApp alone has to come out blank, or the pause " +
-		"does not reach the state - and broken on 2026-11-12 by making readFyneClock do nothing: red, the box drawn after newTestApp was blank too.",
-	"TestEveryGuardTakesItsApplicationWithTheClockRead": "its own canary - a source with test.NewApp and test.NewTempApp has to give both calls - and " +
-		"a reach check on the number of guard files it read.",
 	"TestTheRecordOfACutRunIsNeverLongerThanItsForecast": "its own reach check - a run with no cut in the padding is a failure - and broken on 2026-11-12 " +
 		"by leaving the cut out of the forecast: red, a record of 9638 B told 8130 B.",
 	"TestADamageLabelIsBoundedAndSaysHowManyItLeftOut": "its own canary - no chain up to 200 damages shortened is a failure - and broken on 2026-11-12 by letting damage.Chain.Label return the whole chain: red.",
@@ -439,14 +320,6 @@ var probedPart1 = map[string]string{
 	// the branch can redden it.
 	"TestARefusalNamesTheFileThatIsReallyInTheWay": "broken by hand on Windows on 2026-10-27: os.SameFile(here, there) in listing.holds (preflight.go) turned into os.SameFile(there, there), so the first spelling of a fold is named. " +
 		"The guard went red saying the refusal named STRASSE.txt, and the file was put back and checked with md5sum -c.",
-	// Three guards each held by two layers, so no single substitution can redden
-	// them and each mutation of one layer scored a HOLE in the CI run of
-	// 2026-10-15. Broken that day in a worker tree, one layer at a time and then
-	// both: green, green, red, for all three.
-	"TestAShortcutCannotStartASecondRunDuringTheFirst": "broken on 2026-10-15 in two places at once: the check on the button in pressIfLive (runactions.go) and the refusal of onGenerate while the state is occupied (run.go, since 2026-09-21). " +
-		"With either one taken away alone the guard stayed green, because the other refused the second run. With both gone it went red saying the screen reports a run that wrote nothing, which is the second one.",
-	"TestAFieldWiredBeforeTheScreenListensReportsOnce": "broken on 2026-10-15 in two places at once: WhenTypedIn walking the fields it already has, and chainOnce chaining again rather than pointing the one handler it put in (both in parts/fields.go). " +
-		"With either alone the guard stayed green - a second wiring is pointed rather than chained, and without the walk nothing wires twice. With both it went red: typing into one box told the screen 2 times.",
 	"TestEveryPresetRendersARecipeThatParsesBack": "broken on 2026-10-15 in two places at once: the whitelist in checkDistance (preset/sizeboundaries.go) and the refusal in recipe.Compose of a character a recipe cannot hold (refuseUnwritable). " +
 		"With either alone the guard stayed green, 154 values tried. With both it went red: size-boundaries accepted spread=\"1\\rB\" and produced source the parser refuses. " +
 		"The whitelist's other job, a space reaching a file name, is the mutation on TestEveryPresetEndingHasTheCodeItShould.",
@@ -481,14 +354,6 @@ var probedPart1 = map[string]string{
 		"so the script looks fine, passes every guard that reads it as text, and the FIRST release build stops on it with exit 126. " +
 		"That is not hypothetical: make_app_bundle.sh went in as 100644 and this guard is what found it.",
 
-	"TestEveryFakeHostComesFromTheConstructorThatJoinsIt": "broken by hand on 2026-08-27, in both directions it can fail, and put back byte for byte. " +
-		"Turning one newFakeHost(t) in tabstrip_test.go back into the literal made it red, naming the file and the line. " +
-		"The other direction matters more and was checked first: written as a plain constant, the search string in this guard is itself a hand built host, " +
-		"and the guard reported ITSELF on its first run - so it is assembled from two pieces, which keeps its own file under the same rule as the rest. " +
-		"It also refuses to pass when the literal appears nowhere at all, because a search that finds nothing reads exactly like a search that finds nothing wrong. " +
-		"A probe rather than a mutation entry because there is no product code underneath: it reads the test files of this package, " +
-		"so a substitution in a shipped .go file never reaches it.",
-
 	"TestTheSummaryFitsItsCeilingAndHoldsNoState": "broken by hand on 2026-09-21 in all five directions it can fail - a dated STAN NA block in CLAUDE.md, a promised heading gone, " +
 		"2 KB past the ceiling, STATE.md with a second \"Gdzie jestesmy\", STATE.md past its ceiling - red each time, green with the files put back byte for byte (cmp). " +
 		"A probe rather than a mutation entry because there is no product code underneath: it reads CLAUDE.md and docs/STATE.md, neither of which is in the repository.",
@@ -499,11 +364,6 @@ var probedPart1 = map[string]string{
 		"Naming a guard that does not exist made it red as well. Green again after each, and the run before them all was green, so none of the three was red for a reason that was already there. " +
 		"A probe rather than a mutation entry because there is no product code underneath: it reads docs/REGRESSION.md (both halves of it since 2026-09-21), which is not in the repository, " +
 		"so a substitution in a .go file never reaches it.",
-
-	"TestARunIsStoppableFromTheMomentItStarts": "checked 2026-08-23 and again 2026-11-04 with tools/probes/run-stop-order.py, which reproduces the original defect faithfully: it moves the assignment of the handle " +
-		"(r.stop then, r.work since the work got a type of its own) to after the goroutine that writes the files, builds, and runs the guard. Reported CAUGHT both times, and the file was restored. " +
-		"A probe rather than a mutation entry because the defect is a MOVE of a statement past the goroutine, not a substitution of one piece of text for another, " +
-		"and the entries in entries.py have to be literals. Deleting the handle would compile since 2026-11-04 and would only prove that it is assigned, not where.",
 
 	"TestTheTaskbarIconIsTheSameDrawingAsTheWindowIcon": "checked 2026-08-13 with tools/probes/exe-icon.ps1, run on both binaries. " +
 		"It reported 7 of 7 icon images inside tfg-gui.exe and 0 of 7 inside tfg.exe, which is the right answer for a command line with no window. " +

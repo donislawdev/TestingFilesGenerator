@@ -10,15 +10,12 @@ import (
 // evidence for that was a scan of our own import statements, and on that day
 // it stopped being enough.
 //
-// The graphics toolkit imports net/http. Measured before it was added: three
-// call sites reach it - a repository for http:// URIs that nothing registers,
-// a public helper for loading a resource from a URL that nothing calls, and a
-// driver that downloads a DLL from dl.google.com, which is not linked into a
-// desktop build at all. So the window binary carries HTTP machinery it never
-// starts.
+// The library the window is drawn with imports net/http, for pictures and maps
+// named by an address, which no screen of ours asks for. So the window binary
+// carries HTTP machinery it never starts.
 //
 // The owner's decision was to accept that and prove it rather than to change
-// toolkit. This is the proof, and it is deliberately stronger than the scan
+// the library. This is the proof, and it is deliberately stronger than the scan
 // beside it: that one reads the import lines of our own packages, and this one
 // asks the compiler what actually goes into the binary. An import arriving
 // four modules deep is invisible to the first and caught by the second.
@@ -85,10 +82,11 @@ func TestTheCommandLineBinaryCannotReachTheNetwork(t *testing.T) {
 
 // And our own window code does not reach for a network either.
 //
-// The toolkit's own imports are outside our control and that is written down.
+// The imports of the library it is drawn with are outside our control and that is
+// written down.
 // Ours are not, so this asks the narrower question the scan beside it cannot:
-// no file we wrote under internal/gui imports a network package, whatever the
-// toolkit under it does.
+// no file we wrote under internal/gui imports a network package, whatever that
+// library does.
 func TestOurOwnWindowCodeDoesNotReachTheNetwork(t *testing.T) {
 	pkgs := packages(t)
 	checked := 0
@@ -104,7 +102,7 @@ func TestOurOwnWindowCodeDoesNotReachTheNetwork(t *testing.T) {
 		// project has written down and hit before.
 		for _, imp := range rawImports(t, p) {
 			if isNetworkPackage(imp) {
-				t.Errorf("%s imports %q - the toolkit may carry its own, ours does not", p.rel, imp)
+				t.Errorf("%s imports %q - the library the window is drawn with may, ours does not", p.rel, imp)
 			}
 		}
 	}

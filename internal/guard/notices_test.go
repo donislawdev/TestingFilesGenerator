@@ -13,7 +13,7 @@ import (
 // THIRD-PARTY-NOTICES.md names a version for every module it lists, and those
 // numbers were typed once from a command's output.
 //
-// Three of them were stale within hours of being written: the toolkit pins an
+// Three of them were stale within hours of being written: a library pinned an
 // old golang.org/x/image, govulncheck found four vulnerabilities in it that our
 // code could reach, and raising it moved x/image, x/net and x/sys without the
 // table noticing. Found by reading, which is the expensive way.

@@ -54,90 +54,23 @@ import (
 // is not a number, so two sentences a person reads were built outside the text
 // package and no carrier list would ever have named them.
 var notWords = map[string]string{
-	`"10mb"`: "the size a fresh screen starts at, a value rather than prose",
-	`"1"`:    "how many files a fresh screen starts at",
-	`"-"`: "the hyphen a size range is written with (1kb-8kb), searched for in a box so a range is not " +
-		"offered a single size in its place - a character of the syntax, never shown",
-	`" "`: "the space two lines of one paragraph of the licence are joined with, so the notice wraps to the " +
-		"window - the words are the notice's own, from version.LicenceNotice",
-	`"0"`: "the seed a fresh screen starts at",
-	`"\t"`: "what stands between two cells of a table on the clipboard, which a spreadsheet reads as two " +
-		"columns - a character of that format, not a word",
-	`"[]"`: "an empty list as the recipe file spells it (contains: []), quoted back as the value the screen cannot " +
-		"show - the file's own syntax, the same in every language",
-	`"files"`:             "the group name a fresh screen starts at, and a recipe value",
-	`"tfg-gui"`:           "recorded in the manifest as the command that ran, a contract value",
-	`"chickpea.png"`:      "the name the toolkit files the icon resource under, never shown",
-	`"heart.svg"`:         "the name the toolkit files the heart resource under, never shown",
-	`"Inter-Regular.ttf"`: "the name the painter files the regular face under, the key of its cache of shaped faces, never shown",
-	`"Inter-Bold.ttf"`:    "the name the painter files the bold face under, never shown",
+	`" "`:       "the space a line is cut at so it fits the window, and the one that says a name holds more than one word",
+	`"files"`:   "the key the list of a run's files is remembered under, never shown",
+	`"tfg-gui"`: "recorded in the manifest as the command that ran, a contract value",
 	`"github.com/donislawdev/TestingFilesGenerator/internal/gui/font"`: "an import path, spelled the way go list spells it, which the font package " +
 		"announces itself to the licence registry under - a key, not a sentence",
 	`"--catalogue"`: "a flag on the launch line, which is English by D9 like every flag the command line takes, " +
 		"and is never translated or shown",
-	`"--catalog"`: "the same flag in its other spelling",
-	`"--software-gl"`: "a flag on the launch line, English by D9 like every flag, never translated or shown - " +
-		"and the one the window passes to itself when it starts again with the software renderer",
-	`"opengl"`:             "the folder beside the program that holds the software renderer, a directory name and not a word",
-	`"libgallium_wgl.dll"`: "the software renderer's file, loaded by absolute path, a file name and not a word",
-	`"opengl32.dll"`:       "the software renderer's loader, loaded by absolute path, a file name and not a word",
-	`"GALLIUM_DRIVER"`:     "the environment variable the software renderer reads to pick its driver, a name and not a word",
-	`"llvmpipe"`:           "the driver named in that variable, an identifier the renderer knows and not a word",
-	`"="`:                  "what joins a variable to its value in an environment handed to a process, not a word",
-	`": "`:                 "what joins a file name to what the system said about it, in an error nobody reads as prose",
-	`"GetSystemDirectoryW"`: "the Windows entry point that says where the system keeps its own " +
-		"libraries, asked for by name because that is how the loader takes it",
-	`"preset"`:            "the key the preset field is registered under, not a label",
-	`"start_from_preset"`: "the key the batch screen's switch to build on a preset is registered under, not a label",
-	`"configuration"`:     "the key a folding section is remembered under across a rebuild, never shown - see window/sections.go",
-	`"output"`:            "the key a folding section is remembered under across a rebuild, never shown",
-	`"settings"`:          "the key a folding section is remembered under across a rebuild, never shown",
-	`"base"`:              "the key a folding section is remembered under across a rebuild, never shown",
-	`"outputDirectory"`: "the name the window files the last output directory under, never shown. " +
-		"Translating a storage key would lose what was kept the day somebody changed language",
-	`"windowWidth"`:  "the name the window files its width under, never shown",
-	`"windowHeight"`: "the name the window files its height under, never shown",
-	`"language"`: "the name the window files the chosen language under, never shown. " +
-		"Translating it would lose the choice the day somebody changed language",
-	`"memory"`: "the name the window files the chosen memory setting under, never shown. " +
-		"Translating it would lose the choice the day somebody changed language",
-	`"numberIfTaken"`: "the name the window files the switch beside the output directory under, never shown. " +
-		"Translating it would lose the choice the day somebody changed language",
-	`"number-if-taken"`: "the key the switch beside the output directory is registered under among a screen's fields, never shown - " +
-		"spelt as the command line's flag for the same answer (window/destination.go)",
-	`"--pseudo-language"`: "a flag on the launch line for whoever builds the window, English by D9 like every flag, never translated or shown",
-	// What each screen IS, as opposed to the word on its tab - see parts.Tab.
-	// They carry the output directory and the keyboard between screens, so a
-	// translation that renamed one would split a screen from its own state.
-	`"generate"`:          "what the single batch screen is, the key it is known by between screens, never shown",
-	`"presets"`:           "what the presets screen is, the key it is known by between screens, never shown",
-	`"recipe"`:            "what the several batches screen is, the key it is known by between screens, never shown",
-	`"tools"`:             "what the tools screen is, the key it is known by between screens, never shown",
-	`"tool"`:              "the key the box choosing a tool and its section are known by, never shown",
-	`"tool-input"`:        "the key the section of what a tool works on is remembered under, never shown",
-	`"tool-result"`:       "the key the section of a tool's result is remembered under, never shown",
-	`"assistants-read"`:   "the key of the box that lets assistants plan and read, where a refusal of it goes, never shown",
-	`"assistants-act"`:    "the key of the box that lets assistants make files, never shown",
-	`"assistants-folder"`: "the key of the list of folders open to assistants, where a refused folder is refused, never shown",
-	`"preferences"`:       "what the preferences screen is, the key it is known by between screens, never shown",
-	`"about"`:             "what the about screen is, the key it is known by between screens, never shown",
-	`"closing"`:           "what the keyboard acts on while the window waits to close - no screen, so no key does anything - never shown",
-	`"file"`:              "the scheme of a local address, which is a protocol name rather than prose",
-	`"."`:                 "the working directory, when the system will not say which one it is",
-	`"tfg-out"`: "the folder the window offers to write into. A directory name rather than " +
-		"prose, and translating it would move where somebody's files land",
-	`". "`:           "what joins two sentences the declaration already carries",
-	`"png"`:          "a format id in a comment example rather than a label",
-	`"uxtheme.dll"`:  "a Windows library this program loads, a file name and not a word",
+	`"--catalog"`:    "the same flag in its other spelling",
+	`"="`:            "what stands before the value of a choice so that none is empty, never shown",
+	`"settings"`:     "the name of a drawing, never shown",
+	`"file"`:         "the scheme of a local address, and the key a place in a list is remembered under",
+	`"."`:            "the mark a sentence ends with and the one an ending of a file starts with",
+	`". "`:           "what stands between the title of a message and its text where both are read out",
 	`"kernel32.dll"`: "a Windows library this program loads, a file name and not a word",
-	`"dwmapi.dll"`:   "a Windows library this program loads for the dark title bar, a file name and not a word",
-	`"DwmSetWindowAttribute"`: "the Win32 entry point that asks for the dark title bar, looked up by name, " +
-		"an identifier and not a word",
-	`"DwmGetWindowAttribute"`: "the Win32 entry point that reads the title bar back, looked up by name, " +
-		"an identifier and not a word",
-	`"user32.dll"`:  "a Windows library this program loads for the dialog it shows when it has no window, a file name and not a word",
-	`"ole32.dll"`:   "a Windows library this program loads for the file chooser of File Explorer, a file name and not a word",
-	`"shell32.dll"`: "a Windows library this program loads for the folder a file chooser opens in, a file name and not a word",
+	`"user32.dll"`:   "a Windows library this program loads for the dialog it shows when it has no window, a file name and not a word",
+	`"ole32.dll"`:    "a Windows library this program loads for the file chooser of File Explorer, a file name and not a word",
+	`"shell32.dll"`:  "a Windows library this program loads for the folder a file chooser opens in, a file name and not a word",
 
 	// The file chooser of each system (internal/gui/chooser, O76), asked by
 	// the system's own names. Every word a chooser shows arrives in the
@@ -176,47 +109,19 @@ var notWords = map[string]string{
 	`"bus"`:                      chooserBusAddress,
 	`", "`: "what stands between the patterns of a kind of file in the brackets a Windows file chooser " +
 		"shows after its name, a separator and not a word",
-	`"\x00"`:           "the zero that ends a path handed to or from the system, a byte and not a word",
-	`";"`:              "what Windows puts between the patterns of one kind of file, a separator and not a word",
-	`" ("`:             chooserBrackets,
-	`")"`:              chooserBrackets,
-	`"*"`:              chooserPattern,
-	`"*.*"`:            chooserPattern,
-	`"*."`:             chooserPattern,
-	`"*?."`:            chooserPattern,
-	`"*.yaml"`:         chooserPattern,
-	`"*.yml"`:          chooserPattern,
-	`"GetProcAddress"`: "the Win32 entry point looked up by name, an identifier and not a word",
-	`"MessageBoxW"`:    "the Win32 entry point that shows a system dialog, looked up by name, an identifier and not a word",
-	`"SystemParametersInfoW"`: "the Win32 entry point that says how far a notch of the wheel scrolls, looked up by name, " +
-		"an identifier and not a word",
-	`"Cause:"`: "the word the toolkit's logger puts in front of the error it was handed, read as an anchor " +
-		"to find the toolkit's own sentence and never shown - see CauseFrom in opening.go",
-	`"windows"`:       "a system name asked of the compiler",
-	`"linux"`:         "a system name asked of the compiler",
-	`"darwin"`:        "a system name asked of the compiler",
-	`"GOOS="`:         "an environment variable handed to the compiler",
-	`"CGO_ENABLED=1"`: "an environment variable handed to the compiler",
-	`"true"`:          "compared against a declared default, never shown",
-	`"\n"`:            "what joins the lines of the status area, not a word",
-	`"\n\n"`:          "the blank line between two refusals the form could not place, not a word",
-	`"Ag"`:            "a sample measured to find how tall a row must be - an ascender and a descender, never drawn",
-	`"%s: %w"`:        "how one error is wrapped around another, both already worded",
-	`"•"`:             "the marker in front of a list item, a shape rather than a word",
-	`"panel"`:         "our name for a colour, in the palette the toolkit asks by name",
-	`"label"`:         "our name for the ink of a field's name, a colour the palette holds",
-	`"tipshade"`:      "our name for the shade under an explanation, a colour the palette holds",
-	`"held"`:          "our name for the ink of a choice that cannot be made yet, a colour the palette holds",
-	`"literal"`:       "our name for the ink of a value to type inside an explanation, a colour the palette holds",
-	`"lift"`:          "our name for what the pointer does to the filled button, a colour the palette holds",
-	`"shade"`:         "our name for what a press does to the filled button, a colour the palette holds",
-	`"fyneDo"`:        "a migration flag the toolkit reads, never shown",
-	// The application's own name and id are its identity rather than prose.
-	// An application is not renamed in another language, and the desktop uses
-	// both to decide which running program this is. What a person READS in the
-	// title bar is text.WindowTitle, which is built from this plus the version.
-	`"dev.donislaw.tfg"`:        "the id the desktop knows this program by",
-	`"Testing Files Generator"`: "the name the desktop knows this program by",
+	`"\x00"`:        "the zero that ends a path handed to or from the system, a byte and not a word",
+	`";"`:           "what Windows puts between the patterns of one kind of file, a separator and not a word",
+	`" ("`:          chooserBrackets,
+	`")"`:           chooserBrackets,
+	`"*"`:           chooserPattern,
+	`"*.*"`:         chooserPattern,
+	`"*."`:          chooserPattern,
+	`"*?."`:         chooserPattern,
+	`"*.yaml"`:      chooserPattern,
+	`"MessageBoxW"`: "the Win32 entry point that shows a system dialog, looked up by name, an identifier and not a word",
+	`"darwin"`:      "a name of a system, asked of the build this is",
+	`"true"`:        "the value a switch that is on keeps, never shown",
+	`"\n"`:          "what joins the lines of the status area, not a word",
 }
 
 // The reasons the names of the system's file choosers share in notWords.
@@ -309,10 +214,7 @@ func TestTheWindowSaysNothingItDoesNotSayFromTheTextPackage(t *testing.T) {
 			// screen.
 			//
 			// Narrower than excusing the file it appears in, which was the
-			// other way of doing this: a real word typed into that table is
-			// still caught, and the ids in it are already compared against the
-			// registry by TestEveryRegisteredFormatHasAKind - so a wrong one is
-			// caught there rather than being quietly excused here.
+			// other way of doing this: a real word typed there is still caught.
 			if id, err := strconv.Unquote(lit.Value); err == nil {
 				if _, known := format.Get(id); known == nil {
 					return true

@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -19,7 +18,6 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/font"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 )
 
 // The languages of the window - docs/USTAWIENIA-2026-09-29.md, and the
@@ -320,7 +318,7 @@ func isEastAsian(r rune) bool {
 // cmap subtable - the one covering the whole of Unicode, which both Inter
 // files carry (fontTools 4.66, 2026-09-29: platform 3, encoding 10). Read here
 // rather than through a font library, because the two in the module graph are
-// there for the toolkit, and importing one from a test would change the graph
+// there for the window, and importing one from a test would change the graph
 // the release gate asks about.
 func charactersIn(t *testing.T, name string, face []byte) map[rune]bool {
 	t.Helper()
@@ -369,64 +367,4 @@ func charactersIn(t *testing.T, name string, face []byte) map[rune]bool {
 	}
 	t.Fatalf("%s has no cmap subtable for the whole of Unicode", name)
 	return nil
-}
-
-// pseudoChild puts the second half of the pseudo guard in its own process, for
-// the reason translation_test.go gives.
-const pseudoChild = "TFG_PSEUDO_CHILD"
-
-// The pseudo language disguises every word the window says and keeps every
-// value it is handed. It is a tool for seeing how a translation will sit on
-// each screen before one exists, and a tool that changed a path it was shown
-// would make the screens it draws lie about exactly the part a person reads
-// most carefully.
-func TestThePseudoLanguageDisguisesTheWordsAndKeepsTheValues(t *testing.T) {
-	if os.Getenv(pseudoChild) == "1" {
-		pseudoWindow(t)
-		return
-	}
-	run := exec.Command(os.Args[0],
-		"-test.run=^TestThePseudoLanguageDisguisesTheWordsAndKeepsTheValues$", "-test.v")
-	run.Env = append(os.Environ(), pseudoChild+"=1")
-	out, err := run.CombinedOutput()
-	if err != nil {
-		t.Fatalf("the pseudo language did not hold:\n%s", out)
-	}
-	if !strings.Contains(string(out), "PASS") {
-		t.Fatalf("the child said nothing about passing, which means it never ran:\n%s", out)
-	}
-}
-
-func pseudoWindow(t *testing.T) {
-	t.Helper()
-	if err := text.LoadBuiltIn(text.Pseudo); err != nil {
-		t.Fatalf("the pseudo language would not load: %v", err)
-	}
-	const where = `C:\some where\{{.Not}}`
-	if got := text.WillGoTo(where); !strings.Contains(got, where) {
-		t.Errorf("the pseudo language changed a value it was handed: %q became %q", where, got)
-	}
-	if got := text.ButtonGenerate(); got == "Generate" || !strings.HasPrefix(got, "[") {
-		t.Errorf("the pseudo language left a word as it was: %q", got)
-	}
-
-	host := newFakeHost(t)
-	window.Open(host)
-	faces := charactersIn(t, "Inter-Regular", font.Regular)
-	tabs := tabsIn(host.content)
-	if tabs == nil {
-		t.Fatal("the window has no tabs")
-	}
-	for _, item := range tabs.Items() {
-		said := textIn(item.Content)
-		if strings.Contains(said, "<no value>") || strings.Contains(said, "{{") {
-			t.Errorf("the %s tab shows a value the pseudo language broke:\n%s", item.ID, said)
-		}
-		for _, r := range said {
-			if !unicode.IsSpace(r) && !faces[r] {
-				t.Errorf("the %s tab says %q in the pseudo language, which Inter has no glyph for", item.ID, r)
-				break
-			}
-		}
-	}
 }

@@ -14,8 +14,6 @@ import (
 	"testing"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/cli"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool/archivescan"
 )
@@ -272,42 +270,6 @@ func TestTheArchiveScanEndsWithTheCodeOfWhatHappened(t *testing.T) {
 		}
 		if code != cli.ExitOK && out.Len() > 0 {
 			t.Errorf("%s: failed and still wrote to standard output: %s", c.name, out.String())
-		}
-	}
-}
-
-// TestTheToolsTabLooksIntoAnArchive runs the scanner from the screen, with a
-// limit typed into its box, and holds what the screen says to what the
-// command line says: the finding, the entry it names and the conclusion.
-func TestTheToolsTabLooksIntoAnArchive(t *testing.T) {
-	path := archiveFile(t, "leaves.zip", zipOf(t, zipPart{name: "../escape.txt", body: "a"}))
-	var out, errOut bytes.Buffer
-	if code := cli.Run(context.Background(), []string{"tool", archivescan.ID, path, "--unpacked_limit", "0"}, &out, &errOut); code != cli.ExitVerify {
-		t.Fatalf("the command line ended with %d: %s", code, errOut.String())
-	}
-	d, err := tool.Get(archivescan.ID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var said []string
-	for _, c := range d.Conclusions {
-		if c.Fails {
-			said = append(said, c.Says)
-		}
-	}
-	said = append(said, d.NoteSays("leaves_folder"), d.NoteSays("over_limit"), "../escape.txt")
-	host := newFakeHost(t)
-	window.Open(host)
-	screen := selectTab(t, host.content, text.TabTools())
-	chooseTool(t, screen, archivescan.ID)
-	fillField(t, screen, text.SettingLabel(archivescan.InputArchive), path)
-	fillField(t, screen, text.SettingLabel(archivescan.SettingLimit), "0")
-	pressNamed(t, screen, text.ButtonRunTool())
-	host.waitForWork()
-	words := allText(screen)
-	for _, s := range said {
-		if s == "" || !strings.Contains(errOut.String(), s) || !strings.Contains(words, s) {
-			t.Errorf("%q is not on both: the command line said\n%s\nand the screen\n%s", s, errOut.String(), words)
 		}
 	}
 }

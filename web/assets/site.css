@@ -5,7 +5,7 @@
  * same promise the program makes and is worth keeping on the page about it.
  *
  * The neutrals and the accents started from the application's own palette in
- * internal/gui/parts/theme.go and were tuned for a screen held further away
+ * internal/gui/kit/theme.go and were tuned for a screen held further away
  * than a desktop window. Keeping them in one block at the top is what stops a
  * second grey appearing halfway down the file.
  */

@@ -3,7 +3,6 @@ package guard
 import (
 	"bytes"
 	"context"
-	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -14,7 +13,6 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/cli"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool/checksum"
 )
@@ -170,68 +168,6 @@ func TestTheWindowSaysAVerdictAsTheCommandLineDoes(t *testing.T) {
 	}
 }
 
-// TestTheToolsScreenOffersEveryToolWithEveryBox walks the registry, not a list:
-// every tool is in the menu, and choosing it draws a box named for everything
-// it works on and every setting it takes. A tool registered tomorrow is held
-// on the day it arrives.
-func TestTheToolsScreenOffersEveryToolWithEveryBox(t *testing.T) {
-	host := newFakeHost(t)
-	window.Open(host)
-	screen := selectTab(t, host.content, text.TabTools())
-	menu := chooserUnder(t, screen, text.FieldTool())
-	all := tool.All()
-	if len(all) == 0 {
-		t.Fatal("the registry holds no tool, so this guard would pass against an empty screen")
-	}
-	for _, d := range all {
-		question := text.ToolChoice(d.ID, d.Question)
-		menu.SetSelected(question)
-		if menu.Selected != question {
-			t.Errorf("the menu does not offer %s (%q)", d.ID, question)
-			continue
-		}
-		words := allText(screen)
-		for _, in := range d.Inputs {
-			if !strings.Contains(words, text.SettingLabel(in.Name)) {
-				t.Errorf("%s works on a %s and the screen has no box named %q", d.ID, in.Name, text.SettingLabel(in.Name))
-			}
-		}
-		for _, p := range d.Settings {
-			if !strings.Contains(words, text.SettingLabel(p.Name)) {
-				t.Errorf("%s takes %s and the screen has no box named %q", d.ID, p.Name, text.SettingLabel(p.Name))
-			}
-		}
-	}
-}
-
-// TestTheWindowRunsAToolAndSaysWhatTheCommandLineSays runs the checksum tool
-// from the screen and from tfg tool on one file, and compares the answers - the
-// run from the window through the boxes a person fills and the button a person
-// presses.
-func TestTheWindowRunsAToolAndSaysWhatTheCommandLineSays(t *testing.T) {
-	path := writeTemp(t, "both.bin", strings.Repeat("x", 100000))
-	var out, errOut bytes.Buffer
-	if code := cli.Run(context.Background(), []string{"tool", checksum.ID, path, "--json"}, &out, &errOut); code != cli.ExitOK {
-		t.Fatalf("tfg tool checksum ended with %d: %s", code, errOut.String())
-	}
-	var said checksum.Checksums
-	if err := json.Unmarshal(out.Bytes(), &said); err != nil {
-		t.Fatal(err)
-	}
-	want := said.Checksums["sha256"]
-
-	host := newFakeHost(t)
-	window.Open(host)
-	screen := selectTab(t, host.content, text.TabTools())
-	chooseTool(t, screen, checksum.ID)
-	fillField(t, screen, text.SettingLabel(checksum.InputFile), path)
-	pressNamed(t, screen, text.ButtonRunTool())
-	host.waitForWork()
-	if words := allText(screen); !strings.Contains(words, want) {
-		t.Errorf("the command line says the sha256 is %s and the screen does not show it. It shows:\n%s", want, words)
-	}
-}
-
 // TestToolsEndWithTheCodeOfWhatHappened holds the exit codes of tfg tool to
 // the frozen table: a mismatch is VERIFY, a mistake in the request USAGE, a
 // path that cannot be read IO.
@@ -308,39 +244,5 @@ func TestALoneDashIsAFileNameAndNotAHang(t *testing.T) {
 			t.Errorf("a file is called - and tfg tool checksum %s ended with %d, saying:\n%s",
 				strings.Join(args, " "), code, out)
 		}
-	}
-}
-
-// TestTheToolsScreenTakesAChosenFileAndCopiesTheChecksum asks the two things
-// only the Tools tab asks of a window: the file picker, whose answer has to
-// land in the box, and the clipboard, which has to get the checksum the row
-// shows. The stand in window recorded both from the day they arrived and
-// nothing read either until 2026-09-30.
-func TestTheToolsScreenTakesAChosenFileAndCopiesTheChecksum(t *testing.T) {
-	path := writeTemp(t, "picked.txt", "abc")
-	host := newFakeHost(t)
-	host.pickedFile = path
-	window.Open(host)
-	screen := selectTab(t, host.content, text.TabTools())
-	chooseTool(t, screen, checksum.ID)
-
-	typed := filepath.Dir(path)
-	entryUnder(t, screen, text.SettingLabel(checksum.InputFile)).SetText(typed)
-	pressNamed(t, screen, text.ButtonChoose())
-	if host.askedFile == 0 {
-		t.Fatal("the browse button of the Tools tab asked nobody for a file")
-	}
-	if host.askedFrom != typed {
-		t.Errorf("the file picker of the Tools tab opened beside %q and the box held %q", host.askedFrom, typed)
-	}
-	if got := entryUnder(t, screen, text.SettingLabel(checksum.InputFile)).Text; got != path {
-		t.Fatalf("%s was chosen and the box holds %q", path, got)
-	}
-
-	pressNamed(t, screen, text.ButtonRunTool())
-	host.waitForWork()
-	pressNamed(t, screen, text.ButtonCopy())
-	if want := publishedAnswer(t, "abc", "sha256"); host.copied != want {
-		t.Errorf("Copy put %q on the clipboard and the sha256 of the file is %s", host.copied, want)
 	}
 }

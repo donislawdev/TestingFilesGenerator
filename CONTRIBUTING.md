@@ -37,10 +37,10 @@ that reads past the end of a buffer, and the files produced are the same either
 way. Read the tag from the file rather than typing it, because it is the file
 the workflows read too.
 
-The desktop window is a second binary, `./cmd/tfg-gui`. It draws through OpenGL
-and reaches it through C, so that one needs a C compiler and is built natively
-on each system. Built without one it still compiles, and says on start that it
-has no window in it and that everything is on the command line.
+The desktop window is a second binary, `./cmd/tfg-gui`, built with the same tags. On
+Windows and Linux it needs no C compiler. On macOS it needs the one that comes with
+Xcode or its command line tools, because the window talks to the system through
+Objective-C. On Linux it runs with GTK 4.12 or newer.
 
 The test suite takes a few minutes. Most of it is one package, `internal/guard`,
 which is where every test that defends a promise of the product lives.

@@ -3,14 +3,9 @@ package guard
 import (
 	"slices"
 	"strconv"
-	"strings"
 	"testing"
 
-	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 )
 
 // A setting that changes nothing now is hidden, and the line at the end of its
@@ -158,96 +153,4 @@ func settingAt(t *testing.T, declared []format.Property, name string) int {
 		t.Fatalf("no setting %s is declared", name)
 	}
 	return at
-}
-
-// TestEveryHiddenSettingIsNamedOnTheScreen chooses each format with a
-// condition on the single batch screen, opens its settings and every folded
-// block in them, and turns each menu and switch to each of its values in turn:
-// every setting whose row is hidden then has to be named in a line on the
-// screen that says how it appears. A row simply gone is what this replaced.
-func TestEveryHiddenSettingIsNamedOnTheScreen(t *testing.T) {
-	if got := text.AllowedWholeNumber(); got != "whole number" {
-		t.Fatalf("this process speaks another language (%q), so nothing here is English to ask", got)
-	}
-	screen := window.NewGenerate(newFakeHost(t))
-	hidden := 0
-	for _, d := range format.All() {
-		if !format.AnyConditional(d.Properties) {
-			continue
-		}
-		chooserIn(t, screen.Fields(), engine.SettingFormat).SetSelected(d.ID)
-		settings := text.SettingsFor(d.ID)
-		if !foldTitled(t, screen.Object(), "", settings).Open() {
-			openFold(t, screen.Object(), "", settings)
-		}
-		for _, p := range d.Properties {
-			if p.Group == "" || !p.Folded {
-				continue
-			}
-			if head := foldTitled(t, screen.Object(), settings, text.SettingGroup(text.FormatOwner(d.ID), p.Group)); !head.Open() {
-				head.Tapped(nil)
-			}
-		}
-		check := func(step string) {
-			lines := strings.Split(shownText(screen.Object()), "\n")
-			for _, p := range d.Properties {
-				if screen.Fields().Lookup(p.Name).Object().Visible() {
-					continue
-				}
-				hidden++
-				if !namedInALine(lines, text.SettingLabel(p.Name)) {
-					t.Errorf("%s, %s: %s is hidden and no line on the screen names it", d.ID, step, p.Name)
-				}
-			}
-		}
-		check("as chosen")
-		for _, p := range d.Properties {
-			for _, v := range askedValues(p) {
-				if p.Kind != format.PropertyChoice && p.Kind != format.PropertyBool {
-					continue
-				}
-				if !setControl(t, screen.Fields(), p, v) {
-					continue
-				}
-				check(p.Name + " " + v)
-				setControl(t, screen.Fields(), p, p.Default)
-			}
-		}
-	}
-	if hidden < 30 {
-		t.Fatalf("%d hidden rows were looked at, so the screen was not where this guard thinks", hidden)
-	}
-}
-
-// namedInALine is whether one of the lines on the screen names label as a
-// setting available after a change. The opening words are read off the
-// window's own sentences, so this holds in any language the window speaks.
-func namedInALine(lines []string, label string) bool {
-	when, _, _ := strings.Cut(text.HiddenSettingsAvailableWhen([]string{"N"}, "W"), "W")
-	with, _, _ := strings.Cut(text.HiddenSettingsAvailableWithOther([]string{"N"}, []string{"O"}), "O")
-	for _, l := range lines {
-		if strings.Contains(l, label) && (strings.Contains(l, when) || strings.Contains(l, with)) {
-			return true
-		}
-	}
-	return false
-}
-
-// setControl puts v in the menu or switch of p, and says whether there was
-// one on the screen to put it in.
-func setControl(t *testing.T, fields *parts.Fields, p format.Property, v string) bool {
-	t.Helper()
-	f := fields.Lookup(p.Name)
-	if f == nil || !f.Object().Visible() {
-		return false
-	}
-	switch p.Kind {
-	case format.PropertyChoice:
-		chooserIn(t, fields, p.Name).SetSelected(v)
-	case format.PropertyBool:
-		toggleIn(t, fields, p.Name).SetChecked(v == "true")
-	default:
-		return false
-	}
-	return true
 }

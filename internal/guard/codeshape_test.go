@@ -67,10 +67,7 @@ const (
 	// now.
 	// Lowered from 399 on 2026-10-07: what makes a container moved out of
 	// format/format.go into container.go when two fields for eml took it
-	// past the ceiling. The longest file is gui/window/recipe.go now.
-	// Held at 395 on 2026-11-03: the list of batches moved out of
-	// gui/window/recipe.go into recipelist.go when one import took it past
-	// the ceiling. The longest file is oracle/oracle.go now.
+	// past the ceiling. The longest file is oracle/oracle.go now.
 	// Lowered from 395 on 2026-11-11: the caller of the structural checker
 	// moved out of oracle/oracle.go into strict.go when the format it
 	// learned took the file past the ceiling. The longest file is

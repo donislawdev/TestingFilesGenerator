@@ -31,8 +31,6 @@ var contextRoots = map[string]string{
 	"internal/front/jobs/queue.go Queue.start":                "a job begins here, and Stop or closing the program is what stops it",
 	"internal/front/jobs/latest.go Latest.Ask":                "a question about the settings on the screen begins here, and the next question is what stops it",
 	"cmd/tfg/main.go main":                                    "the process's own context, the one the signal cancels",
-	"internal/gui/window/work.go begin":                       "a preview, a run or a tool started in the window begins here, and Cancel or closing the window is what stops it",
-	"internal/gui/choosing_linux.go askTheSystem":             "a question to the chooser of a Linux desktop begins here, at a press in the window, and Stop choosing on the cover is what stops it",
 	"internal/oracle/oracle.go Checker.Check":                 "the oracle runs somebody else's reader under a time limit of its own - a measuring instrument for the guards, never on the path of a run",
 	"internal/oracle/oracle.go PictureChanges":                "the same instrument, a reference reader under a time limit",
 	"internal/oracle/strict.go Strict":                        "the same instrument, a reference reader under a time limit",

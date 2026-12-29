@@ -11,7 +11,6 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	_ "github.com/donislawdev/TestingFilesGenerator/internal/format/all"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 )
 
 // Working out what a run would cost can be stopped.
@@ -54,45 +53,6 @@ func TestWorkingOutTheCostCanBeStopped(t *testing.T) {
 	if _, err := engine.Run(ctx, planned, opt); !errors.Is(err, context.Canceled) {
 		t.Errorf("a dry run ignored a cancelled context and answered %v", err)
 	}
-}
-
-// The window offers the way out of a preview, rather than hiding it.
-//
-// setBusy takes "stoppable" separately from "busy" because a preview used to be
-// the one occupied state with nothing to cancel. A permanently dead control is a
-// question the screen keeps asking and answering itself, so it was hidden -
-// correctly, then. Now there is something to cancel, and an offer that is not
-// made is work that can be stopped by nobody.
-//
-// Removed on 2026-08-26 and back on 2026-08-27, which is the part worth writing
-// down. It went because reading the button mid preview raced the worker hiding
-// it, and raising the run from twenty thousand files to two hundred thousand did
-// not help - the read still lost, because the problem was never the clock. The
-// note left in its place said the assertion was cosmetic. It is not: the test
-// above proves the WORK can be stopped, and this proves somebody is offered the
-// way to stop it, which is the half a person meets.
-//
-// The hold is what brings it back. The worker stops just before it reports, this
-// reads while it is stopped, and then it goes on - so there is no concurrent
-// access to report rather than a race that happens to be missed. See
-// holdDuringRun and O144.
-func TestAPreviewOffersTheWayOut(t *testing.T) {
-	host, content, hold := heldScreen(t)
-	fill(t, content, text.FieldOutputDir(), t.TempDir())
-	fill(t, content, text.FieldCount(), "20000")
-	press(t, content, text.ButtonPreview())
-
-	hold.look(func() {
-		cancel := buttonNamed(content, text.ButtonCancel())
-		if cancel == nil {
-			t.Errorf("there is no Cancel button while a preview is going. The screen has: %v", buttonNames(content))
-			return
-		}
-		if cancel.Hidden {
-			t.Error("Cancel is hidden during a preview, so work that can be stopped looks like work that cannot")
-		}
-	})
-	join(host)
 }
 
 // Both counts of a cleanup report add up to the entries it lists.

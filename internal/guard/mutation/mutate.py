@@ -139,7 +139,7 @@ def report_time(timings: list[tuple[float, str, str, str]], wall: float) -> None
     gap has been open since 2026-08-10. A single median cannot close it: the
     cost of one entry is the cost of rebuilding whatever sits above the file it
     touches, so a mutation in internal/core rebuilds most of the tree and one
-    in internal/gui/window rebuilds almost none. Grouping by file is what makes
+    in internal/gui/screens rebuilds almost none. Grouping by file is what makes
     that visible, and it is measured here rather than reasoned about.
     """
     if not timings:

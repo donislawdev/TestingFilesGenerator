@@ -1384,13 +1384,6 @@ MUTATIONS = [
         "TestTheTargetThatCrossesTheRunCeilingIsPlacedInTheFile",
     ),
     (
-        "the run's ceiling marks the size of the batch that crossed it rather than its count",
-        "internal/recipe/recipe.go",
-        "crossedAt = at(t.ID).of(KeyCount)",
-        "crossedAt = at(t.ID).of(KeySize)",
-        "TestARefusalAboutTheWholeRunMarksTheBatchThatCausedIt",
-    ),
-    (
         # Review of #219: the running total where the run crossed is what both
         # layers said, and ten targets of a million were told two million.
         "the run's ceiling says the files up to the target that crossed it rather than the whole run's",
@@ -1940,7 +1933,7 @@ MUTATIONS = [
         "TestAPresetParameterBecomesAFlagAndAnUnknownOneDoesNot",
     ),
     (
-        # D16 and untouchable rule 8. The toolkit brings net/http and the
+        # D16 and untouchable rule 8. The window's library brings net/http and the
         # command line must not inherit it - a build for a server carrying a
         # socket cannot demonstrate the promise to anybody auditing it.
         # Breaks the subject rather than the judge. Shortening the guard's own
@@ -1954,14 +1947,14 @@ MUTATIONS = [
         "TestTheCommandLineBinaryCannotReachTheNetwork",
     ),
     (
-        # Same shape one layer up: the toolkit's own imports are outside our
-        # control and written down as such, ours are not. A window that fetches
-        # something itself is the case this watches, and it would be invisible
-        # to the scan beside it, which excludes the whole gui tree.
+        # Same shape one layer up: the imports of the library the window is drawn
+        # with are outside our control and written down as such, ours are not. A
+        # window that fetches something itself is the case this watches, and it
+        # would be invisible to the scan beside it, which leaves the window out.
         "our own window code starts reaching for the network",
-        "internal/gui/window/about.go",
-        '\t"fyne.io/fyne/v2"\n',
-        '\t"fyne.io/fyne/v2"\n\t_ "net/http"\n',
+        "internal/gui/app/app.go",
+        '\t"io"\n',
+        '\t"io"\n\t_ "net/http"\n',
         "TestOurOwnWindowCodeDoesNotReachTheNetwork",
     ),
     (
@@ -1984,27 +1977,6 @@ MUTATIONS = [
         ', or drop the label"',
         ', or drop the label with --clean"',
         "TestNoMessageBelowTheSurfacesIsWrittenInFlagSpelling",
-    ),
-    (
-        # The preset screen names its settings from the preset's own parameters
-        # rather than from the recipe keys the engine uses, so the two screens
-        # share the mechanism and not the vocabulary. This was the half left
-        # undone when the generate screen's refusals were moved. O73.
-        "a preset refusal stops saying which parameter it is about",
-        "internal/preset/limitset.go",
-        "\t\t\tSetting: s.setting,\n\t\t\tDetail:  what,",
-        "\t\t\tSetting: \"\",\n\t\t\tDetail:  what,",
-        "TestARefusalAboutAPresetSettingAppearsUnderIt",
-    ),
-    (
-        # Without the setting on the error the window has nothing to place the
-        # message by, and it falls back to the foot of the form - which is
-        # where it sat, 748 px below the field it named. O73.
-        "a refusal stops saying which setting it is about",
-        "internal/engine/plan.go",
-        "&RecipeError{Setting: SettingCount,\n\t\t\tDetail: core.Says(\"engine.NoFiles\",",
-        "&RecipeError{\n\t\t\tDetail: core.Says(\"engine.NoFiles\",",
-        "TestARefusalAboutOneSettingAppearsUnderIt",
     ),
     (
         # Everything else about this writer is a refusal, and a writer that
@@ -2050,17 +2022,6 @@ MUTATIONS = [
         "TestTheRenameFailureThatGuardIsBuiltOnReallyHappens",
     ),
     (
-        # The real defect, put back. Of the four fields on those two rows the
-        # size was the only one with nowhere for its refusal to land, and it is
-        # the one most likely to get one - every format has a minimum. The
-        # message appeared at the foot of the form, 900 px under the box.
-        "a refusal about the size goes back to the foot of the form",
-        "internal/format/format.go",
-        "func (e *BelowMinimumError) AboutSetting() string { return SettingSize }",
-        'func (e *BelowMinimumError) AboutSetting() string { return "" }',
-        "TestARefusalAboutTheSizeAppearsUnderIt",
-    ),
-    (
         # The real defect, put back. The set named its files after the DISTANCE
         # from the limit and never after the limit, so "at_limit.pdf" from a
         # 10mb run and from a 5mb run are one name for two different claims.
@@ -2090,15 +2051,6 @@ MUTATIONS = [
         "if numeric(choices) {",
         "if numeric(choices) && false {",
         "TestAClosedSetOfNumbersIsInNumericOrder",
-    ),
-    (
-        # The registry hands its ids back in map order, which is deliberately
-        # random in Go. Both menus are built straight from this.
-        "the list of formats comes back in whatever order the map likes",
-        "internal/core/registry.go",
-        "\treturn slices.Sorted(maps.Keys(r.known))",
-        "\treturn slices.Collect(maps.Keys(r.known))",
-        "TestTheFormatAndPresetMenusAreInOrder",
     ),
     (
         # The real defect, put back: a counted noun with brackets round the
@@ -2156,17 +2108,6 @@ MUTATIONS = [
         "TestNoRefusalEverShowsASlotToAPerson",
     ),
     (
-        # The article rule answers from the first written letter, which is right
-        # for every name either surface uses and is not the whole of English.
-        # Losing a vowel gives "a id", which reads as a typo rather than as a
-        # mechanism coming apart.
-        "the article in front of a setting stops matching the name after it",
-        "internal/core/setting.go",
-        "	case 'a', 'e', 'i', 'o', 'u', 'A', 'E', 'I', 'O', 'U':",
-        "	case 'a', 'e', 'o', 'u', 'A', 'E', 'O', 'U':",
-        "TestEveryNameARefusalCanBeGivenTakesTheArticleThisRuleGivesIt",
-    ),
-    (
         "a doc comment opens by naming a different exported declaration of the same package",
         "internal/core/size.go",
         "// BoundarySizes turns a limit into the three sizes a boundary set means: one",
@@ -2214,27 +2155,6 @@ MUTATIONS = [
         "entry := validateProblem{What: err.Error(), At: addressOf(err)}",
         "entry := validateProblem{What: err.Error()}",
         "TestEveryAddressTheReportCarriesSaysWhereItIs",
-    ),
-    (
-        "an address that names no target starts being cut like one",
-        "internal/core/setting.go",
-        '\treturn strings.HasPrefix(address, KeyTargets+"[")',
-        "\treturn true",
-        "TestARefusalAboutTheRunItselfKeepsItsWholeAddress",
-    ),
-    (
-        "a refusal from below stops carrying the position of its target",
-        "internal/engine/errors.go",
-        "\treturn &addressedError{err: err, at: core.TargetAddress(position, setting)}",
-        "\treturn err",
-        "TestOneRefusalMarksItsBoxOnBothScreens",
-    ),
-    (
-        "the manifest name goes back to calling itself a file name",
-        "internal/engine/plan.go",
-        "if err := checkFileName(SettingOutputManifest, core.Says(\"engine.TheManifest\", \"the manifest\"), opt.ManifestName); err != nil {",
-        "if err := checkFileName(SettingName, core.Says(\"engine.TheManifest\", \"the manifest\"), opt.ManifestName); err != nil {",
-        "TestARefusalAboutTheManifestNameMarksTheManifestBox",
     ),
     (
         "validate stops looking at the name of the manifest",
@@ -3710,7 +3630,7 @@ MUTATIONS = [
         ".github/workflows/verify-release.yml",
         "-Include *.exe, *.dll)",
         "-Include *.exe)",
-        "TestThePublishedWindowArchiveIsCheckedForTheRenderer",
+        "TestThePublishedArchivesAreAskedForOurSignature",
     ),
     (
         "a checkout with a with block of its own keeps the token again, which "
@@ -4079,13 +3999,6 @@ MUTATIONS = [
         "TestNoTrackedFileCarriesACharacterNobodyCanSee",
     ),
     (
-        "a preset applies a default other than the one it declares for --format",
-        "internal/preset/sizeboundaries.go",
-        "formatID := defaultFormat",
-        "formatID := \"txt\"",
-        "TestEveryFlagAPresetReadsDefaultsToOneValueOnBothSurfaces",
-    ),
-    (
         "the full width extension is written in plain letters",
         "internal/preset/filenamehandling.go",
         "\t\t\tr += 0xFF01 - '!'",
@@ -4107,13 +4020,6 @@ MUTATIONS = [
         "\tif len(name)+len(suffix) <= MaxNameBytes {",
         "\tif true {",
         "TestTheFileNamePresetWritesEveryNameByteForByte",
-    ),
-    (
-        "the preset ignores a format that is named",
-        "internal/preset/filenamehandling.go",
-        "\t\tformatID = v\n",
-        "\t\tformatID = \"pdf\"\n",
-        "TestThePresetScreenWritesTheNamesTheCommandLineWrites",
     ),
     # files, in the preview and in the run (TestCleanupNamesTheRecordBeforeItTakesIt,
     # TestCleanupSaysWhyTheRecordStays, TestInstructionsAlreadyGoneHoldNothingBack),
@@ -4368,20 +4274,6 @@ MUTATIONS = [
         "TestASettingsBlockIsNamedWhereItStartsOnBothOutputs",
     ),
     (
-        "opening Preferences saves what its list only shows",
-        "internal/gui/window/preferences.go",
-        "p.pick.OnChanged = nil",
-        "p.pick.OnChanged = p.chose",
-        "TestOpeningPreferencesChangesNothingSaved",
-    ),
-    (
-        "Forget stops forgetting for the rest of the run",
-        "internal/gui/window/remembered.go",
-        "f.forgot = true",
-        "f.forgot = false",
-        "TestForgetClearsWhatTheWindowKeepsAndTheCloseWritesNothingBack",
-    ),
-    (
         "a preset's note stops saying which value it is about, so no language can find it",
         "internal/preset/expansion.go",
         "out = append(out, Note{About: name, Said: core.Says(\"preset.Defaulted\",",
@@ -4515,13 +4407,6 @@ MUTATIONS = [
         "func (e *SettingError) Unwrap() error { return e.Err }",
         "func (e *SettingError) Unwrap() error { return errors.New(e.Err.Error()) }",
         "TestNoRefusalOfTheEngineIsWrittenAsBareText",
-    ),
-    (
-        "a refusal wrapping nothing spreads into no refusal and marks no box",
-        "internal/core/refusal.go",
-        "func (r *Refusal) Unwrap() error {\n\tif wrapped := r.said.wrapped(); len(wrapped) > 0 {\n\t\treturn wrapped[0]\n\t}\n\treturn nil\n}",
-        "func (r *Refusal) Unwrap() []error { return r.said.wrapped() }",
-        "TestTheEnginesRefusalsReachThePolishWindowInPolish",
     ),
     (
         "a minute counts as a second",
@@ -5467,15 +5352,6 @@ MUTATIONS = [
         "TestAFileWrittenPastTheMemorySettingIsSaidOnTheCommandLine",
     ),
     (
-        # A kept value that does not read is shown as Automatic without a word
-        # about what was there.
-        "an unreadable memory setting is shown as Automatic without saying so",
-        "internal/gui/window/prefmemory.go",
-        "\t\tunreadable = kept\n",
-        "\t\t_ = kept\n",
-        "TestOpeningPreferencesKeepsAnUnreadableMemorySetting",
-    ),
-    (
         "the manifest is handed to encoding/json whole again, every entry and the document held at once",
         "internal/manifest/encode.go",
         "\tif len(m.Files) == 0 {\n\t\treturn encodeWhole(w, m)\n",
@@ -5565,22 +5441,6 @@ MUTATIONS = [
         "return HoldForecast{Holds: holds, Room: limits.Run, Over: holds > limits.Run}",
         "return HoldForecast{Holds: holds, Room: limits.Run, Over: holds > limits.Run && false}",
         "TestARunThatWillHoldMoreThanItsMemorySaysSoBeforeItsFirstByte",
-    ),
-    (
-        # The same, asked through the window: a preview and a run on a machine
-        # of 2 MiB.
-        "a run that will hold more than its memory setting is never told in the window",
-        "internal/engine/holdforecast.go",
-        "return HoldForecast{Holds: holds, Room: limits.Run, Over: holds > limits.Run}",
-        "return HoldForecast{Holds: holds, Room: limits.Run, Over: holds > limits.Run && false}",
-        "TestTheWindowSaysWhenARunWillHoldMoreThanItsMemory",
-    ),
-    (
-        "closing the window waits for the run without asking it to stop",
-        "internal/gui/window/work.go",
-        "\tw.cancel()\n\t<-w.done\n",
-        "\t<-w.done\n",
-        "TestClosingTheWindowDuringARunStopsItAndWaitsForIt",
     ),
     (
         "one value of a manifest may be as long as it likes",

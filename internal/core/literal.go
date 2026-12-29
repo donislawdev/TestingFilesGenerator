@@ -7,8 +7,7 @@ import "strings"
 // backticks in the description of a setting: "Leave it at `all`". Each surface
 // shows the marks in its own way, and the text is written once:
 //
-//   - the window draws the value in the type of code, in a colour of its own
-//     (parts.Explanation), and the backticks go.
+//   - the window draws the value in the type of code, and the backticks go.
 //   - the site wraps it in <code>.
 //   - the command line prints the backticks as they are, which is how the help
 //     of a command marks something to type.

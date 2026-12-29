@@ -12,13 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"fyne.io/fyne/v2/test"
-
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
@@ -373,52 +370,6 @@ func engineRefusals(t *testing.T) map[string]error {
 		}
 	}
 	return out
-}
-
-// TestTheEnginesRefusalsReachThePolishWindowInPolish is the whole path for the
-// engine's sentences: a refusal from each package, the catalogue compiled
-// into this build, and the window's way of saying an error. A refusal that
-// reached the window as its English would be the mixed window this work is
-// about, and the file guards above would not notice a window that never asks.
-func TestTheEnginesRefusalsReachThePolishWindowInPolish(t *testing.T) {
-	if os.Getenv(listWordsPolishChild) != "1" {
-		runChild(t, "TestTheEnginesRefusalsReachThePolishWindowInPolish", listWordsPolishChild)
-		return
-	}
-	refusals := engineRefusals(t)
-	if err := text.LoadBuiltIn("pl"); err != nil {
-		t.Fatalf("Polish would not load: %v", err)
-	}
-	for what, err := range refusals {
-		for _, one := range spreadAll(t, err) {
-			said := text.Refusal(one, "")
-			if said == one.Error() {
-				t.Errorf("the %s refusal reached the Polish window in English: %q", what, said)
-			}
-		}
-	}
-	// A list of a declared setting: the value under its Polish name in the
-	// box, and the value itself handed back.
-	pdf, _ := format.Get("pdf")
-	fields, _ := parts.PropertyFields(pdf, parts.NewFields(), nil)
-	for _, f := range fields {
-		menu, isMenu := f.Control.(*parts.Chooser)
-		if !isMenu || f.Name != "orientation" {
-			continue
-		}
-		test.NewTempWindow(t, menu)
-		menu.SetSelected("portrait")
-		if f.Value() != "portrait" {
-			t.Errorf("the orientation menu hands back %q, and a recipe needs portrait", f.Value())
-		}
-		// Read off the words the box draws, not off the menu: the menu's
-		// Selected is the value, and it is meant to stay the value.
-		if shown := wordsInTheBox(t, menu).Text; shown != text.ChoiceName("orientation", "portrait") {
-			t.Errorf("the orientation menu shows %q, and the Polish window calls portrait %q", shown, text.ChoiceName("orientation", "portrait"))
-		}
-		return
-	}
-	t.Fatal("the PDF declares no orientation menu, so nothing was asked of a list")
 }
 
 // spreadAll opens a refusal carrying several into the ones it carries, the

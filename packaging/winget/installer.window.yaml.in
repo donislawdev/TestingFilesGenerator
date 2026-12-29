@@ -36,12 +36,10 @@ Installers:
   NestedInstallerType: portable
   NestedInstallerFiles:
   - RelativeFilePath: {{EXE}}
-  # Load-bearing. Without it WinGet reaches the window through a symbolic link
-  # in its links folder, and the window started that way cannot find the
-  # software renderer in the opengl folder beside the real file - the program
-  # looks for it next to the path it was started from. With it, WinGet makes no
-  # link and puts this package's own folder on PATH instead (PortableInstaller.cpp
-  # in winget-cli, read 2026-09-25).
+  # Load-bearing. With it, WinGet puts this package's own folder on PATH
+  # (PortableInstaller.cpp in winget-cli, read 2026-09-25). Without it the shape
+  # depends on the machine: a symbolic link where those are allowed, the folder
+  # on PATH where they are not. One shape is one thing to test.
   ArchiveBinariesDependOnPath: true
   InstallerUrl: {{URL_AMD64}}
   InstallerSha256: {{WINGET_SHA256_AMD64}}

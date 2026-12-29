@@ -60,8 +60,6 @@ func InTheWordsOf(message, name string) string {
 // of English - "an hour" and "a university" both break it. It is right for
 // every name either surface can put here, and those names are ours rather than
 // anybody's input: the recipe keys are a closed list and so are the labels.
-// TestEveryNameARefusalCanBeGivenTakesTheArticleThisRuleGivesIt walks both
-// lists and would fail on the first name that needs the other answer.
 func ArticleFor(name string) string {
 	if name == "" {
 		return ""

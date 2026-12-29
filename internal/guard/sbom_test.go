@@ -74,9 +74,8 @@ func TestTheSBOMNamesEverythingTheBinariesCarry(t *testing.T) {
 	}
 }
 
-// The command line binary has no toolkit in it, so it has none of the
-// toolkit's fonts, icons or shaders - only the embedded bytes the registry
-// marks CommandLine. A document saying otherwise would be describing a file
+// The command line binary draws no window, so it has none of the window's fonts,
+// icons or shaders - only the embedded bytes the registry marks CommandLine. A document saying otherwise would be describing a file
 // nobody ships, and this is the assertion that catches a renderer attaching
 // everything to everything. The other way round too: an entry marked for the
 // command line that the document leaves off tfg is a file that ships named

@@ -239,8 +239,8 @@ func TestTheInstallInstructionsCarryTheBuildTags(t *testing.T) {
 }
 
 // Go refuses "go install <address>@<version>" for a module whose go.mod
-// replaces another, and ours has done so since the go-gl copy of 2026-09-17.
-// README went on giving that command until 2026-12-21, tag and all, and it
+// replaces another, and ours has done so since 2026-09-17. README went on giving
+// that command until 2026-12-21, tag and all, and it
 // failed for everybody who pasted it. Asked of go.mod rather than assumed, so
 // the day the replacement goes the command may come back.
 func TestNoInstallInstructionNamesAnAddressGoRefuses(t *testing.T) {

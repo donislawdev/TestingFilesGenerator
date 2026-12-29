@@ -27,15 +27,7 @@ import (
 // what ends up in the table. The table is read through debug/pe's
 // ImportedSymbols: ImportedLibraries answers with an empty list for every
 // binary (2026-09-17). Each symbol names the library it comes from.
-//
-// The build runs in a CI job of its own and the test matrix skips it through
-// the variable below. A guard holds the workflow to both halves.
-const importTableJobVariable = "TFG_IMPORT_TABLE_JOB"
-
 func TestTheWindowBinaryAsksForNoLibraryButTheKernel(t *testing.T) {
-	if os.Getenv(importTableJobVariable) != "" {
-		t.Skipf("skipped here on purpose: %s is set, so the import table is read by the CI job of its own - see ci.yml", importTableJobVariable)
-	}
 	if runtime.GOOS != "windows" {
 		t.Skipf("the program this is compared with is one of Windows, and this is %s", runtime.GOOS)
 	}

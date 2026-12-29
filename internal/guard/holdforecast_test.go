@@ -19,8 +19,6 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 )
 
 // holdsMore is the fixed start of the command line's sentence.
@@ -64,55 +62,6 @@ func TestARunThatWillHoldMoreThanItsMemorySaysSoBeforeItsFirstByte(t *testing.T)
 	}
 	if strings.Contains(quiet, holdsMore) {
 		t.Errorf("a run with room under its setting was warned anyway, which teaches somebody to stop reading the line:\n%s", quiet)
-	}
-}
-
-// The window says it after a preview and after a run, from the same forecast.
-//
-// The machine is the stand in host's, so auto is half of what the guard says
-// it has: two megabytes, a megabyte for the run, which this process already
-// holds more than. Left alone the host is a machine of sixteen gigabytes, and
-// the same preview is quiet. The run is asked as well as the preview, because a
-// preview is a button somebody may not press.
-func TestTheWindowSaysWhenARunWillHoldMoreThanItsMemory(t *testing.T) {
-	marker := text.RunHoldsMoreThanItsMemory("HOLDS", "ROOM")
-	fixed := marker[:strings.Index(marker, "HOLDS")]
-	written := text.Written(0)
-	written = written[strings.LastIndex(written, " ")+1:]
-
-	ask := func(machine int64, button, accepted string) string {
-		content, w, host := screenInAWindowWithHost(t, text.TabOneTarget())
-		host.machine = machine
-		picker, ok := controlUnder(content, text.FieldFormat()).(*parts.Chooser)
-		if !ok {
-			t.Fatal("the format field is not a list to choose from, so this guard read the wrong tree")
-		}
-		picker.SetSelected("txt")
-		fill(t, content, text.FieldSize(), "200b")
-		fill(t, content, text.FieldCount(), "20")
-		fill(t, content, text.FieldOutputDir(), t.TempDir())
-		press(t, content, button)
-		join(host)
-		settle(content, w)
-		_, status := runMessages(content)
-		if status == nil {
-			t.Fatal("the screen has no status line, so this guard read the wrong tree")
-		}
-		if !strings.Contains(status.Text, accepted) {
-			t.Fatalf("%s was not accepted, so nothing here was asked about what the run holds.\nIt said:\n%s", button, status.Text)
-		}
-		return status.Text
-	}
-
-	if said := ask(2<<20, text.ButtonPreview(), text.AndNothingWrittenYet()); !strings.Contains(said, fixed) {
-		t.Errorf("a preview on a machine of 2 MiB said nothing about the run holding more than its setting.\n"+
-			"The command line says this before the first byte.\nIt said:\n%s", said)
-	}
-	if said := ask(2<<20, text.ButtonGenerate(), written); !strings.Contains(said, fixed) {
-		t.Errorf("a run on a machine of 2 MiB, never previewed, said nothing about holding more than its setting:\n%s", said)
-	}
-	if said := ask(0, text.ButtonPreview(), text.AndNothingWrittenYet()); strings.Contains(said, fixed) {
-		t.Errorf("a preview on a machine of sixteen gigabytes was warned anyway:\n%s", said)
 	}
 }
 

@@ -53,35 +53,6 @@ var mayBeConcurrent = map[string]string{
 	// (docs/PDF-PR2-2026-12-15.md section 10.3).
 	"internal/format/pdf/compress.go": "the variants of a compressed PDF page are made once a layout, when the first page asks, and documents are planned beside each other",
 	"internal/format/pdf/scanband.go": "the lines of a scanned PDF page are made once a width and level, white bands once a height, and the writers that compress them are shared, while documents are planned and written beside each other",
-	// A tool reads a file of any size, and a window that waits for it is a
-	// window the desktop calls not responding - the reason the run of the
-	// engine happens beside the window, one file over. Closing the window
-	// cancels it and waits for it the same way (G7). Added 2026-09-29 with the
-	// Tools tab (docs/NARZEDZIA-SUMY-2026-09-29.md section 12.3).
-	"internal/gui/window/tools.go": "a tool reads beside the window, and closing the window waits for it",
-	// Asking the disk what a dropped path is took 21.0 s for a network path
-	// nobody answers for (measured 2026-11-14, docs/DRAG-DROP-2026-11-14.md
-	// section 12.1), and the window would stand still for all of it. An
-	// os.Stat of each on a worker, the answer back through fyne.Do, nothing shared but
-	// a count read on the interface thread.
-	"internal/gui/window/dropping.go": "what a dropped path is gets asked beside the window, so a network path that does not answer cannot freeze it",
-	// The same reason for the same kind of question: Copy command asks every
-	// folder on PATH whether tfg is in it, and one on a network host that does
-	// not answer took 21.0 s on 2026-11-26. The newest press wins, counted on
-	// the interface thread, and a guard waits on the group.
-	"internal/gui/window/copycommand.go": "where tfg is gets asked beside the window, so a folder on PATH that does not answer cannot freeze it",
-	// The same search behind Copy setup, and the changes of what assistants may
-	// do, both added 2026-12-22 (docs/MCP-2026-12-22.md section 14.5). A change
-	// waits its turn behind another program changing the same file, three
-	// seconds behind one that was killed. Presses wait in a list under a lock,
-	// and closing the window waits for the list to be written.
-	"internal/gui/window/prefassistantssetup.go": "where tfg is gets asked beside the window for the setup of an assistant app, as Copy command asks it",
-	"internal/gui/window/prefassistantswrite.go": "what assistants may do is written beside the window, one press after another, so waiting for a turn cannot freeze it",
-	// The same kind of wait again: Open recipe reads a file the person chose,
-	// which may sit on a network host, and judging a recipe at the size limit
-	// takes about a second (docs/OPEN-RECIPE-2026-12-07.md). The answer comes
-	// back through fyne.Do, and a guard waits on the group.
-	"internal/gui/window/recipeopen.go": "a recipe file is read and judged beside the window, so a slow disk or a large recipe cannot freeze it",
 	// The server for AI assistants, added 2026-12-22 (docs/MCP-2026-12-22.md).
 	// It hears the app while it works: a cancel, a question about a run in hand
 	// and the end of the connection all arrive during a call. So the reading,
@@ -99,19 +70,12 @@ var mayBeConcurrent = map[string]string{
 	// Signals arrive on a channel by definition, and the handler has to run
 	// beside the work it interrupts.
 	"cmd/tfg/main.go": "the interrupt handler has to run beside the work it stops",
-	// A window that waits for engine.Run is a window the desktop reports as not
-	// responding, so the run happens beside it. The channel is the other half:
-	// closing the window has to wait for that goroutine to wind down, because
-	// cancelling and exiting at once would end the process inside a file - the
-	// invariant G7 exists to hold. Added 2026-08-05 with the first generate
-	// window, and the owner was told.
-	// The queue of the new window and the question that changes while somebody
-	// types. A worker touches nothing of theirs: what it says goes through the
+	// The queue of jobs and the question that changes while somebody types. A worker touches nothing of theirs: what it says goes through the
 	// thread of the surface, so there is no lock to forget. Added 2026-12-28 with
-	// the new window the owner accepted that day.
+	// the window the owner accepted that day.
 	"internal/front/jobs/queue.go":  "a run happens beside the screen, one at a time, and closing waits for it. Small questions that end by themselves go through here too, so one that falls over is told to the person",
 	"internal/front/jobs/latest.go": "what the settings would make is worked out beside the typing, one question at a time",
-	// The new window, since 2026-12-28. Each hands its answer back through the
+	// The window, since 2026-12-28. Each hands its answer back through the
 	// thread of the surface, and what they share is a flag that is read whole.
 	"internal/gui/host/desk.go":       "a browser, a file manager, the clipboard and a chooser of the system are asked beside the window, so one that does not answer cannot freeze it",
 	"internal/gui/host/host.go":       "what the system asks before it closes the window is answered on the system's thread, from a flag the screen sets",
@@ -119,42 +83,6 @@ var mayBeConcurrent = map[string]string{
 	"internal/gui/screens/app.go":     "closing the window waits for the work beside the window, and memory is given back once it has been left alone",
 	"internal/gui/screens/gallery.go": "the smallest file of every format is worked out once, beside the window, because trial files are made for it",
 	"internal/gui/kit/surface.go":     "work beside the window hands over what it has through here, also before there is a window",
-	"internal/gui/window/run.go":      "the run happens beside the window, and closing the window waits for it",
-	// The handle on one piece of work beside the window, out of run.go and
-	// tools.go on 2026-11-03 when Cancel stopped waiting (O262, the owner's
-	// decision that day). It holds the first lock in the window, and the lock
-	// is for the test driver: there fyne.Do runs the worker's progress on the
-	// worker, so a press of Cancel and a line of progress are two goroutines
-	// writing one status line. In the shipped program both are on the
-	// interface thread and the lock is never contended.
-	"internal/gui/window/work.go": "Cancel and the worker's news say things to one screen, ordered by one lock",
-	// Closing the window during work waits for it on a goroutine of its own,
-	// so the window goes on drawing while the disk finishes the write in hand
-	// - the owner's decision of 2026-11-03 (O262). Waiting on the interface
-	// thread was a window Windows offers to end, in the middle of a file.
-	"internal/gui/window/closing.go": "closing the window waits for the work beside the window, not on its thread",
-	// The window's clock. time.AfterFunc calls back on a goroutine of its
-	// own, which is how a delayed piece of work - the busy face, the wait for
-	// quiet - waits without holding the window, and the callback hands its
-	// work straight to the toolkit's thread. Declared 2026-09-24, when the scan
-	// learned to see a timer's callback: it had been here since the busy face
-	// got its delay, unlisted.
-	"internal/gui/run_cgo.go": "the window's clock calls back on a timer's goroutine and hands the work to the toolkit's thread",
-	// Giving memory back beside the window rather than on its thread: one of
-	// ten FreeOSMemory calls measured on the window's thread took 2491 ms.
-	// The goroutine touches nothing of ours. Added 2026-09-24, and THE OWNER
-	// DECIDED IT - docs/GUI-MEMORY-2026-09-23.md section 4j.
-	"internal/gui/window/tidy.go": "memory is given back beside the window, so the window never waits on it",
-	// The chooser of the system, added 2026-12-14 (docs/SYSTEM-CHOOSER-
-	// 2026-12-14.md). The window asks it beside its thread, because the folder
-	// to start in may be a share that does not answer for seconds and the
-	// chooser waits for a person. Its answer is handed to the toolkit's
-	// thread, and the flag that refuses a second press is read and written
-	// there only.
-	"internal/gui/choosing.go": "a chooser is asked beside the window, so a share that does not answer and a person choosing cannot freeze it",
-	// Linux: the cover goes on and comes off on the toolkit's thread, and
-	// the goroutine asking the portal waits for it to be on before it takes
-	// it off.
 	// Windows: COM keeps an object to the thread that made it, and the
 	// dialog to a thread that waits in its message loop, so every question
 	// is asked on a thread of its own, locked to its goroutine.

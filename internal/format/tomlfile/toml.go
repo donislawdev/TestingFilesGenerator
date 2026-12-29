@@ -1,8 +1,8 @@
 // Package tomlfile generates TOML documents.
 //
 // The package is not called "toml" so that it cannot be confused with the
-// parser the toolkit already pulls into this module, the same reason jsonfile
-// is not called json. The format id is "toml".
+// parsers of that name in other libraries, the same reason jsonfile is not
+// called json. The format id is "toml".
 package tomlfile
 
 import (

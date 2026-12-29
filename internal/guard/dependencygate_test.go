@@ -122,11 +122,11 @@ func TestTheDependencyGateRefusesALicenceThisProjectCannotDistribute(t *testing.
 			0,
 		},
 		{
-			// Measured on #181, 2026-10-14: the toolkit is reported with its
-			// fonts' licence beside its own, and both fonts are in the notices.
-			"the toolkit with the licence of the fonts it carries",
+			// Measured on #181, 2026-10-14: a library that carries fonts is reported
+			// with their licence beside its own.
+			"a library with the licence of the fonts it carries",
 			[]dep{{"change_type": "added", "ecosystem": "gomod",
-				"name": "fyne.io/fyne/v2", "version": "2.8.2", "license": "BSD-3-Clause AND OFL-1.1"}},
+				"name": "example.com/withfonts", "version": "2.8.2", "license": "BSD-3-Clause AND OFL-1.1"}},
 			0,
 		},
 		{
@@ -185,20 +185,9 @@ func TestTheDependencyGateRefusesALicenceThisProjectCannotDistribute(t *testing.
 			0,
 		},
 		{
-			// Measured on #109, 2026-09-17: GitHub's graph reported the
-			// directory behind go.mod's replace directive as an added
-			// dependency with no licence, and the gate blocked - correctly,
-			// for a name nobody had looked at. This one has been: it is the
-			// published module plus one patch, and a guard holds it to that.
-			"the copy of the OpenGL binding, a directory the graph cannot licence",
-			[]dep{{"change_type": "added", "ecosystem": "gomod",
-				"name": "./third_party/go-gl-gl", "version": "0.0.0-20260331235117-4566fea9a276", "license": nil}},
-			0,
-		},
-		{
-			// And the exception names that one directory, not every directory:
-			// a second copy of something else is a second decision.
-			"another directory replacement nobody has looked at",
+			// A directory behind go.mod's replace directive comes with no licence,
+			// measured on #109, 2026-09-17, and nobody has looked at this one.
+			"a directory replacement nobody has looked at",
 			[]dep{{"change_type": "added", "ecosystem": "gomod",
 				"name": "./third_party/something-else", "version": "0.0.0", "license": nil}},
 			1,

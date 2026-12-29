@@ -354,7 +354,7 @@ func TestTheInstallerIsBuiltFromBothArchivesOrNotAtAll(t *testing.T) {
 	good := func() map[string]map[string]string {
 		return map[string]map[string]string{
 			cli:    {"tfg.exe": "the command line", "LICENSE": "the licence", "README.md": "read me"},
-			window: {"tfg-gui.exe": "the window", "opengl/opengl32.dll": "a renderer", "LICENSE": "the licence", "README.md": "read me"},
+			window: {"tfg-gui.exe": "the window", "docs/guide.txt": "a file one folder down", "LICENSE": "the licence", "README.md": "read me"},
 		}
 	}
 

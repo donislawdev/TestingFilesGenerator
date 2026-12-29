@@ -2,9 +2,9 @@
 // the window every other program on that computer opens to choose one
 // (docs/SYSTEM-CHOOSER-2026-12-14.md, O76).
 //
-// It knows the system and nothing of the toolkit. The window says what it
-// asks for, hands the question to the toolkit's own chooser when the system
-// does not answer, and puts what it heard into the box that asked. The
+// It knows the system and nothing of the library the window is drawn with. The
+// window says what it asks for, says so on the screen when the system does not
+// answer, and puts what it heard into the box that asked. The
 // question and its answer are the same on every system, in this file. How
 // one is asked is not, so each system has a file of its own, and a system
 // with none answers every question with Unanswered.
@@ -26,8 +26,7 @@
 // # Linux: the file chooser portal (portal_linux.go)
 //
 // The chooser of GNOME, of KDE or of whatever the desktop put behind
-// xdg-desktop-portal, asked over the session bus, a socket of this computer
-// that the toolkit already talks to.
+// xdg-desktop-portal, asked over the session bus, a socket of this computer.
 package chooser
 
 // Kind is what a question asks for.

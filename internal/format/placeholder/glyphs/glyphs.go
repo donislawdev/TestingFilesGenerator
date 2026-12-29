@@ -5,8 +5,8 @@
 // Why outlines as data and not a font read at run time. A picture is bytes
 // somebody's suite holds a hash of (D11), so the pixels of a letter cannot be
 // allowed to move when a library that reads fonts is updated - and that
-// library would come in through the window toolkit, which updates it on its
-// own schedule. The shapes are read out of internal/gui/font once, by
+// library would come in with the library the window is drawn with, which
+// updates it on its own schedule. The shapes are read out of internal/gui/font once, by
 // glyphs/fromttf, and drawn by internal/format/placeholder/raster, which is
 // whole number arithmetic only, so the same letter is the same pixels on every
 // system and every version (docs/PLACEHOLDER-2026-11-14.md, sections 5 and 12).

@@ -1,20 +1,11 @@
 package guard
 
 import (
-	"go/ast"
-	"go/parser"
-	"go/token"
-	"os"
-	"path/filepath"
-	"strings"
+	"bytes"
 	"testing"
 
-	"fyne.io/fyne/v2"
-
+	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	_ "github.com/donislawdev/TestingFilesGenerator/internal/format/all"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
 )
 
@@ -60,158 +51,50 @@ func TestExactlyOnePresetOpensTheWindow(t *testing.T) {
 	}
 }
 
-// Both screens that offer presets open on the declared one.
+// TestAFlagAPresetReadsStandsInWithTheValueItDeclares makes each preset with a flag
+// it reads left out and with the flag at the value the preset declares for it. A
+// screen fills its menu from the declaration and the command line leaves the flag
+// out, so two different sets here are one preset that means two things.
 //
-// Asked of the SCREENS rather than of preset.Landing, which is the whole value
-// of it: the declaration being right says nothing about whether a screen went
-// through it, and the two screens reached for the first id separately. A guard
-// calling Landing directly would agree with Landing and prove nothing.
-//
-// What this one CANNOT tell apart today, and it was named by CodeRabbit on
-// 2026-09-22 rather than noticed here: the declared preset is also the first id
-// in alphabetical order, so a screen going back to picking by position would
-// satisfy every assertion below. The mutation that "proved" this guard picked
-// the LAST id, which is not a regression anybody would write.
-//
-// The pair to it is TestNoScreenChoosesAPresetByItsPlaceInTheList, which reads
-// the source instead, because the two cannot be told apart by behaviour while
-// one preset is both. The day a preset sorting before empty-and-minimal is
-// written, this guard starts telling them apart on its own and the other one
-// becomes the belt rather than the braces.
-func TestBothScreensOpenOnTheDeclaredPreset(t *testing.T) {
-	want := preset.Landing()
-	if want == "" {
-		t.Fatal("this build registers no preset, so neither screen has one to open on")
+// The canary is another value, which has to make another set: a preset that
+// ignored the flag would pass the comparison above it.
+func TestAFlagAPresetReadsStandsInWithTheValueItDeclares(t *testing.T) {
+	checked := 0
+	for _, p := range preset.All() {
+		for _, name := range p.Reads {
+			declared := p.ReadDefaults[name]
+			bare, err := preset.Expand(p.ID, preset.Args{})
+			if err != nil {
+				t.Fatalf("%s refused its own defaults: %v", p.ID, err)
+			}
+			stated, err := preset.Expand(p.ID, preset.Args{name: declared})
+			if err != nil {
+				t.Fatalf("%s refused --%s %s: %v", p.ID, name, declared, err)
+			}
+			if !bytes.Equal(bare.Source, stated.Source) {
+				t.Errorf("%s declares --%s %s, and leaving the flag out makes a different set", p.ID, name, declared)
+			}
+			if !anotherValueChangesTheSet(p, name, declared, bare.Source) {
+				t.Errorf("%s makes the same set whatever --%s says", p.ID, name)
+			}
+			checked++
+		}
 	}
-
-	host := newFakeHost(t)
-	window.Open(host)
-	if host.content == nil {
-		t.Fatal("opening the window put no screen in it")
-	}
-	t.Cleanup(func() { join(host) })
-
-	presets := selectTab(t, host.content, text.TabPresets())
-	if got := chooserUnder(t, presets, text.FieldPreset()).Selected; got != want {
-		t.Errorf("the presets screen opens on %q and %q is the declared one", got, want)
-	}
-
-	// The batch screen draws its preset menu only once the switch is on, so it
-	// is turned on the way a press turns it on.
-	batches := selectTab(t, host.content, text.TabRecipe())
-	switchOn := checkNamed(batches, text.FieldBuildOnPreset())
-	if switchOn == nil {
-		t.Fatal("there is no switch to build on a preset on the batch screen")
-	}
-	switchOn.SetChecked(true)
-	if got := basePresetOn(t, batches); got != want {
-		t.Errorf("the batch screen opens on %q and %q is the declared one", got, want)
+	if checked == 0 {
+		t.Fatal("no preset reads a flag, so this guard checked nothing")
 	}
 }
 
-// No screen picks a preset by where it sits in the list.
-//
-// The source rather than the behaviour, and that is a confession rather than a
-// preference. TestBothScreensOpenOnTheDeclaredPreset above cannot separate "it
-// asked preset.Landing" from "it took the first id", because empty-and-minimal
-// is both - so a screen reverting to the line it had until 2026-09-22 would
-// keep that guard green. Named by CodeRabbit, and it was right.
-//
-// The list a preset chooser is built from is preset.IDs(). So the rule is about
-// THAT list: whatever a file binds it to may be offered whole and may not be
-// indexed. The format menu beside it indexes its own list on purpose
-// (generate.go picks the first format), which is why this asks where the list
-// came from rather than looking for a shape.
-func TestNoScreenChoosesAPresetByItsPlaceInTheList(t *testing.T) {
-	dir := filepath.Join(repoRoot(t), "internal", "gui", "window")
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		t.Fatalf("reading the window package: %v", err)
-	}
-
-	looked := 0
-	for _, entry := range entries {
-		name := entry.Name()
-		if entry.IsDir() || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
+// anotherValueChangesTheSet is whether some other format makes a different set -
+// the first one the preset accepts.
+func anotherValueChangesTheSet(p preset.Preset, name, declared string, bare []byte) bool {
+	for _, id := range format.IDs() {
+		if id == declared {
 			continue
 		}
-		looked++
-		checkNoPresetListIndexing(t, filepath.Join(dir, name))
-	}
-	if looked == 0 {
-		t.Fatal("no source file was read, so this guard would pass against anything")
-	}
-}
-
-// checkNoPresetListIndexing reports every place one file indexes the list of
-// preset ids.
-func checkNoPresetListIndexing(t *testing.T, path string) {
-	t.Helper()
-	fset := token.NewFileSet()
-	file, err := parser.ParseFile(fset, path, nil, 0)
-	if err != nil {
-		t.Fatalf("parsing %s: %v", path, err)
-	}
-
-	lists := map[string]bool{}
-	ast.Inspect(file, func(n ast.Node) bool {
-		assign, ok := n.(*ast.AssignStmt)
-		if !ok || len(assign.Lhs) != 1 || len(assign.Rhs) != 1 {
-			return true
+		if other, err := preset.Expand(p.ID, preset.Args{name: id}); err == nil {
+			return !bytes.Equal(other.Source, bare)
 		}
-		if !callsPresetIDs(assign.Rhs[0]) {
-			return true
-		}
-		if name, ok := assign.Lhs[0].(*ast.Ident); ok {
-			lists[name.Name] = true
-		}
-		return true
-	})
-	if len(lists) == 0 {
-		return
 	}
-
-	ast.Inspect(file, func(n ast.Node) bool {
-		index, ok := n.(*ast.IndexExpr)
-		if !ok {
-			return true
-		}
-		name, ok := index.X.(*ast.Ident)
-		if !ok || !lists[name.Name] {
-			return true
-		}
-		t.Errorf("%s:%d takes a preset out of the list by its place. A preset says which one "+
-			"a surface opens on - see preset.Landing - and the list is in alphabetical order, "+
-			"so a position is whichever preset gets written next",
-			filepath.Base(path), fset.Position(index.Pos()).Line)
-		return true
-	})
-}
-
-// callsPresetIDs reports whether an expression is the call preset.IDs().
-func callsPresetIDs(e ast.Expr) bool {
-	call, ok := e.(*ast.CallExpr)
-	if !ok {
-		return false
-	}
-	sel, ok := call.Fun.(*ast.SelectorExpr)
-	if !ok || sel.Sel.Name != "IDs" {
-		return false
-	}
-	pkg, ok := sel.X.(*ast.Ident)
-	return ok && pkg.Name == "preset"
-}
-
-// basePresetOn is the preset chosen in the batch screen's base section.
-//
-// Read through the tree, because the control registered under the recipe key is
-// the menu inside its width wrapper.
-func basePresetOn(t *testing.T, screen fyne.CanvasObject) string {
-	t.Helper()
-	control := controlUnder(screen, text.FieldBasePreset())
-	menu, ok := control.(*parts.Chooser)
-	if !ok {
-		t.Fatalf("the base preset field is %T rather than a list to choose from", control)
-	}
-	return menu.Selected
+	return false
 }

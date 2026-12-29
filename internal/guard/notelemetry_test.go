@@ -60,8 +60,8 @@ import (
 //
 //   - A URL assembled at runtime. "https://" + host defeats the literal scan,
 //     and nothing here executes anything.
-//   - A third party module. The registries cover our own code. What the toolkit
-//     links is a separate sentence, already written in clinetwork_test.go: the
+//   - A third party module. The registries cover our own code. What the window's
+//     library links is a separate sentence, already written in clinetwork_test.go: the
 //     window carries net/http it never starts, accepted on purpose and proven
 //     rather than removed.
 //   - Data leaving without a socket, such as a file written into a synced
@@ -81,7 +81,7 @@ func shippedSource(t *testing.T) []shippedPackage {
 
 	seen := map[string]bool{}
 	for _, target := range []string{"../../cmd/tfg", "../../cmd/tfg-gui"} {
-		for _, p := range linkedWithCGO(t, target) {
+		for _, p := range linkedAsReleased(t, target) {
 			if rel, ok := ourPackage(p); ok {
 				seen[rel] = true
 			}
@@ -217,9 +217,6 @@ var allowedURLs = map[string]string{
 	"internal/tool/apitest/requests.go|http://127.0.0.1:8080/upload": "the example of an address the sentence under the setting gives, on this machine",
 	"internal/tool/apitest/postman.go|https://schema.getpostman.com/json/collection/v2.1.0/collection.json": "the schema identifier " +
 		"of a Postman collection, written into the collection as Postman asks and never opened",
-	"internal/legal/companions.go|https://github.com/pal1000/mesa-dist-win/releases/download/26.3.1/mesa3d-26.3.1-release-msvc.7z": "where the software " +
-		"renderer's bytes were downloaded FROM, by the release workflow and never by the program: written into the bill of " +
-		"materials as the package's download location, and compared with the workflow's pin by a guard",
 }
 
 // allowedLibraries are the libraries shipped code may load by name.
@@ -681,14 +678,14 @@ func loadedLibrary(call *ast.CallExpr) (string, bool) {
 // build instead.
 //
 // MEASURED 2026-09-04: cmd/tfg links os/exec zero times and cmd/tfg-gui links
-// it once, through the toolkit that opens the support page on a click. So this
+// it once, through the library that opens the support page on a click. So this
 // holds the command line at what it already is, and does not pretend the window
 // is the same sentence - that difference is real and untouchable rule 8 names
 // it, because handing an address to the system browser is not the program
 // connecting to anything.
 func TestTheCommandLineBinaryCannotStartAProcess(t *testing.T) {
 	var found []string
-	for _, p := range linkedWithCGO(t, "../../cmd/tfg") {
+	for _, p := range linkedAsReleased(t, "../../cmd/tfg") {
 		if p == "os/exec" || p == "golang.org/x/sys/execabs" {
 			found = append(found, p)
 		}

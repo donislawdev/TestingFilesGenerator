@@ -1177,46 +1177,6 @@
     "hash": "sha256-531c1a087f5f",
     "other": "Nothing was written. Check the settings marked above."
   },
-  "RendererDidNotHelp": {
-    "description": "About the software renderer shipped beside the program on Windows: in the system dialog and on standard error when the window could not be opened even so, on standard error when a window starts drawing with it, and on the About screen while it does.",
-    "hash": "sha256-cb20cd3fbbee",
-    "other": "The software renderer shipped beside the program was loaded, and the graphics toolkit still could not open a window with it."
-  },
-  "RendererDrawing": {
-    "description": "About the software renderer shipped beside the program on Windows: in the system dialog and on standard error when the window could not be opened even so, on standard error when a window starts drawing with it, and on the About screen while it does.",
-    "hash": "sha256-b94c25a817e3",
-    "other": "This window is drawn by the software renderer shipped beside the program (Mesa llvmpipe), not by the graphics driver. Everything works. Drawing is slower than with a driver that provides OpenGL 2.1."
-  },
-  "RendererNotBeside": {
-    "description": "About the software renderer shipped beside the program on Windows: in the system dialog and on standard error when the window could not be opened even so, on standard error when a window starts drawing with it, and on the About screen while it does. Carries one value, {{.Path}}, which has to stay spelled exactly that way.",
-    "hash": "sha256-b0e260ef6617",
-    "other": "The software renderer that ships with the Windows archive was not found beside the program - {{.Path}} is missing. Put the opengl folder from the archive back next to tfg-gui.exe, or use a graphics driver that provides OpenGL 2.1."
-  },
-  "RendererNotLoaded": {
-    "description": "About the software renderer shipped beside the program on Windows: in the system dialog and on standard error when the window could not be opened even so, on standard error when a window starts drawing with it, and on the About screen while it does. Carries one value, {{.Error}}, which has to stay spelled exactly that way.",
-    "hash": "sha256-55832142c3eb",
-    "other": "The software renderer shipped beside the program could not be loaded: {{.Error}}."
-  },
-  "RendererNotReadable": {
-    "description": "About the software renderer shipped beside the program on Windows: in the system dialog and on standard error when the window could not be opened even so, on standard error when a window starts drawing with it, and on the About screen while it does. Carries one value, {{.Error}}, which has to stay spelled exactly that way.",
-    "hash": "sha256-453a6da2bea7",
-    "other": "A file of the software renderer beside the program could not be read: {{.Error}}. Check who may read the opengl folder next to tfg-gui.exe, or use a graphics driver that provides OpenGL 2.1."
-  },
-  "RendererNotShipped": {
-    "description": "About the software renderer shipped beside the program on Windows: in the system dialog and on standard error when the window could not be opened even so, on standard error when a window starts drawing with it, and on the About screen while it does.",
-    "hash": "sha256-bfadaecbdd36",
-    "other": "No software renderer ships for this system, so this flag changes nothing here."
-  },
-  "RendererStartFailed": {
-    "description": "About the software renderer shipped beside the program on Windows: in the system dialog and on standard error when the window could not be opened even so, on standard error when a window starts drawing with it, and on the About screen while it does. Carries one value, {{.Error}}, which has to stay spelled exactly that way.",
-    "hash": "sha256-3540e225c773",
-    "other": "Starting the program again with the software renderer did not work: {{.Error}}."
-  },
-  "RendererStartingAgain": {
-    "description": "About the software renderer shipped beside the program on Windows: in the system dialog and on standard error when the window could not be opened even so, on standard error when a window starts drawing with it, and on the About screen while it does.",
-    "hash": "sha256-86c4b674d84e",
-    "other": "The first attempt to open a window did not succeed - usually a graphics driver without OpenGL 2.1. Starting again with the software renderer shipped beside the program."
-  },
   "RunHoldsMoreThanItsMemory": {
     "description": "Shown in the window. Carries these values, each of which has to stay spelled exactly that way: {{.Holds}}, {{.Room}}.",
     "hash": "sha256-1fb72d47631f",
@@ -1251,11 +1211,6 @@
     "description": "The heading over a group of fields.",
     "hash": "sha256-cbef193cc958",
     "other": "Build on a preset"
-  },
-  "SectionCarriedBeside": {
-    "description": "The heading over a group of fields.",
-    "hash": "sha256-4cc79104fe33",
-    "other": "Shipped beside the program on Windows"
   },
   "SectionCarriedCode": {
     "description": "The heading over a group of fields.",
@@ -1653,21 +1608,6 @@
     "description": "Shown in the window. Carries one value, {{.Directory}}, which has to stay spelled exactly that way.",
     "hash": "sha256-88a5bdf9be0b",
     "other": "will go to {{.Directory}}"
-  },
-  "WindowRefused": {
-    "description": "Shown in a system dialog and on standard error when the toolkit could not open the window at all, so there is no window to show it in. Carries one value, {{.Cause}}, which has to stay spelled exactly that way.",
-    "hash": "sha256-1b746ceec688",
-    "other": "The window could not be opened. It draws through OpenGL 2.1, and the graphics toolkit could not get that from the driver on this computer. The toolkit said: {{.Cause}}. Everything the window does is also on the command line - run \"tfg --help\" - and that needs no graphics driver. To get the window, use a graphics driver that provides OpenGL 2.1."
-  },
-  "WindowRefusedNoCause": {
-    "description": "Shown in a system dialog and on standard error when the toolkit could not open the window at all, so there is no window to show it in.",
-    "hash": "sha256-413b5a197004",
-    "other": "The window could not be opened. It draws through OpenGL 2.1, and the graphics toolkit could not get that from the driver on this computer. Everything the window does is also on the command line - run \"tfg --help\" - and that needs no graphics driver. To get the window, use a graphics driver that provides OpenGL 2.1."
-  },
-  "WindowRefusedTitle": {
-    "description": "Shown in a system dialog and on standard error when the toolkit could not open the window at all, so there is no window to show it in.",
-    "hash": "sha256-304b31204244",
-    "other": "Testing Files Generator could not open its window"
   },
   "WorkingOutTheCost": {
     "description": "Shown in the window.",

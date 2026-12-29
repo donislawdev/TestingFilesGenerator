@@ -32,7 +32,7 @@ func TestThePackagesOnlyTestsUseStayOutOfBothBinaries(t *testing.T) {
 	}
 
 	for _, target := range []string{"../../cmd/tfg", "../../cmd/tfg-gui"} {
-		linked := linkedWithCGO(t, target)
+		linked := linkedAsReleased(t, target)
 
 		for _, unwanted := range testOnly {
 			for _, p := range linked {

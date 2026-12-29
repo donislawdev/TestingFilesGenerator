@@ -47,11 +47,6 @@ var notProvenByMutation = map[string]bool{
 	// this test: without the flag a pipe was still waited on after five
 	// seconds, and with it refused at once.
 	"TestAToolNeverWaitsOnAPipe": true,
-	// The same for Open recipe, from the review of #280 on 2026-12-08: off
-	// Windows only, so no mutation run here can reach it. The break it is for
-	// is the window reading the file with recipe.ReadFile, which waits on a
-	// pipe, where recipe.ReadRegularFile turns one away.
-	"TestOpenRecipeNeverWaitsOnAPipe": true,
 	// A directory entry costs one tar block and nothing more.
 	//
 	// There is no line of ours under this one to break. It asserts what
@@ -69,31 +64,8 @@ var notProvenByMutation = map[string]bool{
 	// would catch is a FUTURE change: somebody swapping the declared tar format
 	// for one that writes extended header blocks, which is exactly the kind of
 	// change that looks harmless and moves every archive's size.
-	"TestRecordingAnOwnerCostsNoBytes": true,
-	// The property is the ABSENCE of an override, and no substitution can
-	// remove code nobody wrote. It is on this list rather than the one below
-	// because it is genuinely unproven: it drives the box directly, so it would
-	// catch that box being replaced by something that is not a text box, and it
-	// would NOT catch a wrapper put in front of one and stealing the presses.
-	"TestThreeClicksInABoxSelectWhatIsInIt":       true,
+	"TestRecordingAnOwnerCostsNoBytes":            true,
 	"TestAFreshRunIntoAnEmptyDirectoryStillWorks": true,
-	// One menu, two widths, measured at two moments: the cause they were
-	// written for was the toolkit putting its placeholder into a menu at its
-	// first draw, and that is closed at the source since 2026-10-06 -
-	// parts.NewChooser gives every menu the window's placeholder, held by
-	// TestAMenuIsOneWidthBeforeAndAfterItIsDrawn. Their mutation, measuring the
-	// placeholder in parts.menuWidth, scored HOLE on every Sunday run, and
-	// rightly: measured on 2026-10-19 it widens every format menu from 154.73
-	// to 180.23 px on every screen and in every row at once. With the
-	// placeholder taken out of NewChooser as well, both stayed green that day,
-	// so no pair of breaks here reaches them either.
-	"TestOneSettingIsOneMenuWidthOnEveryScreen":   true,
-	"TestEveryRowOfATableStandsUnderTheSameNames": true,
-	// Two more about the width of a menu. Their mutations scored HOLE on the
-	// weekly run of 2026-12-20 and went with the entries of the window two days
-	// later, with nothing else ever seen to redden either.
-	"TestAMenuIsWideEnoughForTheWordsTheToolkitPutsInIt": true,
-	"TestNoMenuIsNarrowerThanTheBoxesItStandsBeside":     true,
 	// The property is a package NAME, and no substitution in the tree can
 	// move a package without breaking the build. Every mutation that reaches
 	// the constant it reads also reddens the size guards, which the runner
