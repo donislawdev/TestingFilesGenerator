@@ -1,7 +1,6 @@
 package guard
 
 import (
-	"context"
 	"fmt"
 	"math"
 	"os"
@@ -16,7 +15,6 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
-	"github.com/donislawdev/TestingFilesGenerator/internal/front/jobs"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/hand"
@@ -360,9 +358,14 @@ func TestTheNextFilesAreNotTakenForTheOnesThatAreMade(t *testing.T) {
 // TestTheDetailsOfAFileCanBeReadToTheirEnd opens the details of a file in the
 // smallest window with large letters, and presses the last button in them. They are
 // taller than the room there is, and once their end could not be reached
-// (2026-12-29).
+// (2026-12-29). The folder has a long name, because it stands in the details and the
+// temporary ones are short on some systems.
 func TestTheDetailsOfAFileCanBeReadToTheirEnd(t *testing.T) {
-	w := newVisit(t, t.TempDir(), size{1080, 640, 1.5})
+	folder := filepath.Join(t.TempDir(), strings.Repeat("a folder with a long name ", 4)+"at the end")
+	if err := os.Mkdir(folder, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	w := newVisit(t, folder, size{1080, 640, 1.5})
 	w.makesTwo()
 	w.does(w.Press(words.SeeResults))
 	w.does(w.Press("txt_0002.txt"))
@@ -494,6 +497,8 @@ func TestDeletingOneRunLeavesTheOtherOnTheScreen(t *testing.T) {
 			t.Fatalf("nobody was told that the files are deleted, only %q", w.Heard())
 		}
 	}
+	// The files can be gone before the window has changed to this screen.
+	w.sees(words.ShouldAccept(2), true)
 	filter, err := w.Find(words.ShouldAccept(2))
 	if err != nil || !filter.On {
 		t.Errorf("deleting another run took the filter of this one away (%v)", err)
@@ -528,33 +533,6 @@ func TestTheListIsOfTheFilesThatStayed(t *testing.T) {
 	}
 	if made := filesIn(t, folder); !slices.Equal(made, []string{"txt_0002.txt"}) {
 		t.Errorf("the folder holds %v", made)
-	}
-}
-
-// TestWorkThatFallsOverIsToldToThePerson breaks each kind of work beside the window.
-// On a thread of its own it would end the program without a word. The thread of the
-// window has a way to say why first, so that is where it has to arrive.
-func TestWorkThatFallsOverIsToldToThePerson(t *testing.T) {
-	l := newLoop(t)
-	broken := func() { panic("planted") }
-	for name, begin := range map[string]func(){
-		"a job": func() {
-			jobs.New(l.post, func(*jobs.Job) {}).Add("broken", func(context.Context, func(jobs.Progress)) any { broken(); return nil })
-		},
-		"a question": func() {
-			jobs.NewLatest(l.post, 0).Ask(func(context.Context) func() { broken(); return nil })
-		},
-		"something small": func() { jobs.Beside(l.post, broken) },
-	} {
-		begin()
-		var said any
-		func() {
-			defer func() { said = recover() }()
-			(<-l.said)()
-		}()
-		if first, _, _ := strings.Cut(fmt.Sprint(said), "\n"); first != "planted" {
-			t.Errorf("%s fell over, and the window hears %q", name, first)
-		}
 	}
 }
 

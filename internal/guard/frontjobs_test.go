@@ -331,3 +331,30 @@ func notOnTheDisk(run *results.Run) string {
 	}
 	return ""
 }
+
+// TestWorkThatFallsOverIsToldToThePerson breaks each kind of work beside the window.
+// On a thread of its own it would end the program without a word. The thread of the
+// window has a way to say why first, so that is where it has to arrive.
+func TestWorkThatFallsOverIsToldToThePerson(t *testing.T) {
+	l := newLoop(t)
+	broken := func() { panic("planted") }
+	for name, begin := range map[string]func(){
+		"a job": func() {
+			jobs.New(l.post, func(*jobs.Job) {}).Add("broken", func(context.Context, func(jobs.Progress)) any { broken(); return nil })
+		},
+		"a question": func() {
+			jobs.NewLatest(l.post, 0).Ask(func(context.Context) func() { broken(); return nil })
+		},
+		"something small": func() { jobs.Beside(l.post, broken) },
+	} {
+		begin()
+		var said any
+		func() {
+			defer func() { said = recover() }()
+			(<-l.said)()
+		}()
+		if first, _, _ := strings.Cut(fmt.Sprint(said), "\n"); first != "planted" {
+			t.Errorf("%s fell over, and the window hears %q", name, first)
+		}
+	}
+}

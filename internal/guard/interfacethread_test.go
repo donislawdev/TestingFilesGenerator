@@ -82,7 +82,10 @@ var newWindow = map[string]bool{
 }
 
 var fyneRule = threadRule{
-	covers: func(rel string) bool { return strings.HasPrefix(rel, "internal/gui") && !newWindow[rel] },
+	// The chooser belongs to both windows and draws in neither: it asks the system.
+	covers: func(rel string) bool {
+		return strings.HasPrefix(rel, "internal/gui") && !newWindow[rel] && rel != "internal/gui/chooser"
+	},
 	across: isMarshalling,
 	calls:  func(name string) bool { return interfaceCalls[name] },
 	writes: func(field string) bool { return interfaceFields[field] },

@@ -256,15 +256,15 @@ func (h *Hand) Roll(name string, by float64) error {
 // Reach rolls a place down until something with a name is seen. What is below the
 // edge of the window is not there for a person either.
 func (h *Hand) Reach(place, name string) error {
-	w, there := h.tree.Lookup(place)
-	if !there {
+	if _, there := h.tree.Lookup(place); !there {
 		return fmt.Errorf("there is no %q to roll", place)
 	}
 	for was := -1.0; ; {
 		if _, err := h.Find(name); err == nil {
 			return nil
 		}
-		if w, there = h.tree.Lookup(place); !there || w.ScrollY == was {
+		w, there := h.tree.Lookup(place)
+		if !there || w.ScrollY == was {
 			return fmt.Errorf("%q is nowhere in %q", name, place)
 		}
 		was = w.ScrollY

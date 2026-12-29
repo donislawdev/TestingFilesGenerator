@@ -183,12 +183,12 @@ func pieceTable() Element {
 }
 
 func blockPieces() []piece {
-	press := Button(Press{Word: "Open folder"})
+	open := func() Element { return Button(Press{Word: "Open folder"}) }
 	return []piece{
 		{name: "Mark", says: "What a system should do with a file.", states: []shown{{"Accept", mark("Accept", Fine)}, {"Reject", mark("Reject", Bad)}, {"Decide", mark("Your rules decide", Careful)},
 			{"All of them", Element{Answers(Mark{"Should accept 10", Fine}, Mark{"Should reject 2", Bad}).e.Width(ui.Px(size.label))}}}},
 		{name: "Message", says: "Stays until it is dealt with.", wide: true, states: []shown{
-			{"Good news", Notice(Fine, "All 75 files are ready", "None were skipped.", press)},
+			{"Good news", Notice(Fine, "All 75 files are ready", "None were skipped.", open())},
 			{"To know", Notice(Plain, "Good to know", "The names of these files got a number, because the folder holds earlier ones.")},
 			{"To be careful", Notice(Careful, "The run was stopped", "The 31 files that are ready are whole and stay.")},
 			{"Something failed", Notice(Bad, "The folder cannot be written to", tooLong+". "+tooLong+".", Button(Press{Word: "Choose a folder"}))},
@@ -196,7 +196,7 @@ func blockPieces() []piece {
 			{"Something runs", NoticeOf(Plain, Saying("Deleting file 3 of 75", ""), Button(Press{Word: "Stop"}))}}},
 		{name: "Card on the right", says: "What the thing on the left comes to.", states: []shown{{"Facts", Element{SideCard(Title(someFile), Line(),
 			Fact("Size", "1 MB (1 048 576 B)"), Fact("Folder", tooLong), Good("All should be accepted")).e.MaxHeight(ui.Px(360))}},
-			{"Taller than the window", Element{Aside("pieces", Title(someFile), Line(), Fact("Folder", tooLong), Fact("Why", tooLong), press).e.Height(ui.Px(200))}}}},
+			{"Taller than the window", Element{Aside("piece aside", Title(someFile), Line(), Fact("Folder", tooLong), Fact("Why", tooLong), open()).e.Height(ui.Px(200))}}}},
 		{name: "Nothing to show", says: "Why a place is empty, and what to do.", wide: true, states: []shown{{"No files",
 			Element{Nothing("history", "No files yet", "The files you create show up here.", Button(Press{Word: "Choose a format", Rank: Main})).e.Height(ui.Px(300))}}}},
 		{name: "What a form is about", says: "Its picture, its name and what can be done with it.", wide: true, states: []shown{{"With buttons",

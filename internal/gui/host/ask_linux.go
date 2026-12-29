@@ -31,6 +31,8 @@ func noDesktop() bool {
 	if _, named := os.LookupEnv("WAYLAND_DISPLAY"); named || run == "" {
 		return true
 	}
+	//nolint:gosec // the folder is the one the session of this person names, and it
+	// is only asked whether a fixed name is there - nothing is opened or read.
 	_, err := os.Stat(filepath.Join(run, "wayland-0"))
 	return err != nil
 }
