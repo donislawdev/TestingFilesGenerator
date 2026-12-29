@@ -96,6 +96,15 @@ const (
 	foldText    = 30
 )
 
+// The number before a step, how far the words beside it stand under its top, and the room
+// around the letters of a key.
+const (
+	stepMark = 24
+	stepText = 3
+	keyEdgeY = 2
+	keyEdgeX = 7
+)
+
 // paper is how large the picture of a file is. It does not grow with the text, so the
 // ending written on it always fits.
 type paper struct{ wide, high float64 }
@@ -174,7 +183,8 @@ type sizes struct {
 	heights
 }
 
-type widths struct{ nav, set, side, label, field, number, pick, tileWide float64 }
+// page is the widest a line of text is that is read and not only glanced at.
+type widths struct{ nav, set, side, label, field, number, pick, tileWide, page float64 }
 
 type heights struct{ control, place, part, bar, row, fold, mark, tile, file, tab float64 }
 
@@ -182,7 +192,7 @@ type heights struct{ control, place, part, bar, row, fold, mark, tile, file, tab
 func sizesFor(text float64) sizes {
 	n := func(at100 float64) float64 { return math.Round(at100 * text) }
 	return sizes{
-		widths{nav: n(88), set: n(236), side: n(290), label: n(172), field: n(440), number: n(112), pick: n(280), tileWide: n(268)},
+		widths{nav: n(88), set: n(236), side: n(290), label: n(172), field: n(440), number: n(112), pick: n(280), tileWide: n(268), page: n(780)},
 		heights{control: n(36), place: n(58), part: n(60), bar: n(80), row: n(40), fold: n(44), mark: n(52), tile: n(74), file: n(36), tab: n(34)},
 	}
 }

@@ -9,6 +9,7 @@ package screens
 import (
 	"errors"
 	"runtime/debug"
+	"slices"
 	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
@@ -49,6 +50,9 @@ type App struct {
 
 	create *create
 	found  *found
+	help   *help
+	// screens are the places a person can be at.
+	screens map[string]func() kit.Element
 	// keep is what the window remembers from one start to the next.
 	keep *kept.Keeper
 	// spare gives memory back once the window has been left alone.
@@ -65,15 +69,17 @@ func New(folder string, remembered ownfile.File) *App {
 	a.here = a.on.Slot(a.screen)
 	a.queue = jobs.New(a.on.Post, a.moved)
 	a.keep = kept.NewKeeper(remembered, a.on.Post, a.forgetful)
-	a.create, a.found = newCreate(a, state.NewSet(folder)), newFound(a)
+	a.create, a.found, a.help = newCreate(a, state.NewSet(folder)), newFound(a), &help{app: a}
+	a.screens = map[string]func() kit.Element{words.PlaceCreate: a.create.screen, words.PlaceResults: a.found.screen, words.PlaceHelp: a.help.screen}
 	a.rail = kit.Rail{Logo: kit.Logo(icon.PNG), Here: func() string { return a.at }, Busy: a.busy,
 		Upper: []kit.Place{
 			{Icon: iconMake, Name: words.PlaceCreate, Tip: words.TipCreate, Keys: "Ctrl+1", Go: a.goTo(words.PlaceCreate)},
 			{Icon: "history", Name: words.PlaceResults, Tip: words.TipResults, Keys: "Ctrl+2", Go: a.goTo(words.PlaceResults)},
 		},
 		Lower: []kit.Place{
-			{Icon: "heart", Name: words.PlaceDonate, Tip: text.DetailDonate(), Red: true, Go: func() { a.sys.Open(text.SupportURL) }},
-			{Icon: "github", Name: words.PlaceGitHub, Tip: text.DetailGitHub(), Go: func() { a.sys.Open(text.RepositoryURL) }},
+			{Icon: "help", Name: words.PlaceHelp, Tip: words.TipHelp, Keys: words.KeyHelp, Go: a.help.open},
+			{Icon: "heart", Name: words.PlaceDonate, Tip: text.DetailDonate(), Red: true, Away: true, Go: func() { a.sys.Open(text.SupportURL) }},
+			{Icon: "github", Name: words.PlaceGitHub, Tip: text.DetailGitHub(), Away: true, Go: func() { a.sys.Open(text.RepositoryURL) }},
 		},
 	}
 	a.on.Marks(len(a.rail.Upper) + len(a.rail.Lower))
@@ -109,18 +115,14 @@ func (a *App) Surface() *kit.Surface { return a.on }
 func (a *App) marks() kit.Rail {
 	r := a.rail
 	if a.on.Low() {
-		// Every screen keeps its place, and the pages in the browser give way.
-		r.Lower = nil
+		// Every screen keeps its place, and the pages in the browser give way. The help
+		// leads to them as well.
+		r.Lower = slices.DeleteFunc(slices.Clone(r.Lower), func(p kit.Place) bool { return p.Away })
 	}
 	return r
 }
 
-func (a *App) screen() kit.Element {
-	if a.at == words.PlaceResults {
-		return a.found.screen()
-	}
-	return a.create.screen()
-}
+func (a *App) screen() kit.Element { return a.screens[a.at]() }
 
 // Go opens a screen. The one before it is let go of, and what a person typed
 // there is in the state behind it.
@@ -139,12 +141,13 @@ func (a *App) again() { a.here.Fill() }
 // question: the toolkit keeps the mouse and Tab in it, and knows nothing of these.
 func (a *App) Keys() []Key {
 	all := []Key{
-		{"Ctrl+1", a.goTo(words.PlaceCreate)},
-		{"Ctrl+2", a.goTo(words.PlaceResults)},
-		{keyCreate, a.create.bar.start},
-		{keyPreview, a.create.outlook.show},
-		{keyCopy, a.create.bar.copy},
-		{keyStop, a.stop},
+		{words.KeyHelp, words.DoesHelp, a.help.toggle},
+		{"Ctrl+1", words.DoesCreate, a.goTo(words.PlaceCreate)},
+		{"Ctrl+2", words.DoesResults, a.goTo(words.PlaceResults)},
+		{keyCreate, words.DoesMake, a.create.bar.start},
+		{keyPreview, words.DoesPreview, a.create.outlook.show},
+		{keyCopy, words.DoesCopy, a.create.bar.copy},
+		{keyStop, words.DoesStop, a.stop},
 	}
 	for i, k := range all {
 		all[i].Do = a.unlessAsked(k.Do)
@@ -160,10 +163,10 @@ func (a *App) unlessAsked(do func()) func() {
 	}
 }
 
-// Key is one press and what it does.
+// Key is one press, what it does in a sentence of the help, and what it does.
 type Key struct {
-	Keys string
-	Do   func()
+	Keys, Does string
+	Do         func()
 }
 
 const (

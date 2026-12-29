@@ -197,6 +197,7 @@ var layer = map[string]int{
 	"internal/front/results": 5,
 	"internal/front/command": 5,
 	"internal/front/kept":    5,
+	"internal/front/help":    5,
 	// Where Windows looks for a library. It has to run before everything that
 	// loads one, so it imports nothing at all - onlysystem_test.go holds that.
 	"internal/gui/onlysystem": 0,
@@ -390,6 +391,7 @@ var sameLayerAllowed = map[string][]string{
 	// start. What the settings say about themselves asks them.
 	"internal/front/setting": {"internal/gui/text"},
 	"internal/front/kept":    {"internal/front/jobs"},
+	"internal/front/help":    {"internal/front/words", "internal/gui/text"},
 	"internal/front/results": {"internal/front/catalog", "internal/front/jobs", "internal/front/state", "internal/front/words", "internal/gui/text"},
 	"internal/front/state":   {"internal/front/catalog", "internal/front/page", "internal/front/setting", "internal/front/words", "internal/gui/text"},
 	"internal/front/command": {"internal/commandline", "internal/front/state", "internal/gui/text"},
@@ -400,7 +402,7 @@ var sameLayerAllowed = map[string][]string{
 	"internal/gui/kit":  {"internal/front/catalog", "internal/front/page", "internal/front/words"},
 	"internal/gui/host": {"internal/front/words", "internal/gui/chooser", "internal/gui/kit"},
 	"internal/gui/hand": {"internal/gui/font", "internal/gui/kit"},
-	"internal/gui/screens": {"internal/front/catalog", "internal/front/command", "internal/front/jobs", "internal/front/kept", "internal/front/page", "internal/front/results",
+	"internal/gui/screens": {"internal/front/catalog", "internal/front/command", "internal/front/help", "internal/front/jobs", "internal/front/kept", "internal/front/page", "internal/front/results",
 		"internal/front/state", "internal/front/words", "internal/gui/icon", "internal/gui/kit", "internal/gui/text"},
 	"internal/gui/app": {"internal/front/kept", "internal/front/state", "internal/gui/host", "internal/gui/icon", "internal/gui/kit", "internal/gui/screens", "internal/gui/text"},
 }

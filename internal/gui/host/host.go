@@ -146,8 +146,8 @@ func (h *Host) why(err error) string {
 
 func (h *Host) keys() {
 	all := append([]Key{
-		{"Ctrl+=", func() { h.Step(1) }}, {"Ctrl+Plus", func() { h.Step(1) }},
-		{"Ctrl+-", func() { h.Step(-1) }}, {"Ctrl+0", func() { h.Step(0) }}}, h.o.Keys...)
+		{"Ctrl+=", func() { h.Step(1) }}, {words.KeyLarger, func() { h.Step(1) }},
+		{words.KeySmaller, func() { h.Step(-1) }}, {words.KeyUsual, func() { h.Step(0) }}}, h.o.Keys...)
 	for _, k := range all {
 		h.app.KeyBinding.Add(k.Keys, func(application.Window) { h.o.Surface.Post(k.Do) })
 	}

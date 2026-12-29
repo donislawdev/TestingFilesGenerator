@@ -36,6 +36,9 @@ func (p Element) Grow() Element { return Element{p.e.Grow(1)} }
 // Wide makes a part as wide as its place, and keeps its height.
 func (p Element) Wide() Element { return Element{p.e.Fluid().NoShrink()} }
 
+// Narrow keeps a part as wide as it is when the others need room.
+func (p Element) Narrow() Element { return Element{col(0, p.e).NoShrink()} }
+
 // Fill makes a part as large as its place.
 func (p Element) Fill() Element { return Element{p.e.Fill()} }
 

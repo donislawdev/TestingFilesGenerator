@@ -720,7 +720,7 @@ compiler which files each package embeds, not by reading its source.
 | Wails update page | `github.com/wailsapp/wails/v3/pkg/updater` | MIT | (c) 2018-Present Lea Anthony |
 | Ebitengine shaders | `github.com/wailsapp/wails/v3/internal/fluidui/gpu/internal/graphicsdriver/directx` | Apache-2.0 | 2013 The Ebitengine Authors |
 | Fyne icon set, 22 icons of the window | `internal/gui/kit` in this project | BSD-3-Clause | (C) 2018 Fyne.io developers (see AUTHORS) |
-| Material Design wrench, the mark of the tools | `internal/gui/kit` in this project | Apache-2.0 | none stated |
+| Material Design icons of the window, the marks of the tools, of the keyboard and of a page in the browser | `internal/gui/kit` in this project | Apache-2.0 | none stated |
 | Material Design icons of formats, the drawings on the pictures of formats | `internal/gui/kit` in this project | Apache-2.0 | none stated |
 | GitHub mark, on the button that opens this project there | `internal/gui/kit` in this project | MIT | (c) 2026 GitHub Inc. |
 | Inter Bold outlines, the letters of a placeholder picture - 548 characters of the static Inter Bold from the v4.1 release of github.com/rsms/inter, as whole numbers | `internal/format/placeholder/glyphs` in this project | OFL-1.1 | Copyright 2016 The Inter Project Authors |

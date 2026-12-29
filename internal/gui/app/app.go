@@ -74,7 +74,7 @@ func Program(look host.Look, errOut io.Writer) (*screens.App, *host.Host) {
 	a := screens.New(state.StartingDirectory(), remembered)
 	keys := make([]host.Key, 0, len(a.Keys()))
 	for _, k := range a.Keys() {
-		keys = append(keys, host.Key(k))
+		keys = append(keys, host.Key{Keys: k.Keys, Do: k.Do})
 	}
 	h := host.New(host.Options{Title: text.WindowTitle(version.Version), ID: id, Icon: icon.PNG, Surface: a.Surface(),
 		Look: look, Keys: keys, Closing: a.AskToClose, Errors: errOut})

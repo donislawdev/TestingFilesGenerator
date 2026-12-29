@@ -76,6 +76,7 @@ var layoutAlone = map[string]string{
 	"AboveBar":    "what stands over that bar",
 	"SetColumn":   "the column of the set",
 	"InSetColumn": "one thing in that column",
+	"Page":        "keeps what is read from being wider than a line is easy to follow",
 	"Frame":       "the rail and the screen beside it, which is the whole window",
 	"Pieces":      "is the catalogue",
 }

@@ -118,13 +118,13 @@ var assets = []Asset{
 		Note:      "Twenty-two icons of the window, from fyne.io/fyne/v2 v2.8.4, theme/icons. close.svg is cancel.svg there, and the shapes of info.svg and warning.svg are written as paths. That module says nothing about where its icons came from. Some match the Material Design set, which is Apache-2.0 - either answer is a licence this project already accepts.",
 	},
 	{
-		Name:      "Material Design wrench",
+		Name:      "Material Design icons of the window",
 		Package:   ourKit,
 		Module:    ourModule,
-		Files:     []string{"icons/build.svg"},
+		Files:     []string{"icons/build.svg", "icons/keyboard.svg", "icons/open-in-new.svg"},
 		SPDX:      apache,
 		Copyright: "",
-		Note:      "The mark of the tools, from github.com/google/material-design-icons, src/action/build. Its licence file is the Apache text without a line of its own.",
+		Note:      "The mark of the tools, from github.com/google/material-design-icons, src/action/build, and hardware/keyboard and action/open_in_new of the same set by way of golang.org/x/exp/shiny. Both licence files are the Apache text without a line of their own.",
 	},
 	{
 		Name:      "Material Design icons of formats",

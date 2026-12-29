@@ -479,4 +479,12 @@ var probedPart2 = map[string]string{
 	"TestTheWindowFitsTheMonitorItIsOn": "a rule that never looks at the monitor is planted in the test and has to be found",
 
 	"TestEveryFormatHasADrawing": "a format with a mistyped symbol and one without any are planted in the test and have to be found",
+
+	"TestHelpIsAboutTheScreenSomebodyIsOn": "each press of F1 has to show one of three topics and none of the other two, so a help that always opens on one topic is caught",
+
+	"TestTheHelpSaysWhatItPromises": "every key of the window is looked for on the screen by its own name and sentence, and a list of nothing stops the test",
+
+	"TestEveryPageTheHelpOpensExists": "a page the site does not have, a file the project does not have and an empty address are planted",
+
+	"TestEveryTopicFitsTheWindow": "the look itself is shown a row that is too wide and two controls in one place",
 }
