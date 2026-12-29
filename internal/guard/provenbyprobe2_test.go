@@ -545,4 +545,20 @@ var probedPart2 = map[string]string{
 	"TestClosingWaitsForAPermission": "the window has to close once the file is let go of",
 
 	"TestTheSidebarCollapses": "the same mark is measured before and after, and the list is looked for before as well",
+
+	"TestEveryPresetIsOnTheShelfWithAllItsSettings": "a planted shelf with one preset missing, one that is gone and one without a mark has to be refused three times",
+
+	"TestAPresetOfTheWindowIsTheOneOfTheCommandLine": "the same is asked with a value changed, and both sides have to change",
+
+	"TestAPresetMakesTheSameFilesOnBothSurfaces": "the files of both are read from the disk and their number is the one the run says",
+
+	"TestATotalIsExactOnceEveryFileIsPlanned": "the total of the form has to be unknown first, and is added up a second way",
+
+	"TestAPresetIsMadeInTheWindow": "the limit has to be marked before it is right, and to be empty in another preset",
+
+	"TestARefusedPresetLeadsBackToPresets": "the question of the preset has to be gone while the results are shown",
+
+	"TestEveryPresetFitsTheWindow": "the canary of the look: a row too wide for its window and two controls in one place",
+
+	"TestTheFilesOpenAsATable": "the form has to be gone while the table is there, and back after",
 }

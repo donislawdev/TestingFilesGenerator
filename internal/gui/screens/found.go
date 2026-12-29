@@ -248,7 +248,7 @@ func (f *found) notices(run *results.Run) []kit.Element {
 		out = append(out, kit.Notice(kit.Bad, words.RunFailed, words.InTurn(results.Reason(run.Err), words.FilesStay)))
 	case results.Refused:
 		out = append(out, kit.Notice(kit.Bad, words.RunRefused, results.Reason(run.Err),
-			kit.Button(kit.Press{Word: words.BackToTheSet, Icon: "arrow-back", Do: f.app.goTo(words.PlaceCreate)})))
+			kit.Button(kit.Press{Word: words.BackToTheSet, Icon: "arrow-back", Do: f.app.goTo(run.From)})))
 	case results.Whole, results.Partly:
 	}
 	if f.lost != nil {

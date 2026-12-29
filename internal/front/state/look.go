@@ -6,6 +6,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 )
@@ -108,6 +109,7 @@ func (s Settled) LookAfter(ctx context.Context, before Look) (Look, error) {
 			Part: place[f.Target.ID], Name: f.Name, Bytes: f.Plan.Bytes, Outcome: expected.Outcome, Reason: expected.Reason,
 		})
 	}
+	out.Sum = out.Sum.exactly(out.Rows)
 	return out, nil
 }
 
@@ -151,11 +153,11 @@ func (s Settled) shortened(whole []int) []engine.Target {
 
 // placeOf is the place in the set of the part a refusal is about, or -1.
 func placeOf(err error) int {
-	var about interface{ AboutSetting() string }
-	if !errors.As(err, &about) {
+	setting := core.SettingOf(err)
+	if setting == "" {
 		return -1
 	}
-	at, _ := Position(about.AboutSetting())
+	at, _ := Position(setting)
 	return at
 }
 

@@ -52,6 +52,7 @@ const (
 	sizeIconSmall = 16
 	sizeIcon      = 18
 	sizeIconRail  = 22
+	sizeHead      = 48
 	sizeIconLarge = 24
 	sizeSpot      = 64
 	sizeSpotIcon  = 28
@@ -135,6 +136,8 @@ const (
 const (
 	stepMark = 24
 	stepText = 3
+	bullet   = 6.0
+	bulletAt = 7
 	keyEdgeY = 2
 	keyEdgeX = 7
 )

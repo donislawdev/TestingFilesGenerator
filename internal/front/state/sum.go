@@ -131,6 +131,22 @@ func (s *Sum) lower(to certainty) {
 	}
 }
 
+// Counted says that the total is a number, or lies between two.
+func (s Sum) Counted() bool { return s.certainty == stated || s.certainty == drawn }
+
+// exactly is the sum once every file has been planned, which leaves nothing to guess.
+func (s Sum) exactly(rows []LookRow) Sum {
+	if int64(len(rows)) != s.Files || s.certainty == stated {
+		return s
+	}
+	s.Least, s.certainty = 0, stated
+	for _, f := range rows {
+		s.Least = s.grow(s.Least, f.Bytes)
+	}
+	s.Most = s.Least
+	return s
+}
+
 // Total is the total as the strip says it.
 //
 // Empty when the total cannot be counted. Nothing is invented in its place:

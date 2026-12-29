@@ -135,8 +135,8 @@ func Screen(parts ...Element) Element {
 
 // Subject is what a form is about: its picture, its name and what can be done
 // with it. The buttons go under the name where both do not fit beside each other.
-func Subject(of Sheet, name, says string, buttons ...Element) Element {
-	about := row(GapM, of.Picture(true).e, col(2, say(name, textName, weightHead), hint(says)).Grow(1).Basis(ui.Px(0)))
+func Subject(picture Element, name, says string, buttons ...Element) Element {
+	about := row(GapM, picture.e, col(2, say(name, textName, weightHead), hint(says)).Grow(1).Basis(ui.Px(0)))
 	return Element{row(GapM, about.Grow(1).Basis(ui.Px(size.set)), row(GapS, bare(buttons)...).NoShrink()).Wrap().Fluid().NoShrink()}
 }
 
@@ -208,8 +208,24 @@ func givesWay(e ui.Element) bool {
 }
 
 // SetColumn is the column on the left, for the parts of a set.
-func SetColumn(parts ...Element) Element {
-	return Element{scroller("set", col(GapS, bare(parts)...).Fluid()).Width(ui.Px(size.set + lane)).Grow(1)}
+func SetColumn(name string, parts ...Element) Element {
+	// In a column of its own: a Slot names what it holds, and the list is known by its name.
+	held := scroller(name, col(GapS, bare(parts)...).Fluid())
+	return Element{col(0, held.Fluid().Grow(1)).Width(ui.Px(size.set + lane)).Grow(1)}
+}
+
+// Following is what comes after something and may be nothing. The space before it belongs to
+// it, so nothing takes none.
+func Following(parts ...Element) Element {
+	if len(parts) == 0 {
+		return Element{col(0)}
+	}
+	return Element{col(GapL, bare(parts)...).Padding(float64(GapL), 0, 0, 0).Fluid().NoShrink()}
+}
+
+// GroupInSet is the name of a group of rows in that column, apart from the one before it.
+func GroupInSet(name string) Element {
+	return Element{ends(col(0, caption(name)).Padding(edgeS, 0, 0, 0).Fluid())}
 }
 
 // InSetColumn is a part of that column that is no list. It ends where the rows

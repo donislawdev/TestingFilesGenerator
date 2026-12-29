@@ -415,6 +415,40 @@ var reachableFromTheWindow = []string{
 	"property:zip.entry_size",
 	"property:zip.password",
 
+	// Every preset on the shelf with a box for each of its settings:
+	// TestEveryPresetIsOnTheShelfWithAllItsSettings.
+	"preset:empty-and-minimal",
+	"preset:empty-and-minimal.formats",
+	"preset:filename-handling",
+	"preset:filename-handling.format",
+	"preset:pdf-intake",
+	"preset:pdf-intake.pages",
+	"preset:picture-sizes",
+	"preset:picture-sizes.content",
+	"preset:picture-sizes.format",
+	"preset:picture-sizes.groups",
+	"preset:server-limits",
+	"preset:server-limits.body-limit",
+	"preset:server-limits.file-limit",
+	"preset:server-limits.format",
+	"preset:server-limits.max-files",
+	"preset:server-limits.stack",
+	"preset:size-boundaries",
+	"preset:size-boundaries.format",
+	"preset:size-boundaries.limit",
+	"preset:size-boundaries.spread",
+	"preset:tabular-import",
+	"preset:tabular-import.columns",
+	"preset:tabular-import.rows",
+	"preset:text-encoding",
+	"preset:text-encoding.sample",
+	"preset:upload-validation",
+	"preset:upload-validation.allow",
+	"preset:upload-validation.bulk",
+	"preset:upload-validation.deny",
+	"preset:upload-validation.far-over",
+	"preset:upload-validation.limit",
+
 	// The settings of a part and of the whole run, each in a box whose value
 	// reaches the engine: TestEveryBoxChangesWhatIsMade.
 	"recipe:output.dir",
@@ -446,21 +480,11 @@ var reachableFromTheWindow = []string{
 }
 
 // waitingForTheirScreen is what the window of release 1.0.0 offered and the one
-// built in its place does not offer yet: presets, recipes that build on one, and
+// built in its place does not offer yet: recipes that build on a preset, and
 // tools. No version is released before this list is empty, which
 // TestNoVersionIsReleasedWithoutAScreen holds a tag to, and each entry goes back to the
 // list above with a guard that presses it.
 var waitingForTheirScreen = strings.Fields(`
-	preset:size-boundaries preset:size-boundaries.limit preset:size-boundaries.spread
-	preset:empty-and-minimal preset:empty-and-minimal.formats
-	preset:size-boundaries.format
-	preset:text-encoding preset:text-encoding.sample
-	preset:tabular-import preset:tabular-import.rows preset:tabular-import.columns
-	preset:pdf-intake preset:pdf-intake.pages
-	preset:upload-validation preset:upload-validation.limit preset:upload-validation.allow preset:upload-validation.deny preset:upload-validation.far-over preset:upload-validation.bulk
-	preset:server-limits preset:server-limits.stack preset:server-limits.body-limit preset:server-limits.file-limit preset:server-limits.max-files preset:server-limits.format
-	preset:filename-handling preset:filename-handling.format
-	preset:picture-sizes preset:picture-sizes.groups preset:picture-sizes.content preset:picture-sizes.format
 	recipe:extends
 	recipe:with
 	tool:checksum tool:checksum.algorithm tool:checksum.expected tool:checksum.file

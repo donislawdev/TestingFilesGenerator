@@ -124,10 +124,13 @@ var windowNames = map[string]string{
 	`"parts"`:        partOfTheWindow,
 	`"whole"`:        partOfTheWindow,
 	`"topics"`:       partOfTheWindow,
+	`"all-topics"`:   partOfTheWindow,
 	`"built"`:        partOfTheWindow,
 	`"make"`:         partOfTheWindow,
 	`"stop"`:         partOfTheWindow,
 	`"preview"`:      partOfTheWindow,
+	`"presets"`:      partOfTheWindow,
+	`"preset"`:       partOfTheWindow,
 	`"you-will-get"`: partOfTheWindow,
 	`"system"`:       "what the choice of a theme that follows the system is kept as, never shown",
 

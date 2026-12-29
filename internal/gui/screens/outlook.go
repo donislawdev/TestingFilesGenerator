@@ -68,6 +68,11 @@ func (o *outlook) ask() {
 		o.settled, o.sum, o.look, o.m.wrong = state.Settled{}, state.Sum{}, state.Look{}, state.Wrong{}
 		return
 	}
+	if slow && o.m.app.at != o.m.on.name() {
+		// Nobody looks at it. It is worked out when they come back.
+		o.asked.Forget()
+		return
+	}
 	if !slow {
 		set, refused := work()
 		o.took(set, refused)
@@ -82,6 +87,18 @@ func (o *outlook) ask() {
 		}
 		return func() { o.answered(look, err) }
 	})
+}
+
+// back is the person at the screen again, where something may have changed meanwhile.
+func (o *outlook) back() {
+	if !o.current {
+		o.ask()
+	}
+}
+
+// clear forgets what the settings gave, because they are of something else from now on.
+func (o *outlook) clear() {
+	o.settled, o.sum, o.look = state.Settled{}, state.Sum{}, state.Look{}
 }
 
 // aside settles the settings beside the window. When that is slow the bar hears of it before
@@ -123,6 +140,7 @@ func (o *outlook) took(set state.Settled, refused error) {
 func (o *outlook) answered(look state.Look, refused error) {
 	o.look, o.known, o.refused, o.moved = look, refused == nil, refused, false
 	if o.known {
+		o.sum = look.Sum
 		o.m.on.looked(look)
 	}
 	o.m.judged(refused)
@@ -140,7 +158,7 @@ func (o *outlook) element() kit.Element {
 	case !o.known && len(o.look.Rows) == 0:
 		return kit.SideCard(kit.Title(words.YouWillGet), kit.Hint(words.WillGetWait))
 	}
-	parts := append([]kit.Element{kit.Title(o.title())}, o.earlier()...)
+	parts := append([]kit.Element{kit.Beside(kit.GapS, kit.Title(o.title()).Grow(), o.inFull())}, o.earlier()...)
 	return kit.SideCard(append(parts,
 		kit.Items(listGet, kit.Files, 0, o.rows(), nil),
 		kit.Line(),
@@ -199,15 +217,11 @@ func (o *outlook) title() string {
 func (o *outlook) rows() []kit.Item {
 	var out []kit.Item
 	shown := make([]int64, len(o.look.Of.Targets))
+	said := sizesOf(o.look.Rows)
 	for i, f := range o.look.Rows {
 		t := o.look.PartOf(i)
 		shown[f.Part]++
-		size := text.HumanBytes(f.Bytes)
-		if t.BoundaryLimit > 0 {
-			// Rounded, the three files around a limit are all as large.
-			size = core.ExactBytes(f.Bytes)
-		}
-		out = append(out, kit.Item{Sheet: sheetNamed(f.Name), Title: f.Name, End: size})
+		out = append(out, kit.Item{Sheet: sheetNamed(f.Name), Title: f.Name, End: said(f.Bytes)})
 		if i+1 < len(o.look.Rows) && o.look.Rows[i+1].Part == f.Part {
 			continue
 		}
@@ -216,6 +230,25 @@ func (o *outlook) rows() []kit.Item {
 		}
 	}
 	return out
+}
+
+// sizesOf is how the sizes of these files are written: rounded, and in full where rounded
+// ones would hide a difference, as they do around a limit.
+func sizesOf(rows []state.LookRow) func(bytes int64) string {
+	first, alike := map[string]int64{}, map[string]bool{}
+	for _, f := range rows {
+		short := text.HumanBytes(f.Bytes)
+		if one, there := first[short]; there && one != f.Bytes {
+			alike[short] = true
+		}
+		first[short] = f.Bytes
+	}
+	return func(bytes int64) string {
+		if short := text.HumanBytes(bytes); !alike[short] {
+			return short
+		}
+		return core.ExactBytes(bytes)
+	}
 }
 
 // answer is what a system should do with the files: in one line, or in numbers when
@@ -274,26 +307,28 @@ func (o *outlook) expected() (says, help string) {
 
 // ---- in place of the form
 
-// show opens the files as a table, where they are not on the screen already.
-func (o *outlook) show() {
-	m := o.m
-	if !m.here() || m.listing || m.app.on.Room() >= kit.Usual {
-		return
+// toggle opens the files as a table in place of the form, and leads back to it.
+func (o *outlook) toggle() {
+	if o.m.here() {
+		o.m.listing = !o.m.listing
+		o.m.app.again()
 	}
-	m.listing = true
-	m.app.again()
 }
 
-func (o *outlook) hide() {
-	o.m.listing = false
-	o.m.app.again()
+// inFull is the button for that beside the short list.
+func (o *outlook) inFull() kit.Element {
+	return kit.PictureButton("visibility", kit.Press{Word: words.Preview, Tip: words.TipPreview, Keys: keyPreview, Do: o.toggle})
 }
 
 func (o *outlook) table() kit.Element {
 	bar := o.m.bar.slot.Element()
-	back := kit.Button(kit.Press{Word: words.BackToForm, Icon: "arrow-back", Do: o.hide})
+	back := kit.Button(kit.Press{Word: words.BackToForm, Icon: "arrow-back", Keys: keyPreview, Do: o.toggle})
 	if o.m.wrong.Any() || !o.known {
-		return kit.Workbench(kit.AboveBar(kit.Heading(words.Preview, words.WillGetNot, back), kit.Space()), bar)
+		says := words.WillGetWait
+		if o.m.wrong.Any() {
+			says = words.WillGetNot
+		}
+		return kit.Workbench(kit.AboveBar(kit.Heading(words.Preview, says, back), kit.Space()), bar)
 	}
 	says := words.PreviewBody(int64(len(o.look.Rows)), o.look.Sum.Files)
 	parts := append([]kit.Element{kit.Heading(o.title(), says, back)}, o.earlier()...)

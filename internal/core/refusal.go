@@ -42,6 +42,16 @@ func (r *Refusal) Reworded(name string, w Wording) string {
 // Said is the sentence in parts.
 func (r *Refusal) Said() Said { return r.said }
 
+// SettingOf is the setting an error says it is about, whatever kind of refusal it is, or
+// empty.
+func SettingOf(err error) string {
+	var about interface{ AboutSetting() string }
+	if !errors.As(err, &about) {
+		return ""
+	}
+	return about.AboutSetting()
+}
+
 // AboutSetting is the recipe key this refusal is about, or empty.
 //
 // A refusal about no setting of its own that wraps one about a setting answers

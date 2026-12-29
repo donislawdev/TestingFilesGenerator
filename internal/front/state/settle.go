@@ -23,6 +23,27 @@ type Settled struct {
 	Options engine.Options
 	// Source is the recipe of the set, which is what was judged.
 	Source []byte
+	// Notes is what a person has to know about the settings before the files are made.
+	Notes []Note
+}
+
+// Note is one such thing. Ours says that a value nobody gave stands in for one of the
+// system that is tested, so what the files say about that system may be wrong.
+type Note struct {
+	Says string
+	Ours bool
+}
+
+// Said is those things in two lists: about values that are ours, and the rest.
+func (s Settled) Said() (ours, about []string) {
+	for _, n := range s.Notes {
+		if n.Ours {
+			ours = append(ours, n.Says)
+		} else {
+			about = append(about, n.Says)
+		}
+	}
+	return ours, about
 }
 
 // Maker is who makes the files: the name of the program for the manifest, and how

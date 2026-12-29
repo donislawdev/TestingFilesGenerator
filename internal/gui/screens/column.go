@@ -12,6 +12,7 @@ const (
 	mostParts = 6
 	listParts = "parts"
 	listWhole = "whole"
+	columnSet = "set"
 )
 
 // column is the set on the left of the form, and what holds for all of it.
@@ -32,7 +33,7 @@ func (l *column) element() kit.Element {
 	for i := range rows {
 		rows[i] = l.row(i)
 	}
-	return kit.SetColumn(
+	return kit.SetColumn(columnSet,
 		kit.InSetColumn(kit.Title(words.SetHeading)),
 		kit.Items(listParts, kit.Parts, mostParts, rows, func(at int) {
 			// The list may still show a part that has just been taken out.

@@ -49,7 +49,7 @@ func (c *create) screen() kit.Element {
 	switch {
 	case c.parts.choosing:
 		return c.parts.gallery.screen()
-	case c.instead():
+	case c.listing:
 		return c.outlook.table()
 	}
 	return c.beside(c.column.slot, kit.Scroll(scrollForm, kit.Column(kit.GapL, c.parts.head(), c.form.Element(c.cards())).Wide()))

@@ -1,6 +1,7 @@
 package state
 
 import (
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/page"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 )
 
@@ -46,7 +47,7 @@ func (s ofSet) Forgive(w Wrong, at string) Wrong {
 			continue
 		}
 		if forms[part] == nil {
-			forms[part] = boxesIn(s.Form(part, Wrong{}))
+			forms[part] = boxesOf(page.Fields(s.Form(part, Wrong{})))
 		}
 		if !forms[part][left] {
 			out = out.Without(left)

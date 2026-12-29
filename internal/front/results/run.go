@@ -61,7 +61,9 @@ type Row struct {
 
 // Run is one run and what it left.
 type Run struct {
-	Title  string
+	Title string
+	// From is the screen it was started on.
+	From   string
 	At     time.Time
 	Ending Ending
 	// Err is why it was refused or could not go on.

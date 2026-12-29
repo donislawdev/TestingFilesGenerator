@@ -37,7 +37,7 @@ const (
 	DoesCreate   = "Goes to Create."
 	DoesResults  = "Goes to Results."
 	DoesMake     = "Creates the files."
-	DoesPreview  = "Lists the files that would be created, in a window too small to show them beside the settings."
+	DoesPreview  = "Shows the files that would be created in a table, with what your system should do with each of them and why. Press it again to go back."
 	DoesCopy     = "Copies the command that creates the same files."
 	DoesStop     = "Stops the run that is going. When a question or a drop-down list is open, it closes that instead."
 	DoesCollapse = "Collapses the sidebar to its pictures, or gives it its names back."

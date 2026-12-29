@@ -48,6 +48,7 @@ type ID string
 const (
 	First    ID = "first"
 	Create   ID = "create"
+	Presets  ID = "presets"
 	Results  ID = "results"
 	Tests    ID = "tests"
 	Settings ID = "settings"
@@ -68,6 +69,7 @@ func Topics(keys []Meaning) []Topic {
 	return []Topic{
 		{ID: First, Name: "First steps", Note: "From a format to a test", Page: Website + "/docs/desktop-app/", Parts: firstSteps()},
 		{ID: Create, Name: "Creating files", Note: "Sizes, damage, sets", Page: Website + "/docs/format-settings/", Parts: creating()},
+		{ID: Presets, Name: words.PlacePresets, Note: "Sets that are ready", Page: Website + "/presets/", Parts: readymade()},
 		{ID: Results, Name: words.PlaceResults, Note: "What each answer means", Page: Website + "/docs/manifest/", Parts: reading()},
 		{ID: Tests, Name: "Files in your tests", Note: "Commands, pytest, npm", Page: Website + "/docs/test-frameworks/", Parts: testing()},
 		{ID: Settings, Name: words.PlaceSettings, Note: "Look, memory, assistants", Page: Website + "/docs/desktop-app/", Parts: settling()},
@@ -109,6 +111,20 @@ func creating() []Part {
 			{words.ReplaceLast, "The files of the last run are deleted first, and the new ones take their place. If one of them was changed since, nothing is deleted or created."},
 		}},
 		{Title: words.Favorites, Says: []string{"Press the star on a format to add it to " + words.Favorites + ". They stay there after you close the window."}},
+	}
+}
+
+func readymade() []Part {
+	return []Part{
+		{Title: "What a preset is", Says: []string{
+			"A set of files somebody has already thought through, for one question about your system, such as whether an upload form keeps to its limit.",
+			"Each file comes with the answer your system should give, the same as for files you put together yourself.",
+		}},
+		{Title: "Use one", Steps: []string{
+			"Open " + words.PlacePresets + " and pick a set. The question under its name says what it checks.",
+			"Under " + words.FitTitle + " put in the limits of your own system. A box you leave alone keeps an example value, and the window tells you when that matters.",
+			"Press the button at the bottom, then give the files to your system and compare what it does with " + words.PlaceResults + ".",
+		}},
 	}
 }
 

@@ -157,6 +157,9 @@ var letters = map[string]bool{
 	"rle": true, "utc": true, "web": true, "xml": true, "zstd": false,
 }
 
+// spelled are names of their own, written as their owners write them.
+var spelled = map[string]string{"aspnet": "ASP.NET", "nginx": "nginx", "php": "PHP"}
+
 // Choice is a value of a list as a control shows it: a word starts with a
 // capital, an abbreviation is all capitals, and a token somebody may look up or
 // type elsewhere, such as utf-8 or aes-256, stays as it is.
@@ -169,6 +172,8 @@ func Choice(said string) string {
 		return said
 	case letters[said]:
 		return strings.ToUpper(said)
+	case spelled[said] != "":
+		return spelled[said]
 	}
 	return first(said, unicode.ToUpper)
 }
@@ -218,7 +223,7 @@ const (
 	ExpectedOther    = "The answer for each file is saved beside the files, in a list called the manifest, and your test can read it from there. In Results you see it for every file, with the reason."
 
 	Preview     = "Preview"
-	TipPreview  = "Lists the files that would be created. Nothing is written yet."
+	TipPreview  = "Shows the files in a table, with what your system should do with each of them and why. Nothing is written yet."
 	BackToForm  = "Back to the settings"
 	Create      = "Create files"
 	TipCreateIt = "Writes the files, and beside them a list that says what your system should do with each."

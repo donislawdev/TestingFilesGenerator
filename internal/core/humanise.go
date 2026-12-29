@@ -33,12 +33,13 @@ func HumanBytesIn(n int64, decimalMark string) string {
 		// exactly why this is easy to get wrong and leave wrong.
 		return ExactBytes(n)
 	}
-	div, exp := int64(unit), 0
-	for n/div >= unit && exp < 3 {
-		div *= unit
+	in, exp := float64(n)/unit, 0
+	// 1023.95 and more would be written as 1024.0, which is one of the next unit.
+	for in >= unit-0.05 && exp < 3 {
+		in /= unit
 		exp++
 	}
-	return strings.Replace(fmt.Sprintf("%.1f %cB", float64(n)/float64(div), "KMGT"[exp]), ".", decimalMark, 1)
+	return strings.Replace(fmt.Sprintf("%.1f %cB", in, "KMGT"[exp]), ".", decimalMark, 1)
 }
 
 // ExactBytes writes a count out in full, grouped in threes, with its unit.

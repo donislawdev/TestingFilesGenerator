@@ -18,9 +18,10 @@ type help struct {
 }
 
 const (
-	listTopics = "topics"
-	scrollHelp = "help"
-	listBuilt  = "built"
+	listTopics   = "topics"
+	columnTopics = "all-topics"
+	scrollHelp   = "help"
+	listBuilt    = "built"
 )
 
 // open shows the topic of the screen a person is on.
@@ -62,12 +63,12 @@ func (h *help) screen() kit.Element {
 	}
 	more := kit.Button(kit.Press{Word: words.ReadMore, Icon: "open-in-new", Tip: words.TipReadMore(open.Page), Do: h.opens(open.Page)})
 	return kit.Screen(kit.Heading(words.HelpTitle, words.HelpBody, more), kit.BesideList(
-		kit.SetColumn(kit.Items(listTopics, kit.Marks, len(rows), rows, func(at int) { h.show(topics[at].ID) })).Narrow(), h.page(open)))
+		kit.SetColumn(columnTopics, kit.Items(listTopics, kit.Marks, len(rows), rows, func(at int) { h.show(topics[at].ID) })).Narrow(), h.page(open)))
 }
 
 // pictures are the marks of the topics.
 var pictures = map[guide.ID]string{
-	guide.First: "formats/play", guide.Create: iconMake, guide.Results: "history", guide.Tests: "formats/terminal",
+	guide.First: "formats/play", guide.Create: iconMake, guide.Presets: "grid", guide.Results: "history", guide.Tests: "formats/terminal",
 	guide.Settings: "settings", guide.Keyboard: "keyboard", guide.About: "info", guide.Licences: "heart",
 }
 

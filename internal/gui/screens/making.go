@@ -19,8 +19,8 @@ type making struct {
 	bar     *bar
 	// wrong is what is wrong with the settings and shown to be.
 	wrong state.Wrong
-	// listing says that the files stand in place of the form, where the window has no
-	// room for them beside it.
+	// listing says that the files stand in place of the form, each with all there is to
+	// know about it.
 	listing bool
 }
 
@@ -46,14 +46,11 @@ func newMaking(a *App, of state.Source, on former) *making {
 }
 
 func (m *making) start()   { m.bar.start() }
-func (m *making) preview() { m.outlook.show() }
+func (m *making) preview() { m.outlook.toggle() }
 func (m *making) copy()    { m.bar.copy() }
 
 // here says that the person looks at the form, so a press means what is on it.
 func (m *making) here() bool { return m.app.at == m.on.name() && m.on.ready() }
-
-// instead says that the files stand in place of the form now.
-func (m *making) instead() bool { return m.listing && m.app.on.Room() < kit.Usual }
 
 // beside is a screen with a form: what stands on the left of it, the form, and what it
 // will give where there is room for that.

@@ -77,7 +77,7 @@ func New(folder string, remembered ownfile.File) *App {
 	if chosen := a.keep.Now().Folder; chosen != "" {
 		folder = chosen
 	}
-	a.places = places{create: newCreate(a, state.NewSet(folder)), found: newFound(a), help: &help{app: a}, settings: newSettings(a)}
+	a.places = places{create: newCreate(a, state.NewSet(folder)), presets: newPresets(a, state.NewReadymade(folder)), found: newFound(a), help: &help{app: a}, settings: newSettings(a)}
 	a.all = a.named()
 	a.side = newSidebar(a)
 	a.side.fit()

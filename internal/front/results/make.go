@@ -14,8 +14,9 @@ import (
 )
 
 // Make is the work of making the files of a set. It hands back a *Run, whatever
-// happened, so nothing that ended ever ends in silence.
-func Make(title string, set state.Settled) jobs.Work {
+// happened, so nothing that ended ever ends in silence. from is the screen it was started
+// on, by the name its surface has for it.
+func Make(title, from string, set state.Settled) jobs.Work {
 	return func(ctx context.Context, say func(jobs.Progress)) any {
 		opt := set.Options
 		opt.OnPlanned = func(done, total int) { say(jobs.Progress{Planned: done, ToPlan: total}) }
@@ -23,7 +24,7 @@ func Make(title string, set state.Settled) jobs.Work {
 		opt.OnReplacing = func(checked, removed, total int) {
 			say(jobs.Progress{Checked: checked, Removed: removed, ToRemove: total})
 		}
-		run := &Run{Title: title, At: time.Now(), Folder: opt.OutDir, Asked: state.SumOf(set.Targets).Files}
+		run := &Run{Title: title, From: from, At: time.Now(), Folder: opt.OutDir, Asked: state.SumOf(set.Targets).Files}
 		run.limits = limitsOf(set.Targets)
 		planned, err := engine.PlanContext(ctx, set.Copies(), opt)
 		if err != nil {

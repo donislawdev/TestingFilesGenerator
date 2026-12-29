@@ -21,8 +21,9 @@ type sidebar struct {
 func newSidebar(a *App) *sidebar {
 	return &sidebar{a, kit.Rail{Logo: kit.Logo(icon.PNG), Here: func() string { return a.at }, Busy: a.work.busy,
 		Upper: []kit.Place{
-			{Icon: iconMake, Name: words.PlaceCreate, Tip: words.TipCreate, Keys: "Ctrl+1", Go: a.goTo(words.PlaceCreate)},
-			{Icon: "history", Name: words.PlaceResults, Tip: words.TipResults, Keys: "Ctrl+2", Go: a.goTo(words.PlaceResults)},
+			{Icon: iconMake, Name: words.PlaceCreate, Tip: words.TipCreate, Keys: keyToCreate, Go: a.goTo(words.PlaceCreate)},
+			{Icon: "grid", Name: words.PlacePresets, Tip: words.TipPresets, Keys: keyToPresets, Go: a.presets.open},
+			{Icon: "history", Name: words.PlaceResults, Tip: words.TipResults, Keys: keyToResults, Go: a.goTo(words.PlaceResults)},
 		},
 		Lower: []kit.Place{
 			{Icon: "settings", Name: words.PlaceSettings, Tip: words.TipSettings, Keys: words.KeySettings, Go: a.settings.open},

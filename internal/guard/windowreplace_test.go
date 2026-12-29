@@ -165,7 +165,7 @@ func TestTheListKnowsWhatAStoppedReplacementDeleted(t *testing.T) {
 	}
 	ctx, stop := context.WithCancel(t.Context())
 	defer stop()
-	run := results.Make("two", settled)(ctx, func(p jobs.Progress) {
+	run := results.Make("two", "", settled)(ctx, func(p jobs.Progress) {
 		if p.Removed == 1 {
 			stop()
 		}

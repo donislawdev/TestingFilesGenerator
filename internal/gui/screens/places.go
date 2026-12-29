@@ -28,17 +28,18 @@ func (quiet) copy()    { /* nor a command that would make it */ }
 // places are the screens there are.
 type places struct {
 	create   *create
+	presets  *presets
 	found    *found
 	help     *help
 	settings *settings
 }
 
 func (p places) named() map[string]place {
-	return map[string]place{words.PlaceCreate: p.create, words.PlaceResults: p.found, words.PlaceHelp: p.help, words.PlaceSettings: p.settings}
+	return map[string]place{words.PlaceCreate: p.create, words.PlacePresets: p.presets, words.PlaceResults: p.found, words.PlaceHelp: p.help, words.PlaceSettings: p.settings}
 }
 
 // makers are the screens files are made on.
-func (p places) makers() []*making { return []*making{p.create.making} }
+func (p places) makers() []*making { return []*making{p.create.making, p.presets.making} }
 
 // open is the screen the person is at.
 func (a *App) open() place { return a.all[a.at] }
@@ -47,6 +48,11 @@ func (a *App) open() place { return a.all[a.at] }
 // there is in the state behind it.
 func (a *App) Go(place string) {
 	a.at = place
+	for _, m := range a.makers() {
+		if m.on.name() == place {
+			m.outlook.back()
+		}
+	}
 	a.here.Swap()
 	a.settle()
 }
@@ -61,8 +67,9 @@ func (a *App) again() { a.here.Fill() }
 func (a *App) Keys() []Key {
 	all := []Key{
 		{words.KeyHelp, words.DoesHelp, a.help.toggle},
-		{"Ctrl+1", words.DoesCreate, a.goTo(words.PlaceCreate)},
-		{"Ctrl+2", words.DoesResults, a.goTo(words.PlaceResults)},
+		{keyToCreate, words.DoesCreate, a.goTo(words.PlaceCreate)},
+		{keyToPresets, words.DoesPresets, a.presets.open},
+		{keyToResults, words.DoesResults, a.goTo(words.PlaceResults)},
 		{words.KeySettings, words.DoesSettings, a.settings.open},
 		{words.KeyCollapse, words.DoesCollapse, a.side.collapse},
 		{keyCreate, words.DoesMake, func() { a.open().start() }},
@@ -91,6 +98,10 @@ type Key struct {
 }
 
 const (
+	keyToCreate  = "Ctrl+1"
+	keyToPresets = "Ctrl+2"
+	keyToResults = "Ctrl+4"
+
 	keyCreate  = "Ctrl+Enter"
 	keyPreview = "Ctrl+P"
 	keyCopy    = "Ctrl+Shift+C"

@@ -85,7 +85,7 @@ func TestARunStoppedInsideItsFirstFileLeavesNothing(t *testing.T) {
 	ctx, stop := context.WithCancel(context.Background())
 	defer stop()
 	wrote := false
-	outcome := results.Make("stopped", settled)(ctx, func(p jobs.Progress) {
+	outcome := results.Make("stopped", "", settled)(ctx, func(p jobs.Progress) {
 		if p.Writes() {
 			wrote = true
 			stop()

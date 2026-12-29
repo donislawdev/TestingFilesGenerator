@@ -51,6 +51,11 @@ because it turns other people's test suites red.
   memory it did, draws without a graphics card and needs no extra files for
   that, so `--software-gl` is no longer needed and does nothing. On Linux it
   needs GTK 4.12 or newer, on a Mac macOS 13 or newer.
+- **Presets show what you will get.** Choose a ready set of files on the left,
+  set it to your system, and see every file with its size and the answer your
+  system should give before anything is written. What the preset assumed because
+  you did not say is in a box of its own. The copied command now names the
+  preset and only the values you changed.
 - **Commands start faster.** The program used to prepare every format each time
   it started, even to print its version. Now it prepares a format when you use
   it, and a command starts in about a fifth less time. The files it makes are
@@ -62,6 +67,11 @@ because it turns other people's test suites red.
   folder held a made file such as `report.txt` and your own `Report.txt`, the
   made one could be left behind with a message that the two are one file. On a
   system that keeps such names apart, only the made one is deleted now.
+- **A size just below the next unit is written in that unit.** A file one byte
+  short of 1 MB was shown as 1024.0 KB beside another of 1.0 MB. The exact
+  number of bytes was right all along.
+- **The preset `text-encoding` says why it leaves two files out in plain
+  words.** The sentence held a `{setting}` nobody had filled in.
 
 ## [1.0.0] - 2026-12-25
 

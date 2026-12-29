@@ -337,10 +337,18 @@ func refusedOutright(desc format.Descriptor, props map[string]string) core.Said 
 	r.Bytes = format.SmallestRemembered(desc, r)
 	_, err := desc.Plan(r)
 	var bad *format.PropertyValueError
-	if errors.As(err, &bad) {
-		return bad.Reason
+	if !errors.As(err, &bad) {
+		return core.Said{}
 	}
-	return core.Said{}
+	// The reason alone where the format declares one. What the refusal says to change
+	// is a setting this preset chose, and nobody can change it.
+	value := func(name string) string { return props[name] }
+	for _, r := range desc.Requirements() {
+		if r.Refusal(desc.ID, desc.Properties, value) != nil {
+			return r.Because
+		}
+	}
+	return bad.Reason
 }
 
 // evenEnough refuses a size no file of this set could have.

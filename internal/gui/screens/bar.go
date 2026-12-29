@@ -60,12 +60,21 @@ func (b *bar) element() kit.Element {
 func (b *bar) ready() kit.Element {
 	m := b.m
 	sum := m.outlook.sum
+	if sum.Files == 0 {
+		return kit.Bar(kit.Told(words.WillGetWait, b.leads(words.GoTo)), b.makeThem(kit.Main))
+	}
 	what, total := words.Files(sum.Files), sum.Total()
 	listed := m.app.on.Room() >= kit.Usual || m.listing
 	if !listed {
 		// The bar of a small window holds the answer too, which the list says in
 		// a larger one.
 		total = sum.Rounded()
+	}
+	if !sum.Counted() {
+		total = ""
+		if m.outlook.known {
+			total = words.TotalLater
+		}
 	}
 	if total != "" {
 		what += ", " + total
@@ -87,7 +96,7 @@ func (b *bar) ready() kit.Element {
 	// Where the files are on the screen already, a button that shows them says
 	// nothing new.
 	if !listed {
-		parts = append(parts, b.button(kit.Press{Word: words.Preview, Icon: "visibility", Tip: words.TipPreview, Keys: keyPreview, Do: m.outlook.show}))
+		parts = append(parts, b.button(kit.Press{Word: words.Preview, Icon: "visibility", Tip: words.TipPreview, Keys: keyPreview, Do: m.outlook.toggle}))
 	}
 	return kit.Bar(append(parts, b.makeThem(kit.Main))...)
 }
@@ -126,7 +135,10 @@ func (b *bar) button(p kit.Press) kit.Element {
 
 func (b *bar) makeThem(rank kit.Rank) kit.Element {
 	word, tip, picture := words.CreateMany(b.m.outlook.files()), words.TipCreateIt, iconMake
-	if b.m.outlook.replaces() {
+	switch {
+	case b.m.outlook.files() == 0:
+		word = words.Create
+	case b.m.outlook.replaces():
 		word, tip, picture = words.ReplaceWith(b.m.outlook.files()), words.TipReplace, "view-refresh"
 	}
 	return b.button(kit.Press{Name: buttonMake, Word: word, Icon: picture, Rank: rank, Tip: tip, Keys: keyCreate, Do: b.start})
@@ -154,7 +166,7 @@ func (b *bar) start() {
 	}
 	title := m.of.RunTitle()
 	b.last = nil
-	b.mine = m.app.work.Add(title, results.Make(title, m.outlook.settled))
+	b.mine = m.app.work.Add(title, results.Make(title, m.on.name(), m.outlook.settled))
 	b.slot.Fill()
 }
 
@@ -223,11 +235,14 @@ func (b *bar) far() kit.Element {
 func (b *bar) running(now *jobs.Job) kit.Element {
 	parts := []kit.Element{b.going.Element().Share(), b.m.app.work.button(now)}
 	if !b.m.wrong.Any() {
-		tip := words.TipCreateNext
+		word, tip := words.CreateNext(b.m.outlook.files()), words.TipCreateNext
+		if b.m.outlook.files() == 0 {
+			word = words.QueueThem
+		}
 		if b.m.outlook.settled.Options.ReplaceLast {
 			tip = words.TipReplaceNext
 		}
-		parts = append(parts, b.button(kit.Press{Name: buttonMake, Word: words.CreateNext(b.m.outlook.files()), Icon: iconMake, Tip: tip, Keys: keyCreate, Do: b.start}))
+		parts = append(parts, b.button(kit.Press{Name: buttonMake, Word: word, Icon: iconMake, Tip: tip, Keys: keyCreate, Do: b.start}))
 	}
 	return kit.Bar(parts...)
 }
