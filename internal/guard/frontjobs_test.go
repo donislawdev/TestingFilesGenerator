@@ -3,8 +3,10 @@ package guard
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -45,11 +47,24 @@ func (l *loop) until(what string, holds func() bool) {
 	}
 }
 
+// together counts how much of something goes on at once.
+type together struct{ now, most atomic.Int32 }
+
+func (c *together) begins() { c.most.Store(max(c.most.Load(), c.now.Add(1))) }
+func (c *together) ends()   { c.now.Add(-1) }
+
 // TestJobsRunOneAtATimeAndInOrder asks the queue for five jobs, takes one back
 // while it waits and stops one while it runs.
 func TestJobsRunOneAtATimeAndInOrder(t *testing.T) {
+	// The canary: two at once have to be seen, or one at a time says nothing.
+	var two together
+	two.begins()
+	two.begins()
+	if two.most.Load() != 2 {
+		t.Fatal("two jobs at once are not seen, so this cannot tell")
+	}
 	l := newLoop(t)
-	var atOnce, most atomic.Int32
+	var running together
 	var order []string
 	queue := jobs.New(l.post, func(j *jobs.Job) {
 		if j.State == jobs.Ended {
@@ -62,8 +77,8 @@ func TestJobsRunOneAtATimeAndInOrder(t *testing.T) {
 		gate[title] = make(chan struct{})
 		open := gate[title]
 		return queue.Add(title, func(ctx context.Context, say func(jobs.Progress)) any {
-			most.Store(max(most.Load(), atOnce.Add(1)))
-			defer atOnce.Add(-1)
+			running.begins()
+			defer running.ends()
 			say(jobs.Progress{Progress: engine.Progress{FilesDone: 1, FilesTotal: 2}})
 			select {
 			case <-open:
@@ -104,38 +119,52 @@ func TestJobsRunOneAtATimeAndInOrder(t *testing.T) {
 	if got := strings.Join(order, " "); got != "first third fourth" {
 		t.Errorf("the jobs ended in the order %q", got)
 	}
-	if most.Load() != 1 {
-		t.Errorf("%d jobs ran at once", most.Load())
+	if running.most.Load() != 1 {
+		t.Errorf("%d jobs ran at once", running.most.Load())
 	}
 }
 
-// TestOnlyTheNewestQuestionIsAnswered asks twenty questions as fast as somebody
-// types, each slow and deaf to being dropped for a while.
+// TestOnlyTheNewestQuestionIsAnswered asks one question that is slow and deaf to
+// being dropped, then nineteen more while it is still being worked on.
 func TestOnlyTheNewestQuestionIsAnswered(t *testing.T) {
+	const last = 20
+	// The canary: an answer to a question that was dropped has to be named.
+	if onlyTheLast([]int{1, last}, last) == "" {
+		t.Fatal("an answer nobody waits for passes, so this cannot tell")
+	}
 	l := newLoop(t)
-	var atOnce, most, asked atomic.Int32
+	var working together
 	latest := jobs.NewLatest(l.post, time.Millisecond)
-	answered, last := []int{}, 20
-	for i := 1; i <= last; i++ {
+	var answered []int
+	begun, letGo := make(chan struct{}), make(chan struct{})
+	ask := func(i int, work func()) {
 		latest.Ask(func(context.Context) func() {
-			asked.Add(1)
-			most.Store(max(most.Load(), atOnce.Add(1)))
-			time.Sleep(5 * time.Millisecond)
-			atOnce.Add(-1)
+			working.begins()
+			defer working.ends()
+			work()
 			return func() { answered = append(answered, i) }
 		})
-		time.Sleep(2 * time.Millisecond)
 	}
-	l.until("the last question to be answered", func() bool { return len(answered) > 0 && answered[len(answered)-1] == last })
-	if len(answered) != 1 {
-		t.Errorf("questions %v were answered and only the last one was still asked", answered)
+	ask(1, func() { close(begun); <-letGo })
+	<-begun
+	for i := 2; i <= last; i++ {
+		ask(i, func() { /* answered at once */ })
 	}
-	if asked.Load() < 2 {
-		t.Fatal("no question before the last was ever begun, so nothing here had to be dropped")
+	close(letGo)
+	l.until("the last question to be answered", func() bool { return slices.Contains(answered, last) })
+	if said := onlyTheLast(answered, last); said != "" {
+		t.Error(said)
 	}
-	if most.Load() != 1 {
-		t.Errorf("%d questions were worked on at once", most.Load())
+	if working.most.Load() != 1 {
+		t.Errorf("%d questions were worked on at once", working.most.Load())
 	}
+}
+
+func onlyTheLast(answered []int, last int) string {
+	if len(answered) == 1 && answered[0] == last {
+		return ""
+	}
+	return fmt.Sprintf("questions %v were answered and only %d was still asked", answered, last)
 }
 
 // TestARunLeavesWhatItsListSays makes real files and holds the disk, the list and
@@ -149,7 +178,7 @@ func TestARunLeavesWhatItsListSays(t *testing.T) {
 	set.Put(core.TargetAddress(1, core.KeyDamage), "zero-head")
 	set.Put(core.TargetAddress(2, recipe.KeyCount), "4")
 	set.Put(core.TargetAddress(2, recipe.KeySize), "20 KB")
-	settled, err := set.Settle()
+	settled, err := set.Settle(maker)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -203,19 +232,13 @@ func TestARunLeavesWhatItsListSays(t *testing.T) {
 	if notOnTheDisk(first) == "" {
 		t.Fatal("a file that is gone was not missed")
 	}
-	other, err := os.ReadFile(second.Manifest)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(first.Manifest, append(other, '\n'), 0o600); err != nil {
-		t.Fatal(err)
-	}
+	otherwise(t, first.Manifest)
 	if _, err := first.Read(context.Background()); !errors.Is(err, results.ErrReplaced) {
 		t.Errorf("the manifest of another run was read as this one's: %v", err)
 	}
 }
 
-// TestAStoppedRunLeavesWholeFilesAndSaysWhich presses Stop as soon as a file is
+// TestAStoppedRunLeavesWholeFilesAndSaysWhich stops a run as soon as a file is
 // written, and asks the disk for anything that is not whole.
 func TestAStoppedRunLeavesWholeFilesAndSaysWhich(t *testing.T) {
 	folder := t.TempDir()
@@ -223,18 +246,25 @@ func TestAStoppedRunLeavesWholeFilesAndSaysWhich(t *testing.T) {
 	set.Add("txt")
 	set.Put(core.TargetAddress(1, recipe.KeyCount), "400")
 	set.Put(core.TargetAddress(1, recipe.KeySize), "256 KB")
-	settled, err := set.Settle()
+	settled, err := set.Settle(maker)
 	if err != nil {
 		t.Fatal(err)
 	}
 	l := newLoop(t)
-	var queue *jobs.Queue
-	queue = jobs.New(l.post, func(j *jobs.Job) {
-		if j.State == jobs.Running && j.Progress.FilesDone > 0 {
-			queue.Stop(j)
-		}
+	// Stopped from inside the run, by the first file it speaks of. A press in the
+	// queue waits for progress that is thinned out, and by then a fast disk may
+	// hold all of them.
+	made := results.Make("stopped", settled)
+	job := jobs.New(l.post, func(*jobs.Job) {}).Add("stopped", func(ctx context.Context, say func(jobs.Progress)) any {
+		ctx, stop := context.WithCancel(ctx)
+		defer stop()
+		return made(ctx, func(p jobs.Progress) {
+			if p.FilesDone > 0 {
+				stop()
+			}
+			say(p)
+		})
 	})
-	job := queue.Add("stopped", results.Make("stopped", settled))
 	l.until("the run to stop", func() bool { return job.State == jobs.Ended })
 	run := job.Outcome.(*results.Run)
 	if run.Ending != results.Stopped || run.Made == 0 || run.Made >= 400 {
@@ -258,7 +288,7 @@ func TestARefusedRunMakesNothingAndSaysWhy(t *testing.T) {
 	set := state.NewSet(folder)
 	set.Add("pdf")
 	set.Put(core.TargetAddress(1, recipe.KeySize), "1 B")
-	settled, err := set.Settle()
+	settled, err := set.Settle(maker)
 	if err != nil {
 		t.Fatal(err)
 	}

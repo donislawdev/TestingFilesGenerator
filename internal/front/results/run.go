@@ -10,11 +10,12 @@ package results
 import (
 	"context"
 	"errors"
-	"os"
+	"io"
 	"path/filepath"
 	"strings"
 	"time"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/audit"
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
@@ -95,22 +96,9 @@ type Tally struct {
 // was not.
 type Record struct {
 	Manifest, Instructions string
-	saved                  stamp
-}
-
-// stamp tells the manifest a run saved from one that came after it under the same
-// name. The id a manifest holds follows from the seed, so two runs can share it.
-type stamp struct {
-	size int64
-	at   time.Time
-}
-
-func stampOf(path string) (stamp, error) {
-	info, err := os.Stat(path)
-	if err != nil {
-		return stamp{}, err
-	}
-	return stamp{size: info.Size(), at: info.ModTime()}, nil
+	// ownManifest and ownInstructions are both as the run wrote them. The folder may
+	// hold those of a later run by now, or somebody may have written into them.
+	ownManifest, ownInstructions audit.OwnFile
 }
 
 // list is the files of a run while they are held.
@@ -171,16 +159,23 @@ func (l *list) add(f manifest.File, limits map[string]int64) {
 // Read is the files of a run again, from the manifest it saved. It reads a disk,
 // so it runs beside a screen, and History.Hold puts what it read into the run.
 func (r *Run) Read(ctx context.Context) (Files, error) {
-	now, err := stampOf(r.Manifest)
-	if err != nil {
-		return Files{}, err
-	}
-	if now != r.saved {
-		return Files{}, ErrReplaced
-	}
 	var l list
-	_, err = manifest.Each(ctx, r.Manifest, func(f manifest.File) { l.add(f, r.limits) })
-	return Files{l}, err
+	err := r.ownManifest.Read(ctx, func(opened io.Reader) error {
+		_, err := manifest.EachIn(ctx, opened, r.Manifest, func(f manifest.File) { l.add(f, r.limits) })
+		return err
+	})
+	if err != nil {
+		return Files{}, replaced(err)
+	}
+	return Files{l}, nil
+}
+
+// replaced is a manifest that changed, in the words of a list of runs.
+func replaced(err error) error {
+	if errors.Is(err, audit.ErrChanged) {
+		return ErrReplaced
+	}
+	return err
 }
 
 // Files is what Read found.
@@ -246,6 +241,8 @@ func Because(name string, bytes int64, from Origin) string {
 		return words.WhyHolds(catalog.Of(from.Format).Upper())
 	case from.Outcome == manifest.OutcomeAccept:
 		return words.WhyCorrect
+	case from.Outcome == manifest.OutcomeReject || from.Outcome == manifest.OutcomeSanitize:
+		return words.WhyChosen
 	}
 	return words.WhyNoAnswer
 }

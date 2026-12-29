@@ -1,12 +1,15 @@
 package guard
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
+	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
@@ -33,7 +36,7 @@ func textsAndPictures(t *testing.T, folder string) *state.Set {
 // one that already holds such files, where every name gets a number.
 func TestTheListBeforeARunNamesTheFilesItWrites(t *testing.T) {
 	set := textsAndPictures(t, t.TempDir())
-	settled, err := set.Settle()
+	settled, err := set.Settle(maker)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +81,7 @@ func TestPlanningSaysHowFarItIs(t *testing.T) {
 	set.Add("txt")
 	set.Put(core.TargetAddress(1, recipe.KeyCount), fmt.Sprint(files))
 	set.Put(core.TargetAddress(1, recipe.KeySize), "1 KB")
-	settled, err := set.Settle()
+	settled, err := set.Settle(maker)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -94,12 +97,14 @@ func TestPlanningSaysHowFarItIs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(planned) != files || len(said) < 2 || said[len(said)-1] != files {
-		t.Fatalf("%d files were planned and the plan spoke %d times: %v", len(planned), len(said), said)
+	if wrong := saidBadly(said, files); wrong != "" || len(planned) != files {
+		t.Fatalf("%d files were planned: %s", len(planned), wrong)
 	}
-	for i := 1; i < len(said); i++ {
-		if said[i] <= said[i-1] {
-			t.Errorf("after %d files the plan said %d", said[i-1], said[i])
+	// The canaries: a plan that says nothing, one that goes back and one that stops
+	// short of the end.
+	for _, bad := range [][]int{nil, {files}, {1000, 900, files}, {1000, files - 1}} {
+		if saidBadly(bad, files) == "" {
+			t.Errorf("a plan that says %v passes for one that says how far it is", bad)
 		}
 	}
 	// A surface shows it as a share, and the writing after it as another one.
@@ -109,12 +114,129 @@ func TestPlanningSaysHowFarItIs(t *testing.T) {
 	}
 }
 
+// saidBadly is what is wrong with the numbers a plan of so many files said.
+func saidBadly(said []int, files int) string {
+	if len(said) < 2 || said[len(said)-1] != files {
+		return fmt.Sprintf("the plan of %d files spoke %d times and ended at %v", files, len(said), said)
+	}
+	for i := 1; i < len(said); i++ {
+		if said[i] <= said[i-1] {
+			return fmt.Sprintf("after %d files the plan said %d", said[i-1], said[i])
+		}
+	}
+	return ""
+}
+
+// otherwise writes something else into a file of the same length, and gives it
+// back the time it had, so only what it holds tells that it changed.
+func otherwise(t *testing.T, path string) {
+	t.Helper()
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	held, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A digit of a name or a sum. Anything else might end the document too early.
+	at := bytes.LastIndexAny(held, "0123456789")
+	held[at] = '0' + (held[at]-'0'+1)%10
+	writeOrFail(t, path, held)
+	if err := os.Chtimes(path, info.ModTime(), info.ModTime()); err != nil {
+		t.Fatal(err)
+	}
+	now, err := os.Stat(path)
+	if err != nil || now.Size() != info.Size() || !now.ModTime().Equal(info.ModTime()) {
+		t.Fatalf("%s is not changed the way this needs: %v", filepath.Base(path), err)
+	}
+}
+
+// TestTheListBeforeARunSeesEveryNameOfTheRun puts one file into the folder whose
+// name the run gives to its thirteenth file. The list shows twelve, and still has
+// to carry the number the run will take.
+func TestTheListBeforeARunSeesEveryNameOfTheRun(t *testing.T) {
+	folder := t.TempDir()
+	set := state.NewSet(folder)
+	set.Add("txt")
+	set.Put(core.TargetAddress(1, recipe.KeyCount), "20")
+	set.Put(core.TargetAddress(1, recipe.KeySize), "1 KB")
+	settled, err := set.Settle(maker)
+	if err != nil {
+		t.Fatal(err)
+	}
+	look := func() state.Look {
+		look, err := settled.Look(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return look
+	}
+	// The canary: with nothing there the list has no number, and it ends before the
+	// name that will be taken.
+	before := look()
+	if before.Number != 1 || len(before.Rows) >= 13 {
+		t.Fatalf("in an empty folder the list has %d files and the number %d", len(before.Rows), before.Number)
+	}
+	writeOrFail(t, filepath.Join(folder, "txt_0013.txt"), []byte("written by a person"))
+	after := look()
+	run := ranToItsEnd(t, "beside it", settled, results.Whole)
+	if after.Number != 2 || after.Rows[0].Name != run.Row(0).Name {
+		t.Errorf("the list says number %d and %s, and the run made %s", after.Number, after.Rows[0].Name, run.Row(0).Name)
+	}
+}
+
+// TestTheListBeforeARunTakesALinkForAFile gives a link that points at nothing the
+// name of the first file. The run will not write over it, so the list may not
+// show that name: in a folder that can be read, and in one that only answers
+// about a name at a time.
+func TestTheListBeforeARunTakesALinkForAFile(t *testing.T) {
+	folder := t.TempDir()
+	settled, err := textsAndPictures(t, folder).Settle(maker)
+	if err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(folder, "txt_0001.txt")
+	plantLink(t, filepath.Join(folder, "nowhere"), link)
+	if _, err := os.Stat(link); err == nil {
+		t.Fatal("the link leads somewhere, so this is not what it asks about")
+	}
+	number := func() int {
+		// A folder that answers nothing must not keep the search going for good.
+		ctx, stop := context.WithTimeout(context.Background(), 20*time.Second)
+		defer stop()
+		look, err := settled.Look(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return look.Number
+	}
+	if n := number(); n != 2 {
+		t.Errorf("the first name is a link and the list carries the number %d", n)
+	}
+	if runtime.GOOS == "windows" {
+		return
+	}
+	t.Cleanup(func() { _ = os.Chmod(folder, 0o755) })
+	for mode, want := range map[os.FileMode]int{0o300: 2, 0: 1} {
+		if err := os.Chmod(folder, mode); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := os.ReadDir(folder); err == nil {
+			t.Skip("this process lists a folder nobody may read, so the other way of asking cannot be reached")
+		}
+		if n := number(); n != want {
+			t.Errorf("in a folder with the permissions %v the list carries the number %d and not %d", mode, n, want)
+		}
+	}
+}
+
 // TestDeletingARunTakesNothingButItsOwnFiles deletes the files of one run in a
 // folder that holds another run, a file of somebody else, and a file of the run
 // that was changed after it.
 func TestDeletingARunTakesNothingButItsOwnFiles(t *testing.T) {
 	folder := t.TempDir()
-	settled, err := textsAndPictures(t, folder).Settle()
+	settled, err := textsAndPictures(t, folder).Settle(maker)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -143,11 +265,7 @@ func TestDeletingARunTakesNothingButItsOwnFiles(t *testing.T) {
 	}
 
 	// A manifest that is not the one the run saved says nothing of its files.
-	saved, err := os.ReadFile(second.Manifest)
-	if err != nil {
-		t.Fatal(err)
-	}
-	writeOrFail(t, second.Manifest, append(saved, 0x0A))
+	otherwise(t, second.Manifest)
 	if refused := removed(t, second); !errors.Is(refused.Err, results.ErrReplaced) || refused.Gone != 0 {
 		t.Errorf("with another manifest %d files were deleted: %v", refused.Gone, refused.Err)
 	}
@@ -162,6 +280,39 @@ func TestDeletingARunTakesNothingButItsOwnFiles(t *testing.T) {
 	}
 	if _, err := os.Stat(third.Manifest); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("the manifest of a run with no files left is still there: %v", err)
+	}
+}
+
+// TestInstructionsSomebodyWroteIntoStay deletes a run whose instructions a person
+// wrote notes into. The files go, and the page with the notes does not.
+func TestInstructionsSomebodyWroteIntoStay(t *testing.T) {
+	folder := t.TempDir()
+	set := textsAndPictures(t, folder)
+	set.Put(core.TargetAddress(1, recipe.KeyPurpose), "See that a text goes through")
+	settled, err := set.Settle(maker)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := ranToItsEnd(t, "first", settled, results.Whole)
+	second := ranToItsEnd(t, "second", settled, results.Whole)
+	if first.Instructions == "" || second.Instructions == "" {
+		t.Fatal("a run with a purpose wrote no instructions, so there is nothing to write into")
+	}
+	otherwise(t, first.Instructions)
+	gone := removed(t, first)
+	if gone.Err != nil || gone.Gone != 6 || gone.Edited != first.Instructions {
+		t.Errorf("%d files were deleted and %q is said to stay: %v", gone.Gone, gone.Edited, gone.Err)
+	}
+	if _, err := os.Stat(first.Instructions); err != nil {
+		t.Errorf("the page somebody wrote into is gone: %v", err)
+	}
+	if _, err := os.Stat(first.Manifest); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("no file of the run is left and its manifest is: %v", err)
+	}
+	// The canary: instructions nobody touched go with the files.
+	whole := removed(t, second)
+	if _, err := os.Stat(second.Instructions); !errors.Is(err, os.ErrNotExist) || whole.Edited != "" {
+		t.Errorf("instructions nobody wrote into stayed as well: %q, %v", whole.Edited, err)
 	}
 }
 

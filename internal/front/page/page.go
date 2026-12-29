@@ -94,6 +94,17 @@ func (c Card) Field(at string) (Field, bool) {
 	return Field{}, false
 }
 
+// Fields is every field of a form, from its top to its bottom.
+func Fields(cards []Card) []Field {
+	var out []Field
+	for _, c := range cards {
+		for _, g := range c.Groups {
+			out = append(out, g.Fields...)
+		}
+	}
+	return out
+}
+
 // HoldsWrong says whether a group has to be open for a person to see what is
 // wrong.
 func (g Group) HoldsWrong() bool {

@@ -10,6 +10,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/fromrecipe"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
@@ -24,12 +25,22 @@ type Settled struct {
 	Source []byte
 }
 
+// Maker is who makes the files: the name of the program for the manifest, and how
+// much memory the person lets it take.
+//
+// Asked for at one place, because the limit belongs to the whole process. A list
+// before a run and the run itself with two limits would change it under each other.
+type Maker struct {
+	Program string
+	Memory  core.Memory
+}
+
 // Settle turns the set into a run, or into every refusal it earns.
 //
 // Through a recipe, because the reader of recipes holds every rule about sizes,
 // counts and names. A screen that decided any of them itself would be a second
 // opinion the engine never agreed to.
-func (s *Set) Settle() (Settled, error) {
+func (s *Set) Settle(by Maker) (Settled, error) {
 	src, err := recipe.Compose(s.Document())
 	if err != nil {
 		return Settled{}, err
@@ -45,7 +56,8 @@ func (s *Set) Settle() (Settled, error) {
 	rec := read.Recipe
 	out := Settled{Targets: fromrecipe.Targets(rec), Source: src, Options: engine.Options{
 		Seed:          rec.Seed,
-		Command:       "tfg-gui",
+		Command:       by.Program,
+		Memory:        by.Memory,
 		ManifestName:  rec.Output.Manifest,
 		NumberIfTaken: s.Value(KeyNumber) == "true",
 		RecipeHash:    hash,
@@ -181,10 +193,17 @@ func (p *Part) nameTemplate() string {
 		return ""
 	}
 	name = strings.ReplaceAll(name, shortToken, indexToken)
-	if ending := filepath.Ext(name); ending == "" || ending == "." || strings.Contains(ending, "{") {
+	if !hasEnding(name) {
 		name = strings.TrimSuffix(name, ".") + p.ending()
 	}
 	return name
+}
+
+// hasEnding says that a name carries an ending somebody gave it. What comes after
+// the dot of a version or a date is none: report v1.2 still needs one.
+func hasEnding(name string) bool {
+	ending := strings.TrimPrefix(filepath.Ext(name), ".")
+	return !strings.ContainsAny(ending, "{ ") && strings.Trim(ending, "0123456789") != ""
 }
 
 func (p *Part) ending() string { return p.descriptor().ExtensionFor(p.properties()) }
@@ -221,8 +240,8 @@ func (p *Part) fitted(old format.Descriptor) []string {
 		gone = append(gone, text.SizeWaySmallest())
 		delete(p.values, KeyWay)
 	}
-	if name, end := p.values[recipe.KeyName], old.Extension; len(name) >= len(end) && strings.EqualFold(name[len(name)-len(end):], end) {
-		p.values[recipe.KeyName] = name[:len(name)-len(end)]
+	if name, written := p.values[recipe.KeyName]; written {
+		p.values[recipe.KeyName] = catalog.WithoutEnding(old.ID, name)
 	}
 	return gone
 }

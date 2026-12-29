@@ -18,6 +18,9 @@ import (
 // about.
 type Wrong struct {
 	at map[string]error
+	// order is the addresses of those boxes the way a person comes to them: each
+	// part from the top of its form, and what holds for the whole set after them.
+	order []string
 	// Loose is what no box on the screen stands for: a disk that is full, a
 	// folder that cannot be written to, a run with too many files in all.
 	Loose []error
@@ -31,23 +34,31 @@ func (w Wrong) Any() bool { return len(w.at) > 0 || len(w.Loose) > 0 }
 // First is the address of the first wrong box as the set reads from the top, or
 // nothing when no box is wrong.
 func (w Wrong) First() string {
-	first := ""
-	for at := range w.at {
-		if first == "" || before(at, first) {
-			first = at
-		}
+	if len(w.order) == 0 {
+		return ""
 	}
-	return first
+	return w.order[0]
 }
 
-// before puts the parts in their order and the settings of the whole set last.
-func before(a, b string) bool {
-	i, _ := Position(a)
-	j, _ := Position(b)
-	if i == j {
-		return a < b
+// ordered is the wrong boxes in the order of the screen. One that no form shows,
+// as the folder, comes last.
+func (s *Set) ordered(w Wrong) []string {
+	var fields []page.Field
+	for _, at := range w.Parts {
+		fields = append(fields, page.Fields(s.Form(at, Wrong{}))...)
 	}
-	return j < 0 || i >= 0 && i < j
+	out := make([]string, 0, len(w.at))
+	for _, f := range append(fields, page.Fields(s.Whole(Wrong{}))...) {
+		if w.at[f.At] != nil {
+			out = append(out, f.At)
+		}
+	}
+	for _, at := range slices.Sorted(maps.Keys(w.at)) {
+		if !slices.Contains(out, at) {
+			out = append(out, at)
+		}
+	}
+	return out
 }
 
 // At says whether the box at an address is wrong.
@@ -64,10 +75,12 @@ func (w Wrong) InWhole() bool {
 }
 
 // Without is the same with one box taken to be right again, because somebody is
-// typing in it.
+// typing in it. What is wrong with no box stays, because typing in one box says
+// nothing about it.
 func (w Wrong) Without(at string) Wrong {
-	out := Wrong{at: maps.Clone(w.at)}
+	out := Wrong{at: maps.Clone(w.at), Loose: slices.Clone(w.Loose)}
 	delete(out.at, at)
+	out.order = slices.DeleteFunc(slices.Clone(w.order), func(one string) bool { return one == at })
 	for left := range out.at {
 		if i, _ := Position(left); i >= 0 && !slices.Contains(out.Parts, i) {
 			out.Parts = append(out.Parts, i)
@@ -102,6 +115,7 @@ func (s *Set) Place(err error) Wrong {
 		}
 	}
 	slices.Sort(w.Parts)
+	w.order = s.ordered(w)
 	return w
 }
 

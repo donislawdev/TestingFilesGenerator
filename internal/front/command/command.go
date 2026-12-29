@@ -39,6 +39,9 @@ func OfSet(doc recipe.Document, set state.Settled) (commandline.Command, error) 
 	}
 	file := commandline.RecipeFile(hash)
 	then := commandline.New(commandline.Generate).Argument(file, "").Switch(commandline.NumberIfTaken, set.Options.NumberIfTaken)
+	if m := set.Options.Memory; m != (core.Memory{}) {
+		then.Flag(commandline.Memory, m.String(), "")
+	}
 	return commandline.FileThen(file, string(src), then), nil
 }
 

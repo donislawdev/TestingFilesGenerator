@@ -344,19 +344,19 @@ var probedPart2 = map[string]string{
 
 	"TestEveryDamageHasANameOnTheScreen": "its own canary - a damage nobody named, which has to come back as its id.",
 
-	"TestJobsRunOneAtATimeAndInOrder": "its own canary - a gate on each job, so the second has to be seen waiting while the first runs.",
+	"TestJobsRunOneAtATimeAndInOrder": "its own canary - two at once, which the count of what runs together has to see.",
 
-	"TestOnlyTheNewestQuestionIsAnswered": "its own canary - an earlier question has to have begun, or nothing was dropped.",
+	"TestOnlyTheNewestQuestionIsAnswered": "its own canary - an answer to a question that was dropped, which has to be named.",
 
 	"TestARunLeavesWhatItsListSays": "its own canaries - a file taken off the disk, which has to be missed, and the manifest of another run, which has to be refused.",
 
-	"TestAStoppedRunLeavesWholeFilesAndSaysWhich": "its own canary - more than none and fewer than all of 400 files, or the run was not stopped on its way.",
+	"TestAStoppedRunLeavesWholeFilesAndSaysWhich": "its own canary - more than none and fewer than all of 400 files, or the run was not stopped on its way. The run is stopped from inside, by the first file it speaks of.",
 
 	"TestARefusedRunMakesNothingAndSaysWhy": "its own canary - the run has to end as refused with a reason, which a run that made files does not.",
 
 	"TestTheListBeforeARunNamesTheFilesItWrites": "its own canary - the names of the run before, which must not pass for the names of this one.",
 
-	"TestPlanningSaysHowFarItIs": "counts what a plan of five thousand files says, and a plan that says nothing or stops short of the end is refused by the count.",
+	"TestPlanningSaysHowFarItIs": "its own canaries - a plan that says nothing, one that goes back and one that stops short of the end.",
 
 	"TestTheRunSomebodyLooksAtKeepsItsFiles": "four real runs, of which the one that is looked at has to keep its files and every other has to lose them, so a history that keeps or drops all of them fails.",
 
@@ -370,5 +370,33 @@ var probedPart2 = map[string]string{
 
 	"TestAWholeFileHoldsWhatItsNameSays": "its own canaries - a PDF called .png and a TAR.GZ called .tar, which must not pass for files that hold what their name says.",
 
-	"TestAFirstLetterCanBeAnyLetter": "a table of what each word has to come out as, with letters of one, two and three bytes.",
+	"TestAFirstLetterCanBeAnyLetter": "its own canary - the first byte made large instead of the first letter, which has to fail the table.",
+
+	"TestAFormatIsKnownByEveryEndingItCanHave": "its own canaries - an ending nobody has, which must not pass for a text and must not be found.",
+
+	"TestAnotherFormatLeavesNoEndingBehind": "its own canaries - a name that did not end like the format, which has to stay, and a count that needs a format with a second ending.",
+
+	"TestTypingInOneBoxForgivesOnlyThatBox": "its own canary - the same box with nothing else wrong, after which nothing may be left. Red on 2026-12-29 with the refusal that has no box dropped.",
+
+	"TestTheCopiedCommandSaysTheWholeSet": "its own canary - a set with no folder, which has to be refused. The recipe and the line are read back from the text.",
+
+	"TestACommandThatCannotBeWrittenSaysWhichBox": "its own canary - another error, which has to come out as it is, after every reason had words of its own.",
+
+	"TestTheListBeforeARunSeesEveryNameOfTheRun": "its own canary - the same folder without the file, where the list has no number and ends before that name. Red on 2026-12-29 with the names of the list alone.",
+
+	"TestTheListBeforeARunTakesALinkForAFile": "asks first that the link leads nowhere. Red on 2026-12-29 on Linux, in a folder that cannot be listed, with a question that follows links.",
+
+	"TestInstructionsSomebodyWroteIntoStay": "its own canary - the instructions of another run, which nobody touched and which have to go.",
+
+	"TestOnlyPlainFilesAreSaidToBeAccepted": "its own rows - the same format with and without what makes it doubtful, which have to come out differently.",
+
+	"TestEverySettingThatIsOffIsJudged": "its own canary - a setting nobody judged, which has to be reported.",
+
+	"TestANumberInANameIsNoEnding": "its own rows - names with an ending of their own beside names with a number after a dot, and only the first are left alone.",
+
+	"TestTheFirstWrongBoxIsTheFirstOnTheScreen": "asks first that the alphabet puts its boxes in another order, which is what this was once ordered by.",
+
+	"TestTheSmallestSizeIsOneOfTheWays": "its own canary - the same word where a format has no smallest size, which has to be refused.",
+
+	"TestDeletingSaysHowFarItIs": "its own canaries - silence, and a bar that goes back.",
 }

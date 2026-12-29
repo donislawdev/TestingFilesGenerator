@@ -14,7 +14,9 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
+	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
 	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
@@ -118,14 +120,15 @@ func (s *Set) Insert(at int, p *Part) {
 
 // freeID is the first of pdf, pdf-2, pdf-3 that no part has.
 func (s *Set) freeID(id string) string {
-	taken := func(id string) bool {
-		return slices.ContainsFunc(s.Parts, func(p *Part) bool { return p.ID == id })
+	taken := make(map[string]bool, len(s.Parts))
+	for _, p := range s.Parts {
+		taken[p.ID] = true
 	}
-	if !taken(id) {
+	if !taken[id] {
 		return id
 	}
 	for n := 2; ; n++ {
-		if next := id + "-" + strconv.Itoa(n); !taken(next) {
+		if next := id + "-" + strconv.Itoa(n); !taken[next] {
 			return next
 		}
 	}
@@ -226,11 +229,19 @@ func (p *Part) starting(key string) string {
 	return ""
 }
 
+// judged says that the engine gives the answer for these files. It knows what a
+// damage breaks, and of the three files around a limit one is meant to be refused.
+func (p *Part) judged() bool {
+	return p.values[core.KeyDamage] != "" || p.Value(KeyWay) == WayLimit
+}
+
 // plainlyCorrect says that a system should take these files unless somebody says
-// otherwise. A damaged file is judged by the engine, which knows what the damage
-// breaks, and of the three files around a limit one is meant to be refused.
+// otherwise. A name of another format, a name to send them under and a setting that
+// is there to cause trouble all leave the answer to that system.
 func (p *Part) plainlyCorrect() bool {
-	return p.values[core.KeyDamage] == "" && p.Value(KeyWay) != WayLimit
+	name := p.nameTemplate()
+	return !p.judged() && (name == "" || catalog.EndsLike(p.Format, name)) &&
+		strings.TrimSpace(p.values[recipe.KeySendAs]) == "" && !catalog.Doubtful(p.Format, p.properties())
 }
 
 func (p *Part) put(key, value string) {
@@ -238,6 +249,11 @@ func (p *Part) put(key, value string) {
 		// The settings of the damage before this one mean nothing to it, and an
 		// expectation somebody chose for whole files may not hold for broken ones.
 		p.values.drop(damagePrefix, recipe.KeyExpected)
+	}
+	if value == core.SizeSmallest && slices.Contains([]string{recipe.KeySize, KeyLeast, KeyMost}, key) && engine.SmallestAnswered(p.descriptor(), p.properties()) {
+		// Said in the box of a size, by a press under it or by hand, it is one of
+		// the ways to give a size, and those have a control of their own.
+		key, value = KeyWay, WaySmallest
 	}
 	p.values[key] = value
 }

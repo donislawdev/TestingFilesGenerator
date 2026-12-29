@@ -3,7 +3,7 @@ package results
 import (
 	"context"
 	"errors"
-	"os"
+	"io"
 	"slices"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/audit"
@@ -18,6 +18,9 @@ type Removal struct {
 	// Gone is how many were deleted, and Stayed how many are still there: they
 	// were changed after the run, or the system would not let go of them.
 	Gone, Stayed int64
+	// Edited is the instructions beside the files when somebody wrote into them
+	// after the run. They are that person's now, so they stay.
+	Edited string
 	// Err is why it did not go on. What was deleted before it is gone.
 	Err error
 }
@@ -25,33 +28,34 @@ type Removal struct {
 // Remove is the work of deleting the files of a run, the way tfg cleanup does
 // it: what the manifest lists, whatever still holds what the run wrote, and
 // nothing else. It hands back a Removal.
+//
+// It asks nobody. Whoever puts it in a queue has asked the person first, with the
+// number of files in the question.
 func Remove(r *Run, memory core.Memory) jobs.Work {
-	return func(ctx context.Context, _ func(jobs.Progress)) any {
+	return func(ctx context.Context, say func(jobs.Progress)) any {
 		out := &Removal{Run: r}
-		out.Err = out.remove(ctx, memory)
+		out.Err = out.remove(ctx, memory, say)
 		return out
 	}
 }
 
-func (d *Removal) remove(ctx context.Context, memory core.Memory) error {
-	// The folder may hold the manifest of a later run by now, and its files are
-	// not the ones that were asked about.
-	now, err := stampOf(d.Run.Manifest)
+func (d *Removal) remove(ctx context.Context, memory core.Memory, say func(jobs.Progress)) error {
+	var claims manifest.Claims
+	err := d.Run.ownManifest.Read(ctx, func(opened io.Reader) (err error) {
+		claims, err = manifest.ReadClaimsIn(ctx, opened, d.Run.Manifest, memory.On(core.MachineMemory).Run)
+		return err
+	})
+	if err != nil {
+		return replaced(err)
+	}
+	all := len(claims.Files)
+	found, err := audit.InspectTelling(ctx, d.Run.Folder, claims, func(done int) { say(jobs.Progress{Checked: done, ToRemove: all}) })
 	if err != nil {
 		return err
 	}
-	if now != d.Run.saved {
-		return ErrReplaced
-	}
-	claims, err := manifest.ReadClaims(ctx, d.Run.Manifest, memory.On(core.MachineMemory).Run)
-	if err != nil {
-		return err
-	}
-	found, err := audit.Inspect(ctx, d.Run.Folder, claims)
-	if err != nil {
-		return err
-	}
-	outcomes, err := audit.Remove(ctx, d.Run.Folder, found, false)
+	outcomes, err := audit.RemoveTelling(ctx, d.Run.Folder, found, false, func(done int) {
+		say(jobs.Progress{Checked: all, Removed: done, ToRemove: all})
+	})
 	for _, o := range outcomes {
 		switch {
 		case o.Removed:
@@ -64,21 +68,21 @@ func (d *Removal) remove(ctx context.Context, memory core.Memory) error {
 		// The manifest stays with the files: it is the only list of them.
 		return err
 	}
-	return d.Run.forget()
+	return d.forget(ctx)
 }
 
-// forget takes away what the run saved beside its files. The instructions go
-// first, so a manifest that is still there names nothing that is not.
-func (r *Run) forget() error {
-	for _, path := range []string{r.Instructions, r.Manifest} {
-		if path == "" {
-			continue
-		}
-		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
-			return err
-		}
+// forget takes away what the run saved beside its files, unless somebody has
+// written into it. The instructions go first, so a manifest that is still there
+// names nothing that is not.
+func (d *Removal) forget(ctx context.Context) error {
+	err := d.Run.ownInstructions.Remove(ctx)
+	if errors.Is(err, audit.ErrChanged) {
+		d.Edited, err = d.Run.Instructions, nil
 	}
-	return nil
+	if err != nil {
+		return err
+	}
+	return replaced(d.Run.ownManifest.Remove(ctx))
 }
 
 // Drop takes a run out of the history. The one after it is looked at next, when it

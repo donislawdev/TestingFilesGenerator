@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/audit"
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/jobs"
@@ -28,7 +29,7 @@ func Make(title string, set state.Settled) jobs.Work {
 		}
 		res, err := engine.Run(ctx, planned, opt)
 		run.take(res, err)
-		run.save(res, opt)
+		run.save(ctx, res, opt)
 		run.Free, run.FreeKnown = room(opt.OutDir)
 		return run
 	}
@@ -46,7 +47,7 @@ func limitsOf(targets []engine.Target) map[string]int64 {
 
 // save writes the manifest, also of a run that was stopped: it is the only
 // record of what is on the disk, and deleting the files starts from it.
-func (r *Run) save(res *engine.Result, opt engine.Options) {
+func (r *Run) save(ctx context.Context, res *engine.Result, opt engine.Options) {
 	if res == nil || !res.Started || len(res.Manifest.Files) == 0 {
 		// Stopped inside its first file, it left nothing. A list of no files would
 		// only make the next run take another number.
@@ -58,11 +59,11 @@ func (r *Run) save(res *engine.Result, opt engine.Options) {
 		return
 	}
 	r.Manifest, r.Instructions = saved.Manifest, saved.Instructions
-	if r.saved, err = stampOf(saved.Manifest); err != nil {
-		// Somebody took it away in the moment since. The files are listed for as
-		// long as this run is the one that is looked at.
-		r.saved = stamp{}
-	}
+	// A run that was stopped saved them too. One that cannot be read back, because
+	// somebody took it away in the moment since, counts as changed from here on.
+	whole := context.WithoutCancel(ctx)
+	r.ownManifest, _ = audit.Own(whole, saved.Manifest)
+	r.ownInstructions, _ = audit.Own(whole, saved.Instructions)
 	if saved.Missed != nil {
 		// The files are not failed by it. Silence would leave a button missing
 		// and no reason given.
@@ -95,8 +96,12 @@ func (h *History) Add(r *Run) {
 }
 
 // AddBehind puts a run at the front while somebody looks at another one, which
-// keeps its files and its place on the screen.
+// keeps its files and its place on the screen. With no other one it is Add.
 func (h *History) AddBehind(r *Run) {
+	if len(h.Runs) == 0 {
+		h.Add(r)
+		return
+	}
 	h.Runs = append([]*Run{r}, h.Runs...)
 	h.at++
 	r.letGo()

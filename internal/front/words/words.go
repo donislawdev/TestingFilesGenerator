@@ -27,8 +27,8 @@ const (
 	PlaceDonate  = "Donate"
 	PlaceGitHub  = "GitHub"
 
-	TipCreate  = "Choose formats and make files."
-	TipResults = "The files you made, and what your system should do with each of them."
+	TipCreate  = "Choose formats and create files."
+	TipResults = "The files you created, and what your system should do with each of them."
 
 	GalleryTitle = "What files do you need?"
 	GalleryBody  = "Pick a format. Size, number and content come next. For every file you also get the answer your system should give: accept it or reject it."
@@ -44,11 +44,11 @@ const (
 	SetHeading   = "Files in this set"
 	WholeHeading = "For the whole set"
 	AddFormat    = "Add another format"
-	PartCopy     = "Make a copy of this part"
+	PartCopy     = "Copy this part"
 	PartRemove   = "Remove this part"
 	PartChange   = "Change format"
 	TipCopy      = "Adds the same files to the set once more, for you to change."
-	TipRemove    = "Takes these files out of the set."
+	TipRemove    = "Removes these files from the set. Nothing on your disk is deleted."
 	TipChange    = "Pick another format for this part of the set."
 	Undo         = "Undo"
 
@@ -111,9 +111,9 @@ const (
 	InsideCount  = "Files"
 	InsideSize   = "Size of each"
 	InsideAdd    = "Add files"
-	InsideDrop   = "Take these files out"
+	InsideDrop   = "Remove these files"
 	InsideSays   = "Leave the exact size empty and it follows from the files you put in."
-	BesideSays   = "Each file you make carries these attachments."
+	BesideSays   = "Each file you create carries these attachments."
 	UsedFolder   = "Add to a used folder"
 )
 
@@ -196,7 +196,7 @@ func AroundLimit(limit string) string { return "around " + limit }
 func Inside(n int64) string { return Files(n) + " inside" }
 
 // Removed says that a part of the set is gone, beside the way back.
-func Removed(part string) string { return part + " is out of the set." }
+func Removed(part string) string { return part + " is removed from the set." }
 
 // ---- what the set will give
 
@@ -214,14 +214,14 @@ const (
 	ExpectedOther    = "The answer for each file is saved beside the files, in a list called the manifest, and your test can read it from there. In Results you see it for every file, with the reason."
 
 	Preview     = "Preview"
-	TipPreview  = "Lists the files that would be made. Nothing is written yet."
+	TipPreview  = "Lists the files that would be created. Nothing is written yet."
 	BackToForm  = "Back to the settings"
 	Create      = "Create files"
 	TipCreateIt = "Writes the files, and beside them a list that says what your system should do with each."
 	Change      = "Change"
 	TipFolder   = "Choose the folder the files go to."
-	ShowIt      = "Show it"
-	TipShowIt   = "Goes to the field that needs a change."
+	ShowIt      = "Go to the field"
+	TipShowIt   = "Opens the setting that needs a change."
 	Stop        = "Stop"
 	TipStop     = "Stops after the file that is being written. The files that are ready stay."
 	StoppingNow = "Stopping..."
@@ -235,11 +235,11 @@ const (
 	PlanningNow = "Working out sizes and names..."
 	Waiting     = "Waiting for the run before it"
 
-	SetNeedsChange = "These files cannot be made yet"
+	SetNeedsChange = "These files cannot be created yet"
 	SeeResults     = "See the files"
 	SeeWhy         = "See why"
 	TipCreateNext  = "Starts when the run that is going now has ended."
-	TipCopyCommand = "Copies the command that makes the same files, for a terminal, a script or CI."
+	TipCopyCommand = "Copies the command that creates the same files, for a terminal, a script or CI."
 	Copied         = "Command copied"
 	NotCopied      = "Nothing was copied"
 	PathCopied     = "Path copied"
@@ -344,11 +344,11 @@ func DoneOf(done, total string) string { return done + " of " + total }
 
 const (
 	NoFilesYet   = "No files yet"
-	NoFilesBody  = "The files you make show here, with what your system should do with each of them."
+	NoFilesBody  = "The files you create show here, with what your system should do with each of them."
 	ChooseFormat = "Choose a format"
 	OpenFolder   = "Open folder"
 	DeleteFiles  = "Delete these files..."
-	TipDelete    = "Deletes only the files this run made. You confirm it first."
+	TipDelete    = "Deletes only the files this run created. You confirm it first."
 	Cancel       = "Cancel"
 
 	ColumnFile   = "File"
@@ -375,7 +375,7 @@ const (
 
 	RunStopped    = "You stopped this run"
 	RunFailed     = "The run could not finish"
-	RunRefused    = "Nothing was made"
+	RunRefused    = "Nothing was created"
 	FilesStay     = "The files that are ready are whole and stay."
 	ListGone      = "The list of these files cannot be read"
 	ListGoneBody  = "The manifest of this run is not in its folder any more, or another run has replaced it. The files are not touched by this."
@@ -413,7 +413,7 @@ func RunAt(title, at string) string { return title + ", " + at }
 func DeleteAsk(files int64) string { return "Delete " + Files(files) + "?" }
 
 // DeleteBody says what stays and that it cannot be undone.
-const DeleteBody = "A file that was changed after the run stays, and so does everything the run did not make. This cannot be undone."
+const DeleteBody = "A file that was changed after the run stays, and so does everything the run did not create. This cannot be undone."
 
 // DeleteYes is the button that does it.
 func DeleteYes(files int64) string { return "Delete " + Files(files) }
@@ -426,12 +426,19 @@ func Deleted(gone, stayed int64) string {
 	return Files(gone) + " deleted, " + Grouped(stayed) + " stayed because they were changed after the run or could not be deleted."
 }
 
+// InstructionsStayed is said when the files of a run are gone and what the run
+// wrote about them is not.
+func InstructionsStayed(path string) string {
+	return "The instructions of this run were changed after it, so they are still there: " + path
+}
+
 // Why is the reason beside the answer, for a file with no rule of its own.
 const (
 	WhyCorrect  = "A correct file"
 	WhySeldom   = "Correct, and seldom seen"
 	WhyNoAnswer = "Depends on what your system allows"
-	WhyNotMade  = "This file could not be made"
+	WhyChosen   = "The answer you chose"
+	WhyNotMade  = "This file could not be created"
 )
 
 // BesideLimit is how a file stands to the limit it was made around.
@@ -451,10 +458,10 @@ func WhyHolds(format string) string { return "Holds " + format + ", not what the
 // ---- closing
 
 const (
-	CloseAsk  = "Files are still being made"
+	CloseAsk  = "Files are still being created"
 	CloseBody = "Close the window and the run stops. The files that are ready stay, and the manifest lists them."
 	CloseYes  = "Stop and close"
-	CloseNo   = "Keep making files"
+	CloseNo   = "Keep creating files"
 )
 
 // ---- numbers

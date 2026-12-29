@@ -24,6 +24,9 @@ type Work func(ctx context.Context, say func(Progress)) any
 type Progress struct {
 	Planned, ToPlan int
 	engine.Progress
+	// Checked and Removed are how far deleting files is, out of ToRemove. All of
+	// them are checked before the first one goes.
+	Checked, Removed, ToRemove int
 }
 
 // Writes says that files are being written, so planning them is over.
@@ -36,6 +39,8 @@ func (p Progress) Share() float64 {
 		return float64(p.Percent()) / 100
 	case p.ToPlan > 0:
 		return float64(p.Planned) / float64(p.ToPlan)
+	case p.ToRemove > 0:
+		return float64(p.Checked+p.Removed) / float64(2*p.ToRemove)
 	}
 	return 0
 }
@@ -200,7 +205,7 @@ func (q *Queue) Close() (wait func()) {
 	}
 	now := q.Now()
 	if now == nil {
-		return func() {}
+		return func() { /* nothing is being made, so there is nothing to wait for */ }
 	}
 	q.Stop(now)
 	return func() { <-now.done }

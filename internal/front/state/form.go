@@ -14,6 +14,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/setting"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
+	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
 
@@ -163,7 +164,7 @@ func (f form) damageSettings() []page.Field {
 func (f form) notes() page.Group {
 	outcome := f.field(recipe.KeyExpected, text.FieldExpected(), text.HintExpected()+" "+text.DetailExpected(), page.Choice)
 	unsaid := words.NotStated
-	if !f.part.plainlyCorrect() {
+	if f.part.judged() {
 		unsaid = words.WorkedOut
 	}
 	outcome.Options, outcome.Shapes = choices(recipe.KeyExpected, recipe.Outcomes(), unsaid), true
@@ -189,7 +190,7 @@ func (f form) notes() page.Group {
 // file to be accepted breaks none.
 func (p *Part) takesReason() bool {
 	outcome := p.Value(recipe.KeyExpected)
-	return outcome != "" && outcome != p.starting(recipe.KeyExpected)
+	return outcome != "" && outcome != manifest.OutcomeAccept
 }
 
 // ---- the files inside an archive

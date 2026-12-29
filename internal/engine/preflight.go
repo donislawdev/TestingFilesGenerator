@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -237,8 +238,36 @@ type listing struct {
 // 2026-09-03 (docs/STABILITY-REVIEW-2026-09-02.md section 3.2) - about 2.5 ms
 // for a directory of ten thousand, against the 1.9 s that asking the system
 // about every planned name cost before the listing.
-func namesIn(dir string) *listing {
-	entries, err := os.ReadDir(dir)
+func namesIn(dir string) *listing { return listed(os.ReadDir(dir)) }
+
+// fewNamesIn is namesIn for a list that is worked out again as somebody types. It
+// gives up on a directory that holds more than most, with the nil that means
+// "ask file by file", rather than read a million names for it.
+func fewNamesIn(dir string, most int) *listing {
+	if info, err := os.Stat(dir); err != nil || !info.IsDir() {
+		// Not there yet, or not to be opened: a pipe under this name would wait.
+		return listed(nil, err)
+	}
+	opened, err := os.Open(filepath.Clean(dir))
+	if err != nil {
+		return listed(nil, err)
+	}
+	defer func() { _ = opened.Close() }()
+	var entries []os.DirEntry
+	for len(entries) <= most {
+		more, err := opened.ReadDir(most + 1 - len(entries))
+		entries = append(entries, more...)
+		if errors.Is(err, io.EOF) {
+			return listed(entries, nil)
+		}
+		if err != nil {
+			return nil
+		}
+	}
+	return nil
+}
+
+func listed(entries []os.DirEntry, err error) *listing {
 	if errors.Is(err, fs.ErrNotExist) {
 		return &listing{exact: map[string]struct{}{}, folded: map[string][]string{}}
 	}
@@ -286,7 +315,12 @@ func namesIn(dir string) *listing {
 // rename, as every case did before.
 func (l *listing) holds(path, name string) (bool, string) {
 	if l == nil {
-		return core.PathExists(path), ""
+		// Lstat for the same reason: a link that points at nothing holds its name.
+		// Only what is found counts, though. A directory that answers no question
+		// would otherwise hold every number there is, and the search for a free one
+		// would never end.
+		_, err := os.Lstat(path)
+		return err == nil, ""
 	}
 	if _, ok := l.exact[name]; ok {
 		return true, ""

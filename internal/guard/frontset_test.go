@@ -141,7 +141,7 @@ func TestTheListBesideTheFormIsTheListThatIsMade(t *testing.T) {
 			t.Errorf("%s: %v", way, everythingWrong(set, wrong))
 			continue
 		}
-		settled, err := set.Settle()
+		settled, err := set.Settle(maker)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -232,6 +232,9 @@ func TestAnEmptyNumberOfFilesIsOneAndSaysSo(t *testing.T) {
 		set.Put(at, typed)
 		look, wrong := looked(t, set)
 		if wrong.Any() {
+			if typed == "" {
+				t.Errorf("an empty box is refused: %s", wrong.Says())
+			}
 			// Spaces may be refused. Then the box says so and that is an answer too.
 			continue
 		}
@@ -278,13 +281,24 @@ func TestAWholeFileHoldsWhatItsNameSays(t *testing.T) {
 // TestAFirstLetterCanBeAnyLetter gives a capital to words of languages whose
 // letters take more than a byte.
 func TestAFirstLetterCanBeAnyLetter(t *testing.T) {
-	for said, want := range map[string]string{
+	table := map[string]string{
 		"exact": "Exact", "pdf": "PDF", "\u0432\u044b\u0431\u043e\u0440": "\u0412\u044b\u0431\u043e\u0440",
 		"\u017c\u00f3\u0142ty": "\u017b\u00f3\u0142ty", "\u9009\u62e9": "\u9009\u62e9", "": "",
-	} {
-		if got := words.Choice(said); got != want {
-			t.Errorf("%q is shown as %q and should be %q", said, got, want)
+	}
+	wrong := func(shown func(string) string) (out []string) {
+		for said, want := range table {
+			if got := shown(said); got != want {
+				out = append(out, fmt.Sprintf("%q is shown as %q and should be %q", said, got, want))
+			}
 		}
+		return out
+	}
+	for _, said := range wrong(words.Choice) {
+		t.Error(said)
+	}
+	// The canary: the first byte is not the first letter in most languages.
+	if len(wrong(func(s string) string { return strings.ToUpper(s[:min(1, len(s))]) + s[min(1, len(s)):] })) == 0 {
+		t.Fatal("a letter cut in two passes, so this cannot tell")
 	}
 	if words.InSentence("") != "" || words.InSentence("\u017b\u00f3\u0142ty") != "\u017c\u00f3\u0142ty" {
 		t.Error("a sentence that begins with a letter of two bytes, or with none, is broken inside another one")
@@ -306,13 +320,13 @@ func FuzzSetOnTheScreen(f *testing.F) {
 		formats := format.All()
 		// Enough for any order of three moves, and short enough for a search.
 		for len(moves) >= 3 && len(set.Parts) < 6 {
-			move(set, formats, moves[0], int(moves[1]), moves[2], one, two, t)
+			move(t, set, formats, step{moves[0], int(moves[1]), moves[2], one, two})
 			moves = moves[3:]
 		}
 		if len(set.Parts) == 0 {
 			return
 		}
-		settled, err := set.Settle()
+		settled, err := set.Settle(maker)
 		if err == nil && len(settled.Targets) != len(set.Parts) {
 			t.Fatalf("%d parts settled into %d targets", len(set.Parts), len(settled.Targets))
 		}
@@ -342,34 +356,43 @@ func FuzzSetOnTheScreen(f *testing.F) {
 	})
 }
 
-// move is one thing somebody does to a set.
-func move(set *state.Set, formats []format.Descriptor, what byte, which int, with byte, one, two string, t *testing.T) {
-	id := formats[which%len(formats)].ID
-	if len(set.Parts) == 0 || what%7 == 0 {
+// step is one thing somebody does to a set: what it is, to which part, box or
+// format, with which other one, and the two texts there are to type.
+type step struct {
+	what     byte
+	which    int
+	with     byte
+	one, two string
+}
+
+// move does one step.
+func move(t *testing.T, set *state.Set, formats []format.Descriptor, s step) {
+	id := formats[s.which%len(formats)].ID
+	if len(set.Parts) == 0 || s.what%7 == 0 {
 		set.Add(id)
 		return
 	}
-	at := which % len(set.Parts)
-	switch what % 7 {
+	at := s.which % len(set.Parts)
+	switch s.what % 7 {
 	case 1:
 		set.Copy(at)
 	case 2:
 		places, gone := len(set.Parts), set.Remove(at)
-		if with >= 128 {
+		if s.with >= 128 {
 			// The same format once more, before Undo brings the first one back.
 			set.Add(gone.Format)
 		}
-		set.Insert(int(with)%places, gone)
+		set.Insert(int(s.with)%places, gone)
 	case 3:
-		set.Change(at, formats[int(with)%len(formats)].ID)
+		set.Change(at, formats[int(s.with)%len(formats)].ID)
 	case 4:
-		putInto(set, at, which, with, one, two, t)
+		putInto(t, set, at, s)
 	case 5:
 		set.AddInside(state.ContainsAt(at))
 	case 6:
 		for _, card := range set.Form(at, state.Wrong{}) {
 			if n := len(card.Groups); card.ID == state.CardInside && n > 0 {
-				set.DropInside(card.Groups[int(with)%n].Drop)
+				set.DropInside(card.Groups[int(s.with)%n].Drop)
 			}
 		}
 	}
@@ -377,14 +400,14 @@ func move(set *state.Set, formats []format.Descriptor, what byte, which int, wit
 
 // putInto gives one box of a form a value: a choice one of its own, any other
 // box one of the two texts.
-func putInto(set *state.Set, at, which int, with byte, one, two string, t *testing.T) {
+func putInto(t *testing.T, set *state.Set, at int, s step) {
 	fields := shown(set.Form(at, state.Wrong{}))
-	field := fields[which%len(fields)]
-	value := []string{one, two}[int(with)%2]
+	field := fields[s.which%len(fields)]
+	value := []string{s.one, s.two}[int(s.with)%2]
 	if len(field.Options) > 0 {
-		value = field.Options[int(with)%len(field.Options)].Value
+		value = field.Options[int(s.with)%len(field.Options)].Value
 	} else if field.Kind == page.Switch {
-		value = strconv.FormatBool(with%2 == 0)
+		value = strconv.FormatBool(s.with%2 == 0)
 	}
 	set.Put(field.At, value)
 	if got := set.Value(field.At); got != value {
@@ -397,7 +420,7 @@ func putInto(set *state.Set, at, which int, with byte, one, two string, t *testi
 // looked is the first files of a set, or what is wrong with it.
 func looked(t *testing.T, set *state.Set) (state.Look, state.Wrong) {
 	t.Helper()
-	settled, err := set.Settle()
+	settled, err := set.Settle(maker)
 	if err != nil {
 		return state.Look{}, set.Place(err)
 	}
@@ -406,15 +429,7 @@ func looked(t *testing.T, set *state.Set) (state.Look, state.Wrong) {
 }
 
 // shown is every field of a form.
-func shown(cards []page.Card) []page.Field {
-	var out []page.Field
-	for _, c := range cards {
-		for _, g := range c.Groups {
-			out = append(out, g.Fields...)
-		}
-	}
-	return out
-}
+func shown(cards []page.Card) []page.Field { return page.Fields(cards) }
 
 func fieldAt(cards []page.Card, at string) page.Field {
 	fields := shown(cards)

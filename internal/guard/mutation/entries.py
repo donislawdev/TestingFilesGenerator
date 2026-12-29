@@ -3353,8 +3353,8 @@ MUTATIONS = [
         # the old behaviour really did replace it.
         "a name held by a link pointing nowhere stops being a name that is taken",
         "internal/engine/preflight.go",
-        "\tif l == nil {\n\t\treturn core.PathExists(path), \"\"\n\t}",
-        "\tif true {\n\t\treturn core.PathExists(path), \"\"\n\t}",
+        "\tif l == nil {\n",
+        "\tif true {\n\t\treturn core.PathExists(path), \"\"\n\t}\n\tif l == nil {\n",
         "TestANameTakenByALinkPointingNowhereIsStillTaken",
     ),
     (
@@ -6020,17 +6020,17 @@ MUTATIONS = [
         # so one rewritten after the run would choose what goes.
         "an assistant cleans up with a manifest somebody rewrote after the run",
         "internal/mcp/tidy.go",
-        "\tif [sha256.Size]byte(h.Sum(nil)) != r.manifest.sum {\n",
-        "\tif [sha256.Size]byte(h.Sum(nil)) == r.manifest.sum && r.folder == \"\" {\n",
+        "\tif errors.Is(err, audit.ErrChanged) {\n\t\treturn manifest.Claims{}, errors.New(",
+        "\tif errors.Is(err, audit.ErrChanged) {\n\t\treturn claims, nil\n\t}\n\tif false {\n\t\treturn manifest.Claims{}, errors.New(",
         "TestAnAssistantRemovesOnlyWhatItMade",
     ),
     (
         # The folder may hold the manifest of a later run under the same name, and
         # its files are not the ones the person was asked about.
         "the window deletes what another manifest lists",
-        "internal/front/results/remove.go",
-        "\tif now != d.Run.saved {\n",
-        "\tif now == (stamp{}) {\n",
+        "internal/audit/own.go",
+        "\tif [sha256.Size]byte(h.Sum(nil)) != f.sum {\n",
+        "\tif false {\n",
         "TestDeletingARunTakesNothingButItsOwnFiles",
     ),
 ]

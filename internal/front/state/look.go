@@ -61,7 +61,7 @@ func (s Settled) Look(ctx context.Context) (Look, error) {
 	if err != nil {
 		return out, err
 	}
-	if out.Number, err = engine.NumberAhead(ctx, planned, s.Options); err != nil {
+	if out.Number, err = engine.NumberAhead(ctx, planned, s.Targets, s.Options); err != nil {
 		return out, err
 	}
 	place := make(map[string]int, len(s.Targets))

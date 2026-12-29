@@ -157,7 +157,7 @@ func Plan(targets []Target, opt Options) ([]PlannedFile, error) {
 // this exists.
 func PlanContext(ctx context.Context, targets []Target, opt Options) ([]PlannedFile, error) {
 	seen := map[string]bool{}
-	pl := &planning{names: map[string]nameOwner{}, said: func(int) {}}
+	pl := &planning{names: map[string]nameOwner{}, said: func(int) { /* nobody asked to hear of it */ }}
 	if opt.OnPlanned != nil {
 		total := int(filesIn(targets))
 		pl.said = func(done int) { opt.OnPlanned(done, total) }

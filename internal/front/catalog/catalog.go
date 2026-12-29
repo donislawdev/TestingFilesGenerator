@@ -115,16 +115,41 @@ var also = map[string][]string{
 	"jpg": {"jpeg"}, "tiff": {"tif"}, "html": {"htm"}, "yaml": {"yml"}, "md": {"markdown"}, "mp4": {"m4v"}, "targz": {"tgz", "gz"},
 }
 
-// EndsLike says that a file with this name is taken for one of the format. An
-// ending can have more than one part, as tar.gz does.
-func EndsLike(id, name string) bool {
+// endings is every ending a file of the format is known by, each with its dot and
+// in small letters. The longest comes first: tar.gz is one ending, not a gz after
+// a tar.
+func endings(id string) []string {
 	d, err := format.Get(id)
 	if err != nil {
-		return true
+		return nil
 	}
-	name = strings.ToLower(name)
-	return slices.ContainsFunc(d.Extensions(), func(ext string) bool { return strings.HasSuffix(name, strings.ToLower(ext)) }) ||
-		slices.ContainsFunc(also[id], func(ending string) bool { return strings.HasSuffix(name, "."+ending) })
+	out := d.Extensions()
+	for i := range out {
+		out[i] = strings.ToLower(out[i])
+	}
+	for _, ending := range also[id] {
+		out = append(out, "."+ending)
+	}
+	slices.SortStableFunc(out, func(a, b string) int { return len(b) - len(a) })
+	return out
+}
+
+// WithoutEnding is a name with the ending of a format taken off, or the name as
+// it is when it has none.
+func WithoutEnding(id, name string) string {
+	for _, ending := range endings(id) {
+		if cut := len(name) - len(ending); cut >= 0 && strings.EqualFold(name[cut:], ending) {
+			return name[:cut]
+		}
+	}
+	return name
+}
+
+// EndsLike says that a file with this name is taken for one of the format. It is
+// true of a format this program does not have, about which it can say nothing.
+func EndsLike(id, name string) bool {
+	_, err := format.Get(id)
+	return err != nil || WithoutEnding(id, name) != name
 }
 
 // common is what the list opens with, before a person has typed anything.
@@ -160,7 +185,14 @@ func BySheet(ending string) Format {
 	ending = strings.ToLower(ending)
 	for _, f := range formats {
 		if f.ID == ending || f.Sheet == ending || slices.Contains(also[f.ID], ending) {
-			return Format{ID: f.ID, Kind: f.Kind, Title: f.Title, Sheet: ending}
+			return f.with(ending)
+		}
+	}
+	// An ending that a setting of a format gives comes second, because most of them
+	// are the usual ending of another format, as json is.
+	for _, f := range formats {
+		if slices.Contains(endings(f.ID), "."+ending) {
+			return f.with(ending)
 		}
 	}
 	if ending == "" {
@@ -172,8 +204,14 @@ func BySheet(ending string) Format {
 	return Format{ID: ending, Kind: Text, Title: ending, Sheet: ending}
 }
 
+// with is the format with another ending on its sheet.
+func (f Format) with(ending string) Format {
+	f.Sheet = ending
+	return f
+}
+
 // Find is the formats of a kind that hold every word somebody typed: in the
-// id, the name on the tile, the full name, the ending or the kind. Of every
+// id, the name on the tile, the full name, an ending or the kind. Of every
 // kind when kind is negative, and the most wanted first.
 func Find(words string, kind Kind) []Format {
 	wanted := strings.Fields(strings.ToLower(words))
@@ -196,7 +234,7 @@ const Every Kind = -1
 func (f Format) searched() string {
 	all := f.ID + " " + f.Title + " " + f.Sheet + " " + f.Kind.Name()
 	if d, err := format.Get(f.ID); err == nil {
-		all += " " + d.Name + " " + d.Extension
+		all += " " + d.Name + " " + strings.Join(endings(f.ID), " ")
 	}
 	return strings.ToLower(all)
 }

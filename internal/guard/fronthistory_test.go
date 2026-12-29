@@ -72,6 +72,9 @@ func TestTheRunSomebodyLooksAtKeepsItsFiles(t *testing.T) {
 	if history.Shown() != nil {
 		t.Error("a history of no runs shows one")
 	}
+	if history.AddBehind(third); history.Shown() != third {
+		t.Error("the only run there is stands behind another one")
+	}
 }
 
 // TestARunStoppedInsideItsFirstFileLeavesNothing stops before anything is whole,
@@ -154,7 +157,7 @@ func settledSmall(t *testing.T, folder, count string) state.Settled {
 	set.Add("txt")
 	set.Put(core.TargetAddress(1, recipe.KeyCount), count)
 	set.Put(core.TargetAddress(1, recipe.KeySize), "2 KB")
-	settled, err := set.Settle()
+	settled, err := set.Settle(maker)
 	if err != nil {
 		t.Fatal(err)
 	}

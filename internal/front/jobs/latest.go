@@ -21,7 +21,8 @@ type Latest struct {
 
 // NewLatest is a place for one question that begins once it has rested.
 func NewLatest(post func(func()), after time.Duration) *Latest {
-	return &Latest{post: post, after: after, turn: make(chan struct{}, 1), cancel: func() {}}
+	return &Latest{post: post, after: after, turn: make(chan struct{}, 1),
+		cancel: func() { /* no question has been asked yet */ }}
 }
 
 // Ask drops the question before this one and works on this one. work runs beside
@@ -30,8 +31,8 @@ func NewLatest(post func(func()), after time.Duration) *Latest {
 func (l *Latest) Ask(work func(ctx context.Context) (then func())) {
 	l.cancel()
 	ctx, cancel := context.WithCancel(context.Background())
-	l.cancel = cancel
-	time.AfterFunc(l.after, func() { l.answer(ctx, work) })
+	rested := time.AfterFunc(l.after, func() { l.answer(ctx, work) })
+	l.cancel = func() { cancel(); rested.Stop() }
 }
 
 // answer runs on a goroutine of the clock.
