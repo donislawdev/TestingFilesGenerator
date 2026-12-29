@@ -25,8 +25,8 @@ because it turns other people's test suites red.
   ones take their names, so your tests find them where they were. Choose Replace
   it in the window, or add `--replace-last-run` on the command line. Only files
   the last run made and nobody changed are deleted. If one of them was changed,
-  or is open in another program on Windows, nothing is deleted. Keeping both runs
-  is still what happens if you choose nothing.
+  is open in another program on Windows or is locked on a Mac, nothing is
+  deleted. Keeping both runs is still what happens if you choose nothing.
 - **Help inside the window.** Press F1 on any screen to read about that screen:
   first steps, what each answer means, how to use the files in your tests and
   every key. It works without the internet.

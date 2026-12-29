@@ -415,10 +415,10 @@ func TestTheWindowFitsTheMonitorItIsOn(t *testing.T) {
 		}
 		return ""
 	}
-	if said := offTheEdge(kit.Monitor.Wears); said != "" {
-		t.Errorf("the window is larger than the monitor: %s", said)
+	if offTheEdge(kit.Monitor.Wears) != "" {
+		t.Errorf("the window is larger than the monitor: %s", offTheEdge(kit.Monitor.Wears))
 	}
-	if said := offTheEdge(func(_ kit.Monitor, chosen int) int { return chosen }); said == "" {
+	if offTheEdge(func(_ kit.Monitor, chosen int) int { return chosen }) == "" {
 		t.Error("a window that never looks at the monitor was planted and not found")
 	}
 

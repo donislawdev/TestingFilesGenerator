@@ -79,10 +79,33 @@ const (
 	gapOfColumns = 24
 	gapHelp      = 2
 
+	// A tile of the gallery: its picture and its words from the left edge, and its two
+	// lines of words from the top.
+	tileSheet = 14
+	tileWords = 64
+	tileTitle = 16
+	tileNote  = 38
+
+	// cornerSmall is the corner of a key and of a sheet of paper, and cornerBand of the
+	// band across that sheet.
+	cornerSmall = 5
+	cornerBand  = 3
+
 	// Below widthThree there is no room for a third column. From widthLarge the
 	// cards of a form stand beside each other.
 	widthThree = 1216
 	widthLarge = 1560
+)
+
+// ColumnWidth is how wide a column of a table is: a part of the table, between two sizes.
+type ColumnWidth struct{ Part, Least, Most float64 }
+
+// The widths a column of a table can have.
+var (
+	WidthName  = ColumnWidth{0.34, 210, 420}
+	WidthTerms = ColumnWidth{0.16, 110, 200}
+	WidthBytes = ColumnWidth{Least: 84, Most: 84}
+	WidthMark  = ColumnWidth{Least: 150, Most: 150}
 )
 
 // The line of a group that opens: how far its light stays from the lines around it,

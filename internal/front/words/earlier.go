@@ -10,11 +10,11 @@ const (
 	ReplaceLast = "Replace it"
 	MakeNothing = "Create nothing"
 	EarlierHelp = "Keep both: the new files and their manifest get a number in their names, such as files-2_0001.pdf, and nothing already there changes. " +
-		"Replace it: the files of the newest run in the folder are deleted first, and the new ones take their place. If one of them was changed since, nothing is deleted and nothing is created. " +
+		"Replace it: the files of the last run in the folder are deleted first, and the new ones take their place. If one of them was changed since, nothing is deleted and nothing is created. " +
 		"Create nothing: the run is refused, so every run needs a folder of its own."
 
 	TipReplace     = "Deletes the files of the last run in this folder, then writes the new ones. If one of them was changed since, nothing is deleted or created."
-	TipReplaceNext = "Starts when the run that is going now has ended, and takes the place of its files."
+	TipReplaceNext = "Starts when the run that is going now has ended. Then it deletes the files of the last run in this folder and writes the new ones."
 )
 
 // HoldsRun says that the folder is not empty, and which run the choice under it is about.

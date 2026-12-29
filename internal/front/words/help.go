@@ -37,7 +37,7 @@ const (
 	DoesMake    = "Creates the files."
 	DoesPreview = "Lists the files that would be created, in a window too small to show them beside the settings."
 	DoesCopy    = "Copies the command that creates the same files."
-	DoesStop    = "Stops the run that is going. When a question or a list is open, it closes that instead."
+	DoesStop    = "Stops the run that is going. When a question or a drop-down list is open, it closes that instead."
 	DoesLarger  = "Makes everything in the window larger."
 	DoesSmaller = "Makes everything in the window smaller."
 	DoesUsual   = "Gives everything its usual size again."

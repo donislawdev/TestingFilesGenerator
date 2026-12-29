@@ -229,8 +229,9 @@ type SpaceError struct {
 	Needed    int64
 	Available int64
 	Path      string
-	// Replacing says that Available counts what the last run would give back.
-	Replacing bool
+	// Replacing says that Available counts what the last run would give back, and Replaced
+	// that it is gone already and this is what the disk has without it.
+	Replacing, Replaced bool
 }
 
 func (e *SpaceError) Error() string { return e.Said().String() }
@@ -240,6 +241,11 @@ func (e *SpaceError) Said() core.Said {
 	if e.Replacing {
 		return core.Says("engine.NoSpaceReplacing",
 			"this run needs %d B with its manifest and %s would have %d B free without the last run - nothing was deleted and nothing was written. Ask for fewer files or a smaller size, or write to another disk by changing the output folder",
+			core.A("Needed", e.Needed), core.A("Dir", core.Shown(e.Path)), core.A("Free", e.Available))
+	}
+	if e.Replaced {
+		return core.Says("engine.NoSpaceReplaced",
+			"the files of the last run were deleted, but the disk did not give their space back: this run needs %d B with its manifest and %s has %d B free, so nothing new was written. Ask for fewer files or a smaller size, or write to another disk by changing the output folder",
 			core.A("Needed", e.Needed), core.A("Dir", core.Shown(e.Path)), core.A("Free", e.Available))
 	}
 	return core.Says("engine.NoSpace",

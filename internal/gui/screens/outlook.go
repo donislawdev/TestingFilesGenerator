@@ -110,6 +110,10 @@ func (o *outlook) element() kit.Element {
 // earlier says what the folder holds already, and holds the choice of what to do
 // about it. A name somebody else's file has gives no choice: that file stays.
 func (o *outlook) earlier() []kit.Element {
+	if !o.known && o.elsewhere() {
+		// Nobody agrees to lose files over what another folder held.
+		return nil
+	}
 	if o.look.Last.Number == 0 {
 		if o.look.Number > 1 {
 			return []kit.Element{kit.Hint(words.FolderUsed)}
@@ -129,8 +133,15 @@ func (o *outlook) earlier() []kit.Element {
 // was looked at it says so too: a button that says less than it does deletes files
 // nobody was told about.
 func (o *outlook) replaces() bool {
-	unseen := !o.known && (o.moved || o.look.Of.Options.OutDir != o.settled.Options.OutDir)
+	unseen := !o.known && (o.moved || o.elsewhere())
 	return o.settled.Options.ReplaceLast && (unseen || o.look.Last.Number > 0)
+}
+
+// elsewhere says that the look is of another folder than the set, or of the runs under
+// another manifest name.
+func (o *outlook) elsewhere() bool {
+	seen, now := o.look.Of.Options, o.settled.Options
+	return seen.OutDir != now.OutDir || seen.ManifestName != now.ManifestName
 }
 
 // title is what the list is of. While the bar speaks of files that are made, the

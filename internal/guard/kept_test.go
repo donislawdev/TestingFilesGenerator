@@ -3,12 +3,14 @@ package guard
 import (
 	"encoding/json/v2"
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/kept"
 	"github.com/donislawdev/TestingFilesGenerator/internal/ownfile"
@@ -141,6 +143,59 @@ func TestAFavoriteTheDiskRefusedIsSavedLater(t *testing.T) {
 	r.Finish()
 	if now, err := kept.Read(ownfile.At(path)); err != nil || !slices.Equal(now.Favorites, []string{"png", "txt"}) {
 		t.Errorf("the file has %v once it can be written: %v", now, err)
+	}
+}
+
+// TestAFavoriteRefusedWhileTheWindowClosesIsSaved closes the window when the disk has
+// refused a favorite and nobody has heard of it yet.
+func TestAFavoriteRefusedWhileTheWindowClosesIsSaved(t *testing.T) {
+	folder := filepath.Join(t.TempDir(), "settings")
+	path := filepath.Join(folder, kept.FileName)
+	r := remember(t, path)
+	writeOrFail(t, folder, []byte("a file where the folder should be"))
+	r.star("pdf", true)
+	for end := time.Now().Add(30 * time.Second); len(r.said) == 0; time.Sleep(time.Millisecond) {
+		if time.Now().After(end) {
+			t.Fatal("after 30 seconds the disk has not answered")
+		}
+	}
+	if err := os.Remove(folder); err != nil {
+		t.Fatal(err)
+	}
+	r.Finish()
+	if now, err := kept.Read(ownfile.At(path)); err != nil || !slices.Equal(now.Favorites, []string{"pdf"}) {
+		t.Errorf("the window is closed and the file has %v: %v", now, err)
+	}
+}
+
+// TestAChangeWhoseTurnWasTakenIsMadeOnTopOfTheOther halts a program between reading the
+// file and writing it for so long that another one takes its turn and changes the file.
+func TestAChangeWhoseTurnWasTakenIsMadeOnTopOfTheOther(t *testing.T) {
+	file := ownfile.At(filepath.Join(t.TempDir(), "settings", "words.txt"))
+	var add func(word string, halted func()) error
+	add = func(word string, halted func()) error {
+		return file.Change(func() ([]byte, error) {
+			was, err := file.Read()
+			if err != nil && !errors.Is(err, fs.ErrNotExist) {
+				return nil, err
+			}
+			if halt := halted; halt != nil {
+				halted = nil
+				halt()
+			}
+			return append(was, word...), nil
+		})
+	}
+	err := add("one ", func() {
+		if err := errors.Join(os.Remove(file.Path()+".lock"), add("two ", nil)); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if now := string(mustRead(t, file.Path())); err != nil || now != "two one " {
+		t.Errorf("each program added a word, and the file says %q: %v", now, err)
+	}
+	if left := filesIn(t, filepath.Dir(file.Path())); len(left) != 1 {
+		t.Errorf("beside the file are left: %v", left)
 	}
 }
 

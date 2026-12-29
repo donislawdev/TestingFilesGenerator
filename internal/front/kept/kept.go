@@ -146,9 +146,12 @@ func parse(content []byte) (Kept, members, error) {
 		}
 	}
 	// Each once, whatever somebody wrote there by hand.
-	for _, id := range ids {
-		read.Favorite(id, true)
-	}
+	there := make(map[string]bool, len(ids))
+	read.Favorites = slices.DeleteFunc(ids, func(id string) bool {
+		twice := there[id]
+		there[id] = true
+		return twice
+	})
 	return read, all, nil
 }
 

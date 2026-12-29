@@ -51,5 +51,5 @@ func Word(s string) Element { return Element{say(s, textBody, weightStrong)} }
 func Keycap(keys string) Element {
 	fill, edge := th.outlined()
 	return Element{row(0, say(keys, textCaption, weightStrong)).Padding(keyEdgeY, keyEdgeX, keyEdgeY, keyEdgeX).
-		Background(ui.Solid(fill)).Border(1, ui.Solid(edge)).Radius(corner(5)).NoShrink()}
+		Background(ui.Solid(fill)).Border(1, ui.Solid(edge)).Radius(corner(cornerSmall)).NoShrink()}
 }

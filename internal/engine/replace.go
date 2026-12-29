@@ -89,7 +89,7 @@ func (res *Result) lastLeaves(ctx context.Context, opt Options, names func() *li
 	if err := l.mayGo(opt.OutDir, claims, names()); err != nil {
 		return err
 	}
-	if err := l.withInstructions(ctx, claims.Instructions); err != nil {
+	if err := l.withInstructions(ctx, claims.Instructions, names()); err != nil {
 		return err
 	}
 	res.last = l
@@ -133,11 +133,11 @@ func (l *leaving) mayGo(dir string, claims manifest.Claims, held *listing) error
 
 // withInstructions takes the instructions beside the files along. Instructions named
 // after another manifest belong to another run.
-func (l *leaving) withInstructions(ctx context.Context, name string) error {
+func (l *leaving) withInstructions(ctx context.Context, name string, held *listing) error {
 	if name == "" || name != manifest.InstructionsName(filepath.Base(l.last.Manifest)) {
 		return nil
 	}
-	path := filepath.Join(filepath.Dir(l.last.Manifest), name)
+	path := l.instructions()
 	info, err := os.Lstat(path)
 	switch {
 	case errors.Is(err, os.ErrNotExist):
@@ -146,6 +146,8 @@ func (l *leaving) withInstructions(ctx context.Context, name string) error {
 		return unknownLast(err)
 	case !info.Mode().IsRegular():
 		return editedInstructions(path)
+	case !held.spells(name):
+		return changedSinceLast([]string{path})
 	}
 	if err := l.instructionsAreOurs(ctx, path); err != nil {
 		return err
@@ -156,6 +158,11 @@ func (l *leaving) withInstructions(ctx context.Context, name string) error {
 	return nil
 }
 
+// instructions is where the last run saves them, when it does.
+func (l *leaving) instructions() string {
+	return filepath.Join(filepath.Dir(l.last.Manifest), manifest.InstructionsName(filepath.Base(l.last.Manifest)))
+}
+
 // instructionsAreOurs compares the instructions with what the manifest beside them
 // says, because a manifest does not keep their checksum. Their time says nothing: a
 // copy of the folder has other times.
@@ -164,8 +171,13 @@ func (l *leaving) withInstructions(ctx context.Context, name string) error {
 // older version of this program worded another way, which is why the refusal says only
 // what is known.
 func (l *leaving) instructionsAreOurs(ctx context.Context, path string) error {
+	opened, _, err := core.OpenRegular(l.last.Manifest)
+	if err != nil {
+		return unknownLast(err)
+	}
+	defer func() { _ = opened.Close() }()
 	var files []manifest.File
-	whole, err := manifest.Each(ctx, l.last.Manifest, func(f manifest.File) { files = append(files, f) })
+	whole, err := manifest.EachIn(ctx, opened, l.last.Manifest, func(f manifest.File) { files = append(files, f) })
 	if err != nil {
 		return stopOr(ctx, unknownLast(err))
 	}
@@ -270,6 +282,9 @@ func (res *Result) makeRoom(ctx context.Context, files []PlannedFile, opt Option
 	// Everything asked later is in Replaced, and the names of a large run are not held
 	// while the new one is made.
 	res.last = nil
+	if err := l.recordsStand(); err != nil {
+		return err
+	}
 	outcomes, err := audit.Removal{Dir: opt.OutDir, Together: true, Told: func(done int) { opt.replacing(all, done, all) }}.Remove(ctx, l.files)
 	res.Replaced = &Replaced{Manifest: l.last.Manifest, Gone: make([]bool, len(outcomes))}
 	removed := 0
@@ -292,15 +307,32 @@ func (res *Result) makeRoom(ctx context.Context, files []PlannedFile, opt Option
 	}
 	// Asked again, because deleting does not always give the space back at once:
 	// a snapshot of the disk goes on holding the files.
-	return opt.hasRoom(files, l.record, 0)
+	err = opt.hasRoom(files, l.record, 0)
+	var full *SpaceError
+	if errors.As(err, &full) {
+		full.Replaced = true
+	}
+	return err
+}
+
+// recordsStand asks about what the last run saved about itself once more. Each file is
+// asked about right before it goes, and these two go last: one that was written into since
+// would be found when there is nothing else left of that run.
+func (l *leaving) recordsStand() error {
+	if core.StillOwn(l.last.Manifest, l.last.seen) != nil {
+		return changedSinceLast([]string{l.last.Manifest})
+	}
+	if l.beside != nil && core.StillOwn(l.instructions(), l.beside) != nil {
+		return changedSinceLast([]string{l.instructions()})
+	}
+	return nil
 }
 
 // forget takes away what the last run saved about itself, its manifest last.
 func (l *leaving) forget() error {
 	if l.beside != nil {
-		path := filepath.Join(filepath.Dir(l.last.Manifest), manifest.InstructionsName(filepath.Base(l.last.Manifest)))
-		if err := core.RemoveOwn(path, l.beside); err != nil {
-			return l.stuck(path, err)
+		if err := core.RemoveOwn(l.instructions(), l.beside); err != nil {
+			return l.stuck(l.instructions(), err)
 		}
 	}
 	if err := core.RemoveOwn(l.last.Manifest, l.last.seen); err != nil {

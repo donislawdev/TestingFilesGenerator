@@ -201,9 +201,7 @@ func (a *App) ended(j *jobs.Job) {
 	switch out := j.Outcome.(type) {
 	case *results.Run:
 		a.found.take(out)
-		if out.Ending == results.Whole {
-			a.support.made(out)
-		}
+		a.support.ended(out)
 		if a.create.bar.tells(j) || a.found.tells(out) {
 			a.on.Say(headline(out))
 			return

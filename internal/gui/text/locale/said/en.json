@@ -1759,8 +1759,8 @@
   },
   "engine.LastRunOpen": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-63915adb445e",
-    "other": "{{.Path}} is a file of the last run and the system will not let it be deleted now, so the last run was not replaced. Nothing was deleted and nothing was written. Close the program that has it open and try again, or keep both runs"
+    "hash": "sha256-9aa14c53c684",
+    "other": "{{.Path}} is a file of the last run and the system will not let it be deleted now, so the last run was not replaced. Nothing was deleted and nothing was written. Close the program that has it open, or unlock the file if it is locked, then try again. You can also keep both runs"
   },
   "engine.LastRunStuck": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, {{.Cause}}, {{.Manifest}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -1981,6 +1981,11 @@
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Needed}}, {{.Dir}}, {{.Free}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-58c6512eda1b",
     "other": "this run needs {{.Needed}} B with its manifest and {{.Dir}} has {{.Free}} B free - nothing was written. Ask for fewer files or a smaller size, or write to another disk by changing the output folder"
+  },
+  "engine.NoSpaceReplaced": {
+    "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Needed}}, {{.Dir}}, {{.Free}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-93829887b822",
+    "other": "the files of the last run were deleted, but the disk did not give their space back: this run needs {{.Needed}} B with its manifest and {{.Dir}} has {{.Free}} B free, so nothing new was written. Ask for fewer files or a smaller size, or write to another disk by changing the output folder"
   },
   "engine.NoSpaceReplacing": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Needed}}, {{.Dir}}, {{.Free}}, written the way the program writes them - keep each spelled exactly that way.",

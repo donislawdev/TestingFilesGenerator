@@ -43,14 +43,18 @@ func IsFavorite(format string) string { return format + ", favorite" }
 
 // FixSettings, OpenSettings and CheckSettingsFolder say what to do with the file they are saved in.
 func FixSettings(file string) string {
-	return "The file " + file + " is damaged or was saved by a newer version of this program, so it was left as it is. Delete it to start again. Until then favorites last until you close the window."
+	return aboutSettings(file, "is damaged or was saved by a newer version of this program, so it was left as it is. Delete it to start again.")
 }
 
 // OpenSettings is for one that cannot be opened now, and may be sound.
 func OpenSettings(file string) string {
-	return "The file " + file + " cannot be opened. Close the program that has it open and check that you can read it, then start this window again. Until then favorites last until you close the window."
+	return aboutSettings(file, "cannot be opened. Close the program that has it open and check that you can read it, then start this window again.")
 }
 
 func CheckSettingsFolder(file string) string {
-	return "The file " + file + " could not be written. Check that you can write to that folder. Until then favorites last until you close the window."
+	return aboutSettings(file, "could not be written. Check that you can write to that folder.")
+}
+
+func aboutSettings(file, says string) string {
+	return "The file " + file + " " + says + " Until then favorites last until you close the window."
 }

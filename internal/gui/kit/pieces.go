@@ -176,7 +176,7 @@ func rowPieces() []piece {
 }
 
 func pieceTable() Element {
-	columns := []TableColumn{{Title: "File", Part: 0.34, Least: 210, Most: 420}, {Title: "Size (B)", Least: 84, Most: 84, AtEnd: true}, {Title: "Should be", Least: 150, Most: 150}, {Title: "Why"}}
+	columns := []TableColumn{{Title: "File", Width: WidthName}, {Title: "Size (B)", Width: WidthBytes, AtEnd: true}, {Title: "Should be", Width: WidthMark}, {Title: "Why"}}
 	rows := []TableRow{
 		{Sheet: SheetOf(catalog.Of("pdf")), Cells: []string{someFile, "1 048 576", "", "A correct PDF"}, Mark: Mark{"Accept", Fine}},
 		{Sheet: SheetOf(catalog.Of("jpg")), Cells: []string{"photo-1.jpg", "2 048", "", tooLong}, Mark: Mark{"Reject", Bad}, Chosen: true},

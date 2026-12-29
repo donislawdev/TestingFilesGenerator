@@ -123,7 +123,7 @@ func (h *help) part(p guide.Part) []kit.Element {
 
 // builtFrom lists what other people made and this program carries.
 func builtFrom(items []legal.Item) kit.Element {
-	columns := []kit.TableColumn{{Title: words.BuiltName, Part: 0.36, Least: 200, Most: 420}, {Title: words.BuiltUnder, Part: 0.16, Least: 110, Most: 200}, {Title: words.BuiltAuthor}}
+	columns := []kit.TableColumn{{Title: words.BuiltName, Width: kit.WidthName}, {Title: words.BuiltUnder, Width: kit.WidthTerms}, {Title: words.BuiltAuthor}}
 	return kit.Column(kit.GapM, kit.Title(words.BuiltTitle), kit.Hint(words.BuiltBody),
 		kit.Table(listBuilt, columns, len(items), func(i int) kit.TableRow {
 			sheet := kit.Sheet{Symbol: "code", Kind: catalog.Data}

@@ -58,9 +58,9 @@ const (
 
 func columns() []kit.TableColumn {
 	return []kit.TableColumn{
-		{Title: words.ColumnFile, Part: 0.34, Least: 210, Most: 420},
-		{Title: words.ColumnSize, Least: 84, Most: 84, AtEnd: true},
-		{Title: words.ColumnShould, Least: 150, Most: 150},
+		{Title: words.ColumnFile, Width: kit.WidthName},
+		{Title: words.ColumnSize, Width: kit.WidthBytes, AtEnd: true},
+		{Title: words.ColumnShould, Width: kit.WidthMark},
 		{Title: words.ColumnWhy},
 	}
 }

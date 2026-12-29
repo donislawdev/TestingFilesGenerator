@@ -507,4 +507,14 @@ var probedPart2 = map[string]string{
 	"TestAFolderIsReadAgainOnlyWhenItChanged": "a number no run has is planted in the answer remembered, and has to come back once and be gone three times",
 
 	"TestTheButtonSaysReplaceBeforeTheFolderIsLookedAt": "the same button has to say that it creates files while the folder is empty",
+
+	"TestWhatIsWrittenWhileARunStartsKeepsTheLastRun": "seen red with the last look at the manifest and the instructions left out: the files went first",
+
+	"TestTheWindowSpeaksOfTheRunsItLookedFor": "seen red with a look counted as one of this folder unless both the folder and the manifest name differ",
+
+	"TestSupportIsNotAskedForAfterARefusedRun": "seen red with the question asked whatever the last run came to",
+
+	"TestAFavoriteRefusedWhileTheWindowClosesIsSaved": "seen red with the refused write forgotten when the window closes",
+
+	"TestAChangeWhoseTurnWasTakenIsMadeOnTopOfTheOther": "seen red with the file written although the turn was gone",
 }

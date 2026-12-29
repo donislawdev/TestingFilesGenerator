@@ -79,12 +79,12 @@ func TestAStarMakesAFavoriteAndMovesNothing(t *testing.T) {
 	// Ctrl+D on the keyboard, and the letter alone changes nothing.
 	w.tabs(words.Formats)
 	w.does(w.Key(ui.KeyD, false))
-	if n := w.heard(words.FavoriteRemoved(one)); n != 0 {
+	if w.heard(words.FavoriteRemoved(one)) != 0 {
 		t.Errorf("the letter D took %s out of the favorites", one)
 	}
 	w.does(w.Tree().KeyDownWithModifiers(ui.KeyD, ui.Modifiers{Control: true}))
 	w.does(w.Settle())
-	if n := w.heard(words.FavoriteRemoved(one)); n != 1 {
+	if w.heard(words.FavoriteRemoved(one)) != 1 {
 		t.Errorf("Ctrl+D on the first tile did not take %s out: %v", one, w.Heard())
 	}
 
@@ -121,17 +121,23 @@ func TestFavoritesAreThereAfterTheWindowIsClosed(t *testing.T) {
 	if now, want := again.tiles()[:3], []string{usual[7], usual[10], usual[0]}; !slices.Equal(now, want) {
 		t.Errorf("the next window begins with %v, not with %v", now, want)
 	}
-	// They are ahead in what a search finds too, and one of another kind is not among them.
+	// They are ahead among the ones of their kind too, and one of another kind is not there.
 	kind := catalog.Pictures.Name()
 	of := func(title string) string {
 		all := catalog.Find("", catalog.Every)
 		return all[slices.IndexFunc(all, func(f catalog.Format) bool { return f.Title == title })].Kind.Name()
 	}
 	again.does(again.Press(kind))
-	for _, title := range again.tiles() {
-		if of(title) != kind {
-			t.Errorf("among %s there is %s", kind, title)
+	ofKind := slices.DeleteFunc(append([]string{usual[7], usual[10]}, usual...), func(title string) bool { return of(title) != kind })
+	want, there := []string(nil), map[string]bool{}
+	for _, title := range ofKind {
+		if !there[title] {
+			want = append(want, title)
 		}
+		there[title] = true
+	}
+	if now := again.tiles(); len(want) == 0 || !slices.Equal(now, want) {
+		t.Errorf("%s has %v, not %v", kind, now, want)
 	}
 	// The canary: a file of its own remembers nothing.
 	if other := newVisit(t, t.TempDir(), size{1360, 860, 1}); !slices.Equal(other.tiles(), usual) {
@@ -185,7 +191,7 @@ func TestAWindowSaysThatItsFileCannotBeRead(t *testing.T) {
 		t.Errorf("nothing says which file cannot be read: %v", w.Heard())
 	}
 	none := visitWith(t, t.TempDir(), ownfile.File{}, size{1360, 860, 1})
-	if n := len(none.Heard()); n != 0 {
+	if len(none.Heard()) != 0 {
 		t.Errorf("an account with no home folder is told something before there is anything to save: %v", none.Heard())
 	}
 	none.does(none.Star(none.tiles()[0]))

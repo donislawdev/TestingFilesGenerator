@@ -24,8 +24,21 @@ type Keeper struct {
 	// waiting are the changes the file does not have yet. Those a write could not make
 	// are among them, and go with the next one.
 	waiting []edit
-	// over is closed when the write that runs now has ended, and nil while none runs.
+	// writing is the write that runs now, or nil while none does.
+	writing *writing
+}
+
+// writing is one write of changes to the file. It has ended when over is closed, and err
+// is why it could not be made.
+type writing struct {
+	work []edit
+	err  error
 	over chan struct{}
+}
+
+// chosen are the changes a person made, which are tried again until the file has them.
+func (w *writing) chosen() []edit {
+	return slices.DeleteFunc(slices.Clone(w.work), func(e edit) bool { return e.saved != nil })
 }
 
 // edit is a change on its way to the file.
@@ -84,26 +97,25 @@ func (k *Keeper) Ran(day string, ask func(days uint)) {
 }
 
 func (k *Keeper) write() {
-	if k.over != nil || len(k.waiting) == 0 {
+	if k.writing != nil || len(k.waiting) == 0 {
 		return
 	}
-	work, over := k.waiting, make(chan struct{})
-	k.waiting, k.over = nil, over
+	w := &writing{work: k.waiting, over: make(chan struct{})}
+	k.waiting, k.writing = nil, w
 	jobs.Beside(k.post, func() {
-		defer close(over)
-		err := change(k.file, work)
-		k.post(func() { k.wrote(work, err) })
+		defer close(w.over)
+		w.err = change(k.file, w.work)
+		k.post(func() { k.wrote(w) })
 	})
 }
 
 // wrote hears the end of a write on the thread of the surface.
-func (k *Keeper) wrote(work []edit, err error) {
-	k.over = nil
-	if err != nil {
-		chosen := slices.DeleteFunc(work, func(e edit) bool { return e.saved != nil })
-		if len(chosen) > 0 {
+func (k *Keeper) wrote(w *writing) {
+	k.writing = nil
+	if w.err != nil {
+		if chosen := w.chosen(); len(chosen) > 0 {
 			k.waiting = append(chosen, k.waiting...)
-			k.tell(err)
+			k.tell(w.err)
 			return
 		}
 		// Only notes were lost, and what a person chose meanwhile was not tried yet.
@@ -111,7 +123,7 @@ func (k *Keeper) wrote(work []edit, err error) {
 		return
 	}
 	k.told = false
-	for _, e := range work {
+	for _, e := range w.work {
 		if e.saved != nil {
 			e.saved()
 		}
@@ -129,17 +141,27 @@ func (k *Keeper) tell(err error) {
 // finishWithin is how long a window that is closed already waits for the disk.
 const finishWithin = 2 * time.Second
 
+// unwritten is what the file does not have once the write that runs now has ended.
+func (k *Keeper) unwritten() []edit {
+	w := k.writing
+	if w == nil {
+		return k.waiting
+	}
+	if <-w.over; w.err == nil {
+		return k.waiting
+	}
+	return append(w.chosen(), k.waiting...)
+}
+
 // Finish writes what is not in the file yet. It is for the end of the program, when the
-// thread of the surface is gone and nothing posted to it is heard any more.
+// thread of the surface is gone and nothing posted to it is heard any more, a write that
+// failed just now among it.
 func (k *Keeper) Finish() {
 	last := make(chan struct{})
 	jobs.Beside(k.post, func() {
 		defer close(last)
-		if k.over != nil {
-			<-k.over
-		}
-		if len(k.waiting) > 0 {
-			_ = change(k.file, k.waiting)
+		if left := k.unwritten(); len(left) > 0 {
+			_ = change(k.file, left)
 		}
 	})
 	select {

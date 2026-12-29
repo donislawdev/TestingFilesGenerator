@@ -187,15 +187,15 @@ func (s Sheet) draw(r *ui.Renderer, b ui.Rect, under ink) {
 		return
 	}
 	fold := b.W * 0.3
-	r.Fill(b, corner(5), th.sheetOn(under, c))
-	r.Border(b, corner(5), 1, mix(under, c, 0.55))
+	r.Fill(b, corner(cornerSmall), th.sheetOn(under, c))
+	r.Border(b, corner(cornerSmall), 1, mix(under, c, 0.55))
 	r.Polygon([][2]float64{{b.X + b.W - fold - 1, b.Y - 1}, {b.X + b.W + 1, b.Y - 1}, {b.X + b.W + 1, b.Y + fold + 1}}, under)
 	r.Polygon([][2]float64{{b.X + b.W - fold - 1, b.Y}, {b.X + b.W, b.Y + fold + 1}, {b.X + b.W - fold - 1, b.Y + fold + 1}}, mix(under, c, 0.75))
 	// The drawing stands a little to the left, clear of the folded corner.
 	side := math.Round(b.W * 0.52)
 	icon(r, ui.Rect{X: b.X + b.W*0.44 - side/2, Y: b.Y + b.H*0.12, W: side, H: side}, symbol, c)
 	band := ui.Rect{X: b.X - bandOut, Y: b.Y + b.H*0.62, W: b.W + 2*bandOut, H: math.Round(b.H * 0.31)}
-	r.Fill(band, corner(3), c)
+	r.Fill(band, corner(cornerBand), c)
 	ending := strings.ToUpper(s.Ending)
 	size := b.W * 0.29
 	for ; size > 6; size -= 0.5 {

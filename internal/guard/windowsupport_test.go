@@ -5,10 +5,10 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"sync"
 	"testing"
 	"time"
 
-	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/kept"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/hand"
@@ -54,6 +54,34 @@ func (w *visit) counts(file ownfile.File, what string, holds func(kept.Use) bool
 
 func asked(u kept.Use) bool { return u.SupportAsked }
 
+// keepsWaiting is another program that changes the file, until letGo. What the window
+// writes there waits for it, for ten seconds at most.
+func keepsWaiting(t *testing.T, file ownfile.File) (letGo func()) {
+	t.Helper()
+	lock := file.Path() + ".lock"
+	writeOrFail(t, lock, nil)
+	stop, stopped := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(stopped)
+		for at := time.Now(); ; at = at.Add(time.Second) {
+			select {
+			case <-stop:
+				_ = os.Remove(lock)
+				return
+			case <-time.After(200 * time.Millisecond):
+				// One that is never touched counts as left behind by a program that is gone.
+				_ = os.Chtimes(lock, at, at)
+			}
+		}
+	}()
+	letGo = sync.OnceFunc(func() {
+		close(stop)
+		<-stopped
+	})
+	t.Cleanup(letGo)
+	return letGo
+}
+
 // makesMore makes files into a folder of their own, with the set that is open.
 func (w *visit) makesMore(many int64) {
 	w.t.Helper()
@@ -76,7 +104,7 @@ func (w *visit) changesTo(many int64) {
 func TestSupportIsAskedForOnce(t *testing.T) {
 	file := usedALot(t, 1, 1, longAgo)
 	w := visitWith(t, t.TempDir(), file, size{1360, 860, 1})
-	w.makesTwo()
+	w.startsTwo()
 	w.sees(words.SupportAsk, true)
 	if body := words.SupportBody(kept.DaysBeforeAsking); !slices.ContainsFunc(w.Things(), func(one hand.Thing) bool { return one.Says == body }) {
 		t.Errorf("the question does not say why it is asked: %+v", w.Things())
@@ -184,10 +212,11 @@ func TestSupportIsNotAskedForDuringWork(t *testing.T) {
 func TestSupportWaitsForAnotherQuestion(t *testing.T) {
 	file := usedALot(t, 1, 1, longAgo)
 	w := visitWith(t, t.TempDir(), file, size{1360, 860, 1})
-	w.picks(catalog.Of("txt"))
-	w.makesMore(3)
+	letGo := keepsWaiting(t, file)
+	w.makesTwo()
 	w.app.Surface().Ask(kit.Ask{Title: "Another question", Yes: "Yes", No: "No", Do: func() { /* nothing to do */ }})
 	w.does(w.Settle())
+	letGo()
 	w.counts(file, "that support was asked for", asked)
 	if w.Sees(words.SupportAsk) || !w.Sees("Another question") {
 		t.Errorf("another question was open, and now there is: %v", w.names())
@@ -201,6 +230,33 @@ func TestSupportWaitsForAnotherQuestion(t *testing.T) {
 	if len(w.desk.opened) != 0 {
 		t.Errorf("Close opens %v", w.desk.opened)
 	}
+}
+
+// TestSupportIsNotAskedForAfterARefusedRun has the disk answer about the run that is one of
+// many when the next one was refused already. A person reads why then, and support is
+// asked for after the next run that made every file.
+func TestSupportIsNotAskedForAfterARefusedRun(t *testing.T) {
+	file, folder := usedALot(t, 1, 1, longAgo), t.TempDir()
+	w := visitWith(t, folder, file, size{1360, 860, 1})
+	letGo := keepsWaiting(t, file)
+	w.makesTwo()
+	writeOrFail(t, filepath.Join(folder, "txt_0002.txt"), []byte("my own words"))
+	w.sees(words.ReplaceLast, true)
+	w.does(w.Press(words.ReplaceLast))
+	w.sees(words.ReplaceWith(2), true)
+	time.Sleep(700 * time.Millisecond) // Two presses closer together are one.
+	w.does(w.Press("make"))
+	w.sees(words.SeeWhy, true)
+	if now, err := kept.Read(file); err != nil || now.SupportAsked {
+		t.Fatalf("the file was to wait until the second run is over, and it has %+v: %v", now, err)
+	}
+	letGo()
+	w.counts(file, "that support was asked for", asked)
+	if w.Sees(words.SupportAsk) {
+		t.Error("a person is asked for support right after a run that was refused")
+	}
+	w.makesMore(3)
+	w.sees(words.SupportAsk, true)
 }
 
 // TestAStoppedRunIsNotCounted stops a run and lets another one end.

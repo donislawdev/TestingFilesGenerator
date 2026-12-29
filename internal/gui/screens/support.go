@@ -16,10 +16,15 @@ type support struct {
 	// days is on how many days they used it, from the moment it is time to ask until they
 	// are asked.
 	days uint
+	// whole says that the last run that ended made every file.
+	whole bool
 }
 
-// made hears of a run that made every file.
-func (s *support) made(run *results.Run) {
+// ended hears of every run. One that made every file is counted.
+func (s *support) ended(run *results.Run) {
+	if s.whole = run.Ending == results.Whole; !s.whole {
+		return
+	}
 	s.app.keep.Ran(run.At.Format(time.DateOnly), func(days uint) {
 		s.days = days
 		s.ask()
@@ -28,9 +33,10 @@ func (s *support) made(run *results.Run) {
 }
 
 // ask puts the question over the window. While more files are made, or another question
-// is open, it waits for the end of the next run.
+// is open, it waits for the end of the next run, and so it does when a run was stopped
+// before the disk answered.
 func (s *support) ask() {
-	if s.days == 0 || s.app.queue.Now() != nil || s.app.on.Asked() {
+	if s.days == 0 || !s.whole || s.app.queue.Now() != nil || s.app.on.Asked() {
 		return
 	}
 	s.app.on.Ask(kit.Ask{Title: words.SupportAsk, Body: words.SupportBody(s.days), Yes: words.PlaceDonate, No: words.SupportNo,

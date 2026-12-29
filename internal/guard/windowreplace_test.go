@@ -9,10 +9,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/jobs"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/results"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
 
@@ -83,6 +86,46 @@ func TestTheButtonSaysReplaceBeforeTheFolderIsLookedAt(t *testing.T) {
 	if w.Sees(words.CreateMany(3)) || !w.Sees(words.ReplaceWith(3)) {
 		t.Error("three files were just made here, and the button does not say that it replaces them")
 	}
+}
+
+// TestTheWindowSpeaksOfTheRunsItLookedFor goes to another folder and to another manifest
+// name. Until the window has looked there, it offers nothing about the run it knows from
+// before, and the button does not promise that no file goes.
+func TestTheWindowSpeaksOfTheRunsItLookedFor(t *testing.T) {
+	savedIn := func(year int) (folder, says string) {
+		folder = t.TempDir()
+		runAndSave(t, []engine.Target{txtTarget("files", 1, 4096)}, numberingOptions(folder))
+		at := time.Date(year, time.March, 4, 5, 6, 0, 0, time.Local)
+		if err := os.Chtimes(manifestOf(folder), at, at); err != nil {
+			t.Fatal(err)
+		}
+		return folder, words.HoldsRun(words.Moment(at, time.Now()))
+	}
+	here, ofHere := savedIn(2001)
+	there, ofThere := savedIn(2002)
+	w := newVisit(t, here, size{1360, 860, 1})
+	w.picks(catalog.Of("txt"))
+	w.does(w.Type(howMany, "2"))
+	w.sees(ofHere, true)
+	w.desk.folder = there
+	w.does(w.Press("folder"))
+	if w.Sees(ofHere) {
+		t.Error("the folder is another one, and the window still offers to replace the run of the first")
+	}
+	w.sees(ofThere, true)
+
+	w.does(w.Press(words.ReplaceLast))
+	w.sees(words.ReplaceWith(2), true)
+	w.does(w.Press(words.WholeTitle))
+	name := kit.ControlOf(recipe.KeyOutputManifest)
+	w.does(w.Reach(formOfSettings, name))
+	w.does(w.Type(name, "other.json"))
+	w.sees(words.CreateMany(2), true)
+	w.does(w.Type(name, engine.DefaultManifestName))
+	if w.Sees(words.CreateMany(2)) {
+		t.Error("the manifest has the name of the last run again, and the button does not say that it replaces that run")
+	}
+	w.sees(words.ReplaceWith(2), true)
 }
 
 // TestAChangedFileKeepsTheLastRunInTheWindow writes into a file of the last run and

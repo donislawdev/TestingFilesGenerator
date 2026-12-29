@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -36,46 +37,58 @@ type LastRun struct {
 //
 // A directory that cannot be read has no last run, and then nothing is deleted.
 func FindLast(ctx context.Context, opt Options) (LastRun, bool) {
+	last := findRuns(ctx, opt).last
+	return last, last.Number > 0
+}
+
+// runsHeld are the runs a directory holds the manifests of, and the newest of them.
+type runsHeld struct {
+	last LastRun
+	all  []LastRun
+}
+
+func findRuns(ctx context.Context, opt Options) runsHeld {
 	if info, err := os.Stat(opt.OutDir); err != nil || !info.IsDir() {
 		// Not there yet, or not to be opened: a pipe under this name would wait.
-		return LastRun{}, false
+		return runsHeld{}
 	}
 	opened, err := os.Open(filepath.Clean(opt.OutDir))
 	if err != nil {
-		return LastRun{}, false
+		return runsHeld{}
 	}
 	defer func() { _ = opened.Close() }()
-	var last LastRun
+	var held runsHeld
 	for {
 		names, err := opened.Readdirnames(1024)
 		for _, name := range names {
-			last = last.or(filepath.Join(opt.OutDir, name), recordNumber(name, manifestNameOf(opt)))
+			held.take(filepath.Join(opt.OutDir, name), recordNumber(name, manifestNameOf(opt)))
 		}
 		if errors.Is(err, io.EOF) {
-			return last, last.Number > 0
+			return held
 		}
 		if err != nil || ctx.Err() != nil {
-			return LastRun{}, false
+			return runsHeld{}
 		}
 	}
 }
 
-// or is the newer of this run and the one whose manifest is at path. A link or a
-// folder under that name is no record of ours, nor is a name without a number of one.
-// Two saved at the same moment are told apart by their numbers.
-func (l LastRun) or(path string, n int) LastRun {
+// take adds the run whose manifest is at path. A link or a folder under that name is no
+// record of ours, nor is a name without a number of one. Two saved at the same moment are
+// told apart by their numbers.
+func (r *runsHeld) take(path string, n int) {
 	if n < 1 {
-		return l
+		return
 	}
 	info, err := os.Lstat(path)
 	if err != nil || !info.Mode().IsRegular() {
-		return l
+		return
 	}
-	at := info.ModTime()
-	if l.Number > 0 && (at.Before(l.Saved) || at.Equal(l.Saved) && n < l.Number) {
-		return l
+	at, last := info.ModTime(), r.last
+	one := LastRun{Manifest: path, Number: n, Saved: at, seen: info}
+	r.all = append(r.all, one)
+	if last.Number == 0 || at.After(last.Saved) || at.Equal(last.Saved) && n > last.Number {
+		r.last = one
 	}
-	return LastRun{Manifest: path, Number: n, Saved: at, seen: info}
 }
 
 // recordNumber is the number a manifest carries in its name, when the name is
@@ -101,6 +114,9 @@ func recordNumber(name, first string) int {
 type Seen struct {
 	// Last is that run, or one without a number when the folder holds none.
 	Last LastRun
+	// all is every run it was the newest of. Writing into a manifest makes another one the
+	// newest and leaves the time of the folder as it was.
+	all []LastRun
 	// dir and name are what was looked for, and at is the time of the folder then. It
 	// is zero when that time says nothing about what is in the folder now.
 	dir, name string
@@ -119,24 +135,19 @@ func LookAgain(ctx context.Context, opt Options, before Seen) Seen {
 	if info, err := os.Stat(opt.OutDir); err == nil && time.Since(info.ModTime()) > changesShow {
 		now.at = info.ModTime()
 	}
-	if !now.at.IsZero() && now.at.Equal(before.at) && now.dir == before.dir && now.name == before.name && before.Last.still() {
+	if !now.at.IsZero() && now.at.Equal(before.at) && now.dir == before.dir && now.name == before.name && !slices.ContainsFunc(before.all, LastRun.changed) {
 		return before
 	}
-	now.Last, _ = FindLast(ctx, opt)
+	found := findRuns(ctx, opt)
+	now.Last, now.all = found.last, found.all
 	if ctx.Err() != nil {
 		return Seen{}
 	}
 	return now
 }
 
-// still says that the manifest is the one that was found. No run stays no run.
-func (l LastRun) still() bool {
-	if l.Number == 0 {
-		return true
-	}
-	info, err := os.Lstat(l.Manifest)
-	return err == nil && os.SameFile(l.seen, info) && info.ModTime().Equal(l.Saved)
-}
+// changed says that the manifest is not the one that was found.
+func (l LastRun) changed() bool { return core.StillOwn(l.Manifest, l.seen) != nil }
 
 // ---- what is said
 
@@ -183,10 +194,10 @@ func unknownLast(why error) error {
 		core.A("Cause", why))}
 }
 
-// openLast is a file of the last run that another program holds.
+// openLast is a file of the last run that another program holds, or that somebody locked.
 func openLast(path string, why error) error {
 	return &LastRunStaysError{why: why, said: core.Says("engine.LastRunOpen",
-		"%s is a file of the last run and the system will not let it be deleted now, so the last run was not replaced. Nothing was deleted and nothing was written. Close the program that has it open and try again, or keep both runs",
+		"%s is a file of the last run and the system will not let it be deleted now, so the last run was not replaced. Nothing was deleted and nothing was written. Close the program that has it open, or unlock the file if it is locked, then try again. You can also keep both runs",
 		core.A("Path", core.Shown(path)))}
 }
 

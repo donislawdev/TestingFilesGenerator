@@ -17,6 +17,10 @@ func (t *Theme) sheetOn(under, c ink) ink {
 // darkest ground of a dark theme and nearly the lightest of a light one.
 func (t *Theme) onBand() ink { return t.window }
 
+// atRest is a picture on a card that can be pressed and is not under the mouse: a question
+// mark, or the empty star of a tile.
+func (t *Theme) atRest() ink { return mix(t.card, t.faint, 0.75) }
+
 // outlined is a button that is not the main one: a ground a little off the card, and an
 // edge that is seen on a card and on the window alike. Without them it is words on the
 // card, and nobody knows it can be pressed. A field that can be typed in has the edge too.
@@ -91,6 +95,6 @@ func (t *Theme) Readings() []Reading {
 				Reading{fmt.Sprintf("drawing alone on the %s, kind %d", ground, i), c, on, leastPicture})
 		}
 	}
-	return append(all, Reading{"question mark", mix(t.card, t.faint, 0.75), t.card, leastPicture},
+	return append(all, Reading{"picture at rest", t.atRest(), t.card, leastPicture},
 		Reading{"edge of a button on a card", edge, t.card, leastPicture}, Reading{"edge of a button on the window", edge, t.window, leastPicture})
 }

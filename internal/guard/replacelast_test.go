@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -140,6 +141,16 @@ func whatIsInTheWay() []inTheWay {
 				t.Fatal(err)
 			}
 		}, "may hold your own words"},
+		{"instructions somebody gave another spelling", func(t *testing.T, dir string, _ *engine.Options) {
+			name := manifest.InstructionsName(engine.DefaultManifestName)
+			path, spelled := filepath.Join(dir, name), filepath.Join(dir, strings.ToUpper(name))
+			if !sameDirectoryHere(t, path, spelled) {
+				t.Skip("here another spelling is another file, and the run has none")
+			}
+			if err := os.Rename(path, spelled); err != nil {
+				t.Fatal(err)
+			}
+		}, "was changed after the last run"},
 		{"a link to a file just like the one of the run", func(t *testing.T, dir string, _ *engine.Options) {
 			path, theirs := filepath.Join(dir, "files_0002.txt"), filepath.Join(dir, "theirs.txt")
 			if err := os.Rename(path, theirs); err != nil {
@@ -198,8 +209,35 @@ func TestWhateverIsInTheWayKeepsTheWholeLastRun(t *testing.T) {
 	}
 }
 
-// A file another program holds open cannot be deleted on Windows. That is asked
-// before the first one goes, so the ones that could go stay as well.
+// What the last run saved about itself goes last, so it is asked about before the first
+// file goes too. Somebody writes into it here after everything else was asked: when the
+// run looks at how much room there is.
+func TestWhatIsWrittenWhileARunStartsKeepsTheLastRun(t *testing.T) {
+	for _, name := range []string{engine.DefaultManifestName, manifest.InstructionsName(engine.DefaultManifestName)} {
+		dir := t.TempDir()
+		explained := txtTarget("files", 2, 4096)
+		explained.Purpose = "a file with a reason"
+		runAndSave(t, []engine.Target{explained}, numberingOptions(dir))
+		before := contentsOf(t, dir)
+		opt := replacingOptions(dir)
+		write := sync.OnceFunc(func() { writeOrFail(t, filepath.Join(dir, name), []byte("my notes")) })
+		opt.AvailableBytes = func(string) (int64, error) {
+			write()
+			return 1 << 40, nil
+		}
+		_, err := replaces(t, context.Background(), opt)
+		if err == nil || !strings.Contains(err.Error(), name+" was changed after the last run") {
+			t.Errorf("%s was written into and the run ended with %v", name, err)
+		}
+		if changed := changedFrom(before, contentsOf(t, dir)); !slices.Equal(changed, []string{name}) {
+			t.Errorf("only %s was written into, and %v went or changed", name, changed)
+		}
+	}
+}
+
+// A file another program holds open cannot be deleted on Windows, nor can one that
+// somebody locked on macOS. That is asked before the first one goes, so the ones that
+// could go stay as well.
 func TestAFileOpenElsewhereKeepsTheWholeLastRun(t *testing.T) {
 	dir := t.TempDir()
 	seedDirectory(t, dir)
@@ -209,7 +247,7 @@ func TestAFileOpenElsewhereKeepsTheWholeLastRun(t *testing.T) {
 		opt := replacingOptions(dir)
 		opt.DryRun = dry
 		_, err := replaces(t, context.Background(), opt)
-		if err == nil || !strings.Contains(err.Error(), "Close the program that has it open") {
+		if err == nil || !strings.Contains(err.Error(), "Close the program that has it open, or unlock the file") {
 			t.Errorf("dry run %v: the run ended with %v", dry, err)
 		}
 		if changed := changedFrom(before, contentsOf(t, dir)); len(changed) > 0 {
@@ -351,6 +389,25 @@ func TestAFolderIsReadAgainOnlyWhenItChanged(t *testing.T) {
 	if seen = remembered(); ask(seen).Last.Number != 1 {
 		t.Error("the folder changed just now, and it was not read again")
 	}
+
+	// Writing into the manifest of another run makes that one the last, and the time of
+	// the folder says nothing of it.
+	second := filepath.Join(dir, "manifest-2.json")
+	writeOrFail(t, second, mustRead(t, manifestOf(dir)))
+	for path, ago := range map[string]time.Duration{manifestOf(dir): 3 * time.Hour, second: 2 * time.Hour, dir: time.Hour} {
+		if err := os.Chtimes(path, time.Now().Add(-ago), time.Now().Add(-ago)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if seen = ask(engine.Seen{}); seen.Last.Number != 2 {
+		t.Fatalf("the last run is number %d, want 2", seen.Last.Number)
+	}
+	if err := os.Chtimes(manifestOf(dir), record, record); err != nil {
+		t.Fatal(err)
+	}
+	if got := ask(seen).Last.Number; got != 1 {
+		t.Errorf("the first manifest was saved last, and the answer is number %d, want 1", got)
+	}
 }
 
 // The last run is the one whose manifest was saved last, whatever number it has.
@@ -438,101 +495,6 @@ func TestTheCommandLineReplacesOnlyWhenTold(t *testing.T) {
 	}
 }
 
-// goneFrom is every name of before that is gone or holds something else now, and
-// that the manifest did not name together with what the file held.
-func goneFrom(before, after map[string]string, record string) (wrongly []string) {
-	for _, name := range changedFrom(before, after) {
-		if name != engine.DefaultManifestName && (!strings.Contains(record, name) || !strings.Contains(record, before[name])) {
-			wrongly = append(wrongly, name)
-		}
-	}
-	return wrongly
-}
-
-// FuzzManifestOfTheLastRun puts any document in the place of the manifest of the
-// last run. A manifest is a list of files to delete, and a folder can hold one that
-// came with somebody else's archive.
-//
-// What has to hold: a refused run changes nothing, and what goes is what the
-// document names together with the checksum of what is in it.
-func FuzzManifestOfTheLastRun(f *testing.F) {
-	const sum = "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824" // of "hello"
-	entry := func(path string) string {
-		return `{"path":"` + path + `","name":"` + path + `","materialized":true,"bytes":5,"hashes":{"sha256":"` + sum + `"}}`
-	}
-	head := `{"manifest_version":"` + manifest.Version + `","run":{"complete":true},"files":[`
-	for _, record := range []string{
-		head + entry("theirs.txt") + `]}`, head + entry("mine.txt") + `]}`, head + `]}`, head + entry("../theirs.txt") + `]}`,
-		head + entry("theirs.txt") + `,` + entry("theirs.txt") + `,` + entry("mine.txt") + `]}`,
-		head + entry("THEIRS.TXT") + `]}`, head + entry("manifest.json") + `]}`, "", "{}", "[", `{"manifest_version":3}`,
-	} {
-		f.Add(record)
-	}
-	f.Fuzz(func(t *testing.T, record string) {
-		dir := t.TempDir()
-		writeOrFail(t, filepath.Join(dir, "theirs.txt"), []byte("hello"))
-		writeOrFail(t, filepath.Join(dir, "mine.txt"), []byte("hello, but mine"))
-		writeOrFail(t, manifestOf(dir), []byte(record))
-		before := contentsOf(t, dir)
-		_, err := replaces(t, context.Background(), replacingOptions(dir))
-		after := contentsOf(t, dir)
-		if err != nil {
-			if len(changedFrom(before, after)) > 0 || len(before) != len(after) {
-				t.Fatalf("the run was refused with %v, and the folder went from %v to %v", err, before, after)
-			}
-			return
-		}
-		if wrongly := goneFrom(before, after, record); len(wrongly) > 0 {
-			t.Fatalf("%v went, and the manifest did not name them with what they held", wrongly)
-		}
-	})
-}
-
-// FuzzRunsInOneFolder makes runs beside each other and in the place of each other,
-// and between them edits, deletes and adds files as a person does.
-//
-// What has to hold after every step: a file of somebody's own is what it was, and a
-// run that was refused changed nothing.
-func FuzzRunsInOneFolder(f *testing.F) {
-	for _, steps := range []string{"r", "krr", "kkrerdr", "kakr", "krekrdkr", "kkkddrr"} {
-		f.Add([]byte(steps))
-	}
-	f.Fuzz(func(t *testing.T, steps []byte) {
-		dir := t.TempDir()
-		mine := map[string]string{}
-		for i, step := range steps[:min(len(steps), 12)] {
-			before := contentsOf(t, dir)
-			made := heldBy(t, dir)
-			switch {
-			case step%5 < 2:
-				opt := replacingOptions(dir)
-				opt.Seed, opt.ReplaceLast = int64(i), step%5 == 0
-				_, err := replaces(t, context.Background(), opt)
-				if after := contentsOf(t, dir); err != nil && (len(changedFrom(before, after)) > 0 || len(before) != len(after)) {
-					t.Fatalf("step %d of %q was refused with %v and changed the folder", i, steps, err)
-				}
-			case step%5 == 2:
-				name := "own" + string(rune('a'+i)) + ".txt"
-				writeOrFail(t, filepath.Join(dir, name), []byte("mine"))
-				mine[name] = contentsOf(t, dir)[name]
-			case len(made) > 0:
-				name := made[int(step/5)%len(made)]
-				if step%5 == 3 {
-					writeOrFail(t, filepath.Join(dir, name), []byte("mine, edited"))
-					mine[name] = contentsOf(t, dir)[name]
-				} else if err := os.Remove(filepath.Join(dir, name)); err != nil {
-					t.Fatal(err)
-				} else {
-					delete(mine, name)
-				}
-			}
-			if lost := changedFrom(mine, contentsOf(t, dir)); len(lost) > 0 {
-				t.Fatalf("after step %d of %q somebody's own %v went or changed", i, steps, lost)
-			}
-		}
-	})
-}
-
 // TestTheSpaceOfTheLastRunCounts makes runs on a disk that is almost full. One that
 // fits in the place of the last run may start, one that does not is refused with
 // nothing deleted, and a disk that does not give the space back is said to be one.
@@ -561,7 +523,7 @@ func TestTheSpaceOfTheLastRunCounts(t *testing.T) {
 		t.Fatalf("%v went, and there was no room for the new files", changed)
 	}
 	res, err := run(256<<10, false)
-	if !errors.As(err, &space) || strings.Contains(err.Error(), "nothing was deleted") || !strings.Contains(saidBy(res), "4 files of the last run were deleted first") {
+	if !errors.As(err, &space) || !strings.Contains(err.Error(), "the files of the last run were deleted, but the disk did not give their space back") || !strings.Contains(saidBy(res), "4 files of the last run were deleted first") {
 		t.Errorf("a disk that keeps what was deleted ended the run with %v, which said %q", err, saidBy(res))
 	}
 }

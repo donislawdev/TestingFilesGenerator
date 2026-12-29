@@ -172,18 +172,18 @@ func (t Tile) drawStar(r *ui.Renderer, b ui.Rect, s ui.GridItemState) {
 	case s.Hovered || s.Focused:
 		icon(r, at, "star-empty", th.ink)
 	default:
-		icon(r, at, "star-empty", mix(th.card, th.faint, 0.7))
+		icon(r, at, "star-empty", th.atRest())
 	}
 }
 
 func (t Tile) draw(r *ui.Renderer, b ui.Rect, s ui.GridItemState) {
 	under := tileBack(r, b, s)
-	t.Sheet.draw(r, sheetTile.at(b.X+14, b.Y, 14), under)
+	t.Sheet.draw(r, sheetTile.at(b.X+tileSheet, b.Y, tileSheet), under)
 	t.drawStar(r, b, s)
-	x := b.X + 64
+	x := b.X + tileWords
 	w := starOf(b).X - x
-	write(r, x, b.Y+down(16), w, t.Title, words{textBody, weightStrong, th.ink})
-	write(r, x, b.Y+down(38), w, t.Note(), words{textCaption, weightText, th.faint})
+	write(r, x, b.Y+down(tileTitle), w, t.Title, words{textBody, weightStrong, th.ink})
+	write(r, x, b.Y+down(tileNote), w, t.Note(), words{textCaption, weightText, th.faint})
 }
 
 func tileBack(r *ui.Renderer, b ui.Rect, s ui.GridItemState) ink {
@@ -339,8 +339,8 @@ func rowBack(r *ui.Renderer, b ui.Rect, s ui.VirtualRowState, chosen bool) (unde
 // TableColumn is one column. Its width is a part of the table that stays between
 // two sizes, and the last column takes what is left.
 type TableColumn struct {
-	Title             string
-	Part, Least, Most float64
+	Title string
+	Width ColumnWidth
 	// AtEnd is for numbers: they end at one line, so the eye can compare them.
 	AtEnd bool
 }
@@ -368,7 +368,7 @@ func places(columns []TableColumn, b ui.Rect) [][2]float64 {
 	out := make([][2]float64, len(columns))
 	at := b.X + tableLeft
 	for i, c := range columns {
-		w := math.Round(down(math.Max(c.Least, math.Min(c.Most, b.W/textScale*c.Part))))
+		w := math.Round(down(math.Max(c.Width.Least, math.Min(c.Width.Most, b.W/textScale*c.Width.Part))))
 		if i == len(columns)-1 {
 			w = b.X + b.W - at - 34
 		}

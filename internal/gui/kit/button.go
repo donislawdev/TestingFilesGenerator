@@ -55,7 +55,7 @@ func question(name, says string) ui.Element {
 		WithTooltip(says).
 		WithTooltipOptions(ui.TooltipOptions{Side: ui.HoverRight, SideOffset: tipAway, CollisionPadding: edgeS, MaxWidth: roomForTip(says), OpenDelay: &helpDelay})
 	e.Widget.PaintControl = func(r *ui.Renderer, w *ui.Widget, s ui.ControlState) bool {
-		c := mix(th.card, th.faint, 0.75)
+		c := th.atRest()
 		if s.Hovered || s.Focused || th.strong {
 			c = th.accent
 		}

@@ -41,6 +41,10 @@ var (
 	ErrTooLong = errors.New("the file is longer than anything this program writes")
 )
 
+// errTurnLost is a change whose turn somebody else took, because nothing was heard of it
+// for too long.
+var errTurnLost = errors.New("another program is changing the file")
+
 // UnwrittenError is a change the disk did not take. The file is as it was.
 type UnwrittenError struct{ Err error }
 
@@ -106,19 +110,33 @@ const (
 //
 // Two programs can change a file at one moment - a terminal and the window - and
 // the later one writes the whole of it from what it read before the earlier one
-// wrote. What was taken back in between would quietly be there again.
+// wrote. What was taken back in between would quietly be there again. For the same reason
+// edit is called once more when the turn went to somebody else meanwhile, as it does after
+// a program was halted for a while: a computer that slept, or a debugger.
 //
 // An error of edit changes nothing and comes back as it is. One of the disk is an
 // [UnwrittenError].
 func (f File) Change(edit func() ([]byte, error)) error {
-	release, err := f.hold()
+	for began := time.Now(); ; {
+		err := f.change(edit)
+		if !errors.Is(err, errTurnLost) || time.Since(began) > changesWithin {
+			return err
+		}
+	}
+}
+
+func (f File) change(edit func() ([]byte, error)) error {
+	ours, err := f.hold()
 	if err != nil {
 		return &UnwrittenError{Err: err}
 	}
-	defer release()
+	defer ours.over()
 	content, err := edit()
 	if err != nil {
 		return err
+	}
+	if ours.lost() {
+		return &UnwrittenError{Err: errTurnLost}
 	}
 	// What a program killed while it wrote left behind would refuse every later
 	// change. While the turn is ours nobody else is writing it.
@@ -132,29 +150,39 @@ func (f File) Change(edit func() ([]byte, error)) error {
 	return nil
 }
 
+// turn is the right to change the file. It is ours for as long as the file that says so is
+// the one we made.
+type turn struct {
+	lock string
+	own  os.FileInfo
+}
+
+func (t turn) over()      { _ = core.RemoveOwn(t.lock, t.own) }
+func (t turn) lost() bool { return core.StillOwn(t.lock, t.own) != nil }
+
 // hold takes the right to change the file, which is a file beside it that one
 // program at a time can create.
 //
 // One that was killed leaves it there. It is told from one at work by watching:
 // the same file, not touched for heldFor. The clock of the file is not compared
 // with ours, since a home folder may sit on a server with a clock of its own.
-func (f File) hold() (release func(), err error) {
+func (f File) hold() (ours turn, err error) {
 	if f.path == "" {
-		return nil, ErrNoHome
+		return turn{}, ErrNoHome
 	}
 	if err := os.MkdirAll(filepath.Dir(f.path), 0o700); err != nil {
-		return nil, err
+		return turn{}, err
 	}
 	lock := f.path + ".lock"
 	var seen os.FileInfo
 	began := time.Now()
 	for since := began; ; time.Sleep(20 * time.Millisecond) {
 		err := patiently(func() (err error) {
-			release, err = take(lock)
+			ours, err = take(lock)
 			return err
 		})
 		if err == nil || !errors.Is(err, fs.ErrExist) || time.Since(began) > changesWithin {
-			return release, err
+			return ours, err
 		}
 		now, err := os.Lstat(lock)
 		if err != nil || seen == nil || !os.SameFile(seen, now) || !seen.ModTime().Equal(now.ModTime()) {
@@ -165,20 +193,19 @@ func (f File) hold() (release func(), err error) {
 	}
 }
 
-// take creates the file that says somebody is changing this one, and gives what
-// removes it.
-func take(lock string) (release func(), err error) {
+// take creates the file that says somebody is changing this one.
+func take(lock string) (turn, error) {
 	f, err := core.CreateNew(lock, 0o600)
 	if err != nil {
-		return nil, err
+		return turn{}, err
 	}
 	own, err := core.Finish(f, nil)
-	release = func() { _ = core.RemoveOwn(lock, own) }
+	ours := turn{lock, own}
 	if err != nil {
-		release()
-		return nil, err
+		ours.over()
+		return turn{}, err
 	}
-	return release, nil
+	return ours, nil
 }
 
 // patiently does something again for about a second while the system refuses
