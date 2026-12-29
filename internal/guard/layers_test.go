@@ -45,6 +45,9 @@ var layer = map[string]int{
 	// to one. The command line and the window write it and the server for
 	// assistants reads it, so it stands below all three.
 	"internal/assistants": 1,
+	// A small file the program keeps for a person: the permission above, and what
+	// the window remembers. It knows how one is changed and not what is in it.
+	"internal/ownfile": 1,
 
 	// The generator of the bill of materials. A main package, so nothing can
 	// import it and it cannot reach a binary by accident. It sits with the
@@ -193,6 +196,8 @@ var layer = map[string]int{
 	"internal/front/jobs":    5,
 	"internal/front/results": 5,
 	"internal/front/command": 5,
+	"internal/front/kept":    5,
+	"internal/front/help":    5,
 	// Where Windows looks for a library. It has to run before everything that
 	// loads one, so it imports nothing at all - onlysystem_test.go holds that.
 	"internal/gui/onlysystem": 0,
@@ -357,6 +362,11 @@ var sameLayerAllowed = map[string][]string{
 
 	"internal/describe": {"internal/fromrecipe", "internal/tool"},
 
+	// A run that replaces the last one deletes its files, and deleting the files
+	// of a run is one piece of code for the whole program: what checks that a
+	// file still holds what the run wrote stands there.
+	"internal/engine": {"internal/audit"},
+
 	// tfg mcp is the server, and nothing else of the command line reaches it.
 	"internal/cli": {"internal/mcp"},
 
@@ -372,11 +382,16 @@ var sameLayerAllowed = map[string][]string{
 	// be good.
 	"internal/recipe": {"internal/damage"},
 
+	// What assistants may do stands in one of the files kept for a person.
+	"internal/assistants": {"internal/ownfile"},
+
 	// The sentences the window shows import nothing of ours: a text package that
 	// reached for the engine to word a message would put half a message here and
 	// half where the engine says it, which is how two wordings for one thing
 	// start. What the settings say about themselves asks them.
 	"internal/front/setting": {"internal/gui/text"},
+	"internal/front/kept":    {"internal/front/jobs"},
+	"internal/front/help":    {"internal/front/words", "internal/gui/text"},
 	"internal/front/results": {"internal/front/catalog", "internal/front/jobs", "internal/front/state", "internal/front/words", "internal/gui/text"},
 	"internal/front/state":   {"internal/front/catalog", "internal/front/page", "internal/front/setting", "internal/front/words", "internal/gui/text"},
 	"internal/front/command": {"internal/commandline", "internal/front/state", "internal/gui/text"},
@@ -387,9 +402,9 @@ var sameLayerAllowed = map[string][]string{
 	"internal/gui/kit":  {"internal/front/catalog", "internal/front/page", "internal/front/words"},
 	"internal/gui/host": {"internal/front/words", "internal/gui/chooser", "internal/gui/kit"},
 	"internal/gui/hand": {"internal/gui/font", "internal/gui/kit"},
-	"internal/gui/screens": {"internal/front/catalog", "internal/front/command", "internal/front/jobs", "internal/front/page", "internal/front/results",
+	"internal/gui/screens": {"internal/front/catalog", "internal/front/command", "internal/front/help", "internal/front/jobs", "internal/front/kept", "internal/front/page", "internal/front/results",
 		"internal/front/state", "internal/front/words", "internal/gui/icon", "internal/gui/kit", "internal/gui/text"},
-	"internal/gui/app": {"internal/front/state", "internal/gui/host", "internal/gui/icon", "internal/gui/kit", "internal/gui/screens", "internal/gui/text"},
+	"internal/gui/app": {"internal/front/kept", "internal/front/state", "internal/gui/host", "internal/gui/icon", "internal/gui/kit", "internal/gui/screens", "internal/gui/text"},
 }
 
 // Edges that a plain layer number would allow but that must never exist.

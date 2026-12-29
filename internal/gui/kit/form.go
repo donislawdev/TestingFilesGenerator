@@ -176,7 +176,7 @@ func (f *Form) card(id string) Element {
 	}
 	if c.More != "" {
 		at := c.MoreAt
-		parts = append(parts, row(0, bareButton(Press{Word: c.More, Do: func() { f.press(at) }})))
+		parts = append(parts, row(0, bareButton(Press{Word: c.More, Icon: "content-add", Do: func() { f.press(at) }})))
 	}
 	if len(folds) > 0 {
 		parts = append(parts, col(0, folds...).Fluid().NoShrink())
@@ -313,7 +313,7 @@ func (f *Form) wrong(p page.Field, under float64) Element {
 	}
 	says := []ui.Element{ui.Text(p.Problem).FontSize(textCaption).Color(th.bad).Fluid()}
 	for _, x := range p.Fixes {
-		says = append(says, bareButton(Press{Word: x.Label, Rank: InText, Do: func() { f.change(p.At, x.Value) }}))
+		says = append(says, bareButton(Press{Word: x.Label, Rank: Inline, Do: func() { f.change(p.At, x.Value) }}))
 	}
 	return Element{row(0, ui.FlexRow().Width(ui.Px(under)).NoShrink(), glyph("warning", sizeIconSmall, Bad.ink),
 		col(GapXS, says...).Align(ui.AlignStart).Grow(1).Basis(ui.Px(0)).Margin(0, 0, 0, edgeS)).Align(ui.AlignStart).Padding(edgeS-2, 0, 0, 0).Fluid()}

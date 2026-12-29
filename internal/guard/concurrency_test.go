@@ -75,6 +75,7 @@ var mayBeConcurrent = map[string]string{
 	// the window the owner accepted that day.
 	"internal/front/jobs/queue.go":  "a run happens beside the screen, one at a time, and closing waits for it. Small questions that end by themselves go through here too, so one that falls over is told to the person",
 	"internal/front/jobs/latest.go": "what the settings would make is worked out beside the typing, one question at a time",
+	"internal/front/kept/keeper.go": "a favorite is written beside the window, one write at a time, and a window that closes waits for the last one",
 	// The window, since 2026-12-28. Each hands its answer back through the
 	// thread of the surface, and what they share is a flag that is read whole.
 	"internal/gui/host/desk.go":       "a browser, a file manager, the clipboard and a chooser of the system are asked beside the window, so one that does not answer cannot freeze it",

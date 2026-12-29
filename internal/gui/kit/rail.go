@@ -14,7 +14,10 @@ type Place struct {
 	Tip, Keys  string
 	// Red is the heart: the one mark with a colour of its own.
 	Red bool
-	Go  func()
+	// Away says that it is a page in the browser. These give way when the window is too
+	// low for the whole rail.
+	Away bool
+	Go   func()
 }
 
 // Rail is the strip on the left. It holds a few places for good, so a wide column

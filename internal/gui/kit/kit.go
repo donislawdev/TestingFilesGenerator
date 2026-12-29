@@ -36,6 +36,9 @@ func (p Element) Grow() Element { return Element{p.e.Grow(1)} }
 // Wide makes a part as wide as its place, and keeps its height.
 func (p Element) Wide() Element { return Element{p.e.Fluid().NoShrink()} }
 
+// Narrow keeps a part as wide as it is when the others need room.
+func (p Element) Narrow() Element { return Element{col(0, p.e).NoShrink()} }
+
 // Fill makes a part as large as its place.
 func (p Element) Fill() Element { return Element{p.e.Fill()} }
 
@@ -108,8 +111,16 @@ func Line() Element { return Element{ui.NewSeparator().Fluid()} }
 // Heading is the first line of a screen: its name, a sentence, and what can be
 // done with the whole of it.
 func Heading(title, body string, right ...Element) Element {
-	left := col(GapXS, say(title, textTitle, weightHead), hint(body)).Grow(1)
-	return Element{row(GapM, append([]ui.Element{left}, bare(right)...)...).Fluid().NoShrink()}
+	return heading([]ui.Element{say(title, textTitle, weightHead), hint(body)}, right)
+}
+
+// HeadingOver is a heading with one more line, such as the folder it is about.
+func HeadingOver(title, body string, under Element, right ...Element) Element {
+	return heading([]ui.Element{say(title, textTitle, weightHead), hint(body), under.e}, right)
+}
+
+func heading(lines []ui.Element, right []Element) Element {
+	return Element{row(GapM, append([]ui.Element{col(GapXS, lines...).Grow(1)}, bare(right)...)...).Fluid().NoShrink()}
 }
 
 // Screen is the frame of a screen. The last part takes the room that the others

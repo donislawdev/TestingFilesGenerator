@@ -6,6 +6,7 @@ import (
 	"time"
 
 	ui "github.com/wailsapp/wails/v3/pkg/fluidui"
+	"github.com/wailsapp/wails/v3/pkg/fluidui/lucide"
 
 	wording "github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 )
@@ -54,7 +55,7 @@ func question(name, says string) ui.Element {
 		WithTooltip(says).
 		WithTooltipOptions(ui.TooltipOptions{Side: ui.HoverRight, SideOffset: tipAway, CollisionPadding: edgeS, MaxWidth: roomForTip(says), OpenDelay: &helpDelay})
 	e.Widget.PaintControl = func(r *ui.Renderer, w *ui.Widget, s ui.ControlState) bool {
-		c := mix(th.card, th.faint, 0.75)
+		c := th.atRest()
 		if s.Hovered || s.Focused || th.strong {
 			c = th.accent
 		}
@@ -83,10 +84,9 @@ const (
 	Usually Rank = iota
 	// Main is the one thing a screen is for. There is at most one.
 	Main
-	// Seldom is an action that is seldom needed: words alone.
-	Seldom
-	// InText is an action inside a sentence.
-	InText
+	// Inline is an action in a line of text or under a field. It has its line around
+	// it too: coloured words alone were not taken for something to press.
+	Inline
 	// Deletes is the button that takes something away for good.
 	Deletes
 )
@@ -95,13 +95,9 @@ func (k Rank) variant() ui.Variant {
 	switch k {
 	case Main:
 		return ui.Default
-	case Seldom:
-		return ui.Ghost
-	case InText:
-		return ui.Link
 	case Deletes:
 		return ui.Destructive
-	case Usually:
+	case Usually, Inline:
 	}
 	return ui.Outline
 }
@@ -110,6 +106,10 @@ func (k Rank) variant() ui.Variant {
 type Press struct {
 	Word string
 	Rank Rank
+	// Icon is the picture before the word, for what has a picture everybody knows. A
+	// choice, a question and a way to one place have none, or the ones that have it
+	// would stop to be seen.
+	Icon string
 	// Tip says what it does in a sentence, and Keys which keys do the same.
 	Tip, Keys string
 	Do        func()
@@ -167,11 +167,61 @@ func bareButton(p Press) ui.Element {
 	if p.Name != "" {
 		e = e.ID(p.Name)
 	}
-	if p.Rank == InText {
-		// It stands in a line of text, so it begins and ends where its words do.
-		return e.Height(ui.Px(math.Round(down(sizeInText)))).Padding(0)
+	if p.Rank == Inline {
+		return withIcon(e, p.Icon, sizeIconSmall).Height(ui.Px(math.Round(down(sizeSmall))))
 	}
-	return e.Height(ui.Px(size.control))
+	return withIcon(e, p.Icon, sizeIcon).Height(ui.Px(size.control))
+}
+
+// The library leaves this much for the picture before a word, and this much between them.
+const (
+	iconInButton = 16
+	iconRoom     = iconInButton + 8
+)
+
+// withIcon draws one of our icons before the word of a button. The library has thin ones
+// alone and makes room for no other, so it is given one of its own that nobody sees, and
+// ours stands in its place.
+func withIcon(e ui.Element, name string, side float64) ui.Element {
+	if name == "" {
+		return e
+	}
+	e.Widget.Icons = ui.IconSlots{Leading: lucide.Square, Options: ui.IconOptions{Color: ink{}}}
+	e.Widget.PaintControl = func(r *ui.Renderer, w *ui.Widget, s ui.ControlState) bool {
+		if !face.PaintControl(r, w, s) {
+			return false
+		}
+		at, _ := insideButton(r, w)
+		icon(r, inside(at, side), name, wordInk(w, s))
+		return true
+	}
+	return e
+}
+
+// insideButton is where the library puts the picture and the word of a button.
+func insideButton(r *ui.Renderer, w *ui.Widget) (picture, word ui.Rect) {
+	b := w.Bounds
+	if !w.Icons.Leading.Valid() {
+		return ui.Rect{}, b
+	}
+	wide, _ := r.Measure(w.Text, textBody, weightLabel)
+	wide = min(wide, b.W-2*float64(GapS)-iconRoom)
+	x := b.X + (b.W-wide-iconRoom)/2
+	return ui.Rect{X: x, Y: b.Y, W: iconInButton, H: b.H}, ui.Rect{X: x + iconRoom, Y: b.Y, W: wide, H: b.H}
+}
+
+// wordInk is the colour the word of a button is written in.
+func wordInk(w *ui.Widget, s ui.ControlState) ink {
+	switch {
+	case isMain(w) && s.Disabled:
+		return th.faint
+	case isMain(w):
+		_, word := th.button()
+		return word
+	case w.Variant == ui.Destructive:
+		return th.window
+	}
+	return th.ink
 }
 
 // PictureButton is a button that is a picture alone, for a place with no room for

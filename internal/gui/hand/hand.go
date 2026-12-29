@@ -185,6 +185,15 @@ func (h *Hand) Twice(x, y float64) error {
 	return h.Settle()
 }
 
+// Star presses the star of a tile, which makes its format a favorite.
+func (h *Hand) Star(name string) error {
+	t, err := h.Find(name, pressable...)
+	if err != nil {
+		return err
+	}
+	return h.At(kit.OnStar(t.At))
+}
+
 // Hold presses something and keeps the button of the mouse down until letGo. A person
 // does so for about a tenth of a second, and the window goes on meanwhile.
 func (h *Hand) Hold(name string) (letGo func() error, err error) {

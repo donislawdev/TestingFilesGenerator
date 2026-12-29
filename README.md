@@ -420,6 +420,7 @@ tfg generate --format txt --size 1mb    settings come from the flags
 | `--send-as <name>` | the name to give the file to your system, when it is one no disk stores, such as `../climbed_out.jpg`. The file keeps its own name and the manifest carries this one |
 | `--out <dir>` | folder to write into. Default `.` |
 | `--number-if-taken` | when `--out` already holds an earlier run, add this one beside it: every name of the run, its manifest's too, gets a number such as `-2`, and nothing already there changes. Without it such a run is refused with code `5`. A name the number would make too long for a file name is refused with the same code |
+| `--replace-last-run` | when `--out` already holds a run, delete the files of the newest one first and give their names to this one, so the same command gives the same names again. Only files which that run made and nobody changed since are deleted. If one of them was changed, or the system will not delete it because another program has it open, nothing is deleted and the run is refused with code `5`. In a folder with no earlier run it does nothing |
 | `--seed <n>` | the number every byte of the run comes from. The same seed gives the same files |
 | `--set <k>=<v>` | a format setting, repeatable: `--set width=1920 --set height=1080` |
 | `--damage <name>` | break the files on purpose, repeatable and applied in order. Run `tfg damage` for the list |

@@ -58,9 +58,9 @@ const (
 
 func columns() []kit.TableColumn {
 	return []kit.TableColumn{
-		{Title: words.ColumnFile, Part: 0.34, Least: 210, Most: 420},
-		{Title: words.ColumnSize, Least: 84, Most: 84, AtEnd: true},
-		{Title: words.ColumnShould, Least: 150, Most: 150},
+		{Title: words.ColumnFile, Width: kit.WidthName},
+		{Title: words.ColumnSize, Width: kit.WidthBytes, AtEnd: true},
+		{Title: words.ColumnShould, Width: kit.WidthMark},
 		{Title: words.ColumnWhy},
 	}
 }
@@ -157,8 +157,8 @@ func (l *files) oneFile() kit.Element {
 		kit.Fact(words.DetailSize, text.SizeAndBytes(text.HumanBytes(r.Bytes), core.ExactBytes(r.Bytes))),
 		kit.Fact(words.DetailFolder, core.Shown(filepath.Dir(path))),
 		kit.Row(kit.GapS,
-			kit.Button(kit.Press{Word: words.ShowInFolder, Do: func() { l.f.app.sys.Show(path, true) }}),
-			kit.Button(kit.Press{Word: words.CopyPath, Rank: kit.Seldom, Do: func() {
+			kit.Button(kit.Press{Word: words.ShowInFolder, Icon: "folder-open", Do: func() { l.f.app.sys.Show(path, true) }}),
+			kit.Button(kit.Press{Word: words.CopyPath, Icon: "content-copy", Do: func() {
 				l.f.app.sys.Copy(path, func() { l.f.app.on.Tell(kit.Fine, words.PathCopied, "") })
 			}})),
 	)...)

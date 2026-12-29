@@ -166,6 +166,7 @@ func (s *Surface) put(parent, id string, build func() ui.Element) {
 		s.Failed(err)
 		return
 	}
+	s.toasts.KeepFootClear(footOf(s.tree))
 	for name, at := range scrolled {
 		if w, there := s.tree.Lookup(scrollOf + name); there {
 			w.ScrollY = max(at, 0)
@@ -229,17 +230,25 @@ func (s *Surface) Tell(tone Tone, title, body string) {
 	if tone != Fine {
 		long *= 2
 	}
-	foot := 0.0
-	if _, there := s.tree.Lookup(idFoot); there {
-		// The buttons of the bar stay free under the message.
-		foot = size.bar
+	if body == "" {
+		long /= 2
 	}
-	s.toasts.KeepFootClear(foot)
+	s.toasts.KeepFootClear(footOf(s.tree))
 	if _, err := s.toasts.Add(ui.ToastOptions{Title: title, Description: body, Duration: long}); err != nil {
 		s.Failed(err)
 	}
 	// The toolkit only draws it, and by itself it is gone in a few seconds.
 	s.Say(strings.TrimSuffix(title, ".") + ". " + body)
+}
+
+// footOf is how much of the bottom of a window belongs to the bar of its screen, whose
+// buttons are the main ones. Messages stay above it, and one may still be there when the
+// person goes on to a screen that has a bar.
+func footOf(tree *ui.UI) float64 {
+	if _, there := tree.Lookup(idFoot); there {
+		return size.bar
+	}
+	return 0
 }
 
 // tellFor is long enough to read two sentences without hurry.
@@ -358,6 +367,10 @@ type Ask struct {
 func (s *Surface) Ask(q Ask) {
 	s.Post(func() {
 		s.put(idTop, idAsk, func() ui.Element { return s.question(q) })
+		// A screen reader says this as soon as the question opens.
+		if w, there := s.tree.Lookup(idAsk); there {
+			w.Accessibility = &ui.AccessibilityOptions{Description: q.Body}
+		}
 		// Opened once it is in the tree and not born open: this is what moves the
 		// keyboard into it, to the answer that changes nothing.
 		if err := s.tree.OpenOverlay(idAsk); err != nil {
@@ -406,13 +419,17 @@ func (s *Surface) question(q Ask) ui.Element {
 	says := reply{s: s}
 	leave := func() { says.give(func() { /* everything stays as it is */ }) }
 	no := bareButton(Press{Word: q.No, Do: leave}).ID(idAsk + "-no")
-	yes := bareButton(Press{Word: q.Yes, Rank: rank, Do: func() { says.give(q.Do) }})
+	yes := bareButton(Press{Word: q.Yes, Rank: rank, Do: func() { says.give(q.Do) }}).ID(idAsk + "-yes")
+	// The library has a place for the sentence too. Its lines stay as high as they are when
+	// the letters grow, and run into each other at 150%.
+	in := append([]ui.Element{hint(q.Body).Fluid()}, bare(q.About)...)
+	in = append(in, ui.FlexRow(no, yes).Gap(float64(GapS)).Justify(ui.JustifyEnd).Fluid())
 	// A press beside it answers nothing, so nobody deletes or stops by a slip.
-	return ui.NewDialog(ui.DialogProps{Title: q.Title, Description: q.Body, HideClose: true,
+	return ui.NewDialog(ui.DialogProps{Title: q.Title, HideClose: true,
 		Options: ui.DialogOptions{StayOpen: true},
 		OnOpenChange: func(open bool) {
 			if !open {
 				leave()
 			}
-		}}, append(bare(q.About), ui.FlexRow(no, yes).Gap(float64(GapS)).Justify(ui.JustifyEnd).Fluid())...).ID(idAsk)
+		}}, in...).ID(idAsk)
 }

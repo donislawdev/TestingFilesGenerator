@@ -26,6 +26,7 @@ const (
 	NumberIfTaken = "--number-if-taken"
 	Out           = "--out"
 	Preset        = "--preset"
+	ReplaceLast   = "--replace-last-run"
 	Seed          = "--seed"
 	Set           = "--set"
 	Size          = "--size"

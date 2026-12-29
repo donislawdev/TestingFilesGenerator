@@ -13,6 +13,27 @@ func (t *Theme) sheetOn(under, c ink) ink {
 	return mix(under, c, 0.13)
 }
 
+// onBand is the ending of a file on a band in the colour of its kind. The window is the
+// darkest ground of a dark theme and nearly the lightest of a light one.
+func (t *Theme) onBand() ink { return t.window }
+
+// atRest is a picture on a card that can be pressed and is not under the mouse: a question
+// mark, or the empty star of a tile.
+func (t *Theme) atRest() ink { return mix(t.card, t.faint, 0.75) }
+
+// outlined is a button that is not the main one: a ground a little off the card, and an
+// edge that is seen on a card and on the window alike. Without them it is words on the
+// card, and nobody knows it can be pressed. A field that can be typed in has the edge too.
+func (t *Theme) outlined() (fill, edge ink) {
+	switch {
+	case t.strong:
+		return t.card, t.line
+	case t.Dark:
+		return mix(t.card, t.ink, 0.10), mix(t.card, t.ink, 0.40)
+	}
+	return mix(t.card, t.ink, 0.03), mix(t.card, t.ink, 0.56)
+}
+
 // markOn is the ground of a short word in its own colour.
 func (t *Theme) markOn(under, c ink) ink { return mix(under, c, 0.16) }
 
@@ -65,9 +86,15 @@ func (t *Theme) Readings() []Reading {
 	fill, word = t.button()
 	add("main button", word, fill)
 	add("button that deletes", t.window, t.bad)
+	fill, edge := t.outlined()
+	add("button", t.ink, fill)
 	for i, c := range t.kinds {
-		add(fmt.Sprintf("ending on a sheet, kind %d", i), c, t.sheetOn(t.card, c))
-		add(fmt.Sprintf("ending on a large sheet, kind %d", i), c, t.sheetOn(t.window, c))
+		add(fmt.Sprintf("ending on its band, kind %d", i), t.onBand(), c)
+		for ground, on := range map[string]ink{"card": t.card, "window": t.window, "chosen row": t.accentWash} {
+			all = append(all, Reading{fmt.Sprintf("drawing on a sheet on the %s, kind %d", ground, i), c, t.sheetOn(on, c), leastPicture},
+				Reading{fmt.Sprintf("drawing alone on the %s, kind %d", ground, i), c, on, leastPicture})
+		}
 	}
-	return append(all, Reading{"question mark", mix(t.card, t.faint, 0.75), t.card, leastPicture})
+	return append(all, Reading{"picture at rest", t.atRest(), t.card, leastPicture},
+		Reading{"edge of a button on a card", edge, t.card, leastPicture}, Reading{"edge of a button on the window", edge, t.window, leastPicture})
 }

@@ -107,17 +107,27 @@ func Finish(f *os.File, err error) (os.FileInfo, error) {
 // untouchable rule 7 is that this tool removes only what it wrote. A name
 // already gone is not an error: there is nothing of ours left to remove.
 func RemoveOwn(path string, own os.FileInfo) error {
-	now, err := os.Lstat(path)
+	err := StillOwn(path, own)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil
 	}
 	if err != nil {
 		return err
 	}
+	return os.Remove(path)
+}
+
+// StillOwn asks what RemoveOwn asks and removes nothing. A name that is gone is an error
+// here, since it does not hold the file any more.
+func StillOwn(path string, own os.FileInfo) error {
+	now, err := os.Lstat(path)
+	if err != nil {
+		return err
+	}
 	if !sameWrite(own, now) {
 		return &NotOursError{Path: path}
 	}
-	return os.Remove(path)
+	return nil
 }
 
 // sameWrite is the identity RemoveOwn asks for: one file, as it was left.

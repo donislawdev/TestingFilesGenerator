@@ -1742,6 +1742,36 @@
     "hash": "sha256-9d0de3a39db8",
     "other": "The label was written before the file was damaged, so the damage may have overwritten it."
   },
+  "engine.LastRunChanged": {
+    "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-9f8a8700377f",
+    "other": "{{.Path}} was changed after the last run made it, so the last run was not replaced. Nothing was deleted and nothing was written. Move that file out of the folder, or keep both runs"
+  },
+  "engine.LastRunChangedMore": {
+    "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Files}}, {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-f954ca2e928d",
+    "other": "{{.Files}} files of the last run were changed after it made them, {{.Path}} among them, so the last run was not replaced. Nothing was deleted and nothing was written. Move those files out of the folder, or keep both runs"
+  },
+  "engine.LastRunInstructions": {
+    "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-e9f5940a65bc",
+    "other": "{{.Path}} does not say what the last run would have written there, so it may hold your own words and the last run was not replaced. Nothing was deleted and nothing was written. Move that file out of the folder, or keep both runs"
+  },
+  "engine.LastRunOpen": {
+    "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-9aa14c53c684",
+    "other": "{{.Path}} is a file of the last run and the system will not let it be deleted now, so the last run was not replaced. Nothing was deleted and nothing was written. Close the program that has it open, or unlock the file if it is locked, then try again. You can also keep both runs"
+  },
+  "engine.LastRunStuck": {
+    "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, {{.Cause}}, {{.Manifest}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-223065b398c1",
+    "other": "{{.Path}} could not be deleted ({{.Cause}}), so the last run is gone only in part and nothing new was written. {{.Manifest}} lists what is left. Close the program that has that file open, or move the file out of the folder if you changed it. Then run this again to finish"
+  },
+  "engine.LastRunUnknown": {
+    "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Cause}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-6212ee60fce8",
+    "other": "the last run was not replaced, because what it made cannot be read: {{.Cause}}. Nothing was deleted and nothing was written. Keep both runs, or choose another folder"
+  },
   "engine.MemoryOverrun": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Name}}, {{.Holds}}, {{.Room}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-168a887a89fa",
@@ -1952,6 +1982,16 @@
     "hash": "sha256-58c6512eda1b",
     "other": "this run needs {{.Needed}} B with its manifest and {{.Dir}} has {{.Free}} B free - nothing was written. Ask for fewer files or a smaller size, or write to another disk by changing the output folder"
   },
+  "engine.NoSpaceReplaced": {
+    "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Needed}}, {{.Dir}}, {{.Free}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-93829887b822",
+    "other": "the files of the last run were deleted, but the disk did not give their space back: this run needs {{.Needed}} B with its manifest and {{.Dir}} has {{.Free}} B free, so nothing new was written. Ask for fewer files or a smaller size, or write to another disk by changing the output folder"
+  },
+  "engine.NoSpaceReplacing": {
+    "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Needed}}, {{.Dir}}, {{.Free}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-ab8fbf160745",
+    "other": "this run needs {{.Needed}} B with its manifest and {{.Dir}} would have {{.Free}} B free without the last run - nothing was deleted and nothing was written. Ask for fewer files or a smaller size, or write to another disk by changing the output folder"
+  },
   "engine.NotProduced": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-46fb82f6985b",
@@ -1996,6 +2036,18 @@
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.What}}, {{.Why}}, {{.Fix}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-ba47f922ee57",
     "other": "{{.What}} - {{.Why}}. {{.Fix}}"
+  },
+  "engine.Replaced": {
+    "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-31bc20f18954",
+    "one": "{{.Count}} file of the last run was deleted first, because this run takes its place",
+    "other": "{{.Count}} files of the last run were deleted first, because this run takes their place"
+  },
+  "engine.ReplacedPartly": {
+    "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, {{.Manifest}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-941e4fc03566",
+    "one": "{{.Count}} file of the last run was deleted before this run ended. {{.Manifest}} lists what is left of that run",
+    "other": "{{.Count}} files of the last run were deleted before this run ended. {{.Manifest}} lists what is left of that run"
   },
   "engine.RunInProgress": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Dir}}, {{.Lock}}, written the way the program writes them - keep each spelled exactly that way.",
@@ -2086,6 +2138,12 @@
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run.",
     "hash": "sha256-b802ab9f53ca",
     "other": "the manifest"
+  },
+  "engine.WouldReplace": {
+    "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Count}}, {{.Manifest}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-b2453a6c489c",
+    "one": "this run would delete {{.Count}} file of the last run first, the one {{.Manifest}} lists",
+    "other": "this run would delete {{.Count}} files of the last run first, the ones {{.Manifest}} lists"
   },
   "envfile.HoldsWholeServices": {
     "description": "Said by internal/format/envfile - a refusal under the box it is about or at the foot of the form, or a note after a run.",

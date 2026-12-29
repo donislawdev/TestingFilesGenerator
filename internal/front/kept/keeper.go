@@ -1,0 +1,171 @@
+package kept
+
+import (
+	"slices"
+	"time"
+
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/jobs"
+	"github.com/donislawdev/TestingFilesGenerator/internal/ownfile"
+)
+
+// Keeper holds what is remembered now and writes every change of it beside the window,
+// because a disk may take its time.
+//
+// It belongs to the thread of the surface. One write runs at a time and the changes made
+// meanwhile wait for it, so what was said last about a thing is what the file ends with.
+type Keeper struct {
+	now    Kept
+	file   ownfile.File
+	post   func(func())
+	failed func(error)
+	// told says that a person knows already that the file cannot be used. They hear of it
+	// again only when it worked in between.
+	told bool
+	// waiting are the changes the file does not have yet. Those a write could not make
+	// are among them, and go with the next one.
+	waiting []edit
+	// writing is the write that runs now, or nil while none does.
+	writing *writing
+}
+
+// writing is one write of changes to the file. It has ended when over is closed, and err
+// is why it could not be made.
+type writing struct {
+	work []edit
+	err  error
+	over chan struct{}
+}
+
+// chosen are the changes a person made, which are tried again until the file has them.
+func (w *writing) chosen() []edit {
+	return slices.DeleteFunc(slices.Clone(w.work), func(e edit) bool { return e.saved != nil })
+}
+
+// edit is a change on its way to the file.
+type edit struct {
+	do func(*Kept)
+	// saved hears that the file has it, on the thread of the surface. One that has a
+	// saved is a note of the program itself. Nobody misses it, so when the disk refuses
+	// it, it is let go of without a word.
+	saved func()
+}
+
+// NewKeeper is a keeper of what a file remembers. The file is read here, because the
+// first screen shows it. failed hears of a file that cannot be read or written.
+func NewKeeper(file ownfile.File, post func(func()), failed func(error)) *Keeper {
+	k := &Keeper{file: file, post: post, failed: failed}
+	now, err := Read(file)
+	if err != nil {
+		post(func() { k.tell(err) })
+	}
+	k.now = now
+	return k
+}
+
+// Now is what is remembered. A change that could not be written is there too, until the
+// window is closed.
+func (k *Keeper) Now() Kept { return k.now }
+
+// Path is the file, for a sentence about it.
+func (k *Keeper) Path() string { return k.file.Path() }
+
+// Change changes what is remembered, here at once and in the file soon after.
+func (k *Keeper) Change(do func(*Kept)) {
+	do(&k.now)
+	k.waiting = append(k.waiting, edit{do: do})
+	k.write()
+}
+
+// Ran counts a run that made every file, on the day it was made. ask hears when it is time
+// to ask for support, with the number of days the program was used. That is once in the
+// life of the file, and only after the file says that it happened: a program that stops
+// at this very moment asks never, and not twice.
+//
+// The count is in the file alone, because another window counts there as well.
+func (k *Keeper) Ran(day string, ask func(days uint)) {
+	if k.now.SupportAsked {
+		return
+	}
+	var days uint
+	k.waiting = append(k.waiting, edit{do: func(to *Kept) { days = to.Ran(day) }, saved: func() {
+		if days > 0 {
+			k.now.SupportAsked = true
+			ask(days)
+		}
+	}})
+	k.write()
+}
+
+func (k *Keeper) write() {
+	if k.writing != nil || len(k.waiting) == 0 {
+		return
+	}
+	w := &writing{work: k.waiting, over: make(chan struct{})}
+	k.waiting, k.writing = nil, w
+	jobs.Beside(k.post, func() {
+		defer close(w.over)
+		w.err = change(k.file, w.work)
+		k.post(func() { k.wrote(w) })
+	})
+}
+
+// wrote hears the end of a write on the thread of the surface.
+func (k *Keeper) wrote(w *writing) {
+	k.writing = nil
+	if w.err != nil {
+		if chosen := w.chosen(); len(chosen) > 0 {
+			k.waiting = append(chosen, k.waiting...)
+			k.tell(w.err)
+			return
+		}
+		// Only notes were lost, and what a person chose meanwhile was not tried yet.
+		k.write()
+		return
+	}
+	k.told = false
+	for _, e := range w.work {
+		if e.saved != nil {
+			e.saved()
+		}
+	}
+	k.write()
+}
+
+func (k *Keeper) tell(err error) {
+	if !k.told {
+		k.told = true
+		k.failed(err)
+	}
+}
+
+// finishWithin is how long a window that is closed already waits for the disk.
+const finishWithin = 2 * time.Second
+
+// unwritten is what the file does not have once the write that runs now has ended.
+func (k *Keeper) unwritten() []edit {
+	w := k.writing
+	if w == nil {
+		return k.waiting
+	}
+	if <-w.over; w.err == nil {
+		return k.waiting
+	}
+	return append(w.chosen(), k.waiting...)
+}
+
+// Finish writes what is not in the file yet. It is for the end of the program, when the
+// thread of the surface is gone and nothing posted to it is heard any more, a write that
+// failed just now among it.
+func (k *Keeper) Finish() {
+	last := make(chan struct{})
+	jobs.Beside(k.post, func() {
+		defer close(last)
+		if left := k.unwritten(); len(left) > 0 {
+			_ = change(k.file, left)
+		}
+	})
+	select {
+	case <-last:
+	case <-time.After(finishWithin):
+	}
+}

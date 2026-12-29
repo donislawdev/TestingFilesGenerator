@@ -49,18 +49,41 @@ func newProgressBar(errOut io.Writer) *progressBar {
 }
 
 func (p *progressBar) report(pr engine.Progress) {
-	now := time.Now()
-	if now.Sub(p.last) < progressInterval {
+	if !p.due() {
 		return
 	}
-	p.last = now
-
-	line := fmt.Sprintf("  %d/%d files  %s of %s  %d%%%s",
+	p.draw(fmt.Sprintf("  %d/%d files  %s of %s  %d%%%s",
 		pr.FilesDone, pr.FilesTotal,
 		core.HumanBytes(pr.BytesDone), core.HumanBytes(pr.BytesTotal),
 		pr.Percent(),
-		p.remaining(pr))
+		p.remaining(pr)))
+}
 
+// replacing is the line while the last run is read and then deleted. The time the new
+// files take is counted from its end.
+func (p *progressBar) replacing(checked, removed, total int) {
+	p.started = time.Now()
+	if !p.due() {
+		return
+	}
+	if removed == 0 {
+		p.draw(fmt.Sprintf("  checking the last run  %d/%d files", checked, total))
+		return
+	}
+	p.draw(fmt.Sprintf("  deleting the last run  %d/%d files", removed, total))
+}
+
+// due says that the line may be drawn again, and counts that as done.
+func (p *progressBar) due() bool {
+	now := time.Now()
+	if now.Sub(p.last) < progressInterval {
+		return false
+	}
+	p.last = now
+	return true
+}
+
+func (p *progressBar) draw(line string) {
 	// Pad to cover whatever the last line left behind, so a shorter line does
 	// not read as the tail of the one before it.
 	pad := p.printed - len(line)

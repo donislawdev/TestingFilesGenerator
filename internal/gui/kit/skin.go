@@ -51,6 +51,9 @@ func (t thin) PaintControl(r *ui.Renderer, w *ui.Widget, s ui.ControlState) bool
 func (thin) ringed(r *ui.Renderer, w *ui.Widget, s ui.ControlState, draw func(*ui.Renderer, *ui.Widget, ui.ControlState) bool) bool {
 	on := s.Focused && !s.Disabled
 	s.Focused = false
+	kept := r.Theme
+	defer func() { r.Theme = kept }()
+	_, r.Theme.Input = th.outlined()
 	if !draw(r, w, s) {
 		return false
 	}
@@ -74,18 +77,24 @@ func (t thin) pressable(r *ui.Renderer, w *ui.Widget, s ui.ControlState) bool {
 	}
 	on := s.Focused && !s.Disabled
 	s.Focused = false
+	kept := r.Theme
+	defer func() { r.Theme = kept }()
+	if w.Variant == ui.Outline {
+		fill, edge := th.outlined()
+		// The library mixes a part of the ground into the edge, so it is told to mix
+		// the edge with itself.
+		r.Theme.Card, r.Theme.Border, r.Theme.Background = fill, edge, edge
+	}
 	if isMain(w) {
 		if s.Disabled {
 			return paintOff(r, w)
 		}
-		kept := r.Theme
 		r.Theme.Primary, r.Theme.PrimaryForeground = th.button()
 		if s.Hovered && !s.Pressed {
 			// The library leaves a filled button as it is under the mouse. The
 			// colour itself is lighter, because a veil would pale the words too.
 			r.Theme.Primary = mix(r.Theme.Primary, ink{R: 255, G: 255, B: 255, A: 255}, 0.18)
 		}
-		defer func() { r.Theme = kept }()
 	}
 	if !t.Skin.PaintControl(r, w, s) {
 		return false
@@ -137,6 +146,7 @@ func paintOff(r *ui.Renderer, w *ui.Widget) bool {
 	round := r.Theme.Corner(ui.RadiusMD)
 	r.Fill(w.Bounds, round, mix(th.card, th.ink, 0.08))
 	r.Border(w.Bounds, round, 1, th.edge())
-	r.Text(w.Bounds, w.Text, textBody, weightLabel, th.faint, true)
+	_, word := insideButton(r, w)
+	r.Text(word, w.Text, textBody, weightLabel, th.faint, true)
 	return true
 }

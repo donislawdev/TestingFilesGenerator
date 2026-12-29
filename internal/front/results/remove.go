@@ -62,9 +62,9 @@ func (d *Removal) remove(ctx context.Context, memory core.Memory, say func(jobs.
 	if err != nil {
 		return err
 	}
-	outcomes, err := audit.RemoveTelling(ctx, d.Run.Folder, found, false, func(done int) {
+	outcomes, err := audit.Removal{Dir: d.Run.Folder, Told: func(done int) {
 		say(jobs.Progress{Checked: all, Removed: done, ToRemove: all})
-	})
+	}}.Remove(ctx, found)
 	for _, o := range outcomes {
 		d.gone = append(d.gone, !o.Blocked)
 		switch {
@@ -105,6 +105,24 @@ func (h *History) Removed(d *Removal) {
 	case d.Run.marks(d.gone):
 		d.Run.letGo()
 	}
+}
+
+// ReplacedBy is what a run did to one of these runs when it took its place, for
+// Removed to take in. It is nil when it took none, or one from before the program
+// was opened.
+func (h *History) ReplacedBy(r *Run) *Removal {
+	if r.instead == nil {
+		return nil
+	}
+	at := slices.IndexFunc(h.Runs, func(one *Run) bool { return one != r && one.Manifest == r.instead.Manifest })
+	if at < 0 {
+		return nil
+	}
+	out := &Removal{Run: h.Runs[at], gone: r.instead.Gone}
+	if !r.instead.Whole {
+		out.Err = r.Err
+	}
+	return out
 }
 
 // marks takes in which files are off the disk, and says whether that is another

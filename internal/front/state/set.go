@@ -22,13 +22,22 @@ import (
 )
 
 // The settings a screen has and a recipe has not. How the size is given is
-// which of three keys a recipe holds, a range is two boxes and one key, and
-// whether names already taken get a number is a flag of the command line.
+// which of three keys a recipe holds, a range is two boxes and one key, and what
+// to do about an earlier run in the folder is two flags of the command line. That
+// one deletes files, so no recipe can say it for somebody.
 const (
-	KeyWay    = "size-way"
-	KeyLeast  = recipe.KeySizeRange
-	KeyMost   = recipe.KeySizeRange + "-to"
-	KeyNumber = "number-if-taken"
+	KeyWay     = "size-way"
+	KeyLeast   = recipe.KeySizeRange
+	KeyMost    = recipe.KeySizeRange + "-to"
+	KeyEarlier = "earlier-run"
+)
+
+// What becomes of a run that is in the folder already: both are kept, the new one
+// takes the place of the last, or nothing is made.
+const (
+	EarlierKeep    = "keep"
+	EarlierReplace = "replace"
+	EarlierStop    = "stop"
 )
 
 // The ways a size can be given.
@@ -146,8 +155,11 @@ func (s *Set) Value(at string) string {
 	if v, stated := s.values[key]; stated {
 		return v
 	}
-	if key == recipe.KeyDefaultsLabel || key == KeyNumber {
+	switch key {
+	case recipe.KeyDefaultsLabel:
 		return "true"
+	case KeyEarlier:
+		return EarlierKeep
 	}
 	return ""
 }
@@ -160,6 +172,10 @@ func (s *Set) Put(at, value string) {
 	case part != nil:
 		part.put(key, value)
 	case !core.AddressNamesATarget(at):
+		if key == recipe.KeyOutputDir && value != s.values[key] && s.Value(KeyEarlier) == EarlierReplace {
+			// Somebody agreed to lose what was in the folder they saw, not in this one.
+			delete(s.values, KeyEarlier)
+		}
 		s.values[key] = value
 	}
 }

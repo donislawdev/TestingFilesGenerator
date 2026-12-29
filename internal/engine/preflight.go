@@ -45,7 +45,16 @@ const DefaultManifestName = "manifest.json"
 // listing of it is the largest thing either step holds.
 func (res *Result) mayStart(ctx context.Context, files []PlannedFile, opt Options) (Options, error) {
 	names := listOnce(opt.OutDir)
-	opt, err := res.numberIfTaken(ctx, files, opt, names)
+	err := res.lastLeaves(ctx, opt, names)
+	switch {
+	case err != nil:
+		return opt, err
+	case res.last != nil:
+		names = res.last.without(names)
+		opt, err = res.takeNumber(files, opt, res.last.last.Number)
+	default:
+		opt, err = res.numberIfTaken(ctx, files, opt, names)
+	}
 	if err != nil {
 		return opt, err
 	}
@@ -53,7 +62,10 @@ func (res *Result) mayStart(ctx context.Context, files []PlannedFile, opt Option
 	if err != nil {
 		return opt, err
 	}
-	return opt, preflight(ctx, files, opt, record, names)
+	if res.last != nil {
+		res.last.record = record
+	}
+	return opt, res.preflight(ctx, files, opt, record, names)
 }
 
 // listOnce is the listing of dir, read the first time it is asked for and
@@ -76,7 +88,9 @@ func listOnce(dir string) func() *listing {
 //
 // Both checks used to sit after the dry run had already returned, so
 // --dry-run reported success for runs that would refuse to start.
-func preflight(ctx context.Context, files []PlannedFile, opt Options, record RecordSize, names func() *listing) error {
+//
+// What the last run gives back counts as free already, when this one replaces it.
+func (res *Result) preflight(ctx context.Context, files []PlannedFile, opt Options, record RecordSize, names func() *listing) error {
 	// Free space first. Finding out at file five thousand of ten thousand
 	// leaves a half written set and a full disk on a machine somebody works on.
 	//
@@ -87,14 +101,9 @@ func preflight(ctx context.Context, files []PlannedFile, opt Options, record Rec
 	// What it cannot promise is the space somebody else takes while the run
 	// goes. Rounding every file up to a cluster is NOT added: NTFS keeps a small
 	// file inside its directory record, so it would refuse runs that fit.
-	needed, sumErr := core.AddSizes(TotalBytes(files), record.Bytes())
-	if available, err := opt.availableBytes(opt.OutDir); err == nil && sumErr == nil {
-		if available < needed {
-			return &SpaceError{Needed: needed, Available: available, Path: opt.OutDir}
-		}
+	if err := opt.hasRoom(files, record, res.last.freed()); err != nil {
+		return err
 	}
-	// A failure to read the free space is not a reason to refuse. A disk we
-	// cannot measure is not the same as a disk that is full.
 
 	// Pointing --out at a file rather than a directory is a mistake somebody
 	// makes, and it used to arrive as two messages about one fault, the first
@@ -138,14 +147,14 @@ func preflight(ctx context.Context, files []PlannedFile, opt Options, record Rec
 	// files could never be cleaned up by this tool again. It happened on a
 	// successful run as readily as on a refused one, and on the successful one
 	// it happened in silence.
-	if path := ManifestPath(opt); core.PathExists(path) {
+	if path := ManifestPath(opt); !res.last.frees(path) && core.PathExists(path) {
 		return &CollisionError{Path: path, Manifest: true}
 	}
 	// And the instructions beside it, in a run that will write them. An
 	// earlier run's instructions describe that run's files, and a second run
 	// writing over them would leave its manifest beside words about others.
 	if explainedFiles(files) {
-		if path := InstructionsPath(opt); core.PathExists(path) {
+		if path := InstructionsPath(opt); !res.last.frees(path) && core.PathExists(path) {
 			return &CollisionError{Path: path, Instructions: true}
 		}
 	}

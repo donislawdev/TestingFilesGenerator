@@ -157,6 +157,8 @@ var allowedURLs = map[string]string{
 	"internal/version/version.go|https://www.gnu.org/licenses/gpl-3.0.html":                            "where the GPL text is, named by the licence notice this tool prints",
 	"internal/gui/text/screens.go|https://donislawdev.com/support/": "the support page, handed to the system browser on a click - " +
 		"untouchable rule 8 permits this and permits nothing else like it",
+	"internal/front/help/help.go|https://testingfilesgenerator.donislawdev.com": "the guide on the website, handed to the system browser on a click, " +
+		"as the support page is",
 	// The links an html page carries when links is set, written INTO the page
 	// on domains RFC 2606 keeps for examples, and never followed by anything in
 	// this program (docs/HTML-5-2026-10-14.md section 2.1).

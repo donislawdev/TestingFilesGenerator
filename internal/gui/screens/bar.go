@@ -74,12 +74,20 @@ func (b *bar) ready() kit.Element {
 		says, _ := c.outlook.expected()
 		what += ", " + words.InSentence(says)
 	}
-	parts := []kit.Element{kit.Told(what, b.goesTo()),
-		kit.Button(kit.Press{Word: text.ButtonCopyCommand(), Rank: kit.Seldom, Tip: words.TipCopyCommand, Keys: keyCopy, Do: b.copy})}
+	goes := words.GoTo
+	if c.outlook.replaces() {
+		goes = words.InPlaceOf
+	}
+	command := kit.Press{Word: text.ButtonCopyCommand(), Icon: "content-copy", Tip: words.TipCopyCommand, Keys: keyCopy, Do: b.copy}
+	parts := []kit.Element{kit.Told(what, b.leads(goes)), b.button(command)}
+	if c.app.on.Room() == kit.Tight {
+		// The sentence beside it says what will happen, and needs the room more.
+		parts[1] = kit.PictureButton(command.Icon, command)
+	}
 	// Where the files are on the screen already, a button that shows them says
 	// nothing new.
 	if !listed {
-		parts = append(parts, kit.Button(kit.Press{Word: words.Preview, Tip: words.TipPreview, Keys: keyPreview, Do: c.outlook.show}))
+		parts = append(parts, b.button(kit.Press{Word: words.Preview, Icon: "visibility", Tip: words.TipPreview, Keys: keyPreview, Do: c.outlook.show}))
 	}
 	return kit.Bar(append(parts, b.makeThem(kit.Main))...)
 }
@@ -95,9 +103,9 @@ func (b *bar) problem() kit.Element {
 		if part, _ := state.Position(at); part >= 0 {
 			what = words.NeedsChange(c.set.Title(part))
 		}
-		under = kit.Row(kit.GapS, kit.Button(kit.Press{Word: words.ShowIt, Rank: kit.InText, Tip: words.TipShowIt, Do: c.toWrong}))
+		under = kit.Row(kit.GapS, b.button(kit.Press{Word: words.ShowIt, Rank: kit.Inline, Tip: words.TipShowIt, Do: c.toWrong}))
 	}
-	return kit.Bar(kit.Bad.Picture(), kit.Told(what, under), kit.Button(kit.Press{Word: words.Create, Rank: kit.Main}).Off(true))
+	return kit.Bar(kit.Bad.Picture(), kit.Told(what, under), b.button(kit.Press{Word: words.Create, Icon: iconMake, Rank: kit.Main}).Off(true))
 }
 
 // The buttons of the bar that stay the same ones while a run goes on.
@@ -107,8 +115,24 @@ const (
 	buttonFolder = "folder"
 )
 
+// iconMake is the picture of making files, the one the rail has for this screen.
+const iconMake = "document-create"
+
+// button is a button of the bar. Where there is little room its picture goes first, or the
+// sentence that says what happens would be cut.
+func (b *bar) button(p kit.Press) kit.Element {
+	if b.c.app.on.Room() == kit.Tight {
+		p.Icon = ""
+	}
+	return kit.Button(p)
+}
+
 func (b *bar) makeThem(rank kit.Rank) kit.Element {
-	return kit.Button(kit.Press{Name: buttonMake, Word: words.CreateMany(b.c.outlook.files()), Rank: rank, Tip: words.TipCreateIt, Keys: keyCreate, Do: b.start})
+	word, tip, picture := words.CreateMany(b.c.outlook.files()), words.TipCreateIt, iconMake
+	if b.c.outlook.replaces() {
+		word, tip, picture = words.ReplaceWith(b.c.outlook.files()), words.TipReplace, "view-refresh"
+	}
+	return b.button(kit.Press{Name: buttonMake, Word: word, Icon: picture, Rank: rank, Tip: tip, Keys: keyCreate, Do: b.start})
 }
 
 // ---- the run
@@ -154,6 +178,7 @@ func (b *bar) moved(j *jobs.Job) {
 		if run, ok := j.Outcome.(*results.Run); ok && j == b.mine {
 			b.last, b.mine = run, nil
 		}
+		b.c.outlook.moved = true
 		b.c.outlook.ask()
 	}
 	if at := b.c.app.stage(); at != b.stage || j.State == jobs.Ended {
@@ -191,7 +216,11 @@ func (b *bar) far() kit.Element {
 func (b *bar) running(now *jobs.Job) kit.Element {
 	parts := []kit.Element{b.going.Element().Share(), b.c.app.stops(now)}
 	if !b.c.wrong.Any() {
-		parts = append(parts, kit.Button(kit.Press{Name: buttonMake, Word: words.CreateNext(b.c.outlook.files()), Tip: words.TipCreateNext, Keys: keyCreate, Do: b.start}))
+		tip := words.TipCreateNext
+		if b.c.outlook.settled.Options.ReplaceLast {
+			tip = words.TipReplaceNext
+		}
+		parts = append(parts, b.button(kit.Press{Name: buttonMake, Word: words.CreateNext(b.c.outlook.files()), Icon: iconMake, Tip: tip, Keys: keyCreate, Do: b.start}))
 	}
 	return kit.Bar(parts...)
 }
@@ -204,7 +233,7 @@ func progress(j *jobs.Job) (what, note string) {
 		return words.Waiting, ""
 	case p.Removed > 0:
 		return words.DeletingFile(int64(min(p.Removed+1, p.ToRemove)), int64(p.ToRemove)), ""
-	case j.Deletes && p.ToRemove > 0:
+	case p.ToRemove > 0:
 		return words.CheckingFiles, words.PlannedOf(int64(p.Checked), int64(p.ToRemove))
 	case j.Deletes:
 		return words.CheckingFiles, ""
@@ -226,12 +255,12 @@ func progress(j *jobs.Job) (what, note string) {
 func (b *bar) done() kit.Element {
 	run := b.last
 	see := func(word string, rank kit.Rank) kit.Element {
-		return kit.Button(kit.Press{Word: word, Rank: rank, Do: func() { b.c.app.found.open(run) }})
+		return b.button(kit.Press{Word: word, Rank: rank, Do: func() { b.c.app.found.open(run) }})
 	}
-	parts := []kit.Element{toneOf(run).Picture(), kit.Told(headline(run), b.goesTo())}
+	parts := []kit.Element{toneOf(run).Picture(), kit.Told(headline(run), b.leads(words.GoTo))}
 	switch {
 	case run.Made > 0:
-		parts = append(parts, kit.Button(kit.Press{Word: words.OpenFolder, Do: func() { b.c.app.sys.Show(run.Folder, false) }}),
+		parts = append(parts, b.button(kit.Press{Word: words.OpenFolder, Icon: "folder-open", Do: func() { b.c.app.sys.Show(run.Folder, false) }}),
 			b.makeThem(kit.Usually), see(words.SeeResults, kit.Main))
 	case run.Err != nil && run.Ending != results.Stopped:
 		parts = append(parts, see(words.SeeWhy, kit.Usually), b.makeThem(kit.Main))
@@ -245,12 +274,13 @@ func (b *bar) done() kit.Element {
 
 func (b *bar) folder() string { return b.c.set.Value(recipe.KeyOutputDir) }
 
-func (b *bar) goesTo() kit.Element {
-	return kit.Row(kit.GapS, kit.Path(words.GoTo(core.Shown(b.folder())), words.TipGoTo(core.Shown(b.folder()))), b.change())
+// leads is where the files go, in the words of says, and the way to another folder.
+func (b *bar) leads(says func(folder string) string) kit.Element {
+	return kit.Row(kit.GapS, kit.Path(says(core.Shown(b.folder())), words.TipGoTo(core.Shown(b.folder()))), b.change())
 }
 
 func (b *bar) change() kit.Element {
-	return kit.Button(kit.Press{Name: buttonFolder, Word: words.Change, Rank: kit.InText, Tip: words.TipFolder, Do: func() {
+	return b.button(kit.Press{Name: buttonFolder, Word: words.Change, Icon: "folder", Rank: kit.Inline, Tip: words.TipFolder, Do: func() {
 		b.c.app.sys.AskFolder(words.ChooseIn, words.UseFolder, b.folder(), func(path string) {
 			b.c.put(recipe.KeyOutputDir, path)
 		})

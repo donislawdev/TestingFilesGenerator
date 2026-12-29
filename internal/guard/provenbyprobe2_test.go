@@ -439,4 +439,82 @@ var probedPart2 = map[string]string{
 	"TestTheFolderOfferedAtStartIsAskedOfThisSystem": "its own canary - the third start, from a folder of nobody's, must offer another folder than the first two.",
 
 	"TestNoVersionIsReleasedWithoutAScreen": "its own canary - a tag with one thing waiting is held back, a branch with the same and a tag with nothing are not - and run on 2026-12-29 with GITHUB_REF_TYPE=tag: red, with the list.",
+
+	"TestAStarMakesAFavoriteAndMovesNothing": "a press beside the star opens the format, so the presses that did not were on the star",
+
+	"TestFavoritesAreThereAfterTheWindowIsClosed": "a window with a file of its own begins with the usual formats",
+
+	"TestAMessageLeavesTheMainButtonFree": "the place where the message stood before covers the button, by the same measure",
+
+	"TestAWindowSaysThatItsFileCannotBeRead": "an account with nothing to read yet hears nothing until its first star",
+
+	"TestAFileThatCannotBeReadIsNeverWrittenOver": "the same presses change a file that is ours",
+
+	"TestTwoWindowsKeepEachOthersFavorites": "the second window is shown not to know what the first one wrote",
+
+	"TestAFavoriteTheDiskRefusedIsSavedLater": "the refusal of the disk is waited for before the file is asked about",
+
+	"TestARunTakesThePlaceOfTheLastOne": "a file of somebody's own in the same folder is shown to stay what it was",
+
+	"TestAFileOpenElsewhereKeepsTheWholeLastRun": "the same run goes through once the file is let go of",
+
+	"TestAReplacementThatWasStoppedCanBeFinished": "the run after it, which nobody stops, leaves nothing of the old files",
+
+	"TestTheRunSavedLastIsTheOneReplaced": "the times are moved so that each of the three runs is the last in turn",
+
+	"TestTheCommandLineReplacesOnlyWhenTold": "the same command with the flag changes every file it leaves alone without it",
+
+	"TestTheSpaceOfTheLastRunCounts": "a run twice as large on the same disk is refused",
+
+	"TestTheLastRunIsReplacedOnlyWhenChosen": "the button says it creates files before the choice and after a change of folder",
+
+	"TestAChangedFileKeepsTheLastRunInTheWindow": "the same steps with no file changed are the test before it, and there the files go",
+
+	"TestTheListKnowsWhatAStoppedReplacementDeleted": "a run that replaced none is asked the same question and answers nothing",
+
+	"TestTheChoiceToReplaceStaysWithItsFolder": "the table holds a choice that stays as well as one that goes",
+
+	"TestAMomentIsOneAPersonCanPlace": "the table holds today and the minute before it, which are said differently",
+
+	"TestTheWindowFitsTheMonitorItIsOn": "a rule that never looks at the monitor is planted in the test and has to be found",
+
+	"TestEveryFormatHasADrawing": "a format with a mistyped symbol and one without any are planted in the test and have to be found",
+
+	"TestHelpIsAboutTheScreenSomebodyIsOn": "each press of F1 has to show one of three topics and none of the other two, so a help that always opens on one topic is caught",
+
+	"TestTheHelpSaysWhatItPromises": "every key of the window is looked for on the screen by its own name and sentence, and a list of nothing stops the test",
+
+	"TestEveryPageTheHelpOpensExists": "a page the site does not have, a file the project does not have and an empty address are planted",
+
+	"TestEveryTopicFitsTheWindow": "the look itself is shown a row that is too wide and two controls in one place",
+
+	"TestSupportIsAskedForOnce": "the same window with one run and with one day less is not asked, and the first one has to be",
+
+	"TestNobodyIsAskedWhenTheFileCannotSaySo": "the same window asks once the file is there again",
+
+	"TestSupportWaitsForAnotherQuestion": "the question has to come after the next run that made every file",
+
+	"TestAStoppedRunIsNotCounted": "the run after it has to be counted, and is the only one",
+
+	"TestTwoWindowsAskForSupportOnce": "one of the two windows has to ask",
+
+	"TestSupportIsNotAskedForDuringWork": "the question has to come after the next run that made every file",
+
+	"TestAFileChangedWhileOthersGoKeepsTheRest": "a file is changed in the middle of the deleting, and the ones after it have to be there still",
+
+	"TestAFileUnderATwinNameHoldsNothingBack": "was red on 2026-12-29 with one spelling remembered for each folded name, the last one listed",
+
+	"TestAFolderIsReadAgainOnlyWhenItChanged": "a number no run has is planted in the answer remembered, and has to come back once and be gone three times",
+
+	"TestTheButtonSaysReplaceBeforeTheFolderIsLookedAt": "the same button has to say that it creates files while the folder is empty",
+
+	"TestWhatIsWrittenWhileARunStartsKeepsTheLastRun": "seen red with the last look at the manifest and the instructions left out: the files went first",
+
+	"TestTheWindowSpeaksOfTheRunsItLookedFor": "seen red with a look counted as one of this folder unless both the folder and the manifest name differ",
+
+	"TestSupportIsNotAskedForAfterARefusedRun": "seen red with the question asked whatever the last run came to",
+
+	"TestAFavoriteRefusedWhileTheWindowClosesIsSaved": "seen red with the refused write forgotten when the window closes",
+
+	"TestAChangeWhoseTurnWasTakenIsMadeOnTopOfTheOther": "seen red with the file written although the turn was gone",
 }

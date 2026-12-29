@@ -73,7 +73,6 @@ func (h *Host) Run() error {
 	// virtual computer, or one reached from afar. A computer with a card is not
 	// changed by this.
 	window.AcceptSoftwareDevice()
-	h.look.wear()
 	h.app = application.New(application.Options{
 		Name: h.o.Title, Icon: h.o.Icon,
 		// A release build of the library says nothing about a failure unless it
@@ -84,6 +83,10 @@ func (h *Host) Run() error {
 		Linux:        application.LinuxOptions{ApplicationID: h.o.ID, ProgramName: h.o.ID},
 	})
 	h.o.Surface.Failed = h.failed
+	// Where the system tells the main monitor before there is a window, the window opens
+	// in a size that fits it. Elsewhere it hears of the monitor when it is shown.
+	h.look.screen = roomOn(h.app.Screen.GetPrimary())
+	h.look.wear()
 	h.keys()
 	least, lowest := h.look.smallest()
 	h.frame = h.app.Window.NewFluidUIWindow(application.FluidUIWindowOptions{
@@ -143,8 +146,8 @@ func (h *Host) why(err error) string {
 
 func (h *Host) keys() {
 	all := append([]Key{
-		{"Ctrl+=", func() { h.Step(1) }}, {"Ctrl+Plus", func() { h.Step(1) }},
-		{"Ctrl+-", func() { h.Step(-1) }}, {"Ctrl+0", func() { h.Step(0) }}}, h.o.Keys...)
+		{"Ctrl+=", func() { h.Step(1) }}, {words.KeyLarger, func() { h.Step(1) }},
+		{words.KeySmaller, func() { h.Step(-1) }}, {words.KeyUsual, func() { h.Step(0) }}}, h.o.Keys...)
 	for _, k := range all {
 		h.app.KeyBinding.Add(k.Keys, func(application.Window) { h.o.Surface.Post(k.Do) })
 	}
@@ -161,7 +164,7 @@ func (h *Host) opened(v *window.View) {
 }
 
 func (h *Host) scale() {
-	h.failed(h.view.SetScale(float64(h.look.Whole) / 100))
+	h.failed(h.view.SetScale(float64(h.look.whole()) / 100))
 	h.failed(h.view.SetTextScale(h.look.text()))
 }
 
@@ -169,8 +172,13 @@ func (h *Host) scale() {
 // its own.
 func (h *Host) follow() {
 	h.frame.OnWindowEvent(events.Common.WindowDidResize, func(*application.WindowEvent) { h.resized() })
-	for _, moved := range []events.WindowEventType{events.Common.WindowDidMove, events.Common.WindowShow} {
-		h.frame.OnWindowEvent(moved, func(*application.WindowEvent) { h.measureScreen() })
+	// Linux does not tell that a window was moved. It is asked there when the window
+	// gets another size, and when the person comes back to it.
+	for _, now := range []events.WindowEventType{
+		events.Common.WindowDidMove, events.Common.WindowShow, events.Common.WindowDPIChanged,
+		events.Common.WindowDidResize, events.Common.WindowFocus,
+	} {
+		h.frame.OnWindowEvent(now, func(*application.WindowEvent) { h.measureScreen() })
 	}
 	h.frame.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
 		if !h.mayClose() {

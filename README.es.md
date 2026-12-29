@@ -411,6 +411,7 @@ tfg generate --format txt --size 1mb    settings come from the flags
 | `--send-as <name>` | el nombre con el que entregar el archivo a tu sistema, cuando es uno que ningún disco guarda, como `../climbed_out.jpg`. El archivo conserva su propio nombre y el manifiesto lleva este |
 | `--out <dir>` | carpeta en la que escribir. Por defecto `.` |
 | `--number-if-taken` | cuando `--out` ya contiene una ejecución anterior, añade esta a su lado: cada nombre de la ejecución, también el de su manifiesto, recibe un número como `-2`, y nada de lo que ya estaba cambia. Sin esta opción, una ejecución así se rechaza con el código `5`. Un nombre que con el número resulte demasiado largo para un archivo se rechaza con el mismo código |
+| `--replace-last-run` | cuando `--out` ya contiene una ejecución, elimina primero los archivos de la más reciente y da sus nombres a esta, así que el mismo comando vuelve a dar los mismos nombres. Solo se eliminan los archivos que creó esa ejecución y que nadie ha cambiado desde entonces. Si alguno se cambió, o el sistema no deja eliminarlo porque está abierto en otro programa, no se elimina nada y la ejecución se rechaza con el código `5`. En una carpeta sin una ejecución anterior no hace nada |
 | `--seed <n>` | el número del que sale cada byte de la ejecución. La misma semilla da los mismos archivos |
 | `--set <k>=<v>` | un ajuste del formato, se puede repetir: `--set width=1920 --set height=1080` |
 | `--damage <name>` | rompe los archivos a propósito, se puede repetir y se aplica en orden. Ejecuta `tfg damage` para ver la lista |

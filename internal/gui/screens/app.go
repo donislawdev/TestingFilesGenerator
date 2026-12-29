@@ -7,16 +7,21 @@
 package screens
 
 import (
+	"errors"
 	"runtime/debug"
+	"slices"
 	"time"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/jobs"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/kept"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/results"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/icon"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
+	"github.com/donislawdev/TestingFilesGenerator/internal/ownfile"
 )
 
 // System is what the window asks the computer for.
@@ -45,6 +50,13 @@ type App struct {
 
 	create *create
 	found  *found
+	help   *help
+	// support asks for a donation, once.
+	support support
+	// screens are the places a person can be at.
+	screens map[string]func() kit.Element
+	// keep is what the window remembers from one start to the next.
+	keep *kept.Keeper
 	// spare gives memory back once the window has been left alone.
 	spare *time.Timer
 	// closing says that the window goes as soon as the work has stopped.
@@ -52,21 +64,25 @@ type App struct {
 }
 
 // New is the program at its first screen. folder is where the files go until
-// somebody says otherwise.
-func New(folder string) *App {
+// somebody says otherwise, and remembered the file with what the window remembers.
+func New(folder string, remembered ownfile.File) *App {
 	a := &App{at: words.PlaceCreate}
 	a.on = kit.NewSurface(func() kit.Element { return kit.Frame(a.marks(), a.here.Tall()) })
 	a.here = a.on.Slot(a.screen)
 	a.queue = jobs.New(a.on.Post, a.moved)
-	a.create, a.found = newCreate(a, state.NewSet(folder)), newFound(a)
+	a.keep = kept.NewKeeper(remembered, a.on.Post, a.forgetful)
+	a.support.app = a
+	a.create, a.found, a.help = newCreate(a, state.NewSet(folder)), newFound(a), &help{app: a}
+	a.screens = map[string]func() kit.Element{words.PlaceCreate: a.create.screen, words.PlaceResults: a.found.screen, words.PlaceHelp: a.help.screen}
 	a.rail = kit.Rail{Logo: kit.Logo(icon.PNG), Here: func() string { return a.at }, Busy: a.busy,
 		Upper: []kit.Place{
-			{Icon: "document-create", Name: words.PlaceCreate, Tip: words.TipCreate, Keys: "Ctrl+1", Go: a.goTo(words.PlaceCreate)},
+			{Icon: iconMake, Name: words.PlaceCreate, Tip: words.TipCreate, Keys: "Ctrl+1", Go: a.goTo(words.PlaceCreate)},
 			{Icon: "history", Name: words.PlaceResults, Tip: words.TipResults, Keys: "Ctrl+2", Go: a.goTo(words.PlaceResults)},
 		},
 		Lower: []kit.Place{
-			{Icon: "heart", Name: words.PlaceDonate, Tip: text.DetailDonate(), Red: true, Go: func() { a.sys.Open(text.SupportURL) }},
-			{Icon: "github", Name: words.PlaceGitHub, Tip: text.DetailGitHub(), Go: func() { a.sys.Open(text.RepositoryURL) }},
+			{Icon: "help", Name: words.PlaceHelp, Tip: words.TipHelp, Keys: words.KeyHelp, Go: a.help.open},
+			{Icon: "heart", Name: words.PlaceDonate, Tip: text.DetailDonate(), Red: true, Away: true, Go: func() { a.sys.Open(text.SupportURL) }},
+			{Icon: "github", Name: words.PlaceGitHub, Tip: text.DetailGitHub(), Away: true, Go: func() { a.sys.Open(text.RepositoryURL) }},
 		},
 	}
 	a.on.Marks(len(a.rail.Upper) + len(a.rail.Lower))
@@ -77,6 +93,24 @@ func New(folder string) *App {
 // maker is this program as the one that makes the files.
 func maker() state.Maker { return state.Maker{Program: "tfg-gui"} }
 
+// forgetful tells that what the window remembers could not be read or written.
+func (a *App) forgetful(err error) {
+	path := core.Shown(a.keep.Path())
+	switch {
+	case errors.Is(err, kept.ErrUnusable):
+		a.on.Tell(kit.Careful, words.SettingsUnusable, words.FixSettings(path))
+	case errors.Is(err, kept.ErrUnopened):
+		a.on.Tell(kit.Careful, words.SettingsUnusable, words.OpenSettings(path))
+	case errors.Is(err, ownfile.ErrNoHome):
+		a.on.Tell(kit.Careful, words.SettingsUnsaved, words.NoHomeForSettings)
+	default:
+		a.on.Tell(kit.Careful, words.SettingsUnsaved, words.CheckSettingsFolder(path))
+	}
+}
+
+// Finish ends what still goes on once the window is gone.
+func (a *App) Finish() { a.keep.Finish() }
+
 // Use gives the program the computer it runs on.
 func (a *App) Use(sys System) { a.sys = sys }
 
@@ -86,18 +120,14 @@ func (a *App) Surface() *kit.Surface { return a.on }
 func (a *App) marks() kit.Rail {
 	r := a.rail
 	if a.on.Low() {
-		// Every screen keeps its place, and the pages in the browser give way.
-		r.Lower = nil
+		// Every screen keeps its place, and the pages in the browser give way. The help
+		// leads to them as well.
+		r.Lower = slices.DeleteFunc(slices.Clone(r.Lower), func(p kit.Place) bool { return p.Away })
 	}
 	return r
 }
 
-func (a *App) screen() kit.Element {
-	if a.at == words.PlaceResults {
-		return a.found.screen()
-	}
-	return a.create.screen()
-}
+func (a *App) screen() kit.Element { return a.screens[a.at]() }
 
 // Go opens a screen. The one before it is let go of, and what a person typed
 // there is in the state behind it.
@@ -116,12 +146,13 @@ func (a *App) again() { a.here.Fill() }
 // question: the toolkit keeps the mouse and Tab in it, and knows nothing of these.
 func (a *App) Keys() []Key {
 	all := []Key{
-		{"Ctrl+1", a.goTo(words.PlaceCreate)},
-		{"Ctrl+2", a.goTo(words.PlaceResults)},
-		{keyCreate, a.create.bar.start},
-		{keyPreview, a.create.outlook.show},
-		{keyCopy, a.create.bar.copy},
-		{keyStop, a.stop},
+		{words.KeyHelp, words.DoesHelp, a.help.toggle},
+		{"Ctrl+1", words.DoesCreate, a.goTo(words.PlaceCreate)},
+		{"Ctrl+2", words.DoesResults, a.goTo(words.PlaceResults)},
+		{keyCreate, words.DoesMake, a.create.bar.start},
+		{keyPreview, words.DoesPreview, a.create.outlook.show},
+		{keyCopy, words.DoesCopy, a.create.bar.copy},
+		{keyStop, words.DoesStop, a.stop},
 	}
 	for i, k := range all {
 		all[i].Do = a.unlessAsked(k.Do)
@@ -137,10 +168,10 @@ func (a *App) unlessAsked(do func()) func() {
 	}
 }
 
-// Key is one press and what it does.
+// Key is one press, what it does in a sentence of the help, and what it does.
 type Key struct {
-	Keys string
-	Do   func()
+	Keys, Does string
+	Do         func()
 }
 
 const (
@@ -170,6 +201,7 @@ func (a *App) ended(j *jobs.Job) {
 	switch out := j.Outcome.(type) {
 	case *results.Run:
 		a.found.take(out)
+		a.support.ended(out)
 		if a.create.bar.tells(j) || a.found.tells(out) {
 			a.on.Say(headline(out))
 			return
@@ -210,7 +242,7 @@ func (a *App) busy() (string, float64) {
 
 // stops is the button that ends the work that is going.
 func (a *App) stops(now *jobs.Job) kit.Element {
-	p := kit.Press{Name: buttonStop, Word: words.Stop, Tip: words.TipStop, Keys: "Esc", Do: func() { a.queue.Stop(now) }}
+	p := kit.Press{Name: buttonStop, Word: words.Stop, Icon: "media-stop", Tip: words.TipStop, Keys: "Esc", Do: func() { a.queue.Stop(now) }}
 	if now.Deletes {
 		p.Tip = words.TipStopDelete
 	}

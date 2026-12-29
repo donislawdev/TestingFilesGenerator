@@ -148,12 +148,19 @@ func useAny(t *testing.T, moves []byte) (seen map[string]bool, wrong string) {
 // makesTwo makes two small files, as the beginning of something else.
 func (w *visit) makesTwo() {
 	w.t.Helper()
+	w.startsTwo()
+	w.sees(words.SeeResults, true)
+}
+
+// startsTwo is makesTwo for a run whose end brings up a question, which hides the rest of
+// the window from everybody but the eye.
+func (w *visit) startsTwo() {
+	w.t.Helper()
 	w.picks(catalog.Of("txt"))
 	w.does(w.Type(howMany, "2"))
 	w.does(w.Type(howLarge, "1kb"))
 	w.sees(words.CreateMany(2), true)
 	w.does(w.Press("make"))
-	w.sees(words.SeeResults, true)
 }
 
 // longRun is how many pictures makesForLong begins to make, and longSize how large.

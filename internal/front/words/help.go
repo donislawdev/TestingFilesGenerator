@@ -1,0 +1,44 @@
+package words
+
+// What stands around the help, and what the keys of the window do. The topics are in
+// internal/front/help.
+const (
+	PlaceHelp = "Help"
+	TipHelp   = "Explains the screen you are on, the words on it and the keys."
+	HelpTitle = "Help"
+	HelpBody  = "Choose a topic, or press F1 on any screen to read about that screen. The topics here work without the internet."
+	ReadMore  = "Read more in the browser"
+
+	BuiltTitle  = "What this program is built from"
+	BuiltBody   = "Code, fonts and icons made by other people are part of this program. Each of them is used under its own licence."
+	BuiltName   = "Name"
+	BuiltUnder  = "Licence"
+	BuiltAuthor = "Copyright"
+)
+
+// TipReadMore says which page the button opens.
+func TipReadMore(address string) string { return "Opens " + address + " in your browser." }
+
+// The keys that are not a press of a button on the screen, as they are written.
+const (
+	KeyHelp     = "F1"
+	KeyLarger   = "Ctrl+Plus"
+	KeySmaller  = "Ctrl+-"
+	SaysSmaller = "Ctrl+Minus"
+	KeyUsual    = "Ctrl+0"
+	KeyFavorite = "Ctrl+D"
+)
+
+// What each key does, for the table of them.
+const (
+	DoesHelp    = "Opens this help on the screen you are on. Press it again to go back there."
+	DoesCreate  = "Goes to Create."
+	DoesResults = "Goes to Results."
+	DoesMake    = "Creates the files."
+	DoesPreview = "Lists the files that would be created, in a window too small to show them beside the settings."
+	DoesCopy    = "Copies the command that creates the same files."
+	DoesStop    = "Stops the run that is going. When a question or a drop-down list is open, it closes that instead."
+	DoesLarger  = "Makes everything in the window larger."
+	DoesSmaller = "Makes everything in the window smaller."
+	DoesUsual   = "Gives everything its usual size again."
+)

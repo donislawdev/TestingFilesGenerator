@@ -243,6 +243,11 @@ tfg generate --format txt --size 1mb  settings come from the flags</code></pre>
         <td>build the set a named test question calls for. Run &#34;tfg preset list&#34; to see them</td>
       </tr>
       <tr>
+        <td><code>--replace-last-run</code></td>
+        <td></td>
+        <td>when --out already holds a run, delete the files of the newest one first and give their names to this one. Only files that still hold what that run wrote are deleted. When one of them was changed or is open in another program, nothing is deleted and the command stops with exit code 5</td>
+      </tr>
+      <tr>
         <td><code>--seed int</code></td>
         <td></td>
         <td>the number every byte of the run comes from. The same seed gives the same files</td>

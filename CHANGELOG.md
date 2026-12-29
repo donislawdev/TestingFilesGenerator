@@ -14,6 +14,26 @@ because it turns other people's test suites red.
 
 ## [Unreleased]
 
+### Added
+
+- **Favorite formats.** Press the star on a format you use often, or Ctrl+D on
+  the keyboard. Favorites come first whenever you choose a format, a filter
+  shows them alone, and they are still there the next time you start the
+  program.
+- **Make a set again under the same names.** When the output folder already
+  holds a run, you can now replace it: its files are deleted first and the new
+  ones take their names, so your tests find them where they were. Choose Replace
+  it in the window, or add `--replace-last-run` on the command line. Only files
+  the last run made and nobody changed are deleted. If one of them was changed,
+  is open in another program on Windows or is locked on a Mac, nothing is
+  deleted. Keeping both runs is still what happens if you choose nothing.
+- **Help inside the window.** Press F1 on any screen to read about that screen:
+  first steps, what each answer means, how to use the files in your tests and
+  every key. It works without the internet.
+- **One question about support.** After a lot of use, 100 runs on 20 different
+  days, the window asks once whether you want to support the program, and never
+  again. It keeps a count for that in a file on your computer and sends nothing.
+
 ### Changed
 
 - **The desktop window is new.** Everything you put in a set of files stands on
@@ -27,6 +47,13 @@ because it turns other people's test suites red.
   it started, even to print its version. Now it prepares a format when you use
   it, and a command starts in about a fifth less time. The files it makes are
   the same.
+
+### Fixed
+
+- **`tfg cleanup` deletes a file that stands beside a similar name.** When a
+  folder held a made file such as `report.txt` and your own `Report.txt`, the
+  made one could be left behind with a message that the two are one file. On a
+  system that keeps such names apart, only the made one is deleted now.
 
 ## [1.0.0] - 2026-12-25
 

@@ -4,19 +4,17 @@ import (
 	"math"
 	"slices"
 
+	"github.com/wailsapp/wails/v3/pkg/application"
+
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
 )
 
 // SameAsSystem is the theme that follows the computer.
 const SameAsSystem = "system"
 
-// WholeSizes are the sizes of everything in the window, in percent, and TextSizes
-// those of the letters and of the rows that hold them. The steps are few, so each
-// of them can be looked at.
-var (
-	WholeSizes = []int{80, 90, 100, 110, 125, 150, 175, 200}
-	TextSizes  = []int{100, 110, 125, 150}
-)
+// TextSizes are the sizes of the letters and of the rows that hold them, in percent, as
+// [kit.WholeSizes] are those of everything.
+var TextSizes = []int{100, 110, 125, 150}
 
 // Look is what a person chose. Nothing in it stands for the usual: the first
 // theme, 100%, and the text as the system has it.
@@ -34,11 +32,13 @@ type look struct {
 	Look
 	systemText                  int
 	systemLight, systemContrast bool
-	// largest is the largest size at which the smallest window still fits on this
-	// screen. A larger one would push buttons off the screen, with no way back. It
-	// is 0 until the screen was measured.
-	largest int
+	// screen is the monitor the window is on. A person can have several, and drag the
+	// window from a large one to a small one.
+	screen kit.Monitor
 }
+
+// whole is the size of everything the window wears where it is now.
+func (l *look) whole() int { return l.screen.Wears(l.Whole) }
 
 func (l *look) theme() *kit.Theme {
 	if l.Theme == SameAsSystem {
@@ -59,26 +59,24 @@ func (l *look) text() float64 {
 // wear puts the look on. It also puts a size right that this version does not
 // have.
 func (l *look) wear() {
-	if !slices.Contains(WholeSizes, l.Whole) {
+	if !slices.Contains(kit.WholeSizes, l.Whole) {
 		l.Whole = 100
 	}
 	if l.Width == 0 || l.Height == 0 {
-		l.Width, l.Height = kit.FirstWidth*l.Whole/100, kit.FirstHeight*l.Whole/100
+		l.Width, l.Height = kit.FirstWidth*l.whole()/100, kit.FirstHeight*l.whole()/100
 	}
 	kit.Wear(l.theme(), l.text())
 }
 
 func (l *look) smallest() (width, height int) {
-	return kit.LeastWidth * l.Whole / 100, kit.LeastHeight * l.Whole / 100
+	return kit.LeastWidth * l.whole() / 100, kit.LeastHeight * l.whole() / 100
 }
 
 // points is a length of the window in the points its content is measured in.
-func (l *look) points(length int) float64 { return float64(length) * 100 / float64(l.Whole) }
+func (l *look) points(length int) float64 { return float64(length) * 100 / float64(l.whole()) }
 
 // Offered are the sizes that fit on the screen the window is on.
-func (h *Host) Offered() []int {
-	return slices.DeleteFunc(slices.Clone(WholeSizes), func(n int) bool { return h.look.largest > 0 && n > max(100, h.look.largest) })
-}
+func (h *Host) Offered() []int { return h.look.screen.Offers() }
 
 // Chosen is the look as the person chose it.
 func (h *Host) Chosen() Look { return h.look.Look }
@@ -92,16 +90,16 @@ func (h *Host) Choose(theme string, whole, text int) {
 // Step goes to the next size up or down, the way browsers do it. Nought goes back
 // to 100%.
 func (h *Host) Step(by int) {
-	list := h.Offered()
-	i := slices.Index(list, h.look.Whole) + by
-	if by == 0 {
-		i = slices.Index(list, 100)
+	before, next := h.look.whole(), 100
+	if by != 0 {
+		// Where there is no further step the choice stays, for a larger screen.
+		if next = h.look.screen.Next(h.look.Whole, by); next == before {
+			return
+		}
 	}
-	if i < 0 || i >= len(list) || list[i] == h.look.Whole {
-		return
+	if h.look.Whole = next; h.look.whole() != before {
+		h.dress()
 	}
-	h.look.Whole = list[i]
-	h.dress()
 }
 
 // dress puts the look on a window that is open, and builds the window again.
@@ -120,6 +118,9 @@ type border struct {
 	// changing says that the system is being given a look, and stale that the person
 	// has chosen another one since.
 	changing, stale bool
+	// tooLarge says that the window opened larger than the monitor, and has to be made
+	// smaller once. Later its size is the person's, who may be dragging it.
+	tooLarge bool
 }
 
 func (b *border) dress(h *Host) {
@@ -129,16 +130,20 @@ func (b *border) dress(h *Host) {
 	}
 	b.changing, b.stale = true, false
 	least, lowest := h.look.smallest()
-	worn := kit.Worn()
+	worn, room := kit.Worn(), kit.Monitor{Width: math.MaxInt, Height: math.MaxInt}
+	if b.tooLarge {
+		b.tooLarge, room = false, h.look.screen
+	}
 	// The frame is asked beside the window: it answers from the thread of the
 	// system, which may be waiting for this one.
 	go func() {
 		colourBar(h.frame, worn)
 		h.frame.SetMinSize(least, lowest)
-		if width, height := h.frame.Size(); width < least || height < lowest {
-			h.frame.SetSize(max(width, least), max(height, lowest))
-		}
 		width, height := h.frame.Size()
+		if wide, high := min(max(width, least), room.Width), min(max(height, lowest), room.Height); wide != width || high != height {
+			h.frame.SetSize(wide, high)
+			width, height = h.frame.Size()
+		}
 		h.o.Surface.Post(func() { b.dressed(h, width, height) })
 	}()
 }
@@ -158,10 +163,25 @@ func (b *border) dressed(h *Host, width, height int) {
 // drawing.
 func (h *Host) measureScreen() {
 	screen, err := h.frame.GetScreen()
-	if err != nil || screen == nil {
+	on, none := roomOn(screen), kit.Monitor{}
+	if err != nil || on == none {
 		return
 	}
-	area := screen.WorkArea
-	fits := int(100 * math.Min(float64(area.Width)/kit.LeastWidth, float64(area.Height)/kit.LeastHeight))
-	h.o.Surface.Post(func() { h.look.largest = fits })
+	width, height := h.frame.Size()
+	h.o.Surface.Post(func() {
+		before, first := h.look.whole(), h.look.screen == none
+		h.look.screen = on
+		h.border.tooLarge = h.border.tooLarge || first && (width > on.Width || height > on.Height)
+		if h.look.whole() != before || h.border.tooLarge {
+			h.dress()
+		}
+	})
+}
+
+// roomOn is a monitor without the bars of the system.
+func roomOn(s *application.Screen) kit.Monitor {
+	if s == nil || s.WorkArea.Width <= 0 || s.WorkArea.Height <= 0 {
+		return kit.Monitor{}
+	}
+	return kit.Monitor{Width: s.WorkArea.Width, Height: s.WorkArea.Height}
 }

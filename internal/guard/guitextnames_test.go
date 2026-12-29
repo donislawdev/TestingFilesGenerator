@@ -40,7 +40,7 @@ func alsoAWord(why, literal string) bool {
 // namedBy are the fields that hold such a name, and takesAName the calls that are given
 // one, with its place among what they are given.
 var (
-	namedBy    = map[string]bool{"Name": true, "Icon": true, "ID": true}
+	namedBy    = map[string]bool{"Name": true, "Icon": true, "ID": true, "Symbol": true}
 	takesAName = map[string]int{"Nothing": 0, "PictureButton": 0, "glyph": 0, "icon": 2, "scroller": 0, "ThemeNamed": 0}
 )
 
@@ -103,10 +103,12 @@ var windowNames = map[string]string{
 	`"scroll-"`:      partOfTheWindow,
 	`"slot-"`:        partOfTheWindow,
 	`"place-"`:       partOfTheWindow,
+	`"link-"`:        partOfTheWindow,
 	`"-beside"`:      partOfTheWindow,
 	`"-problem"`:     partOfTheWindow,
 	`"-in"`:          partOfTheWindow,
 	`"-no"`:          partOfTheWindow,
+	`"-yes"`:         partOfTheWindow,
 	`"@"`:            "how the library starts the names it keeps for itself, never shown",
 	`"root"`:         partOfTheWindow,
 	`"top"`:          partOfTheWindow,
@@ -117,6 +119,8 @@ var windowNames = map[string]string{
 	`"form"`:         partOfTheWindow,
 	`"parts"`:        partOfTheWindow,
 	`"whole"`:        partOfTheWindow,
+	`"topics"`:       partOfTheWindow,
+	`"built"`:        partOfTheWindow,
 	`"make"`:         partOfTheWindow,
 	`"stop"`:         partOfTheWindow,
 	`"preview"`:      partOfTheWindow,
@@ -124,6 +128,7 @@ var windowNames = map[string]string{
 	`"system"`:       "what the choice of a theme that follows the system is kept as, never shown",
 
 	`"icons/"`:                           partOfAPicture,
+	`"formats/"`:                         partOfAPicture,
 	`".svg"`:                             partOfAPicture,
 	"`fill=\"none\"`":                    partOfAPicture,
 	"`<path[^>]*? d=\"([^\"]+)\"[^>]*>`": partOfAPicture,
@@ -162,12 +167,17 @@ var aKey = regexp.MustCompile(`^(Ctrl\+(Shift\+)?([A-Z0-9=-]|Plus|Enter)|Esc|Esc
 func notWordsOfTheWindow(t *testing.T) map[string]string {
 	t.Helper()
 	names := maps.Clone(windowNames)
-	pictures, err := filepath.Glob(filepath.Join(repoRoot(t), "internal", "gui", "kit", "icons", "*.svg"))
-	if err != nil || len(pictures) < 10 {
-		t.Fatalf("only %d picture(s) of the kit were found: %v", len(pictures), err)
-	}
-	for _, path := range pictures {
-		names[strconv.Quote(strings.TrimSuffix(filepath.Base(path), ".svg"))] = aPicture
+	// A picture is named by its file. One of a format is an icon with its folder before
+	// it, and a symbol on a sheet without.
+	for _, folder := range []string{"", "formats/"} {
+		pictures, err := filepath.Glob(filepath.Join(repoRoot(t), "internal", "gui", "kit", "icons", folder, "*.svg"))
+		if err != nil || len(pictures) < 10 {
+			t.Fatalf("only %d picture(s) of the kit were found in icons/%s: %v", len(pictures), folder, err)
+		}
+		for _, path := range pictures {
+			name := strings.TrimSuffix(filepath.Base(path), ".svg")
+			names[strconv.Quote(name)], names[strconv.Quote(folder+name)] = aPicture, aPicture
+		}
 	}
 	for _, theme := range kit.Themes() {
 		names[strconv.Quote(theme.ID)] = aTheme

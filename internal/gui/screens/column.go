@@ -40,7 +40,7 @@ func (l *column) element() kit.Element {
 				c.open(at)
 			}
 		}),
-		kit.InSetColumn(kit.Button(kit.Press{Word: words.AddFormat, Do: c.add}).Wide()),
+		kit.InSetColumn(kit.Button(kit.Press{Word: words.AddFormat, Icon: "content-add", Do: c.add}).Wide()),
 		kit.InSetColumn(kit.Line()),
 		kit.InSetColumn(kit.Title(words.WholeHeading)),
 		kit.Items(listWhole, kit.Marks, 1, []kit.Item{{Icon: "settings", Title: words.WholeTitle, Note: words.WholeNote, Opens: true,
@@ -50,7 +50,7 @@ func (l *column) element() kit.Element {
 
 func (l *column) row(at int) kit.Item {
 	c := l.c
-	row := kit.Item{Sheet: sheetOf(catalog.Of(c.set.Parts[at].Format)), Title: c.set.Title(at), Note: c.set.Note(at),
+	row := kit.Item{Sheet: kit.SheetOf(catalog.Of(c.set.Parts[at].Format)), Title: c.set.Title(at), Note: c.set.Note(at),
 		Chosen: at == c.part, Wrong: slices.Contains(c.wrong.Parts, at)}
 	if row.Wrong {
 		row.Note = words.NeedsLook

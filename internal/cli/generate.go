@@ -38,14 +38,18 @@ type generateOpts struct {
 	clean  bool
 	dryRun bool
 	asJSON bool
-	// numberIfTaken is --number-if-taken, engine.Options.NumberIfTaken.
-	numberIfTaken bool
+	// earlier is what to do about a run that is in the folder already.
+	earlier earlierRuns
 	// The flags a person may write more than once, in one piece rather than
 	// two fields. They are one thing on the screen and one thing in a recipe -
 	// what was stated repeatedly - and grouping them is what moving state out
 	// means when a type is at the crowding band.
 	repeated repeatedFlags
 }
+
+// earlierRuns is --number-if-taken and --replace-last-run,
+// engine.Options.NumberIfTaken and engine.Options.ReplaceLast.
+type earlierRuns struct{ number, replace bool }
 
 func generateFlagSet(out, errOut io.Writer, g *generateOpts) *opening {
 	fs := open("generate", `tfg generate - produce files.
@@ -63,9 +67,12 @@ Flags:
 	fs.StringVar(&g.boundary, "boundary", "", "three files around a limit: one byte under it, the limit itself, one byte over")
 	fs.IntVar(&g.count, "count", 1, "how many files to produce")
 	fs.StringVar(&g.outDir, "out", ".", "folder to write into")
-	fs.BoolVar(&g.numberIfTaken, "number-if-taken", false, "when --out already holds names this run would write, an earlier run's manifest above all, "+
+	fs.BoolVar(&g.earlier.number, "number-if-taken", false, "when --out already holds names this run would write, an earlier run's manifest above all, "+
 		"give every name of this run a number such as -2 rather than stopping. Nothing already there is changed. "+
 		"Without it such a run stops with exit code 5")
+	fs.BoolVar(&g.earlier.replace, "replace-last-run", false, "when --out already holds a run, delete the files of the newest one first and give their names to this one. "+
+		"Only files that still hold what that run wrote are deleted. When one of them was changed or is open in another program, "+
+		"nothing is deleted and the command stops with exit code 5")
 	fs.StringVar(&g.name, "name", "", "name template, for example invoice_{index:04}.txt")
 	fs.StringVar(&g.notes.SendAs, "send-as", "", "the name to give the file to your system under, when it is one no disk stores, for example ../climbed_out.jpg. "+
 		"The file keeps its own name here and the manifest carries this one")
@@ -155,7 +162,8 @@ func generate(ctx context.Context, args []string, out, errOut io.Writer) int {
 		Command:       "tfg " + strings.Join(args2(args), " "),
 		ManifestName:  defaultManifestName,
 		Memory:        memory.Memory,
-		NumberIfTaken: g.numberIfTaken,
+		NumberIfTaken: g.earlier.number,
+		ReplaceLast:   g.earlier.replace,
 	}
 
 	var (
@@ -437,8 +445,11 @@ func produce(ctx context.Context, targets []engine.Target, opt engine.Options, g
 	// told nothing is listening rather than being handed a callback that
 	// throws its work away.
 	bar := newProgressBar(errOut)
-	if bar != nil && !g.dryRun {
-		opt.OnProgress = bar.report
+	if bar != nil {
+		opt.OnReplacing = bar.replacing
+		if !g.dryRun {
+			opt.OnProgress = bar.report
+		}
 	}
 
 	res, runErr := engine.Run(ctx, planned, opt)
