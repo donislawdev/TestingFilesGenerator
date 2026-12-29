@@ -489,4 +489,6 @@ var probedPart2 = map[string]string{
 	"TestANameOfAPartIsNoWordOnAButton": "is a canary itself - short words planted where a name goes and where a person reads them.",
 
 	"TestAHeldButtonStaysUntilItIsLetGo": "with a part built again under a held button it was red (2026-12-29)",
+
+	"TestAPartDoesNotWaitForAFingerForever": "with a part that waits for ten hours in place of ten seconds it was red (2026-12-29)",
 }

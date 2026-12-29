@@ -164,12 +164,13 @@ func TestTheRuleOfTheWindowsThreadSeesWhatItForbids(t *testing.T) {
 		`go func() { run(func() func() { return func() { s.slot.Fill() } }) }()`:                     1,
 		`s.asked.Ask(func(ctx C) func() { run(func() func() { return func() { s.slot.Fill() } }) })`: 1,
 		`go func() { n := work(); s.on.Post(func() { s.number = n; helper() }) }()`:                  0,
+		`time.AfterFunc(d, func() { s.on.Post(s.slot.late) })`:                                       0,
 		`s.slot.Fill()`:          0,
 		`go func() { asks() }()`: 0,
 	} {
 		fset := token.NewFileSet()
 		file, err := parser.ParseFile(fset, "planted.go", "package p\nfunc f(s *S) { "+body+" }\nfunc helper() { slot.Swap() }\nfunc asks() { on.Post(func() { slot.Swap() }) }\n"+
-			"func change() func() { return func() { slot.Swap() } }\n", 0)
+			"func change() func() { return func() { slot.Swap() } }\nfunc (s *S) Post(do func()) { slot.Swap() }\n", 0)
 		if err != nil {
 			t.Fatalf("the planted code does not parse: %v\n%s", err, body)
 		}
@@ -266,7 +267,7 @@ func (rule threadRule) touchers(files []*ast.File) map[string]bool {
 				if id, ok := call.Fun.(*ast.Ident); ok {
 					calls[name] = append(calls[name], id.Name)
 				}
-				if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
+				if sel, ok := call.Fun.(*ast.SelectorExpr); ok && !rule.across(sel) {
 					calls[name] = append(calls[name], sel.Sel.Name)
 				}
 			}
@@ -382,6 +383,10 @@ func (rule threadRule) crossings(fset *token.FileSet, rel string, off offThread,
 		default:
 			call, ok := n.(*ast.CallExpr)
 			if !ok {
+				return true
+			}
+			// The way across is no crossing, also in the file that defines it.
+			if sel, ok := call.Fun.(*ast.SelectorExpr); ok && rule.across(sel) {
 				return true
 			}
 			name := calledName(call)

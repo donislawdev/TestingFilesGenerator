@@ -294,7 +294,7 @@ func (p *Slot) Swap() {
 func (p *Slot) now() {
 	p.waiting = false
 	if p.held() {
-		finger.waits[p] = true
+		p.waitForFinger()
 		return
 	}
 	was := holderIn(p.on.tree)
@@ -306,11 +306,27 @@ func (p *Slot) now() {
 	was.focus(p.on.tree)
 }
 
+func (p *Slot) waitForFinger() {
+	if finger.waits[p] {
+		return
+	}
+	finger.waits[p] = true
+	time.AfterFunc(longPress, func() { p.on.Post(p.late) })
+}
+
+// late builds a part that has waited for a finger as long as it may.
+func (p *Slot) late() {
+	if finger.waits[p] {
+		delete(finger.waits, p)
+		p.now()
+	}
+}
+
 // held says that a button in this part is held down. One that has gone from the window
 // is not: the toolkit tells nobody that it went.
 func (p *Slot) held() bool {
 	at := finger.on
-	if at == nil {
+	if at == nil || time.Since(finger.since) >= longPress {
 		return false
 	}
 	if now, there := p.on.tree.Lookup(at.ID); !there || now != at {
