@@ -475,4 +475,6 @@ var probedPart2 = map[string]string{
 	"TestTheChoiceToReplaceStaysWithItsFolder": "the table holds a choice that stays as well as one that goes",
 
 	"TestAMomentIsOneAPersonCanPlace": "the table holds today and the minute before it, which are said differently",
+
+	"TestTheWindowFitsTheMonitorItIsOn": "a rule that never looks at the monitor is planted in the test and has to be found",
 }

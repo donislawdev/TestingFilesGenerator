@@ -396,3 +396,73 @@ func TestWhatIsSaidBeforeThereIsAWindowIsKept(t *testing.T) {
 		t.Errorf("the window heard %v", heard)
 	}
 }
+
+// A person can have several monitors and drag the window from a large one to a small one.
+// The window is never larger there than the monitor, what the person chose comes back on
+// the large one, and the keys for larger and smaller work on both.
+func TestTheWindowFitsTheMonitorItIsOn(t *testing.T) {
+	// offTheEdge says how a rule for the size leaves the window larger than a monitor.
+	offTheEdge := func(wears func(on kit.Monitor, chosen int) int) string {
+		for _, on := range monitors() {
+			for _, chosen := range kit.WholeSizes {
+				got := wears(on, chosen)
+				tooWide, tooHigh := kit.LeastWidth*got > on.Width*100, kit.LeastHeight*got > on.Height*100
+				if (tooWide || tooHigh) && got != kit.WholeSizes[0] {
+					return fmt.Sprintf("%d%% chosen, %d%% worn on %dx%d", chosen, got, on.Width, on.Height)
+				}
+			}
+		}
+		return ""
+	}
+	if said := offTheEdge(kit.Monitor.Wears); said != "" {
+		t.Errorf("the window is larger than the monitor: %s", said)
+	}
+	if said := offTheEdge(func(_ kit.Monitor, chosen int) int { return chosen }); said == "" {
+		t.Error("a window that never looks at the monitor was planted and not found")
+	}
+
+	large := kit.Monitor{Width: 3840, Height: 2112}
+	for _, chosen := range kit.WholeSizes {
+		if got := large.Wears(chosen); got != chosen {
+			t.Errorf("%d%% was chosen, and a monitor with room for it has %d%%", chosen, got)
+		}
+		if got := (kit.Monitor{}).Wears(chosen); got != chosen {
+			t.Errorf("%d%% was chosen, and it is %d%% before the monitor is measured", chosen, got)
+		}
+	}
+	for _, on := range monitors() {
+		stepsWork(t, on)
+	}
+}
+
+// stepsWork goes from every size to the next one up and down, also from one the monitor
+// has no room for.
+func stepsWork(t *testing.T, on kit.Monitor) {
+	t.Helper()
+	offers := on.Offers()
+	for _, chosen := range kit.WholeSizes {
+		worn := on.Wears(chosen)
+		at := slices.Index(offers, worn)
+		if at < 0 {
+			t.Fatalf("%dx%d: %d%% is worn and not among %v", on.Width, on.Height, worn, offers)
+		}
+		if up, want := on.Next(chosen, 1), offers[min(at+1, len(offers)-1)]; up != want {
+			t.Errorf("%dx%d: larger than %d%% is %d%%, not %d%%", on.Width, on.Height, worn, up, want)
+		}
+		if less, want := on.Next(chosen, -1), offers[max(at-1, 0)]; less != want {
+			t.Errorf("%dx%d: smaller than %d%% is %d%%, not %d%%", on.Width, on.Height, worn, less, want)
+		}
+	}
+}
+
+// monitors are the common ones at the scales people have, without a bar of the system 48
+// points high, and one on its side.
+func monitors() []kit.Monitor {
+	var all []kit.Monitor
+	for _, size := range [][2]int{{1920, 1080}, {1920, 1200}, {2560, 1440}, {3440, 1440}, {3840, 2160}, {1080, 1920}, {1366, 768}} {
+		for _, scale := range []int{100, 125, 150, 175, 200, 225, 300} {
+			all = append(all, kit.Monitor{Width: size[0] * 100 / scale, Height: size[1]*100/scale - 48})
+		}
+	}
+	return all
+}

@@ -2,6 +2,7 @@ package kit
 
 import (
 	"math"
+	"slices"
 
 	ui "github.com/wailsapp/wails/v3/pkg/fluidui"
 )
@@ -118,6 +119,44 @@ const (
 	FirstWidth  = 1360
 	FirstHeight = 860
 )
+
+// WholeSizes are the sizes of everything in the window, in percent. The steps are few, so
+// each of them can be looked at.
+var WholeSizes = []int{80, 90, 100, 110, 125, 150, 175, 200}
+
+// Monitor is the room there is for a window on one monitor, in points of the system. An
+// empty one was not measured yet, and everything fits there.
+type Monitor struct{ Width, Height int }
+
+// fits says whether the smallest window of a size is not larger than the screen. A larger
+// one has buttons past the edge, with no way back.
+func (m Monitor) fits(whole int) bool {
+	return m == Monitor{} || LeastWidth*whole <= m.Width*100 && LeastHeight*whole <= m.Height*100
+}
+
+// Offers are the sizes there are to choose from on this screen, and one at least.
+func (m Monitor) Offers() []int {
+	n := 1
+	for n < len(WholeSizes) && m.fits(WholeSizes[n]) {
+		n++
+	}
+	return WholeSizes[:n]
+}
+
+// Wears is the size the window has on this screen: the chosen one, or the largest that
+// fits. The choice itself stays, and is worn again on a larger screen.
+func (m Monitor) Wears(chosen int) int {
+	offers := m.Offers()
+	return min(chosen, offers[len(offers)-1])
+}
+
+// Next is the size so many steps from the one that is worn, and the same one where there
+// is no further step.
+func (m Monitor) Next(chosen, by int) int {
+	offers := m.Offers()
+	at := slices.Index(offers, m.Wears(chosen)) + by
+	return offers[max(0, min(at, len(offers)-1))]
+}
 
 // sizes are the tokens that grow with the text, so no word is ever cut because a
 // person reads larger letters.
