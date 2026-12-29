@@ -441,4 +441,8 @@ var probedPart2 = map[string]string{
 	"TestTheOldestMacOSIsTheSameEverywhere": "its own canary - a workflow that names no version, which has to be refused.",
 
 	"TestAWindowWithNoDesktopSaysWhatItNeeds": "its own canary - the command line refusing a command, which says something else.",
+
+	"TestAnyUseOfTheWindowKeepsItWorking": "its own canary - a window with one button that falls over, and what the ways have to have seen between them.",
+
+	"TestTheListOfFilesOutlivesItsSet": "with the list read together with the next set, as it was, the program falls over in it (2026-12-29).",
 }

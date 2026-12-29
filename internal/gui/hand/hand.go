@@ -152,6 +152,16 @@ func (h *Hand) Press(name string) error {
 var pressable = []ui.AccessibilityRole{ui.AccessibilityButton, ui.AccessibilityCheckbox, ui.AccessibilityRadio, ui.AccessibilitySwitch, ui.AccessibilityLink,
 	ui.AccessibilityTab, ui.AccessibilityMenuItem, ui.AccessibilityMenuItemRadio, ui.AccessibilityComboBox, ui.AccessibilityListItem, ui.AccessibilityRow, ui.AccessibilityCell}
 
+var typeable = []ui.AccessibilityRole{ui.AccessibilityTextField, ui.AccessibilityTextArea, ui.AccessibilitySpinButton}
+
+// Pressable is what can be pressed now, and Fields what can be typed into.
+func (h *Hand) Pressable() []Thing { return h.of(pressable) }
+func (h *Hand) Fields() []Thing    { return h.of(typeable) }
+
+func (h *Hand) of(roles []ui.AccessibilityRole) []Thing {
+	return slices.DeleteFunc(h.Things(), func(t Thing) bool { return t.Off || !slices.Contains(roles, ui.AccessibilityRole(t.Role)) })
+}
+
 // At presses a place of the window.
 func (h *Hand) At(x, y float64) error {
 	h.tree.PointerMove(x, y)
@@ -172,7 +182,7 @@ func (h *Hand) Point(name string) error {
 
 // Type puts a text into a field in place of what is there.
 func (h *Hand) Type(name, text string) error {
-	t, err := h.Find(name, ui.AccessibilityTextField, ui.AccessibilityTextArea, ui.AccessibilitySpinButton)
+	t, err := h.Find(name, typeable...)
 	if err != nil {
 		return err
 	}

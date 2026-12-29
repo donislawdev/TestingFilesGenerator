@@ -35,10 +35,12 @@ type outlook struct {
 	c     *create
 	slot  *kit.Slot
 	asked *jobs.Latest
-	// settled is the set as the engine takes it, and refused why it does not.
+	// settled is the last set the engine took, and refused why it does not take
+	// the one on the screen.
 	settled state.Settled
 	refused error
-	// look is its first files. known says that they are of the set as it is now.
+	// look is the first files of a set. known says that it is the set as it is
+	// now, and until then the list stands as it was.
 	look  state.Look
 	known bool
 }
@@ -55,11 +57,13 @@ func (o *outlook) ask() {
 	o.known, o.refused = false, nil
 	if len(o.c.set.Parts) == 0 {
 		o.asked.Forget()
-		o.c.wrong = state.Wrong{}
+		o.settled, o.look, o.c.wrong = state.Settled{}, state.Look{}, state.Wrong{}
 		return
 	}
-	o.settled, o.refused = o.c.set.Settle(maker())
-	set, refused := o.settled, o.refused
+	set, refused := o.c.set.Settle(maker())
+	if o.refused = refused; refused == nil {
+		o.settled = set
+	}
 	o.asked.Ask(func(ctx context.Context) func() {
 		look, err := state.Look{}, refused
 		if err == nil {
@@ -100,9 +104,9 @@ func (o *outlook) element() kit.Element {
 // the set makes.
 func (o *outlook) rows() []kit.Item {
 	var out []kit.Item
-	shown := make([]int64, len(o.settled.Targets))
+	shown := make([]int64, len(o.look.Of.Targets))
 	for i, f := range o.look.Rows {
-		t := o.settled.Targets[f.Part]
+		t := o.look.PartOf(i)
 		shown[f.Part]++
 		size := text.HumanBytes(f.Bytes)
 		if t.BoundaryLimit > 0 {
@@ -182,8 +186,7 @@ func (o *outlook) table() kit.Element {
 }
 
 func (o *outlook) row(i int) kit.TableRow {
-	f := o.look.Rows[i]
-	t := o.settled.Targets[f.Part]
+	f, t := o.look.Rows[i], o.look.PartOf(i)
 	why := results.Because(f.Name, f.Bytes, results.Origin{Format: t.Format, Outcome: f.Outcome, Reason: f.Reason,
 		Damage: brokenBy(t.Damage), Limit: t.BoundaryLimit})
 	return kit.TableRow{Sheet: sheetNamed(f.Name), MarkIn: columnShould, Mark: markOf(f.Outcome),

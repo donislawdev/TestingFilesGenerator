@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
-	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/command"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/jobs"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/results"
@@ -79,30 +78,24 @@ func (b *bar) ready() kit.Element {
 // problem says why the files cannot be made, and leads to the box.
 func (b *bar) problem() kit.Element {
 	c := b.c
-	what, why := words.SetNeedsChange, ""
-	at := c.wrong.First()
-	switch part, _ := state.Position(at); {
-	case at == "":
-		why = c.wrong.Says()
-	case part >= 0:
-		what = words.NeedsChange(c.set.Title(part))
-	default:
+	what := words.SetNeedsChange
+	under := kit.Row(kit.GapS, kit.Hint(c.wrong.Says()), b.change())
+	// The folder is chosen here, and what no box stands for is said here.
+	if at := c.wrong.First(); at != "" && at != recipe.KeyOutputDir {
 		what = words.NeedsChange(words.WholeTitle)
-	}
-	under := kit.Hint(why)
-	if at != "" {
+		if part, _ := state.Position(at); part >= 0 {
+			what = words.NeedsChange(c.set.Title(part))
+		}
 		under = kit.Row(kit.GapS, kit.Button(kit.Press{Word: words.ShowIt, Rank: kit.InText, Tip: words.TipShowIt, Do: c.toWrong}))
-	}
-	if c.wrong.At(engine.SettingOutDir) || why != "" {
-		under = kit.Row(kit.GapS, kit.Hint(c.wrong.Says()), b.change())
 	}
 	return kit.Bar(kit.Bad.Picture(), kit.Told(what, under), kit.Button(kit.Press{Word: words.Create, Rank: kit.Main}).Off(true))
 }
 
 // The buttons of the bar that stay the same ones while a run goes on.
 const (
-	buttonMake = "make"
-	buttonStop = "stop"
+	buttonMake   = "make"
+	buttonStop   = "stop"
+	buttonFolder = "folder"
 )
 
 func (b *bar) makeThem(rank kit.Rank) kit.Element {
@@ -232,10 +225,9 @@ func (b *bar) goesTo() kit.Element {
 }
 
 func (b *bar) change() kit.Element {
-	return kit.Button(kit.Press{Word: words.Change, Rank: kit.InText, Tip: words.TipFolder, Do: func() {
+	return kit.Button(kit.Press{Name: buttonFolder, Word: words.Change, Rank: kit.InText, Tip: words.TipFolder, Do: func() {
 		b.c.app.sys.AskFolder(words.ChooseIn, words.UseFolder, b.folder(), func(path string) {
-			b.c.set.Put(recipe.KeyOutputDir, path)
-			b.c.changed()
+			b.c.put(recipe.KeyOutputDir, path)
 		})
 	}})
 }
@@ -247,6 +239,7 @@ func (b *bar) copy() {
 		return
 	}
 	if c.outlook.refused != nil {
+		c.judged(c.outlook.refused)
 		c.toWrong()
 		return
 	}

@@ -65,10 +65,11 @@ func (s *Set) ordered(w Wrong) []string {
 // At says whether the box at an address is wrong.
 func (w Wrong) At(address string) bool { return w.at[address] != nil }
 
-// InWhole says that a setting of the whole set is wrong.
+// InWhole says that something on the form of the whole set is wrong. The folder is
+// not on it: it is chosen in the bar.
 func (w Wrong) InWhole() bool {
 	for at := range w.at {
-		if i, _ := Position(at); i < 0 {
+		if i, _ := Position(at); i < 0 && at != recipe.KeyOutputDir {
 			return true
 		}
 	}
@@ -89,6 +90,24 @@ func (w Wrong) Without(at string) Wrong {
 	}
 	slices.Sort(out.Parts)
 	return out
+}
+
+// Forgive is what is still wrong once somebody has changed the box at an address.
+// That box is taken to be right until it is judged again, and so is every box the
+// change took off the screen: nobody could be led to it.
+func (w Wrong) Forgive(s *Set, at string) Wrong {
+	out := w.Without(at)
+	for left := range w.at {
+		if part, _ := Position(left); part >= 0 && !hasBox(s.Form(part, Wrong{}), left) {
+			out = out.Without(left)
+		}
+	}
+	return out
+}
+
+// hasBox says that a form has the box at an address.
+func hasBox(form []page.Card, at string) bool {
+	return slices.ContainsFunc(page.Fields(form), func(f page.Field) bool { return f.At == at })
 }
 
 // Says is what is wrong with no box to stand under, and what is wrong with the

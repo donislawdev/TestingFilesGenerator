@@ -1611,6 +1611,10 @@ jobs:
         # this job had never searched with it. A target that finds something fails
         # the part after the rest of its targets have had their turn.
         #
+        # Every new input is made shorter for five seconds and not for the minute Go
+        # takes by itself. A way through the window lasts a third of a second, and
+        # shortening them left room for 44 in two minutes (2026-12-29).
+        #
         # A finding here is not fixed by this job. It has to be pulled into
         # testdata/fuzz and committed, or it disappears with the runner and the
         # next search starts from nothing.
@@ -1622,7 +1626,7 @@ jobs:
           mapfile -t mine < <(awk -v part="$PART" -v parts="$PARTS" '(NR - 1) % parts == part' targets.txt)
           for target in "${mine[@]}"; do
             echo "=== $target ==="
-            go test -tags "$(cat .github/build-tags)" ./internal/guard/ -run "^$" -fuzz "^${target}$" -fuzztime 10m || found="$found $target"
+            go test -tags "$(cat .github/build-tags)" ./internal/guard/ -run "^$" -fuzz "^${target}$" -fuzztime 10m -fuzzminimizetime 5s || found="$found $target"
           done
           test -z "$found" || { echo "these targets found something:$found"; exit 1; }
         env:

@@ -7,6 +7,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
+	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
 
 // view is what the Create screen shows of the set.
@@ -121,7 +122,7 @@ func (c *create) choose(back func(), pick func(id string)) {
 	c.app.again()
 }
 
-func (c *create) first(id string) { c.open(c.set.Add(id)) }
+func (c *create) first(id string) { c.arranged(c.set.Add(id)) }
 
 func (c *create) add() { c.choose(c.back, c.first) }
 
@@ -129,7 +130,7 @@ func (c *create) change() {
 	at := c.part
 	c.choose(c.back, func(id string) {
 		gone := c.set.Change(at, id)
-		c.open(at)
+		c.arranged(at)
 		if len(gone) > 0 {
 			c.says = words.SettingsGone(catalog.Of(id).Upper(), gone)
 		}
@@ -142,13 +143,21 @@ func (c *create) back() { c.open(c.part) }
 func (c *create) open(part int) {
 	c.view, c.part, c.says = setting, part, ""
 	kit.ToTop(scrollForm)
-	c.outlook.ask()
 	c.app.again()
+}
+
+// arranged is open after a part came, went or became another format. What is wrong
+// is known by the place of its part, and the places are not what they were.
+func (c *create) arranged(part int) {
+	c.bar.last = nil
+	c.outlook.ask()
+	c.wrong = c.set.Place(c.outlook.refused)
+	c.open(part)
 }
 
 // ---- the parts of the set
 
-func (c *create) copyPart() { c.open(c.set.Copy(c.part)) }
+func (c *create) copyPart() { c.arranged(c.set.Copy(c.part)) }
 
 func (c *create) remove() {
 	at := c.part
@@ -159,7 +168,7 @@ func (c *create) remove() {
 		c.choose(nil, c.first)
 		return
 	}
-	c.open(min(at, len(c.set.Parts)-1))
+	c.arranged(min(at, len(c.set.Parts)-1))
 }
 
 func (c *create) undo() {
@@ -167,7 +176,7 @@ func (c *create) undo() {
 	c.gone = nil
 	if back != nil {
 		c.set.Insert(back.at, back.part)
-		c.open(back.at)
+		c.arranged(back.at)
 	}
 }
 
@@ -175,12 +184,13 @@ func (c *create) undo() {
 
 func (c *create) put(at, value string) {
 	c.set.Put(at, value)
-	c.wrong = c.wrong.Without(at)
+	c.wrong = c.wrong.Forgive(c.set, at)
 	c.changed()
+	c.show()
 }
 
 // press is a button inside the form: one more row of files in an archive, or a
-// row less.
+// row less. The rows after it have other places then.
 func (c *create) press(at string) {
 	if _, key := state.Position(at); key == core.KeyContains {
 		c.set.AddInside(at)
@@ -188,12 +198,12 @@ func (c *create) press(at string) {
 		c.set.DropInside(at)
 	}
 	c.changed()
+	c.judged(c.outlook.refused)
 }
 
 func (c *create) changed() {
 	c.says, c.gone, c.bar.last = "", nil, nil
 	c.outlook.ask()
-	c.show()
 }
 
 // show puts the set as it stands into the screen that is open.
@@ -214,13 +224,18 @@ func (c *create) judged(refused error) {
 	c.show()
 }
 
-// toWrong opens the first box that holds a wrong value.
+// toWrong opens the first box that holds a wrong value. The folder has none: the
+// button that chooses it is in the bar, unless the bar shows a run.
 func (c *create) toWrong() {
 	at := c.wrong.First()
-	if at == "" {
+	switch {
+	case at == "", at == recipe.KeyOutputDir && c.app.queue.Now() != nil:
+		return
+	case at == recipe.KeyOutputDir:
+		c.app.on.Go(buttonFolder)
 		return
 	}
-	if part, _ := state.Position(at); part != c.part {
+	if part, _ := state.Position(at); part != c.part || c.view != setting {
 		c.view, c.part = setting, part
 		kit.ToTop(scrollForm)
 		c.app.again()

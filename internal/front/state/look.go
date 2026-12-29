@@ -27,6 +27,10 @@ const (
 // Look is the first files a set would make, as a list beside the form shows
 // them.
 type Look struct {
+	// Of is the set these files are of. Whoever shows them reads both from here:
+	// by then the set on the screen may be another one, with fewer parts or with
+	// none the engine takes.
+	Of   Settled
 	Rows []LookRow
 	Sum  Sum
 	// Number is what the names carry because the folder already holds some of
@@ -45,6 +49,9 @@ type LookRow struct {
 	Outcome, Reason string
 }
 
+// PartOf is the part of the set a row is a file of.
+func (l Look) PartOf(row int) engine.Target { return l.Of.Targets[l.Rows[row].Part] }
+
 // Look plans the first files of each part. It writes nothing and touches no
 // setting of the screen, so it can run beside it, and it stops when ctx does.
 //
@@ -52,7 +59,7 @@ type LookRow struct {
 // them take seconds somebody typing would wait for. Each file follows from the
 // seed and its own number, so the first of twelve is the first of a thousand.
 func (s Settled) Look(ctx context.Context) (Look, error) {
-	out := Look{Sum: SumOf(s.Targets)}
+	out := Look{Of: s, Sum: SumOf(s.Targets)}
 	planned, err := engine.PlanContext(ctx, s.shortened(nil), s.Options)
 	if refused := belowTheLeast(err); len(refused) > 0 {
 		// The size offered in its place has to suit every file of the part.
