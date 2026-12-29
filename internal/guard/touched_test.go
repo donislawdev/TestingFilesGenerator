@@ -264,7 +264,7 @@ func TestMainIsTestedAgainUnlessAPullRequestPassedWithTheSameFiles(t *testing.T)
 			t.Errorf("a merge with %s: main tested again is %v (%s)", name, again, why)
 		}
 	}
-	if got, want := strings.Join(lines[13:], ", "), "import +\tTrue, import -\tTrue, import alone\tTrue, import and a comment\tTrue, text\tFalse, modules\ttrue false"; got != want {
+	if got, want := strings.Join(lines[12:], ", "), "import +\tTrue, import -\tTrue, import alone\tTrue, import and a comment\tTrue, text\tFalse, modules\ttrue false"; got != want {
 		t.Errorf("changes of imports were read as %q, and they are %q", got, want)
 	}
 }
