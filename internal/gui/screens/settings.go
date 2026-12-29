@@ -236,6 +236,7 @@ func (s *settings) remembered() kit.Element {
 
 func (s *settings) forget() {
 	s.app.keep.forget()
+	s.app.side.fit()
 	s.memory = nil
 	s.app.sys.Choose("", 0, 0)
 	s.app.on.Tell(kit.Fine, words.Forgotten, words.ForgottenBody)

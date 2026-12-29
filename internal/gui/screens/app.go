@@ -49,7 +49,7 @@ type App struct {
 	work work
 	at   string
 	here *kit.Slot
-	rail kit.Rail
+	side *sidebar
 
 	// The screens, and the same ones by the name of their mark.
 	places
@@ -69,7 +69,7 @@ type App struct {
 // somebody chooses another one, and remembered the file with what the window remembers.
 func New(folder string, remembered ownfile.File) *App {
 	a := &App{at: words.PlaceCreate}
-	a.on = kit.NewSurface(func() kit.Element { return kit.Frame(a.marks(), a.here.Tall()) })
+	a.on = kit.NewSurface(func() kit.Element { return kit.Frame(a.side.marks(), a.here.Tall()) })
 	a.here = a.on.Slot(func() kit.Element { return a.open().screen() })
 	a.work = work{jobs.New(a.on.Post, a.moved)}
 	a.keep = newMemo(a.on, remembered)
@@ -79,8 +79,8 @@ func New(folder string, remembered ownfile.File) *App {
 	}
 	a.places = places{create: newCreate(a, state.NewSet(folder)), found: newFound(a), help: &help{app: a}, settings: newSettings(a)}
 	a.all = a.named()
-	a.rail = a.railOf()
-	a.on.Marks(len(a.rail.Upper) + len(a.rail.Lower))
+	a.side = newSidebar(a)
+	a.side.fit()
 	a.on.Changed = a.settle
 	return a
 }

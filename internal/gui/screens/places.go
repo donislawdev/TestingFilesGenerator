@@ -1,13 +1,9 @@
 package screens
 
 import (
-	"slices"
-
 	guide "github.com/donislawdev/TestingFilesGenerator/internal/front/help"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/icon"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 )
 
 // place is a screen a person can be at. What the window has for all of them, which is the
@@ -47,33 +43,6 @@ func (p places) makers() []*making { return []*making{p.create.making} }
 // open is the screen the person is at.
 func (a *App) open() place { return a.all[a.at] }
 
-// railOf is the strip on the left. A new screen is a new mark here, and a key of its own
-// in Keys.
-func (a *App) railOf() kit.Rail {
-	return kit.Rail{Logo: kit.Logo(icon.PNG), Here: func() string { return a.at }, Busy: a.work.busy,
-		Upper: []kit.Place{
-			{Icon: iconMake, Name: words.PlaceCreate, Tip: words.TipCreate, Keys: "Ctrl+1", Go: a.goTo(words.PlaceCreate)},
-			{Icon: "history", Name: words.PlaceResults, Tip: words.TipResults, Keys: "Ctrl+2", Go: a.goTo(words.PlaceResults)},
-		},
-		Lower: []kit.Place{
-			{Icon: "settings", Name: words.PlaceSettings, Tip: words.TipSettings, Keys: words.KeySettings, Go: a.settings.open},
-			{Icon: "help", Name: words.PlaceHelp, Tip: words.TipHelp, Keys: words.KeyHelp, Go: a.help.open},
-			{Icon: "heart", Name: words.PlaceDonate, Tip: text.DetailDonate(), Red: true, Away: true, Go: func() { a.sys.Open(text.SupportURL) }},
-			{Icon: "github", Name: words.PlaceGitHub, Tip: text.DetailGitHub(), Away: true, Go: func() { a.sys.Open(text.RepositoryURL) }},
-		},
-	}
-}
-
-func (a *App) marks() kit.Rail {
-	r := a.rail
-	if a.on.Low() {
-		// Every screen keeps its place, and the pages in the browser give way. The help
-		// leads to them as well.
-		r.Lower = slices.DeleteFunc(slices.Clone(r.Lower), func(p kit.Place) bool { return p.Away })
-	}
-	return r
-}
-
 // Go opens a screen. The one before it is let go of, and what a person typed
 // there is in the state behind it.
 func (a *App) Go(place string) {
@@ -95,6 +64,7 @@ func (a *App) Keys() []Key {
 		{"Ctrl+1", words.DoesCreate, a.goTo(words.PlaceCreate)},
 		{"Ctrl+2", words.DoesResults, a.goTo(words.PlaceResults)},
 		{words.KeySettings, words.DoesSettings, a.settings.open},
+		{words.KeyCollapse, words.DoesCollapse, a.side.collapse},
 		{keyCreate, words.DoesMake, func() { a.open().start() }},
 		{keyPreview, words.DoesPreview, func() { a.open().preview() }},
 		{keyCopy, words.DoesCopy, func() { a.open().copy() }},

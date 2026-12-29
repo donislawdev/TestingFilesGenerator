@@ -126,6 +126,8 @@ const (
 	foldArrow   = 5.0
 	lineArrow   = 1.7
 	foldText    = 30
+	// turnArrow is the same for the two arrows at the foot of the rail.
+	turnArrow = 4.5
 )
 
 // The number before a step, how far the words beside it stand under its top, and the room
@@ -220,16 +222,16 @@ type sizes struct {
 }
 
 // page is the widest a line of text is that is read and not only glanced at.
-type widths struct{ nav, set, side, label, field, number, pick, tileWide, page float64 }
+type widths struct{ nav, navSmall, set, side, label, field, number, pick, tileWide, page float64 }
 
-type heights struct{ control, place, part, bar, row, fold, mark, tile, file, tab, look float64 }
+type heights struct{ control, place, placeSmall, turn, part, bar, row, fold, mark, tile, file, tab, look float64 }
 
 // sizesFor are those tokens for a size of the text, where 1 is 100%.
 func sizesFor(text float64) sizes {
 	n := func(at100 float64) float64 { return math.Round(at100 * text) }
 	return sizes{
-		widths{nav: n(88), set: n(236), side: n(290), label: n(172), field: n(440), number: n(112), pick: n(280), tileWide: n(268), page: n(780)},
-		heights{control: n(36), place: n(58), part: n(60), bar: n(80), row: n(40), fold: n(44), mark: n(52), tile: n(74), file: n(36), tab: n(34), look: n(116)},
+		widths{nav: n(88), navSmall: 56, set: n(236), side: n(290), label: n(172), field: n(440), number: n(112), pick: n(280), tileWide: n(268), page: n(780)},
+		heights{control: n(36), place: n(58), placeSmall: 44, turn: 34, part: n(60), bar: n(80), row: n(40), fold: n(44), mark: n(52), tile: n(74), file: n(36), tab: n(34), look: n(116)},
 	}
 }
 

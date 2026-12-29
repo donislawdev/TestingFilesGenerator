@@ -23,7 +23,7 @@ func everythingKept(t *testing.T, change map[string]string) (ownfile.File, map[s
 		t.Fatal(err)
 	}
 	rows := map[string]string{
-		"favorites": `["pdf","png"]`, "theme": `"plum"`, "interface_size": "125", "text_size": "110",
+		"favorites": `["pdf","png"]`, "theme": `"plum"`, "interface_size": "125", "text_size": "110", "collapsed_sidebar": "true",
 		"window": `{"width":1500,"height":900,"maximised":true}`, "memory": `"4gb"`, "folder": quoted(folder),
 		"runs": "7", "days": "3", "last_day": `"2026-12-01"`, "something_newer": `{"a":[1,null]}`,
 	}
@@ -63,8 +63,9 @@ func TestOneBadValueLosesNothingElse(t *testing.T) {
 		"text_size":      {[]string{`"100"`, "-5"}, func(k *kept.Kept) { k.Text = 0 }, func(k *kept.Kept) { k.Wear("dark", 100, 0) }},
 		"window": {[]string{`{"width":0,"height":0}`, `{"width":1500}`, "[]", `{"width":1500,"height":99999999}`}, func(k *kept.Kept) { k.Window = kept.Window{} },
 			func(k *kept.Kept) { k.Stand(kept.Window{Width: 1200, Height: 700}) }},
-		"memory": {[]string{`"lots"`, `""`, "8", `"0"`}, func(k *kept.Kept) { k.Memory = "" }, func(k *kept.Kept) { k.Limit(core.Memory{}) }},
-		"folder": {[]string{`"tfg-out"`, `""`, "[]"}, func(k *kept.Kept) { k.Folder = "" }, func(k *kept.Kept) { k.Into("") }},
+		"collapsed_sidebar": {[]string{`"yes"`, "1"}, func(k *kept.Kept) { k.Collapsed = false }, func(k *kept.Kept) { k.Collapse(false) }},
+		"memory":            {[]string{`"lots"`, `""`, "8", `"0"`}, func(k *kept.Kept) { k.Memory = "" }, func(k *kept.Kept) { k.Limit(core.Memory{}) }},
+		"folder":            {[]string{`"tfg-out"`, `""`, "[]"}, func(k *kept.Kept) { k.Folder = "" }, func(k *kept.Kept) { k.Into("") }},
 	} {
 		for _, bad := range row.bad {
 			file, _ := everythingKept(t, map[string]string{name: bad})

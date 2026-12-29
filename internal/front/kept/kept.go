@@ -38,6 +38,8 @@ type Kept struct {
 	// program does not have may be among them: a newer one has it, and it stays.
 	Favorites []string
 	Look
+	// Collapsed says that the sidebar shows its pictures alone.
+	Collapsed bool
 	// Memory is how much a run may take, as core.ParseMemory reads it.
 	Memory string
 	// Folder is where the files go, as a whole path.
@@ -169,6 +171,12 @@ func (k *Kept) Wear(theme string, whole, text int) {
 func (k *Kept) Stand(w Window) {
 	k.Window = w
 	k.chose(memberWindow)
+}
+
+// Collapse makes the sidebar a strip of pictures, or gives it its words back.
+func (k *Kept) Collapse(on bool) {
+	k.Collapsed = on
+	k.chose(memberCollapsed)
 }
 
 // Limit is how much memory a run may take. The usual way is no choice.

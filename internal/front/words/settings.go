@@ -2,6 +2,14 @@ package words
 
 import "fmt"
 
+// The button at the foot of the sidebar.
+const (
+	Collapse    = "Collapse the sidebar"
+	TipCollapse = "Leaves only the pictures of the sidebar, so the rest of the window gets more room."
+	Expand      = "Expand the sidebar"
+	TipExpand   = "Shows the names under the pictures again."
+)
+
 // What the settings say.
 
 const (

@@ -543,4 +543,6 @@ var probedPart2 = map[string]string{
 	"TestTheSetupOfAnAssistantCanBeCopied": "the text is asked for a second way and has to be the same",
 
 	"TestClosingWaitsForAPermission": "the window has to close once the file is let go of",
+
+	"TestTheSidebarCollapses": "the same mark is measured before and after, and the list is looked for before as well",
 }

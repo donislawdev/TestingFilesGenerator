@@ -104,6 +104,7 @@ var windowNames = map[string]string{
 	`"slot-"`:        partOfTheWindow,
 	`"place-"`:       partOfTheWindow,
 	`"link-"`:        partOfTheWindow,
+	`"collapse"`:     partOfTheWindow,
 	`"look-"`:        partOfTheWindow,
 	`"close "`:       partOfTheWindow,
 	`"settings"`:     partOfTheWindow,

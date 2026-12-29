@@ -228,8 +228,13 @@ func mark(says string, tone Tone) Element {
 func barPieces() []piece {
 	rail := func(name string, s ui.ShownState, state railState) shown {
 		p := Place{Icon: "history", Name: "Results"}
-		return shown{name, Element{paint(size.nav-2*edgeS, size.place, func(r *ui.Renderer, b ui.Rect) {
+		return shown{name, Element{paint(railWidth(state.alone)-2*edgeS, placeHeight(state.alone), func(r *ui.Renderer, b ui.Rect) {
 			p.draw(r, b, ui.ControlState{State: ui.State{Hovered: s.Hovered, Focused: s.Focused}}, state)
+		})}}
+	}
+	turn := func(name string, s ui.ShownState, out bool) shown {
+		return shown{name, Element{paint(railWidth(out)-2*edgeS, size.turn, func(r *ui.Renderer, b ui.Rect) {
+			drawTurn(r, b, ui.ControlState{State: ui.State{Hovered: s.Hovered, Focused: s.Focused}}, out)
 		})}}
 	}
 	folder := func() Element {
@@ -237,7 +242,10 @@ func barPieces() []piece {
 	}
 	return []piece{
 		{name: "Mark of the rail", says: "Where a person is in the window.", states: []shown{rail(atRest, ui.ShownState{}, railState{}), rail(underMouse, over, railState{}),
-			rail(withKeyboard, keyed, railState{}), rail("Here", ui.ShownState{}, railState{here: true}), rail("Something runs", ui.ShownState{}, railState{part: 0.41})}},
+			rail(withKeyboard, keyed, railState{}), rail("Here", ui.ShownState{}, railState{here: true}), rail("Something runs", ui.ShownState{}, railState{part: 0.41}),
+			rail("Collapsed", ui.ShownState{}, railState{alone: true}), rail("Collapsed, here", ui.ShownState{}, railState{alone: true, here: true, part: 0.41})}},
+		{name: "Foot of the rail", says: "Takes the words of the rail away, and brings them back.", states: []shown{turn(atRest, ui.ShownState{}, false),
+			turn(underMouse, over, false), turn(withKeyboard, keyed, false), turn("Collapsed", ui.ShownState{}, true)}},
 		{name: "Bar", says: "What will happen or what is happening, and the one main action.", wide: true, states: []shown{
 			{"Ready", Bar(Told("16 files, 17.2 MB", folder()), Button(Press{Word: "Create 16 files", Rank: Main}))},
 			{"Running", Bar(ToldWith("Creating file 6 of 16", "7.1 MB of 17.2 MB", 0.41).Share(), Button(Press{Word: "Stop"}))},

@@ -28,18 +28,20 @@ const (
 	KeyUsual    = "Ctrl+0"
 	KeyFavorite = "Ctrl+D"
 	KeySettings = "Ctrl+,"
+	KeyCollapse = "Ctrl+B"
 )
 
 // What each key does, for the table of them.
 const (
-	DoesHelp    = "Opens this help on the screen you are on. Press it again to go back there."
-	DoesCreate  = "Goes to Create."
-	DoesResults = "Goes to Results."
-	DoesMake    = "Creates the files."
-	DoesPreview = "Lists the files that would be created, in a window too small to show them beside the settings."
-	DoesCopy    = "Copies the command that creates the same files."
-	DoesStop    = "Stops the run that is going. When a question or a drop-down list is open, it closes that instead."
-	DoesLarger  = "Makes everything in the window larger."
-	DoesSmaller = "Makes everything in the window smaller."
-	DoesUsual   = "Gives everything its usual size again."
+	DoesHelp     = "Opens this help on the screen you are on. Press it again to go back there."
+	DoesCreate   = "Goes to Create."
+	DoesResults  = "Goes to Results."
+	DoesMake     = "Creates the files."
+	DoesPreview  = "Lists the files that would be created, in a window too small to show them beside the settings."
+	DoesCopy     = "Copies the command that creates the same files."
+	DoesStop     = "Stops the run that is going. When a question or a drop-down list is open, it closes that instead."
+	DoesCollapse = "Collapses the sidebar to its pictures, or gives it its names back."
+	DoesLarger   = "Makes everything in the window larger."
+	DoesSmaller  = "Makes everything in the window smaller."
+	DoesUsual    = "Gives everything its usual size again."
 )

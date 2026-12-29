@@ -16,6 +16,9 @@ because it turns other people's test suites red.
 
 ### Added
 
+- **A sidebar you can collapse.** The arrows at its foot, or Ctrl+B, leave only
+  the pictures, so the rest of the window gets more room. The window remembers
+  which way you like it.
 - **Settings in the window.** Choose one of eight themes, a larger or smaller
   interface, larger letters, how much memory a run may take, and what AI
   assistants may do. Changes work at once. The window also remembers the folder

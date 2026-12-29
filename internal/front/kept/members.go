@@ -22,6 +22,7 @@ const (
 	memberWhole     = "interface_size"
 	memberText      = "text_size"
 	memberWindow    = "window"
+	memberCollapsed = "collapsed_sidebar"
 	memberMemory    = "memory"
 	memberFolder    = "folder"
 	memberRuns      = "runs"
@@ -57,6 +58,7 @@ var table = []member{
 	{name: memberWhole, of: func(k *Kept) any { return &k.Whole }, sound: func(k *Kept) bool { return isLength(k.Whole) }},
 	{name: memberText, of: func(k *Kept) any { return &k.Text }, sound: func(k *Kept) bool { return k.Text == 0 || isLength(k.Text) }},
 	{name: memberWindow, of: func(k *Kept) any { return &k.Window }, sound: func(k *Kept) bool { return isLength(k.Width) && isLength(k.Height) }},
+	{name: memberCollapsed, of: func(k *Kept) any { return &k.Collapsed }, sound: anything},
 	{name: memberMemory, of: func(k *Kept) any { return &k.Memory }, sound: func(k *Kept) bool { _, err := core.ParseMemory(k.Memory); return err == nil }},
 	{name: memberFolder, of: func(k *Kept) any { return &k.Folder }, sound: func(k *Kept) bool { return filepath.IsAbs(k.Folder) }},
 	{name: memberRuns, of: func(k *Kept) any { return &k.Runs }, sound: anything, counted: true},

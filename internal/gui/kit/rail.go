@@ -29,6 +29,10 @@ type Rail struct {
 	// how far it is, from 0 to 1. Both are asked while the rail is painted.
 	Here func() string
 	Busy func() (place string, part float64)
+	// Collapsed shows the pictures alone, and Collapse is the button at the foot that
+	// changes that.
+	Collapsed bool
+	Collapse  Press
 }
 
 // Frame is the whole window: the rail, and a screen beside it.
@@ -39,8 +43,8 @@ func Frame(rail Rail, screen Element) Element {
 				_ = r.DrawBitmap(b, rail.Logo, ui.ImageContain, 0)
 			}
 		}), ui.FlexRow().Grow(1)).Fluid().Padding(0, 0, edgeS+2, 0),
-		rail.marks(rail.Upper), ui.FlexRow().Grow(1), rail.marks(rail.Lower),
-	).Width(ui.Px(size.nav)).NoShrink().Padding(edgeS+4, edgeS, edgeS, edgeS).Background(ui.Solid(ui.ColorSidebar))
+		rail.marks(rail.Upper), ui.FlexRow().Grow(1), rail.marks(rail.Lower), rail.turn(),
+	).Width(ui.Px(railWidth(rail.Collapsed))).NoShrink().Padding(edgeS+4, edgeS, edgeS, edgeS).Background(ui.Solid(ui.ColorSidebar))
 	return Element{ui.FlexRow(side, screen.e.Grow(1).Background(ui.Solid(ui.ColorBackground))).Align(ui.AlignStretch)}
 }
 
@@ -52,22 +56,73 @@ func (l Rail) marks(places []Place) ui.Element {
 	return col(0, out...).Fluid().NoShrink()
 }
 
+func railWidth(collapsed bool) float64 {
+	if collapsed {
+		return size.navSmall
+	}
+	return size.nav
+}
+
+func placeHeight(collapsed bool) float64 {
+	if collapsed {
+		return size.placeSmall
+	}
+	return size.place
+}
+
 func (l Rail) mark(p Place) ui.Element {
-	e := pressed(p.Name, ui.Ghost, p.Go).ID("place-" + p.Name).Height(ui.Px(size.place)).Fluid()
+	e := pressed(p.Name, ui.Ghost, p.Go).ID("place-" + p.Name).Height(ui.Px(placeHeight(l.Collapsed))).Fluid()
 	e.Widget.PaintControl = func(r *ui.Renderer, w *ui.Widget, s ui.ControlState) bool {
-		state := railState{here: l.Here() == p.Name}
+		state := railState{here: l.Here() == p.Name, alone: l.Collapsed}
 		if at, part := l.Busy(); at == p.Name {
 			state.part = part
 		}
 		p.draw(r, w.Bounds, s, state)
 		return true
 	}
-	return withTip(ui.HoverRight, e, p.Tip, p.Keys)
+	tip := p.Tip
+	if l.Collapsed {
+		// The name is not on the screen then.
+		tip = p.Name + ". " + tip
+	}
+	return withTip(ui.HoverRight, e, tip, p.Keys)
 }
 
+// turn is the button at the foot of the rail that takes the words away and brings them
+// back. It points to where the edge of the rail goes.
+func (l Rail) turn() ui.Element {
+	e := pressed(l.Collapse.Word, ui.Ghost, l.Collapse.Do).ID(idTurn).Height(ui.Px(size.turn)).Fluid()
+	e.Widget.PaintControl = func(r *ui.Renderer, w *ui.Widget, s ui.ControlState) bool {
+		drawTurn(r, w.Bounds, s, l.Collapsed)
+		return true
+	}
+	return withTip(ui.HoverRight, e, l.Collapse.Tip, l.Collapse.Keys)
+}
+
+func drawTurn(r *ui.Renderer, b ui.Rect, s ui.ControlState, out bool) {
+	c := th.faint
+	if s.Hovered || s.Focused {
+		r.Fill(b, th.control, th.raised)
+		c = th.ink
+	}
+	if s.Focused {
+		r.Border(b, th.control, th.ring(), th.accent)
+	}
+	way := -1.0
+	if out {
+		way = 1
+	}
+	x, y := b.X+b.W/2, b.Y+b.H/2
+	for _, at := range []float64{x - turnArrow, x + turnArrow} {
+		tip := at + way*turnArrow/2
+		r.Stroke([][2]float64{{tip - way*turnArrow, y - turnArrow}, {tip, y}, {tip - way*turnArrow, y + turnArrow}}, lineArrow, c)
+	}
+}
+
+// railState is a mark at the moment it is painted. alone says that it has no word.
 type railState struct {
-	here bool
-	part float64
+	here, alone bool
+	part        float64
 }
 
 // draw is a picture over a word, with a thin bar under it while something runs
@@ -91,9 +146,15 @@ func (p Place) draw(r *ui.Renderer, b ui.Rect, s ui.ControlState, state railStat
 	if p.Red {
 		picture = th.kinds[catalog.Media]
 	}
-	icon(r, ui.Rect{X: b.X + (b.W-sizeIconRail)/2, Y: b.Y + mid(9, sizeIconRail), W: sizeIconRail, H: sizeIconRail}, p.Icon, picture)
-	name := fit(r, p.Name, textRail, weightLabel+50, b.W-4)
-	r.Text(ui.Rect{X: b.X, Y: b.Y + down(34), W: b.W, H: down(16)}, name, textRail, weightLabel+50, word, true)
+	at := ui.Rect{X: b.X + (b.W-sizeIconRail)/2, Y: b.Y + mid(9, sizeIconRail), W: sizeIconRail, H: sizeIconRail}
+	if state.alone {
+		at.Y = b.Y + (b.H-sizeIconRail)/2
+	}
+	icon(r, at, p.Icon, picture)
+	if !state.alone {
+		name := fit(r, p.Name, textRail, weightLabel+50, b.W-4)
+		r.Text(ui.Rect{X: b.X, Y: b.Y + down(34), W: b.W, H: down(16)}, name, textRail, weightLabel+50, word, true)
+	}
 	if state.part > 0 {
 		track := ui.Rect{X: b.X + 12, Y: b.Y + b.H - 6, W: b.W - 24, H: 3}
 		r.Fill(track, 1.5, mix(th.side, th.accent, 0.3))
