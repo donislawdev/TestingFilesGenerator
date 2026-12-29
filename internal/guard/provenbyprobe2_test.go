@@ -463,4 +463,6 @@ var probedPart2 = map[string]string{
 	"TestWorkThatFallsOverIsToldToThePerson": "plants three pieces of work that fall over, and with the net taken away the test run itself ends there",
 
 	"TestWhatIsSaidBeforeThereIsAWindowIsKept": "an early post was dropped as before, and the window heard only the last one",
+
+	"TestTheSBOMNamesTheCopyAModuleWasBuiltFrom": "asks for the same document without the copy and wants its name gone",
 }

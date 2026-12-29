@@ -9,6 +9,12 @@
 
 package legal
 
+// The packages that carry several of them.
+const (
+	fluidAssets = wails + "/internal/fluidui/assets"
+	ourKit      = ourModule + "/internal/gui/kit"
+)
+
 // The copyright lines below are read from the font files themselves - the name
 // table, records 0 and 13 - and not from memory or from the module. Where the
 // font and the module disagree, both are recorded.
@@ -18,7 +24,7 @@ package legal
 var assets = []Asset{
 	{
 		Name:      "Inter",
-		Package:   wails + "/internal/fluidui/assets",
+		Package:   fluidAssets,
 		Module:    wails,
 		Files:     []string{"Inter.ttf"},
 		Terms:     []string{"internal/fluidui/assets/OFL.txt"},
@@ -28,7 +34,7 @@ var assets = []Asset{
 	},
 	{
 		Name:      "Ioskeley Mono",
-		Package:   wails + "/internal/fluidui/assets",
+		Package:   fluidAssets,
 		Module:    wails,
 		Files:     []string{"IoskeleyMonoTerm-Regular.ttf", "IoskeleyMonoTerm-SemiBold.ttf"},
 		Terms:     []string{"internal/fluidui/assets/IoskeleyMono-OFL.txt"},
@@ -38,7 +44,7 @@ var assets = []Asset{
 	},
 	{
 		Name:      "Manrope",
-		Package:   wails + "/internal/fluidui/assets",
+		Package:   fluidAssets,
 		Module:    wails,
 		Files:     []string{"Manrope.ttf", "Manrope-OFL.txt"},
 		Terms:     []string{"internal/fluidui/assets/Manrope-OFL.txt"},
@@ -48,11 +54,11 @@ var assets = []Asset{
 	},
 	{
 		Name:      "FluidUI pictures",
-		Package:   wails + "/internal/fluidui/assets",
+		Package:   fluidAssets,
 		Module:    wails,
 		Files:     []string{"media/", "constructor-blueprint.svg", "wails-logo-animated-v5.svg", "wails-logo-white-text.svg", "wails-logo-particles.bin"},
 		SPDX:      "MIT",
-		Copyright: "(c) 2018-Present Lea Anthony",
+		Copyright: wailsHolder,
 		Note:      "The library's logo and the sample pictures of its own gallery. Nothing in this window shows them.",
 	},
 	{
@@ -62,7 +68,7 @@ var assets = []Asset{
 		Files: []string{"assets/", "inline_event_shim.js", "request_keepalive_windows.js", "worker_forwarding_windows.js",
 			"linux_blob_body_fetch_shim.js", "linux_child_frame_guard.js", "darwin_body_fetch_shim.js"},
 		SPDX:      "MIT",
-		Copyright: "(c) 2018-Present Lea Anthony",
+		Copyright: wailsHolder,
 		Note:      "For windows that show a web page. This program shows none.",
 	},
 	{
@@ -71,7 +77,7 @@ var assets = []Asset{
 		Module:    wails,
 		Files:     []string{"runtime.js", "runtime.debug.js"},
 		SPDX:      "MIT",
-		Copyright: "(c) 2018-Present Lea Anthony",
+		Copyright: wailsHolder,
 		Note:      "For windows that show a web page. This program shows none.",
 	},
 	{
@@ -81,7 +87,7 @@ var assets = []Asset{
 		Files: []string{"ApplicationDarkMode-256.png", "ApplicationLightMode-256.png", "DefaultMacTemplateIcon.png", "WailsLogoBlack.png",
 			"WailsLogoBlackTransparent.png", "WailsLogoWhite.png", "WailsLogoWhiteTransparent.png", "icon.ico", "systray-dark.png", "systray-light.png"},
 		SPDX:      "MIT",
-		Copyright: "(c) 2018-Present Lea Anthony",
+		Copyright: wailsHolder,
 		Note:      "What the library shows for a program that brings no icon. This one brings its own.",
 	},
 	{
@@ -90,7 +96,7 @@ var assets = []Asset{
 		Module:    wails,
 		Files:     []string{"assets/window.html"},
 		SPDX:      "MIT",
-		Copyright: "(c) 2018-Present Lea Anthony",
+		Copyright: wailsHolder,
 		Note:      "The page of the library's updater. This program does not update itself and never opens it.",
 	},
 	{
@@ -98,31 +104,31 @@ var assets = []Asset{
 		Package:   wails + "/internal/fluidui/gpu/internal/graphicsdriver/directx",
 		Module:    wails,
 		Files:     []string{"shaders/"},
-		SPDX:      "Apache-2.0",
+		SPDX:      apache,
 		Copyright: "2013 The Ebitengine Authors",
 		Note:      "The programs that draw every rectangle and letter on Windows.",
 	},
 	{
 		Name:      "Fyne icon set",
-		Package:   ourModule + "/internal/gui/kit",
+		Package:   ourKit,
 		Module:    ourModule,
 		Files:     []string{"icons/check.svg", "icons/close.svg", "icons/content-add.svg", "icons/content-copy.svg", "icons/delete.svg", "icons/document-create.svg", "icons/document-save.svg", "icons/document.svg", "icons/folder-open.svg", "icons/folder.svg", "icons/grid.svg", "icons/help.svg", "icons/history.svg", "icons/info.svg", "icons/search.svg", "icons/settings.svg", "icons/view-refresh.svg", "icons/visibility.svg", "icons/warning.svg"},
-		SPDX:      "BSD-3-Clause",
+		SPDX:      bsd,
 		Copyright: "(C) 2018 Fyne.io developers (see AUTHORS)",
 		Note:      "Nineteen icons of the window, from fyne.io/fyne/v2 v2.8.4, theme/icons. close.svg is cancel.svg there, and the shapes of info.svg and warning.svg are written as paths. That module says nothing about where its icons came from. Some match the Material Design set, which is Apache-2.0 - either answer is a licence this project already accepts.",
 	},
 	{
 		Name:      "Material Design wrench",
-		Package:   ourModule + "/internal/gui/kit",
+		Package:   ourKit,
 		Module:    ourModule,
 		Files:     []string{"icons/build.svg"},
-		SPDX:      "Apache-2.0",
+		SPDX:      apache,
 		Copyright: "",
 		Note:      "The mark of the tools, from github.com/google/material-design-icons, src/action/build. Its licence file is the Apache text without a line of its own.",
 	},
 	{
 		Name:      "GitHub mark",
-		Package:   ourModule + "/internal/gui/kit",
+		Package:   ourKit,
 		Module:    ourModule,
 		Files:     []string{"icons/github.svg"},
 		SPDX:      "MIT",

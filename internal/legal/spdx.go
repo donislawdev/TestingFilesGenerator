@@ -58,6 +58,12 @@ type Binary struct {
 	// added from GoVersion.
 	Modules map[string]string
 
+	// Copies is which of them were built from a changed copy published under
+	// another name, because go.mod says so: module path to the copy, spelled as
+	// path@version. Whoever scans the binary finds that name, and whoever looks
+	// for advisories needs the other one, so the document gives both.
+	Copies map[string]string
+
 	// Packages is which of OUR OWN packages this binary links, by import path.
 	// Only one kind can matter to the registry: a package of ours that embeds
 	// somebody else's bytes. Both binaries are one module, so Modules cannot
@@ -150,6 +156,9 @@ func (doc *spdxDocument) add(binary Binary, version string) {
 	})
 	for _, item := range carriedBy(binary) {
 		doc.contain(root, item)
+		if name, copied, found := strings.Cut(binary.Copies[item.Name], "@"); found {
+			doc.descend(root, item, name, copied)
+		}
 	}
 	for _, c := range companions {
 		if c.Binary == binary.Name {
@@ -222,6 +231,19 @@ func (doc *spdxDocument) contain(root string, item Item) {
 		SPDXElementID:      root,
 		RelationshipType:   "CONTAINS",
 		RelatedSPDXElement: id,
+	})
+}
+
+// descend adds the copy a component was really built from, under the licence of
+// the original, and says which one it came from.
+func (doc *spdxDocument) descend(root string, original Item, name, version string) {
+	from := original.Name
+	original.Name, original.Version = name, version
+	doc.contain(root, original)
+	doc.Relationships = append(doc.Relationships, spdxRelationship{
+		SPDXElementID:      identifier("Package", name),
+		RelationshipType:   "DESCENDANT_OF",
+		RelatedSPDXElement: identifier("Package", from),
 	})
 }
 

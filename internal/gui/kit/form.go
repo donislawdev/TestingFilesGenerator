@@ -126,7 +126,7 @@ func (f *Form) showField(before, now page.Field) {
 		control.Fill()
 	}
 	if before.Beside != now.Beside {
-		f.slots[now.At+"-beside"].Fill()
+		f.slots[besideOf(now.At)].Fill()
 	}
 	if before.Problem != now.Problem || !slices.Equal(before.Fixes, now.Fixes) {
 		f.slots[now.At+"-problem"].Fill()
@@ -262,7 +262,7 @@ func (f *Form) setting(p page.Field) ui.Element {
 
 func (f *Form) controlAndBeside(p page.Field) []ui.Element {
 	control := f.slot(p.At, func() Element { return f.control(p.At) }).Element().e
-	beside := f.slot(p.At+"-beside", func() Element { return Caption(f.cards.field(p.At).Beside) })
+	beside := f.slot(besideOf(p.At), func() Element { return Caption(f.cards.field(p.At).Beside) })
 	if p.Kind == page.Number {
 		return []ui.Element{control.Width(ui.Px(size.number)).NoShrink(), beside.Element().e.Grow(1)}
 	}
@@ -281,7 +281,7 @@ func (f *Form) inRow(g page.Group, names bool) ui.Element {
 		if names {
 			cell = col(GapXS, caption(p.Name), cell)
 		}
-		f.slot(p.At+"-beside", func() Element { return Caption(f.cards.field(p.At).Beside) })
+		f.slot(besideOf(p.At), func() Element { return Caption(f.cards.field(p.At).Beside) })
 		cells = append(cells, cell.Grow(1).Basis(ui.Px(0)))
 		problems = append(problems, f.problem(p, 0))
 	}
@@ -369,3 +369,6 @@ func (f *Form) put(at, value string) {
 	f.held[at] = value
 	f.change(at, value)
 }
+
+// besideOf is the slot of what is said beside a box.
+func besideOf(at string) string { return at + "-beside" }

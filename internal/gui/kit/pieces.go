@@ -35,6 +35,20 @@ var (
 	keyed = ui.ShownState{Focused: true}
 )
 
+// What a part is called in the states most of them have, and a file to show.
+const (
+	atRest       = "At rest"
+	underMouse   = "Under the mouse"
+	withKeyboard = "With the keyboard"
+	someFile     = "document-1.pdf"
+)
+
+// The parts of the catalogue are there to be looked at, so using them does nothing.
+func noPick(string)           { /* only shown */ }
+func noRow(int)               { /* only shown */ }
+func noChange(string, string) { /* only shown */ }
+func noAnswer()               { /* only shown */ }
+
 // as draws a control in a state it is not in.
 func as(p Element, s ui.ShownState) Element {
 	p.e.Widget.ShowAs = &s
@@ -42,8 +56,8 @@ func as(p Element, s ui.ShownState) Element {
 }
 
 func everyState(build func() Element) []shown {
-	return []shown{{"At rest", build()}, {"Under the mouse", as(build(), over)}, {"Pressed", as(build(), held)},
-		{"With the keyboard", as(build(), keyed)}, {"Off", build().Off(true)}}
+	return []shown{{atRest, build()}, {underMouse, as(build(), over)}, {"Pressed", as(build(), held)},
+		{withKeyboard, as(build(), keyed)}, {"Off", build().Off(true)}}
 }
 
 // Pieces is the screen of the catalogue. wear puts another theme on.
@@ -95,31 +109,31 @@ func buttonPieces() []piece {
 				return PictureButton("content-copy", Press{Word: "Make a copy", Tip: "Make a copy", Keys: "Ctrl+D"})
 			})},
 		{name: "Question mark", says: "Holds an explanation. Point at one, or reach it with Tab.", states: []shown{
-			{"At rest", help()}, {"Under the mouse", as(help(), over)}, {"With the keyboard", as(help(), keyed)},
+			{atRest, help()}, {underMouse, as(help(), over)}, {withKeyboard, as(help(), keyed)},
 			{"Long", Question("Compression", strings.Repeat("How hard the program tries to make the content smaller. ", 6))}}},
 	}
 }
 
 func choicePieces() []piece {
 	paper := []Option{{"a4", "A4"}, {"a5", "A5"}, {"letter", "Letter"}}
-	list := func() Element { return Pick("Paper", "a4", paper, func(string) {}) }
+	list := func() Element { return Pick("Paper", "a4", paper, noPick) }
 	return []piece{
 		{name: "Search", says: "Only over a list longer than a person sees at once.", wide: true, states: []shown{
-			{"Empty", Search("Search formats", "", func(string) {})}, {"Filled", Search("Search formats", "invoice", func(string) {})}}},
-		{name: "Filters", says: "Narrow a list down. One of them is on.", states: []shown{{"One on", Filters("a5", paper, func(string) {})},
-			{"Off", Filters("a5", paper, func(string) {}).Off(true)}}},
+			{"Empty", Search("Search formats", "", noPick)}, {"Filled", Search("Search formats", "invoice", noPick)}}},
+		{name: "Filters", says: "Narrow a list down. One of them is on.", states: []shown{{"One on", Filters("a5", paper, noPick)},
+			{"Off", Filters("a5", paper, noPick).Off(true)}}},
 		{name: "List to choose from", says: "For the heading of a screen.", states: append(everyState(list),
-			shown{"Long", Pick("Long", "long", []Option{{"long", tooLong}}, func(string) {})})},
+			shown{"Long", Pick("Long", "long", []Option{{"long", tooLong}}, noPick)})},
 	}
 }
 
 // rowsAs are rows of a list in the states a row has.
-func rowsAs(wide float64, high float64, draw func(*ui.Renderer, ui.Rect, ui.VirtualRowState, bool)) []shown {
+func rowsAs(wide, high float64, draw func(*ui.Renderer, ui.Rect, ui.VirtualRowState, bool)) []shown {
 	one := func(s ui.VirtualRowState, chosen bool) Element {
 		return Element{paint(wide, high, func(r *ui.Renderer, b ui.Rect) { draw(r, b, s, chosen) })}
 	}
-	return []shown{{"At rest", one(ui.VirtualRowState{}, false)}, {"Under the mouse", one(ui.VirtualRowState{Hovered: true}, false)},
-		{"With the keyboard", one(ui.VirtualRowState{Focused: true}, false)}, {"Chosen", one(ui.VirtualRowState{}, true)}}
+	return []shown{{atRest, one(ui.VirtualRowState{}, false)}, {underMouse, one(ui.VirtualRowState{Hovered: true}, false)},
+		{withKeyboard, one(ui.VirtualRowState{Focused: true}, false)}, {"Chosen", one(ui.VirtualRowState{}, true)}}
 }
 
 func rowPieces() []piece {
@@ -131,7 +145,7 @@ func rowPieces() []piece {
 		})
 	}
 	few := func(name string, kind ItemsKind, t Item) shown {
-		return shown{name, Element{Items("piece "+name, kind, 1, []Item{t}, func(int) {}).e.Width(ui.Px(size.set))}}
+		return shown{name, Element{Items("piece "+name, kind, 1, []Item{t}, noRow).e.Width(ui.Px(size.set))}}
 	}
 	tile := func(name string, s ui.GridItemState) shown {
 		t := Tile{ID: "pdf", Sheet: pdf, Title: "PDF document", Note: func() string { return "from 3.3 KB" }}
@@ -142,13 +156,13 @@ func rowPieces() []piece {
 		sheets = append(sheets, shown{k.Name(), Sheet{catalog.Find("", k)[0].Sheet, k}.Picture(false)})
 	}
 	return []piece{
-		{name: "Tile", says: "One format of the gallery.", states: []shown{tile("At rest", ui.GridItemState{}), tile("Under the mouse", ui.GridItemState{Hovered: true}),
-			tile("With the keyboard", ui.GridItemState{Focused: true}), {"In a grid", Element{Tiles("piece tiles", []Tile{{ID: "long", Sheet: pdf, Title: tooLong, Note: func() string { return "from 3.3 KB" }}}, func(string) {}).e.
+		{name: "Tile", says: "One format of the gallery.", states: []shown{tile(atRest, ui.GridItemState{}), tile(underMouse, ui.GridItemState{Hovered: true}),
+			tile(withKeyboard, ui.GridItemState{Focused: true}), {"In a grid", Element{Tiles("piece tiles", []Tile{{ID: "long", Sheet: pdf, Title: tooLong, Note: func() string { return "from 3.3 KB" }}}, noPick).e.
 				Size(size.set+lane, size.tile+float64(GapM))}}}},
 		{name: "Part of a set", says: "A row that is chosen on the left and worked on beside it.", states: append(item(Item{Sheet: pdf, Title: "10 x PDF", Note: "1 MB each"}, Parts),
 			few("Wrong", Parts, Item{Sheet: pdf, Title: "10 x PDF", Note: "Needs a change", Wrong: true}), few("Long", Parts, Item{Sheet: pdf, Title: tooLong, Note: tooLong}))},
 		{name: "Row with a mark", says: "Opens something.", states: item(Item{Icon: "settings", Title: "Content and manifest", Note: "Seed, label, list of files", Opens: true}, Marks)},
-		{name: "File", says: "One file that will be made.", states: []shown{few("At rest", Files, Item{Sheet: pdf, Title: "document-1.pdf", End: "1 MB"}),
+		{name: "File", says: "One file that will be made.", states: []shown{few(atRest, Files, Item{Sheet: pdf, Title: someFile, End: "1 MB"}),
 			few("Long file", Files, Item{Sheet: pdf, Title: tooLong, End: "1023 MB"}), few("No picture", Files, Item{Title: "and 996 more like this"})}},
 		{name: "Kinds of files", says: "One colour for each kind, the same everywhere.", states: sheets},
 		{name: "Table", says: "Files with what is known about each.", wide: true, states: []shown{{"Rows", pieceTable()}}},
@@ -158,14 +172,14 @@ func rowPieces() []piece {
 func pieceTable() Element {
 	columns := []TableColumn{{Title: "File", Part: 0.34, Least: 210, Most: 420}, {Title: "Size (B)", Least: 84, Most: 84, AtEnd: true}, {Title: "Should be", Least: 150, Most: 150}, {Title: "Why"}}
 	rows := []TableRow{
-		{Sheet: Sheet{"pdf", catalog.Documents}, Cells: []string{"document-1.pdf", "1 048 576", "", "A correct PDF"}, Mark: Mark{"Accept", Fine}},
+		{Sheet: Sheet{"pdf", catalog.Documents}, Cells: []string{someFile, "1 048 576", "", "A correct PDF"}, Mark: Mark{"Accept", Fine}},
 		{Sheet: Sheet{"jpg", catalog.Pictures}, Cells: []string{"photo-1.jpg", "2 048", "", tooLong}, Mark: Mark{"Reject", Bad}, Chosen: true},
 		{Sheet: Sheet{"csv", catalog.Text}, Cells: []string{tooLong, "0", "", "The rules of the application decide"}, Mark: Mark{"Your rules decide", Careful}},
 	}
 	for i := range rows {
 		rows[i].MarkIn = 2
 	}
-	return Element{Table("piece table", columns, len(rows), func(i int) TableRow { return rows[i] }, func(int) {}).e.Height(ui.Px(200)).Fluid()}
+	return Element{Table("piece table", columns, len(rows), func(i int) TableRow { return rows[i] }, noRow).e.Height(ui.Px(200)).Fluid()}
 }
 
 func blockPieces() []piece {
@@ -180,9 +194,9 @@ func blockPieces() []piece {
 			{"Something failed", Notice(Bad, "The folder cannot be written to", tooLong+". "+tooLong+".", Button(Press{Word: "Choose a folder"}))},
 			{"One line", Notice(Fine, "10 x PDF was taken out", "", Button(Press{Word: "Undo"}))},
 			{"Something runs", NoticeOf(Plain, Saying("Deleting file 3 of 75", ""), Button(Press{Word: "Stop"}))}}},
-		{name: "Card on the right", says: "What the thing on the left comes to.", states: []shown{{"Facts", Element{SideCard(Title("document-1.pdf"), Line(),
+		{name: "Card on the right", says: "What the thing on the left comes to.", states: []shown{{"Facts", Element{SideCard(Title(someFile), Line(),
 			Fact("Size", "1 MB (1 048 576 B)"), Fact("Folder", tooLong), Good("All should be accepted")).e.MaxHeight(ui.Px(360))}},
-			{"Taller than the window", Element{Aside("pieces", Title("document-1.pdf"), Line(), Fact("Folder", tooLong), Fact("Why", tooLong), press).e.Height(ui.Px(200))}}}},
+			{"Taller than the window", Element{Aside("pieces", Title(someFile), Line(), Fact("Folder", tooLong), Fact("Why", tooLong), press).e.Height(ui.Px(200))}}}},
 		{name: "Nothing to show", says: "Why a place is empty, and what to do.", wide: true, states: []shown{{"No files",
 			Element{Nothing("history", "No files yet", "The files you create show up here.", Button(Press{Word: "Choose a format", Rank: Main})).e.Height(ui.Px(300))}}}},
 		{name: "What a form is about", says: "Its picture, its name and what can be done with it.", wide: true, states: []shown{{"With buttons",
@@ -205,8 +219,8 @@ func barPieces() []piece {
 		return Row(GapS, Path("to C:/Tests/tfg-out", "C:/Tests/tfg-out"), Button(Press{Word: "Change", Rank: InText}))
 	}
 	return []piece{
-		{name: "Mark of the rail", says: "Where a person is in the window.", states: []shown{rail("At rest", ui.ShownState{}, railState{}), rail("Under the mouse", over, railState{}),
-			rail("With the keyboard", keyed, railState{}), rail("Here", ui.ShownState{}, railState{here: true}), rail("Something runs", ui.ShownState{}, railState{part: 0.41})}},
+		{name: "Mark of the rail", says: "Where a person is in the window.", states: []shown{rail(atRest, ui.ShownState{}, railState{}), rail(underMouse, over, railState{}),
+			rail(withKeyboard, keyed, railState{}), rail("Here", ui.ShownState{}, railState{here: true}), rail("Something runs", ui.ShownState{}, railState{part: 0.41})}},
 		{name: "Bar", says: "What will happen or what is happening, and the one main action.", wide: true, states: []shown{
 			{"Ready", Bar(Told("16 files, 17.2 MB", folder()), Button(Press{Word: "Create 16 files", Rank: Main}))},
 			{"Running", Bar(ToldWith("Creating file 6 of 16", "7.1 MB of 17.2 MB", 0.41).Share(), Button(Press{Word: "Stop"}))},
@@ -228,9 +242,9 @@ func overPieces(on *Surface) []piece {
 			tell("Short", Fine, "Path copied", ""), tell("With more to say", Careful, "The folder did not open", "It may have been moved or deleted since."),
 			tell("Too long", Careful, tooLong, tooLong+". "+tooLong+".")}},
 		{name: "Question over the window", says: "Before something that cannot be undone. Escape is the same as the safe answer.", states: []shown{
-			ask("With two answers", Ask{Title: "Stop and close?", Body: "Files are being made.", Yes: "Stop and close", No: "Keep going", Do: func() {}}),
-			ask("Before deleting", Ask{Title: "Delete 16 files?", Body: "Only the files this run made.", About: []Element{Fact("Folder", tooLong)}, Yes: "Delete 16 files", No: "Cancel", Deletes: true, Do: func() {}}),
-			ask("Too long", Ask{Title: tooLong, Body: tooLong + ". " + tooLong + ".", Yes: tooLong[:44], No: "Cancel", Do: func() {}})}},
+			ask("With two answers", Ask{Title: "Stop and close?", Body: "Files are being made.", Yes: "Stop and close", No: "Keep going", Do: noAnswer}),
+			ask("Before deleting", Ask{Title: "Delete 16 files?", Body: "Only the files this run made.", About: []Element{Fact("Folder", tooLong)}, Yes: "Delete 16 files", No: "Cancel", Deletes: true, Do: noAnswer}),
+			ask("Too long", Ask{Title: tooLong, Body: tooLong + ". " + tooLong + ".", Yes: tooLong[:44], No: "Cancel", Do: noAnswer})}},
 	}
 }
 
@@ -246,7 +260,7 @@ func formPieces(on *Surface) []piece {
 	list.Options, row.Options = few, few
 	wrong.Problem, wrong.Fixes = "A PDF with these settings takes at least 3.3 KB.", []page.Fix{{Label: "Use 3.3 KB", Value: "3.3 KB"}}
 	inRow := page.Group{ID: "piece-row", InRow: true, Drop: "piece-drop", Note: "Take this row out", Fields: []page.Field{field("cell-1", "Format", page.Text, "pdf"), field("cell-2", "How many", page.Number, "3")}}
-	form := NewForm(on, func(string, string) {}, func(string) {})
+	form := NewForm(on, noChange, noPick)
 	cards := []page.Card{{ID: "piece", Title: "A card of a form", Says: "A name, its help and its control on one line.", More: "Add a row", MoreAt: "piece-more",
 		Groups: []page.Group{{Fields: []page.Field{number, empty, list, row, field("switch", "Bookmarks", page.Switch, "true"), wrong, long}}, inRow,
 			{ID: "piece-closed", Title: "A group that opens", Note: "What is inside, in a few words", Fields: []page.Field{field("inside", "Inside", page.Text, "")}},

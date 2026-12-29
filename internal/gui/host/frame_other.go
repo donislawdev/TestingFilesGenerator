@@ -14,7 +14,7 @@ import (
 
 func titleBar(*kit.Theme) application.WindowsWindow { return application.WindowsWindow{} }
 
-func colourBar(*application.WebviewWindow, *kit.Theme) {}
+func colourBar(*application.WebviewWindow, *kit.Theme) { /* the bar belongs to the system there */ }
 
 // parent is nothing here: the panel of macOS waits on the thread that draws, and
 // Wayland names a window to no other program.

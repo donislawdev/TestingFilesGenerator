@@ -82,6 +82,6 @@ func Catalogue(look host.Look, errOut io.Writer) (*kit.Surface, *host.Host) {
 	var on *kit.Surface
 	on = kit.NewSurface(func() kit.Element { return kit.Pieces(on, func(theme string) { h.Choose(theme, 0, 0) }) })
 	h = host.New(host.Options{Title: text.WindowTitle(version.Version), ID: id, Icon: icon.PNG,
-		Surface: on, Look: look, Closing: func() {}, Errors: errOut})
+		Surface: on, Look: look, Closing: func() { /* nothing runs here that would have to end first */ }, Errors: errOut})
 	return on, h
 }

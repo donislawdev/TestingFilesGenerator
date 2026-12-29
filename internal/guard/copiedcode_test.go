@@ -184,3 +184,29 @@ func rowOf(body, name, licence string) bool {
 	}
 	return false
 }
+
+// TestTheSBOMNamesTheCopyAModuleWasBuiltFrom asks for a document of a binary one
+// module of which was built from a changed copy under another name. A scanner reads
+// that name out of the binary, and the job that compares the two stopped on it the
+// first time the window was built this way (2026-12-29).
+func TestTheSBOMNamesTheCopyAModuleWasBuiltFrom(t *testing.T) {
+	const module, copied, version = "github.com/wailsapp/wails/v3", "example.org/copy/v3", "v3.0.1"
+	written := func(copies map[string]string) string {
+		raw, err := legal.SPDX(legal.Document{Version: "1", Created: "2026-12-29T00:00:00Z", Binaries: []legal.Binary{
+			{Name: "tfg-gui", Modules: map[string]string{module: "v3.0.0"}, Copies: copies}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(raw)
+	}
+	said := written(map[string]string{module: copied + "@" + version})
+	for _, want := range []string{`"name": "` + module + `"`, `"name": "` + copied + `"`,
+		`"pkg:golang/` + copied + "@" + version + `"`, `"DESCENDANT_OF"`} {
+		if !strings.Contains(said, want) {
+			t.Errorf("the document of a window built from a copy does not say %s", want)
+		}
+	}
+	if strings.Contains(written(nil), copied) {
+		t.Error("the document names a copy nobody told it about, so finding the name proves nothing")
+	}
+}

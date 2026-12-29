@@ -295,7 +295,7 @@ func drawsBeside(rel, src string) (said []string) {
 			said = append(said, "imports "+path+".\nA screen is made of parts from internal/gui/kit, so the library can be changed in one place.")
 			continue
 		}
-		if i := slices.IndexFunc(neverUsed, func(part string) bool { return strings.Contains(path, part) }); i >= 0 {
+		if slices.ContainsFunc(neverUsed, func(part string) bool { return strings.Contains(path, part) }) {
 			said = append(said, "imports "+path+", which can reach a network by itself. This program connects to nothing.")
 			continue
 		}

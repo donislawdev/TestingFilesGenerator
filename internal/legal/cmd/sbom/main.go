@@ -17,6 +17,7 @@ package main
 import (
 	"flag"
 	"fmt"
+	"maps"
 	"os"
 	"os/exec"
 	"runtime"
@@ -78,18 +79,30 @@ func describeBinaries() ([]legal.Binary, error) {
 		{"tfg", "./cmd/tfg"},
 		{"tfg-gui", "./cmd/tfg-gui"},
 	} {
-		versions, packages, err := linked(target.path)
+		found, err := linked(target.path)
 		if err != nil {
 			return nil, err
 		}
 		binaries = append(binaries, legal.Binary{
 			Name:      target.name,
-			Modules:   versions,
-			Packages:  packages,
+			Modules:   found.versions,
+			Copies:    found.copies,
+			Packages:  found.packages,
 			GoVersion: runtime.Version(),
 		})
 	}
 	return binaries, nil
+}
+
+// links is what a build says about one target: its modules with their versions,
+// the copies some of them were built from, and the packages of our own module.
+type links struct {
+	versions, copies map[string]string
+	packages         map[string]bool
+}
+
+func noLinks() links {
+	return links{versions: map[string]string{}, copies: map[string]string{}, packages: map[string]bool{}}
 }
 
 // linked is what one target links on EVERY system this project releases for,
@@ -103,25 +116,24 @@ func describeBinaries() ([]legal.Binary, error) {
 // document generated on this machine would have shipped without naming it -
 // which is the same trap THIRD-PARTY-NOTICES.md records having fallen into,
 // in almost the same words.
-func linked(target string) (map[string]string, map[string]bool, error) {
-	versions := map[string]string{}
-	packages := map[string]bool{}
+func linked(target string) (links, error) {
+	all := noLinks()
 	for _, goos := range []string{"windows", "linux", "darwin"} {
-		found, ours, err := linkedOn(target, goos)
+		found, err := linkedOn(target, goos)
 		if err != nil {
-			return nil, nil, err
+			return links{}, err
 		}
-		if err := merge(versions, found, goos); err != nil {
-			return nil, nil, err
+		if err := merge(all.versions, found.versions, goos); err != nil {
+			return links{}, err
 		}
-		for pkg := range ours {
-			packages[pkg] = true
-		}
+		// go.mod names the copy, so it is the same one on every system.
+		maps.Copy(all.copies, found.copies)
+		maps.Copy(all.packages, found.packages)
 	}
-	if len(versions) == 0 {
-		return nil, nil, fmt.Errorf("%s reported no modules at all, which cannot be right", target)
+	if len(all.versions) == 0 {
+		return links{}, fmt.Errorf("%s reported no modules at all, which cannot be right", target)
 	}
-	return versions, packages, nil
+	return all, nil
 }
 
 // merge folds one system's answer into the set, refusing a disagreement rather
@@ -140,25 +152,25 @@ func merge(into, found map[string]string, goos string) error {
 
 // linkedOn asks one system, with the tags the binaries are built with. CGO is on
 // because the window's library is behind it on macOS.
-func linkedOn(target, goos string) (map[string]string, map[string]bool, error) {
+func linkedOn(target, goos string) (links, error) {
 	tags, err := os.ReadFile(".github/build-tags")
 	if err != nil {
-		return nil, nil, fmt.Errorf("reading the tags every binary is built with: %w", err)
+		return links{}, fmt.Errorf("reading the tags every binary is built with: %w", err)
 	}
 	//nolint:gosec // the command is the go tool and the target is one of the
 	// two literals in describeBinaries - nothing here comes from outside.
 	cmd := exec.Command("go", "list", "-tags", strings.TrimSpace(string(tags)), "-deps", "-f",
-		"{{if .Module}}{{.Module.Path}}@{{.Module.Version}}|{{.ImportPath}}{{end}}", target)
+		"{{with .Module}}{{.Path}}@{{.Version}}{{end}}|{{with .Module}}{{with .Replace}}{{.Path}}@{{.Version}}{{end}}{{end}}|{{.ImportPath}}", target)
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=1", "GOOS="+goos)
 	cmd.Stderr = os.Stderr
 	out, err := cmd.Output()
 	if err != nil {
-		return nil, nil, fmt.Errorf("asking what %s links on %s: %w", target, goos, err)
+		return links{}, fmt.Errorf("asking what %s links on %s: %w", target, goos, err)
 	}
-	versions := map[string]string{}
-	ours := map[string]bool{}
+	all := noLinks()
 	for _, line := range strings.Split(string(out), "\n") {
-		module, pkg, _ := strings.Cut(strings.TrimSpace(line), "|")
+		module, rest, _ := strings.Cut(strings.TrimSpace(line), "|")
+		copied, pkg, _ := strings.Cut(rest, "|")
 		path, moduleVersion, found := strings.Cut(module, "@")
 		if !found {
 			continue
@@ -167,12 +179,17 @@ func linkedOn(target, goos string) (map[string]string, map[string]bool, error) {
 		// so it is not a row of the module table. Its packages are kept
 		// instead, because the registry asks about them.
 		if strings.Contains(path, "donislawdev") {
-			ours[pkg] = true
+			all.packages[pkg] = true
 			continue
 		}
-		versions[path] = moduleVersion
+		all.versions[path] = moduleVersion
+		// A folder of this repository in place of a module has no version, and a
+		// scanner names it as the module it stands for.
+		if copied != "" && !strings.HasSuffix(copied, "@") {
+			all.copies[path] = copied
+		}
 	}
-	return versions, ours, nil
+	return all, nil
 }
 
 func fail(err error) {
