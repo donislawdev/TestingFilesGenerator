@@ -71,6 +71,7 @@ func TestEveryKindOfFieldHasAControl(t *testing.T) {
 var layoutAlone = map[string]string{
 	"Beside":      "puts parts next to each other where there is room, and under each other where there is none",
 	"Space":       "takes the room that is left",
+	"Columns":     "puts two blocks next to each other in a large window",
 	"BesideList":  "stands next to a list",
 	"Workbench":   "a screen with a bar at its foot",
 	"AboveBar":    "what stands over that bar",

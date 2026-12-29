@@ -52,23 +52,12 @@ func (s *Set) Form(at int, wrong Wrong) []page.Card {
 
 // Whole is the settings that hold for every file of the set.
 func (s *Set) Whole(wrong Wrong) []page.Card {
-	field := func(key, name, help string, kind page.Kind) page.Field {
-		return wrong.on(page.Field{At: key, Name: name, Help: help, Kind: kind, Value: s.Value(key)})
-	}
-	seed := field(recipe.KeySeed, text.FieldSeed(), text.HintSeed()+" "+text.DetailSeed(), page.Number)
-	seed.Empty = "0"
-	record := field(recipe.KeyOutputManifest, text.FieldManifest(), text.HintManifest()+" "+text.DetailManifest(), page.Text)
-	record.Empty = engine.DefaultManifestName
-	earlier := field(KeyEarlier, words.Earlier, words.EarlierHelp, page.Few)
-	earlier.Options = []page.Option{{Value: EarlierKeep, Label: words.KeepBoth}, {Value: EarlierReplace, Label: words.ReplaceLast},
-		{Value: EarlierStop, Label: words.MakeNothing}}
 	card := func(id, title, says string, fields ...page.Field) page.Card {
 		return page.Card{ID: id, Title: title, Says: says, Groups: []page.Group{{Fields: fields}}}
 	}
 	return []page.Card{
-		card(CardSame, words.CardContent, words.ContentSays, seed,
-			field(recipe.KeyDefaultsLabel, text.FieldLabel(), text.DetailLabel(), page.Switch)),
-		card(CardRecord, words.CardRecord, words.RecordSays, record, earlier),
+		card(CardSame, words.CardContent, words.ContentSays, s.seed(wrong), s.label(wrong)),
+		card(CardRecord, words.CardRecord, words.RecordSays, s.record(wrong)...),
 	}
 }
 

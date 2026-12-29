@@ -58,6 +58,9 @@ func NewKeeper(file ownfile.File, post func(func()), failed func(error)) *Keeper
 	if err != nil {
 		post(func() { k.tell(err) })
 	}
+	if chosen := now.UnreadChoices(); len(chosen) > 0 {
+		post(func() { failed(&UnreadError{Members: chosen}) })
+	}
 	k.now = now
 	return k
 }

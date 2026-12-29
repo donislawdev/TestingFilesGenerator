@@ -10,8 +10,8 @@ const (
 	NoFavoritesBody = "Press the star on a format you use often. It will be here, and first on the list of all formats."
 	ShowAllFormats  = "Show all formats"
 
-	SettingsUnusable  = "Your saved favorites cannot be read"
-	SettingsUnsaved   = "Your favorites were not saved"
+	SettingsUnusable  = "Your saved settings cannot be read"
+	SettingsUnsaved   = "Your settings were not saved"
 	NoHomeForSettings = "This account has no home folder to save them in. They last until you close the window."
 )
 
@@ -56,5 +56,5 @@ func CheckSettingsFolder(file string) string {
 }
 
 func aboutSettings(file, says string) string {
-	return "The file " + file + " " + says + " Until then favorites last until you close the window."
+	return "The file " + file + " " + says + " Until then what you choose lasts until you close the window."
 }

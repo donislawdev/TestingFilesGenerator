@@ -517,4 +517,30 @@ var probedPart2 = map[string]string{
 	"TestAFavoriteRefusedWhileTheWindowClosesIsSaved": "seen red with the refused write forgotten when the window closes",
 
 	"TestAChangeWhoseTurnWasTakenIsMadeOnTopOfTheOther": "seen red with the file written although the turn was gone",
+
+	"TestOneBadValueLosesNothingElse": "the sound file has to be read whole first, and each bad value has to be named by itself",
+
+	"TestACountThatCannotBeReadIsNotBegunAnew": "the same file with the count in order has to go on counting",
+
+	"TestForgettingKeepsOnlyTheAnswer": "the file holds everything before, and only the counts after",
+
+	"TestAWindowIsRememberedOnlyWhenAPersonChangedIt": "the answer is worked out a second way from the same sizes, and the ones by hand have both answers",
+
+	"TestTheSettingsFitTheWindow": "the canary of the look: a row too wide for its window and two controls in one place",
+
+	"TestOpeningTheSettingsWritesNothing": "one press of a theme has to write the file",
+
+	"TestWhatIsChosenIsThereNextTime": "the choices are other ones than a new window begins with",
+
+	"TestForgettingClearsWhatTheWindowRemembers": "the file has all of it before, and still after the answer that keeps it",
+
+	"TestAnUnreadableSettingIsNamedAndStays": "the notice has to stay after another choice and go after this one",
+
+	"TestTheMemoryLimitWorksFromTheNextRun": "the same run is refused with the limit and begins without it",
+
+	"TestPermissionsAreWhatTheFileSays": "every press has to change the file, and a refused folder must not",
+
+	"TestTheSetupOfAnAssistantCanBeCopied": "the text is asked for a second way and has to be the same",
+
+	"TestClosingWaitsForAPermission": "the window has to close once the file is let go of",
 }

@@ -43,7 +43,7 @@ func (w Wrong) First() string {
 
 // ordered is the wrong boxes in the order of the screen. One that no form shows,
 // as the folder, comes last.
-func (s *Set) ordered(w Wrong) []string {
+func ordered(s *Set, w Wrong) []string {
 	var fields []page.Field
 	for _, at := range w.Parts {
 		fields = append(fields, page.Fields(s.Form(at, Wrong{}))...)
@@ -92,29 +92,6 @@ func (w Wrong) Without(at string) Wrong {
 	return out
 }
 
-// Forgive is what is still wrong once somebody has changed the box at an address.
-// That box is taken to be right until it is judged again, and so is every box the
-// change took off the screen: nobody could be led to it.
-func (w Wrong) Forgive(s *Set, at string) Wrong {
-	out := w.Without(at)
-	// A form is made once for each part. An archive can hold a hundred wrong rows,
-	// and this runs with every letter that is typed.
-	forms := map[int]map[string]bool{}
-	for left := range w.at {
-		part, _ := Position(left)
-		if part < 0 {
-			continue
-		}
-		if forms[part] == nil {
-			forms[part] = boxesIn(s.Form(part, Wrong{}))
-		}
-		if !forms[part][left] {
-			out = out.Without(left)
-		}
-	}
-	return out
-}
-
 // boxesIn is the addresses of all the boxes of a form.
 func boxesIn(form []page.Card) map[string]bool {
 	out := map[string]bool{}
@@ -149,7 +126,7 @@ func (s *Set) Place(err error) Wrong {
 		}
 	}
 	slices.Sort(w.Parts)
-	w.order = s.ordered(w)
+	w.order = ordered(s, w)
 	return w
 }
 

@@ -233,6 +233,7 @@ const (
 	EmptySetAdd = "Add a format to it first."
 	ChooseIn    = "Choose the folder for the files"
 	UseFolder   = "Use this folder"
+	ChooseOpen  = "Choose the folder to open to assistants"
 
 	FolderUsed  = "The folder already holds some of these names, so the new files carry a number."
 	KeepWorking = "You can keep working. Changes you make now are for the next run."

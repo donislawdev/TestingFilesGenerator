@@ -53,27 +53,8 @@ func (s *Set) Settle(by Maker) (Settled, error) {
 	if err != nil {
 		return Settled{}, err
 	}
-	rec := read.Recipe
-	out := Settled{Targets: fromrecipe.Targets(rec), Source: src, Options: engine.Options{
-		Seed:         rec.Seed,
-		Command:      by.Program,
-		Memory:       by.Memory,
-		ManifestName: rec.Output.Manifest,
-		// Files of somebody's own in the way get the new ones a number, also when
-		// there is no run to replace.
-		NumberIfTaken: s.Value(KeyEarlier) != EarlierStop,
-		ReplaceLast:   s.Value(KeyEarlier) == EarlierReplace,
-		RecipeHash:    hash,
-		Preset:        fromrecipe.Preset(read.Expansion),
-	}}
-	if out.Options.ManifestName == "" {
-		out.Options.ManifestName = engine.DefaultManifestName
-	}
-	// An emptied box is refused by the engine. The recipe would put the folder
-	// the program was started from in its place, which nobody can see.
-	if s.Value(recipe.KeyOutputDir) != "" {
-		out.Options.OutDir = rec.Output.Dir
-	}
+	out := Settled{Targets: fromrecipe.Targets(read.Recipe), Source: src, Options: s.options(by, read.Recipe, hash)}
+	out.Options.Preset = fromrecipe.Preset(read.Expansion)
 	return out, nil
 }
 

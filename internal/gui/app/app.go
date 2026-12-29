@@ -31,11 +31,11 @@ const heapGrowth = 50
 func Run(args []string, errOut io.Writer) int {
 	debug.SetGCPercent(heapGrowth)
 	if ReadLaunch(args).Catalogue {
-		_, h := Catalogue(host.Look{}, errOut)
+		_, h := Catalogue(kept.Look{}, errOut)
 		return show(h, errOut)
 	}
-	a, h := Program(host.Look{}, errOut)
-	defer a.Finish()
+	a, h := Program(kept.Look{}, errOut)
+	defer func() { a.Finish(h.Stood()) }()
 	return show(h, errOut)
 }
 
@@ -66,28 +66,32 @@ func ReadLaunch(args []string) Launch {
 	return l
 }
 
-// Program is the program and its window, not on the screen yet.
-func Program(look host.Look, errOut io.Writer) (*screens.App, *host.Host) {
+// Program is the program and its window, not on the screen yet. Without a look it has the
+// one the person gave it last.
+func Program(look kept.Look, errOut io.Writer) (*screens.App, *host.Host) {
 	// An account with no home folder has no such file, which the window says when
 	// there is something to remember.
 	remembered, _ := ownfile.Named(kept.FileName)
 	a := screens.New(state.StartingDirectory(), remembered)
+	if look == (kept.Look{}) {
+		look = a.Look()
+	}
 	keys := make([]host.Key, 0, len(a.Keys()))
 	for _, k := range a.Keys() {
 		keys = append(keys, host.Key{Keys: k.Keys, Do: k.Do})
 	}
 	h := host.New(host.Options{Title: text.WindowTitle(version.Version), ID: id, Icon: icon.PNG, Surface: a.Surface(),
-		Look: look, Keys: keys, Closing: a.AskToClose, Errors: errOut})
+		Look: look, Looked: a.Looked, Keys: keys, Closing: a.AskToClose, Errors: errOut})
 	a.Use(h)
 	return a, h
 }
 
 // Catalogue is the window with every part of it in every state.
-func Catalogue(look host.Look, errOut io.Writer) (*kit.Surface, *host.Host) {
+func Catalogue(look kept.Look, errOut io.Writer) (*kit.Surface, *host.Host) {
 	var h *host.Host
 	var on *kit.Surface
 	on = kit.NewSurface(func() kit.Element { return kit.Pieces(on, func(theme string) { h.Choose(theme, 0, 0) }) })
 	h = host.New(host.Options{Title: text.WindowTitle(version.Version), ID: id, Icon: icon.PNG,
-		Surface: on, Look: look, Closing: func() { /* nothing runs here that would have to end first */ }, Errors: errOut})
+		Surface: on, Look: look, Looked: func(string, int, int) { /* nothing is remembered here */ }, Closing: func() { /* nothing runs here that would have to end first */ }, Errors: errOut})
 	return on, h
 }

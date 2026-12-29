@@ -75,6 +75,20 @@ func Write(c commandline.Command) (Ready, error) {
 	return Ready{Text: written.Text, Says: strings.Join(says, " ")}, nil
 }
 
+// For is Write for the settings of a screen, which settle turns into a run first. It may
+// take a while, so it runs beside a screen.
+func For(doc recipe.Document, settle func() (state.Settled, error)) (Ready, error) {
+	set, err := settle()
+	if err != nil {
+		return Ready{}, err
+	}
+	line, err := OfSet(doc, set)
+	if err != nil {
+		return Ready{}, err
+	}
+	return Write(line)
+}
+
 // refused is why a value cannot stand in a command, and which setting holds it.
 type refused struct {
 	setting string

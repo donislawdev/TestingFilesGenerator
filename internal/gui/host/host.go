@@ -10,8 +10,6 @@ import (
 	"errors"
 	"io"
 	"math"
-	"strings"
-	"sync"
 	"sync/atomic"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -19,9 +17,8 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/fluidui"
 	"github.com/wailsapp/wails/v3/pkg/fluidui/window"
 
-	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/kept"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/chooser"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
 )
 
@@ -36,8 +33,10 @@ type Options struct {
 	Title, ID string
 	Icon      []byte
 	Surface   *kit.Surface
-	Look      Look
+	Look      kept.Look
 	Keys      []Key
+	// Looked hears that the person gave the window another look, on the window's thread.
+	Looked func(theme string, whole, text int)
 	// Closing is asked on the window's thread when a person closes the window
 	// while Busy. It ends with Close, or with nothing for a window that stays.
 	Closing func()
@@ -49,17 +48,18 @@ type Host struct {
 	desk
 	view *window.View
 	look look
-	// begun says that the window came up. busy says that closing would lose
-	// something, and leaving that it was agreed to.
-	begun, busy, leaving atomic.Bool
-	last                 sync.Once
-	border               border
+	end  end
+	// busy says that closing would lose something, and leaving that it was agreed to.
+	busy, leaving atomic.Bool
+	border        border
+	stood         kept.Standing
 }
 
 // New is a window that is not on the screen yet.
 func New(o Options) *Host {
 	h := &Host{desk: desk{o: o}}
-	h.look.Look = o.Look
+	h.end.title = o.Title
+	h.look.Look, h.look.systemText = o.Look, kit.TextSizes[0]
 	return h
 }
 
@@ -91,7 +91,7 @@ func (h *Host) Run() error {
 	least, lowest := h.look.smallest()
 	h.frame = h.app.Window.NewFluidUIWindow(application.FluidUIWindowOptions{
 		Title: h.o.Title, Width: h.look.Width, Height: h.look.Height, MinWidth: least, MinHeight: lowest,
-		Windows: titleBar(kit.Worn()), Content: window.Content(h.o.Surface.Content, window.WithView(h.opened)),
+		StartState: h.look.begins(), Windows: titleBar(kit.Worn()), Content: window.Content(h.o.Surface.Content, window.WithView(h.opened)),
 	})
 	h.o.Surface.Fit(h.look.points(h.look.Width), h.look.points(h.look.Height))
 	h.follow()
@@ -99,9 +99,9 @@ func (h *Host) Run() error {
 	if err == nil {
 		return nil
 	}
-	h.lastWords(err)
-	if !h.begun.Load() {
-		return errors.New(h.why(err))
+	h.end.alert(err)
+	if !h.end.begun.Load() {
+		return errors.New(h.end.why(err))
 	}
 	return err
 }
@@ -111,37 +111,8 @@ func (h *Host) Run() error {
 func (h *Host) heardError(err error) {
 	h.failed(err)
 	if fatal := (*application.FatalError)(nil); errors.As(err, &fatal) {
-		h.lastWords(fatal.Unwrap())
+		h.end.alert(fatal.Unwrap())
 	}
-}
-
-// lastWords says why there is no window, in a dialog of the system. The first line
-// is the cause, and what follows it is for whoever repairs the program: it is on
-// the standard error already.
-//
-// The dialog has a thread of its own. On the thread of the window it would keep
-// that window's messages going, and a window that has just broken would break again
-// under it. It is shown once: whatever breaks meanwhile waits for it.
-func (h *Host) lastWords(err error) {
-	h.last.Do(func() {
-		read := make(chan struct{})
-		go func() {
-			defer close(read)
-			chooser.Alert(h.o.Title, h.why(err))
-		}()
-		<-read
-	})
-}
-
-// why is an error of the library as a person reads it: a window that never came up
-// is another matter than one that broke.
-func (h *Host) why(err error) string {
-	cause, _, _ := strings.Cut(strings.TrimSpace(err.Error()), "\n")
-	cause = core.ShownText(strings.TrimPrefix(cause, "panic error: "))
-	if !h.begun.Load() {
-		return words.DidNotStart(cause, needs)
-	}
-	return words.LastWords(cause)
 }
 
 func (h *Host) keys() {
@@ -156,7 +127,7 @@ func (h *Host) keys() {
 // opened is called when the window has something to draw on, before the first
 // frame.
 func (h *Host) opened(v *window.View) {
-	h.begun.Store(true)
+	h.end.begun.Store(true)
 	h.view, v.Theme = v, kit.Worn().Library()
 	h.o.Surface.Attach(v.UI)
 	h.scale()
@@ -191,12 +162,18 @@ func (h *Host) follow() {
 // where the layout changes. Between those only the library moves things.
 func (h *Host) resized() {
 	width, height := h.frame.Size()
+	if !h.frame.IsMinimised() && !h.frame.IsFullscreen() {
+		h.stood.See(width, height, h.frame.IsMaximised())
+	}
 	h.o.Surface.Post(func() {
 		if width > 0 && height > 0 && h.o.Surface.Fit(h.look.points(width), h.look.points(height)) {
 			h.o.Surface.Rebuild()
 		}
 	})
 }
+
+// Stood is how large the person left the window, or nothing when they never changed it.
+func (h *Host) Stood() *kept.Window { return h.stood.Left(h.look.Window) }
 
 // Resize gives the window another size, in points of the system.
 func (h *Host) Resize(width, height int) { h.frame.SetSize(width, height) }

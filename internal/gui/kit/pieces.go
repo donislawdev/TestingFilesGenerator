@@ -165,6 +165,9 @@ func rowPieces() []piece {
 		{name: "Tile", says: "One format of the gallery. Its star makes it a favorite.", states: []shown{tile(atRest, false, ui.GridItemState{}), tile(underMouse, false, ui.GridItemState{Hovered: true}),
 			tile(withKeyboard, false, ui.GridItemState{Focused: true}), tile("Favorite", true, ui.GridItemState{}), {"In a grid", Element{Tiles("piece tiles", []Tile{aTile(tooLong, true)}, noPick, noPick).e.
 				Size(size.tileWide+lane, size.tile+float64(GapM))}}}},
+		{name: "Look", says: "A theme of the window, with a small picture of it.", wide: true, states: []shown{
+			{"One chosen", Looks([]LookTile{{ID: "piece-dark", Name: "Dark", Themes: []*Theme{ThemeNamed("dark")}, Chosen: true}, {ID: "piece-light", Name: "Light", Themes: []*Theme{ThemeNamed("light")}},
+				{ID: "piece-both", Name: "Same as system", Themes: []*Theme{ThemeNamed("dark"), ThemeNamed("light")}}, {ID: "piece-long", Name: tooLong, Themes: []*Theme{ThemeNamed("plum")}, Chosen: true}}, noPick)}}},
 		{name: "Part of a set", says: "A row that is chosen on the left and worked on beside it.", states: append(item(Item{Sheet: pdf, Title: "10 x PDF", Note: "1 MB each"}, Parts),
 			few("Wrong", Parts, Item{Sheet: pdf, Title: "10 x PDF", Note: "Needs a change", Wrong: true}), few("Long", Parts, Item{Sheet: pdf, Title: tooLong, Note: tooLong}))},
 		{name: "Row with a mark", says: "Opens something.", states: item(Item{Icon: "settings", Title: "Content and manifest", Note: "Seed, label, list of files", Opens: true}, Marks)},

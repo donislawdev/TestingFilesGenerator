@@ -40,11 +40,11 @@ func (l *column) element() kit.Element {
 				c.open(at)
 			}
 		}),
-		kit.InSetColumn(kit.Button(kit.Press{Word: words.AddFormat, Icon: "content-add", Do: c.add}).Wide()),
+		kit.InSetColumn(kit.Button(kit.Press{Word: words.AddFormat, Icon: "content-add", Do: c.parts.add}).Wide()),
 		kit.InSetColumn(kit.Line()),
 		kit.InSetColumn(kit.Title(words.WholeHeading)),
 		kit.Items(listWhole, kit.Marks, 1, []kit.Item{{Icon: "settings", Title: words.WholeTitle, Note: words.WholeNote, Opens: true,
-			Chosen: c.part == whole, Wrong: c.wrong.InWhole()}}, func(int) { c.open(whole) }),
+			Chosen: c.part == allParts, Wrong: c.wrong.InWhole()}}, func(int) { c.open(allParts) }),
 	)
 }
 

@@ -115,7 +115,7 @@ func TestFavoritesAreThereAfterTheWindowIsClosed(t *testing.T) {
 	for _, title := range []string{usual[7], usual[3], usual[10], usual[3]} {
 		w.does(w.Star(title))
 	}
-	w.app.Finish()
+	w.app.Finish(nil)
 
 	again := visitWith(t, t.TempDir(), file, size{1360, 860, 1})
 	if now, want := again.tiles()[:3], []string{usual[7], usual[10], usual[0]}; !slices.Equal(now, want) {

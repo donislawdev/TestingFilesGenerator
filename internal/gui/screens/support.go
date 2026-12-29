@@ -36,7 +36,7 @@ func (s *support) ended(run *results.Run) {
 // is open, it waits for the end of the next run, and so it does when a run was stopped
 // before the disk answered.
 func (s *support) ask() {
-	if s.days == 0 || !s.whole || s.app.queue.Now() != nil || s.app.on.Asked() {
+	if s.days == 0 || !s.whole || s.app.work.Now() != nil || s.app.on.Asked() {
 		return
 	}
 	s.app.on.Ask(kit.Ask{Title: words.SupportAsk, Body: words.SupportBody(s.days), Yes: words.PlaceDonate, No: words.SupportNo,

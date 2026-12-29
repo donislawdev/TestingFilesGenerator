@@ -27,6 +27,7 @@ const (
 	SaysSmaller = "Ctrl+Minus"
 	KeyUsual    = "Ctrl+0"
 	KeyFavorite = "Ctrl+D"
+	KeySettings = "Ctrl+,"
 )
 
 // What each key does, for the table of them.

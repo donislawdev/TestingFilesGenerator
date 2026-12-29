@@ -42,6 +42,8 @@ func (t thin) PaintControl(r *ui.Renderer, w *ui.Widget, s ui.ControlState) bool
 		return t.ringed(r, w, s, t.Skin.PaintControl)
 	case ui.ButtonKind, ui.DropdownKind, ui.ToggleKind, ui.ToggleGroupKind:
 		return t.pressable(r, w, s)
+	case ui.SwitchKind:
+		return paintSwitch(r, w, s)
 	default:
 		return t.Skin.PaintControl(r, w, s)
 	}
@@ -136,6 +138,33 @@ func paintLink(r *ui.Renderer, w *ui.Widget, s ui.ControlState) bool {
 	}
 	if s.Focused && !s.Disabled {
 		r.Border(b.Inset(-3), corner(th.control), th.ring(), r.Theme.Ring)
+	}
+	return true
+}
+
+// paintSwitch is a switch that is seen while it is off as well. The library gives one that
+// is off the colour of the ground and a white knob, which on a light card is nothing.
+func paintSwitch(r *ui.Renderer, w *ui.Widget, s ui.ControlState) bool {
+	on := 0.0
+	switch {
+	case s.Progress != nil:
+		on = max(0, min(1, s.Progress.Checked))
+	case s.Checked:
+		on = 1
+	}
+	r.WithOpacity(s.DisabledOpacity(faded), func() {
+		b, round := w.Bounds, w.Bounds.H/2
+		_, edge := th.outlined()
+		if s.Hovered && !s.Disabled {
+			edge = th.ink
+		}
+		r.Fill(b, round, mix(th.card, th.accent, on))
+		r.Border(b, round, 1.5, mix(edge, th.accent, on))
+		side := b.H - 2*knobRoom
+		r.Fill(ui.Rect{X: b.X + knobRoom + (b.W-side-2*knobRoom)*on, Y: b.Y + knobRoom, W: side, H: side}, side/2, mix(edge, th.onAccent, on))
+	})
+	if s.Focused && !s.Disabled {
+		r.Border(w.Bounds.Inset(-2.5), w.Bounds.H/2+2.5, th.ring(), r.Theme.Ring)
 	}
 	return true
 }

@@ -16,6 +16,11 @@ because it turns other people's test suites red.
 
 ### Added
 
+- **Settings in the window.** Choose one of eight themes, a larger or smaller
+  interface, larger letters, how much memory a run may take, and what AI
+  assistants may do. Changes work at once. The window also remembers the folder
+  you chose and its own size, shows you the file it keeps this in, and forgets
+  all of it with one button.
 - **Favorite formats.** Press the star on a format you use often, or Ctrl+D on
   the keyboard. Favorites come first whenever you choose a format, a filter
   shows them alone, and they are still there the next time you start the

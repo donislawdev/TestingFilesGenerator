@@ -40,10 +40,7 @@ func TestAFileThatCannotBeReadIsNeverWrittenOver(t *testing.T) {
 	const ours = `{"schema":1,"favorites":["pdf"]}`
 	for name, content := range map[string]string{
 		"empty": "", "cut short": ours[:20], "another shape": "[]", "nothing": "null", "a newer program": strings.Replace(ours, "1", "2", 1),
-		"no version": `{"favorites":["pdf"]}`, "favorites of another kind": strings.Replace(ours, `["pdf"]`, `"pdf"`, 1),
-		"fewer runs than none": strings.Replace(ours, "}", `,"runs":-1}`, 1), "a day that is a number": strings.Replace(ours, "}", `,"last_day":20261229}`, 1),
-		"an answer in words":  strings.Replace(ours, "}", `,"support_asked":"yes"}`, 1),
-		"a number among them": strings.Replace(ours, `"pdf"`, `"pdf",7`, 1), "a member twice": strings.Replace(ours, "{", `{"schema":1,`, 1),
+		"no version": `{"favorites":["pdf"]}`, "a member twice": strings.Replace(ours, "{", `{"schema":1,`, 1),
 		"no text at all": "\x00\xff\xfe\x01", "far too long": ours + strings.Repeat(" ", ownfile.Longest),
 	} {
 		path := filepath.Join(t.TempDir(), kept.FileName)
@@ -207,6 +204,7 @@ func FuzzRememberedFile(f *testing.F) {
 	for _, content := range []string{
 		`{"schema":1,"favorites":["pdf"]}`, `{"schema":1}`, `{"schema":1,"favorites":[],"theme":"dark","deep":{"a":[1,2.50,null]}}`,
 		`{"schema":1,"favorites":["pdf","pdf","","a format of tomorrow"]}`, `{"schema":"1"}`, `{"schema":1e0,"favorites":null}`, "{", "",
+		`{"schema":1,"favorites":"pdf","runs":-1,"theme":7,"memory":"lots","folder":"tfg-out","window":{"width":0},"interface_size":"100"}`,
 		`{"schema":1,"runs":99,"days":19,"last_day":"2000-01-01"}`, `{"schema":1,"runs":100,"days":20,"last_day":"2026-12-28","support_asked":true}`,
 	} {
 		f.Add(content, []byte{0, 1, 2, 5, 0, 3, 4, 1, 5})
@@ -217,7 +215,7 @@ func FuzzRememberedFile(f *testing.F) {
 		writeOrFail(t, path, []byte(content))
 		began, unusable := kept.Read(ownfile.At(path))
 		r := remember(t, path)
-		want, used := slices.Clone(began.Favorites), began.Use
+		want, used, starred := slices.Clone(began.Favorites), began.Use, false
 		for _, press := range presses[:min(len(presses), 20)] {
 			at := int(press) % (len(ids) + 1)
 			if at == len(ids) {
@@ -226,6 +224,7 @@ func FuzzRememberedFile(f *testing.F) {
 				continue
 			}
 			id := ids[at]
+			starred = true
 			on := !slices.Contains(want, id)
 			r.star(id, on)
 			if on {
@@ -247,6 +246,16 @@ func FuzzRememberedFile(f *testing.F) {
 		now, err := kept.Read(ownfile.At(path))
 		if err != nil || !slices.Equal(now.Favorites, want) {
 			t.Fatalf("the file has %q and a person chose %q: %v", now.Favorites, want, err)
+		}
+		left := began.UnreadChoices()
+		if starred {
+			left = slices.DeleteFunc(left, func(one kept.Unread) bool { return one.Name == "favorites" })
+		}
+		if !slices.Equal(now.UnreadChoices(), left) {
+			t.Fatalf("the file had %v that cannot be read, and has %v", began.Unread, now.Unread)
+		}
+		if now.Look != began.Look || now.Memory != began.Memory || now.Folder != began.Folder {
+			t.Fatalf("the settings were %+v and are %+v", began, now)
 		}
 		if now.Use != used {
 			t.Fatalf("the file counts %+v, and it should be %+v", now.Use, used)

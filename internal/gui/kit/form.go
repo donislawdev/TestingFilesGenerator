@@ -17,19 +17,23 @@ type Form struct {
 	on    *Surface
 	cards sheet
 	slots map[string]*Slot
-	// held is what each control on the screen holds, by its address.
-	held map[string]string
+	boxes boxes
 	// open are the groups a person opened.
-	open   map[string]bool
-	change func(at, value string)
-	press  func(at string)
+	open map[string]bool
+	// under is what stands on a card under its fields, by the id of the card.
+	under map[string]func() Element
+	press func(at string)
 }
 
 // NewForm is a form that hands back a new value through change, and the address
 // of a button that adds or takes away a row through press.
 func NewForm(on *Surface, change func(at, value string), press func(at string)) *Form {
-	return &Form{on: on, slots: map[string]*Slot{}, held: map[string]string{}, open: map[string]bool{}, change: change, press: press}
+	return &Form{on: on, slots: map[string]*Slot{}, boxes: boxes{change: change, held: map[string]string{}}, open: map[string]bool{},
+		under: map[string]func() Element{}, press: press}
 }
+
+// Under puts something that is no field on a card, under its fields.
+func (f *Form) Under(card string, what func() Element) { f.under[card] = what }
 
 // ControlOf is the name of the control of an address, for Go.
 func ControlOf(at string) string { return "at-" + at }
@@ -37,21 +41,33 @@ func ControlOf(at string) string { return "at-" + at }
 // Element is the form in the tree. The cards stand under one another, and beside
 // each other where there is room.
 func (f *Form) Element(cards []page.Card) Element {
-	f.cards = cards
-	f.held, f.slots = map[string]string{}, map[string]*Slot{}
-	out := make([]Element, len(cards))
-	for i := range cards {
-		out[i] = f.slot("card-"+cards[i].ID, func() Element { return f.card(cards[i].ID) }).Element()
-	}
+	out := f.Cards(cards)
 	if f.on.room == Large && len(out) > 1 {
-		return twice(out)
+		return twice(bare(out))
 	}
 	return Column(GapL, out...).Wide()
 }
 
+// Cards are the cards of the form one by one, for a screen that lays them out itself.
+func (f *Form) Cards(cards []page.Card) []Element {
+	f.cards = cards
+	f.boxes.held, f.slots = map[string]string{}, map[string]*Slot{}
+	out := make([]Element, len(cards))
+	for i := range cards {
+		out[i] = f.slot("card-"+cards[i].ID, func() Element { return f.card(cards[i].ID) }).Element()
+	}
+	return out
+}
+
 // twice puts the first card beside the others.
-func twice(cards []Element) Element {
-	return Element{row(GapL, cards[0].Share().e, Column(GapL, cards[1:]...).Share().e).Align(ui.AlignStart).Fluid().NoShrink()}
+func twice(cards []ui.Element) Element {
+	return Columns(1, Element{cards[0]}, Element{col(GapL, cards[1:]...)})
+}
+
+// Columns puts two blocks beside each other. The second is as wide as the part of the first
+// one says.
+func Columns(part float64, first, second Element) Element {
+	return Element{row(GapL, first.Share().e, second.e.Grow(part).Basis(ui.Px(0))).Align(ui.AlignStart).Fluid().NoShrink()}
 }
 
 func (f *Form) slot(name string, build func() Element) *Slot {
@@ -122,7 +138,7 @@ func (f *Form) showField(before, now page.Field) {
 	if !on {
 		return
 	}
-	if now.Value != f.held[now.At] || before.Beside != now.Beside && now.Kind != page.Number && now.Kind != page.Text {
+	if now.Value != f.boxes.held[now.At] || before.Beside != now.Beside && now.Kind != page.Number && now.Kind != page.Text {
 		control.Fill()
 	}
 	if before.Beside != now.Beside {
@@ -181,7 +197,11 @@ func (f *Form) card(id string) Element {
 	if len(folds) > 0 {
 		parts = append(parts, col(0, folds...).Fluid().NoShrink())
 	}
-	return Element{card(parts...)}
+	if under := f.under[c.ID]; under != nil {
+		parts = append(parts, under().e.Fluid().NoShrink())
+	}
+	// Beside a taller card it is as tall as that one.
+	return Element{card(parts...).Grow(1)}
 }
 
 func (f *Form) fields(g page.Group) []ui.Element {
@@ -271,7 +291,7 @@ func (f *Form) setting(p page.Field) ui.Element {
 }
 
 func (f *Form) controlAndBeside(p page.Field) []ui.Element {
-	control := f.slot(p.At, func() Element { return f.control(p.At) }).Element().e
+	control := f.slot(p.At, func() Element { return f.boxes.control(f.cards.field(p.At)) }).Element().e
 	beside := f.slot(besideOf(p.At), func() Element { return Caption(f.cards.field(p.At).Beside) })
 	if p.Kind == page.Number {
 		return []ui.Element{control.Width(ui.Px(size.number)).NoShrink(), beside.Element().e.Grow(1)}
@@ -287,7 +307,7 @@ func (f *Form) controlAndBeside(p page.Field) []ui.Element {
 func (f *Form) inRow(g page.Group, names bool, drop func(at string)) ui.Element {
 	var cells, problems []ui.Element
 	for _, p := range g.Fields {
-		cell := f.slot(p.At, func() Element { return f.control(p.At) }).Element().e
+		cell := f.slot(p.At, func() Element { return f.boxes.control(f.cards.field(p.At)) }).Element().e
 		if names {
 			cell = col(GapXS, caption(p.Name), cell)
 		}
@@ -313,65 +333,10 @@ func (f *Form) wrong(p page.Field, under float64) Element {
 	}
 	says := []ui.Element{ui.Text(p.Problem).FontSize(textCaption).Color(th.bad).Fluid()}
 	for _, x := range p.Fixes {
-		says = append(says, bareButton(Press{Word: x.Label, Rank: Inline, Do: func() { f.change(p.At, x.Value) }}))
+		says = append(says, bareButton(Press{Word: x.Label, Rank: Inline, Do: func() { f.boxes.change(p.At, x.Value) }}))
 	}
 	return Element{row(0, ui.FlexRow().Width(ui.Px(under)).NoShrink(), glyph("warning", sizeIconSmall, Bad.ink),
 		col(GapXS, says...).Align(ui.AlignStart).Grow(1).Basis(ui.Px(0)).Margin(0, 0, 0, edgeS)).Align(ui.AlignStart).Padding(edgeS-2, 0, 0, 0).Fluid()}
-}
-
-// ---- controls: one for each kind of field, and a new kind is a new row here
-
-var controls = map[page.Kind]func(f *Form, p page.Field) ui.Element{
-	page.Text:   (*Form).typed,
-	page.Number: (*Form).typed,
-	page.Choice: func(f *Form, p page.Field) ui.Element {
-		return choice(p.Value, options(p), func(v string) { f.put(p.At, v) }).Fluid()
-	},
-	page.Few: func(f *Form, p page.Field) ui.Element {
-		return group(p.Value, options(p), false, func(v string) { f.put(p.At, v) })
-	},
-	page.Switch: func(f *Form, p page.Field) ui.Element {
-		return ui.NewSwitch(ui.SwitchProps{Checked: p.Value == "true", OnChange: func(on bool) {
-			if on {
-				f.put(p.At, "true")
-				return
-			}
-			f.put(p.At, "false")
-		}})
-	},
-}
-
-// HasControl says whether a kind of field can be shown.
-func HasControl(k page.Kind) bool { return controls[k] != nil }
-
-func (f *Form) control(at string) Element {
-	p := f.cards.field(at)
-	f.held[at] = p.Value
-	e := controls[p.Kind](f, p).ID(ControlOf(at)).AccessibleName(p.Name).Invalid(p.Problem != "")
-	// A slot gives a name of its own to what stands in it, and the control has to
-	// keep the one it is looked for by.
-	if p.Kind == page.Few || p.Kind == page.Switch {
-		return Element{row(0, e)}
-	}
-	return Element{col(0, e).Fluid()}
-}
-
-func (f *Form) typed(p page.Field) ui.Element {
-	return ui.NewInput(ui.InputProps{Value: p.Value, Placeholder: p.Empty, OnChange: func(v string) { f.put(p.At, v) }}).Fluid()
-}
-
-func options(p page.Field) []Option {
-	out := make([]Option, len(p.Options))
-	for i, o := range p.Options {
-		out[i] = Option(o)
-	}
-	return out
-}
-
-// put hands a new value back. The control holds it already.
-func (f *Form) put(at, value string) {
-	f.held[at] = value
-	f.change(at, value)
 }
 
 // besideOf is the slot of what is said beside a box.

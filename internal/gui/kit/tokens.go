@@ -86,6 +86,15 @@ const (
 	tileTitle = 16
 	tileNote  = 38
 
+	// A look to choose: the room around its picture, and the line with its name under it.
+	edgeLook = 10
+	lookName = 36
+
+	// knobRoom is what is left around the knob of a switch, and faded how much is seen of
+	// one that is off for good.
+	knobRoom = 4
+	faded    = 0.45
+
 	// cornerSmall is the corner of a key and of a sheet of paper, and cornerBand of the
 	// band across that sheet.
 	cornerSmall = 5
@@ -165,6 +174,10 @@ const (
 // each of them can be looked at.
 var WholeSizes = []int{80, 90, 100, 110, 125, 150, 175, 200}
 
+// TextSizes are the sizes of the letters and of the rows that hold them, in percent, as
+// WholeSizes are those of everything.
+var TextSizes = []int{100, 110, 125, 150}
+
 // Monitor is the room there is for a window on one monitor, in points of the system. An
 // empty one was not measured yet, and everything fits there.
 type Monitor struct{ Width, Height int }
@@ -209,14 +222,14 @@ type sizes struct {
 // page is the widest a line of text is that is read and not only glanced at.
 type widths struct{ nav, set, side, label, field, number, pick, tileWide, page float64 }
 
-type heights struct{ control, place, part, bar, row, fold, mark, tile, file, tab float64 }
+type heights struct{ control, place, part, bar, row, fold, mark, tile, file, tab, look float64 }
 
 // sizesFor are those tokens for a size of the text, where 1 is 100%.
 func sizesFor(text float64) sizes {
 	n := func(at100 float64) float64 { return math.Round(at100 * text) }
 	return sizes{
 		widths{nav: n(88), set: n(236), side: n(290), label: n(172), field: n(440), number: n(112), pick: n(280), tileWide: n(268), page: n(780)},
-		heights{control: n(36), place: n(58), part: n(60), bar: n(80), row: n(40), fold: n(44), mark: n(52), tile: n(74), file: n(36), tab: n(34)},
+		heights{control: n(36), place: n(58), part: n(60), bar: n(80), row: n(40), fold: n(44), mark: n(52), tile: n(74), file: n(36), tab: n(34), look: n(116)},
 	}
 }
 

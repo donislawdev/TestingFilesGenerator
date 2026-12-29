@@ -10,6 +10,7 @@ import (
 
 // help is the screen that explains the others.
 type help struct {
+	quiet
 	app *App
 	at  guide.ID
 	// from is the screen a person came from.
@@ -27,13 +28,7 @@ func (h *help) open() {
 	if h.app.at == words.PlaceHelp {
 		return
 	}
-	h.from, h.at = h.app.at, guide.First
-	switch {
-	case h.from == words.PlaceResults:
-		h.at = guide.Results
-	case len(h.app.create.set.Parts) > 0:
-		h.at = guide.Create
-	}
+	h.from, h.at = h.app.at, h.app.open().topic()
 	kit.ToTop(scrollHelp)
 	h.app.Go(words.PlaceHelp)
 }
@@ -46,6 +41,8 @@ func (h *help) toggle() {
 	}
 	h.open()
 }
+
+func (h *help) topic() guide.ID { return h.at }
 
 func (h *help) show(at guide.ID) {
 	h.at = at
@@ -65,13 +62,13 @@ func (h *help) screen() kit.Element {
 	}
 	more := kit.Button(kit.Press{Word: words.ReadMore, Icon: "open-in-new", Tip: words.TipReadMore(open.Page), Do: h.opens(open.Page)})
 	return kit.Screen(kit.Heading(words.HelpTitle, words.HelpBody, more), kit.BesideList(
-		kit.SetColumn(kit.Items(listTopics, kit.Marks, len(rows), rows, func(at int) { h.show(topics[at].ID) })).Narrow(), h.topic(open)))
+		kit.SetColumn(kit.Items(listTopics, kit.Marks, len(rows), rows, func(at int) { h.show(topics[at].ID) })).Narrow(), h.page(open)))
 }
 
 // pictures are the marks of the topics.
 var pictures = map[guide.ID]string{
 	guide.First: "formats/play", guide.Create: iconMake, guide.Results: "history", guide.Tests: "formats/terminal",
-	guide.Keyboard: "keyboard", guide.About: "info", guide.Licences: "heart",
+	guide.Settings: "settings", guide.Keyboard: "keyboard", guide.About: "info", guide.Licences: "heart",
 }
 
 func (h *help) opens(address string) func() { return func() { h.app.sys.Open(address) } }
@@ -86,7 +83,7 @@ func (h *help) keys() []guide.Meaning {
 		guide.Meaning{Name: words.SaysSmaller, Says: words.DoesSmaller}, guide.Meaning{Name: words.KeyUsual, Says: words.DoesUsual})
 }
 
-func (h *help) topic(t guide.Topic) kit.Element {
+func (h *help) page(t guide.Topic) kit.Element {
 	if t.ID == guide.Licences {
 		return builtFrom(legal.CarriedHere())
 	}

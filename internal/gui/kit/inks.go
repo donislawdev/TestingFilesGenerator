@@ -88,6 +88,7 @@ func (t *Theme) Readings() []Reading {
 	add("button that deletes", t.window, t.bad)
 	fill, edge := t.outlined()
 	add("button", t.ink, fill)
+	add("knob of a switch that is on", t.onAccent, t.accent)
 	for i, c := range t.kinds {
 		add(fmt.Sprintf("ending on its band, kind %d", i), t.onBand(), c)
 		for ground, on := range map[string]ink{"card": t.card, "window": t.window, "chosen row": t.accentWash} {

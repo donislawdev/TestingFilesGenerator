@@ -188,16 +188,17 @@ var layer = map[string]int{
 	// the screen for a terminal show one thing and each draws it its own way
 	// (docs/GUI-PROJEKT-2026-12-28.md section 4). On the surface layer because it
 	// speaks the window's language, which internal/gui/text holds.
-	"internal/front/page":    5,
-	"internal/front/words":   5,
-	"internal/front/catalog": 5,
-	"internal/front/setting": 5,
-	"internal/front/state":   5,
-	"internal/front/jobs":    5,
-	"internal/front/results": 5,
-	"internal/front/command": 5,
-	"internal/front/kept":    5,
-	"internal/front/help":    5,
+	"internal/front/page":        5,
+	"internal/front/words":       5,
+	"internal/front/catalog":     5,
+	"internal/front/setting":     5,
+	"internal/front/state":       5,
+	"internal/front/jobs":        5,
+	"internal/front/results":     5,
+	"internal/front/command":     5,
+	"internal/front/kept":        5,
+	"internal/front/preferences": 5,
+	"internal/front/help":        5,
 	// Where Windows looks for a library. It has to run before everything that
 	// loads one, so it imports nothing at all - onlysystem_test.go holds that.
 	"internal/gui/onlysystem": 0,
@@ -389,20 +390,21 @@ var sameLayerAllowed = map[string][]string{
 	// reached for the engine to word a message would put half a message here and
 	// half where the engine says it, which is how two wordings for one thing
 	// start. What the settings say about themselves asks them.
-	"internal/front/setting": {"internal/gui/text"},
-	"internal/front/kept":    {"internal/front/jobs"},
-	"internal/front/help":    {"internal/front/words", "internal/gui/text"},
-	"internal/front/results": {"internal/front/catalog", "internal/front/jobs", "internal/front/state", "internal/front/words", "internal/gui/text"},
-	"internal/front/state":   {"internal/front/catalog", "internal/front/page", "internal/front/setting", "internal/front/words", "internal/gui/text"},
-	"internal/front/command": {"internal/commandline", "internal/front/state", "internal/gui/text"},
+	"internal/front/setting":     {"internal/gui/text"},
+	"internal/front/kept":        {"internal/front/jobs"},
+	"internal/front/help":        {"internal/front/words", "internal/gui/text"},
+	"internal/front/results":     {"internal/front/catalog", "internal/front/jobs", "internal/front/state", "internal/front/words", "internal/gui/text"},
+	"internal/front/state":       {"internal/front/catalog", "internal/front/page", "internal/front/setting", "internal/front/words", "internal/gui/text"},
+	"internal/front/command":     {"internal/commandline", "internal/front/state", "internal/gui/text"},
+	"internal/front/preferences": {"internal/commandline", "internal/front/command", "internal/front/jobs", "internal/front/kept", "internal/front/page", "internal/front/words", "internal/gui/text"},
 	// The window. A part knows the fields and formats it draws and nothing
 	// of what they are for, the window of the system knows only the surface it
 	// shows, and a screen is the one place that knows both the state and the
 	// parts.
 	"internal/gui/kit":  {"internal/front/catalog", "internal/front/page", "internal/front/words"},
-	"internal/gui/host": {"internal/front/words", "internal/gui/chooser", "internal/gui/kit"},
+	"internal/gui/host": {"internal/front/kept", "internal/front/words", "internal/gui/chooser", "internal/gui/kit"},
 	"internal/gui/hand": {"internal/gui/font", "internal/gui/kit"},
-	"internal/gui/screens": {"internal/front/catalog", "internal/front/command", "internal/front/help", "internal/front/jobs", "internal/front/kept", "internal/front/page", "internal/front/results",
+	"internal/gui/screens": {"internal/front/catalog", "internal/front/command", "internal/front/help", "internal/front/jobs", "internal/front/kept", "internal/front/page", "internal/front/preferences", "internal/front/results",
 		"internal/front/state", "internal/front/words", "internal/gui/icon", "internal/gui/kit", "internal/gui/text"},
 	"internal/gui/app": {"internal/front/kept", "internal/front/state", "internal/gui/host", "internal/gui/icon", "internal/gui/kit", "internal/gui/screens", "internal/gui/text"},
 }

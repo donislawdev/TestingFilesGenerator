@@ -50,6 +50,7 @@ const (
 	Create   ID = "create"
 	Results  ID = "results"
 	Tests    ID = "tests"
+	Settings ID = "settings"
 	Keyboard ID = "keyboard"
 	About    ID = "about"
 	Licences ID = "licences"
@@ -69,6 +70,7 @@ func Topics(keys []Meaning) []Topic {
 		{ID: Create, Name: "Creating files", Note: "Sizes, damage, sets", Page: Website + "/docs/format-settings/", Parts: creating()},
 		{ID: Results, Name: words.PlaceResults, Note: "What each answer means", Page: Website + "/docs/manifest/", Parts: reading()},
 		{ID: Tests, Name: "Files in your tests", Note: "Commands, pytest, npm", Page: Website + "/docs/test-frameworks/", Parts: testing()},
+		{ID: Settings, Name: words.PlaceSettings, Note: "Look, memory, assistants", Page: Website + "/docs/desktop-app/", Parts: settling()},
 		{ID: Keyboard, Name: "Keyboard", Note: "What each key does", Page: Website + "/docs/desktop-app/", Parts: []Part{{Title: "Keys that work everywhere", Keys: keys}, moving()}},
 		{ID: About, Name: "This program", Note: "Version and licence", Page: Website + "/docs/", Parts: about()},
 		{ID: Licences, Name: "Work of others", Note: "Libraries, fonts, icons", Page: Notices},
@@ -136,6 +138,23 @@ func testing() []Part {
 			{"pytest", "pip install testing-files-generator"},
 			{"Playwright, Vitest", "npm install --save-dev testing-files-generator"},
 		}, Says: []string{"Both packages bring tfg with them and give your test every file with the answer it should get."}},
+	}
+}
+
+func settling() []Part {
+	return []Part{
+		{Title: "How the window looks", Names: []Meaning{
+			{words.ThemeTitle, "The colors of this window. " + words.SameAsSystem + " changes them when your computer goes from light to dark."},
+			{words.InterfaceSize, "Everything in this window becomes larger or smaller: text, buttons and pictures."},
+			{words.TextSize, "Only the text becomes larger, and the rows that hold it."},
+		}},
+		{Title: text.SectionMemory(), Says: []string{text.PreferencesMemoryScope()}},
+		{Title: text.SectionAssistants(), Says: []string{text.AssistantsScope()}, Steps: []string{
+			"Turn on what you want to allow, and add a folder made for test files.",
+			"Choose your assistant under " + words.SetUpTitle + " and press " + text.ButtonCopySetup() + ".",
+			"Do what the sentence under the button says, then ask your assistant for test files.",
+		}},
+		{Title: text.SectionRemembered(), Says: []string{words.RememberedBody, words.ForgetBody}},
 	}
 }
 
