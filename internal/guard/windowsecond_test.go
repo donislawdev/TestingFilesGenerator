@@ -419,21 +419,25 @@ func TestAHeldButtonStaysUntilItIsLetGo(t *testing.T) {
 }
 
 // TestAPartDoesNotWaitForAFingerForever takes a press away without a word, as a system
-// can. What the part shows may be old for a few seconds and not until the next press.
+// can. What the part shows may be old for ten seconds from the press and no longer,
+// however late in them it was asked to change.
 func TestAPartDoesNotWaitForAFingerForever(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		b := holdAButton(t)
+		time.Sleep(9 * time.Second)
 		b.fills(t)
-		if b.built != 1 {
-			t.Fatalf("under a held button its part was built %d times", b.built)
-		}
-		time.Sleep(time.Minute)
-		synctest.Wait()
-		if err := b.hand.Settle(); err != nil {
-			t.Fatal(err)
-		}
-		if b.built != 2 {
-			t.Errorf("a minute after a press that never ended the part was built %d times and not 2", b.built)
+		for _, c := range []struct {
+			later time.Duration
+			built int
+		}{{900 * time.Millisecond, 1}, {200 * time.Millisecond, 2}} {
+			time.Sleep(c.later)
+			synctest.Wait()
+			if err := b.hand.Settle(); err != nil {
+				t.Fatal(err)
+			}
+			if b.built != c.built {
+				t.Fatalf("ten seconds after a press that never ended, give or take a tenth, the part was built %d times and not %d", b.built, c.built)
+			}
 		}
 		b.fills(t)
 		if b.built != 3 {

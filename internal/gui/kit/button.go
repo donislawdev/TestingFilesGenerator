@@ -129,8 +129,10 @@ var finger = struct {
 	waits map[*Slot]bool
 }{waits: map[*Slot]bool{}}
 
-// longPress is how long a part of the window waits for a finger. A system can take a
-// press away and tell nobody, and then no finger ever goes up.
+// longPress is how long a part of the window waits for a finger, counted from the press.
+// A system can take a press away and tell nobody, and then no finger ever goes up. The
+// price is a button that somebody really holds longer than this, in a part that is to
+// change meanwhile: it is built again under the finger, and letting go does nothing.
 const longPress = 10 * time.Second
 
 // pressed is what every button of the window is made of. The toolkit does what a button

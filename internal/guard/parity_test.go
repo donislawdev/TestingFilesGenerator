@@ -1,6 +1,7 @@
 package guard
 
 import (
+	"os"
 	"slices"
 	"sort"
 	"strings"
@@ -48,7 +49,7 @@ var reachableFromTheWindow = []string{
 	// than listed in the window, with the parameters of whatever is chosen
 	// drawn by the same call that draws a format's settings.
 	//
-	// TestEveryDamageHasANameOnTheScreen and TestADamagedPartIsToldFromAWholeOne.
+	// TestEveryBoxChangesWhatIsMade and TestARunLeavesWhatItsListSays.
 	"recipe:targets.damage",
 
 	// Every format the registry holds, taken from the registry itself rather
@@ -414,9 +415,8 @@ var reachableFromTheWindow = []string{
 	"property:zip.entry_size",
 	"property:zip.password",
 
-	// The settings of a part and of the whole run. The command line the window
-	// writes out for them makes the same files, which is what
-	// TestTheCopiedCommandSaysTheWholeSet compares.
+	// The settings of a part and of the whole run, each in a box whose value
+	// reaches the engine: TestEveryBoxChangesWhatIsMade.
 	"recipe:output.dir",
 	"recipe:seed",
 	"recipe:targets.count",
@@ -447,81 +447,31 @@ var reachableFromTheWindow = []string{
 
 // waitingForTheirScreen is what the window of release 1.0.0 offered and the one
 // built in its place does not offer yet: presets, recipes that build on one, and
-// tools. No version is released before this list is empty, and each entry goes back
-// to the list above with a guard that presses it.
-var waitingForTheirScreen = []string{
-	"preset:size-boundaries",
-	"preset:size-boundaries.limit",
-	"preset:size-boundaries.spread",
-	"preset:empty-and-minimal",
-	"preset:empty-and-minimal.formats",
-	"preset:size-boundaries.format",
-	"preset:text-encoding",
-	"preset:text-encoding.sample",
-	"preset:tabular-import",
-	"preset:tabular-import.rows",
-	"preset:tabular-import.columns",
-	"preset:pdf-intake",
-	"preset:pdf-intake.pages",
-	"preset:upload-validation",
-	"preset:upload-validation.limit",
-	"preset:upload-validation.allow",
-	"preset:upload-validation.deny",
-	"preset:upload-validation.far-over",
-	"preset:upload-validation.bulk",
-	"preset:server-limits",
-	"preset:server-limits.stack",
-	"preset:server-limits.body-limit",
-	"preset:server-limits.file-limit",
-	"preset:server-limits.max-files",
-	"preset:server-limits.format",
-	"preset:filename-handling",
-	"preset:filename-handling.format",
-	"preset:picture-sizes",
-	"preset:picture-sizes.groups",
-	"preset:picture-sizes.content",
-	"preset:picture-sizes.format",
-	"recipe:extends",
-	"recipe:with",
-	"tool:checksum",
-	"tool:checksum.algorithm",
-	"tool:checksum.expected",
-	"tool:checksum.file",
-	"tool:checksum-check",
-	"tool:checksum-check.checksum_file",
-	"tool:checksum-write",
-	"tool:checksum-write.algorithm",
-	"tool:checksum-write.folder",
-	"tool:archive-scan",
-	"tool:archive-scan.archive",
-	"tool:archive-scan.unpacked_limit",
-	"tool:duplicates",
-	"tool:duplicates.at_least",
-	"tool:duplicates.folders",
-	"tool:duplicates.hidden",
-	"tool:duplicates.kind",
-	"tool:photo-fit",
-	"tool:photo-fit.dimensions",
-	"tool:photo-fit.limit",
-	"tool:photo-fit.longest_side",
-	"tool:photo-fit.photos",
-	"tool:photo-fit.save_as",
-	"tool:api-requests",
-	"tool:api-requests.accept",
-	"tool:api-requests.auth",
-	"tool:api-requests.field",
-	"tool:api-requests.manifest",
-	"tool:api-requests.method",
-	"tool:api-requests.output",
-	"tool:api-requests.reject",
-	"tool:api-requests.target",
-	"tool:api-requests.url",
-	"tool:api-judge",
-	"tool:api-judge.accept",
-	"tool:api-judge.manifest",
-	"tool:api-judge.reject",
-	"tool:api-judge.results",
-}
+// tools. No version is released before this list is empty, which
+// TestNoVersionIsReleasedWithoutAScreen holds a tag to, and each entry goes back to the
+// list above with a guard that presses it.
+var waitingForTheirScreen = strings.Fields(`
+	preset:size-boundaries preset:size-boundaries.limit preset:size-boundaries.spread
+	preset:empty-and-minimal preset:empty-and-minimal.formats
+	preset:size-boundaries.format
+	preset:text-encoding preset:text-encoding.sample
+	preset:tabular-import preset:tabular-import.rows preset:tabular-import.columns
+	preset:pdf-intake preset:pdf-intake.pages
+	preset:upload-validation preset:upload-validation.limit preset:upload-validation.allow preset:upload-validation.deny preset:upload-validation.far-over preset:upload-validation.bulk
+	preset:server-limits preset:server-limits.stack preset:server-limits.body-limit preset:server-limits.file-limit preset:server-limits.max-files preset:server-limits.format
+	preset:filename-handling preset:filename-handling.format
+	preset:picture-sizes preset:picture-sizes.groups preset:picture-sizes.content preset:picture-sizes.format
+	recipe:extends
+	recipe:with
+	tool:checksum tool:checksum.algorithm tool:checksum.expected tool:checksum.file
+	tool:checksum-check tool:checksum-check.checksum_file
+	tool:checksum-write tool:checksum-write.algorithm tool:checksum-write.folder
+	tool:archive-scan tool:archive-scan.archive tool:archive-scan.unpacked_limit
+	tool:duplicates tool:duplicates.at_least tool:duplicates.folders tool:duplicates.hidden tool:duplicates.kind
+	tool:photo-fit tool:photo-fit.dimensions tool:photo-fit.limit tool:photo-fit.longest_side tool:photo-fit.photos tool:photo-fit.save_as
+	tool:api-requests tool:api-requests.accept tool:api-requests.auth tool:api-requests.field tool:api-requests.manifest tool:api-requests.method tool:api-requests.output tool:api-requests.reject tool:api-requests.target tool:api-requests.url
+	tool:api-judge tool:api-judge.accept tool:api-judge.manifest tool:api-judge.reject tool:api-judge.results
+`)
 
 // notYetReachable is everything the engine can do that the window cannot.
 //
@@ -669,6 +619,24 @@ func TestEveryEngineCapabilityIsClassifiedForBothSurfaces(t *testing.T) {
 	t.Logf("D1 parity: %d of %d capabilities reachable from the window, %d wait for their screen, %d still to go",
 		len(reachableFromTheWindow), len(all), len(waitingForTheirScreen), len(notYetReachable))
 }
+
+// TestNoVersionIsReleasedWithoutAScreen is red on a tag while something the window of the
+// last release could do waits for its screen. The release workflow runs every guard before
+// it builds anything, so a tag put here by mistake makes no release.
+//
+// The canary is a tag with one thing waiting, and a branch with the same.
+func TestNoVersionIsReleasedWithoutAScreen(t *testing.T) {
+	if one := []string{"preset:x"}; !heldBack("tag", one) || heldBack("branch", one) || heldBack("tag", nil) {
+		t.Fatal("a tag with a screen missing passes, or a branch does not, so this cannot tell")
+	}
+	if heldBack(os.Getenv("GITHUB_REF_TYPE"), waitingForTheirScreen) {
+		t.Errorf("this is a version, and the window still cannot do what the last one could:\n  %s",
+			strings.Join(waitingForTheirScreen, "\n  "))
+	}
+}
+
+// heldBack is whether a build from a branch or a tag, as GitHub names them, has to wait.
+func heldBack(from string, waiting []string) bool { return from == "tag" && len(waiting) > 0 }
 
 func plural(n int) string {
 	if n == 1 {

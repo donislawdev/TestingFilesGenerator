@@ -23,8 +23,8 @@ import (
 // It asks the compiler rather than reading imports, for the same reason the
 // registration guard beside it does: what ends up in the binary is decided by
 // build constraints, and a test that imports the code sees its own build
-// instead. That guard's helper is reused here, C support and all, since with
-// CGO off the window binary lists as the stub that has no window.
+// instead. That guard's helper is reused here, so both binaries are asked the
+// way they are released.
 func TestThePackagesOnlyTestsUseStayOutOfBothBinaries(t *testing.T) {
 	testOnly := []string{
 		"github.com/donislawdev/TestingFilesGenerator/internal/oracle",

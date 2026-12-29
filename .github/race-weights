@@ -45,6 +45,10 @@
 # The rest that the logs of six runs of 2026-12-21 and 22 show at 10 s or more
 # came the same day, scaled the same way (tools/race-unlisted.py).
 #
+# The guards of the window drawn with FluidUI came on 2026-12-29, as the run on
+# main after #323 measured them on an Intel Xeon 8370C, whose times stand above
+# without scaling.
+#
 # A test that is not here and takes 60 s or more fails its part with the line
 # to add. A test that is here and no longer exists fails every part.
 unlisted 0.58
@@ -66,8 +70,11 @@ unlisted 0.58
 82.3 TestTheCommandReferenceIsReadFromTheHelp
 82.3 TestTheReferenceDescribesEveryKeyFieldAndRecipe
 80.9 TestAServerBodyNearAGapInItsFormatBuildsOrIsRefused
+79.8 TestEverySettingFitsTheWindow
+73.7 TestTheCatalogueOpensInEveryTheme
 73.5 TestAFileTooSmallForItsPicturesIsRefusedBeforeAnyIsMade
 68.2 TestADeclaredDefaultIsTheOneTheFormatUses
+66.7 TestAnyUseOfTheWindowKeepsItWorking
 65.9 TestNoGeneratorHoldsTheWholeFileInMemory
 65.6 TestADamagedFileIsExactlyTheSizeAskedFor
 64.6 TestNoTrackedFileCarriesPrivateContent
@@ -105,7 +112,9 @@ unlisted 0.58
 19.8 TestTheArchiveScanHoldsNoMoreOfANameThanTheName
 19.3 TestTheCommandLineCarriesOnlyTheEmbeddedBytesMarkedForIt
 18.1 TestEjectingAPresetGivesTheBytesItAlwaysGave
+17.8 TestClosingWhileFilesAreMadeAsksFirst
 17.0 TestTheSmallestDamagedFileIsTakenAndOneByteLessIsNot
+17.0 TestAButtonHeldWhileFilesAreMadeStillWorks
 16.9 TestEveryFormatSurvivesItsReferenceTool
 16.2 TestAWindowWithNoDesktopSaysWhatItNeeds
 15.4 TestAvifStillFitsWhenTheQualityIsNotTheOneTheCeilingsWereMeasuredAt
@@ -114,9 +123,12 @@ unlisted 0.58
 14.9 TestAnAVIFOrAJPEGXLLaidOutForACutComesToEverySizeAndReads
 14.6 TestTheLicenceCommandListsWhatTheBinaryLinks
 14.1 TestEveryFormatMakesEverySizeAboveItsGap
+14.1 TestClosingIsAskedAboutOnce
+12.3 TestTheNextFilesAreNotTakenForTheOnesThatAreMade
 12.2 TestTheMemoryFlagReachesThePlanOnEveryCommandThatPlans
 12.1 TestTheManifestOfARunPastTheOldCeilingIsVerifiedAndCleanedUp
 12.0 TestTheUploadSetSendsFourFilesUnderNamesThatLeaveTheDirectory
 12.0 TestAPDFLaidOutForACutComesToEverySizeAndItsOffsetsLand
 11.2 TestTheCommandLineHoldsTheWholeRunToItsMemorySetting
+10.7 TestTheListBeforeARunNamesTheFilesItWrites
 10.1 TestTheWindowSaysNoWordOfTheRecipe

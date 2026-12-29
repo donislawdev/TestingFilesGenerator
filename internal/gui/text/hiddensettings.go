@@ -3,7 +3,8 @@ package text
 import "strings"
 
 // The line where settings that change nothing now would stand on a form: what
-// they are and the change that brings them back. Apart from screens.go, which stood at the longest a file here may be.
+// they are and the change that brings them back. Apart from screens.go, which
+// stood at the longest a file here may be.
 
 // HiddenSettingsAvailableWhen is the quiet line where settings that change
 // nothing now would stand: the change that brings them back, then their names

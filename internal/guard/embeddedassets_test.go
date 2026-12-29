@@ -45,13 +45,12 @@ func TestEveryFileEmbeddedFromSomebodyElseIsAccountedFor(t *testing.T) {
 		}
 	}
 
-	// The window's library embeds more than a hundred files, so a run that finds a handful found
-	// a shell with cgo switched off rather than a tree with nothing in it.
-	// Without this the guard would pass by seeing nothing, which is the failure
-	// it is here to prevent.
+	// The window's library embeds more than a hundred files, so a run that finds a
+	// handful did not see the window. Without this the guard would pass by seeing
+	// nothing, which is the failure it is here to prevent.
 	if total < 50 {
 		t.Fatalf("only %d embedded file(s) were found across both binaries and three systems, "+
-			"which is too few to be the real set - check that cgo is enabled in this shell", total)
+			"which is too few to be the real set - check that the window is asked about with the tags in .github/build-tags", total)
 	}
 
 	var stale []string

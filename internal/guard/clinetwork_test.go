@@ -85,13 +85,14 @@ func TestTheCommandLineBinaryCannotReachTheNetwork(t *testing.T) {
 // The imports of the library it is drawn with are outside our control and that is
 // written down.
 // Ours are not, so this asks the narrower question the scan beside it cannot:
-// no file we wrote under internal/gui imports a network package, whatever that
+// no file we wrote for the window, under internal/gui or in the part of it that draws
+// nothing (internal/front), imports a network package, whatever that
 // library does.
 func TestOurOwnWindowCodeDoesNotReachTheNetwork(t *testing.T) {
 	pkgs := packages(t)
 	checked := 0
 	for _, p := range pkgs {
-		if !strings.HasPrefix(p.rel, "internal/gui") && p.rel != "cmd/tfg-gui" {
+		if !strings.HasPrefix(p.rel, "internal/gui") && !strings.HasPrefix(p.rel, "internal/front") && p.rel != "cmd/tfg-gui" {
 			continue
 		}
 		checked++

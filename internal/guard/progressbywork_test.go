@@ -52,7 +52,7 @@ func TestTheBarAndTheTimeLeftComeFromTheWorkOnBothSurfaces(t *testing.T) {
 	}
 
 	shown, percents, lefts := 0, 0, 0
-	for _, dir := range []string{"internal/cli", "internal/gui"} {
+	for _, dir := range []string{"internal/cli", "internal/front", "internal/gui"} {
 		walkGo(t, filepath.Join(repoRoot(t), dir), func(path string, file *ast.File) {
 			counted := map[ast.Node]bool{}
 			ast.Inspect(file, func(n ast.Node) bool {
@@ -92,10 +92,10 @@ func TestTheBarAndTheTimeLeftComeFromTheWorkOnBothSurfaces(t *testing.T) {
 			})
 		})
 	}
-	// Asserted, not assumed: both lines show their bytes, all three places
-	// that draw a percentage ask Progress for it, and both estimates come
+	// Asserted, not assumed: both lines show their bytes, both places that
+	// need a percentage ask Progress for it, and both estimates come
 	// from Left. A scan that found none of it would pass about nothing.
-	if shown < 4 || percents < 3 || lefts < 2 {
+	if shown < 4 || percents < 2 || lefts < 2 {
 		t.Fatalf("the surfaces show %d sizes from a report, ask %d times for a percentage and %d times for the time left - the scan did not reach the bars it is about", shown, percents, lefts)
 	}
 }

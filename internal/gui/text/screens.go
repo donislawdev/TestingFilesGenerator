@@ -151,7 +151,7 @@ func SectionLicence() string       { return say("SectionLicence", "Licence") }
 func SectionSource() string        { return say("SectionSource", "Source code") }
 func SectionSupport() string       { return say("SectionSupport", "Support") }
 
-// The three headings over what this binary carries that somebody else wrote.
+// The two headings over what this binary carries that somebody else wrote.
 //
 // They are two rather than one because the difference matters to whoever is
 // reading: a library and a font are not the same kind of thing, they arrive

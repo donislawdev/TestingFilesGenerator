@@ -311,7 +311,7 @@ func (p *Slot) waitForFinger() {
 		return
 	}
 	finger.waits[p] = true
-	time.AfterFunc(longPress, func() { p.on.Post(p.late) })
+	time.AfterFunc(longPress-time.Since(finger.since), func() { p.on.Post(p.late) })
 }
 
 // late builds a part that has waited for a finger as long as it may.

@@ -64,6 +64,31 @@ func TestTheWindowOffersTheHomeDirectoryWhenStartedWhereItShouldNotWrite(t *test
 	}
 }
 
+// TestTheFolderOfferedAtStartIsAskedOfThisSystem calls what the window calls, with this
+// process standing where a window can be started: in the folder of its own program, in
+// the root of a disk, and anywhere else. The guard above hands the rule its three folders
+// itself, so it stays green when the window asks the system for the wrong ones.
+func TestTheFolderOfferedAtStartIsAskedOfThisSystem(t *testing.T) {
+	home, elsewhere := t.TempDir(), t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	program, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	atHome := filepath.Join(home, state.OutputFolderName)
+	for _, c := range []struct{ what, working, want string }{
+		{"in the folder of its own program", filepath.Dir(program), atHome},
+		{"in the root of a disk", rootOf(home), atHome},
+		{"anywhere else", elsewhere, filepath.Join(elsewhere, state.OutputFolderName)},
+	} {
+		t.Chdir(c.working)
+		if got := state.StartingDirectory(); got != c.want {
+			t.Errorf("started %s the window offers %s and not %s", c.what, got, c.want)
+		}
+	}
+}
+
 // A folder the old offer left in the remembered settings is not offered again.
 //
 // Closing the window writes down whatever the box held, chosen or not, so a

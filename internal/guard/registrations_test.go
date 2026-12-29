@@ -32,10 +32,7 @@ import (
 func TestBothBinariesCarryTheFormatRegistrations(t *testing.T) {
 	const registrations = "github.com/donislawdev/TestingFilesGenerator/internal/format/all"
 
-	// Relative to this package, because that is where the test runs from. And
-	// the window is asked about with C support on, because that is the build
-	// that has a window in it - with CGO off the binary is the stub that says
-	// so, links neither the screens nor the formats, and is right not to.
+	// Relative to this package, because that is where the test runs from.
 	for _, target := range []string{"../../cmd/tfg", "../../cmd/tfg-gui"} {
 		linked := linkedAsReleased(t, target)
 

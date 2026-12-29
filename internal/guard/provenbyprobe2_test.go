@@ -433,4 +433,10 @@ var probedPart2 = map[string]string{
 	"TestAFlagAPresetReadsStandsInWithTheValueItDeclares": "its own canary - another value of the flag, which has to make another set.",
 
 	"TestThePagesOfPresetsShowAValueToTypeAsAValue": "its own canary - a value shown as plain words and a backtick left on the page.",
+
+	"TestEveryBoxChangesWhatIsMade": "its own canary - a value put at an address no box has must be seen as lost, and the same set made twice must come out the same.",
+
+	"TestTheFolderOfferedAtStartIsAskedOfThisSystem": "its own canary - the third start, from a folder of nobody's, must offer another folder than the first two.",
+
+	"TestNoVersionIsReleasedWithoutAScreen": "its own canary - a tag with one thing waiting is held back, a branch with the same and a tag with nothing are not - and run on 2026-12-29 with GITHUB_REF_TYPE=tag: red, with the list.",
 }
