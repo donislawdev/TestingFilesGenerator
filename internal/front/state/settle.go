@@ -208,17 +208,19 @@ func hasEnding(name string) bool {
 
 func (p *Part) ending() string { return p.descriptor().ExtensionFor(p.properties()) }
 
-// firstName is what the first file will be called.
-func (p *Part) firstName() string {
-	name := p.nameTemplate()
+// firstName is what the first file will be called, in a run whose names carry that
+// number.
+func (p *Part) firstName(number int) string {
+	name, batch := p.nameTemplate(), p.ID
 	switch {
 	case name != "":
+		batch = ""
 	case p.Value(KeyWay) == WayLimit:
 		name = p.ID + "_under_1b" + p.ending()
 	default:
 		name = p.ID + "_" + indexToken + p.ending()
 	}
-	return strings.ReplaceAll(name, indexToken, "0001")
+	return engine.NumberedName(strings.ReplaceAll(name, indexToken, "0001"), batch, p.ending(), number)
 }
 
 // ---- a part made into another format

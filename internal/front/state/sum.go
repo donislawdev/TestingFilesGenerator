@@ -138,6 +138,14 @@ func (s *Sum) lower(to certainty) {
 // the run is refused for exactly this, and that refusal has the four parts a
 // message here would not have room for.
 func (s Sum) Total() string {
+	if s.certainty == stated || s.certainty == drawn && s.Least == s.Most {
+		return text.SizeAndBytes(text.HumanBytes(s.Least), core.ExactBytes(s.Least))
+	}
+	return s.Rounded()
+}
+
+// Rounded is the total without the exact bytes, for a place too narrow for both.
+func (s Sum) Rounded() string {
 	switch s.certainty {
 	case fromContents:
 		return text.SizeFromContents()
@@ -150,9 +158,9 @@ func (s Sum) Total() string {
 			return text.SizeBetween(text.HumanBytes(s.Least), text.HumanBytes(s.Most))
 		}
 	case stated:
-		// Every size is on the form, so the exact total below is the answer.
+		// Every size is on the form, so the total below is the answer.
 	}
-	return text.SizeAndBytes(text.HumanBytes(s.Least), core.ExactBytes(s.Least))
+	return text.HumanBytes(s.Least)
 }
 
 // Exactly is the summary of a plan: the sizes are drawn by now, so the two

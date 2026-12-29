@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	ui "github.com/wailsapp/wails/v3/pkg/fluidui"
@@ -314,18 +315,62 @@ func TestFilesAreMadeSeenAndDeleted(t *testing.T) {
 		t.Fatalf("Open folder opened %v", w.desk.shown)
 	}
 	w.does(w.Press(words.SeeResults))
-	w.sees(words.DeleteFiles, true)
-	w.does(w.Press(words.DeleteFiles))
+	w.sees(words.DeleteFiles(3), true)
+	w.does(w.Press(words.DeleteFiles(3)))
 	w.sees(words.DeleteAsk(3), true)
 	w.does(w.Key(ui.KeyEscape, false))
 	if made := filesIn(t, folder); len(made) != 3 {
 		t.Fatalf("Escape on the question left %v", made)
 	}
-	w.does(w.Press(words.DeleteFiles))
+	w.does(w.Press(words.DeleteFiles(3)))
 	w.does(w.Press(words.DeleteYes(3)))
 	w.sees(words.NoFilesBody, true)
 	if left, err := os.ReadDir(folder); len(left) > 0 {
 		t.Fatalf("%v stayed after the question was answered with yes (%v)", left, err)
+	}
+}
+
+// TestTheNextFilesAreNotTakenForTheOnesThatAreMade makes files and looks at the list
+// beside the form. It is of the next run then, whose names carry a number, and a
+// person has to be told so, in the list and beside the box of names.
+func TestTheNextFilesAreNotTakenForTheOnesThatAreMade(t *testing.T) {
+	folder := t.TempDir()
+	synctest.Test(t, func(t *testing.T) {
+		w := newVisit(t, folder, size{1360, 860, 1})
+		w.makesTwo()
+		w.sees(words.NextRun(2), true)
+		w.sees(words.FirstName("txt-2_0001.txt"), true)
+		if w.Sees(words.WillGet(2)) {
+			t.Error("the list still says what you will get, and the bar says that it is made")
+		}
+		// Two presses so close together would be one.
+		time.Sleep(time.Second)
+		w.does(w.Press("make"))
+		w.sees(words.FirstName("txt-3_0001.txt"), true)
+		if made := filesIn(t, folder); !slices.Contains(made, "txt-2_0001.txt") {
+			t.Errorf("the folder holds %v, and the name beside the box was txt-2_0001.txt", made)
+		}
+		w.does(w.Type(howMany, "3"))
+		w.sees(words.WillGet(3), true)
+	})
+}
+
+// TestTheDetailsOfAFileCanBeReadToTheirEnd opens the details of a file in the
+// smallest window with large letters, and presses the last button in them. They are
+// taller than the room there is, and once their end could not be reached
+// (2026-12-29).
+func TestTheDetailsOfAFileCanBeReadToTheirEnd(t *testing.T) {
+	w := newVisit(t, t.TempDir(), size{1080, 640, 1.5})
+	w.makesTwo()
+	w.does(w.Press(words.SeeResults))
+	w.does(w.Press("txt_0002.txt"))
+	if w.Sees(words.CopyPath) {
+		t.Fatal("the details end inside the window, so there is nothing to roll")
+	}
+	w.does(w.Reach("scroll-file", words.CopyPath))
+	w.does(w.Press(words.CopyPath))
+	if len(w.desk.copied) != 1 || filepath.Base(w.desk.copied[0]) != "txt_0002.txt" {
+		t.Errorf("the last button of the details copied %v", w.desk.copied)
 	}
 }
 
@@ -433,8 +478,8 @@ func TestDeletingIsNotCalledCreating(t *testing.T) {
 	w.does(w.Press("make"))
 	w.sees(words.SeeResults, true)
 	w.does(w.Press(words.SeeResults))
-	w.sees(words.DeleteFiles, true)
-	w.does(w.Press(words.DeleteFiles))
+	w.sees(words.DeleteFiles(3000), true)
+	w.does(w.Press(words.DeleteFiles(3000)))
 	w.does(w.Press(words.DeleteYes(3000)))
 	if !w.desk.busy {
 		t.Skip("3000 files were gone before anything could be looked at")
@@ -442,7 +487,7 @@ func TestDeletingIsNotCalledCreating(t *testing.T) {
 	if !w.Sees(words.CheckingFiles) && !w.Sees("Deleting file ") {
 		t.Errorf("nothing says that files are being deleted. There is: %s", strings.Join(w.names(), " | "))
 	}
-	if again, err := w.Find(words.DeleteFiles, ui.AccessibilityButton); err != nil || !again.Off {
+	if again, err := w.Find(words.DeleteFiles(3000), ui.AccessibilityButton); err != nil || !again.Off {
 		t.Errorf("the files can be deleted while they are being deleted (%v)", err)
 	}
 	w.app.AskToClose()

@@ -69,11 +69,17 @@ func (o *outlook) ask() {
 		if err == nil {
 			look, err = set.Look(ctx)
 		}
-		return func() {
-			o.look, o.known, o.refused = look, err == nil, err
-			o.c.judged(err)
-		}
+		return func() { o.answered(look, err) }
 	})
+}
+
+// answered takes the files in, or why there are none.
+func (o *outlook) answered(look state.Look, refused error) {
+	o.look, o.known, o.refused = look, refused == nil, refused
+	if o.known {
+		o.c.set.Number = look.Number
+	}
+	o.c.judged(refused)
 }
 
 // files is how many the set makes.
@@ -89,7 +95,7 @@ func (o *outlook) element() kit.Element {
 		return kit.SideCard(kit.Title(words.YouWillGet), kit.Hint(words.WillGetWait))
 	}
 	rows := o.rows()
-	parts := []kit.Element{kit.Title(words.WillGet(o.look.Sum.Files))}
+	parts := []kit.Element{kit.Title(o.title())}
 	if o.look.Number > 1 {
 		parts = append(parts, kit.Hint(words.FolderUsed))
 	}
@@ -97,6 +103,15 @@ func (o *outlook) element() kit.Element {
 		kit.Items(listGet, kit.Files, len(rows), 0, func(i int) kit.Item { return rows[i] }, nil),
 		kit.Line(),
 		o.answer())...)
+}
+
+// title is what the list is of. While the bar speaks of files that are made, the
+// list is of the ones that would come next.
+func (o *outlook) title() string {
+	if o.c.bar.last != nil {
+		return words.NextRun(o.look.Sum.Files)
+	}
+	return words.WillGet(o.look.Sum.Files)
 }
 
 // rows is the first files of every part, and under them how many more there are
@@ -124,32 +139,58 @@ func (o *outlook) rows() []kit.Item {
 	return out
 }
 
-// answer is what a system should do with the files, in one line.
+// answer is what a system should do with the files: in one line, or in numbers when
+// it is not the same for all of them.
 func (o *outlook) answer() kit.Element {
 	says, help := o.expected()
-	line := kit.Hint(says)
+	why := kit.Question(words.ExpectedTitle, help)
 	if says == words.AllAccepted {
-		line = kit.Good(says)
+		return kit.Beside(kit.GapS, kit.Good(says).Grow(), why)
 	}
-	return kit.Beside(kit.GapS, line.Grow(), kit.Question(words.ExpectedTitle, help))
+	files := o.answers()
+	if len(files) == 1 {
+		return kit.Beside(kit.GapS, kit.Hint(says).Grow(), why)
+	}
+	var marks []kit.Mark
+	for _, one := range []struct {
+		answer string
+		says   func(int64) string
+		tone   kit.Tone
+	}{
+		{manifest.OutcomeAccept, words.ShouldAccept, kit.Fine},
+		{manifest.OutcomeReject, words.ShouldReject, kit.Bad},
+		{manifest.OutcomeUnspecified, words.RulesDecide, kit.Careful},
+	} {
+		if n := files[one.answer]; n > 0 {
+			marks = append(marks, kit.Mark{Says: one.says(n), Tone: one.tone})
+		}
+	}
+	return kit.Beside(kit.GapS, kit.Answers(marks...).Grow(), why)
+}
+
+// answers is how many files of the set have each of the three answers.
+func (o *outlook) answers() map[string]int64 {
+	out := map[string]int64{}
+	for outcome, files := range o.look.Outcomes() {
+		out[results.Answer(outcome)] += files
+	}
+	return out
 }
 
 func (o *outlook) expected() (says, help string) {
-	seen := map[string]bool{}
-	for _, f := range o.look.Rows {
-		seen[results.Answer(f.Outcome)] = true
-	}
+	files := o.answers()
+	reject, decide := files[manifest.OutcomeReject], files[manifest.OutcomeUnspecified]
 	switch {
-	case len(seen) == 1 && seen[manifest.OutcomeAccept]:
+	case reject == 0 && decide == 0:
 		return words.AllAccepted, words.ExpectedAccepted
-	case len(seen) == 1 && seen[manifest.OutcomeReject]:
+	case len(files) == 1 && reject > 0:
 		return words.AllRejected, words.ExpectedOther
-	case seen[manifest.OutcomeReject]:
-		return words.Mixed, words.ExpectedOther
-	case seen[manifest.OutcomeAccept]:
-		return words.SomeDecide, words.ExpectedOther
+	case len(files) == 1:
+		return words.Decides, words.ExpectedOther
+	case reject > 0:
+		return words.SomeRejected(reject), words.ExpectedOther
 	}
-	return words.Decides, words.ExpectedOther
+	return words.RulesDecide(decide), words.ExpectedOther
 }
 
 // ---- in place of the form
@@ -180,7 +221,7 @@ func (o *outlook) table() kit.Element {
 		says = words.InTurn(says, words.FolderUsed)
 	}
 	return kit.Workbench(kit.AboveBar(
-		kit.Heading(words.WillGet(o.look.Sum.Files), says, back),
+		kit.Heading(o.title(), says, back),
 		kit.Table(listListed, columns(), len(o.look.Rows), o.row, nil),
 	), bar)
 }

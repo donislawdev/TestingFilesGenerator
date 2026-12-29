@@ -205,7 +205,7 @@ func (m Mark) draw(r *ui.Renderer, x, y float64, under ink) {
 
 // Element is the mark on a card.
 func (m Mark) Element() Element {
-	return Element{paint(100, down(24), func(r *ui.Renderer, b ui.Rect) { m.draw(r, b.X, b.Y, th.card) }).Fluid()}
+	return Element{paint(100, down(24), func(r *ui.Renderer, b ui.Rect) { m.draw(r, b.X, b.Y, th.card) }).AccessibleName(m.Says).Fluid()}
 }
 
 // opens says that a row opens something.

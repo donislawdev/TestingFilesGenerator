@@ -56,11 +56,16 @@ func (b *bar) element() kit.Element {
 func (b *bar) ready() kit.Element {
 	c := b.c
 	sum := state.SumOf(c.outlook.settled.Targets)
-	what := words.Files(sum.Files)
-	if total := sum.Total(); total != "" {
+	what, total := words.Files(sum.Files), sum.Total()
+	listed := c.app.on.Room() >= kit.Usual || c.view == listing
+	if !listed {
+		// The bar of a small window holds the answer too, which the list says in
+		// a larger one.
+		total = sum.Rounded()
+	}
+	if total != "" {
 		what += ", " + total
 	}
-	listed := c.app.on.Room() >= kit.Usual || c.view == listing
 	if !listed && c.outlook.known {
 		says, _ := c.outlook.expected()
 		what += ", " + words.InSentence(says)

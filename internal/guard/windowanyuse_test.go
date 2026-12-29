@@ -67,7 +67,7 @@ func TestAnyUseOfTheWindowKeepsItWorking(t *testing.T) {
 		maps.Copy(seen, names)
 	}
 	for _, name := range []string{words.GalleryTitle, words.AddingTitle, words.SetHeading, words.YouWillGet, words.ShowIt, words.WholeTitle,
-		words.PartRemove, words.Undo, words.BackToForm, words.DeleteFiles, words.SeeResults} {
+		words.PartRemove, words.Undo, words.BackToForm, words.DeleteFiles(2), words.SeeResults} {
 		if !seen[name] {
 			t.Errorf("none of the %d ways through the window sees %q", walks, name)
 		}

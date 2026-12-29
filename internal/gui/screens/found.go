@@ -264,13 +264,13 @@ func counts(run *results.Run) []kit.Option {
 
 // ---- deleting
 
-// deletes is the button that takes the files of a run away. It is quiet, stands
-// apart from the others, and asks first.
+// deletes is the button that takes the files of a run away. It stands apart from
+// the others, and asks first.
 func (f *found) deletes(run *results.Run) kit.Element {
 	if run.Manifest == "" || run.Made == 0 {
 		return kit.Space()
 	}
-	return kit.Button(kit.Press{Word: words.DeleteFiles, Rank: kit.Seldom, Tip: words.TipDelete, Do: func() {
+	return kit.Button(kit.Press{Word: words.DeleteFiles(run.Made), Tip: words.TipDelete, Do: func() {
 		f.app.on.Ask(kit.Ask{Title: words.DeleteAsk(run.Made), Body: words.DeleteBody,
 			About: []kit.Element{kit.Fact(words.DetailFolder, core.Shown(run.Folder))},
 			Yes:   words.DeleteYes(run.Made), No: words.Cancel, Deletes: true, Do: func() {

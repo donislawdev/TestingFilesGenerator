@@ -445,4 +445,12 @@ var probedPart2 = map[string]string{
 	"TestAnyUseOfTheWindowKeepsItWorking": "its own canary - a window with one button that falls over, and what the ways have to have seen between them.",
 
 	"TestTheListOfFilesOutlivesItsSet": "with the list read together with the next set, as it was, the program falls over in it (2026-12-29).",
+
+	"TestTheDetailsOfAFileCanBeReadToTheirEnd": "asks first that the last button is out of sight. Before the details could be rolled there was nothing to roll them by (2026-12-29).",
+
+	"TestADamagedPartIsToldFromAWholeOne": "asks first that the two parts read the same before one of them is damaged.",
+
+	"TestEveryFileOfASetIsCountedByItsAnswer": "asks first that the look holds fewer files than the set, so counting its rows gives another number.",
+
+	"TestTheNextFilesAreNotTakenForTheOnesThatAreMade": "the same screen is asked for both headings, before and after the files are made, and the names it gives are looked for on the disk.",
 }

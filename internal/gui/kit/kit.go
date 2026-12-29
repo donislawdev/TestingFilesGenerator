@@ -91,6 +91,15 @@ func Good(s string) Element {
 	return Element{row(GapS, glyph("check", sizeIcon, Fine.ink), say(s, textBody, weightLabel).Color(th.good).Grow(1)).Fluid()}
 }
 
+// Answers is a few marks under each other, on a card.
+func Answers(all ...Mark) Element {
+	parts := make([]ui.Element, len(all))
+	for i, m := range all {
+		parts[i] = m.Element().e
+	}
+	return Element{col(GapXS, parts...).Fluid()}
+}
+
 // Line parts two blocks of one card.
 func Line() Element { return Element{ui.NewSeparator().Fluid()} }
 
@@ -174,6 +183,13 @@ func SideCard(parts ...Element) Element {
 		}
 	}
 	return Element{card(all...).Width(ui.Px(size.side)).NoShrink().MaxHeight(ui.Percent(100)).AlignSelf(ui.AlignStart)}
+}
+
+// Aside is a card on the right that no part of can give way, such as what is known
+// about one file. When it is taller than the window it scrolls, under a name.
+func Aside(name string, parts ...Element) Element {
+	held := scroller(name, col(0, card(bare(parts)...)).Padding(0, lane, 0, 0).Fluid())
+	return Element{col(0, held.Fluid().Grow(1)).Width(ui.Px(size.side+lane)).Margin(0, -lane, 0, 0).Grow(1)}
 }
 
 func givesWay(e ui.Element) bool {

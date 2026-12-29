@@ -43,6 +43,10 @@ const (
 
 	SetHeading   = "Files in this set"
 	WholeHeading = "For the whole set"
+	CardContent  = "Content"
+	ContentSays  = "The same settings and the same seed always make the same files."
+	CardRecord   = "Manifest and folder"
+	RecordSays   = "The manifest is a list saved beside the files. It says what your system should do with each of them, so a test can read it."
 	AddFormat    = "Add another format"
 	PartCopy     = "Copy this part"
 	PartRemove   = "Remove this part"
@@ -82,7 +86,7 @@ func SmallestIs(size string) string { return "from " + size }
 
 const (
 	CardSize   = "Size and number"
-	CardInside = "Files inside"
+	CardInside = "Files you put inside"
 	CardBeside = "Attached files"
 	CardNoOwn  = "This format has no settings of its own."
 
@@ -101,7 +105,6 @@ const (
 
 	GroupExpected     = "Expected result and notes"
 	GroupExpectedNote = "What your system should do with these files, and why"
-	WorkedOut         = "worked out"
 	NotStated         = "not stated"
 	Automatic         = "automatic"
 	FromContents      = "from the files inside"
@@ -112,7 +115,7 @@ const (
 	InsideSize   = "Size of each"
 	InsideAdd    = "Add files"
 	InsideDrop   = "Remove these files"
-	InsideSays   = "Leave the exact size empty and it follows from the files you put in."
+	InsideSays   = "Until you add some, the archive holds what the settings below say. Leave the exact size empty and it follows from the files you put in."
 	BesideSays   = "Each file you create carries these attachments."
 	UsedFolder   = "Add to a used folder"
 )
@@ -192,6 +195,10 @@ func FromTo(least, most string) string { return "from " + least + " to " + most 
 // AroundLimit is a boundary set under the name of a part.
 func AroundLimit(limit string) string { return "around " + limit }
 
+// Damaged is what stands under the name of a part whose files are broken on
+// purpose: how large they are, and that.
+func Damaged(sizes string) string { return sizes + ", damaged" }
+
 // Inside is how many files an archive holds, under the name of a part.
 func Inside(n int64) string { return Files(n) + " inside" }
 
@@ -206,9 +213,7 @@ const (
 	WillGetNot       = "The files show here when every setting is right."
 	AllAccepted      = "All should be accepted"
 	AllRejected      = "All should be rejected"
-	Mixed            = "Some should be rejected"
 	Decides          = "Your rules decide"
-	SomeDecide       = "Some depend on your rules"
 	ExpectedTitle    = "Expected result"
 	ExpectedAccepted = "Your system should accept every one of these files, because none of them is damaged or marked as one to reject. The answer for each file is saved beside the files too, in a list called the manifest, and your test can read it from there."
 	ExpectedOther    = "The answer for each file is saved beside the files, in a list called the manifest, and your test can read it from there. In Results you see it for every file, with the reason."
@@ -286,7 +291,10 @@ func PreviewBody(shown, files int64) string {
 }
 
 // CreateNext is the button that puts one more run behind the one that is going.
-func CreateNext(files int64) string { return "Then create " + Files(files) }
+func CreateNext(files int64) string { return "Queue " + Files(files) }
+
+// SomeRejected is how many files of a mixed set should not get in.
+func SomeRejected(files int64) string { return Grouped(files) + " should be rejected" }
 
 // WaitingToo is how many runs wait for the one that is going.
 func WaitingToo(n int64) string {
@@ -340,6 +348,10 @@ func InTurn(a, b string) string { return Ended(a) + " " + b }
 // WillGet is the heading of the list on the right.
 func WillGet(files int64) string { return "You will get " + Files(files) }
 
+// NextRun is that heading once the files are made. The names under it are not the
+// ones on the disk then.
+func NextRun(files int64) string { return "Next run: " + Files(files) }
+
 // MoreLike is the last row of a list that shows only the first files of a part.
 func MoreLike(n int64, format string) string {
 	if n == 1 {
@@ -380,7 +392,6 @@ const (
 	NoFilesBody  = "The files you create show here, with what your system should do with each of them."
 	ChooseFormat = "Choose a format"
 	OpenFolder   = "Open folder"
-	DeleteFiles  = "Delete these files..."
 	TipDelete    = "Deletes only the files this run created. You confirm it first."
 	Cancel       = "Cancel"
 
@@ -443,6 +454,16 @@ func Clock(at time.Time) string { return at.Format("15:04") }
 
 // RunAt is one run in the list of runs of this session.
 func RunAt(title, at string) string { return title + ", " + at }
+
+// DeleteFiles is the button that leads to that question. The number is of the whole
+// run, also while the table shows a part of it, and it is of nothing else that lies
+// in the folder.
+func DeleteFiles(files int64) string {
+	if files == 1 {
+		return "Delete the created file..."
+	}
+	return "Delete the " + Grouped(files) + " created files..."
+}
 
 // DeleteAsk is the question before the files of a run are deleted.
 func DeleteAsk(files int64) string { return "Delete " + Files(files) + "?" }

@@ -52,6 +52,7 @@ func (l *files) pressed(outcome string) {
 
 const (
 	listFiles    = "files"
+	scrollFile   = "file"
 	columnShould = 2
 )
 
@@ -107,6 +108,7 @@ func markOf(outcome string) kit.Mark {
 
 func (l *files) pick(i int) {
 	l.picked = i
+	kit.ToTop(scrollFile)
 	if !l.showsDetails() {
 		l.details = true
 		l.f.app.again()
@@ -120,7 +122,7 @@ func (l *files) pick(i int) {
 func (l *files) oneFile() kit.Element {
 	run := l.f.run()
 	if run == nil || l.picked >= len(l.shows) {
-		return kit.SideCard(kit.Hint(words.NoFileHere))
+		return kit.Aside(scrollFile, kit.Hint(words.NoFileHere))
 	}
 	at := int(l.shows[l.picked])
 	r, path := run.Row(at), run.Path(at)
@@ -145,9 +147,9 @@ func (l *files) oneFile() kit.Element {
 		parts = append(parts, kit.Fact(words.DetailPurpose, r.Of.Purpose))
 	}
 	if why := run.NotMade(at); why != "" {
-		return kit.SideCard(append(parts, kit.Fact(words.WhyNotMade, why))...)
+		return kit.Aside(scrollFile, append(parts, kit.Fact(words.WhyNotMade, why))...)
 	}
-	return kit.SideCard(append(parts,
+	return kit.Aside(scrollFile, append(parts,
 		kit.Fact(words.DetailSize, text.SizeAndBytes(text.HumanBytes(r.Bytes), core.ExactBytes(r.Bytes))),
 		kit.Fact(words.DetailFolder, core.Shown(filepath.Dir(path))),
 		kit.Row(kit.GapS,

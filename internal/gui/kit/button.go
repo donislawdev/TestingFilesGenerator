@@ -155,11 +155,18 @@ func PictureButton(picture string, p Press) Element {
 	return Element{withTip(ui.HoverTop, e, p.Tip, p.Keys)}
 }
 
-// Path is a folder or a file in a sentence. A long one is cut, and its tooltip
-// holds the whole of it.
+// Path is a folder or a file in a sentence. A long one is cut before its last name,
+// which is the one a person knows it by, and its tooltip holds the whole of it.
 func Path(says, whole string) Element {
-	return Element{withTip(ui.HoverTop, hint(says).Truncate(), whole, "")}
+	last := strings.LastIndexFunc(says, func(r rune) bool { return r == '/' || r == '\\' })
+	if last < 0 || len(says)-last > longName {
+		return Element{withTip(ui.HoverTop, hint(says).Truncate(), whole, "")}
+	}
+	return Element{withTip(ui.HoverTop, row(0, hint(says[:last]).Truncate(), hint(says[last:]).NoShrink()), whole, "")}
 }
+
+// longName is a last name that would leave no room for anything before it.
+const longName = 40
 
 // ---- choices
 
