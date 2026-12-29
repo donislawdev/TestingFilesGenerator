@@ -6,7 +6,7 @@ const (
 	PlaceHelp = "Help"
 	TipHelp   = "Explains the screen you are on, the words on it and the keys."
 	HelpTitle = "Help"
-	HelpBody  = "Choose a topic, or press F1 on any screen to read about that screen. All of it works without the internet."
+	HelpBody  = "Choose a topic, or press F1 on any screen to read about that screen. The topics here work without the internet."
 	ReadMore  = "Read more in the browser"
 
 	BuiltTitle  = "What this program is built from"
@@ -24,6 +24,7 @@ const (
 	KeyHelp     = "F1"
 	KeyLarger   = "Ctrl+Plus"
 	KeySmaller  = "Ctrl+-"
+	SaysSmaller = "Ctrl+Minus"
 	KeyUsual    = "Ctrl+0"
 	KeyFavorite = "Ctrl+D"
 )

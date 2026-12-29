@@ -62,9 +62,9 @@ func (d *Removal) remove(ctx context.Context, memory core.Memory, say func(jobs.
 	if err != nil {
 		return err
 	}
-	outcomes, err := audit.RemoveTelling(ctx, d.Run.Folder, found, false, func(done int) {
+	outcomes, err := audit.Removal{Dir: d.Run.Folder, Told: func(done int) {
 		say(jobs.Progress{Checked: all, Removed: done, ToRemove: all})
-	})
+	}}.Remove(ctx, found)
 	for _, o := range outcomes {
 		d.gone = append(d.gone, !o.Blocked)
 		switch {

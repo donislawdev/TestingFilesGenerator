@@ -187,12 +187,29 @@ type Outcome struct {
 // was removed stays removed, and the caller reports both halves - there is no
 // undo, so the report is the only record.
 func Remove(ctx context.Context, dir string, cands []Candidate, force bool) ([]Outcome, error) {
-	return RemoveTelling(ctx, dir, cands, force, func(int) { /* nobody watches */ })
+	return Removal{Dir: dir, Force: force}.Remove(ctx, cands)
 }
 
-// RemoveTelling is Remove for somebody who watches. told hears before each file
-// how many are over with.
-func RemoveTelling(ctx context.Context, dir string, cands []Candidate, force bool, told func(done int)) ([]Outcome, error) {
+// Removal is how a list of files that were looked at is deleted.
+type Removal struct {
+	Dir string
+	// Force takes a changed file as well.
+	Force bool
+	// Together stops at the first file that stays. It is for files that are worth
+	// deleting only when all of them go.
+	Together bool
+	// Told hears before each file how many are over with. It may be nil.
+	Told func(done int)
+}
+
+// removing is one pass over the files, and what it has learned of the folder.
+type removing struct {
+	boundary core.Boundary
+	stored   storedNames
+	force    bool
+}
+
+func (r Removal) begin() removing {
 	// This pass works the boundary out for itself rather than taking Inspect's,
 	// which is the same rule as the one below: the two passes are separated by
 	// however long somebody spends reading the preview, and nothing learned
@@ -208,74 +225,117 @@ func RemoveTelling(ctx context.Context, dir string, cands []Candidate, force boo
 	// through the new link and found them agreeing, so it reported "inside" too.
 	// Redirections above the boundary are the caller's own, as the comment on
 	// crossesUnresolvedLink says.
-	boundary := core.NewBoundary(dir)
-	stored := storedNames{dirs: map[string]map[string]string{}}
+	return removing{boundary: core.NewBoundary(r.Dir), stored: storedNames{dirs: map[string]storedDir{}}, force: r.Force}
+}
 
+// Stays is the first of the files that would not be deleted now. It asks all that
+// Remove asks and deletes nothing, for somebody who wants every file gone or none.
+func (r Removal) Stays(ctx context.Context, cands []Candidate) (first Outcome, stays bool, err error) {
+	pass := r.begin()
+	for _, c := range cands {
+		if err := ctx.Err(); err != nil {
+			return Outcome{}, false, err
+		}
+		_, left, err := pass.ask(c)
+		if err != nil {
+			return Outcome{}, false, err
+		}
+		if left != nil && left.Blocked {
+			return *left, true, nil
+		}
+	}
+	return Outcome{}, false, nil
+}
+
+// Remove deletes the files that may be deleted, in their order, and says what
+// became of each - see the function of the same name.
+func (r Removal) Remove(ctx context.Context, cands []Candidate) ([]Outcome, error) {
+	pass := r.begin()
 	var out []Outcome
 	for i, c := range cands {
 		if err := ctx.Err(); err != nil {
 			return out, err
 		}
-		told(i)
-		if !c.Removable(force) {
-			out = append(out, Outcome{
-				Path:    c.Path,
-				Blocked: c.Disposition != Absent,
-				Reason:  skipReason(c, force),
-			})
-			continue
+		if r.Told != nil {
+			r.Told(i)
 		}
-		// Asked again rather than carried over from Inspect. The two passes are
-		// separated by however long a person spends reading the preview, and
-		// this is the one operation in the tool that destroys data - so the
-		// question is put to the filesystem in the state it is in now.
-		full, err := resolved(boundary, c.Path)
+		one, err := pass.remove(c)
 		if err != nil {
 			return out, err
 		}
-		// Untouchable rule 7 in the one place a filesystem can bend it without
-		// anybody noticing. os.Remove is given the name the manifest lists, and
-		// on a filesystem that ignores case it will happily delete a file
-		// stored under another spelling - measured on 2026-08-27, cleanup
-		// removed REPORT_0001.TXT for a manifest listing report_0001.txt and
-		// said "1 file removed", while verify on the same directory called that
-		// file extra. Two commands, one directory, opposite answers, and the
-		// destructive one was the one that assumed.
-		//
-		// So the name on the disk is read back and compared literally. Nothing
-		// changes on a filesystem that keeps the spellings apart, because there
-		// the file either is what the manifest says or was never found.
-		if actual, known := stored.differing(full); known {
-			out = append(out, Outcome{
-				Path:    c.Path,
-				Blocked: true,
-				Reason: fmt.Sprintf("the folder holds this as %q. This filesystem treats the two spellings "+
-					"as one file, so removing it here would delete a name the manifest does not list - "+
-					"rename it back, or clean up against a manifest written for these names", actual),
-			})
-			continue
+		if out = append(out, one); one.Blocked && r.Together {
+			return out, nil
 		}
-		// Only for a file judged ours. --force already covers a changed file,
-		// and a file found changed and forced has nothing to compare against.
-		if c.Disposition == Ready {
-			if why, changed := changedSince(full, c.seen); changed {
-				out = append(out, Outcome{Path: c.Path, Blocked: true, Reason: why})
-				continue
-			}
-		}
-		if err := os.Remove(full); err != nil {
-			if errors.Is(err, fs.ErrNotExist) {
-				// It went away between the two passes. That is the state the
-				// caller asked for, so it is not a failure.
-				out = append(out, Outcome{Path: c.Path, Reason: "it was already gone"})
-				continue
-			}
-			out = append(out, Outcome{Path: c.Path, Blocked: true, Reason: err.Error()})
-			continue
-		}
-		out = append(out, Outcome{Path: c.Path, Removed: true})
 	}
 	return out, ctx.Err()
+}
+
+func (r removing) remove(c Candidate) (Outcome, error) {
+	full, left, err := r.ask(c)
+	if err != nil {
+		return Outcome{}, err
+	}
+	if left != nil {
+		return *left, nil
+	}
+	if err := os.Remove(full); err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			// It went away between the two passes. That is the state the
+			// caller asked for, so it is not a failure.
+			return Outcome{Path: c.Path, Reason: "it was already gone"}, nil
+		}
+		return Outcome{Path: c.Path, Blocked: true, Reason: err.Error()}, nil
+	}
+	return Outcome{Path: c.Path, Removed: true}, nil
+}
+
+// ask puts every question that comes before a file is deleted. left is what to say
+// of a file that is not to be, and nil for one that may go.
+func (r removing) ask(c Candidate) (full string, left *Outcome, err error) {
+	if !c.Removable(r.force) {
+		return "", &Outcome{
+			Path:    c.Path,
+			Blocked: c.Disposition != Absent,
+			Reason:  skipReason(c, r.force),
+		}, nil
+	}
+	// Asked again rather than carried over from Inspect. The two passes are
+	// separated by however long a person spends reading the preview, and
+	// this is the one operation in the tool that destroys data - so the
+	// question is put to the filesystem in the state it is in now.
+	full, err = resolved(r.boundary, c.Path)
+	if err != nil {
+		return "", nil, err
+	}
+	// Untouchable rule 7 in the one place a filesystem can bend it without
+	// anybody noticing. os.Remove is given the name the manifest lists, and
+	// on a filesystem that ignores case it will happily delete a file
+	// stored under another spelling - measured on 2026-08-27, cleanup
+	// removed REPORT_0001.TXT for a manifest listing report_0001.txt and
+	// said "1 file removed", while verify on the same directory called that
+	// file extra. Two commands, one directory, opposite answers, and the
+	// destructive one was the one that assumed.
+	//
+	// So the name on the disk is read back and compared literally. Nothing
+	// changes on a filesystem that keeps the spellings apart, because there
+	// the file either is what the manifest says or was never found.
+	if actual, known := r.stored.differing(full); known {
+		return "", &Outcome{
+			Path:    c.Path,
+			Blocked: true,
+			Reason: fmt.Sprintf("the folder holds this as %q. This filesystem treats the two spellings "+
+				"as one file, so removing it here would delete a name the manifest does not list - "+
+				"rename it back, or clean up against a manifest written for these names", actual),
+		}, nil
+	}
+	// Only for a file judged ours. --force already covers a changed file,
+	// and a file found changed and forced has nothing to compare against.
+	if c.Disposition == Ready {
+		if why, changed := changedSince(full, c.seen); changed {
+			return "", &Outcome{Path: c.Path, Blocked: true, Reason: why}, nil
+		}
+	}
+	return full, nil, nil
 }
 
 // storedNames answers what a directory really stored a name as, reading each
@@ -285,7 +345,27 @@ func RemoveTelling(ctx context.Context, dir string, cands []Candidate, force boo
 // volume it finds a file under a spelling the directory does not hold, which is
 // the whole point of those filesystems and the whole problem here.
 type storedNames struct {
-	dirs map[string]map[string]string
+	dirs map[string]storedDir
+}
+
+// storedDir is the names of one directory by what they fold to. Most systems keep
+// two spellings of a name apart, and then more holds the ones after the first.
+type storedDir struct {
+	first map[string]string
+	more  map[string]struct{}
+}
+
+func storedIn(entries []os.DirEntry) storedDir {
+	d := storedDir{first: make(map[string]string, len(entries)), more: map[string]struct{}{}}
+	for _, e := range entries {
+		key := core.FoldName(e.Name())
+		if _, taken := d.first[key]; taken {
+			d.more[e.Name()] = struct{}{}
+			continue
+		}
+		d.first[key] = e.Name()
+	}
+	return d
 }
 
 // differing reports the spelling on the disk when it is not the spelling asked
@@ -303,14 +383,11 @@ func (s storedNames) differing(full string) (string, bool) {
 		if err != nil {
 			return "", false
 		}
-		names = make(map[string]string, len(entries))
-		for _, e := range entries {
-			names[core.FoldName(e.Name())] = e.Name()
-		}
+		names = storedIn(entries)
 		s.dirs[dir] = names
 	}
-	actual, found := names[core.FoldName(want)]
-	if !found || actual == want {
+	actual, found := names.first[core.FoldName(want)]
+	if _, held := names.more[want]; !found || held || actual == want {
 		return "", false
 	}
 	return actual, true

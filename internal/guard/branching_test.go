@@ -71,7 +71,7 @@ const (
 	// Lowered from 47 on 2026-12-22, when the copies of one loop in several
 	// formats became one function each, and the one loop over stated values
 	// took the place of three.
-	crowdedDepthFunctions = 33
+	crowdedDepthFunctions = 32
 
 	// An axis this set does not watch. crowding() asks n >= band, so nothing
 	// reaches it.

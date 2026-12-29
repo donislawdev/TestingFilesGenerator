@@ -72,7 +72,12 @@ func (f File) Read() ([]byte, error) {
 	if f.path == "" {
 		return nil, fs.ErrNotExist
 	}
-	in, _, err := core.OpenRegular(f.path)
+	var in *os.File
+	// Another program may be putting a new one in its place at this moment.
+	err := patiently(func() (err error) {
+		in, _, err = core.OpenRegular(f.path)
+		return err
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -182,7 +187,7 @@ func take(lock string) (release func(), err error) {
 // on 2026-12-22 with 8 programs changing one file.
 func patiently(do func() error) error {
 	for range 50 {
-		if err := do(); !errors.Is(err, fs.ErrPermission) {
+		if err := do(); !core.InUse(err) {
 			return err
 		}
 		time.Sleep(20 * time.Millisecond)

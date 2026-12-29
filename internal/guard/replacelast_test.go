@@ -134,10 +134,18 @@ func whatIsInTheWay() []inTheWay {
 		{"instructions somebody wrote into", func(t *testing.T, dir string, _ *engine.Options) {
 			path := filepath.Join(dir, manifest.InstructionsName(engine.DefaultManifestName))
 			writeOrFail(t, path, []byte("my notes"))
-			later := time.Now().Add(time.Hour)
-			if err := os.Chtimes(path, later, later); err != nil {
+			// A copy of a folder has times of its own, so these look older than the run.
+			earlier := time.Now().Add(-time.Hour)
+			if err := os.Chtimes(path, earlier, earlier); err != nil {
 				t.Fatal(err)
 			}
+		}, "may hold your own words"},
+		{"a link to a file just like the one of the run", func(t *testing.T, dir string, _ *engine.Options) {
+			path, theirs := filepath.Join(dir, "files_0002.txt"), filepath.Join(dir, "theirs.txt")
+			if err := os.Rename(path, theirs); err != nil {
+				t.Fatal(err)
+			}
+			plantLink(t, theirs, path)
 		}, "was changed after the last run"},
 		{"a manifest of another program", write(engine.DefaultManifestName, `{"name":"my extension","manifest_version":3}`), "what it made cannot be read"},
 		{"a manifest cut short", func(t *testing.T, dir string, _ *engine.Options) {
@@ -243,6 +251,105 @@ func TestAReplacementThatWasStoppedCanBeFinished(t *testing.T) {
 	}
 	if names := heldBy(t, dir); len(names) != 4 {
 		t.Errorf("three files and their manifest were to be left, and there is %v", names)
+	}
+}
+
+// Somebody writes into a file while the ones before it go. The new run is lost at that
+// moment, so what has not gone yet stays, and the next run says which file it was.
+func TestAFileChangedWhileOthersGoKeepsTheRest(t *testing.T) {
+	dir := t.TempDir()
+	runAndSave(t, []engine.Target{txtTarget("files", 6, 4096)}, numberingOptions(dir))
+	opt := replacingOptions(dir)
+	opt.OnReplacing = func(_, removed, _ int) {
+		if removed == 1 {
+			writeOrFail(t, filepath.Join(dir, "files_0004.txt"), []byte("mine"))
+		}
+	}
+	res, err := replaces(t, context.Background(), opt)
+	if err == nil || !strings.Contains(err.Error(), "files_0004.txt could not be deleted") || res.Started || res.Replaced.Whole {
+		t.Errorf("the run ended with %v, began: %v, and replaced %+v", err, res.Started, res.Replaced)
+	}
+	want := []string{"files_0004.txt", "files_0005.txt", "files_0006.txt", "manifest.json"}
+	for range 2 {
+		if left := heldBy(t, dir); !slices.Equal(left, want) {
+			t.Fatalf("the folder holds %v, want %v", left, want)
+		}
+		_, err = replaces(t, context.Background(), replacingOptions(dir))
+	}
+	if err == nil || !strings.Contains(err.Error(), "files_0004.txt was changed") {
+		t.Errorf("the run after it ended with %v", err)
+	}
+}
+
+// Most systems keep names apart that others take for one. A file of somebody's own under
+// such a name is no reason to leave the file of the run beside it.
+func TestAFileUnderATwinNameHoldsNothingBack(t *testing.T) {
+	capitals, small := "STRASSE", "Stra"+string(rune(0xDF))+"e"
+	// Either name can be listed first.
+	for ours, theirs := range map[string]string{capitals: small, small: capitals} {
+		dir := t.TempDir()
+		target := txtTarget("files", 1, 4096)
+		target.NameTmpl = ours + "_{index:04}.txt"
+		runAndSave(t, []engine.Target{target}, numberingOptions(dir))
+		twin := filepath.Join(dir, theirs+"_0001.txt")
+		writeOrFail(t, twin, []byte("mine"))
+		if len(heldBy(t, dir)) != 3 {
+			t.Skip("this folder takes the two names for one")
+		}
+		if code, said := tfg("cleanup", manifestOf(dir), "--yes"); code != cli.ExitOK {
+			t.Errorf("%s: cleanup ended %d and said %s", ours, code, said)
+		}
+		if left := heldBy(t, dir); len(left) != 2 || string(mustRead(t, twin)) != "mine" {
+			t.Errorf("%s: the folder holds %v, want the manifest and the file no run wrote", ours, left)
+		}
+	}
+}
+
+// A window asks for the last run after every change of a setting. A folder that is as it
+// was is not read again, and one that is not always is.
+func TestAFolderIsReadAgainOnlyWhenItChanged(t *testing.T) {
+	dir := t.TempDir()
+	runAndSave(t, []engine.Target{txtTarget("files", 1, 4096)}, numberingOptions(dir))
+	ask := func(before engine.Seen) engine.Seen {
+		return engine.LookAgain(context.Background(), numberingOptions(dir), before)
+	}
+	at := func(when time.Time) {
+		t.Helper()
+		if err := os.Chtimes(dir, when, when); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// A number no run has comes back only when the folder was not read.
+	const planted = 7
+	remembered := func() engine.Seen {
+		seen := ask(engine.Seen{})
+		if seen.Last.Number != 1 {
+			t.Fatalf("the last run is number %d, want 1", seen.Last.Number)
+		}
+		seen.Last.Number = planted
+		return seen
+	}
+	at(time.Now().Add(-time.Hour))
+	seen := remembered()
+	if got := ask(seen).Last.Number; got != planted {
+		t.Errorf("nothing changed, and the folder was read again: number %d", got)
+	}
+	record := time.Now().Add(-time.Minute)
+	if err := os.Chtimes(manifestOf(dir), record, record); err != nil {
+		t.Fatal(err)
+	}
+	if got := ask(seen).Last.Number; got != 1 {
+		t.Errorf("the manifest was saved again, and the answer is number %d, want 1", got)
+	}
+	seen = remembered()
+	at(time.Now().Add(-time.Minute))
+	if got := ask(seen).Last.Number; got != 1 {
+		t.Errorf("the folder changed, and the answer is number %d, want 1", got)
+	}
+	// Another change can hide in the same moment.
+	at(time.Now())
+	if seen = remembered(); ask(seen).Last.Number != 1 {
+		t.Error("the folder changed just now, and it was not read again")
 	}
 }
 

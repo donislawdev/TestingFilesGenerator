@@ -31,7 +31,7 @@ const (
 	TipResults = "The files you created, and what your system should do with each of them."
 
 	GalleryTitle = "What files do you need?"
-	GalleryBody  = "Pick a format. Size, number and content come next. For every file you also get the answer your system should give: accept it or reject it."
+	GalleryBody  = "Pick a format. Exact size, number and content come next. For every file you also get the answer your system should give, such as accept it or reject it."
 	AddingTitle  = "Add a format to the set"
 	AddingBody   = "It joins the files you already have in this set."
 	SearchHint   = "Search by name, extension or what the file is for"

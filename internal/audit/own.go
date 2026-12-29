@@ -49,6 +49,11 @@ func Own(ctx context.Context, path string) (OwnFile, error) {
 	return OwnFile{path: path, size: seen.Size(), sum: [sha256.Size]byte(h.Sum(nil))}, nil
 }
 
+// Wrote is a file at path that holds these bytes when nobody has touched it since.
+func Wrote(path string, holds []byte) OwnFile {
+	return OwnFile{path: path, size: int64(len(holds)), sum: sha256.Sum256(holds)}
+}
+
 // Path is where the file is, or nothing when the run wrote none.
 func (f OwnFile) Path() string { return f.path }
 

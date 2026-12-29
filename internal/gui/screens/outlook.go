@@ -45,6 +45,9 @@ type outlook struct {
 	// now, and until then the list stands as it was.
 	look  state.Look
 	known bool
+	// moved says that a run has ended since the folder was looked at. It may hold a run
+	// the look does not know of yet.
+	moved bool
 }
 
 func newOutlook(c *create) *outlook {
@@ -66,10 +69,11 @@ func (o *outlook) ask() {
 	if o.refused = refused; refused == nil {
 		o.settled, o.sum = set, state.SumOf(set.Targets)
 	}
+	before := o.look
 	o.asked.Ask(func(ctx context.Context) func() {
 		look, err := state.Look{}, refused
 		if err == nil {
-			look, err = set.Look(ctx)
+			look, err = set.LookAfter(ctx, before)
 		}
 		return func() { o.answered(look, err) }
 	})
@@ -77,7 +81,7 @@ func (o *outlook) ask() {
 
 // answered takes the files in, or why there are none.
 func (o *outlook) answered(look state.Look, refused error) {
-	o.look, o.known, o.refused = look, refused == nil, refused
+	o.look, o.known, o.refused, o.moved = look, refused == nil, refused, false
 	if o.known {
 		o.c.set.Number = look.Number
 	}
@@ -121,8 +125,13 @@ func (o *outlook) earlier() []kit.Element {
 	}
 }
 
-// replaces says that making the files deletes the ones of the last run.
-func (o *outlook) replaces() bool { return o.settled.Options.ReplaceLast && o.look.Last.Number > 0 }
+// replaces says that making the files deletes the ones of the last run. Until a folder
+// was looked at it says so too: a button that says less than it does deletes files
+// nobody was told about.
+func (o *outlook) replaces() bool {
+	unseen := !o.known && (o.moved || o.look.Of.Options.OutDir != o.settled.Options.OutDir)
+	return o.settled.Options.ReplaceLast && (unseen || o.look.Last.Number > 0)
+}
 
 // title is what the list is of. While the bar speaks of files that are made, the
 // list is of the ones that would come next.

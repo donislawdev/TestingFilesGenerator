@@ -2772,8 +2772,8 @@ MUTATIONS = [
     (
         "cleanup stops checking how the directory really spells a name, so a filesystem that ignores case lets it delete a name the manifest does not list",
         "internal/audit/cleanup.go",
-        "\t\tif actual, known := stored.differing(full); known {",
-        "\t\tif actual, known := stored.differing(full); known && false {",
+        "\tif actual, known := r.stored.differing(full); known {",
+        "\tif actual, known := r.stored.differing(full); known && false {",
         "TestOneFileUnderTwoSpellingsIsNamedAndNotDeleted",
     ),
     (

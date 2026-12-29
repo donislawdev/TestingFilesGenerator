@@ -74,8 +74,12 @@ func (b *bar) ready() kit.Element {
 		says, _ := c.outlook.expected()
 		what += ", " + words.InSentence(says)
 	}
+	goes := words.GoTo
+	if c.outlook.replaces() {
+		goes = words.InPlaceOf
+	}
 	command := kit.Press{Word: text.ButtonCopyCommand(), Icon: "content-copy", Tip: words.TipCopyCommand, Keys: keyCopy, Do: b.copy}
-	parts := []kit.Element{kit.Told(what, b.goesTo()), b.button(command)}
+	parts := []kit.Element{kit.Told(what, b.leads(goes)), b.button(command)}
 	if c.app.on.Room() == kit.Tight {
 		// The sentence beside it says what will happen, and needs the room more.
 		parts[1] = kit.PictureButton(command.Icon, command)
@@ -174,6 +178,7 @@ func (b *bar) moved(j *jobs.Job) {
 		if run, ok := j.Outcome.(*results.Run); ok && j == b.mine {
 			b.last, b.mine = run, nil
 		}
+		b.c.outlook.moved = true
 		b.c.outlook.ask()
 	}
 	if at := b.c.app.stage(); at != b.stage || j.State == jobs.Ended {
@@ -252,7 +257,7 @@ func (b *bar) done() kit.Element {
 	see := func(word string, rank kit.Rank) kit.Element {
 		return b.button(kit.Press{Word: word, Rank: rank, Do: func() { b.c.app.found.open(run) }})
 	}
-	parts := []kit.Element{toneOf(run).Picture(), kit.Told(headline(run), b.goesTo())}
+	parts := []kit.Element{toneOf(run).Picture(), kit.Told(headline(run), b.leads(words.GoTo))}
 	switch {
 	case run.Made > 0:
 		parts = append(parts, b.button(kit.Press{Word: words.OpenFolder, Icon: "folder-open", Do: func() { b.c.app.sys.Show(run.Folder, false) }}),
@@ -269,8 +274,9 @@ func (b *bar) done() kit.Element {
 
 func (b *bar) folder() string { return b.c.set.Value(recipe.KeyOutputDir) }
 
-func (b *bar) goesTo() kit.Element {
-	return kit.Row(kit.GapS, kit.Path(words.GoTo(core.Shown(b.folder())), words.TipGoTo(core.Shown(b.folder()))), b.change())
+// leads is where the files go, in the words of says, and the way to another folder.
+func (b *bar) leads(says func(folder string) string) kit.Element {
+	return kit.Row(kit.GapS, kit.Path(says(core.Shown(b.folder())), words.TipGoTo(core.Shown(b.folder()))), b.change())
 }
 
 func (b *bar) change() kit.Element {

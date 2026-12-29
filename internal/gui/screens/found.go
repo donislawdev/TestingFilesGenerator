@@ -4,6 +4,7 @@ import (
 	"context"
 	"slices"
 	"strconv"
+	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/jobs"
@@ -183,12 +184,12 @@ func (f *found) heading(run *results.Run) kit.Element {
 	if run.Ending != results.Refused {
 		right = append(right, kit.Button(kit.Press{Word: words.OpenFolder, Icon: "folder-open", Rank: kit.Main, Tip: core.Shown(run.Folder), Do: func() { f.app.sys.Show(run.Folder, false) }}))
 	}
-	says := headline(run)
 	if run.Ending == results.Refused {
 		// The notice under it says that nothing was created, and why.
-		says = words.RunAt(run.Title, words.Clock(run.At))
+		return kit.Heading(words.PlaceResults, words.RunAt(run.Title, words.Clock(run.At)), right...)
 	}
-	return kit.Heading(words.PlaceResults, says, right...)
+	where := core.Shown(run.Folder)
+	return kit.HeadingOver(words.PlaceResults, headline(run), kit.Path(words.SavedIn(words.Moment(run.At, time.Now()), where), where), right...)
 }
 
 // allRuns is the list of runs to pick another one from.

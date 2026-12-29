@@ -97,6 +97,47 @@ func recordNumber(name, first string) int {
 	return n
 }
 
+// Seen is a folder as it was when the last run in it was looked for.
+type Seen struct {
+	// Last is that run, or one without a number when the folder holds none.
+	Last LastRun
+	// dir and name are what was looked for, and at is the time of the folder then. It
+	// is zero when that time says nothing about what is in the folder now.
+	dir, name string
+	at        time.Time
+}
+
+// changesShow is how long a folder has to be at rest before its time tells every later
+// change. A system may count time in steps, and two changes in one step look like one.
+const changesShow = 2 * time.Second
+
+// LookAgain is FindLast for somebody who asks after every change of a setting. A folder
+// nothing was added to and nothing taken from holds the same runs, and reading a
+// million names takes seconds.
+func LookAgain(ctx context.Context, opt Options, before Seen) Seen {
+	now := Seen{dir: opt.OutDir, name: manifestNameOf(opt)}
+	if info, err := os.Stat(opt.OutDir); err == nil && time.Since(info.ModTime()) > changesShow {
+		now.at = info.ModTime()
+	}
+	if !now.at.IsZero() && now.at.Equal(before.at) && now.dir == before.dir && now.name == before.name && before.Last.still() {
+		return before
+	}
+	now.Last, _ = FindLast(ctx, opt)
+	if ctx.Err() != nil {
+		return Seen{}
+	}
+	return now
+}
+
+// still says that the manifest is the one that was found. No run stays no run.
+func (l LastRun) still() bool {
+	if l.Number == 0 {
+		return true
+	}
+	info, err := os.Lstat(l.Manifest)
+	return err == nil && os.SameFile(l.seen, info) && info.ModTime().Equal(l.Saved)
+}
+
 // ---- what is said
 
 // LastRunStaysError is a run refused because the one it was to replace cannot go.
@@ -127,6 +168,14 @@ func changedSinceLast(paths []string) error {
 		core.A("Files", len(paths)), core.A("Path", core.Shown(paths[0])))}
 }
 
+// editedInstructions is a refusal over instructions that say something else than the
+// last run would have written.
+func editedInstructions(path string) error {
+	return &LastRunStaysError{said: core.Says("engine.LastRunInstructions",
+		"%s does not say what the last run would have written there, so it may hold your own words and the last run was not replaced. Nothing was deleted and nothing was written. Move that file out of the folder, or keep both runs",
+		core.A("Path", core.Shown(path)))}
+}
+
 // unknownLast is a last run whose manifest does not say what it made.
 func unknownLast(why error) error {
 	return &LastRunStaysError{why: why, said: core.Says("engine.LastRunUnknown",
@@ -146,7 +195,7 @@ func openLast(path string, why error) error {
 func (l *leaving) stuck(path string, cause any) error {
 	why, _ := cause.(error)
 	return &LastRunStaysError{why: why, said: core.Says("engine.LastRunStuck",
-		"%s could not be deleted (%v), so the last run is gone only in part and nothing new was written. %s lists what is left. Run this again to finish",
+		"%s could not be deleted (%v), so the last run is gone only in part and nothing new was written. %s lists what is left. Close the program that has that file open, or move the file out of the folder if you changed it. Then run this again to finish",
 		core.A("Path", core.Shown(path)), core.A("Cause", cause), core.A("Manifest", core.Shown(l.last.Manifest)))}
 }
 

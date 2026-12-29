@@ -226,12 +226,13 @@ func TestTwoWindowsAskForSupportOnce(t *testing.T) {
 	for _, window := range []*remembering{one, two} {
 		window.Ran("2026-12-29", func(days uint) { questions = append(questions, days) })
 	}
-	for _, window := range []*remembering{one, two} {
-		// A star after it: when that is told, the count before it was heard of as well.
-		window.star("png", true)
+	for star, window := range map[string]*remembering{"png": one, "csv": two} {
+		// A star of its own after it: when that is in the file, the count before it was
+		// heard of as well.
+		window.star(star, true)
 		window.until("the end of both writes", func() bool {
 			now, err := kept.Read(file)
-			return err == nil && slices.Contains(now.Favorites, "png") && len(window.said) == 0
+			return err == nil && slices.Contains(now.Favorites, star) && len(window.said) == 0
 		})
 		window.Finish()
 		for len(window.said) > 0 {

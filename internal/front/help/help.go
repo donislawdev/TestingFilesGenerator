@@ -104,7 +104,7 @@ func creating() []Part {
 		}},
 		{Title: "When the folder already holds a run", Names: []Meaning{
 			{words.KeepBoth, "The new files get a number in their names. Nothing that is there changes."},
-			{words.ReplaceLast, "The files of the last run are deleted first, and the new ones take their place. If one of them was changed since, nothing is deleted."},
+			{words.ReplaceLast, "The files of the last run are deleted first, and the new ones take their place. If one of them was changed since, nothing is deleted or created."},
 		}},
 		{Title: words.Favorites, Says: []string{"Press the star on a format to add it to " + words.Favorites + ". They stay there after you close the window."}},
 	}
@@ -121,6 +121,7 @@ func reading() []Part {
 		{Title: "The files on your disk", Says: []string{
 			"This list holds the runs since you opened the window. The files themselves stay in their folders, with the manifest beside them, until you delete them.",
 			"Deleting removes only the files a run created. A file you changed after the run stays.",
+			"Replacing a run is stricter, because the new files need its names. If you changed one of its files, nothing is deleted or created.",
 		}},
 	}
 }

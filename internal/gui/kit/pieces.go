@@ -193,6 +193,9 @@ func blockPieces() []piece {
 	return []piece{
 		{name: "Mark", says: "What a system should do with a file.", states: []shown{{"Accept", mark("Accept", Fine)}, {"Reject", mark("Reject", Bad)}, {"Decide", mark("Your rules decide", Careful)},
 			{"All of them", Element{Answers(Mark{"Should accept 10", Fine}, Mark{"Should reject 2", Bad}).e.Width(ui.Px(size.label))}}}},
+		{name: "Heading", says: "The first lines of a screen.", wide: true, states: []shown{
+			{"Usual", Heading("Results", "Nothing here yet.", open())},
+			{"With a folder", HeadingOver("Results", "All 75 files are ready", Path(tooLong+" in C:/Tests/tfg-out", tooLong), open())}}},
 		{name: "Message", says: "Stays until it is dealt with.", wide: true, states: []shown{
 			{"Good news", Notice(Fine, "All 75 files are ready", "None were skipped.", open())},
 			{"To know", Notice(Plain, "Good to know", "The names of these files got a number, because the folder holds earlier ones.")},

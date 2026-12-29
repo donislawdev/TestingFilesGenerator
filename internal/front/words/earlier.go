@@ -13,18 +13,25 @@ const (
 		"Replace it: the files of the newest run in the folder are deleted first, and the new ones take their place. If one of them was changed since, nothing is deleted and nothing is created. " +
 		"Create nothing: the run is refused, so every run needs a folder of its own."
 
-	TipReplace     = "Deletes the files of the last run in this folder, then writes the new ones. If one of them was changed since, nothing is deleted."
+	TipReplace     = "Deletes the files of the last run in this folder, then writes the new ones. If one of them was changed since, nothing is deleted or created."
 	TipReplaceNext = "Starts when the run that is going now has ended, and takes the place of its files."
 )
 
-// HoldsRun says that the folder is not empty, and when it was filled.
-func HoldsRun(when string) string { return "This folder already holds a run, saved " + when + "." }
+// HoldsRun says that the folder is not empty, and which run the choice under it is about.
+func HoldsRun(when string) string { return "The last run in this folder was saved " + when + "." }
+
+// InPlaceOf stands by the button that makes the files, where GoTo stands when nothing is
+// deleted.
+func InPlaceOf(folder string) string { return "in place of the last run in " + folder }
+
+// SavedIn is when and where the files of a run were saved.
+func SavedIn(when, folder string) string { return "Saved " + when + " in " + folder }
 
 // EarlierSays is what will happen to that run.
 func EarlierSays(replaced, stops bool) string {
 	switch {
 	case replaced:
-		return "Its files are deleted first, and the new ones take their place. If one of them was changed since, nothing is deleted."
+		return "The files of that run are deleted first, and the new ones take their place. Other files stay. If one file of that run was changed since, nothing is deleted or created."
 	case stops:
 		return "You chose to create nothing then. Choose one of these to go on."
 	}

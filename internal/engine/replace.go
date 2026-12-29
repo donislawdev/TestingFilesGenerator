@@ -4,6 +4,7 @@ package engine
 import (
 	"context"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 
@@ -23,7 +24,9 @@ import (
 //     run lists, for as long as they hold what it wrote. The same code does it.
 //   - All of them or none. One file somebody changed refuses the run, because
 //     what a run leaves behind should not depend on what was edited last.
-//   - Whatever can refuse the run is asked before the first file goes.
+//   - Whatever can refuse the run is asked before the first file goes, in the very
+//     questions the deleting asks. A file that will not go after all ends it there,
+//     so as much as can be is left of a run that is not being replaced any more.
 //   - They go while this run holds the directory, their manifest last, so a run
 //     that is stopped here leaves the list of what is still there.
 //
@@ -86,7 +89,7 @@ func (res *Result) lastLeaves(ctx context.Context, opt Options, names func() *li
 	if err := l.mayGo(opt.OutDir, claims, names()); err != nil {
 		return err
 	}
-	if err := l.withInstructions(claims.Instructions); err != nil {
+	if err := l.withInstructions(ctx, claims.Instructions); err != nil {
 		return err
 	}
 	res.last = l
@@ -128,10 +131,9 @@ func (l *leaving) mayGo(dir string, claims manifest.Claims, held *listing) error
 	return changedSinceLast(changed)
 }
 
-// withInstructions takes the instructions beside the files along. They are
-// saved a moment before the manifest, so one written later is somebody's own.
-// Instructions named after another manifest belong to another run.
-func (l *leaving) withInstructions(name string) error {
+// withInstructions takes the instructions beside the files along. Instructions named
+// after another manifest belong to another run.
+func (l *leaving) withInstructions(ctx context.Context, name string) error {
 	if name == "" || name != manifest.InstructionsName(filepath.Base(l.last.Manifest)) {
 		return nil
 	}
@@ -142,8 +144,11 @@ func (l *leaving) withInstructions(name string) error {
 		return nil
 	case err != nil:
 		return unknownLast(err)
-	case !info.Mode().IsRegular() || info.ModTime().After(l.last.Saved):
-		return changedSinceLast([]string{path})
+	case !info.Mode().IsRegular():
+		return editedInstructions(path)
+	}
+	if err := l.instructionsAreOurs(ctx, path); err != nil {
+		return err
 	}
 	l.beside = info
 	l.names[name] = struct{}{}
@@ -151,10 +156,50 @@ func (l *leaving) withInstructions(name string) error {
 	return nil
 }
 
-// letGo asks the system about every file before the first one is deleted. A file
-// open in another program cannot be, and finding that out half way would leave
+// instructionsAreOurs compares the instructions with what the manifest beside them
+// says, because a manifest does not keep their checksum. Their time says nothing: a
+// copy of the folder has other times.
+//
+// A person can edit this file, and one that says something else stays. So does one an
+// older version of this program worded another way, which is why the refusal says only
+// what is known.
+func (l *leaving) instructionsAreOurs(ctx context.Context, path string) error {
+	var files []manifest.File
+	whole, err := manifest.Each(ctx, l.last.Manifest, func(f manifest.File) { files = append(files, f) })
+	if err != nil {
+		return stopOr(ctx, unknownLast(err))
+	}
+	whole.Files = files
+	ours := audit.Wrote(path, whole.Instructions(filepath.Base(l.last.Manifest)))
+	err = ours.Read(ctx, func(io.Reader) error { return nil })
+	switch {
+	case errors.Is(err, audit.ErrChanged):
+		return editedInstructions(path)
+	case err != nil:
+		return stopOr(ctx, unknownLast(err))
+	}
+	return nil
+}
+
+// stopOr is err, unless the run was stopped.
+func stopOr(ctx context.Context, err error) error {
+	if stopped := ctx.Err(); stopped != nil {
+		return stopped
+	}
+	return err
+}
+
+// letGo asks about every file before the first one is deleted. A file that was changed
+// or is open in another program would stay, and finding that out half way would leave
 // neither the old files nor the new ones.
 func (l *leaving) letGo(ctx context.Context, dir string) error {
+	first, stays, err := audit.Removal{Dir: dir}.Stays(ctx, l.files)
+	switch {
+	case err != nil:
+		return err
+	case stays:
+		return changedSinceLast([]string{filepath.Join(dir, first.Path)})
+	}
 	for name := range l.names {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -222,8 +267,10 @@ func (res *Result) makeRoom(ctx context.Context, files []PlannedFile, opt Option
 		return nil
 	}
 	all := len(l.files)
-	outcomes, err := audit.RemoveTelling(ctx, opt.OutDir, l.files, false, func(done int) { opt.replacing(all, done, all) })
-	l.files = nil
+	// Everything asked later is in Replaced, and the names of a large run are not held
+	// while the new one is made.
+	res.last = nil
+	outcomes, err := audit.Removal{Dir: opt.OutDir, Together: true, Told: func(done int) { opt.replacing(all, done, all) }}.Remove(ctx, l.files)
 	res.Replaced = &Replaced{Manifest: l.last.Manifest, Gone: make([]bool, len(outcomes))}
 	removed := 0
 	for i, o := range outcomes {

@@ -14,6 +14,7 @@ import (
 	"io/fs"
 	"slices"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/ownfile"
 )
 
@@ -36,6 +37,9 @@ const (
 
 // ErrUnusable is a file that is there and cannot be read as ours.
 var ErrUnusable = errors.New("the file cannot be read as the settings of this program")
+
+// ErrUnopened is a file the system does not open now. What is in it may be sound.
+var ErrUnopened = errors.New("the file cannot be opened now")
 
 // Kept is what is remembered.
 type Kept struct {
@@ -110,6 +114,9 @@ func read(file ownfile.File) (Kept, members, error) {
 	content, err := file.Read()
 	if errors.Is(err, fs.ErrNotExist) {
 		return Kept{}, members{}, nil
+	}
+	if core.InUse(err) {
+		return Kept{}, nil, errors.Join(ErrUnopened, err)
 	}
 	if err != nil {
 		return Kept{}, nil, errors.Join(ErrUnusable, err)

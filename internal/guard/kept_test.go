@@ -67,6 +67,20 @@ func TestAFileThatCannotBeReadIsNeverWrittenOver(t *testing.T) {
 		t.Errorf("a folder remembers %v", r.Now())
 	}
 
+	// A file another program has open for longer than a window waits. Nobody is told to
+	// delete it, because it is sound.
+	path = filepath.Join(t.TempDir(), kept.FileName)
+	writeOrFail(t, path, []byte(ours))
+	t.Run("held by another program", func(t *testing.T) {
+		letGo := unopenable(t, path)
+		r := remember(t, path)
+		r.until("the file to be told", func() bool { return len(r.told) > 0 })
+		letGo()
+		if !errors.Is(r.told[0], kept.ErrUnopened) || errors.Is(r.told[0], kept.ErrUnusable) {
+			t.Errorf("a person was told %v", r.told)
+		}
+	})
+
 	// The canary: the same presses change a file that is ours.
 	path = filepath.Join(t.TempDir(), kept.FileName)
 	writeOrFail(t, path, []byte(ours))

@@ -1752,6 +1752,11 @@
     "hash": "sha256-f954ca2e928d",
     "other": "{{.Files}} files of the last run were changed after it made them, {{.Path}} among them, so the last run was not replaced. Nothing was deleted and nothing was written. Move those files out of the folder, or keep both runs"
   },
+  "engine.LastRunInstructions": {
+    "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
+    "hash": "sha256-e9f5940a65bc",
+    "other": "{{.Path}} does not say what the last run would have written there, so it may hold your own words and the last run was not replaced. Nothing was deleted and nothing was written. Move that file out of the folder, or keep both runs"
+  },
   "engine.LastRunOpen": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, written the way the program writes them - keep each spelled exactly that way.",
     "hash": "sha256-63915adb445e",
@@ -1759,8 +1764,8 @@
   },
   "engine.LastRunStuck": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Path}}, {{.Cause}}, {{.Manifest}}, written the way the program writes them - keep each spelled exactly that way.",
-    "hash": "sha256-0cd86c7b49d1",
-    "other": "{{.Path}} could not be deleted ({{.Cause}}), so the last run is gone only in part and nothing new was written. {{.Manifest}} lists what is left. Run this again to finish"
+    "hash": "sha256-223065b398c1",
+    "other": "{{.Path}} could not be deleted ({{.Cause}}), so the last run is gone only in part and nothing new was written. {{.Manifest}} lists what is left. Close the program that has that file open, or move the file out of the folder if you changed it. Then run this again to finish"
   },
   "engine.LastRunUnknown": {
     "description": "Said by internal/engine - a refusal under the box it is about or at the foot of the form, or a note after a run. Carries {{.Cause}}, written the way the program writes them - keep each spelled exactly that way.",

@@ -4,6 +4,7 @@ package core
 
 import (
 	"errors"
+	"io/fs"
 	"os"
 	"syscall"
 )
@@ -32,8 +33,12 @@ func Removable(path string) error {
 	switch {
 	case err == nil:
 		_ = syscall.CloseHandle(h)
-	case errors.Is(err, errorSharing), errors.Is(err, syscall.ERROR_ACCESS_DENIED):
+	case InUse(err):
 		return &os.PathError{Op: "delete", Path: path, Err: err}
 	}
 	return nil
 }
+
+// InUse says that the system refused a file it may give a moment later: another program
+// has it open, or it is being removed.
+func InUse(err error) bool { return errors.Is(err, errorSharing) || errors.Is(err, fs.ErrPermission) }

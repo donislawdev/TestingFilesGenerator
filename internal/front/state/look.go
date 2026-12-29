@@ -39,6 +39,8 @@ type Look struct {
 	// Last is the newest run the folder holds, or one without a number when it
 	// holds none.
 	Last engine.LastRun
+	// seen is the folder that run was found in.
+	seen engine.Seen
 }
 
 // LookRow is one file that would be made.
@@ -77,8 +79,12 @@ func (l Look) Outcomes() map[string]int64 {
 // The first files alone, because planning a picture draws it, and a thousand of
 // them take seconds somebody typing would wait for. Each file follows from the
 // seed and its own number, so the first of twelve is the first of a thousand.
-func (s Settled) Look(ctx context.Context) (Look, error) {
-	out := Look{Of: s, Sum: SumOf(s.Targets)}
+func (s Settled) Look(ctx context.Context) (Look, error) { return s.LookAfter(ctx, Look{}) }
+
+// LookAfter is Look for a screen that has one already, of the same set before a change
+// of it. What that one knows of the folder is not asked again.
+func (s Settled) LookAfter(ctx context.Context, before Look) (Look, error) {
+	out := Look{Of: s, Sum: SumOf(s.Targets), seen: before.seen}
 	planned, err := engine.PlanContext(ctx, s.shortened(nil), s.Options)
 	if refused := belowTheLeast(err); len(refused) > 0 {
 		// The size offered in its place has to suit every file of the part.
@@ -87,7 +93,8 @@ func (s Settled) Look(ctx context.Context) (Look, error) {
 	if err != nil {
 		return out, err
 	}
-	out.Last, _ = engine.FindLast(ctx, s.Options)
+	out.seen = engine.LookAgain(ctx, s.Options, before.seen)
+	out.Last = out.seen.Last
 	if out.Number, err = engine.NumberAhead(ctx, planned, s.Targets, s.Options, out.Last); err != nil {
 		return out, err
 	}

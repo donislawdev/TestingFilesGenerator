@@ -63,7 +63,7 @@ func (h *help) screen() kit.Element {
 			open = t
 		}
 	}
-	more := kit.Button(kit.Press{Word: words.ReadMore, Icon: "open-in-new", Rank: kit.Main, Tip: words.TipReadMore(open.Page), Do: h.opens(open.Page)})
+	more := kit.Button(kit.Press{Word: words.ReadMore, Icon: "open-in-new", Tip: words.TipReadMore(open.Page), Do: h.opens(open.Page)})
 	return kit.Screen(kit.Heading(words.HelpTitle, words.HelpBody, more), kit.BesideList(
 		kit.SetColumn(kit.Items(listTopics, kit.Marks, len(rows), rows, func(at int) { h.show(topics[at].ID) })).Narrow(), h.topic(open)))
 }
@@ -83,7 +83,7 @@ func (h *help) keys() []guide.Meaning {
 		all = append(all, guide.Meaning{Name: k.Keys, Says: k.Does})
 	}
 	return append(all, guide.Meaning{Name: words.KeyLarger, Says: words.DoesLarger},
-		guide.Meaning{Name: words.KeySmaller, Says: words.DoesSmaller}, guide.Meaning{Name: words.KeyUsual, Says: words.DoesUsual})
+		guide.Meaning{Name: words.SaysSmaller, Says: words.DoesSmaller}, guide.Meaning{Name: words.KeyUsual, Says: words.DoesUsual})
 }
 
 func (h *help) topic(t guide.Topic) kit.Element {

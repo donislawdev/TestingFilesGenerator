@@ -499,4 +499,12 @@ var probedPart2 = map[string]string{
 	"TestTwoWindowsAskForSupportOnce": "one of the two windows has to ask",
 
 	"TestSupportIsNotAskedForDuringWork": "the question has to come after the next run that made every file",
+
+	"TestAFileChangedWhileOthersGoKeepsTheRest": "a file is changed in the middle of the deleting, and the ones after it have to be there still",
+
+	"TestAFileUnderATwinNameHoldsNothingBack": "was red on 2026-12-29 with one spelling remembered for each folded name, the last one listed",
+
+	"TestAFolderIsReadAgainOnlyWhenItChanged": "a number no run has is planted in the answer remembered, and has to come back once and be gone three times",
+
+	"TestTheButtonSaysReplaceBeforeTheFolderIsLookedAt": "the same button has to say that it creates files while the folder is empty",
 }

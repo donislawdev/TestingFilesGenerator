@@ -445,8 +445,11 @@ func produce(ctx context.Context, targets []engine.Target, opt engine.Options, g
 	// told nothing is listening rather than being handed a callback that
 	// throws its work away.
 	bar := newProgressBar(errOut)
-	if bar != nil && !g.dryRun {
-		opt.OnProgress = bar.report
+	if bar != nil {
+		opt.OnReplacing = bar.replacing
+		if !g.dryRun {
+			opt.OnProgress = bar.report
+		}
 	}
 
 	res, runErr := engine.Run(ctx, planned, opt)

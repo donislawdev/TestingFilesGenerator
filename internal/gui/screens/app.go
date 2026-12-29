@@ -99,6 +99,8 @@ func (a *App) forgetful(err error) {
 	switch {
 	case errors.Is(err, kept.ErrUnusable):
 		a.on.Tell(kit.Careful, words.SettingsUnusable, words.FixSettings(path))
+	case errors.Is(err, kept.ErrUnopened):
+		a.on.Tell(kit.Careful, words.SettingsUnusable, words.OpenSettings(path))
 	case errors.Is(err, ownfile.ErrNoHome):
 		a.on.Tell(kit.Careful, words.SettingsUnsaved, words.NoHomeForSettings)
 	default:

@@ -2,6 +2,7 @@ package guard
 
 import (
 	"context"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -26,7 +27,7 @@ func TestTheLastRunIsReplacedOnlyWhenChosen(t *testing.T) {
 	folder := t.TempDir()
 	w := newVisit(t, folder, size{1360, 860, 1})
 	w.makesTwo()
-	w.sees("This folder already holds a run, saved today at", true)
+	w.sees("The last run in this folder was saved today at", true)
 	w.sees(words.FirstName("txt-2_0001.txt"), true)
 	w.sees(words.ReplaceWith(2), false)
 
@@ -56,6 +57,32 @@ func TestTheLastRunIsReplacedOnlyWhenChosen(t *testing.T) {
 	w.sees(words.CreateMany(3), true)
 	w.sees(words.ReplaceWith(3), false)
 	w.sees(words.FirstName("txt-2_0001.txt"), true)
+}
+
+// TestTheButtonSaysReplaceBeforeTheFolderIsLookedAt takes the last run out of the folder,
+// so that the next one is made into an empty one with the choice still standing. The run
+// that was just made is in the folder a moment before the window has looked, and the
+// button must not offer to create files then: it would delete that run.
+func TestTheButtonSaysReplaceBeforeTheFolderIsLookedAt(t *testing.T) {
+	folder := t.TempDir()
+	w := newVisit(t, folder, size{1360, 860, 1})
+	w.makesTwo()
+	w.sees(words.ReplaceLast, true)
+	w.does(w.Press(words.ReplaceLast))
+	w.sees(words.ReplaceWith(2), true)
+	for _, name := range heldBy(t, folder) {
+		if err := os.Remove(filepath.Join(folder, name)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	w.does(w.Type(howMany, "3"))
+	w.sees(words.CreateMany(3), true)
+	time.Sleep(time.Second)
+	w.does(w.Press("make"))
+	w.sees(words.SeeResults, true)
+	if w.Sees(words.CreateMany(3)) || !w.Sees(words.ReplaceWith(3)) {
+		t.Error("three files were just made here, and the button does not say that it replaces them")
+	}
 }
 
 // TestAChangedFileKeepsTheLastRunInTheWindow writes into a file of the last run and

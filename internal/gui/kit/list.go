@@ -398,7 +398,10 @@ func Table(name string, columns []TableColumn, count int, at func(int) TableRow,
 
 func drawHead(r *ui.Renderer, b ui.Rect, columns []TableColumn) {
 	as := words{textCaption, weightStrong, th.faint}
-	for i, p := range places(columns, b) {
+	// The rows end before the lane of the scroll bar, and a column is a part of a row.
+	row := b
+	row.W -= lane
+	for i, p := range places(columns, row) {
 		if p[1]-p[0] < leastColumn {
 			continue
 		}
