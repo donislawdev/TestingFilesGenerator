@@ -62,6 +62,18 @@ func (res *Result) numberIfTaken(ctx context.Context, files []PlannedFile, opt O
 	if err != nil || n < 2 {
 		return opt, err
 	}
+	if opt, err = res.takeNumber(files, opt, n); err == nil {
+		res.noteNumber(n, files[0].Name)
+	}
+	return opt, err
+}
+
+// takeNumber puts the run under number n, one being the names as they were asked
+// for.
+func (res *Result) takeNumber(files []PlannedFile, opt Options, n int) (Options, error) {
+	if n < 2 {
+		return opt, nil
+	}
 	numbered := opt
 	numbered.ManifestName = numberedRecord(manifestNameOf(opt), n)
 	if err := numberFits(opt.OutDir, n, recordNames(manifestNameOf(numbered), explainedFiles(files))...); err != nil {
@@ -71,7 +83,6 @@ func (res *Result) numberIfTaken(ctx context.Context, files []PlannedFile, opt O
 		return opt, err
 	}
 	res.Number = n
-	res.noteNumber(n, files[0].Name)
 	return numbered, nil
 }
 
@@ -100,7 +111,14 @@ func renumber(files []PlannedFile, dir string, n int) error {
 // earlier run gives its number away in both cases, so what is left to guess is a
 // file somebody put there without one. The run itself looks at everything
 // (numberIfTaken), so a wrong guess never writes over anything.
-func NumberAhead(ctx context.Context, files []PlannedFile, whole []Target, opt Options) (int, error) {
+//
+// last is the newest run in the directory, or one that is not there at all. A run
+// that is to replace it takes its number, and whether all of its files may go is
+// asked when it runs: that means reading them.
+func NumberAhead(ctx context.Context, files []PlannedFile, whole []Target, opt Options, last LastRun) (int, error) {
+	if opt.ReplaceLast && last.Number > 0 {
+		return last.Number, renumber(files, opt.OutDir, last.Number)
+	}
 	if !opt.NumberIfTaken || len(files) == 0 {
 		return 1, nil
 	}

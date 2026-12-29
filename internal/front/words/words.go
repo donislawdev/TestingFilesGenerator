@@ -117,7 +117,6 @@ const (
 	InsideDrop   = "Remove these files"
 	InsideSays   = "Until you add some, the archive holds what the settings below say. Leave the exact size empty and it follows from the files you put in."
 	BesideSays   = "Each file you create carries these attachments."
-	UsedFolder   = "Add to a used folder"
 )
 
 // damages are the ways to break a file, said as what happens to it. A guard asks

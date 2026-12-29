@@ -229,12 +229,19 @@ type SpaceError struct {
 	Needed    int64
 	Available int64
 	Path      string
+	// Replacing says that Available counts what the last run would give back.
+	Replacing bool
 }
 
 func (e *SpaceError) Error() string { return e.Said().String() }
 
 // Said is the refusal, for a window that says it in its own language.
 func (e *SpaceError) Said() core.Said {
+	if e.Replacing {
+		return core.Says("engine.NoSpaceReplacing",
+			"this run needs %d B with its manifest and %s would have %d B free without the last run - nothing was deleted and nothing was written. Ask for fewer files or a smaller size, or write to another disk by changing the output folder",
+			core.A("Needed", e.Needed), core.A("Dir", core.Shown(e.Path)), core.A("Free", e.Available))
+	}
 	return core.Says("engine.NoSpace",
 		"this run needs %d B with its manifest and %s has %d B free - nothing was written. Ask for fewer files or a smaller size, or write to another disk by changing the output folder",
 		core.A("Needed", e.Needed), core.A("Dir", core.Shown(e.Path)), core.A("Free", e.Available))

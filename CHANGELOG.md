@@ -20,6 +20,13 @@ because it turns other people's test suites red.
   the keyboard. Favorites come first whenever you choose a format, a filter
   shows them alone, and they are still there the next time you start the
   program.
+- **Make a set again under the same names.** When the output folder already
+  holds a run, you can now replace it: its files are deleted first and the new
+  ones take their names, so your tests find them where they were. Choose Replace
+  it in the window, or add `--replace-last-run` on the command line. Only files
+  the last run made and nobody changed are deleted. If one of them was changed,
+  or is open in another program on Windows, nothing is deleted. Keeping both runs
+  is still what happens if you choose nothing.
 
 ### Changed
 

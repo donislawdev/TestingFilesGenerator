@@ -361,6 +361,11 @@ var sameLayerAllowed = map[string][]string{
 
 	"internal/describe": {"internal/fromrecipe", "internal/tool"},
 
+	// A run that replaces the last one deletes its files, and deleting the files
+	// of a run is one piece of code for the whole program: what checks that a
+	// file still holds what the run wrote stands there.
+	"internal/engine": {"internal/audit"},
+
 	// tfg mcp is the server, and nothing else of the command line reaches it.
 	"internal/cli": {"internal/mcp"},
 

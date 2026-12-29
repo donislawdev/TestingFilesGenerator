@@ -453,4 +453,26 @@ var probedPart2 = map[string]string{
 	"TestTwoWindowsKeepEachOthersFavorites": "the second window is shown not to know what the first one wrote",
 
 	"TestAFavoriteTheDiskRefusedIsSavedLater": "the refusal of the disk is waited for before the file is asked about",
+
+	"TestARunTakesThePlaceOfTheLastOne": "a file of somebody's own in the same folder is shown to stay what it was",
+
+	"TestAFileOpenElsewhereKeepsTheWholeLastRun": "the same run goes through once the file is let go of",
+
+	"TestAReplacementThatWasStoppedCanBeFinished": "the run after it, which nobody stops, leaves nothing of the old files",
+
+	"TestTheRunSavedLastIsTheOneReplaced": "the times are moved so that each of the three runs is the last in turn",
+
+	"TestTheCommandLineReplacesOnlyWhenTold": "the same command with the flag changes every file it leaves alone without it",
+
+	"TestTheSpaceOfTheLastRunCounts": "a run twice as large on the same disk is refused",
+
+	"TestTheLastRunIsReplacedOnlyWhenChosen": "the button says it creates files before the choice and after a change of folder",
+
+	"TestAChangedFileKeepsTheLastRunInTheWindow": "the same steps with no file changed are the test before it, and there the files go",
+
+	"TestTheListKnowsWhatAStoppedReplacementDeleted": "a run that replaced none is asked the same question and answers nothing",
+
+	"TestTheChoiceToReplaceStaysWithItsFolder": "the table holds a choice that stays as well as one that goes",
+
+	"TestAMomentIsOneAPersonCanPlace": "the table holds today and the minute before it, which are said differently",
 }

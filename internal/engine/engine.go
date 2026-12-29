@@ -52,6 +52,13 @@ type Result struct {
 	// says it before the run from its own forecast.
 	Hold HoldForecast
 
+	// Replaced is what was deleted to make room for this run, and nil for a run
+	// that replaced none.
+	Replaced *Replaced
+
+	// last is the run that goes before this one writes, or nil.
+	last *leaving
+
 	// reservation is the run's hold on its manifest name, taken before the
 	// first file and handed to SaveRecord, which saves through it. Nil for a
 	// dry run and for a run refused before it reserved anything.
@@ -92,6 +99,7 @@ func Run(ctx context.Context, files []PlannedFile, opt Options) (*Result, error)
 		// which is the same planning path the real run uses rather than a
 		// separate one that can drift away from it.
 		res.Started = true
+		res.noteWouldReplace()
 		for _, f := range files {
 			m.Add(res.entryFor(f, wrote{}, false, nil))
 		}
@@ -108,6 +116,11 @@ func Run(ctx context.Context, files []PlannedFile, opt Options) (*Result, error)
 	// cover is the process being killed outright, and that is why the refusal
 	// of a directory with a run in it names the file to remove.
 	defer release()
+
+	// The last run goes now, when this one replaces it.
+	if err := res.makeRoom(ctx, files, opt); err != nil {
+		return res, err
+	}
 
 	// The manifest name is taken before the first file, not after the last one.
 	// reserveManifest says why, and in which words a refusal comes back.

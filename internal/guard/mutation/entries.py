@@ -401,15 +401,15 @@ MUTATIONS = [
     (
         "a dry run skips the checks and promises a run that would be refused",
         "internal/engine/preflight.go",
-        "\treturn opt, preflight(ctx, files, opt, record, names)\n",
-        "\tif opt.DryRun {\n\t\treturn opt, nil\n\t}\n\treturn opt, preflight(ctx, files, opt, record, names)\n",
+        "\treturn opt, res.preflight(ctx, files, opt, record, names)\n",
+        "\tif opt.DryRun {\n\t\treturn opt, nil\n\t}\n\treturn opt, res.preflight(ctx, files, opt, record, names)\n",
         "TestADryRunReachesTheSameVerdictAsTheRealRun",
     ),
     (
         "a run bigger than the disk is allowed to start",
-        "internal/engine/preflight.go",
-        "if available < needed {",
-        "if available < needed && false {",
+        "internal/engine/options.go",
+        "sumErr == nil && available < needed-freed {",
+        "sumErr == nil && available < needed-freed && false {",
         "TestADryRunSeesAFullDiskAndStillWritesNothing",
     ),
     (
@@ -2695,8 +2695,8 @@ MUTATIONS = [
     (
         "the forecast of the record and the preflight both stop noticing that they were asked to stop",
         "internal/engine/preflight.go",
-        "record, err := PredictRecord(ctx, files, opt)\n\tif err != nil {\n\t\treturn opt, err\n\t}\n\treturn opt, preflight(ctx, files, opt, record, names)",
-        "record, err := PredictRecord(context.Background(), files, opt)\n\tif err != nil {\n\t\treturn opt, err\n\t}\n\treturn opt, preflight(context.Background(), files, opt, record, names)",
+        "record, err := PredictRecord(ctx, files, opt)\n\tif err != nil {\n\t\treturn opt, err\n\t}\n\tif res.last != nil {\n\t\tres.last.record = record\n\t}\n\treturn opt, res.preflight(ctx, files, opt, record, names)",
+        "record, err := PredictRecord(context.Background(), files, opt)\n\tif err != nil {\n\t\treturn opt, err\n\t}\n\tif res.last != nil {\n\t\tres.last.record = record\n\t}\n\treturn opt, res.preflight(context.Background(), files, opt, record, names)",
         "TestWorkingOutTheCostCanBeStopped",
     ),
     (
@@ -5096,7 +5096,7 @@ MUTATIONS = [
     (
         # R08: the free space was held against the files alone.
         "the free space is held against the files alone again, so a disk with no room for the manifest takes the files",
-        "internal/engine/preflight.go",
+        "internal/engine/options.go",
         "core.AddSizes(TotalBytes(files), record.Bytes())",
         "core.AddSizes(TotalBytes(files), 0)",
         "TestARunWithRoomForItsFilesButNotItsRecordIsRefused",
@@ -5892,5 +5892,14 @@ MUTATIONS = [
         "\tif [sha256.Size]byte(h.Sum(nil)) != f.sum {\n",
         "\tif false {\n",
         "TestDeletingARunTakesNothingButItsOwnFiles",
+    ),
+    (
+        # All of the last run or none: a run that took the files it could and left the
+        # one somebody wrote into would be refused with the rest already gone.
+        "a run in the place of the last one does not look at what was changed",
+        "internal/engine/replace.go",
+        "\treturn changedSinceLast(changed)\n",
+        "\treturn changedSinceLast(changed[:0])\n",
+        "TestWhateverIsInTheWayKeepsTheWholeLastRun",
     ),
 ]

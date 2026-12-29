@@ -108,7 +108,11 @@ const (
 )
 
 func (b *bar) makeThem(rank kit.Rank) kit.Element {
-	return kit.Button(kit.Press{Name: buttonMake, Word: words.CreateMany(b.c.outlook.files()), Rank: rank, Tip: words.TipCreateIt, Keys: keyCreate, Do: b.start})
+	word, tip := words.CreateMany(b.c.outlook.files()), words.TipCreateIt
+	if b.c.outlook.replaces() {
+		word, tip = words.ReplaceWith(b.c.outlook.files()), words.TipReplace
+	}
+	return kit.Button(kit.Press{Name: buttonMake, Word: word, Rank: rank, Tip: tip, Keys: keyCreate, Do: b.start})
 }
 
 // ---- the run
@@ -191,7 +195,11 @@ func (b *bar) far() kit.Element {
 func (b *bar) running(now *jobs.Job) kit.Element {
 	parts := []kit.Element{b.going.Element().Share(), b.c.app.stops(now)}
 	if !b.c.wrong.Any() {
-		parts = append(parts, kit.Button(kit.Press{Name: buttonMake, Word: words.CreateNext(b.c.outlook.files()), Tip: words.TipCreateNext, Keys: keyCreate, Do: b.start}))
+		tip := words.TipCreateNext
+		if b.c.outlook.settled.Options.ReplaceLast {
+			tip = words.TipReplaceNext
+		}
+		parts = append(parts, kit.Button(kit.Press{Name: buttonMake, Word: words.CreateNext(b.c.outlook.files()), Tip: tip, Keys: keyCreate, Do: b.start}))
 	}
 	return kit.Bar(parts...)
 }
@@ -204,7 +212,7 @@ func progress(j *jobs.Job) (what, note string) {
 		return words.Waiting, ""
 	case p.Removed > 0:
 		return words.DeletingFile(int64(min(p.Removed+1, p.ToRemove)), int64(p.ToRemove)), ""
-	case j.Deletes && p.ToRemove > 0:
+	case p.ToRemove > 0:
 		return words.CheckingFiles, words.PlannedOf(int64(p.Checked), int64(p.ToRemove))
 	case j.Deletes:
 		return words.CheckingFiles, ""

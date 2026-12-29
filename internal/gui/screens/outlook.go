@@ -96,15 +96,33 @@ func (o *outlook) element() kit.Element {
 	case !o.known && len(o.look.Rows) == 0:
 		return kit.SideCard(kit.Title(words.YouWillGet), kit.Hint(words.WillGetWait))
 	}
-	parts := []kit.Element{kit.Title(o.title())}
-	if o.look.Number > 1 {
-		parts = append(parts, kit.Hint(words.FolderUsed))
-	}
+	parts := append([]kit.Element{kit.Title(o.title())}, o.earlier()...)
 	return kit.SideCard(append(parts,
 		kit.Items(listGet, kit.Files, 0, o.rows(), nil),
 		kit.Line(),
 		o.answer())...)
 }
+
+// earlier says what the folder holds already, and holds the choice of what to do
+// about it. A name somebody else's file has gives no choice: that file stays.
+func (o *outlook) earlier() []kit.Element {
+	if o.look.Last.Number == 0 {
+		if o.look.Number > 1 {
+			return []kit.Element{kit.Hint(words.FolderUsed)}
+		}
+		return nil
+	}
+	chosen := o.c.set.Value(state.KeyEarlier)
+	return []kit.Element{
+		kit.Hint(words.HoldsRun(words.Moment(o.look.Last.Saved, time.Now()))),
+		kit.Filters(chosen, []kit.Option{{Value: state.EarlierKeep, Label: words.KeepBoth}, {Value: state.EarlierReplace, Label: words.ReplaceLast}},
+			func(v string) { o.c.put(state.KeyEarlier, v) }),
+		kit.Hint(words.EarlierSays(chosen == state.EarlierReplace, chosen == state.EarlierStop)),
+	}
+}
+
+// replaces says that making the files deletes the ones of the last run.
+func (o *outlook) replaces() bool { return o.settled.Options.ReplaceLast && o.look.Last.Number > 0 }
 
 // title is what the list is of. While the bar speaks of files that are made, the
 // list is of the ones that would come next.
@@ -218,13 +236,9 @@ func (o *outlook) table() kit.Element {
 		return kit.Workbench(kit.AboveBar(kit.Heading(words.Preview, words.WillGetNot, back), kit.Space()), bar)
 	}
 	says := words.PreviewBody(int64(len(o.look.Rows)), o.look.Sum.Files)
-	if o.look.Number > 1 {
-		says = words.InTurn(says, words.FolderUsed)
-	}
-	return kit.Workbench(kit.AboveBar(
-		kit.Heading(o.title(), says, back),
-		kit.Table(listListed, columns(), len(o.look.Rows), rowsOf(o.look), nil),
-	), bar)
+	parts := append([]kit.Element{kit.Heading(o.title(), says, back)}, o.earlier()...)
+	return kit.Workbench(kit.AboveBar(append(parts,
+		kit.Table(listListed, columns(), len(o.look.Rows), rowsOf(o.look), nil))...), bar)
 }
 
 // rowsOf are the files of one look. The screen may have the next one before the

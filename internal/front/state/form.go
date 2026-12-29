@@ -59,14 +59,16 @@ func (s *Set) Whole(wrong Wrong) []page.Card {
 	seed.Empty = "0"
 	record := field(recipe.KeyOutputManifest, text.FieldManifest(), text.HintManifest()+" "+text.DetailManifest(), page.Text)
 	record.Empty = engine.DefaultManifestName
+	earlier := field(KeyEarlier, words.Earlier, words.EarlierHelp, page.Few)
+	earlier.Options = []page.Option{{Value: EarlierKeep, Label: words.KeepBoth}, {Value: EarlierReplace, Label: words.ReplaceLast},
+		{Value: EarlierStop, Label: words.MakeNothing}}
 	card := func(id, title, says string, fields ...page.Field) page.Card {
 		return page.Card{ID: id, Title: title, Says: says, Groups: []page.Group{{Fields: fields}}}
 	}
 	return []page.Card{
 		card(CardSame, words.CardContent, words.ContentSays, seed,
 			field(recipe.KeyDefaultsLabel, text.FieldLabel(), text.DetailLabel(), page.Switch)),
-		card(CardRecord, words.CardRecord, words.RecordSays, record,
-			field(KeyNumber, words.UsedFolder, text.DetailNumberIfTaken(), page.Switch)),
+		card(CardRecord, words.CardRecord, words.RecordSays, record, earlier),
 	}
 }
 

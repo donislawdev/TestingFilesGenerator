@@ -45,13 +45,23 @@ func newFound(a *App) *found {
 
 // take puts a run that ended at the front. It is shown, unless a person is
 // looking at another one.
+//
+// The run whose place it took is listed no more, or without the files that went.
 func (f *found) take(r *results.Run) {
-	if f.app.at == words.PlaceResults && f.runs.At() > 0 {
+	was := f.runs.ReplacedBy(r)
+	elsewhere := f.app.at == words.PlaceResults && f.runs.At() > 0 && (was == nil || was.Run != f.run())
+	if elsewhere {
 		f.runs.AddBehind(r)
+	} else {
+		f.runs.Add(r)
+	}
+	if was != nil {
+		f.runs.Removed(was)
+	}
+	if elsewhere {
 		f.again()
 		return
 	}
-	f.runs.Add(r)
 	f.show(0)
 }
 

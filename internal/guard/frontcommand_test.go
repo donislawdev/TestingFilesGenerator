@@ -27,8 +27,9 @@ func TestTheCopiedCommandSaysTheWholeSet(t *testing.T) {
 	set.Put(core.TargetAddress(1, recipe.KeyCount), "3")
 	set.Put(core.TargetAddress(1, recipe.KeyName), "50% off $(echo x) {n}")
 	set.Add("zip")
-	for _, number := range []bool{true, false} {
-		set.Put(state.KeyNumber, map[bool]string{true: "true", false: "false"}[number])
+	for _, earlier := range []string{state.EarlierKeep, state.EarlierReplace, state.EarlierStop} {
+		number, replace := earlier != state.EarlierStop, earlier == state.EarlierReplace
+		set.Put(state.KeyEarlier, earlier)
 		by := maker
 		if number {
 			// A limit somebody chose holds for the command as well, and the usual one
@@ -48,6 +49,9 @@ func TestTheCopiedCommandSaysTheWholeSet(t *testing.T) {
 		}
 		if slices.Contains(line, commandline.NumberIfTaken) != number {
 			t.Errorf("with a used folder allowed: %v the line is %q", number, line)
+		}
+		if slices.Contains(line, commandline.ReplaceLast) != replace {
+			t.Errorf("with the last run replaced: %v the line is %q", replace, line)
 		}
 		if at := slices.Index(line, commandline.Memory); (at > 0 && line[at+1] == "256mb") != number || !number && at >= 0 {
 			t.Errorf("with a limit of 256 MB: %v the line is %q", number, line)

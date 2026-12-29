@@ -84,6 +84,9 @@ type Run struct {
 	// The manifest goes on listing them, because it stays with the files that are
 	// left.
 	gone []bool
+	// instead is the run before it whose files it deleted to take their place, or
+	// nil.
+	instead *engine.Replaced
 	list
 }
 
@@ -299,6 +302,9 @@ func BrokenBy[T any](ways []T, id func(T) string) string {
 // take reads what the engine handed back into the run.
 func (r *Run) take(res *engine.Result, err error) {
 	r.Err = err
+	if res != nil {
+		r.instead = res.Replaced
+	}
 	if res != nil && res.Manifest != nil {
 		r.rows = make([]Row, 0, len(res.Manifest.Files))
 		for _, f := range res.Manifest.Files {

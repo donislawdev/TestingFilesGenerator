@@ -36,6 +36,9 @@ type Look struct {
 	// Number is what the names carry because the folder already holds some of
 	// them, or one when they are written as asked.
 	Number int
+	// Last is the newest run the folder holds, or one without a number when it
+	// holds none.
+	Last engine.LastRun
 }
 
 // LookRow is one file that would be made.
@@ -84,7 +87,8 @@ func (s Settled) Look(ctx context.Context) (Look, error) {
 	if err != nil {
 		return out, err
 	}
-	if out.Number, err = engine.NumberAhead(ctx, planned, s.Targets, s.Options); err != nil {
+	out.Last, _ = engine.FindLast(ctx, s.Options)
+	if out.Number, err = engine.NumberAhead(ctx, planned, s.Targets, s.Options, out.Last); err != nil {
 		return out, err
 	}
 	place := make(map[string]int, len(s.Targets))

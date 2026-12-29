@@ -27,6 +27,12 @@ type Options struct {
 	// refused as it always was. See numbering.go, and Result.Number for the
 	// number it took.
 	NumberIfTaken bool
+	// ReplaceLast puts this run in the place of the newest one in the directory:
+	// the files that run made are deleted first, unless somebody changed one of
+	// them, and this run takes its number. A directory that holds no run is
+	// written into as it would be without this. See replace.go, and
+	// Result.Replaced for what went.
+	ReplaceLast bool
 
 	// AvailableBytes reports the free space at a path. It is injected so a
 	// test can describe a small disk without owning one - and so that a test
@@ -85,6 +91,31 @@ type Options struct {
 	// OnProgress cannot show: it speaks once the first file is written. Always
 	// from the goroutine that plans, and nil means silence.
 	OnPlanned func(done, total int)
+
+	// OnReplacing is called while the last run is checked and then deleted, with
+	// how many of its files are over with, each out of total. Checking reads all
+	// of them. Nil means silence.
+	OnReplacing func(checked, removed, total int)
+}
+
+func (o Options) replacing(checked, removed, total int) {
+	if o.OnReplacing != nil {
+		o.OnReplacing(checked, removed, total)
+	}
+}
+
+// hasRoom refuses a run whose files and record do not fit on the disk, once
+// freed more bytes are free on it.
+//
+// A failure to read the free space is not a reason to refuse. A disk we cannot
+// measure is not the same as a disk that is full.
+func (o Options) hasRoom(files []PlannedFile, record RecordSize, freed int64) error {
+	needed, sumErr := core.AddSizes(TotalBytes(files), record.Bytes())
+	available, err := o.availableBytes(o.OutDir)
+	if err == nil && sumErr == nil && available < needed-freed {
+		return &SpaceError{Needed: needed, Available: available + freed, Path: o.OutDir, Replacing: freed > 0}
+	}
+	return nil
 }
 
 func (o Options) availableBytes(path string) (int64, error) {

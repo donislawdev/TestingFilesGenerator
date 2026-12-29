@@ -268,6 +268,7 @@ var refusalCodes = []struct {
 	{is[*engine.CollisionError], ExitIO},
 	{is[*engine.RunInProgressError], ExitIO},
 	{is[*engine.NumberTooLongError], ExitIO},
+	{is[*engine.LastRunStaysError], ExitIO},
 	// A manifest we cannot read is a file we will not take, not a bug in the
 	// tool: one of another shape, one too large, one value past what is read at
 	// once, and more files than the memory setting lets a command check.

@@ -42,7 +42,7 @@ func TestEveryBoxChangesWhatIsMade(t *testing.T) {
 		}
 	}
 	for _, key := range []string{
-		recipe.KeySeed, recipe.KeyOutputDir, recipe.KeyOutputManifest, recipe.KeyDefaultsLabel, state.KeyNumber,
+		recipe.KeySeed, recipe.KeyOutputDir, recipe.KeyOutputManifest, recipe.KeyDefaultsLabel, state.KeyEarlier,
 		recipe.KeyCount, recipe.KeyName, recipe.KeySize, recipe.KeySizeRange, state.KeyMost, recipe.KeyBoundary,
 		recipe.KeyGroup, recipe.KeyPurpose, recipe.KeySendAs, recipe.KeyExpected, recipe.KeyExpectedReason, core.KeyDamage,
 	} {

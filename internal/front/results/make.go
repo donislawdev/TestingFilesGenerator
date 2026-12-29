@@ -20,6 +20,9 @@ func Make(title string, set state.Settled) jobs.Work {
 		opt := set.Options
 		opt.OnPlanned = func(done, total int) { say(jobs.Progress{Planned: done, ToPlan: total}) }
 		opt.OnProgress = func(p engine.Progress) { say(jobs.Progress{Progress: p}) }
+		opt.OnReplacing = func(checked, removed, total int) {
+			say(jobs.Progress{Checked: checked, Removed: removed, ToRemove: total})
+		}
 		run := &Run{Title: title, At: time.Now(), Folder: opt.OutDir, Asked: state.SumOf(set.Targets).Files}
 		run.limits = limitsOf(set.Targets)
 		planned, err := engine.PlanContext(ctx, set.Copies(), opt)

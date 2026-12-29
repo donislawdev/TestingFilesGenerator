@@ -107,6 +107,24 @@ func (h *History) Removed(d *Removal) {
 	}
 }
 
+// ReplacedBy is what a run did to one of these runs when it took its place, for
+// Removed to take in. It is nil when it took none, or one from before the program
+// was opened.
+func (h *History) ReplacedBy(r *Run) *Removal {
+	if r.instead == nil {
+		return nil
+	}
+	at := slices.IndexFunc(h.Runs, func(one *Run) bool { return one != r && one.Manifest == r.instead.Manifest })
+	if at < 0 {
+		return nil
+	}
+	out := &Removal{Run: h.Runs[at], gone: r.instead.Gone}
+	if !r.instead.Whole {
+		out.Err = r.Err
+	}
+	return out
+}
+
 // marks takes in which files are off the disk, and says whether that is another
 // answer than before. The last look at a file counts, because somebody may have put
 // one back in the meantime. Deleting that was stopped looks at fewer files than there

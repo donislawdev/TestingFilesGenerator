@@ -55,11 +55,14 @@ func (s *Set) Settle(by Maker) (Settled, error) {
 	}
 	rec := read.Recipe
 	out := Settled{Targets: fromrecipe.Targets(rec), Source: src, Options: engine.Options{
-		Seed:          rec.Seed,
-		Command:       by.Program,
-		Memory:        by.Memory,
-		ManifestName:  rec.Output.Manifest,
-		NumberIfTaken: s.Value(KeyNumber) == "true",
+		Seed:         rec.Seed,
+		Command:      by.Program,
+		Memory:       by.Memory,
+		ManifestName: rec.Output.Manifest,
+		// Files of somebody's own in the way get the new ones a number, also when
+		// there is no run to replace.
+		NumberIfTaken: s.Value(KeyEarlier) != EarlierStop,
+		ReplaceLast:   s.Value(KeyEarlier) == EarlierReplace,
 		RecipeHash:    hash,
 		Preset:        fromrecipe.Preset(read.Expansion),
 	}}
