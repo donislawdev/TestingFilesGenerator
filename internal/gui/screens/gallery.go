@@ -112,7 +112,7 @@ func (g *gallery) found() kit.Element {
 	}
 	tiles := make([]kit.Tile, len(formats))
 	for i, f := range formats {
-		tiles[i] = kit.Tile{ID: f.ID, Sheet: sheetOf(f), Title: f.Title, Note: func() string { return g.note(f.ID) },
+		tiles[i] = kit.Tile{ID: f.ID, Sheet: kit.SheetOf(f), Title: f.Title, Note: func() string { return g.note(f.ID) },
 			Favorite: func() bool { return g.favorite(f.ID) }}
 	}
 	return kit.Tiles(words.Formats, tiles, g.pick, g.star)
@@ -153,11 +153,9 @@ func kindNamed(name string) catalog.Kind {
 	return catalog.Every
 }
 
-func sheetOf(f catalog.Format) kit.Sheet { return kit.Sheet{Ending: f.Sheet, Kind: f.Kind} }
-
 // sheetNamed is the picture of a file by its name, which is what a person reads
 // off a list. What is inside may be something else, and the reason says so.
-func sheetNamed(name string) kit.Sheet { return sheetOf(catalog.BySheet(endingOf(name))) }
+func sheetNamed(name string) kit.Sheet { return kit.SheetOf(catalog.BySheet(endingOf(name))) }
 
 // smallest asks every format for its smallest file. A format makes trial files to
 // know it, which took 38 ms for all of them (2026-12-29), so this never runs while

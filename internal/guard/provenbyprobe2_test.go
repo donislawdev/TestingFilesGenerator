@@ -477,4 +477,6 @@ var probedPart2 = map[string]string{
 	"TestAMomentIsOneAPersonCanPlace": "the table holds today and the minute before it, which are said differently",
 
 	"TestTheWindowFitsTheMonitorItIsOn": "a rule that never looks at the monitor is planted in the test and has to be found",
+
+	"TestEveryFormatHasADrawing": "a format with a mistyped symbol and one without any are planted in the test and have to be found",
 }

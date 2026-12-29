@@ -104,6 +104,15 @@ var (
 	sheetTile = paper{37, 46}
 	sheetPart = paper{29, 36}
 	sheetFile = paper{22, 28}
+	sheetCard = paper{36, 45}
+	sheetHead = paper{43, 54}
+)
+
+const (
+	// bandOut is how far the band with the ending stands out of the paper on each side.
+	bandOut = 4
+	// leastSheet is the narrowest paper on which an ending can be read.
+	leastSheet = 26
 )
 
 // at is that picture in a row that begins at y, level with text that stands down below

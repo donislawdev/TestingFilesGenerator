@@ -50,7 +50,7 @@ func (l *column) element() kit.Element {
 
 func (l *column) row(at int) kit.Item {
 	c := l.c
-	row := kit.Item{Sheet: sheetOf(catalog.Of(c.set.Parts[at].Format)), Title: c.set.Title(at), Note: c.set.Note(at),
+	row := kit.Item{Sheet: kit.SheetOf(catalog.Of(c.set.Parts[at].Format)), Title: c.set.Title(at), Note: c.set.Note(at),
 		Chosen: at == c.part, Wrong: slices.Contains(c.wrong.Parts, at)}
 	if row.Wrong {
 		row.Note = words.NeedsLook

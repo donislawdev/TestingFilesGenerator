@@ -50,64 +50,70 @@ type Format struct {
 	Title string
 	// Sheet is the letters on the picture of the format, at most five.
 	Sheet string
+	// Symbol is the drawing on that picture, which says what such a file holds. Formats
+	// can share one, so a new format needs no artwork.
+	Symbol string
 }
+
+// plain is the symbol of a file nobody here knows.
+const plain = "lines"
 
 // formats is every format, by kind, the ones people ask for most first in
 // each.
 var formats = []Format{
-	{"pdf", Documents, "PDF document", "pdf"},
-	{"docx", Documents, "Word document", "docx"},
-	{"xlsx", Documents, "Excel workbook", "xlsx"},
-	{"pptx", Documents, "PowerPoint slides", "pptx"},
-	{"rtf", Documents, "Rich text", "rtf"},
+	{"pdf", Documents, "PDF document", "pdf", "document"},
+	{"docx", Documents, "Word document", "docx", "lines"},
+	{"xlsx", Documents, "Excel workbook", "xlsx", "grid"},
+	{"pptx", Documents, "PowerPoint slides", "pptx", "pie"},
+	{"rtf", Documents, "Rich text", "rtf", "text"},
 
-	{"png", Pictures, "PNG picture", "png"},
-	{"jpg", Pictures, "JPEG photo", "jpg"},
-	{"gif", Pictures, "GIF picture", "gif"},
-	{"webp", Pictures, "WebP picture", "webp"},
-	{"svg", Pictures, "SVG drawing", "svg"},
-	{"tiff", Pictures, "TIFF picture", "tiff"},
-	{"bmp", Pictures, "BMP picture", "bmp"},
-	{"ico", Pictures, "Windows icon", "ico"},
-	{"avif", Pictures, "AVIF picture", "avif"},
-	{"jxl", Pictures, "JPEG XL picture", "jxl"},
-	{"dicom", Pictures, "DICOM medical image", "dcm"},
+	{"png", Pictures, "PNG picture", "png", "photo"},
+	{"jpg", Pictures, "JPEG photo", "jpg", "camera"},
+	{"gif", Pictures, "GIF picture", "gif", "burst"},
+	{"webp", Pictures, "WebP picture", "webp", "photo"},
+	{"svg", Pictures, "SVG drawing", "svg", "gesture"},
+	{"tiff", Pictures, "TIFF picture", "tiff", "photos"},
+	{"bmp", Pictures, "BMP picture", "bmp", "apps"},
+	{"ico", Pictures, "Windows icon", "ico", "widgets"},
+	{"avif", Pictures, "AVIF picture", "avif", "photo"},
+	{"jxl", Pictures, "JPEG XL picture", "jxl", "landscape"},
+	{"dicom", Pictures, "DICOM medical image", "dcm", "medical"},
 
-	{"csv", Data, "CSV table", "csv"},
-	{"json", Data, "JSON data", "json"},
-	{"xml", Data, "XML data", "xml"},
-	{"yaml", Data, "YAML data", "yaml"},
-	{"parquet", Data, "Parquet table", "pqt"},
-	{"geojson", Data, "GeoJSON map data", "geo"},
-	{"otlp", Data, "OpenTelemetry (OTLP)", "otlp"},
-	{"fastq", Data, "FASTQ sequencing reads", "fastq"},
-	{"ics", Data, "Calendar (iCalendar)", "ics"},
-	{"vcf", Data, "Contacts (vCard)", "vcf"},
+	{"csv", Data, "CSV table", "csv", "columns"},
+	{"json", Data, "JSON data", "json", "braces"},
+	{"xml", Data, "XML data", "xml", "code"},
+	{"yaml", Data, "YAML data", "yaml", "bulleted"},
+	{"parquet", Data, "Parquet table", "pqt", "table"},
+	{"geojson", Data, "GeoJSON map data", "geo", "map"},
+	{"otlp", Data, "OpenTelemetry (OTLP)", "otlp", "timeline"},
+	{"fastq", Data, "FASTQ sequencing reads", "fastq", "science"},
+	{"ics", Data, "Calendar (iCalendar)", "ics", "calendar"},
+	{"vcf", Data, "Contacts (vCard)", "vcf", "contact"},
 
-	{"txt", Text, "Plain text", "txt"},
-	{"md", Text, "Markdown text", "md"},
-	{"html", Text, "HTML page", "html"},
-	{"log", Text, "Server log", "log"},
-	{"toml", Text, "TOML settings", "toml"},
-	{"ini", Text, "INI settings", "ini"},
-	{"env", Text, "Environment variables", "env"},
-	{"srt", Text, "SubRip subtitles", "srt"},
-	{"ps1", Text, "PowerShell script", "ps1"},
+	{"txt", Text, "Plain text", "txt", "strikes"},
+	{"md", Text, "Markdown text", "md", "title"},
+	{"html", Text, "HTML page", "html", "web"},
+	{"log", Text, "Server log", "log", "history"},
+	{"toml", Text, "TOML settings", "toml", "sliders"},
+	{"ini", Text, "INI settings", "ini", "gear"},
+	{"env", Text, "Environment variables", "env", "key"},
+	{"srt", Text, "SubRip subtitles", "srt", "subtitles"},
+	{"ps1", Text, "PowerShell script", "ps1", "terminal"},
 
-	{"mt940", Payments, "MT940 bank statement", "mt940"},
-	{"elixir0", Payments, "Elixir-0 payments", "elx"},
-	{"nacha", Payments, "NACHA payments", "ach"},
+	{"mt940", Payments, "MT940 bank statement", "mt940", "bank"},
+	{"elixir0", Payments, "Elixir-0 payments", "elx", "swap"},
+	{"nacha", Payments, "NACHA payments", "ach", "card"},
 
-	{"zip", Archives, "ZIP archive", "zip"},
-	{"targz", Archives, "TAR.GZ archive", "tgz"},
+	{"zip", Archives, "ZIP archive", "zip", "archive"},
+	{"targz", Archives, "TAR.GZ archive", "tgz", "archive"},
 
-	{"mp4", Media, "MP4 video", "mp4"},
-	{"webm", Media, "WebM video", "webm"},
-	{"wav", Media, "WAV sound", "wav"},
+	{"mp4", Media, "MP4 video", "mp4", "movie"},
+	{"webm", Media, "WebM video", "webm", "play"},
+	{"wav", Media, "WAV sound", "wav", "equalizer"},
 
-	{"eml", Messages, "Email message", "eml"},
-	{"multipart", Messages, "Form upload body", "form"},
-	{"json-base64", Messages, "JSON with a file inside", "b64"},
+	{"eml", Messages, "Email message", "eml", "mail"},
+	{"multipart", Messages, "Form upload body", "form", "upload"},
+	{"json-base64", Messages, "JSON with a file inside", "b64", "attach"},
 }
 
 // also are the endings a format is known by besides those the registry gives it.
@@ -181,7 +187,7 @@ func Of(id string) Format {
 	if i := slices.IndexFunc(formats, func(f Format) bool { return f.ID == id }); i >= 0 {
 		return formats[i]
 	}
-	return Format{ID: id, Kind: Text, Title: id, Sheet: id}
+	return Format{ID: id, Kind: Text, Title: id, Sheet: id, Symbol: plain}
 }
 
 // Upper is how the format is named in a sentence: PDF, TAR.GZ.
@@ -219,7 +225,7 @@ func BySheet(ending string) Format {
 	if len(ending) > 5 {
 		ending = ending[:5]
 	}
-	return Format{ID: ending, Kind: Text, Title: ending, Sheet: ending}
+	return Format{ID: ending, Kind: Text, Title: ending, Sheet: ending, Symbol: plain}
 }
 
 // with is the format with another ending on its sheet.

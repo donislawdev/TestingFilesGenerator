@@ -124,6 +124,7 @@ var windowNames = map[string]string{
 	`"system"`:       "what the choice of a theme that follows the system is kept as, never shown",
 
 	`"icons/"`:                           partOfAPicture,
+	`"formats/"`:                         partOfAPicture,
 	`".svg"`:                             partOfAPicture,
 	"`fill=\"none\"`":                    partOfAPicture,
 	"`<path[^>]*? d=\"([^\"]+)\"[^>]*>`": partOfAPicture,

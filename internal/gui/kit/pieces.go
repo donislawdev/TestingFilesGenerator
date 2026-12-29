@@ -138,7 +138,7 @@ func rowsAs(wide, high float64, draw func(*ui.Renderer, ui.Rect, ui.VirtualRowSt
 }
 
 func rowPieces() []piece {
-	pdf := Sheet{"pdf", catalog.Documents}
+	pdf := SheetOf(catalog.Of("pdf"))
 	item := func(t Item, kind ItemsKind) []shown {
 		return rowsAs(size.set, kind.height(), func(r *ui.Renderer, b ui.Rect, s ui.VirtualRowState, chosen bool) {
 			t.Chosen = chosen
@@ -155,9 +155,11 @@ func rowPieces() []piece {
 		t := aTile("PDF document", favorite)
 		return shown{name, Element{paint(size.tileWide, size.tile, func(r *ui.Renderer, b ui.Rect) { t.draw(r, b, s) })}}
 	}
-	sheets := make([]shown, 0, kinds)
-	for _, k := range catalog.Kinds() {
-		sheets = append(sheets, shown{k.Name(), Sheet{catalog.Find("", k)[0].Sheet, k}.Picture(false)})
+	// Every format, so that a new one is looked at beside the others.
+	formats := catalog.Formats()
+	sheets := make([]shown, 0, len(formats))
+	for _, f := range formats {
+		sheets = append(sheets, shown{f.ID, SheetOf(f).Picture(false)})
 	}
 	return []piece{
 		{name: "Tile", says: "One format of the gallery. Its star makes it a favorite.", states: []shown{tile(atRest, false, ui.GridItemState{}), tile(underMouse, false, ui.GridItemState{Hovered: true}),
@@ -176,9 +178,9 @@ func rowPieces() []piece {
 func pieceTable() Element {
 	columns := []TableColumn{{Title: "File", Part: 0.34, Least: 210, Most: 420}, {Title: "Size (B)", Least: 84, Most: 84, AtEnd: true}, {Title: "Should be", Least: 150, Most: 150}, {Title: "Why"}}
 	rows := []TableRow{
-		{Sheet: Sheet{"pdf", catalog.Documents}, Cells: []string{someFile, "1 048 576", "", "A correct PDF"}, Mark: Mark{"Accept", Fine}},
-		{Sheet: Sheet{"jpg", catalog.Pictures}, Cells: []string{"photo-1.jpg", "2 048", "", tooLong}, Mark: Mark{"Reject", Bad}, Chosen: true},
-		{Sheet: Sheet{"csv", catalog.Text}, Cells: []string{tooLong, "0", "", "The rules of the application decide"}, Mark: Mark{"Your rules decide", Careful}},
+		{Sheet: SheetOf(catalog.Of("pdf")), Cells: []string{someFile, "1 048 576", "", "A correct PDF"}, Mark: Mark{"Accept", Fine}},
+		{Sheet: SheetOf(catalog.Of("jpg")), Cells: []string{"photo-1.jpg", "2 048", "", tooLong}, Mark: Mark{"Reject", Bad}, Chosen: true},
+		{Sheet: SheetOf(catalog.Of("csv")), Cells: []string{tooLong, "0", "", "The rules of the application decide"}, Mark: Mark{"Your rules decide", Careful}},
 	}
 	for i := range rows {
 		rows[i].MarkIn = 2
@@ -204,7 +206,7 @@ func blockPieces() []piece {
 		{name: "Nothing to show", says: "Why a place is empty, and what to do.", wide: true, states: []shown{{"No files",
 			Element{Nothing("history", "No files yet", "The files you create show up here.", Button(Press{Word: "Choose a format", Rank: Main})).e.Height(ui.Px(300))}}}},
 		{name: "What a form is about", says: "Its picture, its name and what can be done with it.", wide: true, states: []shown{{"With buttons",
-			Subject(Sheet{"pdf", catalog.Documents}, "PDF", "PDF document", Button(Press{Word: "Change format"}), PictureButton("delete", Press{Word: "Remove", Tip: "Remove"}))}}},
+			Subject(SheetOf(catalog.Of("pdf")), "PDF", "PDF document", Button(Press{Word: "Change format"}), PictureButton("delete", Press{Word: "Remove", Tip: "Remove"}))}}},
 	}
 }
 

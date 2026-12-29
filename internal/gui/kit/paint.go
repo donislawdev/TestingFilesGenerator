@@ -34,7 +34,7 @@ func inside(b ui.Rect, side float64) ui.Rect {
 
 // ---- pictures: one filled set, in the colour the place asks for
 
-//go:embed icons/*.svg
+//go:embed icons/*.svg icons/formats/*.svg
 var iconFiles embed.FS
 
 // packagePath is this package as the licence registry names it.
@@ -167,37 +167,54 @@ func writeEnd(r *ui.Renderer, x, y float64, s string, as words) float64 {
 
 // ---- the picture of a file
 
-// Sheet is what the picture of a file says: its ending, and the kind that gives
-// it a colour. A new format needs no artwork.
+// Sheet is what the picture of a file says: its ending, a drawing of what such a file
+// holds, and the kind that gives both a colour.
 type Sheet struct {
-	Ending string
-	Kind   catalog.Kind
+	Ending, Symbol string
+	Kind           catalog.Kind
 }
 
-// draw is a sheet of paper with a folded corner and the ending on it.
+// SheetOf is the picture of a format.
+func SheetOf(f catalog.Format) Sheet { return Sheet{f.Sheet, f.Symbol, f.Kind} }
+
+// draw is a sheet of paper with a folded corner, the drawing on it, and the ending in a
+// band across it. A small one is the drawing alone: it stands in a row beside the name of
+// the file, which ends the same.
 func (s Sheet) draw(r *ui.Renderer, b ui.Rect, under ink) {
-	c, fold := th.kinds[s.Kind], b.W*0.3
+	c, symbol := th.kinds[s.Kind], "formats/"+s.Symbol
+	if b.W < leastSheet {
+		icon(r, inside(b, b.W-1), symbol, c)
+		return
+	}
+	fold := b.W * 0.3
 	r.Fill(b, corner(5), th.sheetOn(under, c))
 	r.Border(b, corner(5), 1, mix(under, c, 0.55))
 	r.Polygon([][2]float64{{b.X + b.W - fold - 1, b.Y - 1}, {b.X + b.W + 1, b.Y - 1}, {b.X + b.W + 1, b.Y + fold + 1}}, under)
 	r.Polygon([][2]float64{{b.X + b.W - fold - 1, b.Y}, {b.X + b.W, b.Y + fold + 1}, {b.X + b.W - fold - 1, b.Y + fold + 1}}, mix(under, c, 0.75))
+	// The drawing stands a little to the left, clear of the folded corner.
+	side := math.Round(b.W * 0.52)
+	icon(r, ui.Rect{X: b.X + b.W*0.44 - side/2, Y: b.Y + b.H*0.12, W: side, H: side}, symbol, c)
+	band := ui.Rect{X: b.X - bandOut, Y: b.Y + b.H*0.62, W: b.W + 2*bandOut, H: math.Round(b.H * 0.31)}
+	r.Fill(band, corner(3), c)
 	ending := strings.ToUpper(s.Ending)
-	size := b.W * 0.3
+	size := b.W * 0.29
 	for ; size > 6; size -= 0.5 {
-		if w, _ := r.Measure(ending, size, weightSheet); w <= b.W-5 {
+		if w, _ := r.Measure(ending, size, weightSheet); w <= b.W+2 {
 			break
 		}
 	}
-	r.Text(ui.Rect{X: b.X, Y: b.Y + b.H*0.42, W: b.W, H: b.H * 0.5}, ending, size, weightSheet, c, true)
+	r.Text(band, ending, size, weightSheet, th.onBand(), true)
 }
 
 // Picture is the sheet beside a name.
 func (s Sheet) Picture(large bool) Element {
-	w, h, under := 36.0, 45.0, func() ink { return th.card }
+	of, under := sheetCard, func() ink { return th.card }
 	if large {
-		w, h, under = 43, 54, func() ink { return th.window }
+		of, under = sheetHead, func() ink { return th.window }
 	}
-	return Element{paint(w, h, func(r *ui.Renderer, b ui.Rect) { s.draw(r, b, under()) })}
+	return Element{paint(of.wide+2*bandOut, of.high, func(r *ui.Renderer, b ui.Rect) {
+		s.draw(r, ui.Rect{X: b.X + bandOut, Y: b.Y, W: of.wide, H: of.high}, under())
+	})}
 }
 
 // ---- marks

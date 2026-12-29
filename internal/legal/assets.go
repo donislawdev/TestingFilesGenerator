@@ -127,6 +127,15 @@ var assets = []Asset{
 		Note:      "The mark of the tools, from github.com/google/material-design-icons, src/action/build. Its licence file is the Apache text without a line of its own.",
 	},
 	{
+		Name:      "Material Design icons of formats",
+		Package:   ourKit,
+		Module:    ourModule,
+		Files:     []string{"icons/formats/"},
+		SPDX:      apache,
+		Copyright: "",
+		Note:      "The drawings on the pictures of formats, from the Material Design icon set by Google. braces.svg and terminal.svg are data_object and terminal of github.com/google/material-design-icons, src/editor and src/action. The others come from golang.org/x/exp/shiny v0.0.0-20250408133849-7e4ce0ab07d0, materialdesign/icons, which holds the same set in another format, and are written here as SVG paths. Both licence files are the Apache text without a line of their own.",
+	},
+	{
 		Name:      "GitHub mark",
 		Package:   ourKit,
 		Module:    ourModule,
