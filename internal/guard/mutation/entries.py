@@ -3797,8 +3797,8 @@ MUTATIONS = [
         "a combination the format refuses stops being left out of the encoding "
         "set, so the whole set is refused over a cell nobody asked for",
         "internal/preset/textencoding.go",
-        "\tif errors.As(err, &bad) {\n",
-        "\tif false && errors.As(err, &bad) {\n",
+        "\t\tif why := refusedOutright(desc, props); !why.IsZero() {\n",
+        "\t\tif why := refusedOutright(desc, props); false && !why.IsZero() {\n",
         "TestTheEncodingSetHoldsEveryCombinationThisBuildCanWrite",
     ),
     (
