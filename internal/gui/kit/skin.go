@@ -21,7 +21,7 @@ func Skin() ui.Skin { return face }
 
 // PaintsOnlyFromArguments lets the library copy what did not change from the last
 // frame.
-func (thin) PaintsOnlyFromArguments() {}
+func (thin) PaintsOnlyFromArguments() { /* that it is there is the answer */ }
 
 func (t thin) OwnsSelectionIndicator(k ui.Kind) bool {
 	s, ok := t.Skin.(ui.SelectionIndicatorSkin)

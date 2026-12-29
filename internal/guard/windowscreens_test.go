@@ -387,13 +387,7 @@ func TestTheDetailsOfAFileCanBeReadToTheirEnd(t *testing.T) {
 func TestClosingWhileFilesAreMadeAsksFirst(t *testing.T) {
 	folder := t.TempDir()
 	w := newVisit(t, folder, size{1080, 640, 1})
-	w.picks(catalog.Of("txt"))
-	w.does(w.Type(howMany, "20000"))
-	w.does(w.Type(howLarge, "1 KB"))
-	w.sees(words.CreateMany(20000), true)
-	w.does(w.Press("make"))
-	// Not while sizes and names are worked out: then there is no file to be whole.
-	w.sees("Creating file ", true)
+	w.makesForLong(1, 0)
 	if !w.desk.busy {
 		t.Fatal("the window may be closed without a question while files are made")
 	}
@@ -421,11 +415,11 @@ func TestClosingWhileFilesAreMadeAsksFirst(t *testing.T) {
 		}
 	}
 	made := filesIn(t, folder)
-	if len(made) == 0 || len(made) >= 20000 {
+	if len(made) == 0 || len(made) >= longRun {
 		t.Fatalf("%d files are in the folder, so the run was not stopped in the middle", len(made))
 	}
 	for _, name := range made {
-		if info, err := os.Stat(filepath.Join(folder, name)); err != nil || info.Size() != 1024 {
+		if info, err := os.Stat(filepath.Join(folder, name)); err != nil || info.Size() != longSize {
 			t.Fatalf("%s is not whole after closing the window (%v)", name, err)
 		}
 	}
@@ -438,12 +432,7 @@ func TestClosingWhileFilesAreMadeAsksFirst(t *testing.T) {
 func TestAButtonHeldWhileFilesAreMadeStillWorks(t *testing.T) {
 	folder := t.TempDir()
 	w := newVisit(t, folder, size{1360, 860, 1})
-	w.picks(catalog.Of("txt"))
-	w.does(w.Type(howMany, "20000"))
-	w.does(w.Type(howLarge, "1 KB"))
-	w.sees(words.CreateMany(20000), true)
-	w.does(w.Press("make"))
-	w.sees("Creating file ", true)
+	w.makesForLong(1, 0)
 	letGo, err := w.Hold("stop")
 	w.does(err)
 	// The sentence with the number of the file is another one now.
@@ -456,8 +445,8 @@ func TestAButtonHeldWhileFilesAreMadeStillWorks(t *testing.T) {
 			t.Fatal("30 seconds after Stop the run goes on")
 		}
 	}
-	if made := filesIn(t, folder); len(made) == 0 || len(made) >= 20000 {
-		t.Errorf("the button went up over Stop, and %d of 20000 files were made", len(made))
+	if made := filesIn(t, folder); len(made) == 0 || len(made) >= longRun {
+		t.Errorf("the button went up over Stop, and %d of %d files were made", len(made), longRun)
 	}
 }
 
@@ -476,11 +465,9 @@ func TestDeletingOneRunLeavesTheOtherOnTheScreen(t *testing.T) {
 	time.Sleep(700 * time.Millisecond) // Two presses closer together are one.
 	w.does(w.Press("make"))
 	w.sees(words.SeeResults, true)
-	w.does(w.Type(howMany, "20000"))
-	w.sees(words.CreateMany(20000), true)
 	time.Sleep(700 * time.Millisecond)
-	w.does(w.Press("make"))
-	w.sees("Creating file ", true)
+	w.does(w.Press(words.AddFormat))
+	w.makesForLong(2, 3)
 
 	w.app.Go(words.PlaceResults)
 	w.sees(words.DeleteFiles(3), true)
@@ -491,17 +478,18 @@ func TestDeletingOneRunLeavesTheOtherOnTheScreen(t *testing.T) {
 	w.does(w.Press("2 x TXT"))
 	w.sees(words.DeleteFiles(2), true)
 	w.does(w.Press(words.ShouldAccept(2)))
-	w.does(w.Press("Create"))
-	w.does(w.Press("stop"))
-	w.app.Go(words.PlaceResults)
+	// From here, because a run that ends while nobody looks at the results is shown first.
+	for _, key := range w.app.Keys() {
+		if key.Keys == "Escape" {
+			key.Do()
+		}
+	}
 	for end := time.Now().Add(30 * time.Second); !slices.ContainsFunc(w.Heard(), func(said string) bool { return strings.HasPrefix(said, strings.TrimSuffix(words.Deleted(3, 0), ".")) }); time.Sleep(2 * time.Millisecond) {
 		w.does(w.Settle())
 		if time.Now().After(end) {
 			t.Fatalf("nobody was told that the files are deleted, only %q", w.Heard())
 		}
 	}
-	// The files can be gone before the window has changed to this screen.
-	w.sees(words.ShouldAccept(2), true)
 	filter, err := w.Find(words.ShouldAccept(2))
 	if err != nil || !filter.On {
 		t.Errorf("deleting another run took the filter of this one away (%v)", err)

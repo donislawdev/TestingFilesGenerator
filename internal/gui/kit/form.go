@@ -215,7 +215,7 @@ func (f *Form) fold(card string, g page.Group) ui.Element {
 // foldHead is the line of a group: its name, what is inside, and an arrow. What
 // is inside is built when it is opened.
 func foldHead(title, note string, open bool, press func()) ui.Element {
-	head := ui.NewButton(title, ui.ButtonProps{Variant: ui.Ghost, OnClick: press}).Height(ui.Px(size.fold)).Fluid().NoShrink()
+	head := pressed(title, ui.Ghost, press).Height(ui.Px(size.fold)).Fluid()
 	head.Widget.PaintControl = func(r *ui.Renderer, w *ui.Widget, s ui.ControlState) bool {
 		paintFold(r, w.Bounds, s, fold{title, note, open})
 		return true

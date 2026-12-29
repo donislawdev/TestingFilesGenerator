@@ -484,7 +484,9 @@ var probedPart2 = map[string]string{
 
 	"TestWhatStayedIsNamedAfterTheLastRunIsGone": "with the sentence of an empty list in its place, nothing said where the page is (2026-12-29).",
 
-	"TestAProgramOfAMacIsShownAndNotStarted": "with every folder opened by its own path four of the paths were red (2026-12-29).",
+	"TestAProgramOfAMacIsShownAndNotStarted": "with every folder opened by its own path the programs among them were red (2026-12-29).",
 
 	"TestANameOfAPartIsNoWordOnAButton": "is a canary itself - short words planted where a name goes and where a person reads them.",
+
+	"TestAHeldButtonStaysUntilItIsLetGo": "with a part built again under a held button it was red (2026-12-29)",
 }

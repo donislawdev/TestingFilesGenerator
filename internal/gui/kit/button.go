@@ -121,8 +121,41 @@ type Press struct {
 // Button is a button with a word on it.
 func Button(p Press) Element { return Element{withTip(ui.HoverTop, bareButton(p), p.Tip, p.Keys)} }
 
+// finger is the button that is held down now, and what waits until it is let go.
+var finger = struct {
+	on    *ui.Widget
+	waits map[*Slot]bool
+}{waits: map[*Slot]bool{}}
+
+// pressed is what every button of the window is made of. The toolkit does what a button
+// is for when the finger goes up over the very widget it went down on, so a part of the
+// window stays as it is while a button in it is held, see [Slot.now].
+func pressed(word string, look ui.Variant, do func()) ui.Element {
+	e := ui.NewButton(word, ui.ButtonProps{Variant: look, OnClick: do}).NoShrink()
+	e.Widget.OnPointer = func(p ui.PointerEvent) bool {
+		switch p.Phase {
+		case ui.PointerPress:
+			finger.on = e.Widget
+		case ui.PointerRelease, ui.PointerCancel:
+			fingerUp()
+		case ui.PointerMove:
+		}
+		return false
+	}
+	return e
+}
+
+// fingerUp lets the parts of the window that waited be built again.
+func fingerUp() {
+	finger.on = nil
+	for part := range finger.waits {
+		part.Fill()
+	}
+	clear(finger.waits)
+}
+
 func bareButton(p Press) ui.Element {
-	e := ui.NewButton(p.Word, ui.ButtonProps{Variant: p.Rank.variant(), OnClick: p.Do}).NoShrink()
+	e := pressed(p.Word, p.Rank.variant(), p.Do)
 	if p.Name != "" {
 		e = e.ID(p.Name)
 	}
@@ -136,7 +169,7 @@ func bareButton(p Press) ui.Element {
 // PictureButton is a button that is a picture alone, for a place with no room for
 // its words. The words stay for a screen reader.
 func PictureButton(picture string, p Press) Element {
-	e := ui.NewButton(p.Word, ui.ButtonProps{Variant: ui.Ghost, OnClick: p.Do}).Size(size.control, size.control).NoShrink()
+	e := pressed(p.Word, ui.Ghost, p.Do).Size(size.control, size.control)
 	e.Widget.PaintControl = func(r *ui.Renderer, w *ui.Widget, s ui.ControlState) bool {
 		c := th.soft
 		if s.Hovered || s.Pressed || s.Focused {

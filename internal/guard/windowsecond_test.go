@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -19,6 +20,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/chooser"
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/hand"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
 	"github.com/donislawdev/TestingFilesGenerator/internal/manifest"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
@@ -183,12 +185,7 @@ func (w *visit) idle() {
 // would offer to keep what is already stopping.
 func TestClosingIsAskedAboutOnce(t *testing.T) {
 	w := newVisit(t, t.TempDir(), size{1360, 860, 1})
-	w.picks(catalog.Of("txt"))
-	w.does(w.Type(howMany, "20000"))
-	w.does(w.Type(howLarge, "1 KB"))
-	w.sees(words.CreateMany(20000), true)
-	w.does(w.Press("make"))
-	w.sees("Creating file ", true)
+	w.makesForLong(1, 0)
 	w.app.AskToClose()
 	w.sees(words.CloseAsk, true)
 	w.does(w.Press(words.CloseYes))
@@ -330,21 +327,73 @@ func TestWhatStayedIsNamedAfterTheLastRunIsGone(t *testing.T) {
 // TestAProgramOfAMacIsShownAndNotStarted asks which folder is opened for one that a
 // person chose. A program is a folder on a Mac, and opening it starts it.
 func TestAProgramOfAMacIsShownAndNotStarted(t *testing.T) {
+	root := t.TempDir()
+	for _, folder := range []string{"files", "report.final", "v1.0", ".cache", "Some.app/Inside", "one.pkg/Two.APP", "renamed/Contents"} {
+		if err := os.MkdirAll(filepath.Join(root, filepath.FromSlash(folder)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeOrFail(t, filepath.Join(root, "renamed", "Contents", "Info.plist"), []byte("<plist/>"))
 	for path, want := range map[string]string{
-		"/work/files":                       "/work/files",
-		"/work/release-1.0":                 "/work/release-1.0",
-		"/work/v1.2.3":                      "/work/v1.2.3",
-		"/work/.cache":                      "/work/.cache",
-		"/work/ends with a dot.":            "/work/ends with a dot.",
-		"/work/Some.app":                    "/work",
-		"/work/Some.app/Contents":           "/work/Some.app/Contents",
-		"/work/one.pkg/two.app":             "/work",
-		"/work/.hidden.app":                 "/work",
-		"/":                                 "/",
-		"/work/\u017c\u00f3\u0142w.\u017ce": "/work",
+		"files": "files", "report.final": "report.final", "v1.0": "v1.0", ".cache": ".cache",
+		"Some.app": ".", "Some.app/Inside": "Some.app/Inside", "one.pkg/Two.APP": ".", "renamed": ".",
+		"not there": "not there",
 	} {
-		if got := filepath.ToSlash(chooser.FolderToOpen(filepath.FromSlash(path))); got != want {
+		got := chooser.FolderToOpen(filepath.Join(root, filepath.FromSlash(path)))
+		if got != filepath.Join(root, filepath.FromSlash(want)) {
 			t.Errorf("for %s the folder %s is opened, and it should be %s", path, got, want)
 		}
+	}
+	t.Run("a link to a program", func(t *testing.T) {
+		link := filepath.Join(root, "link")
+		plantLink(t, filepath.Join(root, "Some.app"), link)
+		if got := chooser.FolderToOpen(link); got != root {
+			t.Errorf("the folder %s is opened, and it should be the one the link is in", got)
+		}
+	})
+}
+
+// TestAHeldButtonStaysUntilItIsLetGo holds a button while the part of the window that it
+// is in is to be built again. It has to be the same button until the finger goes up, do
+// what it is for once, and only then may the part change.
+func TestAHeldButtonStaysUntilItIsLetGo(t *testing.T) {
+	var inside, beside *kit.Slot
+	built, other, done := 0, 0, 0
+	on := kit.NewSurface(func() kit.Element { return kit.Column(kit.GapS, inside.Element(), beside.Element()) })
+	inside = on.Slot(func() kit.Element {
+		built++
+		return kit.Row(kit.GapS, kit.Button(kit.Press{Name: "held", Word: "Press " + strconv.Itoa(built), Do: func() { done++ }}))
+	})
+	beside = on.Slot(func() kit.Element { other++; return kit.Space() })
+	h, err := hand.Without(on, 400, 300, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	does := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	letGo, err := h.Hold("held")
+	does(err)
+	for range 3 {
+		inside.Fill()
+		beside.Fill()
+		does(h.Settle())
+	}
+	if built != 1 || other != 4 || done != 0 {
+		t.Fatalf("under a held button its part was built %d times, the part beside it %d times, and the button worked %d times", built, other, done)
+	}
+	does(letGo())
+	does(h.Settle())
+	if done != 1 || built != 2 {
+		t.Errorf("after the button was let go it worked %d times and its part was built %d times", done, built)
+	}
+	// Nothing is held now, so nothing waits.
+	inside.Fill()
+	does(h.Settle())
+	if built != 3 {
+		t.Errorf("with no button held the part was built %d times and not 3", built)
 	}
 }

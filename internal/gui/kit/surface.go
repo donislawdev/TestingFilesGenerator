@@ -45,7 +45,8 @@ const (
 
 // NewSurface is a window that shows what whole builds.
 func NewSurface(whole func() Element) *Surface {
-	return &Surface{whole: whole, room: Usual, Failed: func(error) {}, Changed: func() {}}
+	return &Surface{whole: whole, room: Usual,
+		Failed: func(error) { /* the host of the window listens, and a test need not */ }, Changed: func() { /* the same */ }}
 }
 
 // Content is the tree a window begins with.
@@ -291,13 +292,36 @@ func (p *Slot) Swap() {
 }
 
 func (p *Slot) now() {
+	p.waiting = false
+	if p.held() {
+		finger.waits[p] = true
+		return
+	}
 	was := holderIn(p.on.tree)
 	if p.other {
 		was = holder{}
 	}
-	p.waiting, p.other = false, false
+	p.other = false
 	p.on.put(p.id, p.id+"-in", p.inner)
 	was.focus(p.on.tree)
+}
+
+// held says that a button in this part is held down. One that has gone from the window
+// is not: the toolkit tells nobody that it went.
+func (p *Slot) held() bool {
+	at := finger.on
+	if at == nil {
+		return false
+	}
+	if now, there := p.on.tree.Lookup(at.ID); !there || now != at {
+		return false
+	}
+	for there := true; there; at, there = p.on.tree.Lookup(at.Parent) {
+		if at.ID == p.id {
+			return true
+		}
+	}
+	return false
 }
 
 // ---- a question before something that cannot be undone

@@ -50,7 +50,7 @@ func (l Rail) marks(places []Place) ui.Element {
 }
 
 func (l Rail) mark(p Place) ui.Element {
-	e := ui.NewButton(p.Name, ui.ButtonProps{Variant: ui.Ghost, OnClick: p.Go}).ID("place-" + p.Name).Height(ui.Px(size.place)).Fluid().NoShrink()
+	e := pressed(p.Name, ui.Ghost, p.Go).ID("place-" + p.Name).Height(ui.Px(size.place)).Fluid()
 	e.Widget.PaintControl = func(r *ui.Renderer, w *ui.Widget, s ui.ControlState) bool {
 		state := railState{here: l.Here() == p.Name}
 		if at, part := l.Busy(); at == p.Name {

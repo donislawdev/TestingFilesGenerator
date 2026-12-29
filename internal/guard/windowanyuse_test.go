@@ -6,16 +6,19 @@ import (
 	"maps"
 	"math/rand/v2"
 	"runtime/debug"
+	"strconv"
 	"strings"
 	"testing"
 	"testing/synctest"
 	"time"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/hand"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/screens"
+	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
 
 // typed is what somebody types into a box: what belongs there, what is close to it
@@ -151,6 +154,29 @@ func (w *visit) makesTwo() {
 	w.sees(words.CreateMany(2), true)
 	w.does(w.Press("make"))
 	w.sees(words.SeeResults, true)
+}
+
+// longRun is how many pictures makesForLong begins to make, and longSize how large.
+const (
+	longRun  = 20000
+	longSize = 20 << 10
+)
+
+// makesForLong begins a run that is still going when the window has done what a test
+// asks of it. AVIF takes the processor and not the disk, so it gets slower together
+// with the window. 20 000 small texts were all made before Stop could be pressed, where
+// the race detector watched (2026-12-29).
+//
+// It is the part of the set with this number, and beside is how many files the rest make.
+func (w *visit) makesForLong(part int, beside int64) {
+	w.t.Helper()
+	w.picks(catalog.Of("avif"))
+	w.does(w.Type(kit.ControlOf(core.TargetAddress(part, recipe.KeyCount)), strconv.Itoa(longRun)))
+	w.does(w.Type(kit.ControlOf(core.TargetAddress(part, recipe.KeySize)), "20 KB"))
+	w.sees(words.CreateMany(longRun+beside), true)
+	w.does(w.Press("make"))
+	// Not while sizes and names are worked out: then there is no file to be whole.
+	w.sees("Creating file ", true)
 }
 
 // anyWay is somebody who uses a window without a plan.

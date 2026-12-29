@@ -143,17 +143,20 @@ var windowNames = map[string]string{
 	`"SHParseDisplayName"`: aCallOfWindows,
 	`"ShellExecuteExW"`:    aCallOfWindows,
 	`"explore"`:            aCallOfWindows,
-	`"the system did not open its file manager (%#x)"`:                forTheRepairer,
-	`"the clipboard did not take the text"`:                           forTheRepairer,
-	`"cancelled by user"`:                                             "how the library says that a person closed its chooser, looked for and never shown",
-	`"panic error: "`:                                                 "how the library begins the report of a fault, taken out before a person reads the cause",
-	`"SHOpenFolderAndSelectItems"`:                                    aCallOfWindows,
-	`"SetDefaultDllDirectories"`:                                      "the Windows entry point that says where libraries are looked for, an identifier and not a word",
+	`"the system did not open its file manager (%#x)"`: forTheRepairer,
+	`"the clipboard did not take the text"`:            forTheRepairer,
+	`"cancelled by user"`:                              "how the library says that a person closed its chooser, looked for and never shown",
+	`"panic error: "`:                                  "how the library begins the report of a fault, taken out before a person reads the cause",
+	`"SHOpenFolderAndSelectItems"`:                     aCallOfWindows,
+	`"Contents"`:                                       "the folder every program of a Mac has inside, a name on the disk and not a word",
+	`"Info.plist"`:                                     "the file every program of a Mac has inside, a name on the disk and not a word",
+	`"SetDefaultDllDirectories"`:                       "the Windows entry point that says where libraries are looked for, an identifier and not a word",
 	`"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"`: "an import path the kit announces itself to the licence registry under",
 }
 
-// aKey is how a key or a set of keys is written for the library.
-var aKey = regexp.MustCompile(`^(Ctrl\+(Shift\+)?([A-Z0-9=-]|Plus|Enter)|Esc|Escape)$`)
+// aKey is how a key or a set of keys is written for the library, and an ending is that of
+// a file or a folder.
+var aKey = regexp.MustCompile(`^(Ctrl\+(Shift\+)?([A-Z0-9=-]|Plus|Enter)|Esc|Escape|[.][a-z]+)$`)
 
 // notWordsOfTheWindow are the names above with what the program answers itself.
 func notWordsOfTheWindow(t *testing.T) map[string]string {
