@@ -131,24 +131,12 @@ jobs:
           - os: ${{ needs.touched.outputs.weekly == 'false' && needs.touched.outputs.macos == 'false' && 'macos-latest' || 'none' }}
     runs-on: ${{ matrix.os }}
     env:
-      # The engine, the command line and the tests build without CGO on every
-      # system. Only the desktop window needs a C compiler, and it is built
-      # separately.
-      #
-      # macOS is the exception and it is the toolkit's, not ours. Measured on
-      # 2026-08-20, the first run this matrix had since the toolkit arrived:
-      # with CGO off, vet cannot type check fyne's own internal/widget on
-      # darwin - subscribeScrollerStyle and three others are undefined, because
-      # the file defining them is behind a build tag that CGO off removes.
-      # Nothing of ours is involved and there is nothing of ours to fix, so that
-      # one runner pays for a C toolchain it already has.
+      # Everything builds without a C compiler on Windows and Linux, the window
+      # included. On macOS the window talks to the system through Objective-C,
+      # so that one runner builds with the compiler it already has.
       CGO_ENABLED: ${{ matrix.os == 'macos-latest' && '1' || '0' }}
-      # The one guard that builds the window WITH cgo is read by the imports
-      # job below instead, and this asks it to skip here. Measured 2026-09-17:
-      # with CGO off, nothing else in this job compiles the OpenGL binding or
-      # GLFW, so that guard was the run's one cold cgo build - 822 s for the
-      # Windows test step against 434 s warm, four minutes under the timeout,
-      # and cold again after every change to go.sum. The variable is named in
+      # The guard that reads what the finished window asks Windows for has a job
+      # of its own below, and this asks it to skip here. The variable is named in
       # exactly one place, internal/guard/noimport_test.go, and a guard there
       # holds this job to setting it and the imports job to not setting it.
       TFG_IMPORT_TABLE_JOB: "1"
@@ -254,6 +242,12 @@ jobs:
         # go.sum no longer carries the module's sum, because a replaced
         # module has none there. The sum lives in that PATCH.md now.
         #
+        # Changed on 2026-12-29, when the window was drawn anew by the library
+        # of Wails: 21 modules more, 68 to 89. The window links nine of them, and
+        # their licences are in THIRD-PARTY-NOTICES.md. The rest is what those
+        # nine ask for in tests and in parts of Wails this window has no use
+        # for. The list gets shorter again when the old window goes.
+        #
         # The second question protects what ships to most people. The
         # command line binary links exactly four external modules and the
         # toolkit is not among them, so a build for a server carries no
@@ -275,15 +269,24 @@ jobs:
           # guard on job timeouts does exactly that - it counted one job
           # instead of seven and went green whatever it was given.
           expected=$(printf '%s\n' \
+            cloud.google.com/go/compute/metadata \
             fyne.io/fyne/v2 \
             fyne.io/systray \
             github.com/BurntSushi/toml \
             github.com/FyshOS/fancyfs \
             github.com/akavel/rsrc \
             github.com/anthonynsimon/bild \
+            github.com/bits-and-blooms/bitset \
+            github.com/charmbracelet/x/ansi \
+            github.com/clipperhouse/displaywidth \
+            github.com/clipperhouse/stringish \
             github.com/clipperhouse/uax29/v2 \
+            github.com/coder/websocket \
             github.com/cpuguy83/go-md2man/v2 \
             github.com/davecgh/go-spew \
+            github.com/ebitengine/gomobile \
+            github.com/ebitengine/hideconsole \
+            github.com/ebitengine/purego \
             github.com/fogleman/gg \
             github.com/fredbi/uri \
             github.com/fsnotify/fsnotify \
@@ -301,7 +304,10 @@ jobs:
             github.com/go-text/typesetting-utils \
             github.com/goccy/go-yaml \
             github.com/godbus/dbus/v5 \
+            github.com/golang-jwt/jwt/v5 \
             github.com/golang/freetype \
+            github.com/google/go-cmp \
+            github.com/google/jsonschema-go \
             github.com/hack-pad/go-indexeddb \
             github.com/hack-pad/safejs \
             github.com/inconshreveable/mousetrap \
@@ -310,9 +316,11 @@ jobs:
             github.com/josephspurrier/goversioninfo \
             github.com/jsummers/gobmp \
             github.com/kr/text \
+            github.com/lucasb-eyer/go-colorful \
             github.com/lucor/goinfo \
             github.com/mattn/go-runewidth \
             github.com/mcuadros/go-version \
+            github.com/modelcontextprotocol/go-sdk \
             github.com/natefinch/atomic \
             github.com/nfnt/resize \
             github.com/nicksnyder/go-i18n/v2 \
@@ -320,6 +328,8 @@ jobs:
             github.com/pmezard/go-difflib \
             github.com/russross/blackfriday/v2 \
             github.com/rymdport/portal \
+            github.com/segmentio/asm \
+            github.com/segmentio/encoding \
             github.com/spf13/cobra \
             github.com/spf13/pflag \
             github.com/srwiley/oksvg \
@@ -327,7 +337,9 @@ jobs:
             github.com/stretchr/objx \
             github.com/stretchr/testify \
             github.com/urfave/cli/v2 \
+            github.com/wailsapp/wails/v3 \
             github.com/xrash/smetrics \
+            github.com/yosida95/uritemplate/v3 \
             github.com/yuin/goldmark \
             go.yaml.in/yaml/v3 \
             golang.org/x/crypto \
@@ -335,11 +347,14 @@ jobs:
             golang.org/x/mobile \
             golang.org/x/mod \
             golang.org/x/net \
+            golang.org/x/oauth2 \
             golang.org/x/sync \
             golang.org/x/sys \
             golang.org/x/term \
             golang.org/x/text \
             golang.org/x/tools \
+            golang.org/x/tools/go/expect \
+            golang.org/x/tools/go/packages/packagestest \
             golang.org/x/tools/go/vcs \
             gopkg.in/check.v1 \
             gopkg.in/yaml.v3)
@@ -410,22 +425,8 @@ jobs:
         run: go build -tags "$(cat .github/build-tags)" ./cmd/tfg
 
       - name: build the window binary
-        # The toolkit arrived on 2026-08-05 and this step still passes, which
-        # is the point of how it was wired in. Reaching the toolkit's app
-        # package needs CGO and, on Linux, X11 development headers no runner
-        # carries by default - so that one file sits behind a cgo build tag and
-        # everything building a widget tree sits outside it.
-        #
-        # On Linux and Windows CGO_ENABLED is 0, so this proves the tree still
-        # compiles where there is no compiler and no graphics. The tests go
-        # further: they render a screen to an image and read it, also with CGO
-        # off.
-        #
-        # On macOS it proves something else, and better - the windowed binary
-        # actually LINKS. That runner has CGO on because the toolkit cannot be
-        # type checked on darwin without it, so the build here is the real one.
-        # Which closes half of the gap this comment used to name: linking was
-        # done natively and nowhere but on the owner's machine.
+        # The window as a release links it, on the system it is for. Without a C
+        # compiler on Windows and Linux, with the system's own on macOS.
         #
         # The flags below are Windows only. -H windowsgui names a Windows
         # subsystem, and handing it to the darwin linker is what turned this
@@ -459,31 +460,18 @@ jobs:
 
   imports:
     name: import table of the window binary
-    # One guard, in a job of its own, because it is the one guard that builds
-    # the window WITH cgo: TestTheWindowBinaryDoesNotImportOpenGLAtLoadTime
-    # links tfg-gui.exe the way a release does and reads its import table,
-    # which is how the software renderer's whole premise is held (O218). In
-    # the test matrix that build was the run's only cold cgo build - measured
-    # 2026-09-17, 822 s for the Windows test step against 434 s warm, four
-    # minutes under the timeout, and cold again after every change to go.sum,
-    # which is every Dependabot pull request. The matrix asks the guard to
-    # skip there (TFG_IMPORT_TABLE_JOB), and this job runs it.
+    # One guard in a job of its own: TestTheWindowBinaryAsksForNoLibraryButTheKernel
+    # links tfg-gui.exe the way a release does and reads which libraries it asks
+    # Windows for before its first line runs. It had the job to itself while that
+    # build needed a C compiler and took minutes. It no longer does, and the job
+    # stays because the rules of main wait for a check of this name.
     #
-    # The cache is this job's own. setup-go keys its cache on the hash of the
-    # files named here (source of v7.0.0, cache-restore.ts), and the matrix
-    # job on the same runner keys on go.sum alone. Under one key the matrix
-    # would save first, without a single cgo object, and this job would pay
-    # the cold build on every run. The second file is the sum of the patched
-    # OpenGL binding, which is what the cgo build actually compiles - so the
-    # key moves when either input to those objects does.
-    #
-    # Two things make the step fail rather than pass on nothing, and both were
-    # measured before they were written: go test with a -run pattern that
-    # matches no test exits 0 saying "no tests to run", and the guard skips
-    # with exit 0 on a runner without gcc. So the log is read for the PASS
-    # line of the one test this job exists for, under pipefail so a failing
-    # go test is not hidden behind tee. The name in the pattern is held equal
-    # to the function in internal/guard/noimport_test.go by a guard.
+    # A step like this can be green on nothing: go test with a -run pattern that
+    # matches no test exits 0 saying "no tests to run", and a guard that skips
+    # exits 0 too. So the log is read for the PASS line of the one test this job
+    # exists for, under pipefail so a failing go test is not hidden behind tee.
+    # The name in the pattern is held equal to the function in
+    # internal/guard/noimport_test.go by a guard.
     # Runs for a change of modules or of what the window is built from.
     needs: touched
     if: ${{ !cancelled() && needs.touched.outputs.modules != 'false' }}
@@ -499,15 +487,12 @@ jobs:
           go-version: ${{ env.GO_VERSION }}
           check-latest: false
           cache: true
-          cache-dependency-path: |
-            go.sum
-            third_party/go-gl-gl/PATCH.md
 
-      - name: the window binary imports no opengl32.dll at load time
+      - name: the window asks for no library before its first line
         run: |
           set -euo pipefail
-          go test -tags "$(cat .github/build-tags)" ./internal/guard/ -count=1 -run '^TestTheWindowBinaryDoesNotImportOpenGLAtLoadTime$' -v -timeout 12m 2>&1 | tee import-table.log
-          grep -q -- '--- PASS: TestTheWindowBinaryDoesNotImportOpenGLAtLoadTime' import-table.log
+          go test -tags "$(cat .github/build-tags)" ./internal/guard/ -count=1 -run '^TestTheWindowBinaryAsksForNoLibraryButTheKernel$' -v -timeout 12m 2>&1 | tee import-table.log
+          grep -q -- '--- PASS: TestTheWindowBinaryAsksForNoLibraryButTheKernel' import-table.log
         shell: bash
 
   packages:
@@ -908,7 +893,7 @@ jobs:
         # v1.8.0 since 2026-09-16, run on the tree before the pin moved: the same
         # verdict as v1.7.0, exit 0 under Go 1.27 - the two pins before this one
         # had stopped working with the compiler without anybody noticing.
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 -tags "$(cat .github/build-tags)" ./...
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 -tags "$(cat .github/build-tags)" ./...
 
   staticcheck:
     name: staticcheck
@@ -991,7 +976,7 @@ jobs:
         # this refuses. A key that does not exist, or a value outside what the
         # schema allows, is otherwise ignored in silence - and a linter reading
         # a setting nobody applied is a gate that reports what it feels like.
-        run: go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 config verify
+        run: go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0 config verify
 
       - name: golangci-lint
         # Run rather than imported, so it never enters go.mod and the
@@ -1005,7 +990,7 @@ jobs:
         # .golangci.yml. Measured before switching this on: zero findings from
         # ineffassign and one from misspell, which turned out to be a comment
         # written in the wrong language rather than a typo.
-        run: go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run --build-tags "$(cat .github/build-tags)" ./...
+        run: go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0 run --build-tags "$(cat .github/build-tags)" ./...
 
   semgrep:
     name: semgrep
@@ -1097,30 +1082,15 @@ jobs:
         with:
           python-version: "3.14"
 
-      - name: graphics and windowing headers
-        # The window links OpenGL through C, so without these the toolkit does
-        # not compile at all - and a scan of a binary that was never built is a
-        # scan of nothing. Taken from the toolkit's own CI, the same list the
-        # release workflow uses.
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            libgl1-mesa-dev \
-            libwayland-dev \
-            libx11-dev \
-            libxkbcommon-dev \
-            xorg-dev
-
       - name: build what a release would publish
-        # Both binaries, because they do not carry the same code: the command
-        # line links two modules and the window twenty-eight plus the fonts and
+        # Both binaries, because they do not carry the same code: the window
+        # links four times the modules of the command line, with the fonts and
         # drawings they bring. Scanning one of them would ask half the question.
         run: |
           set -euo pipefail
           mkdir -p dist
           CGO_ENABLED=0 go build -tags "$(cat .github/build-tags)" -gcflags="$(cat .github/build-gcflags)" -trimpath -o dist/tfg ./cmd/tfg
-          CGO_ENABLED=1 go build -tags "$(cat .github/build-tags)" -gcflags="$(cat .github/build-gcflags)" -trimpath -o dist/tfg-gui ./cmd/tfg-gui
+          CGO_ENABLED=0 go build -tags "$(cat .github/build-tags)" -gcflags="$(cat .github/build-gcflags)" -trimpath -o dist/tfg-gui ./cmd/tfg-gui
           ls -l dist
 
       - name: the document we would publish
@@ -1460,7 +1430,7 @@ jobs:
           # licence gate then blocks two packages of it (review of #173,
           # docs/REVIEW-173-2026-10-07.md). Whether CI-only tools belong under
           # that gate is the owner's decision, not a fix.
-          npm install --ignore-scripts --prefix "$RUNNER_TEMP/mailparser" mailparser@3.15.1
+          npm install --ignore-scripts --prefix "$RUNNER_TEMP/mailparser" mailparser@3.15.7
           echo "TFG_MAILPARSER=$RUNNER_TEMP/mailparser/node_modules/mailparser" >> "$GITHUB_ENV"
           node -e "console.log('mailparser', require(process.argv[1] + '/package.json').version)" "$RUNNER_TEMP/mailparser/node_modules/mailparser"
 

@@ -60,8 +60,11 @@ if [ ! -f "${icon}" ]; then
 fi
 cp "${icon}" "${app}/Contents/Resources/icon.icns"
 
-# LSMinimumSystemVersion is 11.0 because this project builds darwin/arm64 only
-# and Apple silicon starts there. NSHighResolutionCapable keeps the window from
+# LSMinimumSystemVersion is the oldest macOS a program built with Go 1.27 runs
+# on. With an older number here an older macOS starts the program and it falls
+# over, instead of the system saying which version it needs. The workflows that
+# build the window compile its Objective-C for the same version, in CGO_CFLAGS and
+# CGO_LDFLAGS. NSHighResolutionCapable keeps the window from
 # being drawn blurry on a Retina display, and costs the command line nothing.
 cat > "${app}/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -83,7 +86,7 @@ cat > "${app}/Contents/Info.plist" <<PLIST
 	<key>CFBundleVersion</key>
 	<string>${version}</string>
 	<key>LSMinimumSystemVersion</key>
-	<string>11.0</string>
+	<string>13.0</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 </dict>
