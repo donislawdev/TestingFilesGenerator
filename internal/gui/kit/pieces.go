@@ -101,7 +101,8 @@ func buttonPieces() []piece {
 	return []piece{
 		{name: "Main button", says: "There is one on a screen at most.", states: of(Main, "Create 16 files")},
 		{name: "Button", says: "Every other action.", states: of(Usually, "Preview")},
-		{name: "Quiet button", says: "An action that is seldom needed.", states: of(Seldom, "Copy command")},
+		{name: "Button with a picture", says: "An action whose picture everybody knows.",
+			states: everyState(func() Element { return Button(Press{Word: "Copy command", Icon: "content-copy"}) })},
 		{name: "Small button", says: "An action in a line of text or under a field.", states: of(Inline, "Change")},
 		{name: "Button that deletes", says: "The answer to a question, never a button of a screen.", states: of(Deletes, "Delete 16 files")},
 		{name: "Picture alone", says: "For a place with no room for words. Its tooltip always says what it does.",

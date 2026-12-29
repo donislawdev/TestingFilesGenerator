@@ -172,7 +172,7 @@ func (f *found) nothing() kit.Element {
 }
 
 func (f *found) chooses() kit.Element {
-	return kit.Button(kit.Press{Word: words.ChooseFormat, Rank: kit.Main, Do: f.app.goTo(words.PlaceCreate)})
+	return kit.Button(kit.Press{Word: words.ChooseFormat, Icon: "grid", Rank: kit.Main, Do: f.app.goTo(words.PlaceCreate)})
 }
 
 func (f *found) heading(run *results.Run) kit.Element {
@@ -181,7 +181,7 @@ func (f *found) heading(run *results.Run) kit.Element {
 		right = append(right, f.allRuns())
 	}
 	if run.Ending != results.Refused {
-		right = append(right, kit.Button(kit.Press{Word: words.OpenFolder, Rank: kit.Main, Tip: core.Shown(run.Folder), Do: func() { f.app.sys.Show(run.Folder, false) }}))
+		right = append(right, kit.Button(kit.Press{Word: words.OpenFolder, Icon: "folder-open", Rank: kit.Main, Tip: core.Shown(run.Folder), Do: func() { f.app.sys.Show(run.Folder, false) }}))
 	}
 	says := headline(run)
 	if run.Ending == results.Refused {
@@ -251,7 +251,7 @@ func (f *found) notices(run *results.Run) []kit.Element {
 		out = append(out, kit.Notice(kit.Bad, words.RunFailed, words.InTurn(results.Reason(run.Err), words.FilesStay)))
 	case results.Refused:
 		out = append(out, kit.Notice(kit.Bad, words.RunRefused, results.Reason(run.Err),
-			kit.Button(kit.Press{Word: words.BackToTheSet, Do: f.app.goTo(words.PlaceCreate)})))
+			kit.Button(kit.Press{Word: words.BackToTheSet, Icon: "arrow-back", Do: f.app.goTo(words.PlaceCreate)})))
 	case results.Whole, results.Partly:
 	}
 	if f.lost != nil {
@@ -327,7 +327,7 @@ func (f *found) deletes(run *results.Run) kit.Element {
 	if run.Manifest == "" {
 		return kit.Space()
 	}
-	p := kit.Press{Word: words.DeleteFiles(left), Tip: words.TipDelete}
+	p := kit.Press{Word: words.DeleteFiles(left), Icon: "delete", Tip: words.TipDelete}
 	title, body, yes := words.DeleteAsk(left), words.DeleteBody, words.DeleteYes(left)
 	if left == 0 {
 		p.Word, p.Tip = words.DeleteRecord, words.TipDeleteRecord

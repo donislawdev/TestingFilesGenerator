@@ -112,10 +112,10 @@ var assets = []Asset{
 		Name:      "Fyne icon set",
 		Package:   ourKit,
 		Module:    ourModule,
-		Files:     []string{"icons/check.svg", "icons/close.svg", "icons/content-add.svg", "icons/content-copy.svg", "icons/delete.svg", "icons/document-create.svg", "icons/document-save.svg", "icons/document.svg", "icons/folder-open.svg", "icons/folder.svg", "icons/grid.svg", "icons/help.svg", "icons/history.svg", "icons/info.svg", "icons/search.svg", "icons/settings.svg", "icons/view-refresh.svg", "icons/visibility.svg", "icons/warning.svg"},
+		Files:     []string{"icons/arrow-back.svg", "icons/check.svg", "icons/close.svg", "icons/content-add.svg", "icons/content-copy.svg", "icons/content-undo.svg", "icons/delete.svg", "icons/document-create.svg", "icons/document-save.svg", "icons/document.svg", "icons/folder-open.svg", "icons/folder.svg", "icons/grid.svg", "icons/help.svg", "icons/history.svg", "icons/info.svg", "icons/media-stop.svg", "icons/search.svg", "icons/settings.svg", "icons/view-refresh.svg", "icons/visibility.svg", "icons/warning.svg"},
 		SPDX:      bsd,
 		Copyright: "(C) 2018 Fyne.io developers (see AUTHORS)",
-		Note:      "Nineteen icons of the window, from fyne.io/fyne/v2 v2.8.4, theme/icons. close.svg is cancel.svg there, and the shapes of info.svg and warning.svg are written as paths. That module says nothing about where its icons came from. Some match the Material Design set, which is Apache-2.0 - either answer is a licence this project already accepts.",
+		Note:      "Twenty-two icons of the window, from fyne.io/fyne/v2 v2.8.4, theme/icons. close.svg is cancel.svg there, and the shapes of info.svg and warning.svg are written as paths. That module says nothing about where its icons came from. Some match the Material Design set, which is Apache-2.0 - either answer is a licence this project already accepts.",
 	},
 	{
 		Name:      "Material Design wrench",

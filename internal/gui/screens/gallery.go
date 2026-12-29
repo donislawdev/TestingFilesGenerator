@@ -64,7 +64,7 @@ func (g *gallery) look(find, among string) {
 func (g *gallery) screen() kit.Element {
 	var side []kit.Element
 	if g.back != nil {
-		side = append(side, kit.Button(kit.Press{Word: words.BackToTheSet, Do: g.back}))
+		side = append(side, kit.Button(kit.Press{Word: words.BackToTheSet, Icon: "arrow-back", Do: g.back}))
 	}
 	return kit.Screen(
 		kit.Heading(g.title, g.body, side...),
@@ -104,11 +104,11 @@ func (g *gallery) found() kit.Element {
 	formats := g.formats()
 	if len(formats) == 0 && g.among == words.Favorites && g.find == "" {
 		return kit.Nothing("star", words.NoFavorites, words.NoFavoritesBody,
-			kit.Button(kit.Press{Word: words.ShowAllFormats, Do: g.clear}))
+			kit.Button(kit.Press{Word: words.ShowAllFormats, Icon: "grid", Do: g.clear}))
 	}
 	if len(formats) == 0 {
 		return kit.Nothing("search", words.SearchNothing(g.find), words.NothingLike,
-			kit.Button(kit.Press{Word: words.ClearSearch, Do: g.clear}))
+			kit.Button(kit.Press{Word: words.ClearSearch, Icon: "close", Do: g.clear}))
 	}
 	tiles := make([]kit.Tile, len(formats))
 	for i, f := range formats {

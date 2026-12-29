@@ -69,8 +69,15 @@ func icon(r *ui.Renderer, b ui.Rect, name string, c ink) {
 		pictures[key] = pic
 	}
 	if pic != nil {
-		_ = r.DrawBitmap(b, pic, ui.ImageFill, 0)
+		_ = r.DrawBitmap(onPixels(b, key.px, r.Scale()), pic, ui.ImageFill, 0)
 	}
+}
+
+// onPixels is where a picture of so many pixels stands, so that each of its pixels falls
+// on one of the screen. Half a pixel off, every edge of it is smeared over two.
+func onPixels(b ui.Rect, px int, scale float64) ui.Rect {
+	side := float64(px) / scale
+	return ui.Rect{X: math.Round(b.X*scale) / scale, Y: math.Round(b.Y*scale) / scale, W: side, H: side}
 }
 
 func rasterised(key pictureKey) *ui.Bitmap {

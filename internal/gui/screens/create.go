@@ -96,7 +96,7 @@ func (c *create) head() kit.Element {
 	of := c.set.Parts[c.part]
 	f := catalog.Of(of.Format)
 	line := kit.Subject(sheetOf(f), f.Upper(), nameInFull(f),
-		kit.Button(kit.Press{Word: words.PartChange, Tip: words.TipChange, Do: c.change}),
+		kit.Button(kit.Press{Word: words.PartChange, Icon: "grid", Tip: words.TipChange, Do: c.change}),
 		kit.PictureButton("content-copy", kit.Press{Word: words.PartCopy, Tip: words.TipCopy, Do: c.only(of, c.copyPart)}),
 		kit.PictureButton("delete", kit.Press{Word: words.PartRemove, Tip: words.TipRemove, Do: c.only(of, c.remove)}))
 	switch {
@@ -104,7 +104,7 @@ func (c *create) head() kit.Element {
 		return kit.Column(kit.GapM, line, kit.Notice(kit.Careful, words.FormatChanged, c.says)).Wide()
 	case c.gone != nil:
 		return kit.Column(kit.GapM, line,
-			kit.Notice(kit.Fine, words.Removed(c.gone.name), "", kit.Button(kit.Press{Word: words.Undo, Do: c.undo}))).Wide()
+			kit.Notice(kit.Fine, words.Removed(c.gone.name), "", kit.Button(kit.Press{Word: words.Undo, Icon: "content-undo", Do: c.undo}))).Wide()
 	}
 	return line
 }

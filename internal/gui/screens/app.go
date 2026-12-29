@@ -68,7 +68,7 @@ func New(folder string, remembered ownfile.File) *App {
 	a.create, a.found = newCreate(a, state.NewSet(folder)), newFound(a)
 	a.rail = kit.Rail{Logo: kit.Logo(icon.PNG), Here: func() string { return a.at }, Busy: a.busy,
 		Upper: []kit.Place{
-			{Icon: "document-create", Name: words.PlaceCreate, Tip: words.TipCreate, Keys: "Ctrl+1", Go: a.goTo(words.PlaceCreate)},
+			{Icon: iconMake, Name: words.PlaceCreate, Tip: words.TipCreate, Keys: "Ctrl+1", Go: a.goTo(words.PlaceCreate)},
 			{Icon: "history", Name: words.PlaceResults, Tip: words.TipResults, Keys: "Ctrl+2", Go: a.goTo(words.PlaceResults)},
 		},
 		Lower: []kit.Place{
@@ -233,7 +233,7 @@ func (a *App) busy() (string, float64) {
 
 // stops is the button that ends the work that is going.
 func (a *App) stops(now *jobs.Job) kit.Element {
-	p := kit.Press{Name: buttonStop, Word: words.Stop, Tip: words.TipStop, Keys: "Esc", Do: func() { a.queue.Stop(now) }}
+	p := kit.Press{Name: buttonStop, Word: words.Stop, Icon: "media-stop", Tip: words.TipStop, Keys: "Esc", Do: func() { a.queue.Stop(now) }}
 	if now.Deletes {
 		p.Tip = words.TipStopDelete
 	}

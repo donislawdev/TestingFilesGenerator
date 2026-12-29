@@ -176,7 +176,7 @@ func (f *Form) card(id string) Element {
 	}
 	if c.More != "" {
 		at := c.MoreAt
-		parts = append(parts, row(0, bareButton(Press{Word: c.More, Do: func() { f.press(at) }})))
+		parts = append(parts, row(0, bareButton(Press{Word: c.More, Icon: "content-add", Do: func() { f.press(at) }})))
 	}
 	if len(folds) > 0 {
 		parts = append(parts, col(0, folds...).Fluid().NoShrink())

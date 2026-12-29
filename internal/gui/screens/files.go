@@ -157,8 +157,8 @@ func (l *files) oneFile() kit.Element {
 		kit.Fact(words.DetailSize, text.SizeAndBytes(text.HumanBytes(r.Bytes), core.ExactBytes(r.Bytes))),
 		kit.Fact(words.DetailFolder, core.Shown(filepath.Dir(path))),
 		kit.Row(kit.GapS,
-			kit.Button(kit.Press{Word: words.ShowInFolder, Do: func() { l.f.app.sys.Show(path, true) }}),
-			kit.Button(kit.Press{Word: words.CopyPath, Rank: kit.Seldom, Do: func() {
+			kit.Button(kit.Press{Word: words.ShowInFolder, Icon: "folder-open", Do: func() { l.f.app.sys.Show(path, true) }}),
+			kit.Button(kit.Press{Word: words.CopyPath, Icon: "content-copy", Do: func() {
 				l.f.app.sys.Copy(path, func() { l.f.app.on.Tell(kit.Fine, words.PathCopied, "") })
 			}})),
 	)...)

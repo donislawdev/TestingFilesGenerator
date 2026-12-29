@@ -231,7 +231,7 @@ func (o *outlook) hide() {
 
 func (o *outlook) table() kit.Element {
 	bar := o.c.bar.slot.Element()
-	back := kit.Button(kit.Press{Word: words.BackToForm, Do: o.hide})
+	back := kit.Button(kit.Press{Word: words.BackToForm, Icon: "arrow-back", Do: o.hide})
 	if o.c.wrong.Any() || !o.known {
 		return kit.Workbench(kit.AboveBar(kit.Heading(words.Preview, words.WillGetNot, back), kit.Space()), bar)
 	}
