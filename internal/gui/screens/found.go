@@ -162,7 +162,12 @@ func (f *found) heading(run *results.Run) kit.Element {
 	if run.Ending != results.Refused {
 		right = append(right, kit.Button(kit.Press{Word: words.OpenFolder, Rank: kit.Main, Tip: core.Shown(run.Folder), Do: func() { f.app.sys.Show(run.Folder, false) }}))
 	}
-	return kit.Heading(words.PlaceResults, headline(run), right...)
+	says := headline(run)
+	if run.Ending == results.Refused {
+		// The notice under it says that nothing was created, and why.
+		says = words.RunAt(run.Title, words.Clock(run.At))
+	}
+	return kit.Heading(words.PlaceResults, says, right...)
 }
 
 // allRuns is the list of runs to pick another one from.

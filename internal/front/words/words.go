@@ -300,6 +300,17 @@ func Ended(s string) string {
 	return s + "."
 }
 
+// Sentence is a refusal as a sentence of its own. The engine writes one to stand
+// after the name of the program, so it begins small and has no full stop. What is
+// no plain word, as the name of a file, is left as it is.
+func Sentence(s string) string {
+	word, _, _ := strings.Cut(s, " ")
+	if word != "" && strings.IndexFunc(word, func(r rune) bool { return !unicode.IsLetter(r) }) < 0 {
+		s = first(s, unicode.ToUpper)
+	}
+	return Ended(s)
+}
+
 // PlannedOf is how many files have their size and name, beside PlanningNow, or
 // were looked at, beside CheckingFiles.
 func PlannedOf(done, total int64) string { return Grouped(done) + " of " + Grouped(total) }

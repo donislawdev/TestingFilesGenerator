@@ -204,7 +204,7 @@ func Answer(outcome string) string {
 }
 
 // Reason is why something was refused or could not go on, for a person.
-func Reason(err error) string { return core.ShownText(text.Refusal(err, "")) }
+func Reason(err error) string { return words.Sentence(core.ShownText(text.Refusal(err, ""))) }
 
 // Should is the answer in the words of a table.
 func Should(outcome string) string {

@@ -10,6 +10,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/page"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/setting"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
@@ -94,10 +95,10 @@ func (w Wrong) Without(at string) Wrong {
 // first box when there is one.
 func (w Wrong) Says() string {
 	if len(w.Loose) > 0 {
-		return core.ShownText(text.Refusal(w.Loose[0], ""))
+		return words.Sentence(core.ShownText(text.Refusal(w.Loose[0], "")))
 	}
 	if at := w.First(); at != "" {
-		return core.ShownText(text.Refusal(w.at[at], ""))
+		return words.Sentence(core.ShownText(text.Refusal(w.at[at], "")))
 	}
 	return ""
 }
@@ -206,7 +207,7 @@ func (w Wrong) on(f page.Field) page.Field {
 	if err == nil {
 		return f
 	}
-	f.Problem = core.ShownText(text.Refusal(err, f.Name))
+	f.Problem = words.Sentence(core.ShownText(text.Refusal(err, f.Name)))
 	for _, r := range setting.Remedies(err, f.Value) {
 		f.Fixes = append(f.Fixes, page.Fix{Label: r.Label, Value: r.Value})
 	}

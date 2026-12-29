@@ -303,6 +303,14 @@ func TestAFirstLetterCanBeAnyLetter(t *testing.T) {
 	if words.InSentence("") != "" || words.InSentence("\u017b\u00f3\u0142ty") != "\u017c\u00f3\u0142ty" {
 		t.Error("a sentence that begins with a letter of two bytes, or with none, is broken inside another one")
 	}
+	for said, want := range map[string]string{
+		"the folder is a file": "The folder is a file.", "PDF cannot be smaller.": "PDF cannot be smaller.",
+		"pdf_0001.pdf is there already": "pdf_0001.pdf is there already.", "targets[1].size is no size": "targets[1].size is no size.",
+	} {
+		if got := words.Sentence(said); got != want {
+			t.Errorf("the refusal %q is shown as %q", said, got)
+		}
+	}
 }
 
 // FuzzSetOnTheScreen does what somebody can do to a set, in any order and with
