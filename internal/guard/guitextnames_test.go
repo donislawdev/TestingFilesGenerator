@@ -1,6 +1,8 @@
 package guard
 
 import (
+	"go/ast"
+	"go/parser"
 	"maps"
 	"path/filepath"
 	"regexp"
@@ -23,7 +25,76 @@ const (
 	aCallOfWindows  = "a call of the Windows shell, asked for by its name and never shown"
 	whereTheDesktop = "where a program on Linux finds the desktop it is shown on, a name of the environment and not a word"
 	partOfAPicture  = "how a picture of the kit is found and read, a syntax and not a word"
+	aPicture        = "a picture of the kit"
+	aTheme          = "the id of a theme, kept in the settings"
 )
+
+// alsoAWord says that a name would read as English on a button, as "stop" and "preview"
+// do. Such a name is excused where a name goes, and nowhere else. The pieces that names
+// are put together from, such as "card-", would be seen at once.
+func alsoAWord(why, literal string) bool {
+	name := strings.Trim(literal, `"`)
+	return (why == partOfTheWindow || why == aPicture || why == aTheme) && strings.Trim(name, "-") == name
+}
+
+// namedBy are the fields that hold such a name, and takesAName the calls that are given
+// one, with its place among what they are given.
+var (
+	namedBy    = map[string]bool{"Name": true, "Icon": true, "ID": true}
+	takesAName = map[string]int{"Nothing": 0, "PictureButton": 0, "glyph": 0, "icon": 2, "scroller": 0, "ThemeNamed": 0}
+)
+
+// standsAsAName says that a string is where a name goes. above is what it stands in,
+// the nearest last. A string that is kept under a name of its own, or compared with
+// something, is judged where that is used.
+func standsAsAName(above []ast.Node, n ast.Node) bool {
+	for i := len(above) - 1; i >= 0; i-- {
+		switch up := above[i].(type) {
+		case *ast.BinaryExpr, *ast.ParenExpr:
+			n = up
+			continue
+		case *ast.KeyValueExpr:
+			key, named := up.Key.(*ast.Ident)
+			return up.Key == n || !named || namedBy[key.Name]
+		case *ast.CallExpr:
+			at, takes := takesAName[calledName(up)]
+			return takes && at < len(up.Args) && up.Args[at] == n
+		}
+		return true
+	}
+	return true
+}
+
+// TestANameOfAPartIsNoWordOnAButton plants the same short words where a name goes and
+// where a person reads them.
+func TestANameOfAPartIsNoWordOnAButton(t *testing.T) {
+	names := notWordsOfTheWindow(t)
+	for src, refused := range map[string]int{
+		`kit.Button(kit.Press{Name: "stop", Do: f})`:                 0,
+		`kit.Button(kit.Press{Name: "stop", Word: "stop", Do: f})`:   1,
+		`kit.Button(kit.Press{Word: "preview", Tip: "delete"})`:      2,
+		`kit.Button(kit.Press{Word: ("stop" + more)})`:               1,
+		`kit.PictureButton("delete", kit.Press{Word: words.Remove})`: 0,
+		`kit.Nothing("history", "history", "history")`:               2,
+		`kit.Hint("search")`:                             1,
+		`kit.Rail{Icon: "history", Name: words.Results}`: 0,
+	} {
+		parsed, err := parser.ParseExpr(src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := 0
+		ast.PreorderStack(parsed, nil, func(n ast.Node, above []ast.Node) bool {
+			if lit, ok := n.(*ast.BasicLit); ok && !(alsoAWord(names[lit.Value], lit.Value) && standsAsAName(above, lit)) {
+				got++
+			}
+			return true
+		})
+		if got != refused {
+			t.Errorf("%d word(s) are refused where %d can be read: %s", got, refused, src)
+		}
+	}
+}
 
 var windowNames = map[string]string{
 	`"at-"`:          partOfTheWindow,
@@ -74,6 +145,7 @@ var windowNames = map[string]string{
 	`"explore"`:            aCallOfWindows,
 	`"the system did not open its file manager (%#x)"`:                forTheRepairer,
 	`"the clipboard did not take the text"`:                           forTheRepairer,
+	`"cancelled by user"`:                                             "how the library says that a person closed its chooser, looked for and never shown",
 	`"panic error: "`:                                                 "how the library begins the report of a fault, taken out before a person reads the cause",
 	`"SHOpenFolderAndSelectItems"`:                                    aCallOfWindows,
 	`"SetDefaultDllDirectories"`:                                      "the Windows entry point that says where libraries are looked for, an identifier and not a word",
@@ -92,10 +164,10 @@ func notWordsOfTheWindow(t *testing.T) map[string]string {
 		t.Fatalf("only %d picture(s) of the kit were found: %v", len(pictures), err)
 	}
 	for _, path := range pictures {
-		names[strconv.Quote(strings.TrimSuffix(filepath.Base(path), ".svg"))] = "a picture of the kit"
+		names[strconv.Quote(strings.TrimSuffix(filepath.Base(path), ".svg"))] = aPicture
 	}
 	for _, theme := range kit.Themes() {
-		names[strconv.Quote(theme.ID)] = "the id of a theme, kept in the settings"
+		names[strconv.Quote(theme.ID)] = aTheme
 	}
 	return names
 }

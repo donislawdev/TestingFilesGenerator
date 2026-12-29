@@ -84,6 +84,8 @@ func (l *files) list() kit.Element {
 		return kit.Column(0)
 	case !run.Held() && run.Manifest != "":
 		return kit.Nothing("history", words.ReadingList, "")
+	case run.Len() == 0 && run.Manifest != "":
+		return kit.Nothing("delete", words.RecordStays, words.RecordStaysBody, l.f.deletes(run))
 	}
 	// The run as it stands now, and the places of its files that go with it: it
 	// lets go of them before the table is built again.

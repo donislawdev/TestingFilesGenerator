@@ -44,6 +44,13 @@ const (
 
 	apache = "Apache-2.0"
 	bsd    = "BSD-3-Clause"
+
+	// harfbuzzHolders is every line of its licence file, in the order they stand there.
+	harfbuzzHolders = "(c) 2021 B. KUGLER, (c) 2010-2020 Google, Inc., (c) 2018-2020 Ebrahim Byagowi, " +
+		"(c) 2019, 2020 Facebook, Inc., (c) 2012 Mozilla Foundation, (c) 2011 Codethink Limited, " +
+		"(c) 2008, 2010 Nokia Corporation and/or its subsidiary(-ies), (c) 2009 Keith Stribley, " +
+		"(c) 2009 Martin Hosken and SIL International, (c) 2007 Chris Wilson, (c) 2006 Behdad Esfahbod, " +
+		"(c) 2005 David Turner, (c) 2004, 2007-2010 Red Hat, Inc., (c) 1998-2004 David Turner and Werner Lemberg"
 )
 
 // parts was read on 2026-12-28 from the files of the pinned module: its own list
@@ -76,8 +83,8 @@ var parts = []Part{
 		Note: "Lays out text. Either licence may be chosen, and the notices carry the second."},
 	{Name: "HarfBuzz", Module: wails, Dirs: []string{"internal/fluidui/typesetting/harfbuzz/"},
 		Terms: []string{"internal/fluidui/typesetting/harfbuzz/LICENSE"},
-		SPDX:  "MIT", Copyright: "(c) 2021 B. KUGLER, (c) 2010-2020 Google, Inc. and the others named in the notices",
-		Note: "Written again in Go from the C++ library. Its licence file names fourteen holders, all of them in THIRD-PARTY-NOTICES.md."},
+		SPDX:  "MIT", Copyright: harfbuzzHolders,
+		Note: "Written again in Go from the C++ library."},
 	{Name: "JBIG2 decoder", Module: wails, Dirs: []string{"internal/fluidui/pdf/jbig2/"},
 		Terms: []string{"internal/fluidui/pdf/jbig2/LICENSE", "internal/fluidui/pdf/jbig2/NOTICE"},
 		SPDX:  apache, Copyright: "",

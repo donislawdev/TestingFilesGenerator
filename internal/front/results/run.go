@@ -106,7 +106,8 @@ type Record struct {
 
 // list is the files of a run while they are held.
 type list struct {
-	// Counts is how many of them have each answer.
+	// Counts is how many of them have each answer, the ones that could not be made
+	// among them: they are rows of the list like the others.
 	Counts map[string]int64
 
 	rows []Row
@@ -166,9 +167,8 @@ func (l *list) add(f manifest.File, limits map[string]int64) {
 func (l *list) put(row Row, failed bool, why string) {
 	if failed {
 		l.failed[len(l.rows)] = why
-	} else {
-		l.Counts[Answer(row.Of.Outcome)]++
 	}
+	l.Counts[Answer(row.Of.Outcome)]++
 	l.rows = append(l.rows, row)
 }
 

@@ -1,10 +1,12 @@
 package guard
 
 import (
+	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
 	"image/color"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -22,34 +24,45 @@ import (
 // TestEveryThemeCanBeRead holds each colour a person reads to the ground it is
 // written on, in every theme there is.
 func TestEveryThemeCanBeRead(t *testing.T) {
-	read := 0
 	for _, theme := range kit.Themes() {
-		for _, r := range theme.Readings() {
-			read++
-			if got := contrast(r.Words, r.Ground); got < r.Least {
-				t.Errorf("theme %s: %s has a contrast of %.2f and needs %.1f", theme.ID, r.What, got, r.Least)
-			}
+		pairs := theme.Readings()
+		if len(pairs) < 40 {
+			t.Fatalf("theme %s names only %d pairs of colours", theme.ID, len(pairs))
+		}
+		for _, said := range unreadable(pairs) {
+			t.Errorf("theme %s: %s", theme.ID, said)
+		}
+		// The canary: one text of this theme in a grey a little lighter than what it
+		// is written on.
+		ground := pairs[0].Ground
+		faint := color.NRGBA{R: ground.R ^ 16, G: ground.G ^ 16, B: ground.B ^ 16, A: 255}
+		pairs = append(slices.Clone(pairs), kit.Reading{What: "a planted text", Words: faint, Ground: ground, Least: pairs[0].Least})
+		if bad := unreadable(pairs); len(bad) != 1 || !strings.Contains(bad[0], "a planted text") {
+			t.Fatalf("theme %s: a text nobody can read was planted, and %v is found", theme.ID, bad)
 		}
 	}
-	if read < 40*len(kit.Themes()) {
-		t.Fatalf("only %d pairs were read in %d themes", read, len(kit.Themes()))
+}
+
+// unreadable is the pairs that are too close to each other.
+func unreadable(pairs []kit.Reading) (bad []string) {
+	for _, r := range pairs {
+		if got := contrast(r.Words, r.Ground); got < r.Least {
+			bad = append(bad, fmt.Sprintf("%s has a contrast of %.2f and needs %.1f", r.What, got, r.Least))
+		}
 	}
-	// The canary: grey on a little darker grey.
-	if contrast(color.NRGBA{R: 120, G: 120, B: 120, A: 255}, color.NRGBA{R: 80, G: 80, B: 80, A: 255}) >= 3 {
-		t.Fatal("two greys nobody can tell apart pass")
-	}
+	return bad
 }
 
 // TestEveryKindOfFieldHasAControl asks the window for a control of each kind of
 // field there is, so a new kind cannot come to a form that has nothing to draw.
 func TestEveryKindOfFieldHasAControl(t *testing.T) {
-	for _, k := range page.Kinds() {
-		if !kit.HasControl(k) {
-			t.Errorf("a field of kind %d has no control in the window", k)
-		}
+	none := func(kinds []page.Kind) []page.Kind { return slices.DeleteFunc(slices.Clone(kinds), kit.HasControl) }
+	for _, k := range none(page.Kinds()) {
+		t.Errorf("a field of kind %d has no control in the window", k)
 	}
-	if kit.HasControl(page.Kind(99)) {
-		t.Fatal("a kind that does not exist has a control")
+	// The canary: a kind nobody made a control for, among the others.
+	if got := none(append(page.Kinds(), page.Kind(99))); !slices.Equal(got, []page.Kind{99}) {
+		t.Fatalf("kind 99 was planted, and %v is found to have no control", got)
 	}
 }
 
@@ -75,24 +88,47 @@ func TestTheCatalogueShowsEveryPart(t *testing.T) {
 	if len(parts) < 25 {
 		t.Fatalf("only %d parts were found in the kit: %v", len(parts), parts)
 	}
+	for _, said := range catalogueLeaves(parts, shown, layoutAlone) {
+		t.Error(said)
+	}
+	// The canaries: a part nobody shows, one that is shown and said to have no look,
+	// and one that is spoken of and is gone.
+	for name, planted := range map[string][]string{
+		"nobody shows it": catalogueLeaves(append(slices.Clone(parts), "Planted"), shown, layoutAlone),
+		"it is shown":     catalogueLeaves(parts, shown, with(layoutAlone, "Button")),
+		"it is gone":      catalogueLeaves(parts, shown, with(layoutAlone, "Planted")),
+	} {
+		if len(planted) != 1 {
+			t.Fatalf("a part was planted that is wrong because %s, and this is said: %v", name, planted)
+		}
+	}
+}
+
+func with(alone map[string]string, name string) map[string]string {
+	alone = maps.Clone(alone)
+	alone[name] = "planted"
+	return alone
+}
+
+// catalogueLeaves is what is wrong with the catalogue: the parts it does not show, and
+// what alone says about parts that is not so.
+func catalogueLeaves(parts []string, shown map[string]bool, alone map[string]string) (said []string) {
 	for _, name := range parts {
-		_, alone := layoutAlone[name]
+		_, only := alone[name]
 		switch {
-		case alone && shown[name]:
-			t.Errorf("%s is said to have no look of its own and the catalogue shows it", name)
-		case !alone && !shown[name]:
-			t.Errorf("the catalogue does not show %s.\nAdd it to internal/gui/kit/pieces.go in every state it has, "+
-				"or say in layoutAlone why there is nothing to show.", name)
+		case only && shown[name]:
+			said = append(said, name+" is said to have no look of its own and the catalogue shows it")
+		case !only && !shown[name]:
+			said = append(said, "the catalogue does not show "+name+".\nAdd it to internal/gui/kit/pieces.go in every state it has, "+
+				"or say in layoutAlone why there is nothing to show.")
 		}
 	}
-	for name := range layoutAlone {
+	for name := range alone {
 		if !slices.Contains(parts, name) {
-			t.Errorf("layoutAlone speaks of %s and the kit has no such part", name)
+			said = append(said, "layoutAlone speaks of "+name+" and the kit has no such part")
 		}
 	}
-	if shown["NoSuchPart"] {
-		t.Fatal("a part that does not exist is shown")
-	}
+	return said
 }
 
 // partsOf is the parts a screen can use, and which of them the catalogue uses.

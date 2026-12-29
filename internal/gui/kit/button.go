@@ -21,7 +21,7 @@ func withTip(side ui.HoverCardSide, e ui.Element, says, keys string) ui.Element 
 	if keys != "" {
 		says = strings.TrimSuffix(says, ".") + " (" + keys + ")"
 	}
-	return e.WithTooltip(says).WithTooltipOptions(ui.TooltipOptions{Side: side, SideOffset: 2, CollisionPadding: 8, MaxWidth: roomForTip(says), OpenDelay: &tipDelay})
+	return e.WithTooltip(says).WithTooltipOptions(ui.TooltipOptions{Side: side, SideOffset: tipAway, CollisionPadding: edgeS, MaxWidth: roomForTip(says), OpenDelay: &tipDelay})
 }
 
 // roomForTip is how wide the tooltip of a sentence is. The library makes the
@@ -49,10 +49,10 @@ func roomForTip(says string) float64 {
 // opens under the mouse and when the keyboard reaches it, and Escape closes it.
 func question(name, says string) ui.Element {
 	says = plain(says)
-	side := math.Round(down(22))
+	side := math.Round(down(sizeHelp))
 	e := ui.NewButton(wording.HelpWith(name), ui.ButtonProps{Variant: ui.Ghost}).Size(side, side).NoShrink().
 		WithTooltip(says).
-		WithTooltipOptions(ui.TooltipOptions{Side: ui.HoverRight, SideOffset: 2, CollisionPadding: 8, MaxWidth: roomForTip(says), OpenDelay: &helpDelay})
+		WithTooltipOptions(ui.TooltipOptions{Side: ui.HoverRight, SideOffset: tipAway, CollisionPadding: edgeS, MaxWidth: roomForTip(says), OpenDelay: &helpDelay})
 	e.Widget.PaintControl = func(r *ui.Renderer, w *ui.Widget, s ui.ControlState) bool {
 		c := mix(th.card, th.faint, 0.75)
 		if s.Hovered || s.Focused || th.strong {
@@ -128,7 +128,7 @@ func bareButton(p Press) ui.Element {
 	}
 	if p.Rank == InText {
 		// It stands in a line of text, so it begins and ends where its words do.
-		return e.Height(ui.Px(math.Round(down(20)))).Padding(0)
+		return e.Height(ui.Px(math.Round(down(sizeInText)))).Padding(0)
 	}
 	return e.Height(ui.Px(size.control))
 }
@@ -175,7 +175,7 @@ const longName = 40
 func Search(empty, value string, change func(string)) Element {
 	return Element{ui.NewInputGroup(
 		paint(sizeLogo, size.control, func(r *ui.Renderer, b ui.Rect) {
-			icon(r, ui.Rect{X: b.X + 12, Y: b.Y + (b.H-sizeIcon)/2, W: sizeIcon, H: sizeIcon}, "search", th.faint)
+			icon(r, ui.Rect{X: b.X + float64(GapM), Y: b.Y + (b.H-sizeIcon)/2, W: sizeIcon, H: sizeIcon}, "search", th.faint)
 		}),
 		ui.NewInput(ui.InputProps{Placeholder: empty, Value: value, OnChange: change}).AccessibleName(empty).Grow(1),
 	).Height(ui.Px(size.control + float64(GapXS))).Fluid().NoShrink()}
@@ -214,19 +214,28 @@ func choice(chosen string, options []Option, pick func(string)) ui.Element {
 	return ui.NewSelect(ui.SelectProps{Value: marked(chosen), Options: in, OnChange: func(v string) { pick(unmarked(v)) }})
 }
 
-// group is a row of values with one of them on. Pressing the one that is on asks
-// for it again, because the library would leave none of them on.
+// group is a row of values with one of them on. The library turns the one that is on
+// off when it is pressed, and then none of them would be, so it is turned on again.
 func group(chosen string, options []Option, apart bool, pick func(string)) ui.Element {
+	var row ui.Element
 	in := make([]ui.Choice, len(options))
 	for i, o := range options {
 		in[i] = ui.Choice{Value: marked(o.Value), Text: o.Label}
 	}
-	return ui.NewToggleGroup(ui.ToggleGroupProps{Options: in, Values: []string{marked(chosen)}, Spaced: apart, Variant: ui.Outline, OnChange: func(on []string) {
-		if len(on) == 0 || on[0] == "" {
-			pick(chosen)
+	row = ui.NewToggleGroup(ui.ToggleGroupProps{Options: in, Values: []string{marked(chosen)}, Spaced: apart, Variant: ui.Outline, OnChange: func(on []string) {
+		if len(on) == 0 {
+			turnOn(row, marked(chosen))
 			return
 		}
 		chosen = unmarked(on[0])
 		pick(chosen)
 	}})
+	return row
+}
+
+// turnOn leaves one value of a row on.
+func turnOn(row ui.Element, value string) {
+	for _, one := range row.Children {
+		one.Widget.Checked = one.Widget.Choice == value
+	}
 }

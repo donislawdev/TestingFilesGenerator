@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
@@ -98,12 +99,17 @@ func (d *desk) askedFolder(q chooser.Question, yes string) string {
 	if got := askTheSystem(q); got.Outcome == chooser.Chosen {
 		return got.Path
 	}
-	// The system showed none, which is Linux without a portal.
+	// The system showed none, which is Linux without a portal, or macOS, where a panel
+	// is shown from the thread of the window alone and the library goes there by itself.
 	path, err := d.app.Dialog.OpenFile().CanChooseDirectories(true).CanChooseFiles(false).CanCreateDirectories(true).
 		SetTitle(q.Title).SetButtonText(yes).SetDirectory(q.In).PromptForSingleSelection()
-	if err != nil {
-		d.failed(err)
-		return ""
+	if err != nil && !strings.Contains(err.Error(), changedTheirMind) {
+		d.tell(words.NoFolderChosen, words.ChooserFailed, err)
 	}
 	return path
 }
+
+// changedTheirMind is how the library's own chooser on Windows says that a person
+// closed it. It is the one answer it has no other sign for, and there is nothing to
+// tell that person.
+const changedTheirMind = "cancelled by user"

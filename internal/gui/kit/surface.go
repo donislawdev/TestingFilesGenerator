@@ -1,6 +1,7 @@
 package kit
 
 import (
+	"errors"
 	"strconv"
 	"strings"
 	"sync"
@@ -317,6 +318,11 @@ type Ask struct {
 func (s *Surface) Ask(q Ask) {
 	s.Post(func() {
 		s.put(idTop, idAsk, func() ui.Element { return s.question(q) })
+		// Opened once it is in the tree and not born open: this is what moves the
+		// keyboard into it, to the answer that changes nothing.
+		if err := s.tree.OpenOverlay(idAsk); err != nil {
+			s.Failed(err)
+		}
 	})
 }
 
@@ -326,10 +332,11 @@ func (s *Surface) Asked() bool {
 	return there
 }
 
-// answered takes the question away.
+// answered takes the question away. It is closed first, which gives the keyboard back
+// to the control that asked.
 func (s *Surface) answered() {
 	s.Post(func() {
-		if err := s.tree.RemoveTree(idAsk); err != nil {
+		if err := errors.Join(s.tree.CloseOverlay(idAsk), s.tree.RemoveTree(idAsk)); err != nil {
 			s.Failed(err)
 		}
 	})
@@ -361,7 +368,7 @@ func (s *Surface) question(q Ask) ui.Element {
 	no := bareButton(Press{Word: q.No, Do: leave}).ID(idAsk + "-no")
 	yes := bareButton(Press{Word: q.Yes, Rank: rank, Do: func() { says.give(q.Do) }})
 	// A press beside it answers nothing, so nobody deletes or stops by a slip.
-	return ui.NewDialog(ui.DialogProps{Title: q.Title, Description: q.Body, Open: true, HideClose: true,
+	return ui.NewDialog(ui.DialogProps{Title: q.Title, Description: q.Body, HideClose: true,
 		Options: ui.DialogOptions{StayOpen: true},
 		OnOpenChange: func(open bool) {
 			if !open {

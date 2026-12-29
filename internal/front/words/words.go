@@ -252,6 +252,8 @@ const (
 
 	BrowserDidNotOpen = "The browser did not open"
 	FolderDidNotOpen  = "The folder did not open"
+	NoFolderChosen    = "No folder was chosen"
+	ChooserFailed     = "The window for choosing a folder did not open, or did not say which folder it was. Try again."
 )
 
 // DidNotOpen says which folder it was and what to look at.
@@ -392,7 +394,6 @@ const (
 	NoFilesBody  = "The files you create show here, with what your system should do with each of them."
 	ChooseFormat = "Choose a format"
 	OpenFolder   = "Open folder"
-	TipDelete    = "Deletes only the files this run created. You confirm it first."
 	Cancel       = "Cancel"
 
 	ColumnFile   = "File"
@@ -410,10 +411,6 @@ const (
 	DetailReason   = "Reason in the manifest"
 	NoFileHere     = "No file has this answer."
 	Noted          = "Good to know"
-	DeletingFiles  = "Deleting files"
-	CheckingFiles  = "Checking that the files were not changed..."
-	TipStopDelete  = "Stops after the file that is being deleted. The files that are left stay."
-	DeletedStayed  = "A file that was changed after the run is never deleted. The manifest stays with the files that are left."
 	ShowInFolder   = "Show in folder"
 	CopyPath       = "Copy path"
 	CloseDetail    = "Close the details"
@@ -457,39 +454,6 @@ const WhichRun = "Run to show"
 
 // RunAt is one run in that list.
 func RunAt(title, at string) string { return title + ", " + at }
-
-// DeleteFiles is the button that leads to that question. The number is of the whole
-// run, also while the table shows a part of it, and it is of nothing else that lies
-// in the folder.
-func DeleteFiles(files int64) string {
-	if files == 1 {
-		return "Delete the created file..."
-	}
-	return "Delete the " + Grouped(files) + " created files..."
-}
-
-// DeleteAsk is the question before the files of a run are deleted.
-func DeleteAsk(files int64) string { return "Delete " + Files(files) + "?" }
-
-// DeleteBody says what stays and that it cannot be undone.
-const DeleteBody = "A file that was changed after the run stays, and so does everything the run did not create. This cannot be undone."
-
-// DeleteYes is the button that does it.
-func DeleteYes(files int64) string { return "Delete " + Files(files) }
-
-// Deleted is what was deleted, and how many files stayed.
-func Deleted(gone, stayed int64) string {
-	if stayed == 0 {
-		return Files(gone) + " deleted."
-	}
-	return Files(gone) + " deleted, " + Grouped(stayed) + " stayed, either changed after the run or impossible to delete."
-}
-
-// InstructionsStayed is said when the files of a run are gone and what the run
-// wrote about them is not.
-func InstructionsStayed(path string) string {
-	return "The instructions of this run were changed after it, so they are still there: " + path
-}
 
 // Why is the reason beside the answer, for a file with no rule of its own.
 const (

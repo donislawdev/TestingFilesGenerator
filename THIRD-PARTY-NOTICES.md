@@ -265,8 +265,8 @@ with the folder of the module each one is in.
 | oksvg | `internal/fluidui/gpu/text/internal/oksvg/` | BSD-3-Clause | (c) 2018, Steven R Wiley |
 | Go sources in Ebitengine | `internal/fluidui/gpu/` | BSD-3-Clause | (c) 2009 The Go Authors. All rights reserved. |
 | go-text/typesetting | `internal/fluidui/typesetting/` | Unlicense OR BSD-3-Clause | 2021 The go-text authors |
-| HarfBuzz | `internal/fluidui/typesetting/harfbuzz/` | MIT | (c) 2021 B. KUGLER, (c) 2010-2020 Google, Inc. and the others named in the notices |
-| JBIG2 decoder | `internal/fluidui/pdf/jbig2/` | Apache-2.0 | none stated |
+| HarfBuzz | `internal/fluidui/typesetting/harfbuzz/` | MIT | (c) 2021 B. KUGLER, (c) 2010-2020 Google, Inc., (c) 2018-2020 Ebrahim Byagowi, (c) 2019, 2020 Facebook, Inc., (c) 2012 Mozilla Foundation, (c) 2011 Codethink Limited, (c) 2008, 2010 Nokia Corporation and/or its subsidiary(-ies), (c) 2009 Keith Stribley, (c) 2009 Martin Hosken and SIL International, (c) 2007 Chris Wilson, (c) 2006 Behdad Esfahbod, (c) 2005 David Turner, (c) 2004, 2007-2010 Red Hat, Inc., (c) 1998-2004 David Turner and Werner Lemberg |
+| JBIG2 decoder | `internal/fluidui/pdf/jbig2/` | Apache-2.0 | none stated, see below |
 | JPEG 2000 decoder | `internal/fluidui/pdf/jpx/` | Apache-2.0 | 2025 go-jpeg2000 Authors |
 | Skia | `internal/fluidui/gpudraw/` | BSD-3-Clause | (c) 2011 Google Inc. All rights reserved. |
 | go-webview2 | `internal/webview2/` | ISC | (c) 2020 John Chadwick, (c) 2022 Wails Project Developers |
@@ -283,6 +283,12 @@ that travels with it here is the BSD-3-Clause one. GLFW was written again in Go
 from the C library, so what is linked is an altered version and not the original
 software. The second of its names is spelled with an o umlaut in the source, and
 this file is plain ASCII.
+
+The JBIG2 decoder is derived in part from the gobig2 project, which is under
+Apache-2.0, and was changed by the authors of Wails for their reader of PDF
+files. The notice in its folder says so, and neither that notice nor the sources
+carry a copyright line. The JPEG 2000 decoder is derived in part from
+go-jpeg2000, also under Apache-2.0, and was changed by them in the same way.
 
 The licence file of HarfBuzz names these holders:
 
@@ -704,9 +710,9 @@ compiler which files each package embeds, not by reading its source.
 
 | what | comes from | licence | copyright |
 |---|---|---|---|
-| Inter, the text of the window | `github.com/wailsapp/wails/v3/internal/fluidui/assets` | OFL-1.1 | Copyright 2020 The Inter Project Authors |
-| Ioskeley Mono, the text of the window in the theme named Terminal | `github.com/wailsapp/wails/v3/internal/fluidui/assets` | OFL-1.1 | Copyright (c) 2025, Ahmed Hatem |
-| Manrope, a second face the library brings along | `github.com/wailsapp/wails/v3/internal/fluidui/assets` | OFL-1.1 | Copyright 2018 The Manrope Project Authors |
+| Inter, the text of the window | `github.com/wailsapp/wails/v3/internal/fluidui/assets` | OFL-1.1 | Copyright 2016 The Inter Project Authors |
+| Ioskeley Mono, the text of the window in the theme named Terminal | `github.com/wailsapp/wails/v3/internal/fluidui/assets` | OFL-1.1 | Copyright 2015-2026, Renzhi Li, and Copyright (c) 2025, Ahmed Hatem |
+| Manrope, a second face the library brings along | `github.com/wailsapp/wails/v3/internal/fluidui/assets` | OFL-1.1 | Copyright 2019 The Manrope Project Authors |
 | FluidUI pictures | `github.com/wailsapp/wails/v3/internal/fluidui/assets` | MIT | (c) 2018-Present Lea Anthony |
 | Wails window scripts | `github.com/wailsapp/wails/v3/pkg/application` | MIT | (c) 2018-Present Lea Anthony |
 | Wails page runtime | `github.com/wailsapp/wails/v3/internal/assetserver/bundledassets` | MIT | (c) 2018-Present Lea Anthony |

@@ -53,6 +53,7 @@ type Host struct {
 	// something, and leaving that it was agreed to.
 	begun, busy, leaving atomic.Bool
 	last                 sync.Once
+	border               border
 }
 
 // New is a window that is not on the screen yet.

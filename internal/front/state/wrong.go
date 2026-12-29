@@ -97,17 +97,31 @@ func (w Wrong) Without(at string) Wrong {
 // change took off the screen: nobody could be led to it.
 func (w Wrong) Forgive(s *Set, at string) Wrong {
 	out := w.Without(at)
+	// A form is made once for each part. An archive can hold a hundred wrong rows,
+	// and this runs with every letter that is typed.
+	forms := map[int]map[string]bool{}
 	for left := range w.at {
-		if part, _ := Position(left); part >= 0 && !hasBox(s.Form(part, Wrong{}), left) {
+		part, _ := Position(left)
+		if part < 0 {
+			continue
+		}
+		if forms[part] == nil {
+			forms[part] = boxesIn(s.Form(part, Wrong{}))
+		}
+		if !forms[part][left] {
 			out = out.Without(left)
 		}
 	}
 	return out
 }
 
-// hasBox says that a form has the box at an address.
-func hasBox(form []page.Card, at string) bool {
-	return slices.ContainsFunc(page.Fields(form), func(f page.Field) bool { return f.At == at })
+// boxesIn is the addresses of all the boxes of a form.
+func boxesIn(form []page.Card) map[string]bool {
+	out := map[string]bool{}
+	for _, f := range page.Fields(form) {
+		out[f.At] = true
+	}
+	return out
 }
 
 // Says is what is wrong with no box to stand under, and what is wrong with the

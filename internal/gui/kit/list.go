@@ -123,7 +123,7 @@ func Tiles(name string, tiles []Tile, pick func(id string)) Element {
 
 func (t Tile) draw(r *ui.Renderer, b ui.Rect, s ui.GridItemState) {
 	under := tileBack(r, b, s)
-	t.Sheet.draw(r, ui.Rect{X: b.X + 14, Y: b.Y + mid(14, 46), W: 37, H: 46}, under)
+	t.Sheet.draw(r, sheetTile.at(b.X+14, b.Y, 14), under)
 	x, w := b.X+64, b.W-76
 	write(r, x, b.Y+down(16), w, t.Title, words{textBody, weightStrong, th.ink})
 	write(r, x, b.Y+down(38), w, t.Note(), words{textCaption, weightText, th.faint})
@@ -222,7 +222,7 @@ func (t Item) draw(r *ui.Renderer, b ui.Rect, s ui.VirtualRowState, kind ItemsKi
 
 func (t Item) drawPart(r *ui.Renderer, b ui.Rect, s ui.VirtualRowState) {
 	under := rowBack(r, b, s, t.Chosen)
-	t.Sheet.draw(r, ui.Rect{X: b.X + 14, Y: b.Y + mid(12, 36), W: 29, H: 36}, under)
+	t.Sheet.draw(r, sheetPart.at(b.X+14, b.Y, 12), under)
 	write(r, b.X+54, b.Y+down(12), b.W-62, t.Title, words{textBody, weightStrong, th.ink})
 	note := words{textCaption, weightText, th.soft}
 	if t.Wrong {
@@ -252,7 +252,7 @@ func (t Item) drawFile(r *ui.Renderer, b ui.Rect) {
 		write(r, b.X, b.Y+down(10), end-b.X, t.Title, words{textCaption, weightText, th.soft})
 		return
 	}
-	t.Sheet.draw(r, ui.Rect{X: b.X, Y: b.Y + mid(4, 28), W: 22, H: 28}, th.card)
+	t.Sheet.draw(r, sheetFile.at(b.X, b.Y, 4), th.card)
 	write(r, b.X+34, b.Y+down(9), end-b.X-34, t.Title, words{textBody, weightText, th.ink})
 }
 

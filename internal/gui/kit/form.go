@@ -152,12 +152,21 @@ func (f *Form) card(id string) Element {
 	if c.Says != "" {
 		parts = append(parts, hint(c.Says))
 	}
+	// A row that goes moves the ones under it up, while their buttons name the old
+	// places until the card is built again. So one press counts for all of them.
+	dropped := false
+	drop := func(at string) {
+		if !dropped {
+			dropped = true
+			f.press(at)
+		}
+	}
 	var folds []ui.Element
 	names := true
 	for _, g := range c.Groups {
 		switch {
 		case g.InRow:
-			parts = append(parts, f.inRow(g, names))
+			parts = append(parts, f.inRow(g, names, drop))
 			names = false
 		case g.Title == "":
 			parts = append(parts, f.fields(g)...)
@@ -221,7 +230,7 @@ type fold struct {
 
 func paintFold(r *ui.Renderer, b ui.Rect, s ui.ControlState, f fold) {
 	r.Fill(ui.Rect{X: b.X, Y: b.Y, W: b.W, H: 1}, 0, th.edge())
-	in := ui.Rect{X: b.X, Y: b.Y + 4, W: b.W, H: b.H - 7}
+	in := ui.Rect{X: b.X, Y: b.Y + foldInset, W: b.W, H: b.H - 2*foldInset + 1}
 	if s.Hovered || s.Focused {
 		r.Fill(in, th.control, th.raised)
 	}
@@ -229,17 +238,18 @@ func paintFold(r *ui.Renderer, b ui.Rect, s ui.ControlState, f fold) {
 		r.Border(in, th.control, th.ring(), th.accent)
 	}
 	mid := b.Y + b.H/2
-	arrow := [][2]float64{{b.X + 10, mid - 5}, {b.X + 15, mid}, {b.X + 10, mid + 5}}
+	at := b.X + foldArrowAt
+	arrow := [][2]float64{{at - foldArrow/2, mid - foldArrow}, {at + foldArrow/2, mid}, {at - foldArrow/2, mid + foldArrow}}
 	if f.open {
-		arrow = [][2]float64{{b.X + 8, mid - 2}, {b.X + 13, mid + 3}, {b.X + 18, mid - 2}}
+		arrow = [][2]float64{{at - foldArrow, mid - foldArrow/2}, {at, mid + foldArrow/2}, {at + foldArrow, mid - foldArrow/2}}
 	}
-	r.Stroke(arrow, 1.7, th.soft)
-	write(r, b.X+30, mid-down(9), b.W-40, f.title, words{textBody, weightStrong, th.ink})
+	r.Stroke(arrow, lineArrow, th.soft)
+	write(r, b.X+foldText, mid-down(9), b.W-foldText-edgeS, f.title, words{textBody, weightStrong, th.ink})
 	w, _ := r.Measure(f.title, textBody, weightStrong)
 	// What is inside stands in one column, so the names can be read from top to
 	// bottom.
-	at := max(size.label+30, 30+w+float64(GapL))
-	write(r, b.X+at, mid-down(8), b.W-at-10, f.note, words{textCaption, weightText, th.soft})
+	from := max(size.label+foldText, foldText+w+float64(GapL))
+	write(r, b.X+from, mid-down(8), b.W-from-edgeS, f.note, words{textCaption, weightText, th.soft})
 }
 
 // ---- a field
@@ -253,9 +263,9 @@ func (f *Form) setting(p page.Field) ui.Element {
 	}
 	if f.on.room == Tight {
 		// The name stands over the control, so both have the whole width.
-		return col(GapXS, row(2, name...), row(GapM, f.controlAndBeside(p)...).Fluid(), f.problem(p, 0)).Fluid().NoShrink()
+		return col(GapXS, row(gapHelp, name...), row(GapM, f.controlAndBeside(p)...).Fluid(), f.problem(p, 0)).Fluid().NoShrink()
 	}
-	line := row(GapM, row(2, name...).Width(ui.Px(size.label)).NoShrink(),
+	line := row(GapM, row(gapHelp, name...).Width(ui.Px(size.label)).NoShrink(),
 		row(GapM, f.controlAndBeside(p)...).MaxWidth(ui.Px(size.field)).Grow(1)).Fluid().NoShrink()
 	return col(0, line, f.problem(p, size.label+float64(GapM))).Fluid().NoShrink()
 }
@@ -274,7 +284,7 @@ func (f *Form) controlAndBeside(p page.Field) []ui.Element {
 
 // inRow is a row of a small table, with a button that takes the row away. The
 // names stand once, over the first row.
-func (f *Form) inRow(g page.Group, names bool) ui.Element {
+func (f *Form) inRow(g page.Group, names bool, drop func(at string)) ui.Element {
 	var cells, problems []ui.Element
 	for _, p := range g.Fields {
 		cell := f.slot(p.At, func() Element { return f.control(p.At) }).Element().e
@@ -286,7 +296,7 @@ func (f *Form) inRow(g page.Group, names bool) ui.Element {
 		problems = append(problems, f.problem(p, 0))
 	}
 	if g.Drop != "" {
-		cells = append(cells, PictureButton("close", Press{Word: g.Note, Tip: g.Note, Do: func() { f.press(g.Drop) }}).e)
+		cells = append(cells, PictureButton("close", Press{Word: g.Note, Tip: g.Note, Do: func() { drop(g.Drop) }}).e)
 	}
 	return col(0, append([]ui.Element{row(GapS, cells...).Align(ui.AlignEnd).Fluid().NoShrink()}, problems...)...).Fluid().NoShrink()
 }
@@ -318,13 +328,7 @@ var controls = map[page.Kind]func(f *Form, p page.Field) ui.Element{
 		return choice(p.Value, options(p), func(v string) { f.put(p.At, v) }).Fluid()
 	},
 	page.Few: func(f *Form, p page.Field) ui.Element {
-		return group(p.Value, options(p), false, func(v string) {
-			if v == f.held[p.At] {
-				f.slots[p.At].Fill()
-				return
-			}
-			f.put(p.At, v)
-		})
+		return group(p.Value, options(p), false, func(v string) { f.put(p.At, v) })
 	},
 	page.Switch: func(f *Form, p page.Field) ui.Element {
 		return ui.NewSwitch(ui.SwitchProps{Checked: p.Value == "true", OnChange: func(on bool) {

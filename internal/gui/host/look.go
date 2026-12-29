@@ -109,6 +109,25 @@ func (h *Host) dress() {
 	h.look.wear()
 	h.view.ShowTheme(kit.Worn().Library())
 	h.scale()
+	h.border.dress(h)
+}
+
+// border is what belongs to the system around the window: the title bar and the
+// smallest size. It is given one look at a time, or two quick changes could end with
+// the first one on it. A look that comes meanwhile waits, and only the last of them
+// is put on. All of it belongs to the thread of the window.
+type border struct {
+	// changing says that the system is being given a look, and stale that the person
+	// has chosen another one since.
+	changing, stale bool
+}
+
+func (b *border) dress(h *Host) {
+	if b.changing {
+		b.stale = true
+		return
+	}
+	b.changing, b.stale = true, false
 	least, lowest := h.look.smallest()
 	worn := kit.Worn()
 	// The frame is asked beside the window: it answers from the thread of the
@@ -120,11 +139,19 @@ func (h *Host) dress() {
 			h.frame.SetSize(max(width, least), max(height, lowest))
 		}
 		width, height := h.frame.Size()
-		h.o.Surface.Post(func() {
-			h.o.Surface.Fit(h.look.points(width), h.look.points(height))
-			h.o.Surface.Rebuild()
-		})
+		h.o.Surface.Post(func() { b.dressed(h, width, height) })
 	}()
+}
+
+// dressed is told that the look is on, and puts on the next one if there has been
+// another since.
+func (b *border) dressed(h *Host, width, height int) {
+	b.changing = false
+	h.o.Surface.Fit(h.look.points(width), h.look.points(height))
+	h.o.Surface.Rebuild()
+	if b.stale {
+		b.dress(h)
+	}
 }
 
 // measureScreen finds out what fits. It asks the system, so it does not run while

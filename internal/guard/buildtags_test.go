@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"image"
 	"image/color"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -61,14 +62,26 @@ func TestTheBuildTagsFileNamesTheTagThatKeepsTheEncoderInsideItsBuffers(t *testi
 // The two tags of the window, since 2026-12-28. They change nothing in tfg: no
 // module it links reads them.
 func TestTheBuildTagsFileNamesTheTagsOfTheWindow(t *testing.T) {
-	for tag, why := range map[string]string{
-		"fluidui":    "on Linux the window's library has two ways to reach the system, and this one needs no C compiler and no development packages",
-		"production": "without it the library prints what it does, opens developer tools and listens to variables meant for its own tests",
-	} {
-		if !slices.Contains(strings.Split(buildTags(), ","), tag) {
-			t.Errorf("%s does not name %s, and %s", buildTagsFile, tag, why)
+	for _, tag := range tagsNotNamed(buildTags()) {
+		t.Errorf("%s does not name %s, and %s", buildTagsFile, tag, tagsOfTheWindow[tag])
+	}
+	// The canaries: each of them left out, and one that is only a part of a word.
+	for line, missing := range map[string]string{"noasm,production": "fluidui", "noasm,fluidui": "production", "fluidui,nonproduction": "production"} {
+		if got := tagsNotNamed(line); !slices.Equal(got, []string{missing}) {
+			t.Fatalf("in %q the missing tag is %s, and %v is found", line, missing, got)
 		}
 	}
+}
+
+var tagsOfTheWindow = map[string]string{
+	"fluidui":    "on Linux the window's library has two ways to reach the system, and this one needs no C compiler and no development packages",
+	"production": "without it the library prints what it does, opens developer tools and listens to variables meant for its own tests",
+}
+
+// tagsNotNamed is the tags of the window that a line of tags leaves out.
+func tagsNotNamed(line string) []string {
+	named := strings.Split(line, ",")
+	return slices.DeleteFunc(slices.Sorted(maps.Keys(tagsOfTheWindow)), func(tag string) bool { return slices.Contains(named, tag) })
 }
 
 // Every command in the workflows that compiles or tests our own code has to

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"os"
 	"slices"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/audit"
@@ -35,9 +36,14 @@ type Removal struct {
 // It asks nobody. Whoever puts it in a queue has asked the person first, with the
 // number of files in the question.
 func Remove(r *Run, memory core.Memory) jobs.Work {
+	none := r.Held() && r.Left() == 0
 	return func(ctx context.Context, say func(jobs.Progress)) any {
 		out := &Removal{Run: r}
 		out.Err = out.remove(ctx, memory, say)
+		if none && errors.Is(out.Err, os.ErrNotExist) {
+			// All there was left is the manifest, and somebody was faster.
+			out.Err = out.forget(ctx)
+		}
 		return out
 	}
 }
@@ -96,24 +102,24 @@ func (h *History) Removed(d *Removal) {
 	switch {
 	case d.Err == nil && d.Stayed == 0:
 		h.Drop(d.Run)
-	case slices.Contains(d.gone, true):
-		d.Run.leaves(d.gone)
+	case d.Run.marks(d.gone):
 		d.Run.letGo()
 	}
 }
 
-// leaves marks files that are off the disk, beside the ones marked before. Deleting
-// that was stopped comes to fewer files than the time before it did.
-func (r *Run) leaves(gone []bool) {
-	for i, was := range r.gone {
-		switch {
-		case i >= len(gone):
-			gone = append(gone, was)
-		case was:
-			gone[i] = true
+// marks takes in which files are off the disk, and says whether that is another
+// answer than before. The last look at a file counts, because somebody may have put
+// one back in the meantime. Deleting that was stopped looks at fewer files than there
+// are, and the others stay as they were marked.
+func (r *Run) marks(gone []bool) (changed bool) {
+	for i, now := range gone {
+		if i == len(r.gone) {
+			r.gone = append(r.gone, false)
 		}
+		changed = changed || r.gone[i] != now
+		r.gone[i] = now
 	}
-	r.gone = gone
+	return changed
 }
 
 // Drop takes a run out of the history. The one after it is looked at next, when it

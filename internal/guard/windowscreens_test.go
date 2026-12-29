@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"testing/synctest"
@@ -230,6 +231,8 @@ func TestTheKeyboardAloneMakesFiles(t *testing.T) {
 	w.tabs(words.Formats)
 	w.does(w.Key(ui.KeyEnter, false))
 	w.sees(words.SetHeading, true)
+	// The list beside the form is worked out in the background, and has a stop too.
+	w.sees(words.HelpWith(words.ExpectedTitle), true)
 	var been []string
 	for range 200 {
 		w.does(w.Key(ui.KeyTab, false))
@@ -589,25 +592,37 @@ func TestAHeldKeyMakesOneRun(t *testing.T) {
 // file is gone the screen says what is going on, the button cannot be pressed
 // again, and the question before closing is about deleting.
 func TestDeletingIsNotCalledCreating(t *testing.T) {
+	// A quick disk may be done before anything can be looked at, so then there are
+	// more files. It is never let pass without a look.
+	for _, files := range []int64{3000, 12000, 40000} {
+		if looksWhileDeleting(t, files) {
+			return
+		}
+	}
+	t.Fatal("40 000 files were gone before anything could be looked at")
+}
+
+func looksWhileDeleting(t *testing.T, files int64) (looked bool) {
+	t.Helper()
 	folder := t.TempDir()
 	w := newVisit(t, folder, size{1360, 860, 1})
 	w.picks(catalog.Of("txt"))
-	w.does(w.Type(howMany, "3000"))
+	w.does(w.Type(howMany, strconv.FormatInt(files, 10)))
 	w.does(w.Type(howLarge, "1 KB"))
-	w.sees(words.CreateMany(3000), true)
+	w.sees(words.CreateMany(files), true)
 	w.does(w.Press("make"))
 	w.sees(words.SeeResults, true)
 	w.does(w.Press(words.SeeResults))
-	w.sees(words.DeleteFiles(3000), true)
-	w.does(w.Press(words.DeleteFiles(3000)))
-	w.does(w.Press(words.DeleteYes(3000)))
+	w.sees(words.DeleteFiles(files), true)
+	w.does(w.Press(words.DeleteFiles(files)))
+	w.does(w.Press(words.DeleteYes(files)))
 	if !w.desk.busy {
-		t.Skip("3000 files were gone before anything could be looked at")
+		return false
 	}
 	if !w.Sees(words.CheckingFiles) && !w.Sees("Deleting file ") {
 		t.Errorf("nothing says that files are being deleted. There is: %s", strings.Join(w.names(), " | "))
 	}
-	if again, err := w.Find(words.DeleteFiles(3000), ui.AccessibilityButton); err != nil || !again.Off {
+	if again, err := w.Find(words.DeleteFiles(files), ui.AccessibilityButton); err != nil || !again.Off {
 		t.Errorf("the files can be deleted while they are being deleted (%v)", err)
 	}
 	w.app.AskToClose()
@@ -620,4 +635,5 @@ func TestDeletingIsNotCalledCreating(t *testing.T) {
 	if left := filesIn(t, folder); len(left) > 0 {
 		t.Errorf("%d files are left", len(left))
 	}
+	return true
 }

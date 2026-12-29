@@ -9,6 +9,7 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/chooser"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
 )
 
@@ -24,13 +25,16 @@ func (d *desk) parent() uintptr { return 0 }
 // waits up to three seconds for that program, on the thread of the window. macOS
 // answers at once and marks the file.
 func (d *desk) openFolder(path string, file bool) error {
-	if !file {
-		return d.app.Browser.OpenFile(path)
-	}
 	// The library reads $NAME in a path as a variable of the environment, so a
 	// folder with that sign in its name is opened without the mark.
-	if runtime.GOOS == "darwin" && !strings.Contains(path, "$") {
+	if file && runtime.GOOS == "darwin" && !strings.Contains(path, "$") {
 		return d.app.Env.OpenFileManager(path, true)
 	}
-	return d.app.Browser.OpenFile(filepath.Dir(path))
+	if file {
+		path = filepath.Dir(path)
+	}
+	if runtime.GOOS == "darwin" {
+		path = chooser.FolderToOpen(path)
+	}
+	return d.app.Browser.OpenFile(path)
 }

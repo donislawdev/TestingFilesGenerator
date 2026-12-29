@@ -209,7 +209,7 @@ func (f form) inside(title, says string) page.Card {
 		many := f.field(insideKey(row, recipe.KeyCount), words.InsideCount, "", page.Number)
 		many.Empty = countUnsaid
 		card.Groups = append(card.Groups, page.Group{
-			ID: "inside-" + strconv.Itoa(row), InRow: true, Drop: core.TargetAddress(f.at+1, core.KeyContains+"["+strconv.Itoa(row)+"]"),
+			ID: "inside-" + strconv.Itoa(row), InRow: true, Note: words.InsideDrop, Drop: core.TargetAddress(f.at+1, core.KeyContains+"["+strconv.Itoa(row)+"]"),
 			Fields: []page.Field{
 				many,
 				kind,

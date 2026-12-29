@@ -284,7 +284,7 @@ func TestTheWindowSaysNothingItDoesNotSayFromTheTextPackage(t *testing.T) {
 		for _, imported := range parsed.Imports {
 			skip[imported.Path] = true
 		}
-		ast.Inspect(parsed, func(n ast.Node) bool {
+		ast.PreorderStack(parsed, nil, func(n ast.Node, above []ast.Node) bool {
 			lit, isLit := n.(*ast.BasicLit)
 			if !isLit || lit.Kind != token.STRING || skip[lit] {
 				return true
@@ -293,7 +293,10 @@ func TestTheWindowSaysNothingItDoesNotSayFromTheTextPackage(t *testing.T) {
 			if _, excused := notWords[lit.Value]; excused || lit.Value == `""` {
 				return true
 			}
-			if _, excused := names[lit.Value]; excused || aKey.MatchString(strings.Trim(lit.Value, `"`)) {
+			if why, excused := names[lit.Value]; excused && (!alsoAWord(why, lit.Value) || standsAsAName(above, lit)) {
+				return true
+			}
+			if aKey.MatchString(strings.Trim(lit.Value, `"`)) {
 				return true
 			}
 			// A registered format id is a contract key rather than a word.

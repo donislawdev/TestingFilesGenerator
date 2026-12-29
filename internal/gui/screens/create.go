@@ -93,11 +93,12 @@ func (c *create) head() kit.Element {
 	if c.part == whole {
 		return kit.Heading(words.WholeTitle, words.WholeBody)
 	}
-	f := catalog.Of(c.set.Parts[c.part].Format)
+	of := c.set.Parts[c.part]
+	f := catalog.Of(of.Format)
 	line := kit.Subject(sheetOf(f), f.Upper(), nameInFull(f),
 		kit.Button(kit.Press{Word: words.PartChange, Tip: words.TipChange, Do: c.change}),
-		kit.PictureButton("content-copy", kit.Press{Word: words.PartCopy, Tip: words.TipCopy, Do: c.copyPart}),
-		kit.PictureButton("delete", kit.Press{Word: words.PartRemove, Tip: words.TipRemove, Do: c.remove}))
+		kit.PictureButton("content-copy", kit.Press{Word: words.PartCopy, Tip: words.TipCopy, Do: c.only(of, c.copyPart)}),
+		kit.PictureButton("delete", kit.Press{Word: words.PartRemove, Tip: words.TipRemove, Do: c.only(of, c.remove)}))
 	switch {
 	case c.says != "":
 		return kit.Column(kit.GapM, line, kit.Notice(kit.Careful, words.FormatChanged, c.says)).Wide()
@@ -154,7 +155,7 @@ func (c *create) open(part int) {
 // arranged is open after a part came, went or became another format. What is wrong
 // is known by the place of its part, and the places are not what they were.
 func (c *create) arranged(part int) {
-	c.bar.last = nil
+	c.bar.forget()
 	c.outlook.ask()
 	c.wrong = c.set.Place(c.outlook.refused)
 	c.open(part)
@@ -162,20 +163,20 @@ func (c *create) arranged(part int) {
 
 // ---- the parts of the set
 
-// stands says that the part the form is about is still in the set. Two quick
-// presses can both come before the window is drawn without it.
-func (c *create) stands() bool { return c.view == setting && c.part >= 0 && c.part < len(c.set.Parts) }
-
-func (c *create) copyPart() {
-	if c.stands() {
-		c.arranged(c.set.Copy(c.part))
+// only does something to a part for as long as the form is about it. Two quick presses
+// can both come before the window is drawn again, and the second one would copy or
+// remove whatever part the form went on to.
+func (c *create) only(of *state.Part, do func()) func() {
+	return func() {
+		if c.view == setting && c.part >= 0 && c.part < len(c.set.Parts) && c.set.Parts[c.part] == of {
+			do()
+		}
 	}
 }
 
+func (c *create) copyPart() { c.arranged(c.set.Copy(c.part)) }
+
 func (c *create) remove() {
-	if !c.stands() {
-		return
-	}
 	at := c.part
 	name := c.set.Title(at)
 	c.gone = &takenOut{at: at, part: c.set.Remove(at), name: name}
@@ -218,7 +219,8 @@ func (c *create) press(at string) {
 }
 
 func (c *create) changed() {
-	c.says, c.gone, c.bar.last = "", nil, nil
+	c.says, c.gone = "", nil
+	c.bar.forget()
 	c.outlook.ask()
 }
 

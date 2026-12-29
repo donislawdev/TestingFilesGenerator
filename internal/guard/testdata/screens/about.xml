@@ -40,8 +40,8 @@
 				</container>
 			</container>
 			<widget pos="0,70" size="1092x1221" type="*parts.Scroll">
-				<container size="1092x2750">
-					<container pos="136,0" size="820x2750">
+				<container size="1092x2902">
+					<container pos="136,0" size="820x2902">
 						<container size="820x49">
 							<container pos="16,0" size="788x49">
 								<container size="788x24">
@@ -198,13 +198,13 @@
 								</container>
 							</container>
 						</container>
-						<container pos="0,979" size="820x1235">
-							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x1235" strokeColor="button" strokeWidth="1"/>
-							<container size="820x1235">
-								<container pos="16,16" size="788x1203">
+						<container pos="0,979" size="820x1387">
+							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x1387" strokeColor="button" strokeWidth="1"/>
+							<container size="820x1387">
+								<container pos="16,16" size="788x1355">
 									<text bold size="788x20" textSize="17">Third party code compiled in</text>
-									<container pos="0,36" size="788x1166">
-										<container size="788x1166">
+									<container pos="0,36" size="788x1319">
+										<container size="788x1319">
 											<container size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
@@ -321,7 +321,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,141" size="788x33">
+											<container pos="0,141" size="788x186">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -336,16 +336,25 @@
 														</widget>
 													</widget>
 												</container>
-												<container pos="481,0" size="306x33">
-													<widget pos="-6,-6" size="318x45" type="*widget.Label">
-														<widget size="318x45" type="*widget.RichText">
+												<container pos="481,0" size="306x186">
+													<widget pos="-6,-6" size="318x198" type="*widget.Label">
+														<widget size="318x198" type="*widget.RichText">
 															<text pos="6,6" size="288x16">(c) 2021 B. KUGLER, (c) 2010-2020 Google,</text>
-															<text pos="6,22" size="265x16">Inc. and the others named in the notices</text>
+															<text pos="6,22" size="271x16">Inc., (c) 2018-2020 Ebrahim Byagowi, (c)</text>
+															<text pos="6,39" size="287x16">2019, 2020 Facebook, Inc., (c) 2012 Mozilla</text>
+															<text pos="6,56" size="282x16">Foundation, (c) 2011 Codethink Limited, (c)</text>
+															<text pos="6,73" size="265x16">2008, 2010 Nokia Corporation and/or its</text>
+															<text pos="6,90" size="286x16">subsidiary(-ies), (c) 2009 Keith Stribley, (c)</text>
+															<text pos="6,107" size="300x16">2009 Martin Hosken and SIL International, (c)</text>
+															<text pos="6,124" size="240x16">2007 Chris Wilson, (c) 2006 Behdad</text>
+															<text pos="6,141" size="286x16">Esfahbod, (c) 2005 David Turner, (c) 2004,</text>
+															<text pos="6,158" size="304x16">2007-2010 Red Hat, Inc., (c) 1998-2004 David</text>
+															<text pos="6,175" size="188x16">Turner and Werner Lemberg</text>
 														</widget>
 													</widget>
 												</container>
 											</container>
-											<container pos="0,183" size="788x16">
+											<container pos="0,335" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -368,7 +377,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,208" size="788x16">
+											<container pos="0,360" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -391,7 +400,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,233" size="788x33">
+											<container pos="0,385" size="788x33">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -415,7 +424,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,275" size="788x16">
+											<container pos="0,427" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -438,7 +447,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,300" size="788x16">
+											<container pos="0,452" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -461,7 +470,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,325" size="788x16">
+											<container pos="0,477" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -484,7 +493,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,350" size="788x16">
+											<container pos="0,502" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -507,7 +516,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,375" size="788x16">
+											<container pos="0,527" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -530,7 +539,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,399" size="788x16">
+											<container pos="0,552" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -553,7 +562,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,424" size="788x16">
+											<container pos="0,577" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -576,7 +585,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,449" size="788x16">
+											<container pos="0,602" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -599,7 +608,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,474" size="788x33">
+											<container pos="0,627" size="788x33">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -623,7 +632,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,516" size="788x16">
+											<container pos="0,669" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -646,7 +655,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,541" size="788x16">
+											<container pos="0,694" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -669,7 +678,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,566" size="788x16">
+											<container pos="0,718" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -692,7 +701,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,591" size="788x33">
+											<container pos="0,743" size="788x33">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -716,7 +725,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,633" size="788x16">
+											<container pos="0,785" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -739,7 +748,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,658" size="788x16">
+											<container pos="0,810" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -762,7 +771,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,683" size="788x33">
+											<container pos="0,835" size="788x33">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -786,7 +795,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,725" size="788x16">
+											<container pos="0,877" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -809,7 +818,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,750" size="788x16">
+											<container pos="0,902" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -832,7 +841,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,774" size="788x16">
+											<container pos="0,927" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -855,7 +864,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,799" size="788x16">
+											<container pos="0,952" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -878,7 +887,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,824" size="788x33">
+											<container pos="0,977" size="788x33">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -902,7 +911,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,866" size="788x16">
+											<container pos="0,1019" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -925,7 +934,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,891" size="788x33">
+											<container pos="0,1044" size="788x33">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -949,7 +958,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,933" size="788x16">
+											<container pos="0,1085" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -972,7 +981,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,958" size="788x16">
+											<container pos="0,1110" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -995,7 +1004,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,983" size="788x16">
+											<container pos="0,1135" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -1018,7 +1027,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,1008" size="788x16">
+											<container pos="0,1160" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -1041,7 +1050,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,1033" size="788x16">
+											<container pos="0,1185" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -1064,7 +1073,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,1058" size="788x16">
+											<container pos="0,1210" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -1087,7 +1096,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,1083" size="788x16">
+											<container pos="0,1235" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -1110,7 +1119,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,1108" size="788x16">
+											<container pos="0,1260" size="788x16">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -1133,7 +1142,7 @@
 													</widget>
 												</container>
 											</container>
-											<container pos="0,1133" size="788x33">
+											<container pos="0,1285" size="788x33">
 												<container size="257x16">
 													<widget pos="-6,-6" size="269x28" type="*widget.Label">
 														<widget size="269x28" type="*widget.RichText">
@@ -1162,7 +1171,7 @@
 								</container>
 							</container>
 						</container>
-						<container pos="0,2239" size="820x384">
+						<container pos="0,2391" size="820x384">
 							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x384" strokeColor="button" strokeWidth="1"/>
 							<container size="820x384">
 								<container pos="16,16" size="788x352">
@@ -1279,7 +1288,7 @@
 												<container pos="291,0" size="496x16">
 													<widget pos="-6,-6" size="508x28" type="*widget.Label">
 														<widget size="508x28" type="*widget.RichText">
-															<text pos="6,6" size="273x16">Copyright 2020 The Inter Project Authors</text>
+															<text pos="6,6" size="270x16">Copyright 2016 The Inter Project Authors</text>
 														</widget>
 													</widget>
 												</container>
@@ -1325,7 +1334,7 @@
 												<container pos="291,0" size="496x16">
 													<widget pos="-6,-6" size="508x28" type="*widget.Label">
 														<widget size="508x28" type="*widget.RichText">
-															<text pos="6,6" size="227x16">Copyright (c) 2025, Ahmed Hatem</text>
+															<text pos="6,6" size="472x16">Copyright 2015-2026, Renzhi Li, and Copyright (c) 2025, Ahmed Hatem</text>
 														</widget>
 													</widget>
 												</container>
@@ -1348,7 +1357,7 @@
 												<container pos="291,0" size="496x16">
 													<widget pos="-6,-6" size="508x28" type="*widget.Label">
 														<widget size="508x28" type="*widget.RichText">
-															<text pos="6,6" size="299x16">Copyright 2018 The Manrope Project Authors</text>
+															<text pos="6,6" size="299x16">Copyright 2019 The Manrope Project Authors</text>
 														</widget>
 													</widget>
 												</container>
@@ -1473,7 +1482,7 @@
 								</container>
 							</container>
 						</container>
-						<container pos="0,2647" size="820x102">
+						<container pos="0,2800" size="820x102">
 							<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x102" strokeColor="button" strokeWidth="1"/>
 							<container size="820x102">
 								<container pos="16,16" size="788x70">
@@ -1517,8 +1526,8 @@
 					<linearGradient pos="0,-8" size="1092x8"/>
 				</widget>
 				<widget pos="1080,0" size="12x1221" type="*widget.scrollBarArea">
-					<widget pos="9,0" size="3x542" type="*widget.scrollBar">
-						<rectangle fillColor="scrollbar" radius="3" size="3x542"/>
+					<widget pos="9,0" size="3x513" type="*widget.scrollBar">
+						<rectangle fillColor="scrollbar" radius="3" size="3x513"/>
 					</widget>
 				</widget>
 			</widget>

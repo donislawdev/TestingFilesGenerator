@@ -19,7 +19,7 @@ const (
 // table, records 0 and 13 - and not from memory or from the module. Where the
 // font and the module disagree, both are recorded.
 //
-// Two of them are written with "(c)" although the font writes the sign. Every
+// They are written with "(c)" where the file writes the sign. Every
 // byte this project prints to a terminal is ASCII, and a guard says so.
 var assets = []Asset{
 	{
@@ -29,8 +29,8 @@ var assets = []Asset{
 		Files:     []string{"Inter.ttf"},
 		Terms:     []string{"internal/fluidui/assets/OFL.txt"},
 		SPDX:      "OFL-1.1",
-		Copyright: "Copyright 2020 The Inter Project Authors",
-		Note:      "The text of the window, in one file for every weight. No Reserved Font Name is declared.",
+		Copyright: "Copyright 2016 The Inter Project Authors",
+		Note:      "The text of the window, in one file for every weight. The licence file beside it says 2020 where the font says 2016. No Reserved Font Name is declared.",
 	},
 	{
 		Name:      "Ioskeley Mono",
@@ -39,8 +39,8 @@ var assets = []Asset{
 		Files:     []string{"IoskeleyMonoTerm-Regular.ttf", "IoskeleyMonoTerm-SemiBold.ttf"},
 		Terms:     []string{"internal/fluidui/assets/IoskeleyMono-OFL.txt"},
 		SPDX:      "OFL-1.1",
-		Copyright: "Copyright (c) 2025, Ahmed Hatem",
-		Note:      "The text of the window in the theme named Terminal. No Reserved Font Name is declared.",
+		Copyright: "Copyright 2015-2026, Renzhi Li, and Copyright (c) 2025, Ahmed Hatem",
+		Note:      "The text of the window in the theme named Terminal. The first name is in the font, which is made from Iosevka, and the second in the licence file beside it. No Reserved Font Name is declared.",
 	},
 	{
 		Name:      "Manrope",
@@ -49,8 +49,8 @@ var assets = []Asset{
 		Files:     []string{"Manrope.ttf", "Manrope-OFL.txt"},
 		Terms:     []string{"internal/fluidui/assets/Manrope-OFL.txt"},
 		SPDX:      "OFL-1.1",
-		Copyright: "Copyright 2018 The Manrope Project Authors",
-		Note:      "A second face the library brings along. Nothing in this window is written in it. No Reserved Font Name is declared.",
+		Copyright: "Copyright 2019 The Manrope Project Authors",
+		Note:      "A second face the library brings along. Nothing in this window is written in it. The licence file beside it says 2018 where the font says 2019. No Reserved Font Name is declared.",
 	},
 	{
 		Name:      "FluidUI pictures",

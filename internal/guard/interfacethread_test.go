@@ -71,6 +71,9 @@ type threadRule struct {
 	// is on the screen.
 	calls  func(name string) bool
 	writes func(field string) bool
+	// answers is the name of the call whose function ends with another one, which
+	// that call runs on the thread by itself. The old window had none.
+	answers string
 	// say is what a red guard tells.
 	say string
 }
@@ -122,6 +125,8 @@ func postRule(t *testing.T) threadRule {
 		across: func(sel *ast.SelectorExpr) bool { return sel.Sel.Name == "Post" },
 		calls:  func(name string) bool { return names[name] },
 		writes: func(string) bool { return true },
+		// Ask of jobs.Latest.
+		answers: "Ask",
 		say: "All of the window belongs to one thread, and the library takes no locks. " +
 			"Hand the change over with Surface.Post(func() { ... }).",
 	}
@@ -147,19 +152,24 @@ func TestTheWindowIsOnlyTouchedFromTheInterfaceThread(t *testing.T) {
 func TestTheRuleOfTheWindowsThreadSeesWhatItForbids(t *testing.T) {
 	rule := postRule(t)
 	for body, wrong := range map[string]int{
-		`go func() { s.slot.Fill() }()`:                                             1,
-		`go func() { s.number = 4 }()`:                                              1,
-		`go func() { helper() }()`:                                                  1,
-		`time.AfterFunc(d, func() { s.on.Rebuild() })`:                              1,
-		`frame.OnWindowEvent(e, func(*E) { s.on.Fit(1, 2) })`:                       1,
-		`s.asked.Ask(func(ctx C) func() { s.on.Say("x"); return func() {} })`:       1,
-		`s.asked.Ask(func(ctx C) func() { return func() { s.slot.Fill() } })`:       0,
-		`go func() { n := work(); s.on.Post(func() { s.number = n; helper() }) }()`: 0,
+		`go func() { s.slot.Fill() }()`:                                       1,
+		`go func() { s.number = 4 }()`:                                        1,
+		`go func() { helper() }()`:                                            1,
+		`time.AfterFunc(d, func() { s.on.Rebuild() })`:                        1,
+		`frame.OnWindowEvent(e, func(*E) { s.on.Fit(1, 2) })`:                 1,
+		`s.asked.Ask(func(ctx C) func() { s.on.Say("x"); return func() {} })`: 1,
+		`s.asked.Ask(func(ctx C) func() { return func() { s.slot.Fill() } })`: 0,
+		// A function that is handed back to anybody else runs where they are.
+		`go func() { change()() }()`: 1,
+		`go func() { run(func() func() { return func() { s.slot.Fill() } }) }()`:                     1,
+		`s.asked.Ask(func(ctx C) func() { run(func() func() { return func() { s.slot.Fill() } }) })`: 1,
+		`go func() { n := work(); s.on.Post(func() { s.number = n; helper() }) }()`:                  0,
 		`s.slot.Fill()`:          0,
 		`go func() { asks() }()`: 0,
 	} {
 		fset := token.NewFileSet()
-		file, err := parser.ParseFile(fset, "planted.go", "package p\nfunc f(s *S) { "+body+" }\nfunc helper() { slot.Swap() }\nfunc asks() { on.Post(func() { slot.Swap() }) }\n", 0)
+		file, err := parser.ParseFile(fset, "planted.go", "package p\nfunc f(s *S) { "+body+" }\nfunc helper() { slot.Swap() }\nfunc asks() { on.Post(func() { slot.Swap() }) }\n"+
+			"func change() func() { return func() { slot.Swap() } }\n", 0)
 		if err != nil {
 			t.Fatalf("the planted code does not parse: %v\n%s", err, body)
 		}
@@ -191,9 +201,9 @@ func (rule threadRule) check(t *testing.T) {
 			rel := relative(t, path)
 			touches := rule.touchers([]*ast.File{file})
 
-			for _, body := range rule.offThreadBodies(file) {
+			for _, off := range rule.offThreadBodies(file) {
 				bodies++
-				found = append(found, rule.crossings(fset, rel, body, touches)...)
+				found = append(found, rule.crossings(fset, rel, off, touches)...)
 			}
 		}
 	}
@@ -314,18 +324,18 @@ var calledBeside = map[string]bool{"AfterFunc": true, "OnWindowEvent": true, "Re
 // thread: the body of a goroutine, what a call of the list above is given, and
 // the callback the engine reports progress through, which it calls from the
 // goroutine doing the writing.
-func (rule threadRule) offThreadBodies(file *ast.File) []*ast.BlockStmt {
-	var out []*ast.BlockStmt
+func (rule threadRule) offThreadBodies(file *ast.File) []offThread {
+	var out []offThread
 	ast.Inspect(file, func(n ast.Node) bool {
 		switch v := n.(type) {
 		case *ast.GoStmt:
 			if lit, ok := v.Call.Fun.(*ast.FuncLit); ok {
-				out = append(out, lit.Body)
+				out = append(out, offThread{body: lit.Body})
 			}
 		case *ast.CallExpr:
 			if sel, ok := v.Fun.(*ast.SelectorExpr); ok && calledBeside[sel.Sel.Name] && len(v.Args) > 0 {
 				if lit, ok := v.Args[len(v.Args)-1].(*ast.FuncLit); ok {
-					out = append(out, lit.Body)
+					out = append(out, offThread{lit.Body, sel.Sel.Name == rule.answers})
 				}
 			}
 		case *ast.AssignStmt:
@@ -335,7 +345,7 @@ func (rule threadRule) offThreadBodies(file *ast.File) []*ast.BlockStmt {
 					continue
 				}
 				if lit, ok := v.Rhs[i].(*ast.FuncLit); ok {
-					out = append(out, lit.Body)
+					out = append(out, offThread{body: lit.Body})
 				}
 			}
 		}
@@ -344,14 +354,24 @@ func (rule threadRule) offThreadBodies(file *ast.File) []*ast.BlockStmt {
 	return out
 }
 
+// offThread is one such body. When it answers, the function it ends with runs on
+// the thread.
+type offThread struct {
+	body    *ast.BlockStmt
+	answers bool
+}
+
 // crossings walks one off thread body and reports every change to the screen
 // that is not handed over.
-func (rule threadRule) crossings(fset *token.FileSet, rel string, body *ast.BlockStmt, touches map[string]bool) []string {
+func (rule threadRule) crossings(fset *token.FileSet, rel string, off offThread, touches map[string]bool) []string {
 	var out []string
 
-	safe := rule.allHandedOver(body)
+	safe := rule.allHandedOver(off.body)
+	if off.answers {
+		markAnswers(off.body, safe)
+	}
 
-	ast.Inspect(body, func(n ast.Node) bool {
+	ast.Inspect(off.body, func(n ast.Node) bool {
 		if n == nil || safe[n] {
 			return true
 		}
@@ -382,35 +402,48 @@ func (rule threadRule) crossings(fset *token.FileSet, rel string, body *ast.Bloc
 func (rule threadRule) allHandedOver(body *ast.BlockStmt) map[ast.Node]bool {
 	safe := map[ast.Node]bool{}
 	ast.Inspect(body, func(n ast.Node) bool {
-		if over := rule.handedOver(n); over != nil {
-			ast.Inspect(over, func(inner ast.Node) bool {
-				safe[inner] = true
-				return true
-			})
+		call, ok := n.(*ast.CallExpr)
+		if !ok || len(call.Args) == 0 {
+			return true
+		}
+		sel, ok := call.Fun.(*ast.SelectorExpr)
+		if !ok {
+			return true
+		}
+		if over, ok := call.Args[0].(*ast.FuncLit); ok && rule.across(sel) {
+			markAll(over.Body, safe)
+		}
+		if asked, ok := call.Args[len(call.Args)-1].(*ast.FuncLit); ok && sel.Sel.Name == rule.answers {
+			markAnswers(asked.Body, safe)
 		}
 		return true
 	})
 	return safe
 }
 
-// handedOver is the body that runs on the thread of the window: what the way
-// across is given, and a function that is the answer of jobs.Latest.
-func (rule threadRule) handedOver(n ast.Node) *ast.BlockStmt {
-	var given ast.Expr
-	switch v := n.(type) {
-	case *ast.CallExpr:
-		if sel, ok := v.Fun.(*ast.SelectorExpr); ok && rule.across(sel) && len(v.Args) > 0 {
-			given = v.Args[0]
+func markAll(body *ast.BlockStmt, safe map[ast.Node]bool) {
+	ast.Inspect(body, func(n ast.Node) bool {
+		safe[n] = true
+		return true
+	})
+}
+
+// markAnswers marks the functions a body itself hands back. One that is handed back
+// by a function inside it goes to whoever called that.
+func markAnswers(body *ast.BlockStmt, safe map[ast.Node]bool) {
+	ast.Inspect(body, func(n ast.Node) bool {
+		switch v := n.(type) {
+		case *ast.FuncLit:
+			return false
+		case *ast.ReturnStmt:
+			for _, result := range v.Results {
+				if lit, ok := result.(*ast.FuncLit); ok {
+					markAll(lit.Body, safe)
+				}
+			}
 		}
-	case *ast.ReturnStmt:
-		if len(v.Results) == 1 {
-			given = v.Results[0]
-		}
-	}
-	if lit, ok := given.(*ast.FuncLit); ok {
-		return lit.Body
-	}
-	return nil
+		return true
+	})
 }
 
 func calledName(call *ast.CallExpr) string {

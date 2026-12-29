@@ -360,11 +360,11 @@ var probedPart2 = map[string]string{
 
 	"TestEveryCopiedPartIsInTheNoticesWithItsLicence": "its own canary - a part that does not exist, which must not be found in the notices.",
 
-	"TestTheBuildTagsFileNamesTheTagsOfTheWindow": "reads the one file every build takes its tags from, and a word taken out of it is a missing word.",
+	"TestTheBuildTagsFileNamesTheTagsOfTheWindow": "its own canaries - a line without each of the tags, and one where a tag is only a part of another word.",
 
 	"TestNothingLoadsALibraryBeforeTheRuleAboutThemIsSet": "its own canary - a rule that starts after everything else, which has to be objected to.",
 
-	"TestWindowsAcceptsTheRuleAboutItsLibraries": "asks the answer of Windows itself, which is false unless the call was made and accepted.",
+	"TestWindowsAcceptsTheRuleAboutItsLibraries": "with a flag Windows does not know in the call, it refused the rule and the guard was red (2026-12-29).",
 
 	"TestTheListBeforeARunNamesTheFilesItWrites": "its own canary - the names of the run before, which must not pass for the names of this one.",
 
@@ -448,9 +448,9 @@ var probedPart2 = map[string]string{
 
 	"TestTheDetailsOfAFileCanBeReadToTheirEnd": "asks first that the last button is out of sight. Before the details could be rolled there was nothing to roll them by (2026-12-29).",
 
-	"TestADamagedPartIsToldFromAWholeOne": "asks first that the two parts read the same before one of them is damaged.",
+	"TestADamagedPartIsToldFromAWholeOne": "with the damage left out of the note, both parts read the same after one was damaged (2026-12-29).",
 
-	"TestEveryFileOfASetIsCountedByItsAnswer": "asks first that the look holds fewer files than the set, so counting its rows gives another number.",
+	"TestEveryFileOfASetIsCountedByItsAnswer": "with only the rows of the look counted, 12 files of 500 were to be accepted (2026-12-29).",
 
 	"TestTheNextFilesAreNotTakenForTheOnesThatAreMade": "the same screen is asked for both headings, before and after the files are made, and the names it gives are looked for on the disk.",
 
@@ -465,4 +465,26 @@ var probedPart2 = map[string]string{
 	"TestWhatIsSaidBeforeThereIsAWindowIsKept": "an early post was dropped as before, and the window heard only the last one",
 
 	"TestTheSBOMNamesTheCopyAModuleWasBuiltFrom": "asks for the same document without the copy and wants its name gone",
+
+	"TestAQuickHandChangesOnePart": "with the buttons bound to a place and not to the part they were drawn for, two quick presses changed two parts (2026-12-29).",
+
+	"TestAFilterStaysOnWhenItIsPressedAgain": "with the mark left to the library, a second press took it off and no filter was on (2026-12-29).",
+
+	"TestAQuestionGivesTheKeyboardBack": "with the question born open, as it was, the keyboard stayed at the button under it (2026-12-29).",
+
+	"TestARunThatEndsUnseenIsTold": "its own canary - a run that is watched, which has to come without a message - and red with every end only read out (2026-12-29).",
+
+	"TestClosingIsAskedAboutOnce": "with the answer forgotten the question came again over a window that was closing (2026-12-29).",
+
+	"TestAFileThatCameBackIsAFileAgain": "with a file marked as gone for good, one was listed where two are on the disk (2026-12-29).",
+
+	"TestAFilterCountsTheRowsItShows": "with the files that could not be made left out of the numbers, a filter said one fewer than it showed (2026-12-29).",
+
+	"TestAManifestThatStayedCanBeDeletedLater": "without the button under the empty list there was nothing left to press (2026-12-29).",
+
+	"TestWhatStayedIsNamedAfterTheLastRunIsGone": "with the sentence of an empty list in its place, nothing said where the page is (2026-12-29).",
+
+	"TestAProgramOfAMacIsShownAndNotStarted": "with every folder opened by its own path four of the paths were red (2026-12-29).",
+
+	"TestANameOfAPartIsNoWordOnAButton": "is a canary itself - short words planted where a name goes and where a person reads them.",
 }

@@ -47,6 +47,8 @@ type App struct {
 	found  *found
 	// spare gives memory back once the window has been left alone.
 	spare *time.Timer
+	// closing says that the window goes as soon as the work has stopped.
+	closing bool
 }
 
 // New is the program at its first screen. folder is where the files go until
@@ -168,7 +170,11 @@ func (a *App) ended(j *jobs.Job) {
 	switch out := j.Outcome.(type) {
 	case *results.Run:
 		a.found.take(out)
-		a.on.Say(headline(out))
+		if a.create.bar.tells(j) || a.found.tells(out) {
+			a.on.Say(headline(out))
+			return
+		}
+		a.on.Tell(toneOf(out), headline(out), out.Title)
 	case *results.Removal:
 		a.found.removed(out)
 		a.create.bar.removed(out.Run)
@@ -204,7 +210,7 @@ func (a *App) busy() (string, float64) {
 
 // stops is the button that ends the work that is going.
 func (a *App) stops(now *jobs.Job) kit.Element {
-	p := kit.Press{Name: buttonStop, Word: words.Stop, Tip: words.TipStop, Keys: "Esc", Do: a.stop}
+	p := kit.Press{Name: buttonStop, Word: words.Stop, Tip: words.TipStop, Keys: "Esc", Do: func() { a.queue.Stop(now) }}
 	if now.Deletes {
 		p.Tip = words.TipStopDelete
 	}
@@ -220,8 +226,13 @@ func (a *App) stop() {
 	}
 }
 
-// AskToClose is what closing the window comes to while something runs.
+// AskToClose is what closing the window comes to while something runs. Once a person
+// said yes there is nothing more to ask: the window goes when the work has stopped, and
+// no answer would keep it.
 func (a *App) AskToClose() {
+	if a.closing {
+		return
+	}
 	ask := kit.Ask{Title: words.CloseAsk, Body: words.CloseBody, Yes: words.CloseYes, No: words.CloseNo, Do: a.close}
 	if now := a.queue.Now(); now != nil && now.Deletes {
 		ask.Title, ask.Body, ask.No = words.CloseDeleting, words.CloseDeletingBody, words.CloseDeletingNo
@@ -232,6 +243,7 @@ func (a *App) AskToClose() {
 // close stops the work and waits for it beside the window, so the file that is
 // being written is whole or gone and the manifest lists what is there.
 func (a *App) close() {
+	a.closing = true
 	wait := a.queue.Close()
 	go func() {
 		wait()

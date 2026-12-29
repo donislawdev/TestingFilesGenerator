@@ -152,7 +152,11 @@ func (f *found) nothing() kit.Element {
 		return kit.Nothing("history", words.WorkingOnIt, words.WorkingOnBody, f.app.stops(now))
 	}
 	if f.done != nil {
-		return kit.Nothing("delete", words.Deleted(f.done.Gone, f.done.Stayed), words.NoFilesBody, f.chooses())
+		_, title, body := cameTo(f.done)
+		if body == "" {
+			body = words.NoFilesBody
+		}
+		return kit.Nothing("delete", title, body, f.chooses())
 	}
 	return kit.Nothing("history", words.NoFilesYet, words.NoFilesBody, f.chooses())
 }
@@ -188,6 +192,23 @@ func (f *found) allRuns() kit.Element {
 			f.show(at)
 		}
 	})
+}
+
+// tells says that the end of a run shows here by itself.
+func (f *found) tells(run *results.Run) bool {
+	return f.app.at == words.PlaceResults && f.run() == run
+}
+
+// toneOf is how well a run went.
+func toneOf(run *results.Run) kit.Tone {
+	switch run.Ending {
+	case results.Whole:
+		return kit.Fine
+	case results.Partly, results.Stopped:
+		return kit.Careful
+	case results.Broken, results.Refused:
+	}
+	return kit.Bad
 }
 
 // headline is how a run came to its end, in one sentence.
@@ -227,7 +248,7 @@ func (f *found) notices(run *results.Run) []kit.Element {
 		out = append(out, kit.Notice(kit.Careful, words.ListGone, words.ListGoneBody))
 	}
 	if f.done != nil {
-		out = append(out, f.deleted())
+		out = append(out, kit.Notice(cameTo(f.done)))
 	}
 	for _, note := range run.Notes {
 		out = append(out, kit.Notice(kit.Plain, words.Noted, words.Ended(note)))
@@ -254,14 +275,12 @@ func (f *found) progress() kit.Element {
 	return kit.Saying(progress(now))
 }
 
-func (f *found) deleted() kit.Element {
-	tone, title, body := cameTo(f.done)
-	return kit.Notice(tone, title, body)
-}
-
 // cameTo is how deleting files ended.
 func cameTo(d *results.Removal) (tone kit.Tone, title, body string) {
 	title = words.Deleted(d.Gone, d.Stayed)
+	if d.Gone+d.Stayed == 0 && d.Err == nil {
+		title = words.RecordGone
+	}
 	switch {
 	case d.Err != nil:
 		return kit.Bad, title, results.Reason(d.Err)
@@ -291,19 +310,28 @@ func counts(run *results.Run) []kit.Option {
 // ---- deleting
 
 // deletes is the button that takes the files of a run away. It stands apart from
-// the others, and asks first.
+// the others, and asks first. When the files are gone and the system would not let go
+// of their manifest, it is another try at that.
 func (f *found) deletes(run *results.Run) kit.Element {
 	left := run.Left()
-	if run.Manifest == "" || left == 0 {
+	if run.Manifest == "" {
 		return kit.Space()
 	}
-	return kit.Button(kit.Press{Word: words.DeleteFiles(left), Tip: words.TipDelete, Do: func() {
-		f.app.on.Ask(kit.Ask{Title: words.DeleteAsk(left), Body: words.DeleteBody,
-			About: []kit.Element{kit.Fact(words.DetailFolder, core.Shown(run.Folder))},
-			Yes:   words.DeleteYes(left), No: words.Cancel, Deletes: true, Do: func() {
-				f.leaving = append(f.leaving, run)
-				f.app.queue.AddDeleting(words.DeletingFiles, results.Remove(run, maker().Memory))
-				f.again()
-			}})
-	}}).Off(slices.Contains(f.leaving, run))
+	p := kit.Press{Word: words.DeleteFiles(left), Tip: words.TipDelete}
+	title, body, yes := words.DeleteAsk(left), words.DeleteBody, words.DeleteYes(left)
+	if left == 0 {
+		p.Word, p.Tip = words.DeleteRecord, words.TipDeleteRecord
+		title, body, yes = words.DeleteRecordAsk, words.DeleteRecordBody, words.DeleteRecordYes
+	}
+	p.Do = func() {
+		f.app.on.Ask(kit.Ask{Title: title, Body: body, Yes: yes, No: words.Cancel, Deletes: true, Do: func() { f.delete(run) },
+			About: []kit.Element{kit.Fact(words.DetailFolder, core.Shown(run.Folder))}})
+	}
+	return kit.Button(p).Off(slices.Contains(f.leaving, run))
+}
+
+func (f *found) delete(run *results.Run) {
+	f.leaving = append(f.leaving, run)
+	f.app.queue.AddDeleting(words.DeletingFiles, results.Remove(run, maker().Memory))
+	f.again()
 }

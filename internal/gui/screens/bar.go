@@ -23,7 +23,8 @@ type bar struct {
 	// going is how far the work is, and stage the one the bar was built for.
 	going *kit.Slot
 	stage stage
-	// last is the run that was started from here, until something is changed.
+	// last is the run that was started from here, and mine is that run while it goes
+	// on. The bar speaks of it until something is changed.
 	last *results.Run
 	mine *jobs.Job
 	// asked is when the files were last asked for.
@@ -137,6 +138,15 @@ func (b *bar) start() {
 	b.slot.Fill()
 }
 
+// forget ends what the bar says about a run: the set is not the one it was made from
+// any more, and its files are listed on the other screen.
+func (b *bar) forget() { b.last, b.mine = nil, nil }
+
+// tells says that the end of a job shows here by itself.
+func (b *bar) tells(j *jobs.Job) bool {
+	return j == b.mine && b.c.app.at == words.PlaceCreate && b.c.view != choosing
+}
+
 // moved hears of every job. What a run wrote may change the names the next one
 // gets, so the list of what will be made is worked out again.
 func (b *bar) moved(j *jobs.Job) {
@@ -215,18 +225,10 @@ func progress(j *jobs.Job) (what, note string) {
 // there are the next step. A run without any leads to why, and to another try.
 func (b *bar) done() kit.Element {
 	run := b.last
-	tone := kit.Bad
-	switch run.Ending {
-	case results.Whole:
-		tone = kit.Fine
-	case results.Partly, results.Stopped:
-		tone = kit.Careful
-	case results.Broken, results.Refused:
-	}
 	see := func(word string, rank kit.Rank) kit.Element {
 		return kit.Button(kit.Press{Word: word, Rank: rank, Do: func() { b.c.app.found.open(run) }})
 	}
-	parts := []kit.Element{tone.Picture(), kit.Told(headline(run), b.goesTo())}
+	parts := []kit.Element{toneOf(run).Picture(), kit.Told(headline(run), b.goesTo())}
 	switch {
 	case run.Made > 0:
 		parts = append(parts, kit.Button(kit.Press{Word: words.OpenFolder, Do: func() { b.c.app.sys.Show(run.Folder, false) }}),

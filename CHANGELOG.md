@@ -21,7 +21,8 @@ because it turns other people's test suites red.
   screen shows each file you made with the answer your system should give, and
   deletes a run when you are done with it. The window takes less than half the
   memory it did, draws without a graphics card and needs no extra files for
-  that. On Linux it needs GTK 4.12 or newer, on a Mac macOS 13 or newer.
+  that, so `--software-gl` is no longer needed and does nothing. On Linux it
+  needs GTK 4.12 or newer, on a Mac macOS 13 or newer.
 - **Commands start faster.** The program used to prepare every format each time
   it started, even to print its version. Now it prepares a format when you use
   it, and a command starts in about a fifth less time. The files it makes are

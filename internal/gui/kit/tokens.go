@@ -1,6 +1,10 @@
 package kit
 
-import "math"
+import (
+	"math"
+
+	ui "github.com/wailsapp/wails/v3/pkg/fluidui"
+)
 
 // Every size, gap and corner of the window has its name here. A screen has none
 // of its own.
@@ -57,17 +61,53 @@ const (
 	lane       = 10
 	laneOfForm = 18
 
-	// widthTip is as wide as an explanation may be: about sixty letters in a line.
+	// sizeHelp is the question mark beside a name, and sizeInText a button in a line
+	// of text, both at 100%.
+	sizeHelp   = 22
+	sizeInText = 20
+
+	// widthTip is as wide as an explanation may be: about sixty letters in a line. It
+	// opens tipAway from what it explains.
 	widthTip     = 340
+	tipAway      = 2
 	widthNothing = 460
-	// gapOfColumns is the room between two columns of a table.
+	// gapOfColumns is the room between two columns of a table, and gapHelp the one
+	// between a name and its question mark, which belong together.
 	gapOfColumns = 24
+	gapHelp      = 2
 
 	// Below widthThree there is no room for a third column. From widthLarge the
 	// cards of a form stand beside each other.
 	widthThree = 1216
 	widthLarge = 1560
 )
+
+// The line of a group that opens: how far its light stays from the lines around it,
+// where the middle of its arrow is, how far the arrow reaches to a side and how thick
+// it is, and where its words begin.
+const (
+	foldInset   = 4
+	foldArrowAt = 13
+	foldArrow   = 5.0
+	lineArrow   = 1.7
+	foldText    = 30
+)
+
+// paper is how large the picture of a file is. It does not grow with the text, so the
+// ending written on it always fits.
+type paper struct{ wide, high float64 }
+
+var (
+	sheetTile = paper{37, 46}
+	sheetPart = paper{29, 36}
+	sheetFile = paper{22, 28}
+)
+
+// at is that picture in a row that begins at y, level with text that stands down below
+// the edge of it.
+func (p paper) at(x, y, down float64) ui.Rect {
+	return ui.Rect{X: x, Y: y + mid(down, p.high), W: p.wide, H: p.high}
+}
 
 // The window. Below LeastWidth there is no room for a form with its set beside it.
 const (
