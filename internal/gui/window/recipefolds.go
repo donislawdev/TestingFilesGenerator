@@ -7,6 +7,7 @@ import (
 	"fyne.io/fyne/v2"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/setting"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
@@ -60,7 +61,7 @@ func (r *Recipe) declaredSettings(b *batch, at func(string) string) fyne.CanvasO
 	// A rule binding two settings belongs beside them. Two number boxes drawn
 	// from a range alone would offer a pair the run then refuses.
 	for _, j := range d.JointLimits {
-		out = append(out, parts.Note(parts.JointLimit(owner, j)))
+		out = append(out, parts.Note(setting.Joint(owner, j)))
 	}
 
 	b.settings = parts.NewInnerFolding(text.SettingsFor(b.formatPick.Selected), out...)

@@ -6,6 +6,7 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 )
@@ -40,7 +41,7 @@ func (r *runner) refuse(err error) {
 	// refusal that marks a box the person cannot see reads as a button that did
 	// nothing - see parts.Reveal and O107.
 	first := ""
-	for _, one := range spread(err) {
+	for _, one := range state.Spread(err) {
 		if where := placed(r, one); where != "" {
 			if first == "" {
 				first = where
@@ -147,49 +148,6 @@ func openIn(o *offers, dir string) func() {
 	}
 }
 
-// spread opens a refusal that carries several into the ones it carries.
-//
-// The window used to mark ONE box however many were wrong, because everything
-// between the screen and the field registry was singular by type: settle
-// returned at the first bad box, refuse took one error, Mark marked one field.
-// Reported from the screen on 2026-08-18, and it is the window narrowing what
-// the layer below already does - RC7 has the engine refuse a recipe with every
-// problem it has rather than the first, on the grounds that fixing a file one
-// error per run is the cheapest way to make somebody stop using the tool. The
-// same argument applies to a form.
-//
-// errors.Join is what carries them, so nothing here has to be a new error type
-// and a single refusal still arrives as itself. Walked rather than flattened
-// once, because a join can hold a join - the preset screen collects its own and
-// hands on whatever the recipe parser gave it.
-func spread(err error) []error {
-	if err == nil {
-		return nil
-	}
-	if joined, several := err.(interface{ Unwrap() []error }); several {
-		var out []error
-		for _, one := range joined.Unwrap() {
-			out = append(out, spread(one)...)
-		}
-		return out
-	}
-	// A join under a single wrapper is still a join. The type assertion above
-	// only sees the outermost layer, so one fmt.Errorf("%s: %w", ...) anywhere
-	// on the way here turns five marked boxes back into one paragraph at the
-	// foot of the form - which is the defect this function exists to prevent.
-	//
-	// Nothing wraps a join today: settle returns errors.Join straight out on
-	// both screens. So this is not fixing anything that is broken, it is
-	// removing the way it comes back - and it comes back silently, because the
-	// guards for marking all build their errors with a bare join.
-	if inner := errors.Unwrap(err); inner != nil {
-		if _, several := inner.(interface{ Unwrap() []error }); several {
-			return spread(inner)
-		}
-	}
-	return []error{err}
-}
-
 // recheck says what is wrong with the screen while somebody is still typing.
 //
 // Asked for from the screen on 2026-08-18: a bad value should turn its box red
@@ -266,7 +224,7 @@ func (r *runner) recheck(setting string) {
 	if r.fields.Blank(setting) {
 		return
 	}
-	for _, one := range spread(err) {
+	for _, one := range state.Spread(err) {
 		var about interface{ AboutSetting() string }
 		if errors.As(one, &about) && r.placeOf(about.AboutSetting()) == setting {
 			r.fields.Mark(setting, one)

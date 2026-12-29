@@ -1,13 +1,10 @@
 package parts
 
 import (
-	"slices"
-	"strings"
-
 	"fyne.io/fyne/v2"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/setting"
 )
 
 // A setting that changes nothing now is off the screen (see applying), and a
@@ -65,89 +62,11 @@ func (l *hiddenLine) say(fields []PropertyField) bool {
 	return true
 }
 
-// hiddenSentence is one sentence for each change that would bring settings
-// back, the settings it brings back named together, in the order they stand.
+// hiddenSentence is setting.Hidden for the fields of a form.
 func hiddenSentence(fields []PropertyField, rows []int) string {
 	declared := make([]format.Property, 0, len(fields))
 	for _, f := range fields {
 		declared = append(declared, f.Declared)
 	}
-	value := func(name string) string { return valueIn(fields, name) }
-	type sentence struct {
-		when  string
-		on    []string
-		names []string
-	}
-	var said []*sentence
-	for _, i := range rows {
-		if appliesAt(fields, i) {
-			continue
-		}
-		shown, by := fields[i].Declared.ShownBy(declared, value)
-		when := changeSaid(fields, shown)
-		at := slices.IndexFunc(said, func(s *sentence) bool { return s.when == when && slices.Equal(s.on, by) })
-		if at < 0 {
-			said = append(said, &sentence{when: when, on: by})
-			at = len(said) - 1
-		}
-		said[at].names = append(said[at].names, text.SettingLabel(fields[i].Name))
-	}
-	out := make([]string, 0, len(said))
-	for _, s := range said {
-		if s.when != "" {
-			out = append(out, text.HiddenSettingsAvailableWhen(s.names, s.when))
-			continue
-		}
-		on := make([]string, len(s.on))
-		for j, name := range s.on {
-			on[j] = text.SettingLabel(name)
-		}
-		out = append(out, text.HiddenSettingsAvailableWithOther(s.names, on))
-	}
-	return strings.Join(out, " ")
-}
-
-// changeSaid is the changes that would show a setting, in the window's words,
-// or nothing when no one change would.
-func changeSaid(fields []PropertyField, shown []format.Is) string {
-	clauses := make([]string, 0, len(shown))
-	for _, is := range shown {
-		label := text.SettingLabel(is.Setting)
-		switch {
-		case is.Given:
-			clauses = append(clauses, text.SettingFilledIn(label))
-		case len(is.Values) == 0:
-			clauses = append(clauses, text.SettingAtLeast(label, is.AtLeast))
-		default:
-			clauses = append(clauses, text.SettingIs(label, valuesSaid(fields, is)))
-		}
-	}
-	return text.EitherOf(clauses)
-}
-
-// valuesSaid is the values of a test as the screen names them: a switch on or
-// off, a choice by the word its menu shows.
-func valuesSaid(fields []PropertyField, is format.Is) []string {
-	kind := format.PropertyChoice
-	if f, ok := fieldOf(fields, is.Setting); ok {
-		kind = f.Declared.Kind
-	}
-	out := make([]string, len(is.Values))
-	for j, v := range is.Values {
-		if kind == format.PropertyBool {
-			out[j] = text.SwitchState(v == "true")
-			continue
-		}
-		out[j] = text.ChoiceName(is.Setting, v)
-	}
-	return out
-}
-
-// fieldOf is the field of one setting.
-func fieldOf(fields []PropertyField, name string) (PropertyField, bool) {
-	at := slices.IndexFunc(fields, func(f PropertyField) bool { return f.Name == name })
-	if at < 0 {
-		return PropertyField{}, false
-	}
-	return fields[at], true
+	return setting.Hidden(declared, rows, func(name string) string { return valueIn(fields, name) })
 }

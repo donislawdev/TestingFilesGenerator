@@ -67,6 +67,12 @@ func (c Candidate) Removable(force bool) bool {
 // prints this list. A person gets to read what is about to disappear before it
 // does, and CLI.md section 9 rules out asking them interactively.
 func Inspect(ctx context.Context, dir string, c manifest.Claims) ([]Candidate, error) {
+	return InspectTelling(ctx, dir, c, func(int) { /* nobody watches */ })
+}
+
+// InspectTelling is Inspect for somebody who watches. told hears how many files
+// have been looked at, one call at a time.
+func InspectTelling(ctx context.Context, dir string, c manifest.Claims, told func(done int)) ([]Candidate, error) {
 	boundary := core.NewBoundary(dir)
 	claimed := c.Files
 
@@ -85,7 +91,9 @@ func Inspect(ctx context.Context, dir string, c manifest.Claims) ([]Candidate, e
 
 	// In order, because this list is what cleanup removes from and what it
 	// printed to a person beforehand.
+	tally := NewTally(func(done int64) { told(int(done)) })
 	return InOrder(ctx, len(claimed), func(i int, scratch []byte) Candidate {
+		defer tally.Add(1)
 		return look(ctx, claimed[i], full[i], scratch)
 	})
 }
@@ -179,6 +187,12 @@ type Outcome struct {
 // was removed stays removed, and the caller reports both halves - there is no
 // undo, so the report is the only record.
 func Remove(ctx context.Context, dir string, cands []Candidate, force bool) ([]Outcome, error) {
+	return RemoveTelling(ctx, dir, cands, force, func(int) { /* nobody watches */ })
+}
+
+// RemoveTelling is Remove for somebody who watches. told hears before each file
+// how many are over with.
+func RemoveTelling(ctx context.Context, dir string, cands []Candidate, force bool, told func(done int)) ([]Outcome, error) {
 	// This pass works the boundary out for itself rather than taking Inspect's,
 	// which is the same rule as the one below: the two passes are separated by
 	// however long somebody spends reading the preview, and nothing learned
@@ -198,10 +212,11 @@ func Remove(ctx context.Context, dir string, cands []Candidate, force bool) ([]O
 	stored := storedNames{dirs: map[string]map[string]string{}}
 
 	var out []Outcome
-	for _, c := range cands {
+	for i, c := range cands {
 		if err := ctx.Err(); err != nil {
 			return out, err
 		}
+		told(i)
 		if !c.Removable(force) {
 			out = append(out, Outcome{
 				Path:    c.Path,

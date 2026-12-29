@@ -1,7 +1,7 @@
-<canvas padded size="1100x21268">
+<canvas padded size="1100x21247">
 	<content>
-		<container pos="4,4" size="1092x21260">
-			<container pos="136,0" size="820x21260">
+		<container pos="4,4" size="1092x21239">
+			<container pos="136,0" size="820x21239">
 				<container size="820x49">
 					<container pos="16,0" size="788x49">
 						<container size="788x24">
@@ -7544,13 +7544,13 @@
 						</container>
 					</container>
 				</container>
-				<container pos="0,20331" size="820x450">
-					<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x450" strokeColor="button" strokeWidth="1"/>
-					<container size="820x450">
-						<container pos="16,16" size="788x418">
+				<container pos="0,20331" size="820x429">
+					<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x429" strokeColor="button" strokeWidth="1"/>
+					<container size="820x429">
+						<container pos="16,16" size="788x397">
 							<text bold size="788x20" textSize="17">Not drawn, and why</text>
-							<container pos="0,36" size="788x381">
-								<container size="788x381">
+							<container pos="0,36" size="788x360">
+								<container size="788x360">
 									<container size="788x16">
 										<text color="rgba(211,211,215,255)" size="7x16">•</text>
 										<container pos="15,0" size="772x16">
@@ -7672,17 +7672,7 @@
 											</widget>
 										</container>
 									</container>
-									<container pos="0,268" size="788x16">
-										<text color="rgba(211,211,215,255)" size="7x16">•</text>
-										<container pos="15,0" size="772x16">
-											<widget pos="-6,-6" size="784x28" type="*widget.Label">
-												<widget size="784x28" type="*widget.RichText">
-													<text pos="6,6" size="669x16">Remedy - a value: what one button under a refusal puts in the box, read by a guard without a window</text>
-												</widget>
-											</widget>
-										</container>
-									</container>
-									<container pos="0,289" size="788x33">
+									<container pos="0,268" size="788x33">
 										<text color="rgba(211,211,215,255)" size="7x16">•</text>
 										<container pos="15,0" size="772x33">
 											<widget pos="-6,-6" size="784x45" type="*widget.Label">
@@ -7693,7 +7683,7 @@
 											</widget>
 										</container>
 									</container>
-									<container pos="0,327" size="788x16">
+									<container pos="0,306" size="788x16">
 										<text color="rgba(211,211,215,255)" size="7x16">•</text>
 										<container pos="15,0" size="772x16">
 											<widget pos="-6,-6" size="784x28" type="*widget.Label">
@@ -7703,7 +7693,7 @@
 											</widget>
 										</container>
 									</container>
-									<container pos="0,347" size="788x33">
+									<container pos="0,327" size="788x33">
 										<text color="rgba(211,211,215,255)" size="7x16">•</text>
 										<container pos="15,0" size="772x33">
 											<widget pos="-6,-6" size="784x45" type="*widget.Label">
@@ -7719,7 +7709,7 @@
 						</container>
 					</container>
 				</container>
-				<container pos="0,20806" size="820x462">
+				<container pos="0,20785" size="820x462">
 					<rectangle fillColor="rgba(43,43,47,255)" radius="8" size="820x462" strokeColor="button" strokeWidth="1"/>
 					<container size="820x462">
 						<container pos="16,16" size="788x430">

@@ -3,6 +3,7 @@ package window
 import (
 	"strings"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 )
 
@@ -34,8 +35,8 @@ type runLine struct {
 }
 
 // said is the line for a form that settles.
-func (l *runLine) said(sum summary, dir string) string {
-	return text.RunLine(int(sum.files), sum.totalText(), sum.formats, l.where(dir))
+func (l *runLine) said(sum state.Sum, dir string) string {
+	return text.RunLine(int(sum.Files), sum.Total(), sum.Formats, l.where(dir))
 }
 
 // fallback is the line for a form that does not settle: where the files

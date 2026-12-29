@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
 )
@@ -26,7 +27,7 @@ func TestTheWindowOffersTheHomeDirectoryWhenStartedWhereItShouldNotWrite(t *test
 	home := t.TempDir()
 	program := t.TempDir()
 	elsewhere := t.TempDir()
-	atHome := filepath.Join(home, window.OutputFolderName)
+	atHome := filepath.Join(home, state.OutputFolderName)
 
 	spelled, how := anotherSpelling(t, program)
 	if spelled == program {
@@ -47,14 +48,14 @@ func TestTheWindowOffersTheHomeDirectoryWhenStartedWhereItShouldNotWrite(t *test
 		{"started in its own directory, spelled as " + how, spelled, home, atHome},
 		{"started in its own directory, spelled the same", program, home, atHome},
 		{"started in the root of a disk, as macOS does from Finder", root, home, atHome},
-		{"started anywhere else, as from a terminal", elsewhere, home, filepath.Join(elsewhere, window.OutputFolderName)},
-		{"no home directory to go to", program, "", filepath.Join(program, window.OutputFolderName)},
+		{"started anywhere else, as from a terminal", elsewhere, home, filepath.Join(elsewhere, state.OutputFolderName)},
+		{"no home directory to go to", program, "", filepath.Join(program, state.OutputFolderName)},
 	} {
 		t.Run(c.what, func(t *testing.T) {
 			if c.working == "" {
 				t.Skipf("this system allows %s, so there is no second spelling to try", how)
 			}
-			got := window.OfferedDirectory(c.working, program, c.home)
+			got := state.OfferedDirectory(c.working, program, c.home)
 			if got != c.want {
 				t.Errorf("started in %s with the program in %s and the home in %q, the window offers %s.\n"+
 					"Want %s: a program directory or the root of a disk is not a place to write ten "+
@@ -85,14 +86,14 @@ func TestAFolderTheOldOfferLeftBehindIsNotOfferedAgain(t *testing.T) {
 		leftBehind       bool
 		spelling         bool
 	}{
-		{"the folder under the root of a disk", filepath.Join(root, window.OutputFolderName), true, false},
-		{"the folder under this program's directory, spelled as " + how, filepath.Join(spelled, window.OutputFolderName), true, true},
+		{"the folder under the root of a disk", filepath.Join(root, state.OutputFolderName), true, false},
+		{"the folder under this program's directory, spelled as " + how, filepath.Join(spelled, state.OutputFolderName), true, true},
 		{"another folder under this program's directory", filepath.Join(program, "results"), false, false},
-		{"the folder under a directory somebody chose", filepath.Join(elsewhere, window.OutputFolderName), false, false},
+		{"the folder under a directory somebody chose", filepath.Join(elsewhere, state.OutputFolderName), false, false},
 		// What the window offers when it cannot read the working directory.
 		// It means "here", and the offer made afresh names the same folder in
 		// full - kept, it would be "/tfg-out" again at a start from Finder.
-		{"the bare folder name, offered when the working directory could not be read", window.OutputFolderName, true, false},
+		{"the bare folder name, offered when the working directory could not be read", state.OutputFolderName, true, false},
 	} {
 		t.Run(c.what, func(t *testing.T) {
 			// Checked here rather than left to the join above: with no second
@@ -101,7 +102,7 @@ func TestAFolderTheOldOfferLeftBehindIsNotOfferedAgain(t *testing.T) {
 			if c.spelling && spelled == "" {
 				t.Skipf("this system allows %s, so there is no second spelling to try", how)
 			}
-			if got := window.LeftByTheOldOffer(c.remembered, program); got != c.leftBehind {
+			if got := state.LeftByTheOldOffer(c.remembered, program); got != c.leftBehind {
 				t.Errorf("LeftByTheOldOffer(%s) = %v, want %v", c.remembered, got, c.leftBehind)
 			}
 		})
@@ -123,12 +124,12 @@ func TestTheWindowDoesNotOfferTheFolderTheOldOfferLeftBehind(t *testing.T) {
 	program := testBinaryDirectory(t)
 
 	for _, c := range []struct{ what, stale string }{
-		{"under the root of a disk", filepath.Join(rootOf(home), window.OutputFolderName)},
-		{"under the program's own directory", filepath.Join(program, window.OutputFolderName)},
+		{"under the root of a disk", filepath.Join(rootOf(home), state.OutputFolderName)},
+		{"under the program's own directory", filepath.Join(program, state.OutputFolderName)},
 	} {
 		stale := c.stale
 		t.Run(c.what, func(t *testing.T) {
-			if !window.LeftByTheOldOffer(stale, program) {
+			if !state.LeftByTheOldOffer(stale, program) {
 				t.Fatalf("%s does not count as left by the old offer, so this would test the wrong thing", stale)
 			}
 			host := newFakeHost(t)
@@ -147,7 +148,7 @@ func TestTheWindowDoesNotOfferTheFolderTheOldOfferLeftBehind(t *testing.T) {
 					t.Errorf("the %s screen offers %s, which the old offer left in the remembered settings "+
 						"and which can never be written into", tab, stale)
 				}
-				if !hasSuffix(box.Text, window.OutputFolderName) {
+				if !hasSuffix(box.Text, state.OutputFolderName) {
 					t.Errorf("the %s screen offers %q instead of the folder of our own", tab, box.Text)
 				}
 			}
@@ -171,7 +172,7 @@ func TestTheWindowStartedWhereItShouldNotWriteOffersTheHomeDirectory(t *testing.
 	if got, err := os.UserHomeDir(); err != nil || got != home {
 		t.Fatalf("the home directory is %q (%v) after setting it to %s, so the cases below would test the wrong thing", got, err, home)
 	}
-	want := filepath.Join(home, window.OutputFolderName)
+	want := filepath.Join(home, state.OutputFolderName)
 
 	for _, c := range []struct{ what, dir string }{
 		{"started in its own directory, as a double click or a shortcut starts it", program},

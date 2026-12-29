@@ -6,7 +6,7 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/setting"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 )
 
@@ -188,11 +188,11 @@ func TestADurationSettingTakesALengthInsideItsRangeAndSaysSo(t *testing.T) {
 	if got := text.AllowedWholeNumber(); got != "whole number" {
 		t.Fatalf("this process speaks another language (%q), so nothing here is English to compare", got)
 	}
-	if got := parts.Allowed(p); got != p.Allowed() {
+	if got := setting.Allowed(p); got != p.Allowed() {
 		t.Errorf("the window says %q and tfg formats says %q", got, p.Allowed())
 	}
 	unbounded := format.Property{Name: "duration", Kind: format.PropertyDuration}
-	if got := parts.Allowed(unbounded); got != unbounded.Allowed() || got != "a length of time such as `10s`, `1m30s` or `500ms`" {
+	if got := setting.Allowed(unbounded); got != unbounded.Allowed() || got != "a length of time such as `10s`, `1m30s` or `500ms`" {
 		t.Errorf("without a range the window says %q and tfg formats says %q", got, unbounded.Allowed())
 	}
 }

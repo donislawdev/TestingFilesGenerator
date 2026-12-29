@@ -13,7 +13,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format/archive"
 	pic "github.com/donislawdev/TestingFilesGenerator/internal/format/picture"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/setting"
 )
 
 // TestADamagedFileTooSmallForItsPicturesIsRefusedAtTheirFloor is the floor
@@ -81,7 +81,7 @@ func TestAFileTooSmallForItsPicturesIsRefusedBeforeAnyIsMade(t *testing.T) {
 					continue
 				}
 				exactAbove(t, d, few, floor.Minimum)
-				if fixes := parts.Remedies(floor, "0"); len(fixes) > 0 {
+				if fixes := setting.Remedies(floor, "0"); len(fixes) > 0 {
 					t.Errorf("%v: the floor is offered as a size to put in the box: %v", few, fixes)
 				}
 			}

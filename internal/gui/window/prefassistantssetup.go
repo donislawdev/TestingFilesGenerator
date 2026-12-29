@@ -9,6 +9,7 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/assistants"
 	"github.com/donislawdev/TestingFilesGenerator/internal/commandline"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/command"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 )
@@ -72,7 +73,7 @@ func (s *assistantSetup) copySetup() {
 	s.looking.Add(1)
 	go func() {
 		defer s.looking.Done()
-		program := commandline.Locate(thisSystem())
+		program := commandline.Locate(command.ThisSystem())
 		fyne.Do(func() { s.copied(program) })
 	}()
 }

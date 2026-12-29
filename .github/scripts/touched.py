@@ -57,6 +57,8 @@ internal/format/placeholder/glyphs/glyphs.go
 internal/format/registry.go
 internal/format/targz/framing.go
 internal/format/video/ahead.go
+internal/front/jobs/latest.go
+internal/front/jobs/queue.go
 internal/gui/chooser/dialog_windows.go
 internal/gui/chooser/inspect_windows.go
 internal/gui/chooser/portal_linux.go

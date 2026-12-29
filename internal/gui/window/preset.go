@@ -225,7 +225,7 @@ func (p *Preset) onPresetChosen(id string) {
 // detailOfParameter is gone as of 2026-08-24, and its history is why the loop
 // above went with it. It held its own copy of the sentence describing a setting
 // until 2026-08-19 and that copy had already drifted, so it was reduced to
-// calling parts.PropertyDetail - a wrapper around the shared thing, kept
+// calling setting.Detail - a wrapper around the shared thing, kept
 // because this screen drew its parameters itself. The screen calls
 // parts.DeclaredFields now, which composes that sentence on the way, so there
 // is nothing left for a wrapper to wrap.

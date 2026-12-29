@@ -3,13 +3,9 @@ package mcp
 import (
 	"context"
 	"crypto/rand"
-	"crypto/sha256"
 	"errors"
 	"fmt"
-	"hash"
 	"io"
-	"math"
-	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -33,18 +29,11 @@ import (
 // what was written.
 type ownRun struct {
 	folder                 string
-	manifest, instructions ownFile
+	manifest, instructions audit.OwnFile
 	// code is what the second call has to give, once the first has said what
 	// would go, and stays the files it said would not.
 	code  string
 	stays map[string]bool
-}
-
-// ownFile is a file a run wrote about itself, as it was when the run ended. The
-// person may have written into it since, and then it is theirs.
-type ownFile struct {
-	path string
-	sum  [sha256.Size]byte
 }
 
 type ownRuns struct {
@@ -53,15 +42,13 @@ type ownRuns struct {
 }
 
 func (o *ownRuns) add(ctx context.Context, folder string, record engine.Record) error {
-	run := &ownRun{folder: folder, manifest: ownFile{path: record.Manifest}, instructions: ownFile{path: record.Instructions}}
-	for _, own := range []*ownFile{&run.manifest, &run.instructions} {
-		var err error
-		if own.path == "" {
-			continue
-		}
-		if own.sum, err = sumOf(ctx, own.path); err != nil {
-			return err
-		}
+	run := &ownRun{folder: folder}
+	var err error
+	if run.manifest, err = audit.Own(ctx, record.Manifest); err != nil {
+		return err
+	}
+	if run.instructions, err = audit.Own(ctx, record.Instructions); err != nil {
+		return err
 	}
 	o.mu.Lock()
 	defer o.mu.Unlock()
@@ -73,7 +60,7 @@ func (o *ownRuns) by(path string) *ownRun {
 	o.mu.Lock()
 	defer o.mu.Unlock()
 	for _, r := range o.made {
-		if r.manifest.path == path {
+		if r.manifest.Path() == path {
 			return r
 		}
 	}
@@ -86,67 +73,18 @@ func (o *ownRuns) forget(gone *ownRun) {
 	o.made = slices.DeleteFunc(o.made, func(r *ownRun) bool { return r == gone })
 }
 
-func sumOf(ctx context.Context, path string) (sum [sha256.Size]byte, err error) {
-	f, _, err := core.OpenRegular(path)
-	if err != nil {
-		return sum, err
-	}
-	defer func() { _ = f.Close() }()
-	h := sha256.New()
-	if err := hashRest(ctx, f, h); err != nil {
-		return sum, err
-	}
-	return [sha256.Size]byte(h.Sum(nil)), nil
-}
-
-// hashRest feeds what is left of a file to h, and stops when the call does.
-func hashRest(ctx context.Context, f io.Reader, h hash.Hash) error {
-	_, err := audit.HashAtMost(ctx, f, math.MaxInt64, h, make([]byte, 256<<10))
-	return err
-}
-
-// claims is what the manifest of the run lists. It is read and held against what
-// the run wrote in one go, so nothing can change it between the two.
-func (r *ownRun) claims(ctx context.Context) (manifest.Claims, error) {
-	opened, _, err := core.OpenRegular(r.manifest.path)
-	if err != nil {
-		return manifest.Claims{}, err
-	}
-	defer func() { _ = opened.Close() }()
-	h := sha256.New()
-	claims, readErr := claimsIn(ctx, io.TeeReader(opened, h), r.manifest.path)
-	// Reading stops at the end of the document or at a fault in it, and the rest
-	// of the file counts as well.
-	if err := hashRest(ctx, opened, h); err != nil {
-		return manifest.Claims{}, err
-	}
-	if [sha256.Size]byte(h.Sum(nil)) != r.manifest.sum {
+// claims is what the manifest of the run lists, as long as it still is the one the
+// run wrote.
+func (r *ownRun) claims(ctx context.Context) (claims manifest.Claims, err error) {
+	err = r.manifest.Read(ctx, func(opened io.Reader) (err error) {
+		claims, err = claimsIn(ctx, opened, r.manifest.Path())
+		return err
+	})
+	if errors.Is(err, audit.ErrChanged) {
 		return manifest.Claims{}, errors.New("the manifest changed since the run wrote it, so what it lists may not be what the run made and nothing was removed. " +
 			"The person can look at it and remove the files with: tfg cleanup <manifest>")
 	}
-	return claims, readErr
-}
-
-// errEdited is a file the run wrote about itself that holds something else now.
-var errEdited = errors.New("it changed since the run wrote it, so it was left as it is")
-
-// remove takes the file away if it still is what the run wrote. One that is gone
-// already is no failure.
-func (f ownFile) remove(ctx context.Context) error {
-	if f.path == "" {
-		return nil
-	}
-	sum, err := sumOf(ctx, f.path)
-	if err == nil && sum != f.sum {
-		return errEdited
-	}
-	if err == nil {
-		err = os.Remove(f.path)
-	}
-	if errors.Is(err, os.ErrNotExist) {
-		return nil
-	}
-	return err
+	return claims, err
 }
 
 type cleanInput struct {
@@ -233,9 +171,9 @@ const recordStays = "The manifest stays, because it is the only record of the fi
 // record is the names of what the run wrote about itself.
 func (r *ownRun) record() []string {
 	var out []string
-	for _, own := range []ownFile{r.manifest, r.instructions} {
-		if own.path != "" {
-			out = append(out, filepath.Base(own.path))
+	for _, own := range []audit.OwnFile{r.manifest, r.instructions} {
+		if own.Path() != "" {
+			out = append(out, filepath.Base(own.Path()))
 		}
 	}
 	return out
@@ -276,15 +214,15 @@ func (c *call) remove(ctx context.Context, found []audit.Candidate, run *ownRun)
 // and why. The manifest goes last and the run is forgotten with it, so while
 // anything is in the way the call can be made again.
 func (c *call) removeRecord(ctx context.Context, run *ownRun) (stayed []string) {
-	name := func(f ownFile) string { return filepath.Base(f.path) + " - " }
-	err := run.instructions.remove(ctx)
+	name := func(f audit.OwnFile) string { return filepath.Base(f.Path()) + " - " }
+	err := run.instructions.Remove(ctx)
 	if err != nil {
 		stayed = append(stayed, name(run.instructions)+sentence(err))
 	}
-	if err != nil && !errors.Is(err, errEdited) {
+	if err != nil && !errors.Is(err, audit.ErrChanged) {
 		return append(stayed, name(run.manifest)+"it stays while the instructions do. Call clean_up_files again once they can be removed")
 	}
-	if err := run.manifest.remove(ctx); err != nil {
+	if err := run.manifest.Remove(ctx); err != nil {
 		return append(stayed, name(run.manifest)+sentence(err))
 	}
 	c.runs.forget(run)

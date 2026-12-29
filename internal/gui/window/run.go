@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"path/filepath"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -15,6 +14,8 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/jobs"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 )
@@ -35,30 +36,6 @@ import (
 // calling goroutine, and a widget touched straight from a worker does not
 // complain either. So neither the test driver nor -race can catch a missing
 // fyne.Do, and the guard for it is a static one that reads this file. See O63.
-
-// progressInterval is how often the bar may be redrawn. The engine reports far
-// more often than this, once per write inside a file, and thinning that out
-// before it reaches a screen is the caller's job.
-const progressInterval = 100 * time.Millisecond
-
-// throttle passes the first report through and then at most one per interval.
-//
-// The first one matters and is the part that was got wrong elsewhere: a limiter
-// started with "now" suppresses everything until the interval has passed, so a
-// run shorter than that draws nothing at all - which is both a bar that never
-// appears and a guard that passes while proving nothing. The command line hit
-// exactly that, and it was mutation that found it rather than reading.
-type throttle struct {
-	last time.Time
-}
-
-func (t *throttle) allow(now time.Time) bool {
-	if !t.last.IsZero() && now.Sub(t.last) < progressInterval {
-		return false
-	}
-	t.last = now
-	return true
-}
 
 // settler is how a screen says what it wants produced.
 //
@@ -333,7 +310,7 @@ func lineFrom(r *runner, targets []engine.Target, opt engine.Options, err error)
 		showOn(r.status, r.line.fallback(dir))
 		return
 	}
-	showOn(r.status, r.line.said(summarise(targets), opt.OutDir))
+	showOn(r.status, r.line.said(state.SumOf(targets), opt.OutDir))
 }
 
 func newRunner(wait later, kept func() Remembered, machine func() (int64, error)) *runner {
@@ -537,33 +514,8 @@ func (r *runner) previewFinished(res *engine.Result, planned []engine.PlannedFil
 	if room.known {
 		r.line.measured(opt.OutDir, room.free)
 	}
-	said := r.line.said(exactly(planned), opt.OutDir) + text.AndNothingWrittenYet()
+	said := r.line.said(state.Exactly(planned), opt.OutDir) + text.AndNothingWrittenYet()
 	r.say(append(append([]string{said}, holdNote(res)...), runNotesOf(res)...)...)
-}
-
-// formatsOf is what kinds of file the run would produce, each named once.
-//
-// Read off the plan rather than off the screen, which is what makes it true on
-// both screens. The generate screen has the answer in a menu, and the preset
-// screen does not have it anywhere: a preset states its own targets, so the
-// only place that knows is the plan they came to. A set built in a format
-// nobody chose is exactly the thing somebody wants to catch before it is
-// written.
-//
-// Sorted, so a run of several kinds reads the same way twice. Plans keep the
-// order of the targets they came from, and that order is not something to show
-// somebody as if it meant anything.
-func formatsOf(planned []engine.PlannedFile) []string {
-	seen := map[string]bool{}
-	var out []string
-	for _, p := range planned {
-		if id := p.Desc.ID; id != "" && !seen[id] {
-			seen[id] = true
-			out = append(out, id)
-		}
-	}
-	sort.Strings(out)
-	return out
 }
 
 // onGenerate settles the form on the interface thread and does the rest off it.
@@ -613,7 +565,7 @@ func (r *runner) startRun(targets []engine.Target, opt engine.Options) {
 	ctx, w := begin()
 	r.work = w
 	started := time.Now()
-	limit := &throttle{}
+	limit := &jobs.Pace{}
 
 	r.busy.set(true, busyFace{stoppable: true, progressing: true})
 	r.busy.bar.SetValue(0)
@@ -626,7 +578,7 @@ func (r *runner) startRun(targets []engine.Target, opt engine.Options) {
 	// asked to redraw ten times a second rather than thousands.
 	opt.OnProgress = func(p engine.Progress) {
 		r.busy.holdWhileWriting(ctx)
-		if !limit.allow(time.Now()) {
+		if !limit.Allow(time.Now()) {
 			return
 		}
 		elapsed := time.Since(started)

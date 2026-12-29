@@ -55,7 +55,10 @@ func (res *Result) numberIfTaken(ctx context.Context, files []PlannedFile, opt O
 	if !opt.NumberIfTaken || len(files) == 0 {
 		return opt, nil
 	}
-	n, err := runNumber(ctx, files, opt, names())
+	taken, exts := names(), map[*Target]string{}
+	n, err := runNumber(ctx, taken, opt, explainedFiles(files), func(n int) bool {
+		return filesFree(ctx, taken, files, opt.OutDir, n, exts)
+	})
 	if err != nil || n < 2 {
 		return opt, err
 	}
@@ -64,17 +67,96 @@ func (res *Result) numberIfTaken(ctx context.Context, files []PlannedFile, opt O
 	if err := numberFits(opt.OutDir, n, recordNames(manifestNameOf(numbered), explainedFiles(files))...); err != nil {
 		return opt, err
 	}
-	exts := map[*Target]string{}
-	for i := range files {
-		name := numberedFile(files[i], n, exts)
-		if err := numberFits(opt.OutDir, n, name); err != nil {
-			return opt, err
-		}
-		files[i].Name = name
+	if err := renumber(files, opt.OutDir, n); err != nil {
+		return opt, err
 	}
 	res.Number = n
 	res.noteNumber(n, files[0].Name)
 	return numbered, nil
+}
+
+// renumber gives the files their names under number n.
+func renumber(files []PlannedFile, dir string, n int) error {
+	exts := map[*Target]string{}
+	for i := range files {
+		name := numberedFile(files[i], n, exts)
+		if err := numberFits(dir, n, name); err != nil {
+			return err
+		}
+		files[i].Name = name
+	}
+	return nil
+}
+
+// NumberAhead gives the first files of a run the names the run would write now,
+// for a list that is shown before it, and says which number they carry. One
+// means that every name is written as asked. files are the first of each target
+// and whole is every target with all of its files, because a name further down
+// than the list goes can be the one that is taken.
+//
+// It is worked out again as somebody types, so it is kept short in two ways. A
+// directory that holds more than aheadTaken names is asked about the names on
+// the list alone, and so is a run of more than aheadNames files. The record of an
+// earlier run gives its number away in both cases, so what is left to guess is a
+// file somebody put there without one. The run itself looks at everything
+// (numberIfTaken), so a wrong guess never writes over anything.
+func NumberAhead(ctx context.Context, files []PlannedFile, whole []Target, opt Options) (int, error) {
+	if !opt.NumberIfTaken || len(files) == 0 {
+		return 1, nil
+	}
+	taken, exts := fewNamesIn(opt.OutDir, aheadTaken), map[*Target]string{}
+	n, err := runNumber(ctx, taken, opt, explainedFiles(files), func(n int) bool {
+		one := func(f PlannedFile) bool { return filesFree(ctx, taken, []PlannedFile{f}, opt.OutDir, n, exts) }
+		return filesFree(ctx, taken, files, opt.OutDir, n, exts) &&
+			(taken == nil || filesIn(whole) > aheadNames || restFree(files, whole, one))
+	})
+	if err != nil || n < 2 {
+		return 1, err
+	}
+	return n, renumber(files, opt.OutDir, n)
+}
+
+// Both were measured at more than twice as much on this project's Windows machine
+// on 2026-12-29: a run of 100 000 files into a folder of 49 000 took a quarter of a
+// second and 85 MB of memory to name, against 3 ms into an empty folder. That is
+// too much to pay after every change of a setting.
+const (
+	aheadTaken = 20_000
+	aheadNames = 40_000
+)
+
+// restFree is filesFree for the files a list does not hold. A name follows from
+// its target and its place, so none of them has to be planned.
+func restFree(files []PlannedFile, whole []Target, free func(PlannedFile) bool) bool {
+	count := make(map[string]int, len(whole))
+	for i := range whole {
+		count[whole[i].ID] = len(whole[i].Sizes)
+	}
+	for i, last := range files {
+		if i+1 < len(files) && files[i+1].Target == last.Target {
+			continue
+		}
+		if !laterFree(last, count[last.Target.ID], free) {
+			return false
+		}
+	}
+	return true
+}
+
+// laterFree asks about every file of a target after one of them.
+func laterFree(last PlannedFile, count int, free func(PlannedFile) bool) bool {
+	ext := last.Desc.ExtensionFor(last.Target.Properties)
+	for at := last.Index + 1; at < count; at++ {
+		var err error
+		if last.Name, err = renderName(last.Target, ext, at); err != nil {
+			// The run is refused for this name, whatever its number is.
+			return true
+		}
+		if !free(last) {
+			return false
+		}
+	}
+	return true
 }
 
 // numberFits refuses a run whose number makes one of its names longer than a
@@ -142,7 +224,8 @@ func (res *Result) noteNumber(n int, example string) {
 }
 
 // runNumber is the smallest number at which every name this run would write is
-// free in its directory, one meaning no number at all.
+// free in its directory, one meaning no number at all. free answers that for the
+// files, and the record is asked about here.
 //
 // The loop has no ceiling of its own and needs none. A number is passed over
 // only when something in the directory holds one of its names, and a directory
@@ -154,19 +237,17 @@ func (res *Result) noteNumber(n int, example string) {
 // so only a run of an earlier process with the same id could have left one,
 // and preflight still asks - a leftover of that kind is refused as it always
 // was.
-func runNumber(ctx context.Context, files []PlannedFile, opt Options, taken *listing) (int, error) {
+func runNumber(ctx context.Context, taken *listing, opt Options, explains bool, free func(n int) bool) (int, error) {
 	// An empty or missing directory is the ordinary first run, and it is
 	// answered without walking the plan.
 	if taken != nil && len(taken.exact) == 0 {
 		return 1, nil
 	}
-	explains := explainedFiles(files)
-	exts := map[*Target]string{}
 	for n := 1; ; n++ {
 		if err := ctx.Err(); err != nil {
 			return 0, err
 		}
-		if recordFree(taken, opt, n, explains) && filesFree(ctx, taken, files, opt.OutDir, n, exts) {
+		if recordFree(taken, opt, n, explains) && free(n) {
 			return n, nil
 		}
 	}

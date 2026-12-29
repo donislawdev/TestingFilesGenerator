@@ -150,7 +150,7 @@ func propertyField() Entry {
 		choosing("a box saying the default the choice above it gives", following, "php"),
 		choosing("the same box where that choice gives no limit at all", following, "nginx"),
 		requiredAndFolded())
-	return Entry{Name: "PropertyField", Covers: []string{"FromProperty", "DeclaredFields", "DeclaredRows", "DeclaredRowsWith", "PropertyFields", "ShapedFor", "PropertyDetail"}, States: states}
+	return Entry{Name: "PropertyField", Covers: []string{"FromProperty", "DeclaredFields", "DeclaredRows", "DeclaredRowsWith", "PropertyFields", "ShapedFor"}, States: states}
 }
 
 // choosing is a list of settings drawn with the choice that opens it set to

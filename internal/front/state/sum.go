@@ -1,4 +1,4 @@
-package window
+package state
 
 import (
 	"math"
@@ -24,19 +24,19 @@ import (
 // CLAUDE.md. It can be asked without a window, and the guard that asks it
 // does exactly that.
 
-// summary is what a set of targets adds up to.
-type summary struct {
-	// files is how many files the targets ask for, across every batch.
-	files int64
-	// least and most bound the bytes the run will occupy. Equal when every
+// Sum is what a set of targets adds up to.
+type Sum struct {
+	// Files is how many files the targets ask for, across every batch.
+	Files int64
+	// Least and Most bound the bytes the run will occupy. Equal when every
 	// target states its sizes, apart when one draws them from a range.
-	least, most int64
+	Least, Most int64
 	// certainty says how far the two bounds can be trusted.
 	certainty certainty
-	// formats is every format the targets name, each once, sorted - the same
+	// Formats is every format the targets name, each once, sorted - the same
 	// rule formatsOf applies to a plan, and for the same reason: the order
 	// targets were typed in is not something to show as if it meant anything.
-	formats []string
+	Formats []string
 }
 
 // certainty is how much a summary can say about its total.
@@ -60,24 +60,24 @@ const (
 	beyondCounting
 )
 
-// summarise adds the targets up.
-func summarise(targets []engine.Target) summary {
-	s := summary{certainty: stated}
+// SumOf adds the targets up.
+func SumOf(targets []engine.Target) Sum {
+	s := Sum{certainty: stated}
 	seen := map[string]bool{}
 	for _, t := range targets {
-		s.files += int64(len(t.Sizes))
+		s.Files += int64(len(t.Sizes))
 		if t.Format != "" && !seen[t.Format] {
 			seen[t.Format] = true
-			s.formats = append(s.formats, t.Format)
+			s.Formats = append(s.Formats, t.Format)
 		}
 		s.add(t)
 	}
-	sort.Strings(s.formats)
+	sort.Strings(s.Formats)
 	return s
 }
 
 // add folds one target's sizes into the bounds.
-func (s *summary) add(t engine.Target) {
+func (s *Sum) add(t engine.Target) {
 	switch {
 	case t.SizeFromContents:
 		s.lower(fromContents)
@@ -86,12 +86,12 @@ func (s *summary) add(t engine.Target) {
 	case t.Range.Used:
 		s.lower(drawn)
 		n := int64(len(t.Sizes))
-		s.least = s.grow(s.least, times(n, t.Range.Min))
-		s.most = s.grow(s.most, times(n, t.Range.Max))
+		s.Least = s.grow(s.Least, times(n, t.Range.Min))
+		s.Most = s.grow(s.Most, times(n, t.Range.Max))
 	default:
 		for _, bytes := range t.Sizes {
-			s.least = s.grow(s.least, bytes)
-			s.most = s.grow(s.most, bytes)
+			s.Least = s.grow(s.Least, bytes)
+			s.Most = s.grow(s.Most, bytes)
 		}
 	}
 }
@@ -99,7 +99,7 @@ func (s *summary) add(t engine.Target) {
 // grow adds to a running total, and marks the summary when the sum has left
 // the range a number can hold. The same arithmetic the engine refuses with,
 // so the strip and the refusal agree about where counting stops.
-func (s *summary) grow(total, bytes int64) int64 {
+func (s *Sum) grow(total, bytes int64) int64 {
 	if bytes < 0 {
 		s.lower(beyondCounting)
 		return total
@@ -126,18 +126,18 @@ func times(n, bytes int64) int64 {
 
 // lower moves the certainty down, never up - a form with one range and one
 // stated size is a form with a range.
-func (s *summary) lower(to certainty) {
+func (s *Sum) lower(to certainty) {
 	if to > s.certainty {
 		s.certainty = to
 	}
 }
 
-// totalText is the total as the strip says it.
+// Total is the total as the strip says it.
 //
 // Empty when the total cannot be counted. Nothing is invented in its place:
 // the run is refused for exactly this, and that refusal has the four parts a
 // message here would not have room for.
-func (s summary) totalText() string {
+func (s Sum) Total() string {
 	switch s.certainty {
 	case fromContents:
 		return text.SizeFromContents()
@@ -146,24 +146,49 @@ func (s summary) totalText() string {
 	case beyondCounting:
 		return ""
 	case drawn:
-		if s.least != s.most {
-			return text.SizeBetween(text.HumanBytes(s.least), text.HumanBytes(s.most))
+		if s.Least != s.Most {
+			return text.SizeBetween(text.HumanBytes(s.Least), text.HumanBytes(s.Most))
 		}
 	case stated:
 		// Every size is on the form, so the exact total below is the answer.
 	}
-	return text.SizeAndBytes(text.HumanBytes(s.least), core.ExactBytes(s.least))
+	return text.SizeAndBytes(text.HumanBytes(s.Least), core.ExactBytes(s.Least))
 }
 
-// exactly is the summary of a plan: the sizes are drawn by now, so the two
+// Exactly is the summary of a plan: the sizes are drawn by now, so the two
 // bounds meet and the total is what the disk will hold.
-func exactly(planned []engine.PlannedFile) summary {
+func Exactly(planned []engine.PlannedFile) Sum {
 	total := engine.TotalBytes(planned)
-	return summary{
-		files:     int64(len(planned)),
-		least:     total,
-		most:      total,
+	return Sum{
+		Files:     int64(len(planned)),
+		Least:     total,
+		Most:      total,
 		certainty: stated,
-		formats:   formatsOf(planned),
+		Formats:   formatsOf(planned),
 	}
+}
+
+// formatsOf is what kinds of file the run would produce, each named once.
+//
+// Read off the plan rather than off the screen, which is what makes it true on
+// both screens. The generate screen has the answer in a menu, and the preset
+// screen does not have it anywhere: a preset states its own targets, so the
+// only place that knows is the plan they came to. A set built in a format
+// nobody chose is exactly the thing somebody wants to catch before it is
+// written.
+//
+// Sorted, so a run of several kinds reads the same way twice. Plans keep the
+// order of the targets they came from, and that order is not something to show
+// somebody as if it meant anything.
+func formatsOf(planned []engine.PlannedFile) []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, p := range planned {
+		if id := p.Desc.ID; id != "" && !seen[id] {
+			seen[id] = true
+			out = append(out, id)
+		}
+	}
+	sort.Strings(out)
+	return out
 }

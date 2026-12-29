@@ -15,6 +15,7 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/setting"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
@@ -370,13 +371,13 @@ func declaredDescriptions() map[string]string {
 	for _, d := range format.All() {
 		for _, p := range d.Properties {
 			out[d.ID+"."+p.Name] = p.Detail
-			out[d.ID+"."+p.Name+" takes"] = parts.Allowed(p)
+			out[d.ID+"."+p.Name+" takes"] = setting.Allowed(p)
 		}
 	}
 	for _, p := range preset.All() {
 		for _, param := range p.Parameters {
 			out["preset "+p.ID+"."+param.Name] = param.Detail
-			out["preset "+p.ID+"."+param.Name+" takes"] = parts.Allowed(param)
+			out["preset "+p.ID+"."+param.Name+" takes"] = setting.Allowed(param)
 		}
 	}
 	return out

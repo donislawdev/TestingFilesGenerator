@@ -10,6 +10,7 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/setting"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/parts"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/window"
@@ -59,7 +60,7 @@ func TestTheWindowSaysASwitchAsOnOrOff(t *testing.T) {
 				continue
 			}
 			where := string(d.owner) + " " + p.Name
-			detail := parts.PropertyDetail(d.owner, p)
+			detail := setting.Detail(d.owner, p)
 			if strings.Contains(detail, text.AllowedTrueOrFalse()) {
 				t.Errorf("%s: the explanation of a switch says %q:\n%s", where, text.AllowedTrueOrFalse(), detail)
 			}
