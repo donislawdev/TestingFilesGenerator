@@ -21,6 +21,7 @@ const (
 	partOfTheWindow = "what a part of the window is kept under from one drawing to the next, never shown"
 	forTheRepairer  = "written to the standard error for whoever repairs it, while the window says it in words of its own"
 	aCallOfWindows  = "a call of the Windows shell, asked for by its name and never shown"
+	whereTheDesktop = "where a program on Linux finds the desktop it is shown on, a name of the environment and not a word"
 	partOfAPicture  = "how a picture of the kit is found and read, a syntax and not a word"
 )
 
@@ -64,6 +65,10 @@ var windowNames = map[string]string{
 	`"com.donislawdev.tfg-gui"`: "the id the system knows this program by",
 	`"tfg-gui: %v\n"`: "what a terminal hears when no window could be opened, English as everything a " +
 		"terminal hears from this project",
+	`"DISPLAY"`:            whereTheDesktop,
+	`"WAYLAND_DISPLAY"`:    whereTheDesktop,
+	`"WAYLAND_SOCKET"`:     whereTheDesktop,
+	`"wayland-0"`:          whereTheDesktop,
 	`"SHParseDisplayName"`: aCallOfWindows,
 	`"ShellExecuteExW"`:    aCallOfWindows,
 	`"explore"`:            aCallOfWindows,

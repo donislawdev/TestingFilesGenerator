@@ -254,8 +254,24 @@ func DidNotOpen(path string) string {
 	return "It may have been moved or deleted since: " + path
 }
 
-// LastWords is what a person reads when the window cannot go on, or was never
-// there. Nothing of the program is on the screen then but this.
+// DidNotStart is what a person reads when the window never came up: why, what it
+// needs on this system when that is worth saying, and what works without it.
+func DidNotStart(cause, needs string) string {
+	said := "The window could not be opened: " + Ended(cause) + " "
+	if needs != "" {
+		said += needs + " "
+	}
+	return said + "Everything the window does also works in a terminal, starting with: tfg --help"
+}
+
+// What a window needs on Linux, where not every computer has it.
+const (
+	NoDesktop    = "there is no desktop here to show it on"
+	NeedsOnLinux = "On Linux it needs a desktop and GTK 4.12 or newer, which is the package gtk4 or libgtk-4-1."
+)
+
+// LastWords is what a person reads when the window cannot go on. Nothing of the
+// program is on the screen then but this.
 func LastWords(cause string) string {
 	return "The program had to close because of an error: " + cause + "\n\n" +
 		"Files that were already created are whole. Everything this window does also works in a terminal, starting with: tfg --help"

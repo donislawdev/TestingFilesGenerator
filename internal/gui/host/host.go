@@ -49,10 +49,10 @@ type Host struct {
 	desk
 	view *window.View
 	look look
-	// busy says that closing would lose something, and leaving that it was
-	// agreed to.
-	busy, leaving atomic.Bool
-	last          sync.Once
+	// begun says that the window came up. busy says that closing would lose
+	// something, and leaving that it was agreed to.
+	begun, busy, leaving atomic.Bool
+	last                 sync.Once
 }
 
 // New is a window that is not on the screen yet.
@@ -62,8 +62,12 @@ func New(o Options) *Host {
 	return h
 }
 
-// Run shows the window and comes back when it is closed.
+// Run shows the window and comes back when it is closed. The error of a window
+// that never came up is a sentence for a person.
 func (h *Host) Run() error {
+	if noDesktop() {
+		return errors.New(words.DidNotStart(words.NoDesktop, needs))
+	}
 	// Where there is no graphics card the window is drawn on the processor: a
 	// virtual computer, or one reached from afar. A computer with a card is not
 	// changed by this.
@@ -87,11 +91,15 @@ func (h *Host) Run() error {
 	})
 	h.o.Surface.Fit(h.look.points(h.look.Width), h.look.points(h.look.Height))
 	h.follow()
-	if err := h.app.Run(); err != nil {
-		h.lastWords(err)
-		return err
+	err := h.app.Run()
+	if err == nil {
+		return nil
 	}
-	return nil
+	h.lastWords(err)
+	if !h.begun.Load() {
+		return errors.New(h.why(err))
+	}
+	return err
 }
 
 // heardError hears of everything the library could not do. After the errors it
@@ -111,16 +119,25 @@ func (h *Host) heardError(err error) {
 // that window's messages going, and a window that has just broken would break again
 // under it. It is shown once: whatever breaks meanwhile waits for it.
 func (h *Host) lastWords(err error) {
-	cause, _, _ := strings.Cut(strings.TrimSpace(err.Error()), "\n")
-	cause = core.ShownText(strings.TrimPrefix(cause, "panic error: "))
 	h.last.Do(func() {
 		read := make(chan struct{})
 		go func() {
 			defer close(read)
-			chooser.Alert(h.o.Title, words.LastWords(cause))
+			chooser.Alert(h.o.Title, h.why(err))
 		}()
 		<-read
 	})
+}
+
+// why is an error of the library as a person reads it: a window that never came up
+// is another matter than one that broke.
+func (h *Host) why(err error) string {
+	cause, _, _ := strings.Cut(strings.TrimSpace(err.Error()), "\n")
+	cause = core.ShownText(strings.TrimPrefix(cause, "panic error: "))
+	if !h.begun.Load() {
+		return words.DidNotStart(cause, needs)
+	}
+	return words.LastWords(cause)
 }
 
 func (h *Host) keys() {
@@ -135,6 +152,7 @@ func (h *Host) keys() {
 // opened is called when the window has something to draw on, before the first
 // frame.
 func (h *Host) opened(v *window.View) {
+	h.begun.Store(true)
 	h.view, v.Theme = v, kit.Worn().Library()
 	h.o.Surface.Attach(v.UI)
 	h.scale()

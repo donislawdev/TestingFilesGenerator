@@ -439,4 +439,6 @@ var probedPart2 = map[string]string{
 	"TestTheToolVersionCheckAsksAboutOurCopies": "its own canary - a release compared with itself, which is not newer.",
 
 	"TestTheOldestMacOSIsTheSameEverywhere": "its own canary - a workflow that names no version, which has to be refused.",
+
+	"TestAWindowWithNoDesktopSaysWhatItNeeds": "its own canary - the command line refusing a command, which says something else.",
 }

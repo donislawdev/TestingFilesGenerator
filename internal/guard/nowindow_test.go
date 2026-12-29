@@ -7,119 +7,75 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 )
 
-// A window binary with no window in it says so, fails, and leaves standard
-// output empty.
+// A window that has no desktop to stand on says so, says what it needs and what
+// works without it, fails, and leaves standard output empty.
 //
-// Why this exists, and how it was found. internal/gui/gui.go was the only
-// production file in the tree that no guard executed at all - measured on
-// 2026-09-05 with tools/impact.py, which after subtracting the blocks that
-// init() lights up on its own reported exactly one such file out of 166.
-// Following it found the real gap next door rather than in gui.go itself:
-// internal/gui/run_nocgo.go carries a four part D6 message and an exit code,
-// and nothing checked that a binary ever produced either. The catalogue guard
-// knows the sentence exists as a text entry. That is a different fact.
+// Asked on Linux, the one system where a program can be started with no desktop
+// at all: over ssh, in a container, in CI. Left to itself the library ends the
+// program there with "Failed to open display" and no word about what to do
+// (2026-12-29).
 //
-// Why it has to build a binary rather than call gui.Run. The guard binary is
-// compiled WITH cgo, so run resolves to run_cgo.go, and calling gui.Run from
-// here would try to open a real window on somebody's desktop. The only way to
-// reach the other half of that build tag is to build it the way the person who
-// meets this message builds it, which is with CGO_ENABLED=0.
+// A program and not a call, because the promise is what a person and a script
+// see: the text, the exit code, and nothing on standard output, where a script
+// could not tell an empty report from a broken one.
 //
-// Measured 2026-09-05: that build costs 1.7 s, because disabling cgo excludes
-// the whole graphics toolkit instead of compiling it.
-//
-// Three contracts, and the third is the one nothing anywhere covered:
-//
-//   - the message reaches standard error, and it is the one from
-//     internal/gui/text rather than a sentence written twice,
-//   - the exit code is 1, because this is a run that did not do what it was
-//     asked to do,
-//   - standard output stays EMPTY. This project keeps "a failed run writes
-//     nothing to standard output" on its regression surface for the command
-//     line. The window binary is the other half of that rule and had no guard,
-//     which matters because a script reading a report from stdout cannot tell
-//     an empty answer from a broken one.
-func TestABuildWithNoWindowInItSaysSoAndKeepsStandardOutputEmpty(t *testing.T) {
-	// A build that runs and fails is fatal below. Only the absence of the
-	// toolchain is a skip, because a guard that cannot be run is not a guard
-	// that passed - and tools/linux-check.py runs this suite in a container
-	// with no Go in it by design.
+// The canary: the same question to a program that has a sentence of its own to
+// say, the command line asked for a command that does not exist.
+func TestAWindowWithNoDesktopSaysWhatItNeeds(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skipf("a program is always started from a desktop on %s", runtime.GOOS)
+	}
 	if _, err := exec.LookPath("go"); err != nil {
-		t.Skipf("no Go toolchain here, so no binary can be built to run: %v", err)
+		t.Skipf("no Go toolchain here, so no program can be built to start: %v", err)
 	}
-
-	name := "tfg-gui-nocgo"
-	if runtime.GOOS == "windows" {
-		name += ".exe"
-	}
-	built := filepath.Join(t.TempDir(), name)
-
-	// The tag comes from the file, never from memory - that is what
-	// TestEverythingThatCompilesUsReadsTheBuildTagsFromOnePlace is about.
+	built := filepath.Join(t.TempDir(), "tfg-gui")
 	build := exec.Command("go", "build", "-tags", buildTags(), "-o", built, "./cmd/tfg-gui")
 	build.Dir = filepath.Join("..", "..")
 	build.Env = append(os.Environ(), "CGO_ENABLED=0")
 	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("building the window binary with cgo disabled: %v\n%s\n"+
-			"That build is the one somebody gets without a C compiler, so it has to "+
-			"compile even though it cannot draw anything.", err, out)
+		t.Fatalf("building the window: %v\n%s", err, out)
 	}
 
-	// No linker flags on purpose. The shipped window binary is built for the
-	// windows subsystem so it opens without a console, and that is guarded
-	// elsewhere. Here the question is what the code SAYS, so it is built plain
-	// and its streams can be read.
-	// Asked twice: for the window, and for the catalogue of its parts, which
-	// the binary opens on --catalogue since 2026-09-15 and which is a window
-	// like any other. A build with no window in it has one answer.
-	for _, args := range [][]string{{}, {"--catalogue"}} {
-		saysSoAndKeepsStandardOutputEmpty(t, built, args)
+	wanted := words.DidNotStart(words.NoDesktop, words.NeedsOnLinux)
+	for _, args := range [][]string{nil, {"--catalogue"}} {
+		if wrong := withoutADesktop(t, wanted, built, args...); wrong != "" {
+			t.Errorf("the window started with %q %s", args, wrong)
+		}
+	}
+	if withoutADesktop(t, wanted, buildCommandLine(t), "no-such-command") == "" {
+		t.Fatal("a program that says something else passes, so this cannot tell")
 	}
 }
 
-func saysSoAndKeepsStandardOutputEmpty(t *testing.T, built string, args []string) {
+// withoutADesktop starts a program where there is no desktop and says what is
+// wrong with its answer.
+func withoutADesktop(t *testing.T, wanted, program string, args ...string) string {
 	t.Helper()
-	run := exec.Command(built, args...)
-	var stdout, stderr bytes.Buffer
-	run.Stdout = &stdout
-	run.Stderr = &stderr
+	run := exec.Command(program, args...)
+	run.Env = slices.DeleteFunc(os.Environ(), func(set string) bool {
+		name, _, _ := strings.Cut(set, "=")
+		return name == "DISPLAY" || strings.HasPrefix(name, "WAYLAND_") || name == "XDG_RUNTIME_DIR"
+	})
+	var out, said bytes.Buffer
+	run.Stdout, run.Stderr = &out, &said
 	err := run.Run()
-
-	code := 0
-	var exit *exec.ExitError
-	if errors.As(err, &exit) {
-		code = exit.ExitCode()
-	} else if err != nil {
-		t.Fatalf("running the window binary built without cgo (%v): %v", args, err)
+	exit := (*exec.ExitError)(nil)
+	switch {
+	case !errors.As(err, &exit):
+		return "did not fail: " + said.String()
+	case exit.ExitCode() != 1:
+		return "failed with another code than 1: " + exit.Error()
+	case out.Len() > 0:
+		return "wrote to standard output: " + out.String()
+	case !strings.Contains(said.String(), wanted):
+		return "does not say " + wanted + "\nIt says: " + said.String()
 	}
-
-	if code != 1 {
-		t.Errorf("a window binary with no window in it exited %d and it has to exit 1.\n"+
-			"Why it matters: this is the only thing somebody building from source without "+
-			"a C compiler ever sees, and a zero here tells their script the window opened.\n"+
-			"Where it lives: internal/gui/run_nocgo.go.", code)
-	}
-
-	if stdout.Len() != 0 {
-		t.Errorf("a failed run wrote %d byte(s) to standard output: %q\n"+
-			"Why it matters: standard output is where a machine reads a report from. "+
-			"A run that did nothing has to leave it empty, so silence and a report "+
-			"cannot be confused. The command line keeps this rule and the window "+
-			"binary is the other half of it.", stdout.Len(), stdout.String())
-	}
-
-	if !strings.Contains(stderr.String(), text.NoWindowInThisBuild) {
-		t.Errorf("the binary did not say what a build with no window says.\n"+
-			"wanted, from internal/gui/text: %q\n"+
-			"got on standard error: %q\n"+
-			"Why it matters: without this sentence the binary exits 1 with nothing to "+
-			"read, and the reason - no C support, so no OpenGL - is exactly what the "+
-			"person cannot guess.", text.NoWindowInThisBuild, stderr.String())
-	}
+	return ""
 }

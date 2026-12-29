@@ -172,7 +172,7 @@ func TestABuildWithoutTheBuildTagsRefusesAndSaysWhy(t *testing.T) {
 	// tools/linux-check.py uses, which has no Go in it by design. It was the
 	// only test of the suite to fail there, and it blamed the refusal rather
 	// than the environment. Same idiom and same reason as
-	// TestABuildWithNoWindowInItSaysSoAndKeepsStandardOutputEmpty.
+	// TestAWindowWithNoDesktopSaysWhatItNeeds.
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skipf("no Go toolchain here, so no build can be refused: %v", err)
 	}
