@@ -411,4 +411,28 @@ var probedPart2 = map[string]string{
 	"TestTheSmallestSizeIsOneOfTheWays": "its own canary - the same word where a format has no smallest size, which has to be refused.",
 
 	"TestDeletingSaysHowFarItIs": "its own canaries - silence, and a bar that goes back.",
+
+	"TestEveryThemeCanBeRead": "its own canary - grey on a little darker grey, which has to be refused.",
+
+	"TestEveryKindOfFieldHasAControl": "its own canary - a kind that does not exist, which has no control.",
+
+	"TestTheCatalogueShowsEveryPart": "its own canary - a part that does not exist, which is not shown, and at least 25 parts have to be found.",
+
+	"TestTheCatalogueOpensInEveryTheme": "its own canary - a tree with one part in it twice, which the library refuses.",
+
+	"TestOnlyThePackagesThatDrawKnowTheDrawingLibrary": "its own canaries - a screen that draws by itself, and a map, a page and a picture by address in the kit.",
+
+	"TestEverySettingFitsTheWindow": "its own canary - a row of twelve buttons in a window of 400, beside a row of two that fits.",
+
+	"TestTheKeyboardAloneMakesFiles": "red on 2026-12-29 with a search box that had no name, and asks for at least twelve stops.",
+
+	"TestFilesAreMadeSeenAndDeleted": "red on 2026-12-29 with boxes that lost their names, so that no wrong one was marked and the button to it led nowhere.",
+
+	"TestClosingWhileFilesAreMadeAsksFirst": "both answers are given one after the other, and only the second one closes. The run has to be stopped in the middle.",
+
+	"TestARunThatIsRefusedLeadsToWhy": "asks first that the same set is right on the screen before the folder is taken away.",
+
+	"TestAHeldKeyMakesOneRun": "its own canary - another press after the key was let go of, which has to make the files again.",
+
+	"TestDeletingIsNotCalledCreating": "both questions before closing are looked for, and only the one about deleting may be there.",
 }

@@ -101,5 +101,6 @@ func saysNothing(path string) bool {
 	return strings.Contains(path, "/gui/text/") || // where the words live
 		strings.Contains(path, "/gui/catalogue/") || // the parts of the window, for whoever builds it
 		strings.HasSuffix(path, "/gui/kit/pieces.go") || // the same for the kit
+		strings.HasSuffix(path, "/gui/kit/inks.go") || // names of colours for a guard that measures their contrast
 		strings.Contains(path, "/gui/hand/") // presses the window for guards and probes, in no binary
 }

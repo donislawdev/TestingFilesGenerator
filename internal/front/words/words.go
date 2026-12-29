@@ -258,7 +258,7 @@ func DidNotOpen(path string) string {
 // there. Nothing of the program is on the screen then but this.
 func LastWords(cause string) string {
 	return "The program had to close because of an error: " + cause + "\n\n" +
-		"Files that were already made are whole. Everything this window does also works in a terminal, starting with: tfg --help"
+		"Files that were already created are whole. Everything this window does also works in a terminal, starting with: tfg --help"
 }
 
 // PreviewBody says what the list before a run is, and that it is not all of it.
@@ -300,7 +300,8 @@ func Ended(s string) string {
 	return s + "."
 }
 
-// PlannedOf is how many files have their size and name, beside PlanningNow.
+// PlannedOf is how many files have their size and name, beside PlanningNow, or
+// were looked at, beside CheckingFiles.
 func PlannedOf(done, total int64) string { return Grouped(done) + " of " + Grouped(total) }
 
 // DamagedSo is a file broken on purpose, in the column that says why.
@@ -337,6 +338,11 @@ func CreatingFile(at, of int64) string {
 	return "Creating file " + Grouped(at) + " of " + Grouped(of)
 }
 
+// DeletingFile is how far deleting the files of a run is.
+func DeletingFile(at, of int64) string {
+	return "Deleting file " + Grouped(at) + " of " + Grouped(of)
+}
+
 // DoneOf is how much of a run is written.
 func DoneOf(done, total string) string { return done + " of " + total }
 
@@ -367,6 +373,8 @@ const (
 	NoFileHere     = "No file has this answer."
 	Noted          = "Good to know"
 	DeletingFiles  = "Deleting files"
+	CheckingFiles  = "Checking that the files were not changed..."
+	TipStopDelete  = "Stops after the file that is being deleted. The files that are left stay."
 	DeletedStayed  = "A file that was changed after the run is never deleted. The manifest stays with the files that are left."
 	ShowInFolder   = "Show in folder"
 	CopyPath       = "Copy path"
@@ -462,6 +470,10 @@ const (
 	CloseBody = "Close the window and the run stops. The files that are ready stay, and the manifest lists them."
 	CloseYes  = "Stop and close"
 	CloseNo   = "Keep creating files"
+
+	CloseDeleting     = "Files are still being deleted"
+	CloseDeletingBody = "Close the window and deleting stops. The files that are left stay, and so does the manifest that lists them."
+	CloseDeletingNo   = "Keep deleting"
 )
 
 // ---- numbers

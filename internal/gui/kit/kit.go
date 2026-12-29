@@ -235,12 +235,13 @@ func (t Tone) sign() string {
 // Notice stays until it is dealt with: what happened, what is safe, and what can
 // be done about it.
 func Notice(tone Tone, title, body string, buttons ...Element) Element {
-	c, says := tone.ink(th), []ui.Element{titled(title)}
+	says := []ui.Element{titled(title)}
 	if body != "" {
 		says = append(says, hint(body))
 	}
 	in := append([]ui.Element{tone.Picture().e, col(2, says...).Grow(1).Basis(ui.Px(0))}, bare(buttons)...)
-	return Element{row(GapL, in...).Background(ui.Solid(mix(th.card, c, 0.10))).Border(1, ui.Solid(mix(th.card, c, 0.55))).
+	ground, edge := th.noticeOf(tone.ink(th))
+	return Element{row(GapL, in...).Background(ui.Solid(ground)).Border(1, ui.Solid(edge)).
 		Radius(th.corner).Padding(edgeNoticeY, edgeL, edgeNoticeY, edgeL).Fluid().NoShrink()}
 }
 

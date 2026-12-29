@@ -72,6 +72,9 @@ func New(folder string) *App {
 	return a
 }
 
+// maker is this program as the one that makes the files.
+func maker() state.Maker { return state.Maker{Program: "tfg-gui"} }
+
 // Use gives the program the computer it runs on.
 func (a *App) Use(sys System) { a.sys = sys }
 
@@ -168,6 +171,18 @@ func (a *App) busy() (string, float64) {
 	return words.PlaceResults, max(0.02, now.Progress.Share())
 }
 
+// stops is the button that ends the work that is going.
+func (a *App) stops(now *jobs.Job) kit.Element {
+	p := kit.Press{Name: buttonStop, Word: words.Stop, Tip: words.TipStop, Keys: "Esc", Do: a.stop}
+	if now.Deletes {
+		p.Tip = words.TipStopDelete
+	}
+	if now.State == jobs.Stopping {
+		p.Word = words.StoppingNow
+	}
+	return kit.Button(p).Off(now.State == jobs.Stopping)
+}
+
 func (a *App) stop() {
 	if now := a.queue.Now(); now != nil {
 		a.queue.Stop(now)
@@ -176,7 +191,11 @@ func (a *App) stop() {
 
 // AskToClose is what closing the window comes to while something runs.
 func (a *App) AskToClose() {
-	a.on.Ask(kit.Ask{Title: words.CloseAsk, Body: words.CloseBody, Yes: words.CloseYes, No: words.CloseNo, Do: a.close})
+	ask := kit.Ask{Title: words.CloseAsk, Body: words.CloseBody, Yes: words.CloseYes, No: words.CloseNo, Do: a.close}
+	if now := a.queue.Now(); now != nil && now.Deletes {
+		ask.Title, ask.Body, ask.No = words.CloseDeleting, words.CloseDeletingBody, words.CloseDeletingNo
+	}
+	a.on.Ask(ask)
 }
 
 // close stops the work and waits for it beside the window, so the file that is

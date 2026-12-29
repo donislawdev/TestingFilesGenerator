@@ -170,7 +170,7 @@ func Search(empty, value string, change func(string)) Element {
 		paint(sizeLogo, size.control, func(r *ui.Renderer, b ui.Rect) {
 			icon(r, ui.Rect{X: b.X + 12, Y: b.Y + (b.H-sizeIcon)/2, W: sizeIcon, H: sizeIcon}, "search", th.faint)
 		}),
-		ui.NewInput(ui.InputProps{Placeholder: empty, Value: value, OnChange: change}).Grow(1),
+		ui.NewInput(ui.InputProps{Placeholder: empty, Value: value, OnChange: change}).AccessibleName(empty).Grow(1),
 	).Height(ui.Px(size.control + float64(GapXS))).Fluid().NoShrink()}
 }
 

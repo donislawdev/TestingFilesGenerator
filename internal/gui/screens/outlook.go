@@ -58,7 +58,7 @@ func (o *outlook) ask() {
 		o.c.wrong = state.Wrong{}
 		return
 	}
-	o.settled, o.refused = o.c.set.Settle()
+	o.settled, o.refused = o.c.set.Settle(maker())
 	set, refused := o.settled, o.refused
 	o.asked.Ask(func(ctx context.Context) func() {
 		look, err := state.Look{}, refused

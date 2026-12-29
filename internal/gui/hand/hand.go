@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -37,6 +38,11 @@ func Without(s *kit.Surface, width, height, text float64) (*Hand, error) {
 	}
 	s.Attach(h.tree)
 	s.Fit(width, height)
+	as, err := newLetters(h.tree)
+	if err != nil {
+		return nil, err
+	}
+	h.tree.MeasureWidget = as.measure
 	if err := h.tree.AddTree(s.Content()); err != nil {
 		return nil, err
 	}
@@ -99,17 +105,36 @@ func (h *Hand) Sees(text string) bool {
 	return slices.ContainsFunc(h.Things(), func(t Thing) bool { return strings.Contains(t.Name, text) || strings.Contains(t.Value, text) })
 }
 
-// Find is the first thing with a name. A name that no thing has is looked for at
-// the beginning of names.
+// Heard is what a screen reader was told to read out, the first thing first.
+func (h *Hand) Heard() []string {
+	var out []string
+	for _, a := range h.tree.AccessibilityAnnouncements(0) {
+		out = append(out, a.Text)
+	}
+	return out
+}
+
+// Find is the first thing with a name, on the screen or in the code. A name that no
+// thing has is looked for at the beginning of names.
 func (h *Hand) Find(name string, roles ...ui.AccessibilityRole) (Thing, error) {
 	all := h.Things()
 	fits := func(t Thing) bool { return len(roles) == 0 || slices.Contains(roles, ui.AccessibilityRole(t.Role)) }
-	for _, same := range []func(string) bool{func(s string) bool { return s == name }, func(s string) bool { return strings.HasPrefix(s, name) }} {
-		if i := slices.IndexFunc(all, func(t Thing) bool { return fits(t) && same(t.Name) }); i >= 0 {
+	for _, same := range []func(Thing) bool{
+		func(t Thing) bool { return t.Name == name },
+		func(t Thing) bool { return t.ID == name },
+		func(t Thing) bool { return strings.HasPrefix(t.Name, name) },
+	} {
+		if i := slices.IndexFunc(all, func(t Thing) bool { return fits(t) && same(t) }); i >= 0 {
 			return all[i], nil
 		}
 	}
-	return Thing{}, fmt.Errorf("there is no %q on the screen", name)
+	var there []string
+	for _, t := range all {
+		if fits(t) {
+			there = append(there, strconv.Quote(t.Name))
+		}
+	}
+	return Thing{}, fmt.Errorf("there is no %q on the screen, only %s", name, strings.Join(there, ", "))
 }
 
 // Press presses a button, a tile, a row or a tab with the mouse.
@@ -185,6 +210,27 @@ func (h *Hand) Roll(name string, by float64) error {
 		return err
 	}
 	return h.Settle()
+}
+
+// Reach rolls a place down until something with a name is seen. What is below the
+// edge of the window is not there for a person either.
+func (h *Hand) Reach(place, name string) error {
+	w, there := h.tree.Lookup(place)
+	if !there {
+		return fmt.Errorf("there is no %q to roll", place)
+	}
+	for was := -1.0; ; {
+		if _, err := h.Find(name); err == nil {
+			return nil
+		}
+		if w, there = h.tree.Lookup(place); !there || w.ScrollY == was {
+			return fmt.Errorf("%q is nowhere in %q", name, place)
+		}
+		was = w.ScrollY
+		if err := h.Roll(place, max(h.area.H/3, 60)); err != nil {
+			return err
+		}
+	}
 }
 
 // Tree is the window itself, for what a hand has no word for.

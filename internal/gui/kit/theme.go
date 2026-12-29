@@ -43,7 +43,7 @@ var rgb = ui.RGB
 
 var onDark = [kinds]ink{rgb(0x74B9F2), rgb(0xC6A0F5), rgb(0x6FD3A0), rgb(0xAEBBCB), rgb(0x8FD06A), rgb(0xEFB55C), rgb(0xF290AE), rgb(0x62CFC8)}
 
-var onLight = [kinds]ink{rgb(0x1B66A8), rgb(0x7A4BB8), rgb(0x187043), rgb(0x55606E), rgb(0x427018), rgb(0x8E5806), rgb(0xB23A62), rgb(0x136C6F)}
+var onLight = [kinds]ink{rgb(0x1B66A8), rgb(0x7A4BB8), rgb(0x187043), rgb(0x55606E), rgb(0x427018), rgb(0x8E5806), rgb(0xAB345B), rgb(0x136C6F)}
 
 // themes are in the order Settings shows them. A new one is a new value here, and
 // no screen has to know about it.

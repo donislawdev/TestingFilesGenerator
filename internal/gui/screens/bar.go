@@ -2,6 +2,7 @@ package screens
 
 import (
 	"strings"
+	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/engine"
@@ -23,7 +24,14 @@ type bar struct {
 	// last is the run that was started from here, until something is changed.
 	last *results.Run
 	mine *jobs.Job
+	// asked is when the files were last asked for.
+	asked time.Time
 }
+
+// onePress is how close together two presses are one. A key that is held asks
+// again many times a second, and a double click asks twice. Neither means
+// another set of files.
+const onePress = 600 * time.Millisecond
 
 func newBar(c *create) *bar {
 	b := &bar{c: c}
@@ -109,6 +117,10 @@ func (b *bar) start() {
 	if c.app.at != words.PlaceCreate || len(c.set.Parts) == 0 || c.view == choosing {
 		return
 	}
+	again := time.Since(b.asked) < onePress
+	if b.asked = time.Now(); again {
+		return
+	}
 	if c.outlook.refused != nil {
 		c.judged(c.outlook.refused)
 		c.toWrong()
@@ -151,11 +163,7 @@ func (b *bar) running(now *jobs.Job) kit.Element {
 	if behind := len(b.c.app.queue.Behind()); behind > 0 {
 		note = words.WaitingToo(int64(behind))
 	}
-	stop := kit.Press{Name: buttonStop, Word: words.Stop, Tip: words.TipStop, Keys: "Esc", Do: b.c.app.stop}
-	if now.State == jobs.Stopping {
-		stop.Word = words.StoppingNow
-	}
-	parts := []kit.Element{kit.ToldWith(what, note, now.Progress.Share()), kit.Button(stop).Off(now.State == jobs.Stopping)}
+	parts := []kit.Element{kit.ToldWith(what, note, now.Progress.Share()), b.c.app.stops(now)}
 	if !b.c.wrong.Any() {
 		parts = append(parts, kit.Button(kit.Press{Name: buttonMake, Word: words.CreateNext(b.c.outlook.files()), Tip: words.TipCreateNext, Keys: keyCreate, Do: b.start}))
 	}
@@ -168,6 +176,12 @@ func progress(j *jobs.Job) (what, note string) {
 	switch {
 	case j.State == jobs.Waiting:
 		return words.Waiting, ""
+	case p.Removed > 0:
+		return words.DeletingFile(int64(min(p.Removed+1, p.ToRemove)), int64(p.ToRemove)), ""
+	case j.Deletes && p.ToRemove > 0:
+		return words.CheckingFiles, words.PlannedOf(int64(p.Checked), int64(p.ToRemove))
+	case j.Deletes:
+		return words.CheckingFiles, ""
 	case !p.Writes() && p.ToPlan > 0:
 		return words.PlanningNow, words.InTurn(words.PlannedOf(int64(p.Planned), int64(p.ToPlan)), words.KeepWorking)
 	case !p.Writes():

@@ -61,11 +61,15 @@ func (s *Surface) Attach(tree *ui.UI) {
 func (s *Surface) Tree() *ui.UI { return s.tree }
 
 func (s *Surface) root() ui.Element {
-	e := s.whole().e.ID(idRoot).Fill()
+	return s.whole().e.ID(idRoot).Fill().WithFontFamily(Lettering())
+}
+
+// Lettering is the typeface of the theme worn now.
+func Lettering() ui.FontFamily {
 	if th.mono {
-		e = e.WithFontFamily(ui.MonospaceFont)
+		return ui.MonospaceFont
 	}
-	return e
+	return ui.SansFont
 }
 
 // Post runs something on the thread of the window, after what is on now. It does
@@ -202,6 +206,8 @@ func (s *Surface) Tell(tone Tone, title, body string) {
 	if _, err := s.toasts.Add(ui.ToastOptions{Title: title, Description: body, Duration: long}); err != nil {
 		s.Failed(err)
 	}
+	// The toolkit only draws it, and by itself it is gone in a few seconds.
+	s.Say(strings.TrimSuffix(title, ".") + ". " + body)
 }
 
 // tellFor is long enough to read two sentences without hurry.

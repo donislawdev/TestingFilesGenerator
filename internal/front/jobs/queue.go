@@ -62,7 +62,10 @@ const (
 
 // Job is one piece of work and how it is going.
 type Job struct {
-	Title    string
+	Title string
+	// Deletes says that the job takes files away and makes none, so a surface
+	// knows what to call it before it has said anything itself.
+	Deletes  bool
 	State    State
 	Progress Progress
 	// Elapsed is how long it had run when it last said how far it was.
@@ -96,8 +99,15 @@ func New(post func(func()), changed func(*Job)) *Queue {
 }
 
 // Add puts work at the end of the queue, and starts it when nothing is before it.
-func (q *Queue) Add(title string, work Work) *Job {
-	j := &Job{Title: title, work: work, done: make(chan struct{})}
+func (q *Queue) Add(title string, work Work) *Job { return q.add(&Job{Title: title, work: work}) }
+
+// AddDeleting is Add for work that takes files away.
+func (q *Queue) AddDeleting(title string, work Work) *Job {
+	return q.add(&Job{Title: title, Deletes: true, work: work})
+}
+
+func (q *Queue) add(j *Job) *Job {
+	j.done = make(chan struct{})
 	if q.shut {
 		j.State = Dropped
 		return j

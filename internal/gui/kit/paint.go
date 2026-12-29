@@ -160,11 +160,7 @@ type Sheet struct {
 // draw is a sheet of paper with a folded corner and the ending on it.
 func (s Sheet) draw(r *ui.Renderer, b ui.Rect, under ink) {
 	c, fold := th.kinds[s.Kind], b.W*0.3
-	wash := 0.2
-	if !th.Dark {
-		wash = 0.13
-	}
-	r.Fill(b, corner(5), mix(under, c, wash))
+	r.Fill(b, corner(5), th.sheetOn(under, c))
 	r.Border(b, corner(5), 1, mix(under, c, 0.55))
 	r.Polygon([][2]float64{{b.X + b.W - fold - 1, b.Y - 1}, {b.X + b.W + 1, b.Y - 1}, {b.X + b.W + 1, b.Y + fold + 1}}, under)
 	r.Polygon([][2]float64{{b.X + b.W - fold - 1, b.Y}, {b.X + b.W, b.Y + fold + 1}, {b.X + b.W - fold - 1, b.Y + fold + 1}}, mix(under, c, 0.75))
@@ -200,7 +196,7 @@ func (m Mark) draw(r *ui.Renderer, x, y float64, under ink) {
 	c := m.Tone.ink(th)
 	w, _ := r.Measure(m.Says, textCaption, weightStrong)
 	b := ui.Rect{X: x, Y: y, W: w + 18, H: math.Round(down(22))}
-	r.Fill(b, corner(b.H/2), mix(under, c, 0.16))
+	r.Fill(b, corner(b.H/2), th.markOn(under, c))
 	if th.strong {
 		r.Border(b, corner(b.H/2), 1, c)
 	}

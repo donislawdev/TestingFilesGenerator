@@ -55,7 +55,7 @@ func Pieces(on *Surface, wear func(theme string)) Element {
 	parts := []Element{
 		Heading("Parts of the window", "Every part in every state it has. The screens are built only from these."),
 		Filters(th.ID, names, wear)}
-	for _, group := range [][]piece{buttonPieces(), choicePieces(), rowPieces(), blockPieces(), barPieces(), formPieces(on)} {
+	for _, group := range [][]piece{buttonPieces(), choicePieces(), rowPieces(), blockPieces(), barPieces(), overPieces(on), formPieces(on)} {
 		for _, p := range group {
 			parts = append(parts, p.card())
 		}
@@ -209,6 +209,25 @@ func barPieces() []piece {
 			{"Running", Bar(ToldWith("Creating file 6 of 16", "7.1 MB of 17.2 MB", 0.41), Button(Press{Word: "Stop"}))},
 			{"Wrong", Bar(Bad.Picture(), Told("10 x PDF needs a change", folder()), Button(Press{Word: "Create", Rank: Main}).Off(true))},
 			{"Long", Bar(Told(tooLong+". "+tooLong, Path(tooLong+". "+tooLong, tooLong)), Button(Press{Word: "Create 1 000 000 files", Rank: Main}))}}},
+	}
+}
+
+// overPieces are the two that come over a window, so here they wait for a press.
+func overPieces(on *Surface) []piece {
+	tell := func(word string, tone Tone, title, body string) shown {
+		return shown{word, Button(Press{Word: "Show it", Name: "Show it, " + word, Do: func() { on.Tell(tone, title, body) }})}
+	}
+	ask := func(word string, q Ask) shown {
+		return shown{word, Button(Press{Word: "Ask it", Name: "Ask it, " + word, Do: func() { on.Ask(q) }})}
+	}
+	return []piece{
+		{name: "Message in the corner", says: "Goes away by itself, so it never asks for anything.", states: []shown{
+			tell("Short", Fine, "Path copied", ""), tell("With more to say", Careful, "The folder did not open", "It may have been moved or deleted since."),
+			tell("Too long", Careful, tooLong, tooLong+". "+tooLong+".")}},
+		{name: "Question over the window", says: "Before something that cannot be undone. Escape is the same as the safe answer.", states: []shown{
+			ask("With two answers", Ask{Title: "Stop and close?", Body: "Files are being made.", Yes: "Stop and close", No: "Keep going", Do: func() {}}),
+			ask("Before deleting", Ask{Title: "Delete 16 files?", Body: "Only the files this run made.", About: []Element{Fact("Folder", tooLong)}, Yes: "Delete 16 files", No: "Cancel", Deletes: true, Do: func() {}}),
+			ask("Too long", Ask{Title: tooLong, Body: tooLong + ". " + tooLong + ".", Yes: tooLong[:44], No: "Cancel", Do: func() {}})}},
 	}
 }
 

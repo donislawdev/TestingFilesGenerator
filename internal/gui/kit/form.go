@@ -344,10 +344,12 @@ func (f *Form) control(at string) Element {
 	p := f.cards.field(at)
 	f.held[at] = p.Value
 	e := controls[p.Kind](f, p).ID(ControlOf(at)).AccessibleName(p.Name).Invalid(p.Problem != "")
+	// A slot gives a name of its own to what stands in it, and the control has to
+	// keep the one it is looked for by.
 	if p.Kind == page.Few || p.Kind == page.Switch {
 		return Element{row(0, e)}
 	}
-	return Element{e}
+	return Element{col(0, e).Fluid()}
 }
 
 func (f *Form) typed(p page.Field) ui.Element {

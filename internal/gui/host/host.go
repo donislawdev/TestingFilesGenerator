@@ -19,6 +19,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/fluidui"
 	"github.com/wailsapp/wails/v3/pkg/fluidui/window"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/chooser"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
@@ -111,7 +112,7 @@ func (h *Host) heardError(err error) {
 // under it. It is shown once: whatever breaks meanwhile waits for it.
 func (h *Host) lastWords(err error) {
 	cause, _, _ := strings.Cut(strings.TrimSpace(err.Error()), "\n")
-	cause = strings.TrimPrefix(cause, "panic error: ")
+	cause = core.ShownText(strings.TrimPrefix(cause, "panic error: "))
 	h.last.Do(func() {
 		read := make(chan struct{})
 		go func() {

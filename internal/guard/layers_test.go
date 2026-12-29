@@ -400,7 +400,7 @@ var sameLayerAllowed = map[string][]string{
 	// parts.
 	"internal/gui/kit":  {"internal/front/catalog", "internal/front/page", "internal/front/words"},
 	"internal/gui/host": {"internal/front/words", "internal/gui/chooser", "internal/gui/kit"},
-	"internal/gui/hand": {"internal/gui/kit"},
+	"internal/gui/hand": {"internal/gui/font", "internal/gui/kit"},
 	"internal/gui/screens": {"internal/front/catalog", "internal/front/command", "internal/front/jobs", "internal/front/page", "internal/front/results",
 		"internal/front/state", "internal/front/words", "internal/gui/icon", "internal/gui/kit", "internal/gui/text"},
 	"internal/gui/app": {"internal/front/state", "internal/gui/host", "internal/gui/icon", "internal/gui/kit", "internal/gui/screens", "internal/gui/text"},
