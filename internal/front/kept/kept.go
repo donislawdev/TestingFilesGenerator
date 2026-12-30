@@ -107,36 +107,31 @@ type Window struct {
 // Use is how much the program was used until its person was asked for support. Nothing is
 // counted after that.
 type Use struct {
-	// Runs are the ones that made every file, and Days on how many days they were made.
-	Runs, Days uint
+	// Days is on how many days the program did what somebody asked of it.
+	Days uint
 	// LastDay is the last of those days, such as 2026-12-29.
 	LastDay string
 	// SupportAsked says that they were asked, which happens once.
 	SupportAsked bool
 }
 
-// Somebody is asked for support when they have made this many runs on this many days, both
-// at once. One afternoon with a script makes a hundred runs, and somebody who looks in now
-// and then does not live off this program.
-const (
-	RunsBeforeAsking = 100
-	DaysBeforeAsking = 20
-)
+// DaysBeforeAsking is on how many days somebody uses the program before they are asked for
+// support. Days and not runs: one afternoon with a script makes a hundred of those.
+const DaysBeforeAsking = 14
 
-// Ran counts a run that made every file, on the day it was made. When it is time to ask for
-// support it answers on how many days the program was used, which it does once, and 0 at any
+// Worked counts a day on which the program did what somebody asked of it. When it is time to
+// ask for support it answers on how many days that was, which it does once, and 0 at any
 // other time.
-func (u *Use) Ran(day string) uint {
+func (u *Use) Worked(day string) uint {
 	if u.SupportAsked {
 		return 0
 	}
-	u.Runs++
 	// A clock that was put back goes on from there, and that day is not a new one.
 	if day > u.LastDay {
 		u.Days++
 	}
 	u.LastDay = day
-	if u.Runs < RunsBeforeAsking || u.Days < DaysBeforeAsking {
+	if u.Days < DaysBeforeAsking {
 		return 0
 	}
 	u.SupportAsked = true

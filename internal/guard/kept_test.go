@@ -204,8 +204,8 @@ func FuzzRememberedFile(f *testing.F) {
 	for _, content := range []string{
 		`{"schema":1,"favorites":["pdf"]}`, `{"schema":1}`, `{"schema":1,"favorites":[],"theme":"dark","deep":{"a":[1,2.50,null]}}`,
 		`{"schema":1,"favorites":["pdf","pdf","","a format of tomorrow"]}`, `{"schema":"1"}`, `{"schema":1e0,"favorites":null}`, "{", "",
-		`{"schema":1,"favorites":"pdf","runs":-1,"theme":7,"memory":"lots","folder":"tfg-out","window":{"width":0},"interface_size":"100"}`,
-		`{"schema":1,"runs":99,"days":19,"last_day":"2000-01-01"}`, `{"schema":1,"runs":100,"days":20,"last_day":"2026-12-28","support_asked":true}`,
+		`{"schema":1,"favorites":"pdf","days":-1,"theme":7,"memory":"lots","folder":"tfg-out","window":{"width":0},"interface_size":"100"}`,
+		`{"schema":1,"runs":99,"days":13,"last_day":"2000-01-01"}`, `{"schema":1,"days":14,"last_day":"2026-12-28","support_asked":true}`,
 	} {
 		f.Add(content, []byte{0, 1, 2, 5, 0, 3, 4, 1, 5})
 	}
@@ -219,8 +219,8 @@ func FuzzRememberedFile(f *testing.F) {
 		for _, press := range presses[:min(len(presses), 20)] {
 			at := int(press) % (len(ids) + 1)
 			if at == len(ids) {
-				used.Ran("2026-12-29")
-				r.Ran("2026-12-29", func(uint) { /* what comes of it is the business of the window */ })
+				used.Worked("2026-12-29")
+				r.Worked("2026-12-29", func(uint) { /* what comes of it is the business of the window */ })
 				continue
 			}
 			id := ids[at]
@@ -265,7 +265,7 @@ func FuzzRememberedFile(f *testing.F) {
 			t.Fatal(err)
 		}
 		for _, all := range []map[string]any{before, after} {
-			for _, ours := range []string{"favorites", "runs", "days", "last_day", "support_asked"} {
+			for _, ours := range []string{"favorites", "days", "last_day", "support_asked"} {
 				delete(all, ours)
 			}
 		}

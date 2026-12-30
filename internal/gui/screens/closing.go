@@ -13,9 +13,12 @@ type exit struct {
 	closing, leaving bool
 }
 
+// working says that files are being made or deleted, or that a tool is at work.
+func working(a *App) bool { return a.work.Now() != nil || a.tools.work.Now() != nil }
+
 // busy tells the frame of the window whether closing it now would stop something.
 func (e *exit) busy() {
-	e.app.sys.Busy(e.app.work.Now() != nil || e.app.tools.work.Now() != nil || e.app.settings.allowed.Saving())
+	e.app.sys.Busy(working(e.app) || e.app.settings.allowed.Saving())
 }
 
 // ask is what closing the window comes to while something runs. Once a person said yes
@@ -79,7 +82,7 @@ func (e *exit) leave() bool {
 		e.app.on.Tell(kit.Careful, words.PermissionNotSaved, words.PermissionKeptOpen)
 		return false
 	}
-	if !e.closing && (e.app.work.Now() != nil || e.app.tools.work.Now() != nil) {
+	if !e.closing && working(e.app) {
 		e.ask()
 		return false
 	}

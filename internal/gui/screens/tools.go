@@ -260,6 +260,7 @@ func (t *tools) ended(out *toolrun.Answer) {
 		t.see()
 		t.app.on.Say(out.Headline())
 	}
+	t.app.support.ended(toneOfAnswer(out) == kit.Fine)
 }
 
 // toneOfAnswer is how well a run of a tool ended.

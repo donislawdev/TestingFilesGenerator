@@ -488,7 +488,9 @@ var probedPart2 = map[string]string{
 
 	"TestEveryTopicFitsTheWindow": "the look itself is shown a row that is too wide and two controls in one place",
 
-	"TestSupportIsAskedForOnce": "the same window with one run and with one day less is not asked, and the first one has to be",
+	"TestSupportIsAskedForOnce": "the same window with one day less is not asked, and the first one has to be",
+
+	"TestSupportIsAskedForAfterATool": "the same window asks once a tool has found all in order",
 
 	"TestNobodyIsAskedWhenTheFileCannotSaySo": "the same window asks once the file is there again",
 
@@ -627,8 +629,6 @@ var probedPart2 = map[string]string{
 	"TestAnAnswerGivenTwiceIsWhyTheCheckFails": "the same answers given once must not fail the check, and with the note about them no reason it is red",
 
 	"TestACopiedPathLeadsToTheSameFile": "the paths have to lead to three different files, and on Linux the one above a link is red when the two dots are taken out",
-
-	"TestAToolKeepsToTheMemoryOfTheSettings": "the same photo is done where there is memory enough",
 
 	"TestWhatAFormatIsCalledFindsItFirst": "the names that several formats hold are counted and there have to be some, and with the favorites put before the closest one it is red",
 

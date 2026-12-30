@@ -25,7 +25,7 @@ func everythingKept(t *testing.T, change map[string]string) (ownfile.File, map[s
 	rows := map[string]string{
 		"favorites": `["pdf","png"]`, "theme": `"plum"`, "interface_size": "125", "text_size": "110", "collapsed_sidebar": "true",
 		"window": `{"width":1500,"height":900,"maximised":true}`, "memory": `"4gb"`, "folder": quoted(folder),
-		"runs": "7", "days": "3", "last_day": `"2026-12-01"`, "something_newer": `{"a":[1,null]}`,
+		"days": "7", "last_day": `"2026-12-01"`, "something_newer": `{"a":[1,null]}`,
 	}
 	for name, value := range change {
 		rows[name] = value
@@ -47,7 +47,7 @@ func quoted(path string) string { return `"` + strings.ReplaceAll(path, `\`, `\\
 func TestOneBadValueLosesNothingElse(t *testing.T) {
 	whole, _ := everythingKept(t, nil)
 	sound, err := kept.Read(whole)
-	if err != nil || len(sound.Unread) != 0 || !sound.Maximised || sound.MemoryLimit().Bytes() != 4<<30 || sound.Runs != 7 {
+	if err != nil || len(sound.Unread) != 0 || !sound.Maximised || sound.MemoryLimit().Bytes() != 4<<30 || sound.Days != 7 {
 		t.Fatalf("a sound file is read as %+v: %v", sound, err)
 	}
 	// usual takes out of what the sound file has the one thing that cannot be read.
@@ -85,16 +85,16 @@ func TestOneBadValueLosesNothingElse(t *testing.T) {
 				t.Errorf("%s of %s: the window has %+v, not %+v", name, bad, now, want)
 			}
 			// Another thing is changed, and the bad value is still there.
-			r.Change(func(k *kept.Kept) { k.Days = 4 })
+			r.Change(func(k *kept.Kept) { k.Days = 8 })
 			r.Finish()
-			if after, err := kept.Read(file); err != nil || !slices.Equal(after.Unread, []kept.Unread{{Name: name, Says: bad}}) || after.Days != 4 {
+			if after, err := kept.Read(file); err != nil || !slices.Equal(after.Unread, []kept.Unread{{Name: name, Says: bad}}) || after.Days != 8 {
 				t.Errorf("%s of %s: a change of something else left %+v: %v", name, bad, after, err)
 			}
 			// Chosen anew, it is gone.
 			r = remember(t, file.Path())
 			r.Change(row.again)
 			r.Finish()
-			if after, err := kept.Read(file); err != nil || len(after.Unread) != 0 || after.Runs != 7 {
+			if after, err := kept.Read(file); err != nil || len(after.Unread) != 0 || after.Days != 8 {
 				t.Errorf("%s of %s: chosen anew, the file has %+v: %v", name, bad, after, err)
 			}
 			if !strings.Contains(string(mustRead(t, file.Path())), "something_newer") {
@@ -107,7 +107,7 @@ func TestOneBadValueLosesNothingElse(t *testing.T) {
 // TestACountThatCannotBeReadIsNotBegunAnew has a file whose counts are damaged. Nobody is
 // told, because nobody chose them, and nobody is asked for support a second time.
 func TestACountThatCannotBeReadIsNotBegunAnew(t *testing.T) {
-	for name, bad := range map[string]string{"runs": "-1", "days": `"3"`, "last_day": "20261229", "support_asked": `"yes"`} {
+	for name, bad := range map[string]string{"days": `"7"`, "last_day": "20261229", "support_asked": `"yes"`} {
 		file, _ := everythingKept(t, map[string]string{name: bad})
 		// The canary: the same file with that count in order still counts.
 		sound, _ := everythingKept(t, nil)
@@ -136,7 +136,7 @@ func TestForgettingKeepsOnlyTheAnswer(t *testing.T) {
 	r.Change((*kept.Kept).Forget)
 	r.Finish()
 	now, err := kept.Read(file)
-	if want := (kept.Kept{Use: kept.Use{Runs: 7, Days: 3, LastDay: "2026-12-01", SupportAsked: true}}); err != nil || !reflect.DeepEqual(now, want) {
+	if want := (kept.Kept{Use: kept.Use{Days: 7, LastDay: "2026-12-01", SupportAsked: true}}); err != nil || !reflect.DeepEqual(now, want) {
 		t.Errorf("after everything is forgotten the file has %+v: %v", now, err)
 	}
 }

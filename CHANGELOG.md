@@ -47,9 +47,10 @@ because it turns other people's test suites red.
 - **Help inside the window.** Press F1 on any screen to read about that screen:
   first steps, what each answer means, how to use the files in your tests and
   every key. It works without the internet.
-- **One question about support.** After a lot of use, 100 runs on 20 different
-  days, the window asks once whether you want to support the program, and never
-  again. It keeps a count for that in a file on your computer and sends nothing.
+- **One question about support.** After you have used the window on 14 different
+  days, it asks once whether you want to support the program, and never again.
+  The question comes after something you asked for is done, never at the start.
+  It keeps a count for that in a file on your computer and sends nothing.
 
 ### Changed
 

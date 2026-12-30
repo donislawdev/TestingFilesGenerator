@@ -25,7 +25,6 @@ const (
 	memberCollapsed = "collapsed_sidebar"
 	memberMemory    = "memory"
 	memberFolder    = "folder"
-	memberRuns      = "runs"
 	memberDays      = "days"
 	memberLastDay   = "last_day"
 	memberAsked     = "support_asked"
@@ -61,7 +60,6 @@ var table = []member{
 	{name: memberCollapsed, of: func(k *Kept) any { return &k.Collapsed }, sound: anything},
 	{name: memberMemory, of: func(k *Kept) any { return &k.Memory }, sound: func(k *Kept) bool { _, err := core.ParseMemory(k.Memory); return err == nil }},
 	{name: memberFolder, of: func(k *Kept) any { return &k.Folder }, sound: func(k *Kept) bool { return filepath.IsAbs(k.Folder) }},
-	{name: memberRuns, of: func(k *Kept) any { return &k.Runs }, sound: anything, counted: true},
 	{name: memberDays, of: func(k *Kept) any { return &k.Days }, sound: anything, counted: true},
 	{name: memberLastDay, of: func(k *Kept) any { return &k.LastDay }, sound: anything, counted: true},
 	{name: memberAsked, of: func(k *Kept) any { return &k.SupportAsked }, sound: anything, counted: true},

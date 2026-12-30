@@ -26,6 +26,8 @@ type Keeper struct {
 	waiting []edit
 	// writing is the write that runs now, or nil while none does.
 	writing *writing
+	// counted is the last day of work this window has put in the file.
+	counted string
 }
 
 // writing is one write of changes to the file. It has ended when over is closed, and err
@@ -100,18 +102,20 @@ func (k *Keeper) Promise(do func(*Kept), saved func()) {
 	k.write()
 }
 
-// Ran counts a run that made every file, on the day it was made. ask hears when it is time
-// to ask for support, with the number of days the program was used. That is once in the
-// life of the file, and only after the file says that it happened: a program that stops
-// at this very moment asks never, and not twice.
+// Worked counts a day on which the program did what somebody asked of it. ask hears when it
+// is time to ask for support, with the number of such days. That is once in the life of the
+// file, and only after the file says that it happened: a program that stops at this very
+// moment asks never, and not twice.
 //
-// The count is in the file alone, because another window counts there as well.
-func (k *Keeper) Ran(day string, ask func(days uint)) {
-	if k.now.SupportAsked {
+// The count is in the file alone, because another window counts there as well. A day this
+// one has put there is not written again.
+func (k *Keeper) Worked(day string, ask func(days uint)) {
+	if k.now.SupportAsked || day == k.counted {
 		return
 	}
 	var days uint
-	k.waiting = append(k.waiting, edit{note: true, do: func(to *Kept) { days = to.Ran(day) }, saved: func() {
+	k.waiting = append(k.waiting, edit{note: true, do: func(to *Kept) { days = to.Worked(day) }, saved: func() {
+		k.counted = day
 		if days > 0 {
 			k.now.SupportAsked = true
 			ask(days)

@@ -146,7 +146,7 @@ func (a *App) ended(j *jobs.Job) {
 	switch out := j.Outcome.(type) {
 	case *results.Run:
 		a.found.take(out)
-		a.support.ended(out)
+		a.support.ended(out.Ending == results.Whole)
 		if a.told(j) || a.found.tells(out) {
 			a.on.Say(headline(out))
 			return
