@@ -30,6 +30,8 @@ type work struct {
 	workers int
 	threads int
 	written atomic.Int64
+	// into is where the first of them went.
+	into atomic.Pointer[string]
 	// refused is why a copy could not be written, by the place it was to go. The
 	// next photo for that place would meet the same, and is not worked on.
 	refused sync.Map
@@ -54,10 +56,10 @@ type outcome struct {
 	why           error
 }
 
-func newWork(want asked, found *find, tell tool.Progress) *work {
+func newWork(want asked, found *find, room int64, tell tool.Progress) *work {
 	w := &work{want: want, found: found, tell: tell, workers: max(min(runtime.GOMAXPROCS(0), len(found.jobs)), 1)}
 	w.threads = max(runtime.GOMAXPROCS(0)/w.workers, 1)
-	w.room = newRoom(core.Memory{}.On(core.MachineMemory).Run)
+	w.room = newRoom(room)
 	return w
 }
 
@@ -80,7 +82,7 @@ func (w *work) through(ctx context.Context) ([]outcome, error) {
 	})
 	if err != nil {
 		if n := w.written.Load(); n > 0 {
-			return nil, &StoppedError{Written: n, Err: err}
+			return nil, &StoppedError{Written: n, Into: w.madeIn(), Err: err}
 		}
 		return nil, err
 	}
@@ -103,7 +105,15 @@ func (w *work) nowhere(done []outcome) error {
 	if first == nil {
 		return nil
 	}
-	return &CannotWriteError{Written: w.written.Load(), Err: first.Err}
+	return &CannotWriteError{Written: w.written.Load(), Into: w.madeIn(), Err: first.Err}
+}
+
+// madeIn is the folder to look for the new files in, or nothing before there is one.
+func (w *work) madeIn() string {
+	if into := w.into.Load(); into != nil {
+		return *into
+	}
+	return ""
 }
 
 func (w *work) one(ctx context.Context, j job) outcome {
@@ -387,13 +397,13 @@ func (w *work) write(j job, kind picture.Kind, file []byte) (string, error) {
 	if had := filepath.Ext(j.path); endings[kind][endingOf(j.path)] {
 		ending = had
 	}
-	to := j.to
+	to, place := j.to, filepath.Dir(j.path)
 	if j.folder != nil {
 		in, err := j.folder.ready()
 		if err != nil {
 			return "", err
 		}
-		to = filepath.Join(in, j.to)
+		to, place = filepath.Join(in, j.to), in
 		if err := os.MkdirAll(filepath.Dir(to), 0o777); err != nil {
 			return "", err
 		}
@@ -410,6 +420,7 @@ func (w *work) write(j job, kind picture.Kind, file []byte) (string, error) {
 		if err != nil {
 			return "", err
 		}
+		w.into.CompareAndSwap(nil, &place)
 		w.written.Add(1)
 		return name, nil
 	}

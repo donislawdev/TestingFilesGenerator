@@ -224,6 +224,9 @@ func TestAToolOfTheWindowAnswersAsTheCommandLineDoes(t *testing.T) {
 		if code != one.ends || a.Failed != (code == cli.ExitVerify) || a.Partial != (code == cli.ExitPartial) {
 			t.Errorf("%s ends with %d and not %d, and in the window failed is %v and partial %v:\n%s", id, code, one.ends, a.Failed, a.Partial, said)
 		}
+		if wrong := outOfOrder(a, one.ends != cli.ExitOK); wrong != "" {
+			t.Errorf("%s: %s", id, wrong)
+		}
 		copied := strings.ReplaceAll(a.Text(), window, "HERE")
 		printed := strings.ReplaceAll(said, terminal, "HERE")
 		if d := box.Tool(); !d.Tabled() && len(a.Facts) > 0 {
@@ -234,9 +237,156 @@ func TestAToolOfTheWindowAnswersAsTheCommandLineDoes(t *testing.T) {
 			t.Errorf("%s: the command prints %q and Copy all leaves it out:\n%s", id, left, copied)
 		}
 	}
-	// The canary: a word that is left out is noticed, and another case is not.
+	// The canaries: a word that is left out is noticed, and another case is not. A check
+	// that fails without a reason, and one that says it last, are noticed too.
 	if left := notIn("Size of one: 3 B", "SIZE OF ONE 3 B in all"); !slices.Equal(left, []string{"in", "all"}) {
 		t.Fatalf("two words are left out, and there is said %q", left)
+	}
+	check, err := tool.Get("checksum-check")
+	if err != nil {
+		t.Fatal(err)
+	}
+	late := &toolrun.Answer{Of: check, Lists: []toolrun.List{{Name: "one"}, {Name: "other", Finding: true}}}
+	if outOfOrder(late, true) == "" || outOfOrder(&toolrun.Answer{Of: check}, true) == "" || outOfOrder(late, false) == "" {
+		t.Fatal("an answer that does not say why it failed is taken for one that does")
+	}
+}
+
+// outOfOrder is what is wrong with the reasons of an answer: one that is not all right says
+// them before anything else, and one that is has none. A tool that compares one thing with
+// another has its reason in that sentence.
+func outOfOrder(a *toolrun.Answer, fails bool) string {
+	if !slices.ContainsFunc(a.Of.Notes, func(n tool.Note) bool { return n.Finding }) {
+		return ""
+	}
+	first := len(a.Lists) > 0 && a.Lists[0].Finding
+	any := slices.ContainsFunc(a.Lists, func(l toolrun.List) bool { return l.Finding })
+	switch {
+	case fails && !first:
+		return "it fails, and the first thing it says is not why"
+	case !fails && any:
+		return "it holds something against a thing that is fine"
+	}
+	return ""
+}
+
+// TestAToolSaysWhereItsNewFilesAre runs every one that writes, and asks the answer for a
+// folder with something new in it. Photos that need no copy leave nothing to look for.
+func TestAToolSaysWhereItsNewFilesAre(t *testing.T) {
+	wrote := 0
+	for _, d := range tool.All() {
+		in := t.TempDir()
+		box := filled(d.ID, jobsOfTools[d.ID].put(t, in))
+		before := filesUnder(t, in)
+		a := answerOf(t, box)
+		if a.Err != nil {
+			t.Fatalf("%s: %v", d.ID, a.Err)
+		}
+		if a.Wrote() != (d.Effect == tool.Writes) {
+			t.Errorf("%s says %v about new files, and its folder is %q", d.ID, a.Wrote(), a.Folder)
+		}
+		if !a.Wrote() {
+			continue
+		}
+		wrote++
+		if fresh := newUnder(a.Folder, before, filesUnder(t, in)); len(fresh) == 0 {
+			t.Errorf("%s says its new files are in %s, and there is none", d.ID, a.Folder)
+		}
+	}
+	if wrote < 3 {
+		t.Fatalf("only %d tools wrote something", wrote)
+	}
+	box := filled("photo-fit", jobsOfTools["photo-fit"].put(t, t.TempDir()))
+	box.Put("limit", "900 MB")
+	if a := answerOf(t, box); a.Err != nil || a.Wrote() || a.Table.Len() > 0 {
+		t.Errorf("photos that are small enough come to %d rows in %q (%v)", a.Table.Len(), a.Folder, a.Err)
+	}
+	// The canary: a folder with old files only is noticed.
+	if fresh := newUnder(filepath.Join("here", "a"), []string{filepath.Join("here", "a", "old")}, []string{filepath.Join("here", "a", "old"), filepath.Join("here", "b", "new")}); len(fresh) > 0 {
+		t.Fatalf("the new file is in another folder, and there is said %q", fresh)
+	}
+}
+
+// newUnder is the files under a folder that were not there before.
+func newUnder(folder string, before, after []string) []string {
+	return slices.DeleteFunc(slices.Clone(after), func(path string) bool {
+		return slices.Contains(before, path) || !strings.HasPrefix(path, folder+string(filepath.Separator))
+	})
+}
+
+// TestAStoppedToolSaysWhereItsFilesAre stops the shrinking of photos once there is a new
+// one. What is finished stays, so the person has to be told where.
+func TestAStoppedToolSaysWhereItsFilesAre(t *testing.T) {
+	in := t.TempDir()
+	box := filled("photo-fit", jobsOfTools["photo-fit"].put(t, in))
+	one := filesUnder(t, in)[0]
+	for i := range 200 {
+		data, err := os.ReadFile(one)
+		if err != nil {
+			t.Fatal(err)
+		}
+		writeOrFail(t, filepath.Join(in, fmt.Sprintf("more %03d%s", i, filepath.Ext(one))), data)
+	}
+	ctx, stop := context.WithCancel(t.Context())
+	defer stop()
+	a, ok := toolrun.Make(box.Tool(), box.Request())(ctx, func(p jobs.Progress) {
+		if p.Read > p.ToRead/20 && p.ToRead > 0 {
+			stop()
+		}
+	}).(*toolrun.Answer)
+	if !ok || !a.Stopped || a.Folder == "" {
+		t.Fatalf("a run that was stopped came to %+v", a)
+	}
+	if left, err := os.ReadDir(a.Folder); err != nil || len(left) == 0 {
+		t.Fatalf("the files that were finished are said to be in %s, and there is %v (%v)", a.Folder, left, err)
+	}
+}
+
+// TestACopiedPathLeadsThere copies the name of a file with a space that is not the usual
+// one, as macOS puts into the names of pictures of the screen. The screen spells it out. An
+// end of a line would start a command in a terminal, so that is spelled out on both.
+func TestACopiedPathLeadsThere(t *testing.T) {
+	odd := string(rune(0x202F))
+	in := filepath.Join(t.TempDir(), "at 9"+odd+"PM")
+	if err := os.Mkdir(in, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	a := answerOf(t, filled("checksum-write", jobsOfTools["checksum-write"].put(t, in)))
+	at := slices.IndexFunc(a.Facts, func(f toolrun.Fact) bool { return strings.Contains(f.Value, "SUMS") })
+	if a.Err != nil || at < 0 {
+		t.Fatalf("the answer has no path: %+v", a)
+	}
+	if f := a.Facts[at]; !strings.Contains(f.Copied, odd) || strings.Contains(f.Value, odd) || !strings.Contains(a.Text(), f.Copied) {
+		t.Errorf("the screen says %q and the clipboard gets %q", f.Value, f.Copied)
+	}
+	if _, err := os.Stat(a.Facts[at].Copied); err != nil {
+		t.Errorf("the path that was copied leads nowhere: %v", err)
+	}
+	hostile := tool.Descriptor{ID: "planted", Effect: tool.Reads, Notes: []tool.Note{{ID: "n", Says: "Names:"}},
+		Run: func(context.Context, tool.Request, tool.Progress) (tool.Result, error) {
+			return tool.Result{Notes: []tool.Noted{{ID: "n", Items: []string{"=one", "two" + string(rune(10)) + "three"}}}}, nil
+		}}
+	planted, _ := toolrun.Make(hostile, tool.Request{})(t.Context(), func(jobs.Progress) {}).(*toolrun.Answer)
+	lines := strings.Split(planted.Text(), string(rune(10)))
+	if len(lines) != 3 || slices.ContainsFunc(lines, func(l string) bool { return strings.HasPrefix(l, "=") || l == "three" }) {
+		t.Errorf("names somebody else chose reach the clipboard as %q", lines)
+	}
+}
+
+// TestAGroupOfRowsHasAnEdge reads where the groups of identical files begin.
+func TestAGroupOfRowsHasAnEdge(t *testing.T) {
+	in := t.TempDir()
+	boxes := jobsOfTools["duplicates"].put(t, in)
+	writeInto(t, in, "b/only here.txt", "nothing like it")
+	table := answerOf(t, filled("duplicates", boxes)).Table
+	if table.Begins(0) || table.Begins(1) || !table.Begins(2) || table.Begins(3) {
+		t.Error("the second pair of files is not told from the first one")
+	}
+	photos := answerOf(t, filled("photo-fit", jobsOfTools["photo-fit"].put(t, t.TempDir()))).Table
+	for i := range photos.Len() {
+		if photos.Begins(i) {
+			t.Errorf("row %d of a table without groups begins one", i)
+		}
 	}
 }
 

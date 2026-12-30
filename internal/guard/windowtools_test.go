@@ -9,6 +9,7 @@ import (
 	"testing/synctest"
 	"time"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
@@ -103,6 +104,48 @@ func TestAToolIsUsedInTheWindow(t *testing.T) {
 	w.sees(words.OlderAnswer, true)
 }
 
+// TestARefusalTakesThePlaceOfAnAnswer asks for the command of a form that is wrong while
+// the answer to the one before stands on the screen.
+func TestARefusalTakesThePlaceOfAnAnswer(t *testing.T) {
+	w := newVisit(t, t.TempDir(), size{1360, 860, 1})
+	d := w.opensTool("photo-fit")
+	w.fills(d, jobsOfTools["photo-fit"].put(t, t.TempDir()))
+	w.answers()
+	w.does(w.Press(words.BackToForm))
+	limit := kit.ControlOf("limit")
+	w.does(w.Type(limit, "abc"))
+	w.does(w.Press(words.SeeAnswer))
+	w.sees(words.OlderAnswer, true)
+	w.hits("Ctrl+Shift+C")
+	w.sees(words.ShowIt, true)
+	if at, err := w.Find(limit); err != nil || !at.Wrong || w.Focused() != at.ID {
+		t.Fatalf("the box is %+v (%v), and the keyboard is at %q", at, err, w.Focused())
+	}
+}
+
+// TestAnAnswerWritesNothingTwice presses the key that starts a tool under the answer of one
+// that writes. There is no button for it there, and a second set of files would come.
+func TestAnAnswerWritesNothingTwice(t *testing.T) {
+	in := t.TempDir()
+	w := newVisit(t, t.TempDir(), size{1360, 860, 1})
+	d := w.opensTool("photo-fit")
+	w.fills(d, jobsOfTools["photo-fit"].put(t, in))
+	w.answers()
+	once := len(filesUnder(t, in))
+	w.hits("Ctrl+Enter")
+	w.idle()
+	w.sees(words.BackToForm, true)
+	if now := len(filesUnder(t, in)); now != once {
+		t.Errorf("the key writes %d files more", now-once)
+	}
+	w.does(w.Press(words.BackToForm))
+	time.Sleep(aDoubleTap)
+	w.answers()
+	if now := len(filesUnder(t, in)); now == once {
+		t.Error("the button writes nothing either, so the key proves nothing")
+	}
+}
+
 // TestARowOfAnAnswerOpens presses a row of a table. Everything about it stands beside the
 // table then, and closing that brings back what holds for all of them.
 func TestARowOfAnAnswerOpens(t *testing.T) {
@@ -150,6 +193,50 @@ func TestARefusedToolLeadsToTheBox(t *testing.T) {
 	time.Sleep(aDoubleTap)
 	w.answers()
 	w.sees(abcSHA256, true)
+}
+
+// TestAToolKeepsToTheMemoryOfTheSettings shrinks a photo with less memory allowed than the
+// photo needs, and with the usual amount. Beside a run of files a tool takes half.
+func TestAToolKeepsToTheMemoryOfTheSettings(t *testing.T) {
+	photo := filepath.Join(photosIn(t), "IMG_1.jpg")
+	for limit, refused := range map[string]bool{"100kb": true, "4gb": false} {
+		file, _ := everythingKept(t, map[string]string{"memory": quoted(limit)})
+		w := visitWith(t, t.TempDir(), file, settingsWindow)
+		d := w.opensTool("photo-fit")
+		w.fills(d, map[string]string{"photos": photo, "limit": "9 KB"})
+		w.does(w.Press("make"))
+		w.sees(words.ShowIt, refused)
+		w.sees(words.BackToForm, !refused)
+	}
+	four, err := core.ParseMemory("4gb")
+	if err != nil {
+		t.Fatal(err)
+	}
+	alone, beside := tool.Request{Memory: four}, tool.Request{Memory: four, Shared: true}
+	if alone.Room() != 4<<30 || beside.Room() != 2<<30 || (tool.Request{Memory: core.MemoryOff(), Shared: true}).Room() != 0 {
+		t.Errorf("four gigabytes come to %d alone and to %d beside a run of files", alone.Room(), beside.Room())
+	}
+}
+
+// TestARefusalGoesWithItsCause starts a tool on a file it cannot use. Once another is
+// chosen, nothing says any more that it cannot start.
+func TestARefusalGoesWithItsCause(t *testing.T) {
+	in := t.TempDir()
+	good := jobsOfTools["photo-fit"].put(t, in)["photos"]
+	bad := filepath.Join(t.TempDir(), "no photo.jpg")
+	writeOrFail(t, bad, []byte("this is no photo"))
+	w := newVisit(t, t.TempDir(), size{1360, 860, 1})
+	w.opensTool("photo-fit")
+	box := kit.ControlOf("photos")
+	w.does(w.Type(box, bad))
+	w.does(w.Press("make"))
+	w.sees(words.ShowIt, true)
+	if at, err := w.Find(box); err != nil || !at.Wrong {
+		t.Fatalf("the box with the file is %+v (%v)", at, err)
+	}
+	w.does(w.Type(box, good))
+	w.sees(words.ShowIt, false)
+	w.sees(words.ToolReady, true)
 }
 
 // aLongFile is one that takes a tool a while, and takes no room on a disk that leaves out

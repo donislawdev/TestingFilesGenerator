@@ -1,6 +1,7 @@
 package screens
 
 import (
+	"cmp"
 	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
@@ -50,22 +51,33 @@ func (b *toolBar) element() kit.Element {
 	case t.shows && t.answer() != nil:
 		return b.answered(t.answer())
 	case t.wrong.Any():
-		return b.problem(d)
+		return b.problem(d, last)
 	case missing:
 		return kit.Bar(kit.Told(words.ChooseToStart(empty), kit.Hint(effectOf(d))), b.act(d).Off(true))
 	case last != nil && last.Err != nil && last.AnswersTo(t.box.Request()):
 		// It was stopped, or it was refused while somebody was elsewhere.
-		return kit.Bar(toneOfAnswer(last).Picture(), kit.Told(last.Headline(), kit.Hint(effectOf(d))), b.act(d))
+		parts := []kit.Element{toneOfAnswer(last).Picture(), kit.Told(last.Headline(), kit.Hint(effectOf(d)))}
+		return kit.Bar(append(append(parts, b.made(last)...), b.act(d))...)
 	}
 	return b.ready(d)
 }
 
 // effectOf is what a run does to the disk.
 func effectOf(d tool.Descriptor) string {
-	if d.Effect == tool.Writes {
-		return words.WritesNew
+	return cmp.Or(d.Into, words.OnlyReads)
+}
+
+// made leads to the files that a run finished before it ended, or is nothing.
+func (b *toolBar) made(last *toolrun.Answer) []kit.Element {
+	if last == nil || last.Err == nil || last.Folder == "" {
+		return nil
 	}
-	return words.OnlyReads
+	return []kit.Element{b.folder(last, kit.Usually)}
+}
+
+func (b *toolBar) folder(a *toolrun.Answer, rank kit.Rank) kit.Element {
+	return b.button(kit.Press{Word: words.OpenFolder, Icon: "folder-open", Rank: rank, Tip: core.Shown(a.Folder),
+		Do: b.later(func() { b.t.app.sys.Show(a.Folder, false) })})
 }
 
 // act is the button that starts the tool.
@@ -87,14 +99,15 @@ func (b *toolBar) ready(d tool.Descriptor) kit.Element {
 }
 
 // problem says why the tool cannot start, and leads to the box.
-func (b *toolBar) problem(d tool.Descriptor) kit.Element {
+func (b *toolBar) problem(d tool.Descriptor, last *toolrun.Answer) kit.Element {
 	what, under := words.ToolCannot, kit.Hint(b.t.wrong.Says())
 	if at := b.t.wrong.First(); at != "" {
 		what = words.NeedsChange(text.SettingLabel(at))
 		under = kit.Row(kit.GapS, b.button(kit.Press{Word: words.ShowIt, Rank: kit.Inline, Tip: words.TipShowIt, Do: b.t.lead}))
 	}
 	// What no box stands for may be right by the next try, such as a disk that was full.
-	return kit.Bar(kit.Bad.Picture(), kit.Told(what, under), b.act(d).Off(b.t.wrong.First() != ""))
+	parts := append([]kit.Element{kit.Bad.Picture(), kit.Told(what, under)}, b.made(last)...)
+	return kit.Bar(append(parts, b.act(d).Off(b.t.wrong.First() != ""))...)
 }
 
 // ---- while a tool runs
@@ -139,26 +152,22 @@ func (b *toolBar) moved(j *jobs.Job) {
 
 // answered is under an answer: what became of the disk, and what to do with what was found.
 func (b *toolBar) answered(a *toolrun.Answer) kit.Element {
-	sys := b.t.app.sys
-	under, first, second := kit.Hint(words.NothingChanged), kit.Main, kit.Usually
-	if a.Of.Effect == tool.Writes && a.Folder != "" {
-		under, first, second = kit.Path(words.NewFilesIn(core.Shown(a.Folder)), core.Shown(a.Folder)), kit.Usually, kit.Main
+	all := func(rank kit.Rank) kit.Element {
+		return b.button(kit.Press{Word: words.CopyAll, Icon: "content-copy", Rank: rank, Tip: words.TipCopyAll, Do: b.later(func() { b.copyAll(a) })})
 	}
 	// What it came to stands over the answer, so it is not said here again.
-	parts := []kit.Element{kit.Told(words.ToolFinished, under)}
-	open := func() kit.Element {
-		return b.button(kit.Press{Word: words.OpenFolder, Icon: "folder-open", Rank: second, Tip: core.Shown(a.Folder), Do: b.later(func() { sys.Show(a.Folder, false) })})
-	}
-	all := b.button(kit.Press{Word: words.CopyAll, Icon: "content-copy", Rank: first, Tip: words.TipCopyAll, Do: b.later(func() { b.copyAll(a) })})
 	switch {
+	case a.Wrote():
+		where := core.Shown(a.Folder)
+		return kit.Bar(kit.Told(words.FilesReady, kit.Path(words.NewFilesIn(where), where)), all(kit.Usually), b.folder(a, kit.Main))
+	case a.Of.Effect == tool.Writes && a.Partial:
+		return kit.Bar(kit.Told(words.NoFilesMade, kit.Hint(words.NothingChanged)), all(kit.Main))
+	case a.Of.Effect == tool.Writes:
+		return kit.Bar(kit.Told(words.NoFiles, kit.Hint(words.NothingChanged)), all(kit.Main))
 	case a.Folder == "":
-		parts = append(parts, all)
-	case second == kit.Main:
-		parts = append(parts, all, open())
-	default:
-		parts = append(parts, open(), all)
+		return kit.Bar(kit.Told(words.AnswerReady, kit.Hint(words.NothingChanged)), all(kit.Main))
 	}
-	return kit.Bar(parts...)
+	return kit.Bar(kit.Told(words.AnswerReady, kit.Hint(words.NothingChanged)), b.folder(a, kit.Usually), all(kit.Main))
 }
 
 // later leaves out a press that belongs to the one that started the tool. A quick tool is

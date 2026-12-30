@@ -141,7 +141,7 @@ func working() []Part {
 		{Title: "Use one", Steps: []string{
 			"Open " + words.PlaceTools + " and pick one. The column beside it says what it shows you.",
 			"Choose the file or the folder, or paste its path. A box for several paths takes one on each line.",
-			"Press the button at the bottom. The answer takes the place of the settings, and " + words.BackToForm + " leads back to them.",
+			"Press the button at the bottom. The answer takes the place of the form, and " + words.BackToForm + " leads back to it.",
 		}},
 		{Title: "While it works", Says: []string{
 			"A tool runs beside everything else, so you can create files meanwhile. One tool works at a time.",

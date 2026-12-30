@@ -248,11 +248,24 @@ func Items(name string, kind ItemsKind, most int, rows []Item, pick func(int)) E
 	list := painted(name, len(rows), kind.height(), func(i int) string { return rows[i].spoken() },
 		func(r *ui.Renderer, i int, b ui.Rect, s ui.VirtualRowState) { rows[i].draw(r, b, s, kind) }, pick)
 	if most > 0 {
-		return Element{list.Height(ui.Px(float64(min(len(rows), most)) * kind.height())).NoShrink()}
+		return upTo(most, list, len(rows), kind.height())
 	}
 	// The lane of its scroll bar stands in the edge of the card, so the rows end
 	// where the rest of the card does.
 	return Element{list.Height(ui.Px(float64(len(rows))*kind.height())).MinHeight(ui.Px(kind.height())).Margin(0, -lane, 0, 0)}
+}
+
+// upTo is a list that shows so many rows and scrolls when it has more.
+func upTo(most int, list ui.Element, count int, height float64) Element {
+	return Element{list.Height(ui.Px(float64(min(count, most)) * height)).NoShrink()}
+}
+
+// Lines is a list of single lines, such as paths. It asks for the ones in view, so a list
+// of a million is there as soon as a short one. What at answers from may not change.
+func Lines(name string, most, count int, at func(int) string) Element {
+	return upTo(most, painted(name, count, size.file, at, func(r *ui.Renderer, i int, b ui.Rect, _ ui.VirtualRowState) {
+		Item{Title: at(i)}.drawFile(r, b)
+	}, nil), count, size.file)
 }
 
 // spoken is what a screen reader says for a row.
@@ -358,6 +371,9 @@ type TableRow struct {
 	Mark   Mark
 	MarkIn int
 	Chosen bool
+	// Begins draws a line over the row: something new begins there, in a table where
+	// several rows belong together.
+	Begins bool
 }
 
 const (
@@ -452,6 +468,9 @@ func (t TableRow) draw(r *ui.Renderer, b ui.Rect, s ui.VirtualRowState, columns 
 			under = th.accentWash
 		}
 		r.Fill(b, th.control, under)
+	}
+	if t.Begins {
+		r.Fill(ui.Rect{X: b.X, Y: b.Y, W: b.W, H: 1}, 0, th.edge())
 	}
 	if s.Focused {
 		r.Border(b, th.control, th.ring(), th.accent)

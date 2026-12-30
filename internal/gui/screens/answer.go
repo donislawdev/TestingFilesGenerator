@@ -1,6 +1,7 @@
 package screens
 
 import (
+	"cmp"
 	"path/filepath"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
@@ -8,6 +9,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
+	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
 )
 
 const (
@@ -44,20 +46,26 @@ func (v *answer) begin() {
 	for _, name := range []string{listAnswer, scrollAnswer, scrollSummary} {
 		kit.ToTop(name)
 	}
+	for i := range v.t.answer().Lists {
+		kit.ToTop(listOf(i))
+	}
 }
 
+// listOf is the name of a long list, by its place among the lists of an answer.
+func listOf(at int) string { return listAnswer + words.Grouped(int64(at)) }
+
 func (v *answer) element(a *toolrun.Answer) kit.Element {
-	buttons := []kit.Element{kit.Button(kit.Press{Word: words.BackToForm, Icon: "arrow-back", Do: v.t.back})}
+	buttons := append(v.another(), kit.Button(kit.Press{Word: words.BackToForm, Icon: "arrow-back", Do: v.t.back}))
 	tabled := a.Table.Len() > 0
 	if tabled && v.closed {
 		buttons = append([]kit.Element{kit.Button(kit.Press{Word: words.SummaryTitle, Icon: "info", Tip: words.TipSummary, Do: v.summary})}, buttons...)
 	}
-	about := a.About()
-	if folder := a.Table.Folder; folder != "" {
+	about, in := a.About(), core.Shown(a.Table.Folder)
+	if in != "" {
 		// The rows are written from there, so that is what has to be known.
-		about = text.ToolRowsIn(core.Shown(folder))
+		about = text.ToolRowsIn(in)
 	}
-	head := kit.Subject(kit.Spot(v.t.icon()), a.Of.Title, about, buttons...)
+	head := kit.Subject(kit.Spot(v.t.icon()), a.Of.Title, kit.Path(about, cmp.Or(in, about)), buttons...)
 	var parts []kit.Element
 	if a.Says != "" || a.Partial {
 		parts = append(parts, kit.Notice(toneOfAnswer(a), a.Headline(), ""))
@@ -75,6 +83,21 @@ func (v *answer) element(a *toolrun.Answer) kit.Element {
 		body = append(body, v.side.Narrow())
 	}
 	return kit.Workbench(kit.AboveBar(append(parts, kit.BesideList(body...))...), v.t.bar.slot.Element())
+}
+
+// another is the button beside an answer that leads straight to the next thing to do the
+// same with, for a tool that works on one. The rest of the form stays as it is, and it is
+// seen before the tool starts, because a checksum to compare with belongs to one file.
+func (v *answer) another() []kit.Element {
+	d := v.t.box.Tool()
+	if len(d.Inputs) == 0 || d.Inputs[0].Many || d.Inputs[0].Kind == tool.FileOrFolder {
+		return nil
+	}
+	first, word, icon := d.Inputs[0], words.AnotherFile, "document"
+	if first.Kind == tool.Folder {
+		word, icon = words.AnotherFolder, "folder"
+	}
+	return []kit.Element{kit.Button(kit.Press{Word: word, Icon: icon, Tip: words.TipAnother, Do: func() { v.t.ask(first.Name, first.Kind == tool.Folder) }})}
 }
 
 // ---- the table
@@ -96,7 +119,7 @@ func (v *answer) table() kit.Element {
 	}
 	return kit.Table(listAnswer, heads, a.Table.Len(), func(i int) kit.TableRow {
 		cells := a.Table.Row(i)
-		return kit.TableRow{Sheet: sheetNamed(cells[0]), Cells: cells, MarkIn: noRow, Chosen: i == v.picked}
+		return kit.TableRow{Sheet: sheetNamed(cells[0]), Cells: cells, MarkIn: noRow, Chosen: i == v.picked, Begins: a.Table.Begins(i)}
 	}, v.pick)
 }
 
@@ -165,7 +188,7 @@ func (v *answer) row(cells []toolrun.Cell) []kit.Element {
 // ---- what the tool noted
 
 func (v *answer) cards(a *toolrun.Answer) []kit.Element {
-	var out []kit.Element
+	var why, out []kit.Element
 	if len(a.Facts) > 0 {
 		out = append(out, kit.Card(v.facts(a)...))
 	}
@@ -173,9 +196,13 @@ func (v *answer) cards(a *toolrun.Answer) []kit.Element {
 		out = append(out, kit.Hint(r))
 	}
 	for i, l := range a.Lists {
+		if l.Finding {
+			why = append(why, kit.Card(v.list(i, l)...))
+			continue
+		}
 		out = append(out, kit.Card(v.list(i, l)...))
 	}
-	return out
+	return append(why, out...)
 }
 
 // facts are the things with their values beside them, or under them where there is little
@@ -199,21 +226,26 @@ func (v *answer) fact(f toolrun.Fact) kit.Element {
 // copies is the button that takes a value to the clipboard, for a value somebody may need
 // elsewhere.
 func (v *answer) copies(f toolrun.Fact) []kit.Element {
-	if !f.Copied {
+	if f.Copied == "" {
 		return nil
 	}
-	return []kit.Element{kit.PictureButton("content-copy", kit.Press{Name: "copy " + f.Name, Word: words.Copy, Tip: words.CopyOf(f.Name), Do: func() { v.copy(f.Value) }})}
+	return []kit.Element{kit.PictureButton("content-copy", kit.Press{Name: "copy " + f.Name, Word: words.Copy, Tip: words.CopyOf(f.Name), Do: func() { v.copy(f.Copied) }})}
 }
 
 // list is several things under their name. at tells it from the other lists of the answer.
 func (v *answer) list(at int, l toolrun.List) []kit.Element {
-	name := kit.Title(words.CountOf(l.Name, l.Len()))
-	if l.Len() > inWords {
-		rows := make([]kit.Item, l.Len())
-		for i := range rows {
-			rows[i] = kit.Item{Title: l.At(i)}
-		}
-		return []kit.Element{name, kit.Items(listAnswer+words.Grouped(int64(at)), kit.Files, inWords, rows, nil)}
+	name := kit.Title(l.Name)
+	if l.Len() > 0 {
+		name = kit.Title(words.CountOf(l.Name, l.Len()))
+	}
+	if l.Finding {
+		name = kit.Row(kit.GapM, kit.Bad.Picture(), name.Share()).Wide()
+	}
+	switch {
+	case l.Len() == 0:
+		return []kit.Element{name}
+	case l.Len() > inWords:
+		return []kit.Element{name, kit.Lines(listOf(at), inWords, l.Len(), l.At)}
 	}
 	says := make([]string, l.Len())
 	for i := range says {

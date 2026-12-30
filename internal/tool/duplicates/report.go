@@ -73,7 +73,7 @@ func resultOf(l *look, groups []group) tool.Result {
 		out.Rows = append(out.Rows, l.rowsOf(g)...)
 	}
 	out.Data = data
-	out.Notes = notesOf(l.left, data.ToFreeBytes, folders)
+	out.Notes = notesOf(l.left, data.ToFreeBytes, len(groups), folders)
 	out.Partial = len(l.left.unreadable) > 0
 	if len(groups) == 0 {
 		out.Concluded = l.left.nothingFound()
@@ -145,15 +145,16 @@ func (l *look) placeOf(g group, at int32) string {
 
 func isSlash(b byte) bool { return b == '/' || b == filepath.Separator }
 
-func notesOf(left leftOut, free int64, folders int) []tool.Noted {
+func notesOf(left leftOut, free int64, groups, folders int) []tool.Noted {
 	notes := []tool.Noted{{ID: noteLooked, Items: []string{strconv.Itoa(left.looked)}}}
-	if free > 0 {
-		notes = append(notes, tool.Noted{ID: noteFree, Items: []string{tool.Size(free)}})
-	}
 	count := func(id string, n int) {
 		if n > 0 {
 			notes = append(notes, tool.Noted{ID: id, Items: []string{strconv.Itoa(n)}})
 		}
+	}
+	count(noteGroups, groups)
+	if free > 0 {
+		notes = append(notes, tool.Noted{ID: noteFree, Items: []string{tool.Size(free)}})
 	}
 	count(noteFolders, folders)
 	count(noteTied, left.tied)

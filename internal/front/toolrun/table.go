@@ -22,6 +22,8 @@ type Table struct {
 
 	of   tool.Descriptor
 	rows [][]string
+	// groups says that some rows go on with what the row above them began.
+	groups bool
 }
 
 // Column is one column: its heading, and whether it holds sizes or paths.
@@ -42,22 +44,37 @@ func tableOf(d tool.Descriptor, rows [][]string) Table {
 		t.Columns = slices.Insert(slices.Delete(t.Columns, first, first+1), 0, file)
 	}
 	t.Folder = t.shared()
+	t.groups = slices.ContainsFunc(rows, goesOn)
 	return t
 }
+
+// goesOn says that a row belongs to the one above it.
+func goesOn(row []string) bool { return len(row) > 0 && row[0] == "" }
+
+// Begins says that something new begins at a row, in a table whose rows belong together.
+func (t Table) Begins(i int) bool { return t.groups && i > 0 && !goesOn(t.rows[i]) }
 
 // Len is how many rows there are.
 func (t Table) Len() int { return len(t.rows) }
 
 // Row is the cells of one, short enough for a column.
 func (t Table) Row(i int) []string {
+	out := t.whole(i)
+	for n, c := range t.Columns {
+		if c.Path && t.Folder != "" {
+			out[n] = strings.TrimPrefix(out[n], withSlash(t.Folder))
+		}
+		out[n] = core.Shown(out[n])
+	}
+	return out
+}
+
+// whole is the cells of a row as they are, in the order of the columns.
+func (t Table) whole(i int) []string {
 	cells := t.of.Cells(t.rows[i], text.HumanBytes)
 	out := make([]string, len(t.Columns))
 	for n, c := range t.Columns {
-		cell := cells[c.at]
-		if c.Path && t.Folder != "" {
-			cell = strings.TrimPrefix(cell, withSlash(t.Folder))
-		}
-		out[n] = core.Shown(cell)
+		out[n] = cells[c.at]
 	}
 	return out
 }
@@ -98,10 +115,12 @@ func (t Table) lines() []string {
 		heads[i] = c.Title
 	}
 	lines = append(lines, strings.Join(heads, "\t"))
-	in := t
-	in.Folder = ""
 	for i := range t.rows {
-		lines = append(lines, strings.Join(in.Row(i), "\t"))
+		cells := t.whole(i)
+		for n := range cells {
+			cells[n] = pasted(cells[n])
+		}
+		lines = append(lines, strings.Join(cells, "\t"))
 	}
 	return lines
 }

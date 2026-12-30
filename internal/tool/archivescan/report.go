@@ -77,7 +77,7 @@ func (s *scan) safe() bool {
 		return false
 	}
 	for _, d := range declared {
-		if !d.harmless && len(s.found.own[d.ID])+s.found.more[d.ID] > 0 {
+		if d.Finding && len(s.found.own[d.ID])+s.found.more[d.ID] > 0 {
 			return false
 		}
 	}

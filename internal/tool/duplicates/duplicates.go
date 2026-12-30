@@ -40,6 +40,7 @@ const (
 // The notes, in the order a run says them.
 const (
 	noteLooked     = "looked"
+	noteGroups     = "groups"
 	noteFree       = "free"
 	noteFolders    = "folders"
 	noteTwice      = "twice"
@@ -65,7 +66,8 @@ const (
 // noted is what a run says beside its table.
 var noted = []tool.Note{
 	{ID: noteLooked, Says: "Files looked at:"},
-	{ID: noteFree, Says: "The copies take this much, counting one of each as the one you keep:", Bytes: true},
+	{ID: noteGroups, Says: "Groups of identical files:"},
+	{ID: noteFree, Says: "Space you get back if you keep one of each group:", Bytes: true},
 	{ID: noteFolders, Says: "Whole folders with exactly the same files in them, each shown as one row with a slash at the end:"},
 	{ID: noteTied, Says: "Copies that have another name on the disk, so removing one frees nothing and it is not counted above:"},
 	{ID: noteTwice, Says: "Given twice or lying inside another folder given, so looked through once:"},
@@ -76,7 +78,7 @@ var noted = []tool.Note{
 	{ID: noteLinks, Says: "Left out, because they are links or not files, and none is followed:"},
 	{ID: noteNames, Says: "Left out, because they are another name of a file already counted and take no space of their own:"},
 	{ID: noteCloud, Says: "Left out, because they are only in the cloud and reading one would download it:"},
-	{ID: noteUnreadable, Says: "Not read, so a copy among them would be missed:"},
+	{ID: noteUnreadable, Says: "Not read, so a copy among them would be missed:", Finding: true},
 }
 
 func init() {
@@ -113,8 +115,8 @@ func init() {
 			},
 		},
 		Columns: []tool.Column{
-			{ID: "each", Says: "Size of one", Bytes: true},
-			{ID: "copies", Says: "Copies"},
+			{ID: "each", Says: "Size", Bytes: true},
+			{ID: "copies", Says: "How many"},
 			{ID: "to_free", Says: "To free", Bytes: true},
 			{ID: "changed", Says: "Changed"},
 			{ID: "where", Says: "Where", Path: true},

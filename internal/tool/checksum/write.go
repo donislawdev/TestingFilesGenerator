@@ -41,6 +41,7 @@ func init() {
 	tool.Register(tool.Descriptor{
 		ID:       WriteID,
 		Effect:   tool.Writes,
+		Into:     "Adds one file to the folder you choose. Nothing else there changes.",
 		Title:    "Save checksums",
 		Action:   "Save the checksums",
 		Question: "How will I know later that none of these files changed?",
@@ -146,7 +147,9 @@ func runWrite(ctx context.Context, in tool.Request, progress tool.Progress) (too
 		}
 		return tool.Result{}, err
 	}
-	return writeResult(named, shown, algorithm, plan), nil
+	out := writeResult(named, shown, algorithm, plan)
+	out.Folder = named
+	return out, nil
 }
 
 // followed is a folder with the links on the way to it followed, or as it was

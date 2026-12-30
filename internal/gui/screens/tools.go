@@ -97,7 +97,7 @@ func (t *tools) screen() kit.Element {
 		return t.view.element(a)
 	}
 	d := t.box.Tool()
-	parts := append([]kit.Element{kit.Subject(kit.Spot(t.icon()), d.Title, d.Question)}, t.form.Cards(t.box.Form(t.wrong))...)
+	parts := append([]kit.Element{kit.Subject(kit.Spot(t.icon()), d.Title, kit.Hint(d.Question))}, t.form.Cards(t.box.Form(t.wrong))...)
 	body := []kit.Element{t.left.Narrow()}
 	about := []kit.Element{kit.Title(words.DoesTitle), kit.Hint(words.ToolSays(d.ID, d.Detail)), kit.Line(), kit.Title(words.ShowsTitle), kit.Bullets(shown(d))}
 	if t.app.on.Room() >= kit.Usual {
@@ -121,7 +121,12 @@ func shown(d tool.Descriptor) []string {
 
 func (t *tools) put(at, value string) {
 	t.box.Put(at, value)
-	t.wrong = t.wrong.Without(at)
+	t.changed(at)
+}
+
+// changed hears that a box holds something else now.
+func (t *tools) changed(at string) {
+	t.wrong = t.wrong.Without(at).OfBoxes()
 	t.show()
 }
 
@@ -133,19 +138,18 @@ func (t *tools) ask(at string, folder bool) {
 			return
 		}
 		t.box.Take(at, path)
-		t.wrong = t.wrong.Without(at)
-		t.show()
+		t.changed(at)
 	}
 	if folder {
-		t.app.sys.AskFolder(words.ChooseFolder, words.UseFolder, t.from(at), take)
+		t.app.sys.AskFolder(words.ChooseFolder, words.UseFolder, opensAt(t, at), take)
 		return
 	}
-	t.app.sys.AskFile(words.ChooseFile, words.UseFile, t.from(at), take)
+	t.app.sys.AskFile(words.ChooseFile, words.UseFile, opensAt(t, at), take)
 }
 
-// from is where the chooser opens: at what the box holds, or where the files of the last run
+// opensAt is where the chooser opens: at what the box holds, or where the files of the last run
 // are, or where files go.
-func (t *tools) from(at string) string {
+func opensAt(t *tools, at string) string {
 	held, made := "", ""
 	if given := t.box.Paths(at); len(given) > 0 {
 		held = given[len(given)-1]
@@ -160,7 +164,10 @@ func (t *tools) show() {
 	if t.app.at != words.PlaceTools {
 		return
 	}
-	if t.shows || !t.form.Show(t.box.Form(t.wrong)) {
+	// The form is not on the screen while an answer stands in its place.
+	answered := t.shows
+	t.shows = false
+	if answered || !t.form.Show(t.box.Form(t.wrong)) {
 		t.app.again()
 		return
 	}
@@ -175,6 +182,9 @@ func (t *tools) back() {
 
 // see shows the answer of the chosen tool, from its top.
 func (t *tools) see() {
+	if t.answer() == nil {
+		return
+	}
 	t.shows = true
 	t.view.begin()
 	t.app.again()
@@ -193,7 +203,7 @@ func (t *tools) refused(asked tool.Request) bool {
 }
 
 func (t *tools) refuse(err error) {
-	t.wrong, t.shows = t.box.Place(err), false
+	t.wrong = t.box.Place(err)
 	t.show()
 	t.lead()
 }
@@ -205,11 +215,14 @@ func (t *tools) lead() {
 }
 
 func (t *tools) start() {
-	asked := t.box.Request()
-	if t.bar.twice() || t.work.Now() != nil || t.refused(asked) {
+	asked, d := t.box.Request(), t.box.Tool()
+	// Under an answer there is no button that starts the tool, and the key for it would
+	// write the same files a second time.
+	written := t.shows && t.answer() != nil && d.Effect == tool.Writes
+	if t.bar.twice() || t.work.Now() != nil || written || t.refused(asked) {
 		return
 	}
-	d := t.box.Tool()
+	asked.Memory, asked.Shared = t.app.keep.Now().MemoryLimit(), t.app.work.Now() != nil
 	// The answer before this one is let go of first: two long ones would stand in memory
 	// beside each other.
 	delete(t.last, d.ID)

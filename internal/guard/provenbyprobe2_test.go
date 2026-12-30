@@ -605,4 +605,22 @@ var probedPart2 = map[string]string{
 	"TestAToolWorksBesideTheRest": "a stopped tool may have no answer, and the same one that ends has to have one",
 
 	"TestEveryToolFitsTheWindow": "the canary of the look: a row too wide for its window and two controls in one place",
+
+	"TestTheUsualJobsTakeFewPresses": "a job with one press more has to be counted with it",
+
+	"TestAToolSaysWhereItsNewFilesAre": "a new file in another folder has to be noticed",
+
+	"TestAStoppedToolSaysWhereItsFilesAre": "the folder that is named has to hold a new file",
+
+	"TestACopiedPathLeadsThere": "the screen has to spell the space out that the clipboard keeps",
+
+	"TestAGroupOfRowsHasAnEdge": "a table without groups may not have one",
+
+	"TestARefusalTakesThePlaceOfAnAnswer": "the answer has to be on the screen before the refusal",
+
+	"TestAnAnswerWritesNothingTwice": "the button has to write what the key does not",
+
+	"TestARefusalGoesWithItsCause": "the refusal has to be there before another file is chosen",
+
+	"TestAToolKeepsToTheMemoryOfTheSettings": "the same photo is done where there is memory enough",
 }

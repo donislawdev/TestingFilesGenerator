@@ -175,8 +175,14 @@ func rowPieces() []piece {
 		{name: "File", says: "One file that will be made.", states: []shown{few(atRest, Files, Item{Sheet: pdf, Title: someFile, End: "1 MB"}),
 			few("Long file", Files, Item{Sheet: pdf, Title: tooLong, End: "1023 MB"}), few("No picture", Files, Item{Title: "and 996 more like this"})}},
 		{name: "Kinds of files", says: "One colour for each kind, the same everywhere.", states: sheets},
+		{name: "Lines", says: "A long list of paths or names, which scrolls after a few.", states: []shown{{"Rows", pieceLines()}}},
 		{name: "Table", says: "Files with what is known about each.", wide: true, states: []shown{{"Rows", pieceTable()}}},
 	}
+}
+
+func pieceLines() Element {
+	lines := []string{someFile, "photo-1.jpg", tooLong, "the last one"}
+	return Element{Lines("piece lines", len(lines)-1, len(lines), func(i int) string { return lines[i] }).e.Width(ui.Px(size.set))}
 }
 
 func pieceTable() Element {
@@ -184,7 +190,7 @@ func pieceTable() Element {
 	rows := []TableRow{
 		{Sheet: SheetOf(catalog.Of("pdf")), Cells: []string{someFile, "1 048 576", "", "A correct PDF"}, Mark: Mark{"Accept", Fine}},
 		{Sheet: SheetOf(catalog.Of("jpg")), Cells: []string{"photo-1.jpg", "2 048", "", tooLong}, Mark: Mark{"Reject", Bad}, Chosen: true},
-		{Sheet: SheetOf(catalog.Of("csv")), Cells: []string{tooLong, "0", "", "The rules of the application decide"}, Mark: Mark{"Your rules decide", Careful}},
+		{Sheet: SheetOf(catalog.Of("csv")), Cells: []string{tooLong, "0", "", "The rules of the application decide"}, Mark: Mark{"Your rules decide", Careful}, Begins: true},
 	}
 	for i := range rows {
 		rows[i].MarkIn = 2
@@ -222,8 +228,8 @@ func blockPieces() []piece {
 		{name: "Nothing to show", says: "Why a place is empty, and what to do.", wide: true, states: []shown{{"No files",
 			Element{Nothing("history", "No files yet", "The files you create show up here.", Button(Press{Word: "Choose a format", Rank: Main})).e.Height(ui.Px(300))}}}},
 		{name: "What a form is about", says: "Its picture, its name and what can be done with it.", wide: true, states: []shown{{"With buttons",
-			Subject(SheetOf(catalog.Of("pdf")).Picture(true), "PDF", "PDF document", Button(Press{Word: "Change format"}), PictureButton("delete", Press{Word: "Remove", Tip: "Remove"}))},
-			{"No file", Subject(Spot("formats/upload"), "Upload validation", tooLong+" "+tooLong)}}},
+			Subject(SheetOf(catalog.Of("pdf")).Picture(true), "PDF", Hint("PDF document"), Button(Press{Word: "Change format"}), PictureButton("delete", Press{Word: "Remove", Tip: "Remove"}))},
+			{"No file", Subject(Spot("formats/upload"), "Upload validation", Hint(tooLong+" "+tooLong))}}},
 	}
 }
 

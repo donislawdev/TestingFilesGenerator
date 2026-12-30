@@ -37,6 +37,7 @@ func init() {
 	tool.Register(tool.Descriptor{
 		ID:       RequestsID,
 		Effect:   tool.Writes,
+		Into:     "The requests go into the folder you choose, or beside the manifest when you choose none.",
 		Title:    "Send files to an API",
 		Action:   "Write the requests",
 		Question: "How do I send all of these files to my API?",

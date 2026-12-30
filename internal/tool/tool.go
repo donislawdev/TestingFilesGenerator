@@ -132,6 +132,11 @@ type Note struct {
 	// Bytes is a note about sizes. Its items are written with Size, and shown
 	// as sizes the way the cells of a column of them are (Column.Bytes).
 	Bytes bool
+	// Finding is what a check holds against the thing it looked at, or a part of
+	// the work that could not be done, as opposed to what is said in passing. A
+	// run that fails or is partial says at least one, where the tool has any, so
+	// a surface can put the reasons before the rest.
+	Finding bool
 }
 
 // Conclusion is one answer a tool may come to about what it read - "safe to
@@ -172,11 +177,29 @@ type Noted struct {
 type Request struct {
 	Inputs map[string]string
 	Values map[string]string
+	// Memory is how much the run may hold at once, and Shared says that
+	// something else of this program works beside it, which takes half of that.
+	Memory core.Memory
+	Shared bool
 }
+
+// Room is how many bytes a run may hold at once. Nought is no limit.
+func (in Request) Room() int64 {
+	room := in.Memory.On(core.MachineMemory).Run
+	if in.Shared {
+		return room / 2
+	}
+	return room
+}
+
+// Unfinished is the error of a run that had made something before it ended, and
+// MadeIn the folder where that is.
+type Unfinished interface{ MadeIn() string }
 
 // Result is what a run of a tool hands back.
 type Result struct {
-	// Rows are the table a person reads, one entry per declared column.
+	// Rows are the table a person reads, one entry per declared column. A row
+	// whose first cell is empty goes on with what the row above it began.
 	// Values in it are data - digests, names, numbers - and are shown as they
 	// are in every language, except a size (Column.Bytes).
 	Rows [][]string
@@ -191,8 +214,9 @@ type Result struct {
 	// Data is the same answer typed, for --json. A script reading a digest
 	// asks for checksums.sha256 rather than for the second cell of a row.
 	Data any
-	// Folder is where the run put what it made, when that is not the folder
-	// it worked in - what Open folder in the window leads to.
+	// Folder is where the run put what it made. A tool that writes names it
+	// when it wrote something and leaves it empty when it did not, which is how
+	// a surface tells the two apart.
 	Folder string
 	// Partial is a run that did some of what it was asked and not all - a
 	// photo of a hundred that could not be read. What it did stands, the notes
@@ -235,6 +259,9 @@ type Descriptor struct {
 	// and not to write (internal/mcp), so a tool that writes and forgot to say
 	// so would write for an assistant nobody allowed to.
 	Effect Effect
+	// Into is where a tool that writes puts its new files, in a sentence for
+	// somebody who is about to start it. A tool that only reads has none.
+	Into string
 	// Title is what the tool is called where a person picks one from a list, and
 	// Action what the button that starts it says.
 	Title, Action string
@@ -297,8 +324,6 @@ func unusable(d Descriptor) string {
 		return "is an operation of tfg tool and cannot name a tool"
 	case d.Run == nil:
 		return "has nothing to run"
-	case d.Effect != Reads && d.Effect != Writes:
-		return "does not say whether it only reads or also writes"
 	case d.Title == "" || d.Action == "":
 		return "has no title or no word for the button that starts it"
 	case d.Question == "" || d.Detail == "":
@@ -307,6 +332,9 @@ func unusable(d Descriptor) string {
 		return "does not say what a run of it shows"
 	case len(d.Columns) == 0 && len(d.Notes) == 0:
 		return "declares neither columns nor notes, so a result would have nothing to say"
+	}
+	if problem := unusableEffect(d); problem != "" {
+		return problem
 	}
 	if problem := unusableInput(d.Inputs); problem != "" {
 		return problem
@@ -321,6 +349,17 @@ func unusable(d Descriptor) string {
 		return problem
 	}
 	return clashingName(d)
+}
+
+// unusableEffect is what is wrong with what a tool says about the disk, or nothing.
+func unusableEffect(d Descriptor) string {
+	switch {
+	case d.Effect != Reads && d.Effect != Writes:
+		return "does not say whether it only reads or also writes"
+	case (d.Effect == Writes) != (d.Into != ""):
+		return "writes without saying where its files go, or says so and writes none"
+	}
+	return ""
 }
 
 // unusableInput is an input no path would ever reach, or nothing.
@@ -380,6 +419,17 @@ func (d Descriptor) NoteSays(id string) string {
 		}
 	}
 	return ""
+}
+
+// Finding says whether a note of this tool is something a check holds against what
+// it looked at.
+func (d Descriptor) Finding(id string) bool {
+	for _, n := range d.Notes {
+		if n.ID == id {
+			return n.Finding
+		}
+	}
+	return false
 }
 
 // clashingName is a name declared twice across inputs and settings, which would
@@ -451,7 +501,8 @@ func (d Descriptor) Start(ctx context.Context, in Request, progress Progress) (R
 		// Nobody is shown the progress, and a tool reports it all the same.
 		progress = func(int64, int64) {}
 	}
-	result, err := d.Run(ctx, Request{Inputs: in.Inputs, Values: values}, progress)
+	in.Values = values
+	result, err := d.Run(ctx, in, progress)
 	if err != nil {
 		return result, err
 	}
