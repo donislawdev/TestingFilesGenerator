@@ -810,8 +810,8 @@
   },
   "HintMemorySize": {
     "description": "The line under a field name, saying what the field does.",
-    "hash": "sha256-e11ecda0afb5",
-    "other": "8gb"
+    "hash": "sha256-64b29b62d14d",
+    "other": "8 GB"
   },
   "HintNameTemplate": {
     "description": "The line under a field name, saying what the field does.",
@@ -1339,13 +1339,13 @@
   },
   "SizeFromContents": {
     "description": "Shown in the window.",
-    "hash": "sha256-fc3aa1e2b2c3",
-    "other": "decided by the files inside, known after Preview"
+    "hash": "sha256-e0659bcdef2b",
+    "other": "decided by the files inside"
   },
   "SizeSmallest": {
     "description": "Shown in the window.",
-    "hash": "sha256-e41e71c6f74a",
-    "other": "includes pictures at their smallest size, known after Preview"
+    "hash": "sha256-353f279b411f",
+    "other": "includes pictures at their smallest size"
   },
   "SizeWayBoundary": {
     "description": "Shown in the window.",
@@ -1366,11 +1366,6 @@
     "description": "Shown in the window.",
     "hash": "sha256-b2443d1a486e",
     "other": "Smallest"
-  },
-  "SmallestCaption": {
-    "description": "Shown in the window.",
-    "hash": "sha256-e2fe0be2508c",
-    "other": "Known after Preview, from the width and height in the format's settings."
   },
   "SmallestNeedsTheSides": {
     "description": "Shown in the window.",

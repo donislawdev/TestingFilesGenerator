@@ -31,7 +31,7 @@ func OfSet(doc recipe.Document, set state.Settled) (commandline.Command, error) 
 		return nil, engine.NoOutDir()
 	}
 	doc.OutDir = Absolute(set.Options.OutDir)
-	if doc.Extends != "" && len(doc.Targets) == 0 && doc.Manifest == "" {
+	if doc.PresetAlone() {
 		return ofPreset(doc, set.Options), nil
 	}
 	src, err := recipe.Compose(doc)

@@ -26,6 +26,8 @@ type settings struct {
 	// field.
 	allowed *preferences.Permissions
 	folders *kit.Slot
+	// noted is what the window remembers, with what it could not read of that.
+	noted *kit.Slot
 	// assistant is the one whose setup a person wants, and copying says that it is being
 	// put together.
 	assistant string
@@ -37,7 +39,7 @@ const scrollSettings = "settings"
 func newSettings(a *App) *settings {
 	s := &settings{app: a, assistant: preferences.Setups()[0].Value}
 	s.allowed = preferences.NewPermissions(s.store, a.on.Post, s.permitted)
-	s.folders = a.on.Slot(s.permissions)
+	s.folders, s.noted = a.on.Slot(s.permissions), a.on.Slot(s.remembered)
 	s.form = kit.NewForm(a.on, s.put, func(string) { /* no row can be added here */ })
 	s.form.Under(preferences.CardAssistants, func() kit.Element { return s.folders.Element() })
 	return s
@@ -61,14 +63,14 @@ func (s *settings) cards() []page.Card {
 
 func (s *settings) screen() kit.Element {
 	cards := s.form.Cards(s.cards())
-	size, memory, assistants := cards[0], cards[1], cards[2]
+	size, memory, assistants, noted := cards[0], cards[1], cards[2], s.noted.Element()
 	theme := kit.Card(kit.Title(words.ThemeTitle), kit.Looks(s.looks(), func(id string) { s.app.sys.Choose(kept.InTheme(id)) }))
-	blocks := []kit.Element{theme, size, memory, assistants, s.remembered()}
+	blocks := []kit.Element{theme, size, memory, assistants, noted}
 	switch s.app.on.Room() {
 	case kit.Usual:
-		blocks = []kit.Element{theme, kit.Beside(kit.GapL, size.Share(), memory.Share()).Wide(), assistants, s.remembered()}
+		blocks = []kit.Element{theme, kit.Beside(kit.GapL, size.Share(), memory.Share()).Wide(), assistants, noted}
 	case kit.Large:
-		blocks = []kit.Element{kit.Columns(2.0/3, kit.Column(kit.GapL, theme, assistants), kit.Column(kit.GapL, size, memory, s.remembered()))}
+		blocks = []kit.Element{kit.Columns(2.0/3, kit.Column(kit.GapL, theme, assistants), kit.Column(kit.GapL, size, memory, noted))}
 	case kit.Tight, kit.Small:
 	}
 	return kit.Screen(kit.Heading(words.PlaceSettings, words.SettingsBody), kit.Scroll(scrollSettings, kit.Column(kit.GapL, blocks...)))
@@ -107,6 +109,8 @@ func (s *settings) put(at, value string) {
 		limit := s.memory.Limit()
 		s.app.keep.Change(func(k *kept.Kept) { k.Limit(limit) })
 		s.app.limited()
+		// A memory nobody could read is named there until one is chosen.
+		s.noted.Fill()
 	}
 	s.show()
 }
@@ -133,7 +137,9 @@ func (s *settings) permitted() {
 	if s.app.exit.leave() {
 		return
 	}
-	unheard := s.allowed.Unheard()
+	// A window that waits for its work to stop says it when it is about to go. Said now, it
+	// would close over the words.
+	unheard := !s.app.exit.closing && s.allowed.Unheard()
 	if s.app.at == words.PlaceSettings {
 		s.show()
 		s.folders.Fill()

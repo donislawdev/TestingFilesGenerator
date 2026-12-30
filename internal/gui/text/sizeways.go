@@ -72,12 +72,3 @@ func SmallestNeedsTheSides() string {
 // DetailSizeWays is the explanation of a switch offering these ways, from the
 // sentences of the ways it offers.
 func DetailSizeWays(sentences []string) string { return strings.Join(sentences, " ") }
-
-// SmallestCaption stands under a size box holding smallest, where the count of
-// bytes stands under a number. There is no number to count until the run has
-// planned each picture, so it says when there will be one and what it comes
-// from - the width and height, which sit folded away in the format's
-// settings, and a picture without them is refused.
-func SmallestCaption() string {
-	return say("SmallestCaption", "Known after Preview, from the width and height in the format's settings.")
-}

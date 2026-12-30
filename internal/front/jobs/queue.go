@@ -227,6 +227,9 @@ func (q *Queue) Stop(j *Job) {
 	q.changed(j)
 }
 
+// Open takes work again after a Close that came to nothing, because the surface stayed.
+func (q *Queue) Open() { q.shut = false }
+
 // Close stops everything and takes no more work. The function it hands back
 // waits until no file is being written, and it is called off the thread of the
 // surface, so a window goes on drawing while a disk is slow.

@@ -68,6 +68,14 @@ type Document struct {
 	Targets []TargetDraft
 }
 
+// PresetAlone says that the document is a preset with what was set in it and nothing a
+// command can only take from a recipe. The command line makes it with --preset, and
+// records the preset's own recipe. Anything else is made from a file, and that file is
+// what gets recorded.
+func (d Document) PresetAlone() bool {
+	return d.Extends != "" && len(d.Targets) == 0 && d.Manifest == ""
+}
+
 // TargetDraft is one entry of the targets list, as typed.
 type TargetDraft struct {
 	ID     string

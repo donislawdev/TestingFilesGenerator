@@ -5,12 +5,15 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/assistants"
+	"github.com/donislawdev/TestingFilesGenerator/internal/commandline"
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/kept"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/preferences"
@@ -178,8 +181,8 @@ func TestAnUnreadableSettingIsNamedAndStays(t *testing.T) {
 	w.sees(words.SettingsUnread, true)
 	w.does(w.Press("look-dark"))
 	w.sees(words.SettingsUnread, true)
+	// Gone at once: nothing else on the screen is touched in between.
 	w.does(w.Press(text.MemoryWayOff()))
-	w.does(w.Press("look-plum"))
 	w.sees(words.SettingsUnread, false)
 	w.app.Finish(nil)
 	if now, err := kept.Read(file); err != nil || now.Memory != "off" || len(now.Unread) != 0 {
@@ -190,14 +193,25 @@ func TestAnUnreadableSettingIsNamedAndStays(t *testing.T) {
 // TestTheMemoryLimitWorksFromTheNextRun gives runs far too little memory, sees one refused,
 // and sees the same one begin once the choice is Automatic again.
 func TestTheMemoryLimitWorksFromTheNextRun(t *testing.T) {
-	folder := t.TempDir()
-	w := inSettings(t, folder, newFile(t), size{1360, 1300, 1})
+	folder, file := t.TempDir(), newFile(t)
+	w := inSettings(t, folder, file, size{1360, 1300, 1})
+	inTheFile := func(what string, holds func(core.Memory) bool) {
+		w.waits(what, func() bool {
+			now, err := kept.Read(file)
+			return err == nil && holds(now.MemoryLimit())
+		})
+	}
 	w.does(w.Press(text.MemoryWayCustom()))
 	box := kit.ControlOf(preferences.KeyMemorySize)
+	w.does(w.Type(box, "3 GB"))
+	inTheFile("3 GB in the file", func(m core.Memory) bool { return m.Bytes() == 3<<30 })
 	w.does(w.Type(box, "lots"))
 	if now, err := w.Find(box); err != nil || !now.Wrong {
 		t.Errorf("a size nobody can read is taken: %+v, %v", now, err)
 	}
+	// The card says that runs use Automatic without a size, so that is what they use.
+	w.sees(words.MemoryOwnSays, true)
+	inTheFile("Automatic in the file", core.Memory.IsAuto)
 	w.does(w.Type(box, "1 KB"))
 	w.does(w.Press(words.PlaceCreate))
 	w.picks(catalog.Of("avif"))
@@ -271,21 +285,57 @@ func TestPermissionsAreWhatTheFileSays(t *testing.T) {
 	}
 }
 
-// TestTheSetupOfAnAssistantCanBeCopied presses the button for the first assistant. On a
-// computer without tfg there is nothing to connect, and a person is told so.
+// TestTheSetupOfAnAssistantCanBeCopied presses the button for the first assistant on a
+// computer that has tfg. On one without it there is nothing to connect, and a person is
+// told so.
 func TestTheSetupOfAnAssistantCanBeCopied(t *testing.T) {
+	has := t.TempDir()
+	program := filepath.Join(has, commandline.Name)
+	if runtime.GOOS == "windows" {
+		program += ".exe"
+	}
+	writeOrFail(t, program, []byte("only its place is asked for"))
+	if err := os.Chmod(program, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", has)
 	w := inSettings(t, t.TempDir(), newFile(t), settingsWindow)
 	w.does(w.Press(kit.ControlOf(preferences.KeyRead)))
 	w.waits("setup", func() bool { return w.Sees(words.SetUpTitle) })
 	w.does(w.Press(text.ButtonCopySetup()))
 	setup, found := preferences.Setup(preferences.Setups()[0].Value)
 	if !found {
-		w.waits("word about tfg", func() bool { return w.heard(text.AssistantWithoutTfg()) == 1 })
-		return
+		t.Fatalf("tfg is in %s, and is not found there", has)
 	}
 	w.waits("copy", func() bool { return len(w.desk.copied) > 0 })
 	if !slices.Equal(w.desk.copied, []string{setup}) || !strings.Contains(setup, assistants.Command) {
 		t.Errorf("%v was copied, not %q", w.desk.copied, setup)
+	}
+	t.Setenv("PATH", t.TempDir())
+	w.does(w.Press(text.ButtonCopySetup()))
+	w.waits("word about tfg", func() bool { return w.heard(text.AssistantWithoutTfg()) == 1 })
+	if len(w.desk.copied) != 1 {
+		t.Errorf("without tfg there is still copied %q", w.desk.copied)
+	}
+}
+
+// inTheWayOfPermissions keeps a permission from being saved: a folder that is not empty
+// stands where the file should be.
+func (w *visit) inTheWayOfPermissions() {
+	w.t.Helper()
+	path := w.app.Assistants.Path()
+	if err := os.Mkdir(path, 0o700); err != nil {
+		w.t.Fatal(err)
+	}
+	writeOrFail(w.t, filepath.Join(path, "somebody's"), nil)
+}
+
+// staysToSayIt waits for the window that was asked to close to say why it did not.
+func (w *visit) staysToSayIt() {
+	w.t.Helper()
+	w.waits("word about the permission", func() bool { return w.heard(words.PermissionKeptOpen) == 1 })
+	if w.desk.closed {
+		w.t.Error("the window closed although the permission was not saved")
 	}
 }
 
@@ -310,17 +360,42 @@ func TestClosingWaitsForAPermission(t *testing.T) {
 		t.Errorf("the window is closed and the file says %+v: %v", set, err)
 	}
 
+	// The file is held until the window was asked to close. Refused before that, the
+	// permission would be told of on the screen, and the window would rightly go.
 	w = inSettings(t, t.TempDir(), newFile(t), settingsWindow)
-	inTheWayOfIt := filepath.Join(t.TempDir(), "a file")
-	writeOrFail(t, inTheWayOfIt, []byte("where the folder of the permissions should be"))
-	store := assistants.At(filepath.Join(inTheWayOfIt, "assistants.json"))
-	w.app.Assistants = &store
+	letGo = keepsWaiting(t, ownfile.At(w.app.Assistants.Path()))
 	w.does(w.Press(kit.ControlOf(preferences.KeyRead)))
 	w.app.AskToClose()
-	w.waits("word about the permission", func() bool { return w.heard(words.PermissionKeptOpen) == 1 })
-	if w.desk.closed {
-		t.Error("the window closed although the permission was not saved")
-	}
+	w.inTheWayOfPermissions()
+	letGo()
+	w.staysToSayIt()
 	w.app.AskToClose()
+	w.waits("closed window", func() bool { return w.desk.closed })
+}
+
+// TestStoppingARunIsNoAnswerAboutAPermission says yes to stopping the run while a
+// permission is on its way to the disk, which then cannot be saved. The window stays to say
+// so, and makes files again as if nobody had closed it.
+func TestStoppingARunIsNoAnswerAboutAPermission(t *testing.T) {
+	w := inSettings(t, t.TempDir(), newFile(t), settingsWindow)
+	w.does(w.Press(words.PlaceCreate))
+	w.makesForLong(1, 0)
+	w.does(w.Press(words.PlaceSettings))
+	letGo := keepsWaiting(t, ownfile.At(w.app.Assistants.Path()))
+	w.does(w.Press(kit.ControlOf(preferences.KeyRead)))
+	w.app.AskToClose()
+	w.sees(words.CloseAsk, true)
+	w.does(w.Press(words.CloseYes))
+	w.inTheWayOfPermissions()
+	letGo()
+	w.staysToSayIt()
+
+	w.does(w.Press(words.PlaceCreate))
+	time.Sleep(700 * time.Millisecond) // Two presses closer together are one.
+	w.does(w.Press("make"))
+	w.sees("Creating file ", true)
+	w.app.AskToClose()
+	w.sees(words.CloseAsk, true)
+	w.does(w.Press(words.CloseYes))
 	w.waits("closed window", func() bool { return w.desk.closed })
 }

@@ -61,19 +61,22 @@ const (
 // the browser when a person asks for it.
 const Website = "https://testingfilesgenerator.donislawdev.com"
 
+// guide is the page about this window.
+const guide = Website + "/docs/desktop-app/"
+
 // Notices is the page with every licence in full.
 const Notices = legal.Repository + "/blob/main/THIRD-PARTY-NOTICES.md"
 
 // Topics is all of them. keys are the keys this face of the program listens to.
 func Topics(keys []Meaning) []Topic {
 	return []Topic{
-		{ID: First, Name: "First steps", Note: "From a format to a test", Page: Website + "/docs/desktop-app/", Parts: firstSteps()},
+		{ID: First, Name: "First steps", Note: "From a format to a test", Page: guide, Parts: firstSteps()},
 		{ID: Create, Name: "Creating files", Note: "Sizes, damage, sets", Page: Website + "/docs/format-settings/", Parts: creating()},
 		{ID: Presets, Name: words.PlacePresets, Note: "Sets that are ready", Page: Website + "/presets/", Parts: readymade()},
 		{ID: Results, Name: words.PlaceResults, Note: "What each answer means", Page: Website + "/docs/manifest/", Parts: reading()},
 		{ID: Tests, Name: "Files in your tests", Note: "Commands, pytest, npm", Page: Website + "/docs/test-frameworks/", Parts: testing()},
-		{ID: Settings, Name: words.PlaceSettings, Note: "Look, memory, assistants", Page: Website + "/docs/desktop-app/", Parts: settling()},
-		{ID: Keyboard, Name: "Keyboard", Note: "What each key does", Page: Website + "/docs/desktop-app/", Parts: []Part{{Title: "Keys that work everywhere", Keys: keys}, moving()}},
+		{ID: Settings, Name: words.PlaceSettings, Note: "Look, memory, assistants", Page: guide, Parts: settling()},
+		{ID: Keyboard, Name: "Keyboard", Note: "What each key does", Page: guide, Parts: []Part{{Title: "Keys that work everywhere", Keys: keys}, moving()}},
 		{ID: About, Name: "This program", Note: "Version and licence", Page: Website + "/docs/", Parts: about()},
 		{ID: Licences, Name: "Work of others", Note: "Libraries, fonts, icons", Page: Notices},
 	}

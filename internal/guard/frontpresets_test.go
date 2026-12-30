@@ -102,7 +102,7 @@ func TestEveryPresetIsOnTheShelfWithAllItsSettings(t *testing.T) {
 var otherSettings = map[string][2]string{
 	"empty-and-minimal": {"formats", "txt,png"}, "filename-handling": {"format", "csv"}, "pdf-intake": {"pages", "2"},
 	"picture-sizes": {"groups", "screens"}, "server-limits": {"stack", "php"}, "size-boundaries": {"limit", "3mb"},
-	"tabular-import": {"rows", "20"}, "text-encoding": {"sample", ""}, "upload-validation": {"bulk", "3"},
+	"tabular-import": {"rows", "20"}, "text-encoding": {"sample", "8kb"}, "upload-validation": {"bulk", "3"},
 }
 
 // TestAPresetOfTheWindowIsTheOneOfTheCommandLine compares what a screen makes of a preset
@@ -117,6 +117,7 @@ func TestAPresetOfTheWindowIsTheOneOfTheCommandLine(t *testing.T) {
 			continue
 		}
 		set.Choose(id)
+		var alone []engine.Target
 		for _, given := range []preset.Args{{}, {one[0]: one[1]}} {
 			for name, value := range given {
 				set.Put(recipe.KeyWith+"."+name, value)
@@ -141,6 +142,10 @@ func TestAPresetOfTheWindowIsTheOneOfTheCommandLine(t *testing.T) {
 			if !reflect.DeepEqual(settled.Targets, fromrecipe.Targets(rec)) {
 				t.Errorf("%s with %v asks for other files", id, given)
 			}
+			if reflect.DeepEqual(settled.Targets, alone) {
+				t.Errorf("%s asks for the same files with %v and without it, so this compares nothing", id, given)
+			}
+			alone = settled.Targets
 			if !reflect.DeepEqual(settled.Options.Preset, fromrecipe.Preset(expanded)) || settled.Options.RecipeHash != hash {
 				t.Errorf("%s with %v is recorded as %+v and not as %+v", id, given, settled.Options.Preset, fromrecipe.Preset(expanded))
 			}
@@ -203,6 +208,32 @@ func TestAPresetMakesTheSameFilesOnBothSurfaces(t *testing.T) {
 	a, b := presetOf(t, window), presetOf(t, terminal)
 	if !reflect.DeepEqual(a.Run.Preset, b.Run.Preset) || a.Run.Preset == nil {
 		t.Errorf("the manifests say %+v and %+v of the preset", a.Run.Preset, b.Run.Preset)
+	}
+}
+
+// TestAManifestNamesTheRecipeOfItsCommand gives the manifest of a preset another name, which
+// only a recipe can hold. The command then saves one, and the manifest names that file.
+func TestAManifestNamesTheRecipeOfItsCommand(t *testing.T) {
+	set := state.NewReadymade(t.TempDir())
+	set.Choose("size-boundaries")
+	for name, saves := range map[string]bool{"": false, "list.json": true} {
+		set.Put(recipe.KeyOutputManifest, name)
+		work, _ := set.Settling(maker)
+		settled, err := work()
+		if err != nil {
+			t.Fatal(err)
+		}
+		c, err := command.OfSet(set.Document(), settled)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ready, err := command.Write(c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if named := strings.Contains(ready.Text, commandline.RecipeFile(settled.Options.RecipeHash)); named != saves {
+			t.Errorf("with a manifest called %q the command names the recipe %s: %v\n%s", name, settled.Options.RecipeHash, named, ready.Text)
+		}
 	}
 }
 

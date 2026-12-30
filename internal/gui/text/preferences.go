@@ -26,7 +26,7 @@ func SectionLanguage() string { return say("SectionLanguage", "Language") }
 func SectionMemory() string   { return say("SectionMemory", "Memory") }
 func FieldMemoryWay() string  { return say("FieldMemoryWay", "Memory for a run") }
 func FieldMemorySize() string { return say("FieldMemorySize", "Memory size") }
-func HintMemorySize() string  { return say("HintMemorySize", "8gb") }
+func HintMemorySize() string  { return say("HintMemorySize", "8 GB") }
 func MemoryWayAuto() string   { return say("MemoryWayAuto", "Automatic") }
 func MemoryWayCustom() string { return say("MemoryWayCustom", "Custom") }
 func MemoryWayOff() string    { return say("MemoryWayOff", "No limit") }

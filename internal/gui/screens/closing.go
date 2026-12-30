@@ -53,14 +53,17 @@ func (e *exit) close() {
 
 // leave closes the window that was asked to, once no permission is being written, and says
 // whether it did. A permission that could not be saved keeps it open once, because
-// somebody who took one away has to know that it is still given.
+// somebody who took one away has to know that it is still given. A yes to stopping the
+// work was no answer to that, so the window goes on as if nobody had closed it.
 func (e *exit) leave() bool {
 	allowed := e.app.settings.allowed
 	if !e.leaving || allowed.Saving() {
 		return false
 	}
 	e.leaving = false
-	if allowed.Unheard() && !e.closing {
+	if allowed.Unheard() {
+		e.closing = false
+		e.app.work.Open()
 		e.app.Go(words.PlaceSettings)
 		e.app.on.Tell(kit.Careful, words.PermissionNotSaved, words.PermissionKeptOpen)
 		return false

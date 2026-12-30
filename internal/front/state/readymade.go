@@ -137,8 +137,12 @@ func settleReadymade(doc recipe.Document, held whole, by Maker) (Settled, error)
 	if err != nil {
 		return Settled{}, err
 	}
-	// The recipe of the preset itself, so the manifest is the one its command writes.
-	hash, err := recipe.Hash(read.Expansion.Source)
+	// The recipe the command of this screen makes the files from, so both write one manifest.
+	from := src
+	if doc.PresetAlone() {
+		from = read.Expansion.Source
+	}
+	hash, err := recipe.Hash(from)
 	if err != nil {
 		return Settled{}, err
 	}
