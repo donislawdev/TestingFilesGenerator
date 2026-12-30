@@ -375,7 +375,7 @@ func TestClosingWaitsForAPermission(t *testing.T) {
 
 // TestStoppingARunIsNoAnswerAboutAPermission says yes to stopping the run while a
 // permission is on its way to the disk, which then cannot be saved. The window stays to say
-// so, and makes files again as if nobody had closed it.
+// so, and tools answer and files are made again as if nobody had closed it.
 func TestStoppingARunIsNoAnswerAboutAPermission(t *testing.T) {
 	w := inSettings(t, t.TempDir(), newFile(t), settingsWindow)
 	w.does(w.Press(words.PlaceCreate))
@@ -390,8 +390,11 @@ func TestStoppingARunIsNoAnswerAboutAPermission(t *testing.T) {
 	letGo()
 	w.staysToSayIt()
 
+	d := w.opensTool("checksum")
+	w.fills(d, map[string]string{"file": aFileOf(t, "abc")})
+	w.answers()
+	w.sees(abcSHA256, true)
 	w.does(w.Press(words.PlaceCreate))
-	time.Sleep(700 * time.Millisecond) // Two presses closer together are one.
 	w.does(w.Press("make"))
 	w.sees("Creating file ", true)
 	w.app.AskToClose()

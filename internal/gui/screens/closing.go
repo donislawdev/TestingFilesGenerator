@@ -73,6 +73,7 @@ func (e *exit) leave() bool {
 	if allowed.Unheard() {
 		e.closing = false
 		e.app.work.Open()
+		e.app.tools.work.Open()
 		e.app.Go(words.PlaceSettings)
 		e.app.on.Tell(kit.Careful, words.PermissionNotSaved, words.PermissionKeptOpen)
 		return false
