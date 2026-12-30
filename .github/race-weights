@@ -49,6 +49,9 @@
 # main after #323 measured them on an Intel Xeon 8370C, whose times stand above
 # without scaling.
 #
+# TestNoTranslationNamesAListValueTheListCallsOtherwise came on 2026-12-30: 63.7 s
+# in a run whose listed tests took 1.40 of their weights, so 45.5.
+#
 # A test that is not here and takes 60 s or more fails its part with the line
 # to add. A test that is here and no longer exists fails every part.
 unlisted 0.58
@@ -91,6 +94,7 @@ unlisted 0.58
 55.3 TestAFilmOfANamedSizeKeepsEveryPictureInsideItsReserve
 52.2 TestThePicturesPlannedAtOnceHoldNoMoreThanTheMemorySettingLeaves
 52.0 TestEveryLanguageDescribesEverythingTheProgramCanProduce
+45.5 TestNoTranslationNamesAListValueTheListCallsOtherwise
 42.6 TestTheMinimumStandsWhateverTheSeedIsUnderEveryDeclaredChoice
 38.6 TestAContainerStopsBetweenTheFilesItPlans
 36.7 TestJxlStillFitsWhenTheQualityIsNotTheOneTheCeilingsWereMeasuredAt
