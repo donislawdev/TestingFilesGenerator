@@ -18,7 +18,7 @@ import (
 // the site, and every preset as tfg preset eject writes it. By name, so a
 // failure says which. With them one written here, holding the parts of a
 // recipe none of those happens to use - see partsOpened.
-func recipesToOpen(t *testing.T) map[string][]byte {
+func recipesToOpen(t testing.TB) map[string][]byte {
 	t.Helper()
 	out := map[string][]byte{"every-part.yaml": everyPartRecipe(t)}
 	gallery := filepath.Join(repoRoot(t), filepath.FromSlash(recipeGalleryDir))
@@ -51,7 +51,7 @@ func recipesToOpen(t *testing.T) map[string][]byte {
 // the smallest size, files inside an archive, a name to send a file under, a
 // reason it is expected to be refused for, the label switched off, a manifest
 // of its own name and a folder named in full.
-func everyPartRecipe(t *testing.T) []byte {
+func everyPartRecipe(t testing.TB) []byte {
 	t.Helper()
 	out := filepath.ToSlash(filepath.Join(t.TempDir(), "every-part"))
 	return []byte(`version: 1

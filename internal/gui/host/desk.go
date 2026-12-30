@@ -9,9 +9,11 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/saved"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/chooser"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/screens"
 )
 
 // desk is what the window asks the computer for: its browser, its file manager,
@@ -73,19 +75,14 @@ func (d *desk) Copy(text string, copied func()) {
 
 var errClipboard = errors.New("the clipboard did not take the text")
 
-// AskFolder asks for a folder in the window every other program of this computer
+// AskFor asks for a file or a folder in the window every other program of this computer
 // asks in. chosen hears it on the window's thread, and hears nothing from a
 // person who changed their mind.
-func (d *desk) AskFolder(title, yes, from string, chosen func(string)) {
-	d.ask(chooser.Question{Kind: chooser.Folder, Title: title, In: from}, yes, chosen)
-}
-
-// AskFile is the same for a file that is there.
-func (d *desk) AskFile(title, yes, from string, chosen func(string)) {
-	d.ask(chooser.Question{Kind: chooser.File, Title: title, In: from}, yes, chosen)
-}
-
-func (d *desk) ask(q chooser.Question, yes string, chosen func(string)) {
+func (d *desk) AskFor(w screens.Wanted, chosen func(string)) {
+	var sorts []chooser.Sort
+	if w.As == screens.ASet || w.As == screens.ANewSet {
+		sorts = []chooser.Sort{{Name: words.SavedSets, Patterns: saved.Patterns}}
+	}
 	if d.choosing {
 		return
 	}
@@ -99,7 +96,8 @@ func (d *desk) ask(q chooser.Question, yes string, chosen func(string)) {
 	go func() {
 		// Beside the window: a path may name a share that is not there, and the
 		// system can take seconds to say so.
-		path := d.pathFrom(chooser.Question{Kind: q.Kind, Title: q.Title, In: core.NearestFolder(q.In), Parent: d.parent()}, yes)
+		path := d.pathFrom(chooser.Question{Kind: kinds[w.As], Title: w.Title, Name: w.Name, In: core.NearestFolder(w.From),
+			Sorts: sorts, Everything: words.EveryFile, Parent: d.parent()}, w.Yes)
 		d.o.Surface.Post(func() { answered(path) })
 	}()
 }
@@ -111,13 +109,35 @@ func (d *desk) pathFrom(q chooser.Question, yes string) string {
 	}
 	// The system showed none, which is Linux without a portal, or macOS, where a panel
 	// is shown from the thread of the window alone and the library goes there by itself.
-	folder := q.Kind == chooser.Folder
-	path, err := d.app.Dialog.OpenFile().CanChooseDirectories(folder).CanChooseFiles(!folder).CanCreateDirectories(folder).
-		SetTitle(q.Title).SetButtonText(yes).SetDirectory(q.In).PromptForSingleSelection()
+	path, err := d.ofTheLibrary(q, yes)
 	if err != nil && !strings.Contains(err.Error(), changedTheirMind) {
 		d.tell(words.NothingChosen, words.ChooserFailed, err)
 	}
 	return path
+}
+
+// kinds are the questions of the screens as the chooser knows them.
+var kinds = map[screens.Wants]chooser.Kind{
+	screens.AFolder: chooser.Folder, screens.AFile: chooser.File, screens.ASet: chooser.File, screens.ANewSet: chooser.NewFile,
+}
+
+// ofTheLibrary asks in the chooser of the library the window is drawn with.
+func (d *desk) ofTheLibrary(q chooser.Question, yes string) (string, error) {
+	if q.Kind == chooser.NewFile {
+		ask := d.app.Dialog.SaveFileWithOptions(&application.SaveFileDialogOptions{Title: q.Title, Message: q.Title, ButtonText: yes,
+			Directory: q.In, Filename: q.Name, CanCreateDirectories: true, AllowOtherFileTypes: true})
+		for _, sort := range q.Sorts {
+			ask.AddFilter(sort.Name, strings.Join(sort.Patterns, ";"))
+		}
+		return ask.PromptForSingleSelection()
+	}
+	folder := q.Kind == chooser.Folder
+	ask := d.app.Dialog.OpenFile().CanChooseDirectories(folder).CanChooseFiles(!folder).CanCreateDirectories(folder).
+		SetTitle(q.Title).SetButtonText(yes).SetDirectory(q.In)
+	for _, sort := range q.Sorts {
+		ask.AddFilter(sort.Name, strings.Join(sort.Patterns, ";"))
+	}
+	return ask.PromptForSingleSelection()
 }
 
 // changedTheirMind is how the library's own chooser on Windows says that a person

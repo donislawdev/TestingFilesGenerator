@@ -976,7 +976,7 @@
   "recipe.ARecipeIsOneDocumentAnd": { "hash": "sha256-01123bae35c4", "other": "bir tarif tek bir belgedir ve ilk ayırıcıdan sonraki her şey haber verilmeden yok sayılırdı" },
   "recipe.ARecipeThatBuildsOnA": { "hash": "sha256-e559b6752421", "other": "bir hazır ayarı temel alan tarifi, önce hazır ayarı açan bir okuyucu okur, bu okuyucu ise bunu yapmaz" },
   "recipe.ARecipeWithoutTargetsHasNothing": { "hash": "sha256-f69e05f3bab1", "other": "grubu olmayan bir tarifin oluşturacağı bir şey yoktur" },
-  "recipe.AScreenHasOneLabelSwitch": { "hash": "sha256-4e461a68c629", "other": "Birden çok grup ekranında tüm gruplar için tek bir etiket anahtarı var, bu yüzden diğerlerinden farklı bir grup gösterilemez" },
+  "recipe.AScreenHasOneLabelSwitch": { "hash": "sha256-3554e757b4d3", "other": "pencerede tüm set için tek bir etiket ayarı var, bu yüzden diğerlerinden farklı bir grup gösterilemez" },
   "recipe.ATargetHasToSayWhat": { "hash": "sha256-21889853a052", "other": "bir grup ne tür dosya oluşturduğunu söylemelidir" },
   "recipe.ATargetThatDamagesNothingProduces": { "hash": "sha256-e3ae55c0f4ef", "other": "hiçbir şeyi bozmayan bir grup, hasardan söz etmeyen bir grupla aynı dosyaları oluşturur" },
   "recipe.ATargetThatProducesNothingIs": { "hash": "sha256-3a4f444ceac5", "other": "hiçbir şey oluşturmayan bir grup neredeyse her zaman bir niyet değil, bir hatadır" },

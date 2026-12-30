@@ -20,14 +20,11 @@ func (w *visit) adds(id string) {
 	w.picks(catalog.Of(id))
 }
 
-// has wants these parts in the list of the set.
+// has wants these parts in the list of the set, as soon as the window has worked them out.
 func (w *visit) has(after string, rows ...string) {
 	w.t.Helper()
-	w.does(w.Settle())
 	for _, row := range rows {
-		if !slices.Contains(w.names(), row) {
-			w.t.Fatalf("after %s there is no %q, only %v", after, row, w.names())
-		}
+		w.waits(row+" after "+after, func() bool { return slices.Contains(w.names(), row) })
 	}
 }
 

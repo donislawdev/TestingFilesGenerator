@@ -66,7 +66,7 @@ func (w Wrong) At(address string) bool { return w.at[address] != nil }
 // not on it: it is chosen in the bar.
 func (w Wrong) InWhole() bool {
 	for at := range w.at {
-		if i, _ := Position(at); i < 0 && at != recipe.KeyOutputDir {
+		if i, _ := Position(at); i < 0 && at != recipe.KeyOutputDir && !InBase(at) {
 			return true
 		}
 	}
@@ -130,7 +130,7 @@ func (s *Set) Place(err error) Wrong {
 		}
 	}
 	slices.Sort(w.Parts)
-	var fields []page.Field
+	fields := page.Fields(FormOfBase(s, Wrong{}))
 	for _, at := range w.Parts {
 		fields = append(fields, page.Fields(s.Form(at, Wrong{}))...)
 	}
@@ -138,8 +138,12 @@ func (s *Set) Place(err error) Wrong {
 	return w
 }
 
-// mark puts a refusal at a box. The first one a box gets is the one it shows.
+// mark puts a refusal at a box. The first one a box gets is the one it shows. The boxes of
+// a preset stand under its name, so a refusal there does not say it again.
 func (w *Wrong) mark(at string, err error) {
+	if InBase(at) {
+		err = withoutItsOwner(err)
+	}
 	if w.at[at] == nil {
 		w.at[at] = err
 	}
@@ -160,7 +164,7 @@ func (s *Set) boxesOf(err error) []string {
 		if isWhole(at) {
 			return []string{at}
 		}
-		return nil
+		return boxOfBase(s, at)
 	}
 	index, _ := Position(at)
 	keys := []string{key}

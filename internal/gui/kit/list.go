@@ -182,7 +182,11 @@ func (t Item) draw(r *ui.Renderer, b ui.Rect, s ui.VirtualRowState, kind ItemsKi
 
 func (t Item) drawPart(r *ui.Renderer, b ui.Rect, s ui.VirtualRowState) {
 	under := rowBack(r, b, s, t.Chosen)
-	t.Sheet.draw(r, sheetPart.at(b.X+14, b.Y, 12), under)
+	if at := sheetPart.at(b.X+14, b.Y, 12); t.Icon != "" {
+		icon(r, inside(at, sizeIconRail), t.Icon, th.accent)
+	} else {
+		t.Sheet.draw(r, at, under)
+	}
 	write(r, b.X+54, b.Y+down(12), b.W-62, t.Title, words{textBody, weightStrong, th.ink})
 	note := words{textCaption, weightText, th.soft}
 	if t.Wrong {

@@ -1,6 +1,8 @@
 package state
 
 import (
+	"maps"
+
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/page"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 )
@@ -11,6 +13,11 @@ func Of(s *Set) Source { return ofSet{s} }
 type ofSet struct{ *Set }
 
 func (s ofSet) Settling(by Maker) (work func() (Settled, error), slow bool) {
+	if s.Base != nil {
+		// A preset can lay out many files before it knows its own settings.
+		doc, held := s.Document(), whole{maps.Clone(s.values)}
+		return func() (Settled, error) { return settle(doc, held, by) }, true
+	}
 	if len(s.Parts) == 0 {
 		return nil, false
 	}
@@ -19,9 +26,12 @@ func (s ofSet) Settling(by Maker) (work func() (Settled, error), slow bool) {
 
 // RunTitle is the first parts of the set, and how many more there are.
 func (s ofSet) RunTitle() string {
-	titles := make([]string, len(s.Parts))
-	for i := range titles {
-		titles[i] = s.Title(i)
+	var titles []string
+	if s.Base != nil {
+		titles = append(titles, s.Base.RunTitle())
+	}
+	for i := range s.Parts {
+		titles = append(titles, s.Title(i))
 	}
 	return words.Joined(titles, 2)
 }
@@ -30,6 +40,9 @@ func (s ofSet) RunTitle() string {
 func (s ofSet) Named(at string) string {
 	if part, _ := Position(at); part >= 0 && part < len(s.Parts) {
 		return s.Title(part)
+	}
+	if s.Base != nil && InBase(at) {
+		return s.Base.RunTitle()
 	}
 	return words.WholeTitle
 }

@@ -188,10 +188,10 @@ func (f form) notes() page.Group {
 }
 
 // takesReason says that the outcome somebody chose can have a rule behind it. A
-// file to be accepted breaks none.
+// file to be accepted breaks none, but a recipe may say which rule it is about.
 func (p *Part) takesReason() bool {
 	outcome := p.Value(recipe.KeyExpected)
-	return outcome != "" && outcome != manifest.OutcomeAccept
+	return outcome != "" && (outcome != manifest.OutcomeAccept || p.values[recipe.KeyExpectedReason] != "")
 }
 
 // ---- the files inside an archive

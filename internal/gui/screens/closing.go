@@ -18,8 +18,11 @@ func working(a *App) bool { return a.work.Now() != nil || a.tools.work.Now() != 
 
 // busy tells the frame of the window whether closing it now would stop something.
 func (e *exit) busy() {
-	e.app.sys.Busy(working(e.app) || e.app.settings.allowed.Saving())
+	e.app.sys.Busy(working(e.app) || saving(e.app))
 }
+
+// saving says that a permission or a set is on its way to the disk, which takes a moment.
+func saving(a *App) bool { return a.settings.allowed.Saving() || a.sets.writing > 0 }
 
 // ask is what closing the window comes to while something runs. Once a person said yes
 // there is nothing more to ask: the window goes when the work has stopped, and no answer
@@ -30,7 +33,6 @@ func (e *exit) ask() {
 	}
 	now, tool := e.app.work.Now(), e.app.tools.work.Now()
 	if now == nil && tool == nil {
-		// A permission is on its way to the disk, which takes a moment.
 		e.leaving = true
 		e.leave()
 		return
@@ -63,23 +65,33 @@ func (e *exit) close() {
 	}()
 }
 
-// leave closes the window that was asked to, once no permission is being written, and says
+// stay gives up on closing. A yes to stopping the work was no answer to what somebody has to
+// read now, so the window goes on as if nobody had closed it.
+func (e *exit) stay() {
+	e.closing = false
+	e.app.work.Open()
+	e.app.tools.work.Open()
+}
+
+// leave closes the window that was asked to, once nothing is being saved, and says
 // whether it did. A permission that could not be saved keeps it open once, because
-// somebody who took one away has to know that it is still given. A yes to stopping the
-// work was no answer to that, so the window goes on as if nobody had closed it. What was
-// started while the permission was being written is asked about like anything that runs.
+// somebody who took one away has to know that it is still given, and so does a set that
+// was not saved. What was started while one was being written is asked about like
+// anything that runs.
 func (e *exit) leave() bool {
 	allowed := e.app.settings.allowed
-	if !e.leaving || allowed.Saving() {
+	if !e.leaving || saving(e.app) {
 		return false
 	}
 	e.leaving = false
 	if allowed.Unheard() {
-		e.closing = false
-		e.app.work.Open()
-		e.app.tools.work.Open()
+		e.stay()
 		e.app.Go(words.PlaceSettings)
 		e.app.on.Tell(kit.Careful, words.PermissionNotSaved, words.PermissionKeptOpen)
+		return false
+	}
+	if e.app.sets.unheard() {
+		e.stay()
 		return false
 	}
 	if !e.closing && working(e.app) {

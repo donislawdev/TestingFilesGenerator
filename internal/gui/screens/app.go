@@ -30,10 +30,9 @@ type System interface {
 	// file marked.
 	Show(path string, file bool)
 	Copy(text string, copied func())
-	// AskFolder and AskFile let the person choose one that is there. chosen hears nothing
-	// from somebody who changed their mind.
-	AskFolder(title, yes, from string, chosen func(string))
-	AskFile(title, yes, from string, chosen func(string))
+	// AskFor lets the person choose a file or a folder. chosen hears nothing from somebody who
+	// changed their mind.
+	AskFor(w Wanted, chosen func(string))
 	// Chosen is the look the person gave the window, Offered what there is to choose
 	// from on this screen, and Choose puts another one on. App.Looked hears of it.
 	Chosen() kept.Look
@@ -42,6 +41,26 @@ type System interface {
 	// Busy says whether closing the window now would stop something.
 	Busy(on bool)
 	Close()
+}
+
+// Wants is what somebody is asked to choose.
+type Wants int
+
+const (
+	// AFolder, AFile and ASet are there already. A set is a file that holds one.
+	AFolder Wants = iota
+	AFile
+	ASet
+	// ANewSet is a name to write a set under. The system asks before it hands over the name
+	// of a file that is there.
+	ANewSet
+)
+
+// Wanted is a question to the chooser of the system: its title, the word on its button,
+// where it opens, and what a new file is called.
+type Wanted struct {
+	As                     Wants
+	Title, Yes, From, Name string
 }
 
 // App is the program behind the window. All of it belongs to the window's
@@ -61,6 +80,7 @@ type App struct {
 	support support
 	keep    *memo
 	exit    exit
+	sets    sets
 	// Assistants is where the permissions of AI assistants are, for a test. Without it
 	// they are in the home folder, where the command line looks for them too.
 	Assistants *assistants.Store
@@ -76,7 +96,7 @@ func New(folder string, remembered ownfile.File) *App {
 	a.here = a.on.Slot(func() kit.Element { return a.open().screen() })
 	a.work = work{jobs.New(a.on.Post, a.moved)}
 	a.keep = newMemo(a.on, remembered)
-	a.support.app, a.exit.app = a, a
+	a.support.app, a.exit.app, a.sets.app = a, a, a
 	if chosen := a.keep.Now().Folder; chosen != "" {
 		folder = chosen
 	}

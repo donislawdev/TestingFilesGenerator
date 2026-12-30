@@ -12,9 +12,11 @@ import (
 // Inspection is what a dialog set up for a question holds, read back from
 // the dialog itself.
 type Inspection struct {
-	PicksFolders, FileMustExist, FileSystemOnly bool
+	PicksFolders, FileMustExist, FileSystemOnly, AsksToReplace bool
 	// Folder is the folder the dialog would open in, or nothing.
 	Folder string
+	// Name is the name it would offer for a file to write.
+	Name string
 	// KindsOffered is whether the dialog already holds kinds of file: it
 	// takes one list of them and refuses a second (SetFileTypes in the
 	// documentation of IFileDialog), so a second list offered here is
@@ -63,10 +65,24 @@ func Inspect(question Question) (Inspection, bool) {
 // never calls and Inspect calls to tell it from SetFolder.
 const methodSetDefaultFolder = 11
 
+// methodGetFileName is the place of GetFileName, which only Inspect calls.
+const methodGetFileName = 16
+
 // offerDefault gives the dialog a default folder, as startIn gives it the
 // folder to open in.
 func offerDefault(dialog *comObject, folder string) {
 	giveFolder(dialog, methodSetDefaultFolder, folder)
+}
+
+// nameIn is the name a dialog holds, or nothing.
+func nameIn(dialog *comObject) string {
+	var text *uint16
+	got, _, _ := syscall.SyscallN(dialog.methods[methodGetFileName], uintptr(unsafe.Pointer(dialog)), uintptr(unsafe.Pointer(&text)))
+	if failed(got) || text == nil {
+		return ""
+	}
+	defer func() { _, _, _ = coTaskMemFree.Call(uintptr(unsafe.Pointer(text))) }()
+	return fromWide(text)
 }
 
 // readBack is what a dialog holds: its options, the folder it would open in
@@ -82,6 +98,8 @@ func readBack(dialog *comObject) (Inspection, bool) {
 		PicksFolders:   options&optionPickFolders != 0,
 		FileMustExist:  options&optionFileMustExist != 0,
 		FileSystemOnly: options&optionForceFileSystem != 0,
+		AsksToReplace:  options&optionAskToReplace != 0,
+		Name:           nameIn(dialog),
 	}
 	// A dialog for a folder refuses every list, so it is asked of a dialog
 	// for a file alone (measured 2026-12-14). Never shown, so the names in the

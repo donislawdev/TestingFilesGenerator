@@ -181,7 +181,7 @@ func (s *settings) opened() []kit.Element {
 			Do: func() { s.allowed.Close(folder) }})).Wide())
 	}
 	return append(parts, kit.Row(0, kit.Button(kit.Press{Word: text.ButtonAddFolder(), Icon: "content-add", Do: func() {
-		s.app.sys.AskFolder(words.ChooseOpen, words.UseFolder, s.app.keep.Now().Folder, s.allowed.Open)
+		s.app.sys.AskFor(Wanted{As: AFolder, Title: words.ChooseOpen, Yes: words.UseFolder, From: s.app.keep.Now().Folder}, s.allowed.Open)
 	}})))
 }
 

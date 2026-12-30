@@ -116,6 +116,10 @@ func creating() []Part {
 			{words.KeepBoth, "The new files get a number in their names. Nothing that is there changes."},
 			{words.ReplaceLast, "The files of the last run are deleted first, and the new ones take their place. If one of them was changed since, nothing is deleted or created."},
 		}},
+		{Title: "Keep a set for later", Names: []Meaning{
+			{words.SaveSet, "Writes the settings on the screen to a file. The files you made are not in it, and it makes the same ones again. The command line reads it as a recipe, so your build can use it too."},
+			{words.OpenSet, "Puts a saved set in place of the one on the screen, and " + words.Undo + " brings yours back. It opens recipes you wrote yourself as well. Comments in them are not kept when you save over them."},
+		}},
 		{Title: words.Favorites, Says: []string{"Press the star on a format to add it to " + words.Favorites + ". They stay there after you close the window."}},
 	}
 }
@@ -130,6 +134,10 @@ func readymade() []Part {
 			"Open " + words.PlacePresets + " and pick a set. The question under its name says what it checks.",
 			"Under " + words.FitTitle + " put in the limits of your own system. A box you leave alone keeps an example value, and the window tells you when that matters.",
 			"Press the button at the bottom, then give the files to your system and compare what it does with " + words.PlaceResults + ".",
+		}},
+		{Title: "Make it your own", Names: []Meaning{
+			{words.ToCreate, "Starts a set with this preset in " + words.PlaceCreate + ". Add files of other formats beside it there."},
+			{words.EachFile, "Is on that screen. It puts the files of the preset into your set one by one, so you can change or remove each of them."},
 		}},
 	}
 }

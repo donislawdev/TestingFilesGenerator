@@ -976,7 +976,7 @@
   "recipe.ARecipeIsOneDocumentAnd": { "hash": "sha256-01123bae35c4", "other": "配方是一個文件，第一個分隔符號之後的所有內容都會被忽略，沒有任何提示" },
   "recipe.ARecipeThatBuildsOnA": { "hash": "sha256-e559b6752421", "other": "以預設集為基礎的配方需要由先展開預設集的讀取器讀取，而此讀取器不展開預設集" },
   "recipe.ARecipeWithoutTargetsHasNothing": { "hash": "sha256-f69e05f3bab1", "other": "沒有批次的配方沒有可產生的內容" },
-  "recipe.AScreenHasOneLabelSwitch": { "hash": "sha256-4e461a68c629", "other": "「多個批次」分頁只有一個適用於所有批次的標籤開關，因此無法顯示與其他批次不同的批次" },
+  "recipe.AScreenHasOneLabelSwitch": { "hash": "sha256-3554e757b4d3", "other": "視窗中整組檔案只有一個標籤設定，因此無法顯示與其他批次不同的批次" },
   "recipe.ATargetHasToSayWhat": { "hash": "sha256-21889853a052", "other": "批次必須說明它產生哪種檔案" },
   "recipe.ATargetThatDamagesNothingProduces": { "hash": "sha256-e3ae55c0f4ef", "other": "不損毀任何內容的批次與沒有寫明損毀的批次產生的檔案相同" },
   "recipe.ATargetThatProducesNothingIs": { "hash": "sha256-3a4f444ceac5", "other": "不產生任何內容的批次幾乎總是失誤，而不是有意為之" },

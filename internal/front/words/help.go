@@ -31,6 +31,8 @@ const (
 	KeySettings = "Ctrl+,"
 	KeyCollapse = "Ctrl+B"
 	KeyAdd      = "Ctrl+N"
+	KeySave     = "Ctrl+S"
+	KeyOpen     = "Ctrl+O"
 	KeyEnter    = "Enter"
 )
 
@@ -44,6 +46,8 @@ const (
 	DoesPreview  = "Shows the files that would be created in a table, with what your system should do with each of them and why. Press it again to go back."
 	DoesCopy     = "Copies the command that does the same in a terminal."
 	DoesAdd      = "Opens the list of formats, to add one more to your set."
+	DoesSave     = "Saves the settings on the screen to a file, to open them again later."
+	DoesOpen     = "Opens a set that was saved to a file."
 	DoesStop     = "Stops the run or the tool that is going. When something is open in front of it, such as a question, a drop-down list or the list of formats, it closes that instead."
 	DoesCollapse = "Collapses the sidebar to its pictures, or gives it its names back."
 	DoesLarger   = "Makes everything in the window larger."

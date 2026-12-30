@@ -976,7 +976,7 @@
   "recipe.ARecipeIsOneDocumentAnd": { "hash": "sha256-01123bae35c4", "other": "resep adalah satu dokumen, dan semua setelah pemisah pertama akan diabaikan tanpa pemberitahuan" },
   "recipe.ARecipeThatBuildsOnA": { "hash": "sha256-e559b6752421", "other": "resep yang dibuat di atas preset dibaca oleh pembaca yang menguraikan presetnya lebih dulu, dan yang ini tidak melakukannya" },
   "recipe.ARecipeWithoutTargetsHasNothing": { "hash": "sha256-f69e05f3bab1", "other": "resep tanpa kelompok tidak punya apa pun untuk dibuat" },
-  "recipe.AScreenHasOneLabelSwitch": { "hash": "sha256-4e461a68c629", "other": "layar Beberapa kelompok memiliki satu sakelar label untuk semua kelompok, jadi kelompok yang berbeda dari yang lain tidak dapat ditampilkan" },
+  "recipe.AScreenHasOneLabelSwitch": { "hash": "sha256-3554e757b4d3", "other": "jendela memiliki satu pengaturan label untuk seluruh set, jadi kelompok yang berbeda dari yang lain tidak dapat ditampilkan" },
   "recipe.ATargetHasToSayWhat": { "hash": "sha256-21889853a052", "other": "kelompok harus menyatakan jenis file yang dibuatnya" },
   "recipe.ATargetThatDamagesNothingProduces": { "hash": "sha256-e3ae55c0f4ef", "other": "kelompok yang tidak merusak apa pun membuat file yang sama seperti kelompok yang tidak menyebutkannya" },
   "recipe.ATargetThatProducesNothingIs": { "hash": "sha256-3a4f444ceac5", "other": "kelompok yang tidak membuat apa pun hampir selalu merupakan kekeliruan, bukan kesengajaan" },

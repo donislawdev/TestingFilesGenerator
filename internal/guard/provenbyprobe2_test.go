@@ -659,4 +659,42 @@ var probedPart2 = map[string]string{
 	"TestARefusalLeadsToTheBoxOfAllFormats": "with the way leading to the part it is red",
 
 	"TestTheFormOfAllFormatsFitsTheWindow": "it presses the row that a longer list of parts would push out of the window, and what is out of place is planted and found",
+
+	"TestASavedSetMakesTheSameFiles": "a set with another number of files has to read as another one",
+
+	"TestASavedPresetStaysAPreset": "with what was set in the preset left out of the file it is red",
+
+	"TestASetWithAMistakeIsNotSaved": "with the question about mistakes left out somebody is asked for a file, and it is red",
+
+	"TestASetThatIsNotSavedLeavesTheOldFile": "a set that can be saved has to take the place of the old file",
+
+	"TestClosingWaitsForASet": "with a set on its way to the disk not counted as work the window closes too early, and it is red",
+
+	"TestEveryReadyRecipeOpensInTheWindow": "each recipe loses its damage on purpose, and has to read as another one",
+
+	"TestWhatNoBoxHoldsIsNamed": "a recipe with as many parts as the window takes has to open",
+
+	"TestANameFromARecipeIsKept": "with no note that a name stays as it was written the names cannot be opened, and it is red",
+
+	"TestAPresetCanBeChangedFileByFile": "another purpose of one file has to make another run",
+
+	"TestARefusalBesideAPresetComesToItsBox": "with the files of the preset not taken off the address the refusal stands at no box, and it is red",
+
+	"TestASavedSetIsOpenedAndTakenBack": "with a way back that goes with the next letter typed it is red",
+
+	"TestASetIsOpenedFromTheFirstScreen": "with a folder that is not taken from where the file is the files are made elsewhere, and it is red",
+
+	"TestASavedPresetOpensAmongPresets": "with what was set in other presets forgotten it is red",
+
+	"TestAFileThatIsNoSetChangesNothing": "a sound file has to open after all the others, and with every mistake told at once it is red",
+
+	"TestTheFileChosenLastIsShown": "with both files let in the one read last is shown, and it is red",
+
+	"TestEveryReadyRecipeStaysAsItIsOnTheScreen": "what is out of place is planted and found, and with a reason beside accept dropped it is red",
+
+	"TestTheWayBackFromARemovalGoesWithTheNextChange": "with a way back that stays after a letter is typed it is red",
+
+	"TestASetIsBuiltOnAPreset": "with what was set in the preset left out of the set it is red",
+
+	"TestAPresetGoesOutOfASet": "with a button that takes out the parts and leaves the preset it is red",
 }

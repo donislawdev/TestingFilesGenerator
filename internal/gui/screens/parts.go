@@ -14,21 +14,11 @@ type parts struct {
 	gallery *gallery
 	// choosing says that the gallery is open: the set is empty, or gets one more format.
 	choosing bool
-	// gone is the part that was taken out last, for Undo.
-	gone *takenOut
-	// says is a sentence over the form: what a change took with it.
-	says string
-}
-
-type takenOut struct {
-	at   int
-	part *state.Part
-	name string
 }
 
 func newParts(c *create) *parts {
 	p := &parts{c: c, gallery: newGallery(c.app.on, c.app.keep.Keeper)}
-	p.gallery.again = c.app.again
+	p.gallery.again, p.gallery.opens = c.app.again, c.app.sets.open
 	p.choose(nil, p.first)
 	return p
 }
@@ -41,21 +31,15 @@ func (p *parts) head() kit.Element {
 		return kit.Heading(words.WholeTitle, words.WholeBody)
 	case everyPart:
 		return c.every.head()
+	case basePart:
+		return p.headOfBase()
 	}
 	of := c.set.Parts[c.part]
 	f := catalog.Of(of.Format)
-	line := kit.Subject(kit.SheetOf(f).Picture(true), f.Upper(), kit.Hint(nameInFull(f)),
+	return kit.Subject(kit.SheetOf(f).Picture(true), f.Upper(), kit.Hint(nameInFull(f)),
 		kit.Button(kit.Press{Word: words.PartChange, Icon: "grid", Tip: words.TipChange, Do: p.change}),
 		kit.PictureButton("content-copy", kit.Press{Word: words.PartCopy, Tip: words.TipCopy, Do: p.only(of, p.copy)}),
 		kit.PictureButton("delete", kit.Press{Word: words.PartRemove, Tip: words.TipRemove, Do: p.only(of, p.remove)}))
-	switch {
-	case p.says != "":
-		return kit.Column(kit.GapM, line, kit.Notice(kit.Careful, words.FormatChanged, p.says)).Wide()
-	case p.gone != nil:
-		return kit.Column(kit.GapM, line,
-			kit.Notice(kit.Fine, words.Removed(p.gone.name), "", kit.Button(kit.Press{Word: words.Undo, Icon: "content-undo", Do: p.undo}))).Wide()
-	}
-	return line
 }
 
 // choose opens the gallery. back is the way out of it, or nothing for the first
@@ -102,7 +86,7 @@ func (p *parts) change() {
 		gone := p.c.set.Change(at, id)
 		p.arranged(at)
 		if len(gone) > 0 {
-			p.says = words.SettingsGone(catalog.Of(id).Upper(), gone)
+			p.c.was(&change{tone: kit.Careful, title: words.FormatChanged, body: words.SettingsGone(catalog.Of(id).Upper(), gone)})
 		}
 		p.c.begin()
 	})
@@ -135,20 +119,26 @@ func (p *parts) copy() { p.arranged(p.c.set.Copy(p.c.part)) }
 func (p *parts) remove() {
 	set, at := p.c.set, p.c.part
 	name := set.Title(at)
-	p.gone = &takenOut{at: at, part: set.Remove(at), name: name}
-	if len(set.Parts) == 0 {
-		p.c.outlook.ask()
-		p.choose(nil, p.first)
-		return
-	}
-	p.arranged(min(at, len(set.Parts)-1))
+	part := set.Remove(at)
+	p.c.was(&change{tone: kit.Fine, title: words.Removed(name), back: func() {
+		set.Insert(at, part)
+		p.arranged(at)
+	}})
+	p.left(at)
 }
 
-func (p *parts) undo() {
-	back := p.gone
-	p.gone = nil
-	if back != nil {
-		p.c.set.Insert(back.at, back.part)
-		p.arranged(back.at)
+// left opens what is nearest to a place of the set, or the gallery when nothing is left.
+func (p *parts) left(at int) {
+	c := p.c
+	switch {
+	case c.empty():
+		c.file = ""
+		c.was(nil)
+		c.outlook.ask()
+		p.choose(nil, p.first)
+	case len(c.set.Parts) == 0, at == basePart && c.set.Base != nil:
+		p.arranged(basePart)
+	default:
+		p.arranged(min(max(at, 0), len(c.set.Parts)-1))
 	}
 }

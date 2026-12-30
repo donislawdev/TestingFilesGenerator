@@ -125,6 +125,9 @@ func (s Settled) everyRefusal(ctx context.Context, first error) error {
 		}
 		_, err = engine.PlanContext(soon, s.from(at+1), s.Options)
 	}
+	for i, one := range out {
+		out[i] = s.inTheSet(one)
+	}
 	return errors.Join(out...)
 }
 

@@ -19,13 +19,19 @@ import (
 // hits is a press of a key the whole window listens to.
 func (w *visit) hits(keys string) {
 	w.t.Helper()
+	w.presses(keys)
+	w.does(w.Settle())
+}
+
+// presses is the same before the window took in anything that was done beside it.
+func (w *visit) presses(keys string) {
+	w.t.Helper()
 	all := w.app.Keys()
 	at := slices.IndexFunc(all, func(k screens.Key) bool { return k.Keys == keys })
 	if at < 0 {
 		w.t.Fatalf("the window does not listen to %s", keys)
 	}
 	all[at].Do()
-	w.does(w.Settle())
 }
 
 // TestHelpIsAboutTheScreenSomebodyIsOn presses F1 where a person can be, and once more

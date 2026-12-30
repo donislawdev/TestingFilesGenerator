@@ -16,6 +16,7 @@ type place interface {
 	start()
 	preview()
 	copy()
+	save()
 }
 
 // quiet is a screen where those keys do nothing.
@@ -24,6 +25,7 @@ type quiet struct{}
 func (quiet) start()   { /* nothing is made here */ }
 func (quiet) preview() { /* and so there is nothing to look at before */ }
 func (quiet) copy()    { /* nor a command that would make it */ }
+func (quiet) save()    { /* nor settings to keep */ }
 
 // places are the screens there are.
 type places struct {
@@ -82,6 +84,8 @@ func (a *App) Keys() []Key {
 		{keyCreate, words.DoesMake, func() { a.open().start() }},
 		{keyPreview, words.DoesPreview, func() { a.open().preview() }},
 		{keyCopy, words.DoesCopy, func() { a.open().copy() }},
+		{words.KeySave, words.DoesSave, func() { a.open().save() }},
+		{words.KeyOpen, words.DoesOpen, a.sets.open},
 		{keyStop, words.DoesStop, a.stop},
 	}
 	for i, k := range all {

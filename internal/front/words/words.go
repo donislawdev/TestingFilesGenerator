@@ -212,6 +212,9 @@ func FirstName(name string) string { return "like " + name }
 // Part is a part of the set in one line: 10 x PDF.
 func Part(count, format string) string { return count + " x " + format }
 
+// NamedPart is the same with the size of the files, under a name somebody gave the part.
+func NamedPart(part, sizes string) string { return part + ", " + sizes }
+
 // Each is the size of the files of a part, under its name. One file has just its size.
 func Each(size string) string { return size + " each" }
 

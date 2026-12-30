@@ -26,19 +26,18 @@ import (
 type desk struct {
 	opened, shown, copied []string
 	folder, file          string
+	asked                 []screens.Wanted
 	busy, closed          bool
 	app                   *screens.App
 	look                  kept.Look
 }
 
-func (d *desk) Open(url string)                          { d.opened = append(d.opened, url) }
-func (d *desk) Show(path string, _ bool)                 { d.shown = append(d.shown, path) }
-func (d *desk) Copy(text string, copied func())          { d.copied = append(d.copied, text); copied() }
-func (d *desk) AskFolder(_, _, _ string, f func(string)) { f(d.folder) }
-func (d *desk) AskFile(_, _, _ string, f func(string))   { f(d.file) }
-func (d *desk) Busy(on bool)                             { d.busy = on }
-func (d *desk) Close()                                   { d.closed = true }
-func (d *desk) Chosen() kept.Look                        { return d.look }
+func (d *desk) Open(url string)                 { d.opened = append(d.opened, url) }
+func (d *desk) Show(path string, _ bool)        { d.shown = append(d.shown, path) }
+func (d *desk) Copy(text string, copied func()) { d.copied = append(d.copied, text); copied() }
+func (d *desk) Busy(on bool)                    { d.busy = on }
+func (d *desk) Close()                          { d.closed = true }
+func (d *desk) Chosen() kept.Look               { return d.look }
 func (d *desk) Offered() kept.Sizes {
 	return kept.Sizes{Whole: kit.WholeSizes[:6], Text: kit.TextSizes, SystemText: 100}
 }
@@ -47,6 +46,18 @@ func (d *desk) Choose(choices ...kept.Choice) {
 	d.look = d.look.With(choices...).Known(kit.WholeSizes, kit.TextSizes)
 	d.app.Looked(choices...)
 	d.app.Surface().Rebuild()
+}
+
+// Ask answers as somebody would who has made up their mind already.
+func (d *desk) AskFor(w screens.Wanted, chosen func(string)) {
+	d.asked = append(d.asked, w)
+	path := d.file
+	if w.As == screens.AFolder {
+		path = d.folder
+	}
+	if path != "" {
+		chosen(path)
+	}
 }
 
 // visit is a person at the whole program, in a window that is on no screen.

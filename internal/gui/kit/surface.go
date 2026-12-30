@@ -163,9 +163,10 @@ func PartsInView(s *Surface) int { return s.parts }
 
 func partsIn(height float64) int {
 	title := textStrong * lineHeight * textScale
-	// The title and the button of the list, a line, and the title and the marks under it,
+	// The title of the list with its buttons and the button under it, a line, and the title
+	// and the marks under that,
 	// with a gap between every two.
-	taken := edgeXL + 2*title + size.control + marksOfSet*size.mark + 6*float64(GapS) + size.bar
+	taken := edgeXL + title + 2*size.control + marksOfSet*size.mark + 6*float64(GapS) + size.bar
 	return max(leastParts, int((height-barHeight-taken)/size.part))
 }
 

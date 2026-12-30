@@ -33,7 +33,7 @@ type pkg struct {
 }
 
 // repoRoot walks up from this test file until it finds go.mod.
-func repoRoot(t *testing.T) string {
+func repoRoot(t testing.TB) string {
 	t.Helper()
 	root, err := moduleRoot()
 	if err != nil {

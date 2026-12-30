@@ -8,7 +8,6 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
-	"github.com/donislawdev/TestingFilesGenerator/internal/fromrecipe"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/page"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
@@ -125,33 +124,7 @@ func (r *Readymade) Settling(by Maker) (work func() (Settled, error), slow bool)
 		return nil, false
 	}
 	doc, held := r.Document(), whole{maps.Clone(r.values)}
-	return func() (Settled, error) { return settleReadymade(doc, held, by) }, true
-}
-
-func settleReadymade(doc recipe.Document, held whole, by Maker) (Settled, error) {
-	src, err := recipe.Compose(doc)
-	if err != nil {
-		return Settled{}, err
-	}
-	read, err := preset.ReadSettings(src, words.PlacePresets)
-	if err != nil {
-		return Settled{}, err
-	}
-	// The recipe the command of this screen makes the files from, so both write one manifest.
-	from := src
-	if doc.PresetAlone() {
-		from = read.Expansion.Source
-	}
-	hash, err := recipe.Hash(from)
-	if err != nil {
-		return Settled{}, err
-	}
-	out := Settled{Targets: fromrecipe.Targets(read.Recipe), Source: src, Options: held.options(by, read.Recipe, hash)}
-	out.Options.Preset = fromrecipe.Preset(read.Expansion)
-	for _, n := range read.Expansion.Spoken() {
-		out.Notes = append(out.Notes, Note{Says: noteOf(read.Expansion.Preset, n), Ours: n.About != ""})
-	}
-	return out, nil
+	return func() (Settled, error) { return settle(doc, held, by) }, true
 }
 
 // noteOf is what a preset says, with its settings called what their boxes are called. The
@@ -221,6 +194,14 @@ func (r *Readymade) Finds() []string {
 // Form is the settings of the preset. What every set has comes last and closed: few people
 // need it for files that are ready.
 func (r *Readymade) Form(wrong Wrong) []page.Card {
+	card := r.fit(wrong)
+	card.Groups = append(card.Groups, page.Group{ID: CardSame, Title: words.WholeTitle, Note: words.WholeOfPreset,
+		Fields: append([]page.Field{r.seed(wrong)}, r.record(wrong)...)})
+	return []page.Card{card}
+}
+
+// fit is what the preset itself can be set to.
+func (r *Readymade) fit(wrong Wrong) page.Card {
 	p := r.preset()
 	own := register{owner: text.PresetOwner(r.id), all: declared(p), wrong: wrong,
 		at:     func(name string) string { return withPrefix + name },
@@ -235,16 +216,14 @@ func (r *Readymade) Form(wrong Wrong) []page.Card {
 	if len(card.Groups) == 0 {
 		card.Says = words.FitNothing
 	}
-	card.Groups = append(card.Groups, page.Group{ID: CardSame, Title: words.WholeTitle, Note: words.WholeOfPreset,
-		Fields: append([]page.Field{r.seed(wrong)}, r.record(wrong)...)})
-	return []page.Card{card}
+	return card
 }
 
 // FilesOf is how many files a preset makes when nothing in it is changed.
 func FilesOf(id string) (int64, error) {
 	r := NewReadymade("")
 	r.Choose(id)
-	settled, err := settleReadymade(r.Document(), r.whole, Maker{})
+	settled, err := settle(r.Document(), r.whole, Maker{})
 	if err != nil {
 		return 0, err
 	}

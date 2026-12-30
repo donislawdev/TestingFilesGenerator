@@ -976,7 +976,7 @@
   "recipe.ARecipeIsOneDocumentAnd": { "hash": "sha256-01123bae35c4", "other": "рецепт - это один документ, а всё после первого разделителя было бы молча пропущено" },
   "recipe.ARecipeThatBuildsOnA": { "hash": "sha256-e559b6752421", "other": "рецепт, который строится на пресете, читает программа, которая сначала разворачивает пресет, а эта так не делает" },
   "recipe.ARecipeWithoutTargetsHasNothing": { "hash": "sha256-f69e05f3bab1", "other": "рецепту без партий нечего создавать" },
-  "recipe.AScreenHasOneLabelSwitch": { "hash": "sha256-4e461a68c629", "other": "на экране Несколько партий один переключатель метки на все партии, поэтому партию, которая отличается от остальных, показать нельзя" },
+  "recipe.AScreenHasOneLabelSwitch": { "hash": "sha256-3554e757b4d3", "other": "в окне одна настройка метки на весь набор, поэтому партию, которая отличается от остальных, показать нельзя" },
   "recipe.ATargetHasToSayWhat": { "hash": "sha256-21889853a052", "other": "партия должна говорить, какой вид файла она создаёт" },
   "recipe.ATargetThatDamagesNothingProduces": { "hash": "sha256-e3ae55c0f4ef", "other": "партия, которая ничего не портит, создаёт те же файлы, что и партия, где о повреждении не сказано" },
   "recipe.ATargetThatProducesNothingIs": { "hash": "sha256-3a4f444ceac5", "other": "партия, которая ничего не создаёт, - почти всегда ошибка, а не намерение" },

@@ -64,6 +64,9 @@ const (
 type Set struct {
 	Parts []*Part
 	whole
+	// Base is the ready-made set this one is built on, or nothing. Its files come before
+	// those of the parts.
+	Base *Readymade
 	// Number is what the names of the files get because the folder already holds
 	// some of them. Whoever looked says it, for the example beside the box of names.
 	Number int
@@ -111,6 +114,7 @@ func (s *Set) Copy(at int) int {
 	held := maps.Clone(from.values)
 	// A name somebody wrote would be taken by the part it was copied from.
 	delete(held, recipe.KeyName)
+	delete(held, keyAsWritten)
 	s.Insert(at+1, &Part{ID: s.freeID(from.Format), Format: from.Format, values: held, rows: from.rows})
 	return at + 1
 }
@@ -153,6 +157,9 @@ func (s *Set) Value(at string) string {
 	if part != nil {
 		return part.Value(key)
 	}
+	if s.Base != nil && InBase(at) {
+		return s.Base.Value(at)
+	}
 	return s.value(key)
 }
 
@@ -166,6 +173,10 @@ func (s *Set) Put(at, value string) {
 	case strings.HasPrefix(at, everyPrefix):
 		if s.every != nil {
 			s.every.put(at, value)
+		}
+	case InBase(at):
+		if s.Base != nil {
+			s.Base.Put(at, value)
 		}
 	case !core.AddressNamesATarget(at):
 		s.put(key, value)
@@ -260,6 +271,13 @@ func (p *Part) put(key, value string) {
 		// The settings of the damage before this one mean nothing to it, and an
 		// expectation somebody chose for whole files may not hold for broken ones.
 		p.values.drop(damagePrefix, recipe.KeyExpected)
+	}
+	switch {
+	case key == recipe.KeyName:
+		delete(p.values, keyAsWritten)
+	case key == recipe.KeyExpected && value == manifest.OutcomeAccept:
+		// The reason was for another answer.
+		delete(p.values, recipe.KeyExpectedReason)
 	}
 	if value == core.SizeSmallest && slices.Contains([]string{recipe.KeySize, KeyLeast, KeyMost}, key) && engine.SmallestAnswered(p.descriptor(), p.properties()) {
 		// Said in the box of a size, by a press under it or by hand, it is one of

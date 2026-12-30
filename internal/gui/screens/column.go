@@ -28,16 +28,25 @@ func newColumn(c *create) *column {
 
 func (l *column) element() kit.Element {
 	c := l.c
-	rows := make([]kit.Item, len(c.set.Parts))
-	for i := range rows {
-		rows[i] = l.row(i)
+	var rows []kit.Item
+	if c.set.Base != nil {
+		rows = append(rows, l.base())
+	}
+	// The preset stands before the parts, so their rows are that many places further down.
+	before := len(rows)
+	for i := range c.set.Parts {
+		rows = append(rows, l.row(i))
 	}
 	return kit.SetColumn(columnSet,
-		kit.InSetColumn(kit.Title(words.SetHeading)),
+		kit.InSetColumn(kit.Beside(kit.GapXS, kit.Title(words.SetHeading).Grow(), c.app.sets.saves(c.making), c.app.sets.opens())),
 		kit.Items(listParts, kit.Parts, kit.PartsInView(c.app.on), rows, func(at int) {
+			part := at - before
+			if part < 0 {
+				part = basePart
+			}
 			// The list may still show a part that has just been taken out.
-			if at != c.part && at < len(c.set.Parts) {
-				c.open(at)
+			if part != c.part && part < len(c.set.Parts) && (part >= 0 || c.set.Base != nil) {
+				c.open(part)
 			}
 		}),
 		kit.InSetColumn(kit.Button(kit.Press{Word: words.AddFormat, Icon: "content-add", Do: c.parts.add}).Wide()),
@@ -58,6 +67,19 @@ func (l *column) whole() kit.Element {
 		open = append(open, c.every.open)
 	}
 	return kit.Items(listWhole, kit.Marks, 2, rows, func(at int) { open[at]() })
+}
+
+// base is the row of the preset the set is built on.
+func (l *column) base() kit.Item {
+	c := l.c
+	row := kit.Item{Icon: iconOfPreset(c.set.Base.ID()), Title: c.set.Base.RunTitle(), Note: words.OnePreset, Chosen: c.part == basePart, Wrong: c.wrong.InBase()}
+	if n := c.outlook.settled.OfBase(); n > 0 {
+		row.Note = words.PresetWith(n)
+	}
+	if row.Wrong {
+		row.Note = words.NeedsLook
+	}
+	return row
 }
 
 func (l *column) row(at int) kit.Item {
