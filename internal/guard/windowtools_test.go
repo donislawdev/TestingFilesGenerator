@@ -141,7 +141,7 @@ func TestAnAnswerWritesNothingTwice(t *testing.T) {
 	w.does(w.Press(words.BackToForm))
 	time.Sleep(aDoubleTap)
 	w.answers()
-	if now := len(filesUnder(t, in)); now == once {
+	if len(filesUnder(t, in)) == once {
 		t.Error("the button writes nothing either, so the key proves nothing")
 	}
 }

@@ -35,12 +35,13 @@ var (
 	keyed = ui.ShownState{Focused: true}
 )
 
-// What a part is called in the states most of them have, and a file to show.
+// What a part is called in the states most of them have, and a file and an icon to show.
 const (
 	atRest       = "At rest"
 	underMouse   = "Under the mouse"
 	withKeyboard = "With the keyboard"
 	someFile     = "document-1.pdf"
+	copying      = "content-copy"
 )
 
 // The parts of the catalogue are there to be looked at, so using them does nothing.
@@ -102,12 +103,12 @@ func buttonPieces() []piece {
 		{name: "Main button", says: "There is one on a screen at most.", states: of(Main, "Create 16 files")},
 		{name: "Button", says: "Every other action.", states: of(Usually, "Preview")},
 		{name: "Button with a picture", says: "An action whose picture everybody knows.",
-			states: everyState(func() Element { return Button(Press{Word: "Copy command", Icon: "content-copy"}) })},
+			states: everyState(func() Element { return Button(Press{Word: "Copy command", Icon: copying}) })},
 		{name: "Small button", says: "An action in a line of text or under a field.", states: of(Inline, "Change")},
 		{name: "Button that deletes", says: "The answer to a question, never a button of a screen.", states: of(Deletes, "Delete 16 files")},
 		{name: "Picture alone", says: "For a place with no room for words. Its tooltip always says what it does.",
 			states: everyState(func() Element {
-				return PictureButton("content-copy", Press{Word: "Make a copy", Tip: "Make a copy", Keys: "Ctrl+D"})
+				return PictureButton(copying, Press{Word: "Make a copy", Tip: "Make a copy", Keys: "Ctrl+D"})
 			})},
 		{name: "Question mark", says: "Holds an explanation. Point at one, or reach it with Tab.", states: []shown{
 			{atRest, help()}, {underMouse, as(help(), over)}, {withKeyboard, as(help(), keyed)},
@@ -221,7 +222,7 @@ func blockPieces() []piece {
 		{name: "Words with their meaning", says: "What stands on a screen, a key or a button, with a sentence beside it.", wide: true, states: []shown{
 			{"All of them", Meanings(Meaning{Word("Seed"), "Decides what is inside the files."}, Meaning{Word(tooLong), tooLong + ". " + tooLong + ". " + tooLong + "."},
 				Meaning{Keycap("Ctrl+Shift+C"), "Copies the command."}, Meaning{open(), "Opens it in the file manager."})},
-			{"What was found out", Findings(Known{Name: "Entries", Value: "25"}, Known{Name: tooLong, Value: tooLong + ". " + tooLong + ". " + tooLong + ".", Buttons: []Element{PictureButton("content-copy", Press{Word: "Copy", Tip: "Copy"})}})},
+			{"What was found out", Findings(Known{Name: "Entries", Value: "25"}, Known{Name: tooLong, Value: tooLong + ". " + tooLong + ". " + tooLong + ".", Buttons: []Element{PictureButton(copying, Press{Word: "Copy", Tip: "Copy"})}})},
 			{"Bullets", Bullets([]string{"A limit that is off by one", tooLong + ". " + tooLong + ". " + tooLong + "."})},
 			{"After something, and after nothing", Column(0, Hint("Something"), Following(Hint("What follows it")), Following())},
 			{"A paragraph", Paragraph(tooLong + ". " + tooLong + ". " + tooLong + ". " + tooLong + ".")}}},

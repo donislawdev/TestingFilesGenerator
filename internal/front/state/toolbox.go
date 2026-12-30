@@ -67,7 +67,7 @@ func (b *Toolbox) Put(at, value string) {
 
 // Take puts a path somebody chose into a box. A list keeps what it has and gets it once.
 func (b *Toolbox) Take(at, path string) {
-	if i := slices.IndexFunc(b.Tool().Inputs, func(in tool.Input) bool { return in.Name == at && in.Many }); i < 0 {
+	if !slices.ContainsFunc(b.Tool().Inputs, func(in tool.Input) bool { return in.Name == at && in.Many }) {
 		b.Put(at, core.JoinPaths([]string{path}))
 		return
 	}
@@ -115,7 +115,7 @@ func onePath(typed string) string {
 }
 
 // Missing is what the first box is called that the tool cannot start without.
-func (b *Toolbox) Missing() (name string, any bool) {
+func (b *Toolbox) Missing() (name string, missing bool) {
 	asked := b.Request()
 	for _, in := range b.Tool().Inputs {
 		if len(asked.Paths(in)) == 0 {

@@ -260,11 +260,11 @@ func outOfOrder(a *toolrun.Answer, fails bool) string {
 		return ""
 	}
 	first := len(a.Lists) > 0 && a.Lists[0].Finding
-	any := slices.ContainsFunc(a.Lists, func(l toolrun.List) bool { return l.Finding })
+	holds := slices.ContainsFunc(a.Lists, func(l toolrun.List) bool { return l.Finding })
 	switch {
 	case fails && !first:
 		return "it fails, and the first thing it says is not why"
-	case !fails && any:
+	case !fails && holds:
 		return "it holds something against a thing that is fine"
 	}
 	return ""
