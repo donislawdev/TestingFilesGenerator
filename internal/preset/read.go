@@ -58,6 +58,18 @@ func OpenRecipe(src []byte, name string) (recipe.Document, error) {
 // of the line it came from: the extends key, or with.<name>. It is the file
 // that is wrong in every one of those cases, and a screen has a box for each.
 func ReadRecipe(src []byte, name string) (*Read, error) {
+	read, err := ReadSettings(src, name)
+	var refused *refusedByPreset
+	if errors.As(err, &refused) {
+		return nil, aboutTheFile(name, refused.id, refused.why)
+	}
+	return read, err
+}
+
+// ReadSettings is ReadRecipe for a recipe a screen put together from its boxes. A refusal of
+// the preset stays as the preset says it, about the setting: there is no file with a line
+// to lead to.
+func ReadSettings(src []byte, name string) (*Read, error) {
 	ext, err := recipe.ExtensionOf(src, name)
 	if err != nil {
 		return nil, err
@@ -72,7 +84,7 @@ func ReadRecipe(src []byte, name string) (*Read, error) {
 
 	expanded, err := Expand(ext.Preset, Args(ext.With))
 	if err != nil {
-		return nil, aboutTheFile(name, ext.Preset, err)
+		return nil, &refusedByPreset{ext.Preset, err}
 	}
 	// On the extension rather than on src, so the file is decoded once.
 	rec, err := ext.Parse(expanded.Source)
@@ -81,6 +93,15 @@ func ReadRecipe(src []byte, name string) (*Read, error) {
 	}
 	return &Read{Recipe: rec, Expansion: expanded}, nil
 }
+
+// refusedByPreset is a refusal from the preset side, and which preset it was.
+type refusedByPreset struct {
+	id  string
+	why error
+}
+
+func (r *refusedByPreset) Error() string { return r.why.Error() }
+func (r *refusedByPreset) Unwrap() error { return r.why }
 
 // aboutTheFile turns a refusal from the preset side into a refusal about the
 // recipe, addressed to the line it came from.

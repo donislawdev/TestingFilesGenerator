@@ -254,7 +254,7 @@ func TestAStoppedRunLeavesWholeFilesAndSaysWhich(t *testing.T) {
 	// Stopped from inside the run, by the first file it speaks of. A press in the
 	// queue waits for progress that is thinned out, and by then a fast disk may
 	// hold all of them.
-	made := results.Make("stopped", settled)
+	made := results.Make("stopped", "", settled)
 	job := jobs.New(l.post, func(*jobs.Job) {}).Add("stopped", func(ctx context.Context, say func(jobs.Progress)) any {
 		ctx, stop := context.WithCancel(ctx)
 		defer stop()
@@ -306,7 +306,7 @@ func ranToItsEnd(t *testing.T, title string, settled state.Settled, want results
 	t.Helper()
 	l := newLoop(t)
 	queue := jobs.New(l.post, func(*jobs.Job) {})
-	job := queue.Add(title, results.Make(title, settled))
+	job := queue.Add(title, results.Make(title, "", settled))
 	l.until(title+" to end", func() bool { return job.State == jobs.Ended })
 	run := job.Outcome.(*results.Run)
 	if run.Ending != want {

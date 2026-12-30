@@ -217,6 +217,15 @@ func (s Sheet) Picture(large bool) Element {
 	})}
 }
 
+// Spot is the picture beside the name of what is no file: a mark on a square of the
+// accent.
+func Spot(name string) Element {
+	return Element{paint(sizeHead, sizeHead, func(r *ui.Renderer, b ui.Rect) {
+		r.Fill(b, th.control+4, th.accentWash)
+		icon(r, inside(b, sizeIconRail), name, th.accent)
+	})}
+}
+
 // ---- marks
 
 // Mark is a short word in its own colour, such as what a system should do with

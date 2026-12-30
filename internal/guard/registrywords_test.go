@@ -269,6 +269,17 @@ func TestTheWindowDescribesASettingAsTheCommandLineDoes(t *testing.T) {
 	t.Logf("%d settings described the same way on both surfaces", checked)
 }
 
+// TestASizeIsWrittenInTheUnitItReaches holds the last sizes of a unit. One that rounds to
+// 1024.0 is one of the next unit, and there is none after terabytes.
+func TestASizeIsWrittenInTheUnitItReaches(t *testing.T) {
+	for n, want := range map[int64]string{1023: "1 023 B", 1024: "1.0 KB", 1048524: "1023.9 KB", 1048525: "1.0 MB",
+		1<<20 - 1: "1.0 MB", 1<<30 - 1: "1.0 GB", 1<<40 - 1: "1.0 TB", 1 << 50: "1024.0 TB"} {
+		if got := core.HumanBytes(n); got != want {
+			t.Errorf("%d bytes are written as %s and not as %s", n, got, want)
+		}
+	}
+}
+
 // TestThePresetsSayInTheWindowWhatTheySayOnTheSite holds the two Polish copies
 // of a preset's question and of what it finds to one wording. The site had
 // them first (web/content/<tag>/site.json), and the window keeps its own copy

@@ -23,6 +23,27 @@ type Settled struct {
 	Options engine.Options
 	// Source is the recipe of the set, which is what was judged.
 	Source []byte
+	// Notes is what a person has to know about the settings before the files are made.
+	Notes []Note
+}
+
+// Note is one such thing. Ours says that a value nobody gave stands in for one of the
+// system that is tested, so what the files say about that system may be wrong.
+type Note struct {
+	Says string
+	Ours bool
+}
+
+// Said is those things in two lists: about values that are ours, and the rest.
+func (s Settled) Said() (ours, about []string) {
+	for _, n := range s.Notes {
+		if n.Ours {
+			ours = append(ours, n.Says)
+		} else {
+			about = append(about, n.Says)
+		}
+	}
+	return ours, about
 }
 
 // Maker is who makes the files: the name of the program for the manifest, and how
@@ -53,27 +74,8 @@ func (s *Set) Settle(by Maker) (Settled, error) {
 	if err != nil {
 		return Settled{}, err
 	}
-	rec := read.Recipe
-	out := Settled{Targets: fromrecipe.Targets(rec), Source: src, Options: engine.Options{
-		Seed:         rec.Seed,
-		Command:      by.Program,
-		Memory:       by.Memory,
-		ManifestName: rec.Output.Manifest,
-		// Files of somebody's own in the way get the new ones a number, also when
-		// there is no run to replace.
-		NumberIfTaken: s.Value(KeyEarlier) != EarlierStop,
-		ReplaceLast:   s.Value(KeyEarlier) == EarlierReplace,
-		RecipeHash:    hash,
-		Preset:        fromrecipe.Preset(read.Expansion),
-	}}
-	if out.Options.ManifestName == "" {
-		out.Options.ManifestName = engine.DefaultManifestName
-	}
-	// An emptied box is refused by the engine. The recipe would put the folder
-	// the program was started from in its place, which nobody can see.
-	if s.Value(recipe.KeyOutputDir) != "" {
-		out.Options.OutDir = rec.Output.Dir
-	}
+	out := Settled{Targets: fromrecipe.Targets(read.Recipe), Source: src, Options: s.options(by, read.Recipe, hash)}
+	out.Options.Preset = fromrecipe.Preset(read.Expansion)
 	return out, nil
 }
 

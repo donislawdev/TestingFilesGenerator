@@ -48,8 +48,10 @@ type ID string
 const (
 	First    ID = "first"
 	Create   ID = "create"
+	Presets  ID = "presets"
 	Results  ID = "results"
 	Tests    ID = "tests"
+	Settings ID = "settings"
 	Keyboard ID = "keyboard"
 	About    ID = "about"
 	Licences ID = "licences"
@@ -59,17 +61,22 @@ const (
 // the browser when a person asks for it.
 const Website = "https://testingfilesgenerator.donislawdev.com"
 
+// guide is the page about this window.
+const guide = Website + "/docs/desktop-app/"
+
 // Notices is the page with every licence in full.
 const Notices = legal.Repository + "/blob/main/THIRD-PARTY-NOTICES.md"
 
 // Topics is all of them. keys are the keys this face of the program listens to.
 func Topics(keys []Meaning) []Topic {
 	return []Topic{
-		{ID: First, Name: "First steps", Note: "From a format to a test", Page: Website + "/docs/desktop-app/", Parts: firstSteps()},
+		{ID: First, Name: "First steps", Note: "From a format to a test", Page: guide, Parts: firstSteps()},
 		{ID: Create, Name: "Creating files", Note: "Sizes, damage, sets", Page: Website + "/docs/format-settings/", Parts: creating()},
+		{ID: Presets, Name: words.PlacePresets, Note: "Sets that are ready", Page: Website + "/presets/", Parts: readymade()},
 		{ID: Results, Name: words.PlaceResults, Note: "What each answer means", Page: Website + "/docs/manifest/", Parts: reading()},
 		{ID: Tests, Name: "Files in your tests", Note: "Commands, pytest, npm", Page: Website + "/docs/test-frameworks/", Parts: testing()},
-		{ID: Keyboard, Name: "Keyboard", Note: "What each key does", Page: Website + "/docs/desktop-app/", Parts: []Part{{Title: "Keys that work everywhere", Keys: keys}, moving()}},
+		{ID: Settings, Name: words.PlaceSettings, Note: "Look, memory, assistants", Page: guide, Parts: settling()},
+		{ID: Keyboard, Name: "Keyboard", Note: "What each key does", Page: guide, Parts: []Part{{Title: "Keys that work everywhere", Keys: keys}, moving()}},
 		{ID: About, Name: "This program", Note: "Version and licence", Page: Website + "/docs/", Parts: about()},
 		{ID: Licences, Name: "Work of others", Note: "Libraries, fonts, icons", Page: Notices},
 	}
@@ -110,6 +117,20 @@ func creating() []Part {
 	}
 }
 
+func readymade() []Part {
+	return []Part{
+		{Title: "What a preset is", Says: []string{
+			"A set of files somebody has already thought through, for one question about your system, such as whether an upload form keeps to its limit.",
+			"Each file comes with the answer your system should give, the same as for files you put together yourself.",
+		}},
+		{Title: "Use one", Steps: []string{
+			"Open " + words.PlacePresets + " and pick a set. The question under its name says what it checks.",
+			"Under " + words.FitTitle + " put in the limits of your own system. A box you leave alone keeps an example value, and the window tells you when that matters.",
+			"Press the button at the bottom, then give the files to your system and compare what it does with " + words.PlaceResults + ".",
+		}},
+	}
+}
+
 func reading() []Part {
 	return []Part{
 		{Title: "What your system should do", Names: []Meaning{
@@ -136,6 +157,23 @@ func testing() []Part {
 			{"pytest", "pip install testing-files-generator"},
 			{"Playwright, Vitest", "npm install --save-dev testing-files-generator"},
 		}, Says: []string{"Both packages bring tfg with them and give your test every file with the answer it should get."}},
+	}
+}
+
+func settling() []Part {
+	return []Part{
+		{Title: "How the window looks", Names: []Meaning{
+			{words.ThemeTitle, "The colors of this window. " + words.SameAsSystem + " changes them when your computer goes from light to dark."},
+			{words.InterfaceSize, "Everything in this window becomes larger or smaller: text, buttons and pictures."},
+			{words.TextSize, "Only the text becomes larger, and the rows that hold it."},
+		}},
+		{Title: text.SectionMemory(), Says: []string{text.PreferencesMemoryScope()}},
+		{Title: text.SectionAssistants(), Says: []string{text.AssistantsScope(), text.AssistantsPrivacy()}, Steps: []string{
+			"Turn on what you want to allow, and add a folder made for test files.",
+			"Choose your assistant under " + words.SetUpTitle + " and press " + text.ButtonCopySetup() + ".",
+			"Do what the sentence under the button says, then ask your assistant for test files.",
+		}},
+		{Title: text.SectionRemembered(), Says: []string{words.RememberedBody, words.ForgetBody}},
 	}
 }
 

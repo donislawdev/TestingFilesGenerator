@@ -63,8 +63,8 @@ const (
 // Set is what somebody is putting together: files of one or more formats, and
 // the settings that hold for all of them.
 type Set struct {
-	Parts  []*Part
-	values values
+	Parts []*Part
+	whole
 	// Number is what the names of the files get because the folder already holds
 	// some of them. Whoever looked says it, for the example beside the box of names.
 	Number int
@@ -95,7 +95,7 @@ type Part struct {
 
 // NewSet is an empty set whose files go to folder.
 func NewSet(folder string) *Set {
-	return &Set{values: values{recipe.KeyOutputDir: folder}}
+	return &Set{whole: wholeInto(folder)}
 }
 
 // Add puts files of a format into the set and says where they stand.
@@ -152,16 +152,7 @@ func (s *Set) Value(at string) string {
 	if part != nil {
 		return part.Value(key)
 	}
-	if v, stated := s.values[key]; stated {
-		return v
-	}
-	switch key {
-	case recipe.KeyDefaultsLabel:
-		return "true"
-	case KeyEarlier:
-		return EarlierKeep
-	}
-	return ""
+	return s.value(key)
 }
 
 // Put gives the setting at an address a value. An address of nothing is left
@@ -172,11 +163,7 @@ func (s *Set) Put(at, value string) {
 	case part != nil:
 		part.put(key, value)
 	case !core.AddressNamesATarget(at):
-		if key == recipe.KeyOutputDir && value != s.values[key] && s.Value(KeyEarlier) == EarlierReplace {
-			// Somebody agreed to lose what was in the folder they saw, not in this one.
-			delete(s.values, KeyEarlier)
-		}
-		s.values[key] = value
+		s.put(key, value)
 	}
 }
 

@@ -517,4 +517,70 @@ var probedPart2 = map[string]string{
 	"TestAFavoriteRefusedWhileTheWindowClosesIsSaved": "seen red with the refused write forgotten when the window closes",
 
 	"TestAChangeWhoseTurnWasTakenIsMadeOnTopOfTheOther": "seen red with the file written although the turn was gone",
+
+	"TestOneBadValueLosesNothingElse": "the sound file has to be read whole first, and each bad value has to be named by itself",
+
+	"TestACountThatCannotBeReadIsNotBegunAnew": "the same file with the count in order has to go on counting",
+
+	"TestForgettingKeepsOnlyTheAnswer": "the file holds everything before, and only the counts after",
+
+	"TestAWindowIsRememberedOnlyWhenAPersonChangedIt": "the answer is worked out a second way from the same sizes, and the ones by hand have both answers",
+
+	"TestTheSettingsFitTheWindow": "the canary of the look: a row too wide for its window and two controls in one place",
+
+	"TestOpeningTheSettingsWritesNothing": "one press of a theme has to write the file",
+
+	"TestWhatIsChosenIsThereNextTime": "red when a look is worn and not kept",
+
+	"TestForgettingClearsWhatTheWindowRemembers": "the file has all of it before, and still after the answer that keeps it",
+
+	"TestAnUnreadableSettingIsNamedAndStays": "red when the card that names it is not drawn again after the choice",
+
+	"TestTheMemoryLimitWorksFromTheNextRun": "the same run is refused with the limit and begins without it",
+
+	"TestPermissionsAreWhatTheFileSays": "every press has to change the file, and a refused folder must not",
+
+	"TestTheSetupOfAnAssistantCanBeCopied": "red when nothing is copied. A tfg of its own stands on PATH, so the copy is always reached",
+
+	"TestClosingWaitsForAPermission": "the window has to close once the file is let go of",
+
+	"TestTheSidebarCollapses": "red when the choice is not kept: the mark stays as wide as it was",
+
+	"TestEveryPresetIsOnTheShelfWithAllItsSettings": "a planted shelf with one preset missing, one that is gone and one without a mark has to be refused three times",
+
+	"TestAPresetOfTheWindowIsTheOneOfTheCommandLine": "red when the run does not carry the preset, and a changed value has to change the files",
+
+	"TestAPresetMakesTheSameFilesOnBothSurfaces": "red when the command leaves the seed out: as many files, and other ones",
+
+	"TestATotalIsExactOnceEveryFileIsPlanned": "red when the total stays the one of the form",
+
+	"TestAPresetIsMadeInTheWindow": "the limit has to be marked before it is right, and to be empty in another preset",
+
+	"TestARefusedPresetLeadsBackToPresets": "the question of the preset has to be gone while the results are shown",
+
+	"TestEveryPresetFitsTheWindow": "the canary of the look: a row too wide for its window and two controls in one place",
+
+	"TestTheFilesOpenAsATable": "red when the key does not open the table",
+
+	"TestARefusedFolderKeepsNoPermissionAlive": "the file still allows reading while it is held, and the refused folder has to be named",
+
+	"TestALostPermissionIsToldAnywhere": "the same press on a sound file has to say nothing and to close the folder",
+
+	"TestADamagedPermissionIsNotCalledUnsaved": "the notice has to be there first, and to go once the permission is given again",
+
+	"TestOneChoiceLeavesTheRestOfTheLook": "the size of the newer program has to go once a size is chosen",
+
+	"TestForgottenIsSaidOnceItIsSo": "a sound file has to be said to be forgotten, and a damaged one never",
+
+	"TestForgettingTakesTheMemoryLimitOff": "the limit has to be in the command before it is forgotten",
+
+	"TestFilesAskedForAreMadeWhateverScreenIsOpen": "a change of the preset has to end the wait, so nothing is made",
+
+	"TestAnExampleIsConfirmedByPressingIt": "the note about examples has to stand there before the press",
+
+	"TestStoppingARunIsNoAnswerAboutAPermission": "red when a yes to stopping the run closes the window over a permission that was not saved",
+
+	"TestAManifestNamesTheRecipeOfItsCommand": "red when the recipe of the preset is named in both cases, and the usual name of the manifest has to save no file",
+
+	"TestASizeIsWrittenInTheUnitItReaches": "red when a size goes to the next unit at 1024 only: 1048525 bytes are 1024.0 KB",
 }

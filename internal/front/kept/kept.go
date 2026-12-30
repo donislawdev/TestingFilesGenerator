@@ -8,11 +8,11 @@
 package kept
 
 import (
-	"encoding/json/jsontext"
-	"encoding/json/v2"
 	"errors"
 	"io/fs"
 	"slices"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/ownfile"
@@ -25,28 +25,83 @@ const FileName = "window.json"
 // program, which this one would only spoil.
 const schemaVersion = 1
 
-// The members of the file. A new thing to remember is a new member.
-const (
-	memberSchema    = "schema"
-	memberFavorites = "favorites"
-	memberRuns      = "runs"
-	memberDays      = "days"
-	memberLastDay   = "last_day"
-	memberAsked     = "support_asked"
-)
-
 // ErrUnusable is a file that is there and cannot be read as ours.
 var ErrUnusable = errors.New("the file cannot be read as the settings of this program")
 
 // ErrUnopened is a file the system does not open now. What is in it may be sound.
 var ErrUnopened = errors.New("the file cannot be opened now")
 
-// Kept is what is remembered.
+// Kept is what is remembered. The zero value of each thing stands for what the program
+// does while nobody chose anything, and is not written into the file.
 type Kept struct {
 	// Favorites are the ids of formats, in the order they were chosen. One this
 	// program does not have may be among them: a newer one has it, and it stays.
 	Favorites []string
+	Look
+	// Collapsed says that the sidebar shows its pictures alone.
+	Collapsed bool
+	// Memory is how much a run may take, as core.ParseMemory reads it.
+	Memory string
+	// Folder is where the files go, as a whole path.
+	Folder string
 	Use
+	// Unread are the members of the file this program could not make sense of. Each has
+	// its usual value here, and stays in the file as it is until a person chooses anew.
+	Unread []Unread
+}
+
+// Unread is a member of the file by its name, and what the file says there.
+type Unread struct{ Name, Says string }
+
+// UnreadError tells of those members. Everything else in the file is in use.
+type UnreadError struct{ Members []Unread }
+
+func (e *UnreadError) Error() string {
+	names := make([]string, len(e.Members))
+	for i, one := range e.Members {
+		names[i] = one.Name
+	}
+	return "the file has members that cannot be read: " + strings.Join(names, ", ")
+}
+
+// Look is how a person wants the window to look.
+type Look struct {
+	// Theme is the id of a theme. One this version does not have is worn as the first.
+	Theme string
+	// Whole is the size of everything in percent, and Text of the letters alone, 0 while
+	// it follows the system.
+	Whole, Text int
+	Window
+}
+
+// Known is the look in the sizes there are to choose from. One that this version does not
+// have counts as the usual one.
+func (l Look) Known(whole, text []int) Look {
+	if !slices.Contains(whole, l.Whole) {
+		l.Whole = usually
+	}
+	if !slices.Contains(text, l.Text) {
+		l.Text = 0
+	}
+	return l
+}
+
+// SameAsSystem is the theme that follows the computer.
+const SameAsSystem = "system"
+
+// Sizes are what there is to choose from: sizes of everything that fit on the screen, sizes
+// of the letters, and the one the system has for the letters, all in percent.
+type Sizes struct {
+	Whole, Text []int
+	SystemText  int
+}
+
+// Window is how large the window was when it was closed, in points of the system. A
+// window that filled the screen has the size it goes back to.
+type Window struct {
+	Width     int  `json:"width"`
+	Height    int  `json:"height"`
+	Maximised bool `json:"maximised,omitzero"`
 }
 
 // Use is how much the program was used until its person was asked for support. Nothing is
@@ -97,14 +152,98 @@ func (k *Kept) Favorite(id string, on bool) {
 	case !on && there:
 		k.Favorites = slices.DeleteFunc(slices.Clone(k.Favorites), func(one string) bool { return one == id })
 	}
+	k.chose(memberFavorites)
 }
 
-// members is the file as it is: each member by its name, with those this program does
-// not know among them. They are written back as they were.
-type members map[string]jsontext.Value
+// usually is the size of everything while nobody chose one.
+const usually = 100
+
+// Choice is one thing a person chose about the look. What they did not choose stays as the
+// file has it: another window may have changed it, or a newer program that knows more sizes.
+type Choice struct {
+	member string
+	put    func(*Look)
+}
+
+// InTheme is a theme by its id, InSize the size of everything and WithText that of the
+// letters, both in percent.
+func InTheme(id string) Choice { return Choice{memberTheme, func(l *Look) { l.Theme = id }} }
+func InSize(whole int) Choice {
+	if whole == usually {
+		whole = 0
+	}
+	return Choice{memberWhole, func(l *Look) { l.Whole = whole }}
+}
+func WithText(size int) Choice { return Choice{memberText, func(l *Look) { l.Text = size }} }
+
+// With is the look after these choices.
+func (l Look) With(choices ...Choice) Look {
+	for _, c := range choices {
+		c.put(&l)
+	}
+	return l
+}
+
+// Wear takes in what a person chose about the look.
+func (k *Kept) Wear(choices ...Choice) {
+	k.Look = k.With(choices...)
+	for _, c := range choices {
+		k.chose(c.member)
+	}
+}
+
+// Stand takes in how large the window was.
+func (k *Kept) Stand(w Window) {
+	k.Window = w
+	k.chose(memberWindow)
+}
+
+// Collapse makes the sidebar a strip of pictures, or gives it its words back.
+func (k *Kept) Collapse(on bool) {
+	k.Collapsed = on
+	k.chose(memberCollapsed)
+}
+
+// Limit is how much memory a run may take. The usual way is no choice.
+func (k *Kept) Limit(m core.Memory) {
+	k.Memory = ""
+	if !m.IsAuto() {
+		k.Memory = m.String()
+	}
+	k.chose(memberMemory)
+}
+
+// MemoryLimit is that choice.
+func (k Kept) MemoryLimit() core.Memory {
+	m, err := core.ParseMemory(k.Memory)
+	if err != nil {
+		return core.Memory{}
+	}
+	return m
+}
+
+// Into is where the files go from now on. The file holds text alone, so a folder whose
+// name is none, which Linux allows, is not remembered.
+func (k *Kept) Into(folder string) {
+	if !utf8.ValidString(folder) {
+		folder = ""
+	}
+	k.Folder = folder
+	k.chose(memberFolder)
+}
+
+// Forget is a program that was never used, except that somebody who was asked for support
+// is not asked again.
+func (k *Kept) Forget() { *k = Kept{Use: k.Use, Unread: k.unreadable(true)} }
+
+// chose is a person who chose these members anew, so what the file said there counts no
+// more.
+func (k *Kept) chose(names ...string) {
+	k.Unread = slices.DeleteFunc(slices.Clone(k.Unread), func(one Unread) bool { return slices.Contains(names, one.Name) })
+}
 
 // Read is what a file remembers. One that is not there remembers nothing, and that is
-// no error.
+// no error. Members that cannot be read are no error either: see Kept.Unread.
 func Read(file ownfile.File) (Kept, error) {
 	k, _, err := read(file)
 	return k, err
@@ -124,60 +263,6 @@ func read(file ownfile.File) (Kept, members, error) {
 	return parse(content)
 }
 
-func parse(content []byte) (Kept, members, error) {
-	var all members
-	if err := json.Unmarshal(content, &all); err != nil {
-		return Kept{}, nil, errors.Join(ErrUnusable, err)
-	}
-	schema := 0
-	if err := json.Unmarshal(all[memberSchema], &schema); err != nil || schema != schemaVersion {
-		return Kept{}, nil, errors.Join(ErrUnusable, err)
-	}
-	var read Kept
-	var ids []string
-	for name, into := range map[string]any{memberFavorites: &ids, memberRuns: &read.Runs, memberDays: &read.Days,
-		memberLastDay: &read.LastDay, memberAsked: &read.SupportAsked} {
-		raw, there := all[name]
-		if !there {
-			continue
-		}
-		if err := json.Unmarshal(raw, into); err != nil {
-			return Kept{}, nil, errors.Join(ErrUnusable, err)
-		}
-	}
-	// Each once, whatever somebody wrote there by hand.
-	there := make(map[string]bool, len(ids))
-	read.Favorites = slices.DeleteFunc(ids, func(id string) bool {
-		twice := there[id]
-		there[id] = true
-		return twice
-	})
-	return read, all, nil
-}
-
-// written is the file with what is remembered in it, and the rest as it was.
-func written(k Kept, all members) ([]byte, error) {
-	known := map[string]any{memberSchema: schemaVersion, memberFavorites: k.Favorites}
-	if k.Runs > 0 {
-		known[memberRuns], known[memberDays], known[memberLastDay], known[memberAsked] = k.Runs, k.Days, k.LastDay, k.SupportAsked
-	}
-	for name, value := range known {
-		raw, err := json.Marshal(value)
-		if err != nil {
-			return nil, err
-		}
-		all[name] = raw
-	}
-	content, err := json.Marshal(all, json.Deterministic(true), jsontext.Multiline(true))
-	if err != nil {
-		return nil, err
-	}
-	if content = append(content, '\n'); len(content) > ownfile.Longest {
-		return nil, ownfile.ErrTooLong
-	}
-	return content, nil
-}
-
 // change makes changes to what the file remembers at that moment, which may be more than
 // this window knows of: another one may have written it since.
 func change(file ownfile.File, changes []edit) error {
@@ -186,9 +271,10 @@ func change(file ownfile.File, changes []edit) error {
 		if err != nil {
 			return nil, err
 		}
+		before := k
 		for _, e := range changes {
 			e.do(&k)
 		}
-		return written(k, all)
+		return written(before, k, all)
 	})
 }

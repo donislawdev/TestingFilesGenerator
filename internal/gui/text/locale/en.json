@@ -131,8 +131,13 @@
   },
   "AssistantsOff": {
     "description": "Shown in the window.",
-    "hash": "sha256-a61029ea4f15",
-    "other": "Assistants are allowed nothing. Let them plan first, then you can let them make files."
+    "hash": "sha256-80a0dd15f816",
+    "other": "Off. Assistants are not allowed to plan, read or make files."
+  },
+  "AssistantsPrivacy": {
+    "description": "Shown in the window.",
+    "hash": "sha256-358e74a65b22",
+    "other": "What it reads goes on to the company that runs the assistant, so add a folder made for test files."
   },
   "AssistantsSaving": {
     "description": "Shown in the window.",
@@ -141,8 +146,8 @@
   },
   "AssistantsScope": {
     "description": "Shown in the window.",
-    "hash": "sha256-a799fb14b314",
-    "other": "An assistant app on this computer, such as Claude Desktop, Codex or VS Code, can plan test files with this program and make them for you. Everything is off until you turn it on here, and only the folders in the list are open to it. It never writes over a file and can remove only files it made itself. What it reads goes on to the company that runs the assistant, so add a folder made for test files."
+    "hash": "sha256-4ada4f14d1c0",
+    "other": "An assistant app on this computer, such as Claude Desktop, Codex or VS Code, can plan test files with this program and make them for you. Everything is off until you turn it on here, and only the folders you add are open to it. It never writes over a file and can remove only files it made itself."
   },
   "BatchHeading": {
     "description": "Shown in the window. Carries one value, {{.Number}}, which has to stay spelled exactly that way.",
@@ -805,8 +810,8 @@
   },
   "HintMemorySize": {
     "description": "The line under a field name, saying what the field does.",
-    "hash": "sha256-e11ecda0afb5",
-    "other": "8gb"
+    "hash": "sha256-64b29b62d14d",
+    "other": "8 GB"
   },
   "HintNameTemplate": {
     "description": "The line under a field name, saying what the field does.",
@@ -1334,13 +1339,13 @@
   },
   "SizeFromContents": {
     "description": "Shown in the window.",
-    "hash": "sha256-fc3aa1e2b2c3",
-    "other": "decided by the files inside, known after Preview"
+    "hash": "sha256-e0659bcdef2b",
+    "other": "decided by the files inside"
   },
   "SizeSmallest": {
     "description": "Shown in the window.",
-    "hash": "sha256-e41e71c6f74a",
-    "other": "includes pictures at their smallest size, known after Preview"
+    "hash": "sha256-353f279b411f",
+    "other": "includes pictures at their smallest size"
   },
   "SizeWayBoundary": {
     "description": "Shown in the window.",
@@ -1361,11 +1366,6 @@
     "description": "Shown in the window.",
     "hash": "sha256-b2443d1a486e",
     "other": "Smallest"
-  },
-  "SmallestCaption": {
-    "description": "Shown in the window.",
-    "hash": "sha256-e2fe0be2508c",
-    "other": "Known after Preview, from the width and height in the format's settings."
   },
   "SmallestNeedsTheSides": {
     "description": "Shown in the window.",

@@ -2,34 +2,16 @@ package host
 
 import (
 	"math"
-	"slices"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/kept"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
 )
 
-// SameAsSystem is the theme that follows the computer.
-const SameAsSystem = "system"
-
-// TextSizes are the sizes of the letters and of the rows that hold them, in percent, as
-// [kit.WholeSizes] are those of everything.
-var TextSizes = []int{100, 110, 125, 150}
-
-// Look is what a person chose. Nothing in it stands for the usual: the first
-// theme, 100%, and the text as the system has it.
-type Look struct {
-	Theme string
-	// Whole is the size of everything, and Text of the letters alone, 0 while it
-	// follows the system.
-	Whole, Text int
-	// Width and Height are the window at the start, in points of the system.
-	Width, Height int
-}
-
 // look is that choice with what the system says beside it.
 type look struct {
-	Look
+	kept.Look
 	systemText                  int
 	systemLight, systemContrast bool
 	// screen is the monitor the window is on. A person can have several, and drag the
@@ -41,7 +23,7 @@ type look struct {
 func (l *look) whole() int { return l.screen.Wears(l.Whole) }
 
 func (l *look) theme() *kit.Theme {
-	if l.Theme == SameAsSystem {
+	if l.Theme == kept.SameAsSystem {
 		return kit.ThemeOfSystem(!l.systemLight, l.systemContrast)
 	}
 	return kit.ThemeNamed(l.Theme)
@@ -53,19 +35,30 @@ func (l *look) text() float64 {
 	if n == 0 {
 		n = l.systemText
 	}
-	return float64(max(TextSizes[0], min(n, TextSizes[len(TextSizes)-1]))) / 100
+	return float64(max(kit.TextSizes[0], min(n, kit.TextSizes[len(kit.TextSizes)-1]))) / 100
 }
 
-// wear puts the look on. It also puts a size right that this version does not
-// have.
+// take takes in what a person chose. A size this version does not have counts as the usual
+// one.
+func (l *look) take(choices ...kept.Choice) {
+	l.Look = l.With(choices...).Known(kit.WholeSizes, kit.TextSizes)
+}
+
+// wear puts the look on.
 func (l *look) wear() {
-	if !slices.Contains(kit.WholeSizes, l.Whole) {
-		l.Whole = 100
-	}
+	l.take()
 	if l.Width == 0 || l.Height == 0 {
 		l.Width, l.Height = kit.FirstWidth*l.whole()/100, kit.FirstHeight*l.whole()/100
 	}
 	kit.Wear(l.theme(), l.text())
+}
+
+// begins is how the window opens: as large as the screen when it was closed that way.
+func (l *look) begins() application.WindowState {
+	if l.Maximised {
+		return application.WindowStateMaximised
+	}
+	return application.WindowStateNormal
 }
 
 func (l *look) smallest() (width, height int) {
@@ -75,16 +68,20 @@ func (l *look) smallest() (width, height int) {
 // points is a length of the window in the points its content is measured in.
 func (l *look) points(length int) float64 { return float64(length) * 100 / float64(l.whole()) }
 
-// Offered are the sizes that fit on the screen the window is on.
-func (h *Host) Offered() []int { return h.look.screen.Offers() }
+// Offered are the sizes to choose from: those of everything that fit on the screen the
+// window is on, and those of the letters.
+func (h *Host) Offered() kept.Sizes {
+	return kept.Sizes{Whole: h.look.screen.Offers(), Text: kit.TextSizes, SystemText: h.look.systemText}
+}
 
 // Chosen is the look as the person chose it.
-func (h *Host) Chosen() Look { return h.look.Look }
+func (h *Host) Chosen() kept.Look { return h.look.Look }
 
 // Choose changes the look of the window that is open.
-func (h *Host) Choose(theme string, whole, text int) {
-	h.look.Theme, h.look.Whole, h.look.Text = theme, whole, text
+func (h *Host) Choose(choices ...kept.Choice) {
+	h.look.take(choices...)
 	h.dress()
+	h.o.Looked(choices...)
 }
 
 // Step goes to the next size up or down, the way browsers do it. Nought goes back
@@ -97,9 +94,11 @@ func (h *Host) Step(by int) {
 			return
 		}
 	}
-	if h.look.Whole = next; h.look.whole() != before {
+	size := kept.InSize(next)
+	if h.look.take(size); h.look.whole() != before {
 		h.dress()
 	}
+	h.o.Looked(size)
 }
 
 // dress puts the look on a window that is open, and builds the window again.

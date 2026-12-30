@@ -117,7 +117,7 @@ func TestSupportIsAskedForOnce(t *testing.T) {
 	w.makesMore(3)
 	w.sees(words.SeeResults, true)
 	w.sees(words.SupportAsk, false)
-	w.app.Finish()
+	w.app.Finish(nil)
 
 	again := visitWith(t, t.TempDir(), file, size{1360, 860, 1})
 	again.makesTwo()

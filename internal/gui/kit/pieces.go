@@ -165,6 +165,9 @@ func rowPieces() []piece {
 		{name: "Tile", says: "One format of the gallery. Its star makes it a favorite.", states: []shown{tile(atRest, false, ui.GridItemState{}), tile(underMouse, false, ui.GridItemState{Hovered: true}),
 			tile(withKeyboard, false, ui.GridItemState{Focused: true}), tile("Favorite", true, ui.GridItemState{}), {"In a grid", Element{Tiles("piece tiles", []Tile{aTile(tooLong, true)}, noPick, noPick).e.
 				Size(size.tileWide+lane, size.tile+float64(GapM))}}}},
+		{name: "Look", says: "A theme of the window, with a small picture of it.", wide: true, states: []shown{
+			{"One chosen", Looks([]LookTile{{ID: "piece-dark", Name: "Dark", Themes: []*Theme{ThemeNamed("dark")}, Chosen: true}, {ID: "piece-light", Name: "Light", Themes: []*Theme{ThemeNamed("light")}},
+				{ID: "piece-both", Name: "Same as system", Themes: []*Theme{ThemeNamed("dark"), ThemeNamed("light")}}, {ID: "piece-long", Name: tooLong, Themes: []*Theme{ThemeNamed("plum")}, Chosen: true}}, noPick)}}},
 		{name: "Part of a set", says: "A row that is chosen on the left and worked on beside it.", states: append(item(Item{Sheet: pdf, Title: "10 x PDF", Note: "1 MB each"}, Parts),
 			few("Wrong", Parts, Item{Sheet: pdf, Title: "10 x PDF", Note: "Needs a change", Wrong: true}), few("Long", Parts, Item{Sheet: pdf, Title: tooLong, Note: tooLong}))},
 		{name: "Row with a mark", says: "Opens something.", states: item(Item{Icon: "settings", Title: "Content and manifest", Note: "Seed, label, list of files", Opens: true}, Marks)},
@@ -206,15 +209,19 @@ func blockPieces() []piece {
 		{name: "Card on the right", says: "What the thing on the left comes to.", states: []shown{{"Facts", Element{SideCard(Title(someFile), Line(),
 			Fact("Size", "1 MB (1 048 576 B)"), Fact("Folder", tooLong), Good("All should be accepted")).e.MaxHeight(ui.Px(360))}},
 			{"Taller than the window", Element{Aside("piece aside", Title(someFile), Line(), Fact("Folder", tooLong), Fact("Why", tooLong), open()).e.Height(ui.Px(200))}}}},
+		{name: "Group in a column", says: "Names the rows under it.", states: []shown{{"Usual", GroupInSet("Documents")}, {"Long", GroupInSet(tooLong)}}},
 		{name: "Steps", says: "What to do, one thing after another.", wide: true, states: []shown{{"Short and long", Steps([]string{"Choose a format.", tooLong + ". " + tooLong + ". " + tooLong + "."})}}},
 		{name: "Words with their meaning", says: "What stands on a screen, a key or a button, with a sentence beside it.", wide: true, states: []shown{
 			{"All of them", Meanings(Meaning{Word("Seed"), "Decides what is inside the files."}, Meaning{Word(tooLong), tooLong + ". " + tooLong + ". " + tooLong + "."},
 				Meaning{Keycap("Ctrl+Shift+C"), "Copies the command."}, Meaning{open(), "Opens it in the file manager."})},
+			{"Bullets", Bullets([]string{"A limit that is off by one", tooLong + ". " + tooLong + ". " + tooLong + "."})},
+			{"After something, and after nothing", Column(0, Hint("Something"), Following(Hint("What follows it")), Following())},
 			{"A paragraph", Paragraph(tooLong + ". " + tooLong + ". " + tooLong + ". " + tooLong + ".")}}},
 		{name: "Nothing to show", says: "Why a place is empty, and what to do.", wide: true, states: []shown{{"No files",
 			Element{Nothing("history", "No files yet", "The files you create show up here.", Button(Press{Word: "Choose a format", Rank: Main})).e.Height(ui.Px(300))}}}},
 		{name: "What a form is about", says: "Its picture, its name and what can be done with it.", wide: true, states: []shown{{"With buttons",
-			Subject(SheetOf(catalog.Of("pdf")), "PDF", "PDF document", Button(Press{Word: "Change format"}), PictureButton("delete", Press{Word: "Remove", Tip: "Remove"}))}}},
+			Subject(SheetOf(catalog.Of("pdf")).Picture(true), "PDF", "PDF document", Button(Press{Word: "Change format"}), PictureButton("delete", Press{Word: "Remove", Tip: "Remove"}))},
+			{"No file", Subject(Spot("formats/upload"), "Upload validation", tooLong+" "+tooLong)}}},
 	}
 }
 
@@ -225,8 +232,13 @@ func mark(says string, tone Tone) Element {
 func barPieces() []piece {
 	rail := func(name string, s ui.ShownState, state railState) shown {
 		p := Place{Icon: "history", Name: "Results"}
-		return shown{name, Element{paint(size.nav-2*edgeS, size.place, func(r *ui.Renderer, b ui.Rect) {
+		return shown{name, Element{paint(railWidth(state.alone)-2*edgeS, placeHeight(state.alone), func(r *ui.Renderer, b ui.Rect) {
 			p.draw(r, b, ui.ControlState{State: ui.State{Hovered: s.Hovered, Focused: s.Focused}}, state)
+		})}}
+	}
+	turn := func(name string, s ui.ShownState, out bool) shown {
+		return shown{name, Element{paint(railWidth(out)-2*edgeS, size.turn, func(r *ui.Renderer, b ui.Rect) {
+			drawTurn(r, b, ui.ControlState{State: ui.State{Hovered: s.Hovered, Focused: s.Focused}}, out)
 		})}}
 	}
 	folder := func() Element {
@@ -234,7 +246,10 @@ func barPieces() []piece {
 	}
 	return []piece{
 		{name: "Mark of the rail", says: "Where a person is in the window.", states: []shown{rail(atRest, ui.ShownState{}, railState{}), rail(underMouse, over, railState{}),
-			rail(withKeyboard, keyed, railState{}), rail("Here", ui.ShownState{}, railState{here: true}), rail("Something runs", ui.ShownState{}, railState{part: 0.41})}},
+			rail(withKeyboard, keyed, railState{}), rail("Here", ui.ShownState{}, railState{here: true}), rail("Something runs", ui.ShownState{}, railState{part: 0.41}),
+			rail("Collapsed", ui.ShownState{}, railState{alone: true}), rail("Collapsed, here", ui.ShownState{}, railState{alone: true, here: true, part: 0.41})}},
+		{name: "Foot of the rail", says: "Takes the words of the rail away, and brings them back.", states: []shown{turn(atRest, ui.ShownState{}, false),
+			turn(underMouse, over, false), turn(withKeyboard, keyed, false), turn("Collapsed", ui.ShownState{}, true)}},
 		{name: "Bar", says: "What will happen or what is happening, and the one main action.", wide: true, states: []shown{
 			{"Ready", Bar(Told("16 files, 17.2 MB", folder()), Button(Press{Word: "Create 16 files", Rank: Main}))},
 			{"Running", Bar(ToldWith("Creating file 6 of 16", "7.1 MB of 17.2 MB", 0.41).Share(), Button(Press{Word: "Stop"}))},

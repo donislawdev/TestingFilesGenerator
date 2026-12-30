@@ -4,9 +4,11 @@ package command
 
 import (
 	"errors"
+	"maps"
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/commandline"
@@ -29,6 +31,9 @@ func OfSet(doc recipe.Document, set state.Settled) (commandline.Command, error) 
 		return nil, engine.NoOutDir()
 	}
 	doc.OutDir = Absolute(set.Options.OutDir)
+	if doc.PresetAlone() {
+		return ofPreset(doc, set.Options), nil
+	}
 	src, err := recipe.Compose(doc)
 	if err != nil {
 		return nil, err
@@ -38,12 +43,26 @@ func OfSet(doc recipe.Document, set state.Settled) (commandline.Command, error) 
 		return nil, err
 	}
 	file := commandline.RecipeFile(hash)
-	then := commandline.New(commandline.Generate).Argument(file, "").Switch(commandline.NumberIfTaken, set.Options.NumberIfTaken).
-		Switch(commandline.ReplaceLast, set.Options.ReplaceLast)
-	if m := set.Options.Memory; m != (core.Memory{}) {
-		then.Flag(commandline.Memory, m.String(), "")
+	return commandline.FileThen(file, string(src), how(commandline.New(commandline.Generate).Argument(file, ""), set.Options)), nil
+}
+
+// how is what a command says about the run beside its files.
+func how(line *commandline.Line, opt engine.Options) *commandline.Line {
+	line.Switch(commandline.NumberIfTaken, opt.NumberIfTaken).Switch(commandline.ReplaceLast, opt.ReplaceLast)
+	if opt.Memory != (core.Memory{}) {
+		line.Flag(commandline.Memory, opt.Memory.String(), "")
 	}
-	return commandline.FileThen(file, string(src), then), nil
+	return line
+}
+
+// ofPreset is a preset as the command line takes one, with what somebody set in it and
+// nothing else. What they left alone stays the preset's, in the manifest as well.
+func ofPreset(doc recipe.Document, opt engine.Options) commandline.Command {
+	line := commandline.New(commandline.Generate).Flag(commandline.Preset, doc.Extends, "")
+	for _, name := range slices.Sorted(maps.Keys(doc.With)) {
+		line.Flag(commandline.Named(name), doc.With[name], recipe.KeyWith+"."+name)
+	}
+	return how(line.Flag(commandline.Seed, doc.Seed, recipe.KeySeed).Flag(commandline.Out, doc.OutDir, recipe.KeyOutputDir), opt)
 }
 
 // Ready is a command for the clipboard, and what a person has to know before
@@ -73,6 +92,20 @@ func Write(c commandline.Command) (Ready, error) {
 		says = append(says, text.CommandWithoutTfg())
 	}
 	return Ready{Text: written.Text, Says: strings.Join(says, " ")}, nil
+}
+
+// For is Write for the settings of a screen, which settle turns into a run first. It may
+// take a while, so it runs beside a screen.
+func For(doc recipe.Document, settle func() (state.Settled, error)) (Ready, error) {
+	set, err := settle()
+	if err != nil {
+		return Ready{}, err
+	}
+	line, err := OfSet(doc, set)
+	if err != nil {
+		return Ready{}, err
+	}
+	return Write(line)
 }
 
 // refused is why a value cannot stand in a command, and which setting holds it.

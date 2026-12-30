@@ -27,6 +27,10 @@ type Surface struct {
 	room  Room
 	low   bool
 	marks float64
+	// collapsed says that the rail shows pictures alone, and width and height are the
+	// window as it was fitted last.
+	collapsed     bool
+	width, height float64
 	// Failed hears of a change of the tree that could not be made. It is a
 	// mistake in this program, so a guard fails on it and a person reads it.
 	Failed func(error)
@@ -41,6 +45,8 @@ const (
 	idAsk  = "ask"
 	// idFoot is where the bar at the bottom of a screen stands.
 	idFoot = "foot"
+	// idTurn is the button that collapses the rail.
+	idTurn = "collapse"
 )
 
 // NewSurface is a window that shows what whole builds.
@@ -124,13 +130,21 @@ const (
 	aroundMarks = 74
 )
 
-// Marks says how many marks the whole rail has.
-func (s *Surface) Marks(n int) { s.marks = float64(n) }
+// Rail says how many marks the whole rail has, and whether it shows the pictures alone.
+func (s *Surface) Rail(marks int, collapsed bool) {
+	s.marks, s.collapsed = float64(marks), collapsed
+	if s.width > 0 {
+		s.Fit(s.width, s.height)
+	}
+}
 
 // Fit works out the layout for a window of this size, in points at 100%, and says
 // whether it is another one than before.
 func (s *Surface) Fit(width, height float64) bool {
-	room, low := RoomFor(width), height-barHeight < s.marks*size.place+aroundMarks
+	s.width, s.height = width, height
+	// What a narrow rail leaves is room for the screen.
+	room := RoomFor(width + size.nav - railWidth(s.collapsed))
+	low := height-barHeight < s.marks*placeHeight(s.collapsed)+aroundMarks+size.turn
 	other := room != s.room || low != s.low
 	s.room, s.low = room, low
 	return other

@@ -119,10 +119,24 @@ func parse(content []byte) (Settings, core.Said) {
 	return Settings{Read: d.Read, Act: d.Read && d.Act, Folders: d.Folders}, core.Said{}
 }
 
+// Edit is a change of what is allowed. It is also given why the file could not be used,
+// when it could not, and an error it answers with changes nothing.
+type Edit func(set Settings, unusable error) (Settings, error)
+
+// Partly is a change that leaves a part of what is allowed as it was. It is refused where
+// the file cannot be used: the rest would be gone, and nobody would be told.
+func Partly(edit func(Settings) (Settings, error)) Edit {
+	return func(set Settings, unusable error) (Settings, error) {
+		if unusable != nil {
+			return set, unusable
+		}
+		return edit(set)
+	}
+}
+
 // Change hands what is allowed to edit and writes what edit answers, while nobody
-// else does the same. edit is also given why the file could not be used, when it
-// could not, and an error it answers with changes nothing.
-func (s Store) Change(edit func(set Settings, unusable error) (Settings, error)) (Settings, error) {
+// else does the same.
+func (s Store) Change(edit Edit) (Settings, error) {
 	var set Settings
 	err := s.file.Change(func() (content []byte, err error) {
 		if set, err = edit(s.Load()); err != nil {

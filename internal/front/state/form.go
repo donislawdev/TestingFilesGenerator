@@ -52,23 +52,12 @@ func (s *Set) Form(at int, wrong Wrong) []page.Card {
 
 // Whole is the settings that hold for every file of the set.
 func (s *Set) Whole(wrong Wrong) []page.Card {
-	field := func(key, name, help string, kind page.Kind) page.Field {
-		return wrong.on(page.Field{At: key, Name: name, Help: help, Kind: kind, Value: s.Value(key)})
-	}
-	seed := field(recipe.KeySeed, text.FieldSeed(), text.HintSeed()+" "+text.DetailSeed(), page.Number)
-	seed.Empty = "0"
-	record := field(recipe.KeyOutputManifest, text.FieldManifest(), text.HintManifest()+" "+text.DetailManifest(), page.Text)
-	record.Empty = engine.DefaultManifestName
-	earlier := field(KeyEarlier, words.Earlier, words.EarlierHelp, page.Few)
-	earlier.Options = []page.Option{{Value: EarlierKeep, Label: words.KeepBoth}, {Value: EarlierReplace, Label: words.ReplaceLast},
-		{Value: EarlierStop, Label: words.MakeNothing}}
 	card := func(id, title, says string, fields ...page.Field) page.Card {
 		return page.Card{ID: id, Title: title, Says: says, Groups: []page.Group{{Fields: fields}}}
 	}
 	return []page.Card{
-		card(CardSame, words.CardContent, words.ContentSays, seed,
-			field(recipe.KeyDefaultsLabel, text.FieldLabel(), text.DetailLabel(), page.Switch)),
-		card(CardRecord, words.CardRecord, words.RecordSays, record, earlier),
+		card(CardSame, words.CardContent, words.ContentSays, s.seed(wrong), s.label(wrong)),
+		card(CardRecord, words.CardRecord, words.RecordSays, s.record(wrong)...),
 	}
 }
 
@@ -207,7 +196,7 @@ func (f form) inside(title, says string) page.Card {
 	card := page.Card{ID: CardInside, Title: title, Says: says, More: words.InsideAdd, MoreAt: ContainsAt(f.at)}
 	for row := 1; row <= f.part.rows; row++ {
 		kind := f.field(insideKey(row, recipe.KeyFormat), words.InsideFormat, "", page.Choice)
-		kind.Options = formats()
+		kind.Options = formats(format.IDs())
 		many := f.field(insideKey(row, recipe.KeyCount), words.InsideCount, "", page.Number)
 		many.Empty = countUnsaid
 		card.Groups = append(card.Groups, page.Group{
@@ -222,11 +211,13 @@ func (f form) inside(title, says string) page.Card {
 	return card
 }
 
-// formats is every format as a choice, by the names the gallery shows.
-func formats() []page.Option {
+// formats are these formats as a choice, by the names the gallery shows and in its order.
+func formats(ids []string) []page.Option {
 	var out []page.Option
 	for _, one := range catalog.Formats() {
-		out = append(out, page.Option{Value: one.ID, Label: one.Title})
+		if slices.Contains(ids, one.ID) {
+			out = append(out, page.Option{Value: one.ID, Label: one.Title})
+		}
 	}
 	return out
 }
@@ -282,115 +273,25 @@ func namesOf(block []format.Property) string {
 	return strings.Join(names, ", ")
 }
 
-// declared is the settings of a list that change something now, as fields.
+// declared is the settings of a list that change something now, as fields. joint are the
+// limits two of them share.
 func (f form) declared(owner text.Owner, prefix string, list []format.Property) []page.Field {
-	whole := list
+	r := register{owner: owner, all: list, wrong: f.wrong,
+		at:     func(name string) string { return core.TargetAddress(f.at+1, prefix+name) },
+		stated: func(name string) string { return f.part.values[prefix+name] },
+		holds:  func(name string) string { return f.part.Value(prefix + name) }}
 	if prefix != damagePrefix {
-		whole = f.desc.Properties
+		r.all, r.joint = f.desc.Properties, f.desc.JointLimits
 	}
-	value := func(name string) string { return f.part.values[prefix+name] }
-	var out []page.Field
-	for _, p := range list {
-		if !p.Applies(whole, value) {
-			continue
-		}
-		field := f.field(prefix+p.Name, text.SettingLabel(p.Name), f.explained(owner, p), page.Text)
-		fill(&field, p)
-		field.Shapes = shapes(whole, p.Name) || f.sides(p.Name)
-		out = append(out, field)
+	fields := r.fields(list)
+	for i := range fields {
+		_, key := Position(fields[i].At)
+		fields[i].Shapes = fields[i].Shapes || f.sides(strings.TrimPrefix(key, prefix))
 	}
-	return out
-}
-
-// explained is the whole explanation of a setting, with the limit it shares with
-// another one where it does.
-func (f form) explained(owner text.Owner, p format.Property) string {
-	said := setting.Detail(owner, p)
-	for _, j := range f.desc.JointLimits {
-		if j.Of == p.Name || j.By == p.Name {
-			said += " " + setting.Joint(owner, j)
-		}
-	}
-	return said
-}
-
-// leftEmpty is what the box of a number says while it is empty. The box is narrow,
-// so a number that is worked out has one word there.
-func leftEmpty(p format.Property) string {
-	if p.Default == "" && p.DefaultBy.IsZero() {
-		return words.Automatic
-	}
-	return setting.LeftAlone(p, false)
-}
-
-// fill gives a field the control and the words its declaration asks for.
-func fill(field *page.Field, p format.Property) {
-	field.Empty = setting.LeftAlone(p, false)
-	switch p.Kind {
-	case format.PropertyBool:
-		field.Kind = page.Switch
-	case format.PropertyChoice:
-		unsaid := ""
-		if p.Default == "" {
-			unsaid = words.Automatic
-		}
-		field.Options = choices(p.Name, catalog.Ordered(p), unsaid)
-		field.Kind = page.Choice
-		if fitsInARow(field.Options) {
-			field.Kind = page.Few
-		}
-	case format.PropertyInt:
-		field.Kind, field.Empty = page.Number, leftEmpty(p)
-		field.Beside = allowed(p)
-	case format.PropertySize:
-		field.Kind, field.Beside, field.Empty = page.Number, bytesBeside(field.Value), leftEmpty(p)
-	case format.PropertyDuration:
-		field.Kind = page.Number
-	case format.PropertyText:
-		// A box for words, which is what every field starts as.
-	}
-}
-
-// allowed is the numbers a setting takes and what they count.
-func allowed(p format.Property) string {
-	if p.Min == 0 && p.Max == 0 {
-		return ""
-	}
-	unit := words.UnitOf(p.Name)
-	if p.Unit != "" {
-		unit = text.Unit(p.Unit)
-	}
-	return strings.TrimSpace(words.Between(words.Grouped(p.Min), words.Grouped(p.Max)) + " " + unit)
-}
-
-// fitsInARow says that every value can stand on the screen at once.
-func fitsInARow(options []page.Option) bool {
-	letters := 0
-	for _, o := range options {
-		letters += len([]rune(o.Label))
-	}
-	return len(options) <= 4 && letters <= 26
-}
-
-// shapes says that other settings are shown or hidden by what this one holds.
-func shapes(declared []format.Property, name string) bool {
-	return slices.ContainsFunc(declared, func(p format.Property) bool { return slices.Contains(p.OnlyWhen.Settings(), name) })
+	return fields
 }
 
 // sides says that a setting decides whether the smallest file can be asked for.
 func (f form) sides(name string) bool {
 	return (name == "width" || name == "height") && engine.TakesSmallest(f.desc)
-}
-
-// choices are values with the words for them, after a first one for "not said"
-// where there is such a thing.
-func choices(of string, values []string, unsaid string) []page.Option {
-	var out []page.Option
-	if unsaid != "" {
-		out = append(out, page.Option{Label: unsaid})
-	}
-	for _, v := range values {
-		out = append(out, page.Option{Value: v, Label: words.Choice(text.ChoiceName(of, v))})
-	}
-	return out
 }

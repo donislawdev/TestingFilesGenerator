@@ -1,6 +1,7 @@
 package state
 
 import (
+	"cmp"
 	"errors"
 	"maps"
 	"slices"
@@ -41,15 +42,11 @@ func (w Wrong) First() string {
 	return w.order[0]
 }
 
-// ordered is the wrong boxes in the order of the screen. One that no form shows,
-// as the folder, comes last.
-func (s *Set) ordered(w Wrong) []string {
-	var fields []page.Field
-	for _, at := range w.Parts {
-		fields = append(fields, page.Fields(s.Form(at, Wrong{}))...)
-	}
+// ordered is the wrong boxes in the order of the fields of a screen. One that no form
+// shows, as the folder, comes last.
+func ordered(w Wrong, fields []page.Field) []string {
 	out := make([]string, 0, len(w.at))
-	for _, f := range append(fields, page.Fields(s.Whole(Wrong{}))...) {
+	for _, f := range fields {
 		if w.at[f.At] != nil {
 			out = append(out, f.At)
 		}
@@ -92,33 +89,10 @@ func (w Wrong) Without(at string) Wrong {
 	return out
 }
 
-// Forgive is what is still wrong once somebody has changed the box at an address.
-// That box is taken to be right until it is judged again, and so is every box the
-// change took off the screen: nobody could be led to it.
-func (w Wrong) Forgive(s *Set, at string) Wrong {
-	out := w.Without(at)
-	// A form is made once for each part. An archive can hold a hundred wrong rows,
-	// and this runs with every letter that is typed.
-	forms := map[int]map[string]bool{}
-	for left := range w.at {
-		part, _ := Position(left)
-		if part < 0 {
-			continue
-		}
-		if forms[part] == nil {
-			forms[part] = boxesIn(s.Form(part, Wrong{}))
-		}
-		if !forms[part][left] {
-			out = out.Without(left)
-		}
-	}
-	return out
-}
-
-// boxesIn is the addresses of all the boxes of a form.
-func boxesIn(form []page.Card) map[string]bool {
+// boxesOf is the addresses of all the boxes of a form.
+func boxesOf(fields []page.Field) map[string]bool {
 	out := map[string]bool{}
-	for _, f := range page.Fields(form) {
+	for _, f := range fields {
 		out[f.At] = true
 	}
 	return out
@@ -149,7 +123,11 @@ func (s *Set) Place(err error) Wrong {
 		}
 	}
 	slices.Sort(w.Parts)
-	w.order = s.ordered(w)
+	var fields []page.Field
+	for _, at := range w.Parts {
+		fields = append(fields, page.Fields(s.Form(at, Wrong{}))...)
+	}
+	w.order = ordered(w, append(fields, page.Fields(s.Whole(Wrong{}))...))
 	return w
 }
 
@@ -166,11 +144,10 @@ func (w *Wrong) mark(at string, err error) {
 // boxesOf is the addresses of the boxes a refusal is about. Two settings refused
 // together are two boxes, both marked.
 func (s *Set) boxesOf(err error) []string {
-	var about interface{ AboutSetting() string }
-	if !errors.As(err, &about) || about.AboutSetting() == "" {
+	at := core.SettingOf(err)
+	if at == "" {
 		return nil
 	}
-	at := about.AboutSetting()
 	part, key := s.split(at)
 	if part == nil {
 		if isWhole(at) {
@@ -189,6 +166,27 @@ func (s *Set) boxesOf(err error) []string {
 		out = append(out, core.TargetAddress(index+1, part.boxOf(k)))
 	}
 	return out
+}
+
+// ofItsSetting is a refusal without the name of its format, preset or tool in front: it
+// stands under the box, on the screen of the thing itself.
+type ofItsSetting struct{ value *format.PropertyValueError }
+
+func (r ofItsSetting) Error() string        { return r.value.Bare().String() }
+func (r ofItsSetting) Said() core.Said      { return r.value.Bare() }
+func (r ofItsSetting) AboutSetting() string { return r.value.AboutSetting() }
+
+// Reworded is the same in the words of a surface, see core.Said.Reworded.
+func (r ofItsSetting) Reworded(name string, w core.Wording) string {
+	return core.InTheWordsOf(r.Said().Reworded("", w), cmp.Or(name, r.AboutSetting()))
+}
+
+func withoutItsOwner(err error) error {
+	var value *format.PropertyValueError
+	if errors.As(err, &value) {
+		return ofItsSetting{value}
+	}
+	return err
 }
 
 // isWhole says that a setting of the whole set has a box.

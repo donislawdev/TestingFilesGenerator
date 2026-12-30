@@ -249,7 +249,7 @@ func TestAFilterCountsTheRowsItShows(t *testing.T) {
 		t.Fatal(err)
 	}
 	var once sync.Once
-	run := results.Make("one", settled)(t.Context(), func(p jobs.Progress) {
+	run := results.Make("one", "", settled)(t.Context(), func(p jobs.Progress) {
 		if p.Writes() {
 			once.Do(func() { writeOrFail(t, filepath.Join(folder, "txt_0001.txt"), []byte("in the way")) })
 		}

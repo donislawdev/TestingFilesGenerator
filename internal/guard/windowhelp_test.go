@@ -163,7 +163,7 @@ func TestEveryTopicFitsTheWindow(t *testing.T) {
 		w := newVisit(t, t.TempDir(), s)
 		w.hits(words.KeyHelp)
 		for _, topic := range topics {
-			w.does(w.Reach("scroll-set", topic.Name+", "+topic.Note))
+			w.does(w.Reach("scroll-all-topics", topic.Name+", "+topic.Note))
 			w.does(w.Press(topic.Name + ", " + topic.Note))
 			for _, said := range outOfPlace(w.Tree(), s) {
 				t.Errorf("%s, window of %v: %s", topic.ID, s, said)

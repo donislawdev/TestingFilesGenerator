@@ -207,13 +207,7 @@ func problemOf(err error) validateProblem {
 // engine gives every refusal about a target the position of that target now,
 // so nothing arriving here is half an address. A guard asks that of every
 // address this reports rather than leaving it to be true by accident.
-func addressOf(err error) string {
-	var about interface{ AboutSetting() string }
-	if !errors.As(err, &about) {
-		return ""
-	}
-	return about.AboutSetting()
-}
+func addressOf(err error) string { return core.SettingOf(err) }
 
 // loadRecipeReporting is loadRecipe with the option of a machine readable
 // refusal. A recipe with five problems has to arrive as five entries, not as

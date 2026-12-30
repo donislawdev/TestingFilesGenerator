@@ -121,10 +121,10 @@ var assets = []Asset{
 		Name:      "Material Design icons of the window",
 		Package:   ourKit,
 		Module:    ourModule,
-		Files:     []string{"icons/build.svg", "icons/keyboard.svg", "icons/open-in-new.svg"},
+		Files:     []string{"icons/blank.svg", "icons/build.svg", "icons/keyboard.svg", "icons/open-in-new.svg", "icons/ruler.svg", "icons/storage.svg", "icons/translate.svg"},
 		SPDX:      apache,
 		Copyright: "",
-		Note:      "The mark of the tools, from github.com/google/material-design-icons, src/action/build, and hardware/keyboard and action/open_in_new of the same set by way of golang.org/x/exp/shiny. Both licence files are the Apache text without a line of their own.",
+		Note:      "The mark of the tools, from github.com/google/material-design-icons, src/action/build, and hardware/keyboard, action/open_in_new, action/translate, device/storage, editor/insert_drive_file (blank.svg) and image/straighten (ruler.svg) of the same set by way of golang.org/x/exp/shiny. Both licence files are the Apache text without a line of their own.",
 	},
 	{
 		Name:      "Material Design icons of formats",

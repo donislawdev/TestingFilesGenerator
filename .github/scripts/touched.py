@@ -60,14 +60,17 @@ internal/format/video/ahead.go
 internal/front/jobs/latest.go
 internal/front/jobs/queue.go
 internal/front/kept/keeper.go
+internal/front/kept/standing.go
 internal/gui/chooser/dialog_windows.go
 internal/gui/chooser/inspect_windows.go
 internal/gui/chooser/portal_linux.go
 internal/gui/host/desk.go
+internal/gui/host/end.go
 internal/gui/host/host.go
 internal/gui/host/look.go
 internal/gui/kit/surface.go
 internal/gui/screens/app.go
+internal/gui/screens/closing.go
 internal/gui/screens/gallery.go
 internal/mcp/jobs.go
 internal/mcp/plan.go

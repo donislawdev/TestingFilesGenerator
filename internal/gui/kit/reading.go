@@ -28,6 +28,16 @@ func Steps(says []string) Element {
 	return Element{col(GapM, rows...).Fluid()}
 }
 
+// Bullets are things of one kind, in no order.
+func Bullets(says []string) Element {
+	rows := make([]ui.Element, len(says))
+	for i, s := range says {
+		dot := paint(bullet, bullet, func(r *ui.Renderer, b ui.Rect) { r.Fill(b, bullet/2, th.accent) })
+		rows[i] = row(GapM, dot.Margin(mid(bulletAt, bullet), 0, 0, 0), ui.Text(s).FontSize(textBody).Grow(1).Basis(ui.Px(0))).Align(ui.AlignStart).Fluid()
+	}
+	return Element{col(GapS, rows...).Fluid()}
+}
+
 // Meaning is a thing with a sentence beside it.
 type Meaning struct {
 	Of   Element

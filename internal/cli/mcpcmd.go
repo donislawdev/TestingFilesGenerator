@@ -133,13 +133,10 @@ func mcpDeny(store assistants.Store, args []string, out, errOut io.Writer) int {
 		fmt.Fprintln(errOut, "tfg: mcp deny takes act, --folder, or nothing to stop allowing everything. Example: tfg mcp deny act")
 		return ExitUsage
 	}
-	return mcpChange(store, func(set assistants.Settings, unusable error) (assistants.Settings, error) {
-		if what == "" && *folder == "" {
-			return assistants.Settings{}, nil
-		}
-		if unusable != nil {
-			return set, unusable
-		}
+	if what == "" && *folder == "" {
+		return mcpChange(store, func(assistants.Settings, error) (assistants.Settings, error) { return assistants.Settings{}, nil }, out, errOut)
+	}
+	return mcpChange(store, assistants.Partly(func(set assistants.Settings) (assistants.Settings, error) {
 		set.Act = set.Act && what != "act"
 		if *folder == "" {
 			return set, nil
@@ -149,7 +146,7 @@ func mcpDeny(store assistants.Store, args []string, out, errOut io.Writer) int {
 			err = &notOpenError{folder: *folder, open: set.Folders}
 		}
 		return left, err
-	}, out, errOut)
+	}), out, errOut)
 }
 
 // notOpenError is closing a folder that is not open.
