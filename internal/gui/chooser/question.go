@@ -38,6 +38,9 @@ const (
 	// Folder is a folder that is there, or one the person makes in the
 	// chooser on the way.
 	Folder
+	// NewFile is a name to write a file under. One that is there already is chosen only
+	// after the chooser asked whether to replace it, so whoever hears it may.
+	NewFile
 )
 
 // Sort is one kind of file offered, under the name a person reads for it,
@@ -70,6 +73,8 @@ type Question struct {
 	// as it comes, because it is asked on the main thread, so the asker gives
 	// a folder it found to be there.
 	In string
+	// Name is what a NewFile is called until the person writes another name.
+	Name string
 }
 
 // Outcome is how a question ended.

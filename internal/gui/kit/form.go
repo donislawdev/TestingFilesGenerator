@@ -39,8 +39,29 @@ func (f *Form) Under(card string, what func() Element) { f.under[card] = what }
 // back as a new value of that field.
 func (f *Form) Choosing(choose func(at string, folder bool)) { f.boxes.choose = choose }
 
-// ControlOf is the name of the control of an address, for Go.
-func ControlOf(at string) string { return "at-" + at }
+// ControlOf is the name of the control of an address, and HelpOf the one of the question
+// mark beside it.
+func ControlOf(at string) string { return controlOf + at }
+func HelpOf(at string) string    { return "help-" + at }
+
+const (
+	controlOf = "at-"
+	// valueOf stands between a row of values and one of them.
+	valueOf = "::"
+)
+
+// Go brings the control of an address into view and gives it the keyboard, once the form
+// is on the screen as it is asked for now. A row of values takes no keyboard itself, so
+// there it goes to the value that is on, or to the first one.
+func (f *Form) Go(at string) {
+	f.on.Post(func() {
+		id := ControlOf(at)
+		if p := f.cards.field(at); p.Kind == page.Few {
+			id += valueOf + append(turnedOn(options(p), p.Value), marked(p.Options[0].Value))[0]
+		}
+		f.on.Keyboard.stand(id)
+	})
+}
 
 // Element is the form in the tree. The cards stand under one another, and beside
 // each other where there is room.
@@ -288,7 +309,9 @@ func paintFold(r *ui.Renderer, b ui.Rect, s ui.ControlState, f fold) {
 func (f *Form) setting(p page.Field) ui.Element {
 	name := []ui.Element{ui.Text(p.Name).FontSize(textBody).Weight(weightLabel)}
 	if p.Help != "" {
-		name = append(name, question(p.Name, p.Help))
+		// One stop of the Tab key between every two boxes would double the way through a
+		// form. Surface.Explain is the way to it with the keyboard.
+		name = append(name, question(p.Name, p.Help).ID(HelpOf(p.At)).WithTabStop(func() bool { return false }))
 	}
 	if f.on.room == Tight {
 		// The name stands over the control, so both have the whole width.

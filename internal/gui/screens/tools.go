@@ -24,6 +24,8 @@ const (
 // tools is the screen of jobs on files a person already has: the list of them on the left,
 // what the chosen one works on, and what it found once it has run.
 type tools struct {
+	// What a tool finds is known once it has run, and a set of files is made elsewhere.
+	quiet
 	app *App
 	box *state.Toolbox
 	// work is a queue of its own, so a tool runs beside the files that are being made. It
@@ -62,7 +64,6 @@ func titleOfTool(id string) string {
 }
 
 func (t *tools) topic() guide.ID { return guide.Tools }
-func (t *tools) preview()        { /* what a tool finds is known once it has run */ }
 
 // open is the way to the screen. The first tool of the list is there for somebody who comes
 // for the first time.
@@ -140,11 +141,11 @@ func (t *tools) ask(at string, folder bool) {
 		t.box.Take(at, path)
 		t.changed(at)
 	}
+	ask := Wanted{As: AFile, Title: words.ChooseFile, Yes: words.UseFile, From: opensAt(t, at)}
 	if folder {
-		t.app.sys.AskFolder(words.ChooseFolder, words.UseFolder, opensAt(t, at), take)
-		return
+		ask.As, ask.Title, ask.Yes = AFolder, words.ChooseFolder, words.UseFolder
 	}
-	t.app.sys.AskFile(words.ChooseFile, words.UseFile, opensAt(t, at), take)
+	t.app.sys.AskFor(ask, take)
 }
 
 // opensAt is where the chooser opens: at what the box holds, or where the files of the last run
@@ -210,7 +211,7 @@ func (t *tools) refuse(err error) {
 
 func (t *tools) lead() {
 	if at := t.wrong.First(); at != "" {
-		t.app.on.Go(kit.ControlOf(at))
+		t.form.Go(at)
 	}
 }
 
@@ -260,6 +261,7 @@ func (t *tools) ended(out *toolrun.Answer) {
 		t.see()
 		t.app.on.Say(out.Headline())
 	}
+	t.app.support.ended(toneOfAnswer(out) == kit.Fine)
 }
 
 // toneOfAnswer is how well a run of a tool ended.

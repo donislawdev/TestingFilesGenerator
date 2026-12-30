@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/kept"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/hand"
@@ -17,28 +18,26 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/ownfile"
 )
 
-// usedALot is the file of somebody who is this many runs and days away from being asked
-// for support.
-func usedALot(t *testing.T, runs, days int, last string) ownfile.File {
+// usedALot is the file of somebody who is this many days away from being asked for support.
+func usedALot(t *testing.T, days int, last string) ownfile.File {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "settings", kept.FileName)
 	if err := os.Mkdir(filepath.Dir(path), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	writeOrFail(t, path, fmt.Appendf(nil, `{"schema":1,"favorites":["pdf"],"runs":%d,"days":%d,"last_day":%q}`,
-		kept.RunsBeforeAsking-runs, kept.DaysBeforeAsking-days, last))
+	writeOrFail(t, path, fmt.Appendf(nil, `{"schema":1,"favorites":["pdf"],"days":%d,"last_day":%q}`, kept.DaysBeforeAsking-days, last))
 	return ownfile.At(path)
 }
 
 const longAgo = "2000-01-01"
 
-// counts waits until the file says something about how much the program was used.
-func (w *visit) counts(file ownfile.File, what string, holds func(kept.Use) bool) {
+// counts waits until the file says something, such as how much the program was used.
+func (w *visit) counts(file ownfile.File, what string, holds func(kept.Kept) bool) {
 	w.t.Helper()
 	for end := time.Now().Add(30 * time.Second); ; time.Sleep(2 * time.Millisecond) {
 		w.does(w.Settle())
 		now, err := kept.Read(file)
-		if err == nil && holds(now.Use) {
+		if err == nil && holds(now) {
 			break
 		}
 		if time.Now().After(end) {
@@ -52,7 +51,23 @@ func (w *visit) counts(file ownfile.File, what string, holds func(kept.Use) bool
 	}
 }
 
-func asked(u kept.Use) bool { return u.SupportAsked }
+func asked(k kept.Kept) bool { return k.SupportAsked }
+
+// notCounted waits until everything the window had to write is in the file, and wants the
+// days there as they were. The sidebar collapses the same way after a count, so when the
+// file says that it did, the count would be there as well.
+func (w *visit) notCounted(file ownfile.File, why string, was kept.Use) {
+	w.t.Helper()
+	before, err := kept.Read(file)
+	w.does(err)
+	w.hits(words.KeyCollapse)
+	w.counts(file, "that the sidebar was pressed", func(k kept.Kept) bool { return k.Collapsed != before.Collapsed })
+	now, err := kept.Read(file)
+	w.does(err)
+	if now.Use != was || w.Sees(words.SupportAsk) {
+		w.t.Errorf("%s: the file had %+v and has %+v, and the window asks for support: %v", why, was, now.Use, w.Sees(words.SupportAsk))
+	}
+}
 
 // keepsWaiting is another program that changes the file, until letGo. What the window
 // writes there waits for it, for ten seconds at most.
@@ -99,10 +114,10 @@ func (w *visit) changesTo(many int64) {
 	time.Sleep(700 * time.Millisecond) // Two presses closer together are one.
 }
 
-// TestSupportIsAskedForOnce makes the run that is one of many, answers, makes another one,
-// and comes back in a new window. Below either limit nobody is asked.
+// TestSupportIsAskedForOnce makes a run on the day that is one of many, answers, makes
+// another one, and comes back in a new window. A day earlier nobody is asked.
 func TestSupportIsAskedForOnce(t *testing.T) {
-	file := usedALot(t, 1, 1, longAgo)
+	file := usedALot(t, 1, longAgo)
 	w := visitWith(t, t.TempDir(), file, size{1360, 860, 1})
 	w.startsTwo()
 	w.sees(words.SupportAsk, true)
@@ -123,30 +138,45 @@ func TestSupportIsAskedForOnce(t *testing.T) {
 	again.makesTwo()
 	again.counts(file, "that support was asked for", asked)
 	again.sees(words.SupportAsk, false)
-	if now, err := kept.Read(file); err != nil || !slices.Equal(now.Favorites, []string{"pdf"}) || now.Runs != kept.RunsBeforeAsking {
+	if now, err := kept.Read(file); err != nil || !slices.Equal(now.Favorites, []string{"pdf"}) || now.Days != kept.DaysBeforeAsking {
 		t.Errorf("the file has %+v after all of it, and counting ends with the question: %v", now, err)
 	}
 
 	today := time.Now().Format(time.DateOnly)
-	for name, early := range map[string]ownfile.File{"a run short": usedALot(t, 2, 1, longAgo), "a day short": usedALot(t, 1, 1, today)} {
-		before, err := kept.Read(early)
-		if err != nil {
-			t.Fatal(err)
-		}
+	for name, early := range map[string]ownfile.File{"a day short": usedALot(t, 2, longAgo), "a second run on one day": usedALot(t, 1, today)} {
 		v := visitWith(t, t.TempDir(), early, size{1360, 860, 1})
 		v.makesTwo()
-		v.counts(early, "one run more", func(u kept.Use) bool { return u.Runs == before.Runs+1 && !u.SupportAsked })
-		if v.Sees(words.SupportAsk) {
-			t.Errorf("%s: a person is asked for support", name)
-		}
+		v.notCounted(early, name, kept.Use{Days: kept.DaysBeforeAsking - 1, LastDay: today})
 	}
+}
+
+// TestSupportIsAskedForAfterATool opens the window of somebody who used it long enough. It
+// says nothing at the start and nothing when a tool finds something wrong, which a person
+// reads then. It asks after a tool that found all in order.
+func TestSupportIsAskedForAfterATool(t *testing.T) {
+	file := usedALot(t, 0, longAgo)
+	was, err := kept.Read(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := visitWith(t, t.TempDir(), file, size{1360, 860, 1})
+	w.picks(catalog.Of("txt"))
+	w.notCounted(file, "a window that was only opened", was.Use)
+	w.fills(w.opensTool("checksum-check"), jobsOfTools["checksum-check"].put(t, t.TempDir()))
+	w.answers()
+	w.notCounted(file, "a check that found something", was.Use)
+	w.fills(w.opensTool("checksum"), jobsOfTools["checksum"].put(t, t.TempDir()))
+	w.does(w.Press("make"))
+	w.sees(words.SupportAsk, true)
+	w.does(w.Press("ask-no"))
+	w.sees(words.BackToForm, true)
 }
 
 // TestNobodyIsAskedWhenTheFileCannotSaySo takes the file away from the window. A question
 // that nothing remembers would come back after every run, so there is none, and no word of
 // favorites nobody chose.
 func TestNobodyIsAskedWhenTheFileCannotSaySo(t *testing.T) {
-	file := usedALot(t, 1, 1, longAgo)
+	file := usedALot(t, 1, longAgo)
 	folder, content := filepath.Dir(file.Path()), mustRead(t, file.Path())
 	w := visitWith(t, t.TempDir(), file, size{1360, 860, 1})
 	if err := os.RemoveAll(folder); err != nil {
@@ -174,11 +204,11 @@ func TestNobodyIsAskedWhenTheFileCannotSaySo(t *testing.T) {
 	w.sees(words.SupportAsk, true)
 }
 
-// TestSupportIsNotAskedForDuringWork ends the run that is one of many while a longer one
+// TestSupportIsNotAskedForDuringWork ends a run on the day that is one of many while a longer one
 // begins behind it. The question comes after the next run that made every file, and not
 // after one that was stopped.
 func TestSupportIsNotAskedForDuringWork(t *testing.T) {
-	file := usedALot(t, 1, 1, longAgo)
+	file := usedALot(t, 1, longAgo)
 	w := visitWith(t, t.TempDir(), file, size{1360, 860, 1})
 	w.makesForLong(1, 0)
 	for behind, many := range []int64{2, longRun} {
@@ -207,10 +237,10 @@ func TestSupportIsNotAskedForDuringWork(t *testing.T) {
 	w.sees(words.SupportAsk, true)
 }
 
-// TestSupportWaitsForAnotherQuestion ends the run that is one of many while another question
-// is open. That one stays, and support is asked for after the next run.
+// TestSupportWaitsForAnotherQuestion ends a run on the day that is one of many while another
+// question is open. That one stays, and support is asked for after the next run.
 func TestSupportWaitsForAnotherQuestion(t *testing.T) {
-	file := usedALot(t, 1, 1, longAgo)
+	file := usedALot(t, 1, longAgo)
 	w := visitWith(t, t.TempDir(), file, size{1360, 860, 1})
 	letGo := keepsWaiting(t, file)
 	w.makesTwo()
@@ -232,11 +262,11 @@ func TestSupportWaitsForAnotherQuestion(t *testing.T) {
 	}
 }
 
-// TestSupportIsNotAskedForAfterARefusedRun has the disk answer about the run that is one of
-// many when the next one was refused already. A person reads why then, and support is
+// TestSupportIsNotAskedForAfterARefusedRun has the disk answer about the day that is one of
+// many when the next run was refused already. A person reads why then, and support is
 // asked for after the next run that made every file.
 func TestSupportIsNotAskedForAfterARefusedRun(t *testing.T) {
-	file, folder := usedALot(t, 1, 1, longAgo), t.TempDir()
+	file, folder := usedALot(t, 1, longAgo), t.TempDir()
 	w := visitWith(t, folder, file, size{1360, 860, 1})
 	letGo := keepsWaiting(t, file)
 	w.makesTwo()
@@ -261,26 +291,28 @@ func TestSupportIsNotAskedForAfterARefusedRun(t *testing.T) {
 
 // TestAStoppedRunIsNotCounted stops a run and lets another one end.
 func TestAStoppedRunIsNotCounted(t *testing.T) {
-	file := usedALot(t, 3, 3, longAgo)
+	file := usedALot(t, 3, longAgo)
+	was, err := kept.Read(file)
+	if err != nil {
+		t.Fatal(err)
+	}
 	w := visitWith(t, t.TempDir(), file, size{1360, 860, 1})
 	w.makesForLong(1, 0)
 	w.hits("Escape")
 	w.idle()
+	w.notCounted(file, "a run that was stopped", was.Use)
 	w.makesMore(2)
-	w.counts(file, "that a run was made today", func(u kept.Use) bool { return u.LastDay != longAgo })
-	if now, err := kept.Read(file); err != nil || now.Runs != kept.RunsBeforeAsking-2 {
-		t.Errorf("one run was stopped and one was not, and the file has %+v: %v", now, err)
-	}
+	w.counts(file, "that a run was made today", func(k kept.Kept) bool { return k.Days == was.Days+1 && k.LastDay != longAgo })
 }
 
 // TestTwoWindowsAskForSupportOnce ends a run in each of two windows at one moment. Both read
 // the file before either of them wrote.
 func TestTwoWindowsAskForSupportOnce(t *testing.T) {
-	file := usedALot(t, 1, 1, longAgo)
+	file := usedALot(t, 1, longAgo)
 	one, two := remember(t, file.Path()), remember(t, file.Path())
 	var questions []uint
 	for _, window := range []*remembering{one, two} {
-		window.Ran("2026-12-29", func(days uint) { questions = append(questions, days) })
+		window.Worked("2026-12-29", func(days uint) { questions = append(questions, days) })
 	}
 	for star, window := range map[string]*remembering{"png": one, "csv": two} {
 		// A star of its own after it: when that is in the file, the count before it was
@@ -300,27 +332,27 @@ func TestTwoWindowsAskForSupportOnce(t *testing.T) {
 	}
 }
 
-// FuzzCountOfRuns makes runs on any days, forwards and backwards, from any count. A person is asked
-// once at most, never before both limits, and always once they are reached.
-func FuzzCountOfRuns(f *testing.F) {
-	f.Add(uint(0), uint(0), "", []byte{1, 1, 1})
-	f.Add(uint(99), uint(19), longAgo, []byte{0, 0, 1, 200, 1, 0})
-	f.Add(uint(3), uint(40), "9999-99-99", []byte{255, 1, 128, 2})
-	f.Add(uint(500), uint(1), "not a day", []byte{1})
-	f.Fuzz(func(t *testing.T, runs, days uint, last string, moves []byte) {
-		if runs > 1<<40 || days > 1<<40 {
+// FuzzCountOfDays uses the program on any days, forwards and backwards, from any count. A
+// person is asked once at most, never before the limit, and always once it is reached.
+func FuzzCountOfDays(f *testing.F) {
+	f.Add(uint(0), "", []byte{1, 1, 1})
+	f.Add(uint(kept.DaysBeforeAsking-1), longAgo, []byte{0, 0, 1, 200, 1, 0})
+	f.Add(uint(40), "9999-99-99", []byte{255, 1, 128, 2})
+	f.Add(uint(1), "not a day", []byte{1})
+	f.Fuzz(func(t *testing.T, days uint, last string, moves []byte) {
+		if days > 1<<40 {
 			return
 		}
-		use := kept.Use{Runs: runs, Days: days, LastDay: last}
+		use := kept.Use{Days: days, LastDay: last}
 		day, questions := time.Date(2026, 12, 29, 0, 0, 0, 0, time.UTC), 0
 		ran := func() {
 			before := use
-			answer := use.Ran(day.Format(time.DateOnly))
+			answer := use.Worked(day.Format(time.DateOnly))
 			if answer == 0 {
 				return
 			}
 			questions++
-			if use.Runs < kept.RunsBeforeAsking || use.Days < kept.DaysBeforeAsking || answer != use.Days {
+			if use.Days < kept.DaysBeforeAsking || answer != use.Days {
 				t.Fatalf("a person is asked with %+v, after %+v, and told of %d days", use, before, answer)
 			}
 		}
@@ -328,10 +360,10 @@ func FuzzCountOfRuns(f *testing.F) {
 			day = day.AddDate(0, 0, int(int8(move)))
 			ran()
 			if use.Days > days+uint(len(moves)) {
-				t.Fatalf("%d runs came to %d more days", len(moves), use.Days-days)
+				t.Fatalf("%d answers came to %d more days", len(moves), use.Days-days)
 			}
 		}
-		for range kept.RunsBeforeAsking + 1 {
+		for range kept.DaysBeforeAsking + 1 {
 			day = day.AddDate(0, 0, 1)
 			ran()
 		}

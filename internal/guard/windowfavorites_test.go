@@ -82,6 +82,8 @@ func TestAStarMakesAFavoriteAndMovesNothing(t *testing.T) {
 	if w.heard(words.FavoriteRemoved(one)) != 0 {
 		t.Errorf("the letter D took %s out of the favorites", one)
 	}
+	// A letter goes to the search, so the keyboard has to come back to the tiles.
+	w.tabs(words.Formats)
 	w.does(w.Tree().KeyDownWithModifiers(ui.KeyD, ui.Modifiers{Control: true}))
 	w.does(w.Settle())
 	if w.heard(words.FavoriteRemoved(one)) != 1 {

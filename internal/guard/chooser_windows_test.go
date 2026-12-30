@@ -35,6 +35,25 @@ func TestTheDialogOfWindowsHoldsWhatItWasAskedFor(t *testing.T) {
 		t.Fatal("a dialog for a folder could not be set up, where one for a file could")
 	}
 
+	saved, ok := chooser.Inspect(chooser.Question{Kind: chooser.NewFile, Title: "Save the recipe",
+		Sorts: recipes, Everything: "All files", In: folder, Name: "fixtures.yaml"})
+	if !ok {
+		t.Fatal("a dialog for a file to write could not be set up, where one for a file could")
+	}
+
+	// The class of the dialog that saves, and SetFileName: only that dialog asks before it
+	// replaces a file, needs none to be there and holds the name it was given.
+	if !saved.AsksToReplace || saved.FileMustExist || saved.PicksFolders || !saved.FileSystemOnly || file.AsksToReplace {
+		t.Errorf("the dialog for a file to write is set up as %+v, and the one for a file to read as %+v", saved, file)
+	}
+	if saved.Name != "fixtures.yaml" || file.Name != "" {
+		t.Errorf("the dialog offers the name %q for a file to write and %q for one to read, "+
+			"so methodSetFileName or methodGetFileName points at another method", saved.Name, file.Name)
+	}
+	if !saved.KindsOffered || !sameFolder(t, saved.Folder, folder) {
+		t.Errorf("the dialog for a file to write would open in %q with kinds of file: %v", saved.Folder, saved.KindsOffered)
+	}
+
 	// SetOptions and GetOptions: the folder question, and only it, picks
 	// folders, and both stay on the file system.
 	if file.PicksFolders || !chosenFolder.PicksFolders {

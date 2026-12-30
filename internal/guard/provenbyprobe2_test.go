@@ -488,7 +488,9 @@ var probedPart2 = map[string]string{
 
 	"TestEveryTopicFitsTheWindow": "the look itself is shown a row that is too wide and two controls in one place",
 
-	"TestSupportIsAskedForOnce": "the same window with one run and with one day less is not asked, and the first one has to be",
+	"TestSupportIsAskedForOnce": "the same window with one day less is not asked, and the first one has to be",
+
+	"TestSupportIsAskedForAfterATool": "the same window asks once a tool has found all in order",
 
 	"TestNobodyIsAskedWhenTheFileCannotSaySo": "the same window asks once the file is there again",
 
@@ -627,4 +629,116 @@ var probedPart2 = map[string]string{
 	"TestAnAnswerGivenTwiceIsWhyTheCheckFails": "the same answers given once must not fail the check, and with the note about them no reason it is red",
 
 	"TestACopiedPathLeadsToTheSameFile": "the paths have to lead to three different files, and on Linux the one above a link is red when the two dots are taken out",
+
+	"TestWhatAFormatIsCalledFindsItFirst": "the names that several formats hold are counted and there have to be some, and with the favorites put before the closest one it is red",
+
+	"TestTheWordsPeopleUseFindTheRightFormat": "a word that means nothing has to find nothing, and with the closest one no longer first it is red",
+
+	"TestFilesAreMadeWithoutAMouse": "the files are read from the disk with their sizes, and without the way to the box of the size it is red",
+
+	"TestTypingGoesToTheSearch": "it stops when the keyboard is in the search before the first letter, and with the letters left to the tiles it is red",
+
+	"TestEnterPicksTheTileThatSaysSo": "the format that is a favorite here is not the one that is picked, and with Enter working on an empty search it is red",
+
+	"TestABoxThatIsBuiltAgainKeepsWhatIsTyped": "the same box is gone into with the keyboard and has to start anew then",
+
+	"TestAnotherFormatStartsAtItsSize": "without the way to the box all four ways of giving a size are red",
+
+	"TestEscapeClosesTheGalleryBeforeTheRun": "the run has to be going still before the last press, and with the gallery left out it is red",
+
+	"TestABoxOfAllFormatsSaysWhereTheyDiffer": "equal and different values stand in one table, and with the differences left out it is red",
+
+	"TestOneSmallestSizeIsRightForAllFormats": "at least two of the formats have to need another size, and with the smaller one offered it is red",
+
+	"TestEveryRefusedPartIsToldOfAtOnce": "the engine itself has to tell of one part alone, and with its answer taken as it is the guard is red",
+
+	"TestNoSwitchStandsForManyFormats": "a planted switch has to be found, and a thousand boxes looked at",
+
+	"TestAllFormatsChangeAtOnce": "with the last format turned off, or with an Undo that gives nothing back, it is red",
+
+	"TestARefusalLeadsToTheBoxOfAllFormats": "with the way leading to the part it is red",
+
+	"TestTheFormOfAllFormatsFitsTheWindow": "it presses the row that a longer list of parts would push out of the window, and what is out of place is planted and found",
+
+	"TestASavedSetMakesTheSameFiles": "a set with another number of files has to read as another one",
+
+	"TestASavedPresetStaysAPreset": "with what was set in the preset left out of the file it is red",
+
+	"TestASetWithAMistakeIsNotSaved": "with the question about mistakes left out somebody is asked for a file, and it is red",
+
+	"TestASetThatIsNotSavedLeavesTheOldFile": "a set that can be saved has to take the place of the old file",
+
+	"TestClosingWaitsForASet": "with a set on its way to the disk not counted as work the window closes too early, and it is red",
+
+	"TestEveryReadyRecipeOpensInTheWindow": "each recipe loses its damage on purpose, and has to read as another one",
+
+	"TestWhatNoBoxHoldsIsNamed": "a recipe with as many parts as the window takes has to open",
+
+	"TestANameFromARecipeIsKept": "with no note that a name stays as it was written the names cannot be opened, and it is red",
+
+	"TestAPresetCanBeChangedFileByFile": "another purpose of one file has to make another run",
+
+	"TestARefusalBesideAPresetComesToItsBox": "with the files of the preset not taken off the address the refusal stands at no box, and it is red",
+
+	"TestASavedSetIsOpenedAndTakenBack": "with a way back that goes with the next letter typed it is red",
+
+	"TestASetIsOpenedFromTheFirstScreen": "with a folder that is not taken from where the file is the files are made elsewhere, and it is red",
+
+	"TestASavedPresetOpensAmongPresets": "with what was set in other presets forgotten it is red",
+
+	"TestAFileThatIsNoSetChangesNothing": "a sound file has to open after all the others, and with every mistake told at once it is red",
+
+	"TestTheFileChosenLastIsShown": "with both files let in the one read last is shown, and it is red",
+
+	"TestEveryReadyRecipeStaysAsItIsOnTheScreen": "what is out of place is planted and found, and with a reason beside accept dropped it is red",
+
+	"TestTheWayBackFromARemovalGoesWithTheNextChange": "with a way back that stays after a letter is typed it is red",
+
+	"TestASetIsBuiltOnAPreset": "with what was set in the preset left out of the set it is red",
+
+	"TestAPresetGoesOutOfASet": "with a button that takes out the parts and leaves the preset it is red",
+
+	"TestTheWindowStartsWithTheLastSet": "with a preset somebody only looked at kept in place of their set it is red",
+
+	"TestASetIsKeptWhenItsFilesAreMade": "with the set written only when the window closes it is red",
+
+	"TestALastSetThatEndedTheProgramIsAskedAbout": "with a window that never says that it stands with the set it is red",
+
+	"TestALastSetNobodyCanOpenIsTold": "with a set that cannot be opened let go of without a word it is red",
+
+	"TestALongSetLeavesRoomForTheRest": "with room for a set as long as the whole file it is red",
+
+	"TestTurningItOffDeletesTheSet": "with a window that puts its set back without asking the file it is red",
+
+	"TestANewSetPutsTheOldOneAway": "with the way back taken away when the last format goes it is red",
+
+	"TestAPipeIsNoSet": "with a pipe read like a file it never ends, and beside it a file is opened",
+
+	"TestAnotherFolderLosesNoLastSet": "with the folder counted as work on every screen the set is gone, and after a look at a preset the preset comes back in place of it: red both ways",
+
+	"TestTheLastSetWaitsForItsMark": "with the set read before the file says so it is on the screen while the file is held: red",
+
+	"TestASaveBelongsToTheSetThatWasSaved": "with the file given to whatever set is there by then the new set is offered old.yaml: red",
+
+	"TestASavedSetHasAnEnding": "with no ending added a set called my set is saved under a name no chooser of sets shows: red",
+
+	"TestAFileCallsNoOtherComputer": "with a folder on another computer taken like any other the set holds it: red on Windows",
+
+	"TestTheIdOfAPartMayBeAnything": "with the stand-ins named after the parts the first part is said to be wrong, and with ids for places my invoices is two parts: red both ways",
+
+	"TestAPartIsCalledByTheNameItWasGiven": "with any number after the format taken for one of ours pdf-007 is called 1 x PDF: red",
+
+	"TestAWaitForTheFileEndsWhenTheDiskRefuses": "without another try for what came meanwhile nobody ends the wait: red after 30 seconds",
+
+	"TestADiskThatRefusesKeepsOneSet": "a canary of its own - changes that are not about the same thing all wait, and it counts them",
+
+	"TestASetThatIsNotWantedStaysAway": "with the mark taken away before the answer the next window opens the set by itself: red",
+
+	"TestTurningItOffStopsTheOpening": "a canary of its own - with the switch left on the set comes, and with the check for the switch gone it comes both times: red",
+
+	"TestTheFileEndsWithTheSetSavedLast": "with nobody waiting for the save before, the second one is refused because the file is being written: red",
+
+	"TestASetOnAPresetKeepsWhatToReplace": "with the choice left behind the button creates files beside the last run: red on both steps",
+
+	"TestTheFilesOfAPresetComeToTheirOwnSet": "a canary of its own - Undo shows that the first set was still waiting for its files, and with the other set not told apart its preset is taken apart: red",
 }

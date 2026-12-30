@@ -166,8 +166,8 @@ func TestForgettingClearsWhatTheWindowRemembers(t *testing.T) {
 	if err != nil || now.Look != (kept.Look{}) || len(now.Favorites) != 0 || now.Folder != "" || now.Memory != "" {
 		t.Errorf("the next window remembers %+v: %v", now, err)
 	}
-	if now.Runs != 7 {
-		t.Errorf("the count of runs is %d, so support could be asked for twice", now.Runs)
+	if now.Days != 7 {
+		t.Errorf("the count of days is %d, so support could be asked for twice", now.Days)
 	}
 }
 

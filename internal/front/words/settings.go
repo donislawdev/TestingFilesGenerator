@@ -30,10 +30,11 @@ const (
 	MemoryOwnSays  = "Runs may take the size you write here. Without one they use Automatic."
 	MemorySizeHelp = "Such as 8 GB or 512 MB."
 
-	RememberedBody = "For the next time it opens, this window keeps your settings, your favorite formats, the folder you chose for your files and its own size. Nothing leaves this computer."
+	RememberedBody = "For the next time it opens, this window keeps your settings, your favorite formats, the folder you chose for your files and its own size. All of it stays on this computer."
+	RememberedSet  = "For the next time it opens, this window keeps your settings, your favorite formats, the folder you chose for your files, its own size and your last set. All of it stays on this computer."
 	ForgetAll      = "Forget all of it"
 	ForgetAsk      = "Forget what this window remembers?"
-	ForgetBody     = "Your settings and your favorite formats are cleared, and the window looks as it did at first. The files you created stay, and so does what AI assistants may do."
+	ForgetBody     = "Your settings, your favorite formats and the set kept for the next start are cleared, and the window looks as it did at first. The files you created stay, and so does what AI assistants may do."
 	ForgetYes      = "Forget"
 	ForgetNo       = "Keep it"
 	Forgotten      = "Forgotten"
@@ -51,6 +52,9 @@ const (
 
 	SettingsUnread = "Some settings cannot be read"
 )
+
+// KeptIn is the file that holds it.
+func KeptIn(path string) string { return "Kept in " + path }
 
 // themes are the names of the looks. The ids are in the file of the person.
 var themes = map[string]string{

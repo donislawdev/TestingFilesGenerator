@@ -52,6 +52,13 @@ var reachableFromTheWindow = slices.Concat(toolsOfTheWindow, []string{
 	// TestEveryBoxChangesWhatIsMade and TestARunLeavesWhatItsListSays.
 	"recipe:targets.damage",
 
+	// The preset a set is built on, and what was set in it. Open in Create on the screen of
+	// presets begins such a set, and a saved one is opened with it.
+	//
+	// TestASetIsBuiltOnAPreset, TestEveryReadyRecipeStaysAsItIsOnTheScreen.
+	"recipe:extends",
+	"recipe:with",
+
 	// Every format the registry holds, taken from the registry itself rather
 	// than listed in the window. TestEveryFormatIsMadeFromWhatTheScreenStartsWith.
 	"format:bmp",
@@ -494,13 +501,11 @@ var toolsOfTheWindow = strings.Fields(`
 `)
 
 // waitingForTheirScreen is what the window of release 1.0.0 offered and the one
-// built in its place does not offer yet: recipes that build on a preset. No version is released before this list is empty, which
+// built in its place does not offer yet, which is nothing any more. An entry here is a word
+// as capabilities spells it. No version is released before this list is empty, which
 // TestNoVersionIsReleasedWithoutAScreen holds a tag to, and each entry goes back to the
 // list above with a guard that presses it.
-var waitingForTheirScreen = strings.Fields(`
-	recipe:extends
-	recipe:with
-`)
+var waitingForTheirScreen = strings.Fields(``)
 
 // notYetReachable is everything the engine can do that the window cannot.
 //

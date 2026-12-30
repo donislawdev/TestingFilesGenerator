@@ -168,6 +168,20 @@ func TestAQuestionToThePortalOfTheDesktop(t *testing.T) {
 		}
 	})
 
+	t.Run("a file to write is asked for by its name, and one to read is not", func(t *testing.T) {
+		portal.reply(uint32(0), uris("file:///tmp/mine.yaml"))
+		got := askThePortal(chooser.Question{Kind: chooser.NewFile, Name: "pdf.yaml", Title: "Save this set"})
+		asked := portal.question(t)
+		if got.Path != "/tmp/mine.yaml" || !asked.save || asked.options["current_name"].Value() != "pdf.yaml" {
+			t.Errorf("a file to write was asked for as %+v and answered %+v", asked, got)
+		}
+		portal.reply(uint32(1), map[string]dbus.Variant{})
+		askThePortal(chooser.Question{Kind: chooser.File, Name: "pdf.yaml"})
+		if asked := portal.question(t); asked.save || asked.options["current_name"].Value() != nil {
+			t.Errorf("a file to read was asked for as %+v", asked)
+		}
+	})
+
 	// Stopped while the chooser stands, and stopped in the moment between
 	// the portal making its request and saying which one it made. Both close
 	// the chooser, which in the second case is still coming.
@@ -367,6 +381,8 @@ type portalStandIn struct {
 type heard struct {
 	parent, title string
 	options       map[string]dbus.Variant
+	// save says that it was asked where to write a file.
+	save bool
 }
 
 func standInPortal(t *testing.T, address string) *portalStandIn {
@@ -439,7 +455,7 @@ func (p *portalStandIn) setVersion(version uint32) {
 	p.version = version
 }
 
-func (p *portalStandIn) request(parent, title string, options map[string]dbus.Variant) (dbus.ObjectPath, *dbus.Error) {
+func (p *portalStandIn) request(question heard) (dbus.ObjectPath, *dbus.Error) {
 	p.mu.Lock()
 	p.made++
 	path := dbus.ObjectPath(testPortalPath + "/request/test/q" + string(rune('a'+p.made)))
@@ -448,7 +464,7 @@ func (p *portalStandIn) request(parent, title string, options map[string]dbus.Va
 	if err := p.bus.Export(closer{p}, path, testRequest); err != nil {
 		return "", dbus.MakeFailedError(err)
 	}
-	p.asked <- heard{parent: parent, title: title, options: options}
+	p.asked <- question
 	if held != nil {
 		<-held
 	}
@@ -466,7 +482,11 @@ func (p *portalStandIn) request(parent, title string, options map[string]dbus.Va
 type fileChooser struct{ p *portalStandIn }
 
 func (c fileChooser) OpenFile(parent, title string, options map[string]dbus.Variant) (dbus.ObjectPath, *dbus.Error) {
-	return c.p.request(parent, title, options)
+	return c.p.request(heard{parent: parent, title: title, options: options})
+}
+
+func (c fileChooser) SaveFile(parent, title string, options map[string]dbus.Variant) (dbus.ObjectPath, *dbus.Error) {
+	return c.p.request(heard{parent: parent, title: title, options: options, save: true})
 }
 
 type properties struct{ p *portalStandIn }

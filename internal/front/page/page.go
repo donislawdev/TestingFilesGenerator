@@ -22,6 +22,9 @@ const (
 	Choice
 	// Few is one of up to four short values, all of them on the screen.
 	Few
+	// Several is any number of values but none, all of them on the screen. The value is
+	// the ones that are on, with a space between them.
+	Several
 	// Switch is on or off, and its value is "true" or "false".
 	Switch
 	// Path is a file or a folder of this computer, typed, pasted or chosen.
@@ -32,7 +35,7 @@ const (
 
 // Kinds is every kind there is, for the guard that asks each surface for a
 // control of each.
-func Kinds() []Kind { return []Kind{Text, Number, Choice, Few, Switch, Path, Paths} }
+func Kinds() []Kind { return []Kind{Text, Number, Choice, Few, Several, Switch, Path, Paths} }
 
 // Option is one value of a choice and the words for it.
 type Option struct{ Value, Label string }

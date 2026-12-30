@@ -976,7 +976,7 @@
   "recipe.ARecipeIsOneDocumentAnd": { "hash": "sha256-01123bae35c4", "other": "une recette est un seul document, et tout ce qui suit le premier séparateur serait ignoré sans un mot" },
   "recipe.ARecipeThatBuildsOnA": { "hash": "sha256-e559b6752421", "other": "une recette qui s'appuie sur un préréglage est lue par un lecteur qui développe d'abord le préréglage, et celui-ci ne le fait pas" },
   "recipe.ARecipeWithoutTargetsHasNothing": { "hash": "sha256-f69e05f3bab1", "other": "une recette sans lots n'a rien à produire" },
-  "recipe.AScreenHasOneLabelSwitch": { "hash": "sha256-4e461a68c629", "other": "l'écran Plusieurs lots a un seul interrupteur Étiquette dans chaque fichier pour tous les lots, donc un lot différent des autres ne peut pas y être affiché" },
+  "recipe.AScreenHasOneLabelSwitch": { "hash": "sha256-3554e757b4d3", "other": "la fenêtre a un seul réglage d'étiquette pour tout le jeu de fichiers, donc un lot différent des autres ne peut pas être affiché" },
   "recipe.ATargetHasToSayWhat": { "hash": "sha256-21889853a052", "other": "un lot doit dire quel type de fichier il produit" },
   "recipe.ATargetThatDamagesNothingProduces": { "hash": "sha256-e3ae55c0f4ef", "other": "un lot qui n'abîme rien produit les mêmes fichiers qu'un lot qui n'en parle pas" },
   "recipe.ATargetThatProducesNothingIs": { "hash": "sha256-3a4f444ceac5", "other": "un lot qui ne produit rien est presque toujours une erreur et non une intention" },

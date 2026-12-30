@@ -42,6 +42,7 @@ func newSettings(a *App) *settings {
 	s.folders, s.noted = a.on.Slot(s.permissions), a.on.Slot(s.remembered)
 	s.form = kit.NewForm(a.on, s.put, func(string) { /* no row can be added here */ })
 	s.form.Under(preferences.CardAssistants, func() kit.Element { return s.folders.Element() })
+	s.form.Under(preferences.CardRemembered, func() kit.Element { return s.noted.Element() })
 	return s
 }
 
@@ -58,12 +59,13 @@ func (s *settings) cards() []page.Card {
 	if s.memory == nil {
 		s.memory = preferences.NewMemory(s.app.keep.Now().MemoryLimit(), core.MachineMemory)
 	}
-	return []page.Card{preferences.Sizes(now, sizes.Whole, len(sizes.Whole) < len(kit.WholeSizes), sizes.Text, sizes.SystemText), s.memory.Card(), s.allowed.Card()}
+	return []page.Card{preferences.Sizes(now, sizes.Whole, len(sizes.Whole) < len(kit.WholeSizes), sizes.Text, sizes.SystemText), s.memory.Card(), s.allowed.Card(),
+		preferences.Remembered(s.app.keep.Now().Resume)}
 }
 
 func (s *settings) screen() kit.Element {
 	cards := s.form.Cards(s.cards())
-	size, memory, assistants, noted := cards[0], cards[1], cards[2], s.noted.Element()
+	size, memory, assistants, noted := cards[0], cards[1], cards[2], cards[3]
 	theme := kit.Card(kit.Title(words.ThemeTitle), kit.Looks(s.looks(), func(id string) { s.app.sys.Choose(kept.InTheme(id)) }))
 	blocks := []kit.Element{theme, size, memory, assistants, noted}
 	switch s.app.on.Room() {
@@ -104,6 +106,9 @@ func (s *settings) put(at, value string) {
 		s.allowed.Read(value == "true")
 	case preferences.KeyAct:
 		s.allowed.Act(value == "true")
+	case preferences.KeyResume:
+		s.app.keep.Change(func(k *kept.Kept) { k.Start(value == "true") })
+		s.noted.Fill()
 	default:
 		s.memory.Put(at, value)
 		limit := s.memory.Limit()
@@ -181,7 +186,7 @@ func (s *settings) opened() []kit.Element {
 			Do: func() { s.allowed.Close(folder) }})).Wide())
 	}
 	return append(parts, kit.Row(0, kit.Button(kit.Press{Word: text.ButtonAddFolder(), Icon: "content-add", Do: func() {
-		s.app.sys.AskFolder(words.ChooseOpen, words.UseFolder, s.app.keep.Now().Folder, s.allowed.Open)
+		s.app.sys.AskFor(Wanted{As: AFolder, Title: words.ChooseOpen, Yes: words.UseFolder, From: s.app.keep.Now().Folder}, s.allowed.Open)
 	}})))
 }
 
@@ -227,18 +232,20 @@ func (s *settings) found(setup string, found bool) {
 
 // ---- what the window remembers
 
+// remembered is what stands under the switch: what could not be read, the file, and the way
+// to clear it.
 func (s *settings) remembered() kit.Element {
 	path := s.app.keep.Path()
-	parts := []kit.Element{kit.Title(text.SectionRemembered()), kit.Hint(words.RememberedBody)}
+	var parts []kit.Element
 	if unread := s.app.keep.Now().UnreadChoices(); len(unread) > 0 {
 		parts = append(parts, kit.Notice(kit.Careful, words.SettingsUnread, words.SettingsUnreadBody(core.Shown(path), unreadSaid(unread))))
 	}
 	if path != "" {
-		parts = append(parts, kit.Path(core.Shown(path), core.Shown(path)))
+		parts = append(parts, kit.Path(words.KeptIn(core.Shown(path)), core.Shown(path)))
 	}
-	return kit.Card(append(parts, kit.Row(0, kit.Button(kit.Press{Word: words.ForgetAll, Icon: "delete", Do: func() {
+	return kit.Column(kit.GapM, append(parts, kit.Row(0, kit.Button(kit.Press{Word: words.ForgetAll, Icon: "delete", Do: func() {
 		s.app.on.Ask(kit.Ask{Title: words.ForgetAsk, Body: words.ForgetBody, Yes: words.ForgetYes, No: words.ForgetNo, Deletes: true, Do: s.forget})
-	}})))...)
+	}})))...).Wide()
 }
 
 func (s *settings) forget() {
@@ -247,4 +254,5 @@ func (s *settings) forget() {
 	s.memory = nil
 	s.app.limited()
 	s.app.sys.Choose(kept.InTheme(""), kept.InSize(0), kept.WithText(0))
+	s.show()
 }

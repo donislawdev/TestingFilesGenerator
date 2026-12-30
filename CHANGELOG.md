@@ -35,12 +35,44 @@ because it turns other people's test suites red.
   the last run made and nobody changed are deleted. If one of them was changed,
   is open in another program on Windows or is locked on a Mac, nothing is
   deleted. Keeping both runs is still what happens if you choose nothing.
+- **Make files without the mouse.** Open the window, type `pdf`, press Enter,
+  type `5 MB` and press Ctrl+Enter. Typing on the list of formats always
+  searches, the closest format comes first, and Enter picks the one marked
+  with that key. Ctrl+N adds another format to the set, Escape goes back a
+  step, Tab goes from box to box, and Shift+F1 explains the setting you are
+  on.
+- **Change all formats of a set at once.** When a set has two formats or more,
+  All formats at once gives them the same size, number of files or damage in
+  one step. You can leave some of them out, and Undo brings back what every
+  format had before.
+- **Save a set and open it again.** Ctrl+S on Create and on Presets writes the
+  settings to a file, and Ctrl+O opens it from any screen. The file is a recipe,
+  so `tfg generate` makes the same files from it, and recipes you wrote yourself
+  open in the window too. Opening one replaces the set on the screen, and Undo
+  brings back the one you had. A recipe the window cannot show is never opened
+  in part: it says which line it has no place for.
+- **Start with your last set.** Turn this on in Settings, and the window opens
+  with the set you had when you closed it. It is off until you do, because the
+  set is written to a file on your computer, with the passwords you gave to test
+  files in it.
+- **Start a new set.** One button, or Ctrl+Shift+N, puts the set on the screen
+  away, and Undo brings it back.
+- **Put your own files beside a preset.** Open in Create starts a set with the
+  preset you are looking at. Add other formats to it, or press Change its files
+  to change or remove the files of the preset itself.
+- **Every mistake is marked at once.** When several formats of a set cannot be
+  made in the size you typed, all of them are marked, and one button gives them
+  the smallest size that works for each.
+- **Search for a format in your own words.** Words such as spreadsheet,
+  presentation, music or config now find the format you mean, even when its
+  name does not hold them.
 - **Help inside the window.** Press F1 on any screen to read about that screen:
   first steps, what each answer means, how to use the files in your tests and
   every key. It works without the internet.
-- **One question about support.** After a lot of use, 100 runs on 20 different
-  days, the window asks once whether you want to support the program, and never
-  again. It keeps a count for that in a file on your computer and sends nothing.
+- **One question about support.** After you have used the window on 14 different
+  days, it asks once whether you want to support the program, and never again.
+  The question comes after something you asked for is done, never at the start.
+  It keeps a count for that in a file on your computer and sends nothing.
 
 ### Changed
 

@@ -976,7 +976,7 @@
   "recipe.ARecipeIsOneDocumentAnd": { "hash": "sha256-01123bae35c4", "other": "레시피는 문서 하나이며, 첫 구분선 뒤의 모든 것은 아무 알림 없이 무시됩니다" },
   "recipe.ARecipeThatBuildsOnA": { "hash": "sha256-e559b6752421", "other": "프리셋을 바탕으로 한 레시피는 프리셋을 먼저 펼치는 쪽에서 읽어야 하는데, 여기서는 펼치지 않습니다" },
   "recipe.ARecipeWithoutTargetsHasNothing": { "hash": "sha256-f69e05f3bab1", "other": "배치가 없는 레시피에는 만들 것이 없습니다" },
-  "recipe.AScreenHasOneLabelSwitch": { "hash": "sha256-4e461a68c629", "other": "'여러 배치' 화면에는 모든 배치에 공통인 레이블 스위치가 하나뿐이므로, 다른 것과 다른 배치는 보여 줄 수 없습니다" },
+  "recipe.AScreenHasOneLabelSwitch": { "hash": "sha256-3554e757b4d3", "other": "창에는 세트 전체에 적용되는 레이블 설정이 하나뿐이므로, 나머지와 다른 배치는 보여 줄 수 없습니다" },
   "recipe.ATargetHasToSayWhat": { "hash": "sha256-21889853a052", "other": "배치는 어떤 종류의 파일을 만드는지 밝혀야 합니다" },
   "recipe.ATargetThatDamagesNothingProduces": { "hash": "sha256-e3ae55c0f4ef", "other": "아무것도 손상시키지 않는 배치는 손상을 적지 않은 배치와 같은 파일을 만듭니다" },
   "recipe.ATargetThatProducesNothingIs": { "hash": "sha256-3a4f444ceac5", "other": "아무것도 만들지 않는 배치는 거의 언제나 의도가 아니라 실수입니다" },

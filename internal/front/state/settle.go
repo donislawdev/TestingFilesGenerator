@@ -25,6 +25,8 @@ type Settled struct {
 	Source []byte
 	// Notes is what a person has to know about the settings before the files are made.
 	Notes []Note
+	// ofBase is how many of the targets come from the preset, and they are the first ones.
+	ofBase int
 }
 
 // Note is one such thing. Ours says that a value nobody gave stands in for one of the
@@ -61,21 +63,36 @@ type Maker struct {
 // Through a recipe, because the reader of recipes holds every rule about sizes,
 // counts and names. A screen that decided any of them itself would be a second
 // opinion the engine never agreed to.
-func (s *Set) Settle(by Maker) (Settled, error) {
-	src, err := recipe.Compose(s.Document())
+func (s *Set) Settle(by Maker) (Settled, error) { return settle(s.Document(), s.whole, by) }
+
+// settle does that for the settings of any screen. held is what the screen knows and no
+// recipe says.
+func settle(doc recipe.Document, held whole, by Maker) (Settled, error) {
+	src, err := recipe.Compose(doc)
 	if err != nil {
 		return Settled{}, err
 	}
-	read, err := preset.ReadRecipe(src, words.PlaceCreate)
+	read, err := preset.ReadSettings(src, words.PlaceCreate)
 	if err != nil {
 		return Settled{}, err
 	}
-	hash, err := recipe.Hash(src)
+	// The recipe the command of this screen makes the files from, so both write one manifest.
+	from := src
+	if doc.PresetAlone() {
+		from = read.Expansion.Source
+	}
+	hash, err := recipe.Hash(from)
 	if err != nil {
 		return Settled{}, err
 	}
-	out := Settled{Targets: fromrecipe.Targets(read.Recipe), Source: src, Options: s.options(by, read.Recipe, hash)}
+	out := Settled{Targets: fromrecipe.Targets(read.Recipe), Source: src, Options: held.options(by, read.Recipe, hash)}
 	out.Options.Preset = fromrecipe.Preset(read.Expansion)
+	out.ofBase = len(out.Targets) - len(doc.Targets)
+	if read.Expansion != nil {
+		for _, n := range read.Expansion.Spoken() {
+			out.Notes = append(out.Notes, Note{Says: noteOf(read.Expansion.Preset, n), Ours: n.About != ""})
+		}
+	}
 	return out, nil
 }
 
@@ -87,6 +104,10 @@ func (s *Set) Document() recipe.Document {
 		OutDir:   s.Value(recipe.KeyOutputDir),
 		Manifest: s.Value(recipe.KeyOutputManifest),
 		Label:    &label,
+	}
+	if s.Base != nil {
+		of := s.Base.Document()
+		doc.Extends, doc.With = of.Extends, of.With
 	}
 	for _, p := range s.Parts {
 		doc.Targets = append(doc.Targets, p.draft())
@@ -193,6 +214,9 @@ const (
 // nameTemplate is the names somebody wrote, as a recipe takes them: with the
 // token of a recipe, and with the ending of the format where none was written.
 func (p *Part) nameTemplate() string {
+	if p.values[keyAsWritten] != "" {
+		return p.values[recipe.KeyName]
+	}
 	name := strings.TrimSpace(p.Value(recipe.KeyName))
 	if name == "" {
 		return ""
@@ -248,7 +272,10 @@ func (p *Part) fitted(old format.Descriptor) []string {
 		delete(p.values, KeyWay)
 	}
 	if name, written := p.values[recipe.KeyName]; written {
-		p.values[recipe.KeyName] = catalog.WithoutEnding(old.ID, name)
+		bare := catalog.WithoutEnding(old.ID, name)
+		if p.values[recipe.KeyName] = bare; bare != name {
+			delete(p.values, keyAsWritten)
+		}
 	}
 	return gone
 }

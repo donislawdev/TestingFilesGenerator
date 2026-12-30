@@ -247,6 +247,24 @@ func (h *Hand) Key(k ui.Key, shift bool) error {
 	return h.Settle()
 }
 
+// Write types a text on the keyboard, whatever has it. Each letter is a key that goes down,
+// then the text it stands for, as a system hands them over.
+func Write(h *Hand, text string) error {
+	for _, letter := range text {
+		key := ui.Key(strings.ToLower(string(letter)))
+		if letter == ' ' {
+			key = ui.KeySpace
+		}
+		h.tree.KeyDown(key, false)
+		h.tree.TextInput(string(letter))
+		h.tree.KeyUp(key, false)
+		if err := h.Settle(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // Focused is the name of what has the keyboard.
 func (h *Hand) Focused() string { return h.tree.Focused() }
 

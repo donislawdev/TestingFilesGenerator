@@ -21,6 +21,7 @@ const (
 	KeyMemorySize = "memory-size"
 	KeyRead       = "assistants-read"
 	KeyAct        = "assistants-act"
+	KeyResume     = "start-with-last-set"
 )
 
 // The cards they stand on.
@@ -28,6 +29,7 @@ const (
 	CardSizes      = "sizes"
 	CardMemory     = "memory"
 	CardAssistants = "assistants"
+	CardRemembered = "remembered"
 )
 
 // Sizes is how large the window and its letters are. offered are the sizes that fit on the
@@ -48,6 +50,17 @@ func Sizes(look kept.Look, offered []int, beyond bool, letters []int, system int
 		text.Options = append(text.Options, page.Option{Value: strconv.Itoa(n), Label: words.Percent(n)})
 	}
 	return page.Card{ID: CardSizes, Title: words.SizeTitle, Groups: []page.Group{{Fields: []page.Field{whole, text}}}}
+}
+
+// Remembered is what the window keeps for its next start, with the choice to keep the set on
+// the screen as well.
+func Remembered(resume bool) page.Card {
+	again := page.Field{At: KeyResume, Name: words.StartWithLast, Help: words.StartWithLastHelp, Kind: page.Switch, Value: onOff(resume)}
+	says := words.RememberedBody
+	if resume {
+		says = words.RememberedSet
+	}
+	return page.Card{ID: CardRemembered, Title: text.SectionRemembered(), Says: says, Groups: []page.Group{{Fields: []page.Field{again}}}}
 }
 
 // The ways to say how much memory a run may take.

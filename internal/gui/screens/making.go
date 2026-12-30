@@ -22,6 +22,13 @@ type making struct {
 	// listing says that the files stand in place of the form, each with all there is to
 	// know about it.
 	listing bool
+	// file is where these settings were saved last, or read from, and turn counts the
+	// settings that took the place of others.
+	file string
+	turn int
+	// sound are the settings as they last made sense.
+	sound *recipe.Document
+	*lately
 }
 
 // former is the screen around that: the form of what is made.
@@ -30,9 +37,8 @@ type former interface {
 	// there is something to make.
 	name() string
 	ready() bool
-	// touched hears that somebody changed a setting, show puts everything that hangs on
-	// the settings on the screen again, and lead opens the box at an address.
-	touched()
+	// show puts everything that hangs on the settings on the screen again, and lead opens
+	// the box at an address.
 	show()
 	lead(at string)
 	// looked hears what the first files will be.
@@ -40,7 +46,7 @@ type former interface {
 }
 
 func newMaking(a *App, of state.Source, on former) *making {
-	m := &making{app: a, of: of, on: on}
+	m := &making{app: a, of: of, on: on, lately: newLately(a.on)}
 	m.outlook, m.bar = newOutlook(m), newBar(m)
 	return m
 }
@@ -48,6 +54,13 @@ func newMaking(a *App, of state.Source, on former) *making {
 func (m *making) start()   { m.bar.start() }
 func (m *making) preview() { m.outlook.toggle() }
 func (m *making) copy()    { m.bar.copy() }
+func (m *making) save()    { m.app.sets.save(m) }
+
+// stands hears that other settings are on the screen now, and which file they are from.
+func (m *making) stands(file string) {
+	m.file = file
+	m.turn++
+}
 
 // here says that the person looks at the form, so a press means what is on it.
 func (m *making) here() bool { return m.app.at == m.on.name() && m.on.ready() }
@@ -72,7 +85,7 @@ func (m *making) fill() {
 func (m *making) put(at, value string) {
 	m.of.Put(at, value)
 	m.wrong = m.of.Forgive(m.wrong, at)
-	m.on.touched()
+	m.typed()
 	m.changed()
 	m.on.show()
 }
@@ -80,6 +93,7 @@ func (m *making) put(at, value string) {
 // changed is a change of the settings: what the bar says about a run is over, and the
 // files are worked out again.
 func (m *making) changed() {
+	m.app.resume.of = m
 	m.bar.forget()
 	m.outlook.ask()
 }
@@ -118,5 +132,5 @@ func (m *making) toWrong() {
 func (m *making) folder() string { return m.of.Value(recipe.KeyOutputDir) }
 
 func (m *making) askFolder() {
-	m.app.sys.AskFolder(words.ChooseIn, words.UseFolder, m.folder(), m.app.into)
+	m.app.sys.AskFor(Wanted{As: AFolder, Title: words.ChooseIn, Yes: words.UseFolder, From: m.folder()}, m.app.into)
 }

@@ -46,6 +46,7 @@ const (
 	propertiesGet    = "org.freedesktop.DBus.Properties.Get"
 	chooserInterface = "org.freedesktop.portal.FileChooser"
 	openFile         = "org.freedesktop.portal.FileChooser.OpenFile"
+	saveFile         = "org.freedesktop.portal.FileChooser.SaveFile"
 	requestInterface = "org.freedesktop.portal.Request"
 	responseMember   = "Response"
 	responseSignal   = "org.freedesktop.portal.Request.Response"
@@ -180,7 +181,11 @@ func listens(bus *dbus.Conn, responses chan *dbus.Signal) bool {
 // chooser coming, and closing it needs that request.
 func requestOf(asked context.Context, bus *dbus.Conn, question Question) (dbus.ObjectPath, bool) {
 	portal := bus.Object(portalName, portalPath)
-	call := portal.Go(openFile, 0, make(chan *dbus.Call, 1), x11Parent(question.Parent), question.Title, optionsOf(question))
+	method := openFile
+	if question.Kind == NewFile {
+		method = saveFile
+	}
+	call := portal.Go(method, 0, make(chan *dbus.Call, 1), x11Parent(question.Parent), question.Title, optionsOf(question))
 	select {
 	case <-call.Done:
 		return madeBy(call)
@@ -276,6 +281,9 @@ func optionsOf(question Question) map[string]dbus.Variant {
 	if question.Kind == Folder {
 		options["directory"] = dbus.MakeVariant(true)
 		return options
+	}
+	if question.Kind == NewFile && question.Name != "" {
+		options["current_name"] = dbus.MakeVariant(question.Name)
 	}
 	if kinds := filtersOf(question.Sorts, question.Everything); len(kinds) > 0 {
 		options["filters"] = dbus.MakeVariant(kinds)

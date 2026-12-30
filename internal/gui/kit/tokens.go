@@ -41,6 +41,11 @@ const (
 	textName    = 20
 	textTitle   = 26
 
+	// lineHeight is how tall a line of letters is, for one of them, and paintedLine the
+	// same for a line in something that is painted.
+	lineHeight  = 1.5
+	paintedLine = 1.4
+
 	weightText   = 400
 	weightLabel  = 500
 	weightStrong = 600
@@ -105,6 +110,13 @@ const (
 	// cards of a form stand beside each other.
 	widthThree = 1216
 	widthLarge = 1560
+)
+
+// Under the parts of a set stand this many marks, for what holds for all of them. A list of
+// parts is not shorter than leastParts: where that is too much, the whole column is rolled.
+const (
+	marksOfSet = 2
+	leastParts = 3
 )
 
 // ColumnWidth is how wide a column of a table is: a part of the table, between two sizes.

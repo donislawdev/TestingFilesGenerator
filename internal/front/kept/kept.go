@@ -3,15 +3,17 @@
 //
 // What a person chose to be remembered is there, and a count of how much they use the
 // program, which is for asking them once whether they want to support it. It holds no list
-// of what they made. It is a file of the person's own, so one that cannot be read is left
+// of what they made, and the set on the screen only for somebody who wants it back. It is a file of the person's own, so one that cannot be read is left
 // as it is and said so, and never written over.
 package kept
 
 import (
+	"encoding/json/v2"
 	"errors"
 	"io/fs"
 	"slices"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
@@ -44,6 +46,7 @@ type Kept struct {
 	Memory string
 	// Folder is where the files go, as a whole path.
 	Folder string
+	Last
 	Use
 	// Unread are the members of the file this program could not make sense of. Each has
 	// its usual value here, and stays in the file as it is until a person chooses anew.
@@ -104,39 +107,83 @@ type Window struct {
 	Maximised bool `json:"maximised,omitzero"`
 }
 
+// Last is the set that was on the screen when the window was closed.
+type Last struct {
+	// Resume says that a person wants to start with it. Nothing of it is kept before that.
+	Resume bool
+	// Set is that set as a recipe, or TooLong.
+	Set string
+	// Opening is when a window began to open it, in seconds of the clock, and 0 once that
+	// window stood with it.
+	Opening int64
+}
+
+// atOnce is for how long a set that is being opened may be so in another window, which was
+// started a moment before this one.
+const atOnce = 5
+
+// Ended says that a window began to open the set and ended before it stood with it. The next
+// one would end there as well.
+func (l Last) Ended(now time.Time) bool {
+	since := now.Unix() - l.Opening
+	return l.Opening != 0 && (since < 0 || since > atOnce)
+}
+
+// TooLong stands in place of a set there is no room for in the file.
+const TooLong = "too long"
+
+// longestSet is how much of the file a set may take. The rest has to fit there as well, and
+// a set of a hundred formats takes less than this.
+const longestSet = ownfile.Longest / 2
+
+// Start says whether the window starts with the last set. Without that nothing of it stays.
+func (k *Kept) Start(with bool) {
+	k.Last = Last{Resume: with}
+	k.chose(memberResume, memberSet, memberOpening)
+}
+
+// Leave takes in the set that is on the screen, for somebody who wants it back. Another
+// window may have heard since that they do not. No window has opened this one yet, so what
+// became of the one before says nothing about it.
+func (k *Kept) Leave(set string) {
+	if !k.Resume {
+		return
+	}
+	if quoted, err := json.Marshal(set); err != nil || len(quoted) > longestSet {
+		set = TooLong
+	}
+	k.Set, k.Opening = set, 0
+	k.chose(memberSet, memberOpening)
+}
+
 // Use is how much the program was used until its person was asked for support. Nothing is
 // counted after that.
 type Use struct {
-	// Runs are the ones that made every file, and Days on how many days they were made.
-	Runs, Days uint
+	// Days is on how many days the program did what somebody asked of it.
+	Days uint
 	// LastDay is the last of those days, such as 2026-12-29.
 	LastDay string
 	// SupportAsked says that they were asked, which happens once.
 	SupportAsked bool
 }
 
-// Somebody is asked for support when they have made this many runs on this many days, both
-// at once. One afternoon with a script makes a hundred runs, and somebody who looks in now
-// and then does not live off this program.
-const (
-	RunsBeforeAsking = 100
-	DaysBeforeAsking = 20
-)
+// DaysBeforeAsking is on how many days somebody uses the program before they are asked for
+// support. Days and not runs: one afternoon with a script makes a hundred of those.
+const DaysBeforeAsking = 14
 
-// Ran counts a run that made every file, on the day it was made. When it is time to ask for
-// support it answers on how many days the program was used, which it does once, and 0 at any
+// Worked counts a day on which the program did what somebody asked of it. When it is time to
+// ask for support it answers on how many days that was, which it does once, and 0 at any
 // other time.
-func (u *Use) Ran(day string) uint {
+func (u *Use) Worked(day string) uint {
 	if u.SupportAsked {
 		return 0
 	}
-	u.Runs++
 	// A clock that was put back goes on from there, and that day is not a new one.
 	if day > u.LastDay {
 		u.Days++
 	}
 	u.LastDay = day
-	if u.Runs < RunsBeforeAsking || u.Days < DaysBeforeAsking {
+	if u.Days < DaysBeforeAsking {
 		return 0
 	}
 	u.SupportAsked = true

@@ -79,7 +79,7 @@ func (rt rawTarget) draft(p *problems, index int) TargetDraft {
 	if rt.Label != nil {
 		p.add(where.of(KeyLabel),
 			core.Says("recipe.SetsItsOwnLabel", "%s sets its own label", core.A("Where", where)),
-			core.Says("recipe.AScreenHasOneLabelSwitch", "the Several batches screen has one Label switch for every batch, so a batch that differs from the others cannot be shown"),
+			core.Says("recipe.AScreenHasOneLabelSwitch", "the window has one label setting for a whole set, so a target that differs from the others cannot be shown"),
 			core.Says("recipe.MoveTheLabelToDefaults", "move the setting to defaults: label, or run the recipe with tfg generate"))
 	}
 	t.Expected, t.ExpectedReason = expectation(p, where, rt.Expected)

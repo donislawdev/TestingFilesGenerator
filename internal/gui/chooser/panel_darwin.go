@@ -199,7 +199,13 @@ const (
 // as it is for a panel that cannot be made or that ends some way other than a
 // person choosing or cancelling, and for a choice that names no path. The
 // window then asks in a chooser of its own.
+//
+// A file to write is asked for in a panel of another kind, and the library the window is
+// drawn with shows that one.
 func Ask(question Question) Answer {
+	if question.Kind == NewFile {
+		return Answer{Outcome: Unanswered}
+	}
 	chooser := C.chooserCreate()
 	if chooser == 0 {
 		return Answer{Outcome: Unanswered}

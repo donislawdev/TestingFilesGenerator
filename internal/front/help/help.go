@@ -87,7 +87,7 @@ func Topics(keys []Meaning) []Topic {
 func firstSteps() []Part {
 	return []Part{
 		{Title: "Make your first files", Steps: []string{
-			"Open " + words.PlaceCreate + " and choose a format. Set the size and how many files you need. The question mark beside a setting says what it does.",
+			"Open " + words.PlaceCreate + " and choose a format, or type its name and press Enter. Set the size and how many files you need. The question mark beside a setting says what it does.",
 			"Look at the bar at the bottom. It says how many files you will get, how large they are and which folder they go to. Press the button at its end to create them.",
 			"Open " + words.PlaceResults + ". For every file it says what your system should do: accept it, reject it or clean it first. Give the files to your system and see whether it does.",
 		}},
@@ -110,10 +110,16 @@ func creating() []Part {
 			{words.Damage, words.DamageHelp},
 			{words.GroupExpected, "Say yourself what your system should do with these files, and why. It is saved in the manifest."},
 			{words.AddFormat, "Puts more formats into one set. They are created together and go to the same folder."},
+			{words.EveryTitle, "Gives all the formats of a set the same size, number of files or damage in one step. It is there once a set has two formats."},
 		}},
 		{Title: "When the folder already holds a run", Names: []Meaning{
 			{words.KeepBoth, "The new files get a number in their names. Nothing that is there changes."},
 			{words.ReplaceLast, "The files of the last run are deleted first, and the new ones take their place. If one of them was changed since, nothing is deleted or created."},
+		}},
+		{Title: "Keep a set for later", Names: []Meaning{
+			{words.SaveSet, "Writes the settings on the screen to a file. The files you made are not in it, and it makes the same ones again. The command line reads it as a recipe, so your build can use it too."},
+			{words.OpenSet, "Puts a saved set in place of the one on the screen, and " + words.Undo + " brings yours back. It opens recipes you wrote yourself as well. Comments in them are not kept when you save over them."},
+			{words.StartWithLast, "Turn this on in " + words.PlaceSettings + ", and the window opens with the set you had when you closed it."},
 		}},
 		{Title: words.Favorites, Says: []string{"Press the star on a format to add it to " + words.Favorites + ". They stay there after you close the window."}},
 	}
@@ -129,6 +135,10 @@ func readymade() []Part {
 			"Open " + words.PlacePresets + " and pick a set. The question under its name says what it checks.",
 			"Under " + words.FitTitle + " put in the limits of your own system. A box you leave alone keeps an example value, and the window tells you when that matters.",
 			"Press the button at the bottom, then give the files to your system and compare what it does with " + words.PlaceResults + ".",
+		}},
+		{Title: "Make it your own", Names: []Meaning{
+			{words.ToCreate, "Starts a set with this preset in " + words.PlaceCreate + ". Add files of other formats beside it there."},
+			{words.EachFile, "Is on that screen. It puts the files of the preset into your set, so you can change or remove them. Files that are all alike stay together as one part."},
 		}},
 	}
 }
@@ -200,6 +210,7 @@ func moving() Part {
 	return Part{Title: "Moving around", Keys: []Meaning{
 		{"Tab", "Goes to the next button or field. Shift+Tab goes back."},
 		{"Space, Enter", "Presses the button you are on."},
+		{"A letter, a digit", "Goes to the search box, on a screen that has one. Enter then picks the format with " + words.KeyEnter + " on it."},
 		{"Arrows", "Move through a list, a group of buttons and the formats."},
 		{words.KeyFavorite, "Adds the format you are on to " + words.Favorites + ", or takes it out."},
 	}}
@@ -209,7 +220,7 @@ func about() []Part {
 	notice := text.LicenceParagraphs(text.Licence(version.LicenceNotice))
 	return []Part{
 		{Title: text.HeadingAbout(version.Version), Says: []string{text.AboutTagline(), "It works on this computer alone. It sends nothing anywhere, and a page of the website opens in your browser only when you press a button that says so.",
-			"It counts how often you create files, to ask you for support once. The count stays in a file on this computer."}},
+			"It counts the days you use it on, to ask you for support once. The count stays in a file on this computer."}},
 		{Title: "The project", Links: []Link{
 			{words.PlaceGitHub, text.DetailGitHub(), text.RepositoryURL},
 			{words.PlaceDonate, text.DetailDonate(), text.SupportURL},

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strconv"
 	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
@@ -87,12 +88,8 @@ func (s Settled) Look(ctx context.Context) (Look, error) { return s.LookAfter(ct
 func (s Settled) LookAfter(ctx context.Context, before Look) (Look, error) {
 	out := Look{Of: s, Sum: SumOf(s.Targets), seen: before.seen}
 	planned, err := engine.PlanContext(ctx, s.shortened(nil), s.Options)
-	if refused := belowTheLeast(err); len(refused) > 0 {
-		// The size offered in its place has to suit every file of the part.
-		err = s.leastOfAll(ctx, refused, err)
-	}
 	if err != nil {
-		return out, err
+		return out, s.everyRefusal(ctx, err)
 	}
 	out.seen = engine.LookAgain(ctx, s.Options, before.seen)
 	out.Last = out.seen.Last
@@ -113,17 +110,59 @@ func (s Settled) LookAfter(ctx context.Context, before Look) (Look, error) {
 	return out, nil
 }
 
-// leastOfAll is the refusal of the whole parts at these places, or the one there
-// was when working it out takes too long.
-func (s Settled) leastOfAll(ctx context.Context, refused []int, was error) error {
+// everyRefusal is the first refusal with those of the parts after it, as many as can be
+// worked out while somebody waits. The engine ends at the first one, and a person who gave
+// five formats one size that is too small has five of them to look at.
+func (s Settled) everyRefusal(ctx context.Context, first error) error {
 	soon, cancel := context.WithTimeout(ctx, lookPatience)
 	defer cancel()
-	_, err := engine.PlanContext(soon, s.shortened(refused), s.Options)
-	if soon.Err() != nil && ctx.Err() == nil {
+	var out []error
+	for err, reached := first, -1; err != nil && soon.Err() == nil; {
+		at := placeOf(err)
+		if at >= 0 && at <= reached {
+			// It is about what stands in for a part that was looked at already.
+			break
+		}
+		out = append(out, s.ofAllFiles(soon, at, err))
+		if at < 0 {
+			// It is about no part, so nothing says where to go on.
+			break
+		}
+		reached = at
+		_, err = engine.PlanContext(soon, s.from(at+1), s.Options)
+	}
+	for i, one := range out {
+		out[i] = s.inTheSet(one)
+	}
+	return errors.Join(out...)
+}
+
+// ofAllFiles is the refusal of a size with the least that suits every file of the part, or
+// the one there was when working that out takes too long.
+func (s Settled) ofAllFiles(ctx context.Context, part int, was error) error {
+	if part < 0 || !tooSmall(was) {
 		return was
 	}
-	return err
+	_, whole := engine.PlanContext(ctx, s.from(part, part), s.Options)
+	if ctx.Err() != nil {
+		return was
+	}
+	return whole
 }
+
+// from is the shortened targets with nothing to refuse before the part at a place. Each of
+// those is one small text file, so the places of the others stay what they were. It has a
+// name of its own, because the id of a part need not be a name a file can have.
+func (s Settled) from(at int, whole ...int) []engine.Target {
+	out := s.shortened(whole)
+	for i := range out[:at] {
+		out[i] = engine.Target{ID: out[i].ID, Format: rowFormat, Sizes: []int64{plainEnough}, NameTmpl: "stands-in-for-part-" + strconv.Itoa(i+1) + ".txt"}
+	}
+	return out
+}
+
+// plainEnough is a size that a text file of any name and label can have.
+const plainEnough = 10 << 10
 
 // Copies is the targets for one plan. Planning settles a target in place, and
 // what was settled here may be planned again.
@@ -153,23 +192,16 @@ func (s Settled) shortened(whole []int) []engine.Target {
 
 // placeOf is the place in the set of the part a refusal is about, or -1.
 func placeOf(err error) int {
-	setting := core.SettingOf(err)
-	if setting == "" {
-		return -1
-	}
-	at, _ := Position(setting)
-	return at
-}
-
-// belowTheLeast is the places of the parts refused for a size smaller than their
-// format makes.
-func belowTheLeast(err error) []int {
-	var out []int
 	for _, one := range Spread(err) {
-		var below *format.BelowMinimumError
-		if at := placeOf(one); at >= 0 && errors.As(one, &below) {
-			out = append(out, at)
+		if at, _ := Position(core.SettingOf(one)); at >= 0 {
+			return at
 		}
 	}
-	return out
+	return -1
+}
+
+// tooSmall says that a refusal is about a size smaller than the format makes.
+func tooSmall(err error) bool {
+	var below *format.BelowMinimumError
+	return errors.As(err, &below)
 }

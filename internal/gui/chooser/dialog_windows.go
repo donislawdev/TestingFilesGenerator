@@ -34,10 +34,11 @@ type guid struct {
 }
 
 // The identifiers this file asks for, from ShObjIdl_core.h of the Windows SDK
-// 10.0.28000.0: the class of the dialog that opens, and the two interfaces it
-// is used through.
+// 10.0.28000.0: the classes of the dialog that opens and of the one that saves,
+// and the two interfaces they are used through.
 var (
 	classFileOpenDialog = guid{0xDC1C5A9C, 0xE88A, 0x4DDE, [8]byte{0xA5, 0xA1, 0x60, 0xF8, 0x2A, 0x20, 0xAE, 0xF7}}
+	classFileSaveDialog = guid{0xC0B4E2F3, 0xBA21, 0x4773, [8]byte{0x8D, 0xBA, 0x33, 0x5E, 0xC9, 0x46, 0xEB, 0x8B}}
 	interfaceFileDialog = guid{0x42F85136, 0xDB7E, 0x439C, [8]byte{0x85, 0xF1, 0xE4, 0x07, 0x5D, 0x13, 0x5F, 0xC8}}
 	interfaceShellItem  = guid{0x43826D1E, 0xE718, 0x42EE, [8]byte{0xBC, 0x55, 0xA1, 0xE2, 0x61, 0xC3, 0x7B, 0xFE}}
 )
@@ -54,8 +55,10 @@ const (
 	methodGetOptions   = 10
 	methodSetFolder    = 12
 	methodGetFolder    = 13
+	methodSetFileName  = 15
 	methodSetTitle     = 17
 	methodGetResult    = 20
+	methodSetExtension = 22
 
 	itemMethodGetDisplayName = 5
 )
@@ -63,6 +66,7 @@ const (
 // The words of the dialog, from the same header and from combaseapi.h and
 // winerror.h.
 const (
+	optionAskToReplace    = 0x2
 	optionPickFolders     = 0x20
 	optionForceFileSystem = 0x40
 	optionFileMustExist   = 0x1000
@@ -183,8 +187,12 @@ func made(question Question) (*comObject, func(), bool) {
 	if result, _, _ := coInitializeEx.Call(0, apartmentThreaded|noOLE1DDE); failed(result) {
 		return nil, nil, false
 	}
+	class := &classFileOpenDialog
+	if question.Kind == NewFile {
+		class = &classFileSaveDialog
+	}
 	var dialog *comObject
-	result, _, _ := coCreateInstance.Call(uintptr(unsafe.Pointer(&classFileOpenDialog)), 0, inProcessServer,
+	result, _, _ := coCreateInstance.Call(uintptr(unsafe.Pointer(class)), 0, inProcessServer,
 		uintptr(unsafe.Pointer(&interfaceFileDialog)), uintptr(unsafe.Pointer(&dialog)))
 	if failed(result) || dialog == nil {
 		_, _, _ = coUninitialize.Call()
@@ -219,19 +227,39 @@ func put(dialog *comObject, question Question) bool {
 	if failed(set) {
 		return false
 	}
-	if question.Title != "" {
-		title := wide(question.Title)
-		_, _, _ = syscall.SyscallN(dialog.methods[methodSetTitle], uintptr(unsafe.Pointer(dialog)), uintptr(unsafe.Pointer(&title[0])))
-	}
+	say(dialog, methodSetTitle, question.Title)
 	if question.Kind != Folder {
 		if kinds := typesOf(question.Sorts, question.Everything); len(kinds) > 0 {
 			_, _, _ = syscall.SyscallN(dialog.methods[methodSetFileTypes], uintptr(unsafe.Pointer(dialog)), uintptr(len(kinds)), uintptr(unsafe.Pointer(&kinds[0])))
 		}
 	}
+	if question.Kind == NewFile {
+		say(dialog, methodSetFileName, question.Name)
+		say(dialog, methodSetExtension, extensionOf(question.Sorts))
+	}
 	if info, err := os.Stat(question.In); err == nil && info.IsDir() {
 		startIn(dialog, question.In)
 	}
 	return true
+}
+
+// say gives the dialog a text through the method at a place. No text leaves the dialog as
+// it is.
+func say(dialog *comObject, method int, text string) {
+	if text != "" {
+		said := wide(text)
+		_, _, _ = syscall.SyscallN(dialog.methods[method], uintptr(unsafe.Pointer(dialog)), uintptr(unsafe.Pointer(&said[0])))
+	}
+}
+
+// extensionOf is what a name written without an extension gets: that of the first kind
+// offered. The dialog puts it there before it asks whether to replace a file, so it asks
+// about the name the file will have.
+func extensionOf(sorts []Sort) string {
+	if len(sorts) == 0 || len(sorts[0].Patterns) == 0 {
+		return ""
+	}
+	return strings.TrimPrefix(sorts[0].Patterns[0], "*.")
 }
 
 // optionsFor is what the dialog may choose for a kind of question, added to
@@ -240,10 +268,16 @@ func put(dialog *comObject, question Question) bool {
 //
 // Every kind is held to the file system, because a phone or a place in an
 // archive has no path to answer with. A file must be there, and a folder is a
-// folder.
+// folder. A file to write that is there is chosen only after the dialog asked whether to
+// replace it. It does that by itself too, and is told anyway, because whoever hears the
+// path takes it for a yes.
 func optionsFor(kind Kind) uint32 {
-	if kind == Folder {
+	switch kind {
+	case Folder:
 		return optionForceFileSystem | optionPickFolders
+	case NewFile:
+		return optionForceFileSystem | optionAskToReplace
+	case File:
 	}
 	return optionForceFileSystem | optionFileMustExist
 }

@@ -976,7 +976,7 @@
   "recipe.ARecipeIsOneDocumentAnd": { "hash": "sha256-01123bae35c4", "other": "レシピは1つのドキュメントで、最初の区切り以降はすべて何の知らせもなく無視されてしまいます" },
   "recipe.ARecipeThatBuildsOnA": { "hash": "sha256-e559b6752421", "other": "プリセットをもとにしたレシピは、先にプリセットを展開するリーダーで読む必要がありますが、このリーダーは展開しません" },
   "recipe.ARecipeWithoutTargetsHasNothing": { "hash": "sha256-f69e05f3bab1", "other": "バッチのないレシピには作るものがありません" },
-  "recipe.AScreenHasOneLabelSwitch": { "hash": "sha256-4e461a68c629", "other": "「複数バッチ」の画面ではラベルのスイッチが全バッチ共通で1つなので、ほかと違うバッチは表示できません" },
+  "recipe.AScreenHasOneLabelSwitch": { "hash": "sha256-3554e757b4d3", "other": "ウィンドウではラベルの設定がセット全体で1つなので、ほかと違うバッチは表示できません" },
   "recipe.ATargetHasToSayWhat": { "hash": "sha256-21889853a052", "other": "バッチでは、作るファイルの種類を指定する必要があります" },
   "recipe.ATargetThatDamagesNothingProduces": { "hash": "sha256-e3ae55c0f4ef", "other": "何も破損させないバッチが作るファイルは、破損を書かないバッチと同じです" },
   "recipe.ATargetThatProducesNothingIs": { "hash": "sha256-3a4f444ceac5", "other": "何も作らないバッチは、意図したものではなく間違いであることがほとんどです" },

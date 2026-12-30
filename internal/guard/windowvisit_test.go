@@ -26,19 +26,21 @@ import (
 type desk struct {
 	opened, shown, copied []string
 	folder, file          string
+	asked                 []screens.Wanted
 	busy, closed          bool
-	app                   *screens.App
-	look                  kept.Look
+	// slow keeps the answer of a person until answer gives it.
+	slow   bool
+	answer func()
+	app    *screens.App
+	look   kept.Look
 }
 
-func (d *desk) Open(url string)                          { d.opened = append(d.opened, url) }
-func (d *desk) Show(path string, _ bool)                 { d.shown = append(d.shown, path) }
-func (d *desk) Copy(text string, copied func())          { d.copied = append(d.copied, text); copied() }
-func (d *desk) AskFolder(_, _, _ string, f func(string)) { f(d.folder) }
-func (d *desk) AskFile(_, _, _ string, f func(string))   { f(d.file) }
-func (d *desk) Busy(on bool)                             { d.busy = on }
-func (d *desk) Close()                                   { d.closed = true }
-func (d *desk) Chosen() kept.Look                        { return d.look }
+func (d *desk) Open(url string)                 { d.opened = append(d.opened, url) }
+func (d *desk) Show(path string, _ bool)        { d.shown = append(d.shown, path) }
+func (d *desk) Copy(text string, copied func()) { d.copied = append(d.copied, text); copied() }
+func (d *desk) Busy(on bool)                    { d.busy = on }
+func (d *desk) Close()                          { d.closed = true }
+func (d *desk) Chosen() kept.Look               { return d.look }
 func (d *desk) Offered() kept.Sizes {
 	return kept.Sizes{Whole: kit.WholeSizes[:6], Text: kit.TextSizes, SystemText: 100}
 }
@@ -47,6 +49,21 @@ func (d *desk) Choose(choices ...kept.Choice) {
 	d.look = d.look.With(choices...).Known(kit.WholeSizes, kit.TextSizes)
 	d.app.Looked(choices...)
 	d.app.Surface().Rebuild()
+}
+
+// Ask answers as somebody would who has made up their mind already.
+func (d *desk) AskFor(w screens.Wanted, chosen func(string)) {
+	d.asked = append(d.asked, w)
+	path := d.file
+	if w.As == screens.AFolder {
+		path = d.folder
+	}
+	switch {
+	case d.slow:
+		d.answer = func() { chosen(path) }
+	case path != "":
+		chosen(path)
+	}
 }
 
 // visit is a person at the whole program, in a window that is on no screen.
@@ -204,7 +221,8 @@ func theLookNoticesWhatIsOutOfPlace(t *testing.T) {
 }
 
 // reachesAll goes round the screen with the Tab key. It has to come to every control, and
-// to this many places at least.
+// to this many places at least. The question mark of a setting is reached from the setting,
+// and the Tab key leads back from there.
 func (w *visit) reachesAll(least int) {
 	w.t.Helper()
 	var been []string
@@ -218,6 +236,19 @@ func (w *visit) reachesAll(least int) {
 		if at != "" && !w.shows(at) {
 			w.t.Errorf("the keyboard is at %q, which is not on the screen", at)
 		}
+		// The help may stand over the box and out of view, and the key leads there too.
+		help := helpBeside(at)
+		if _, there := w.Tree().Lookup(help); there && help != at {
+			w.hits(words.KeyExplain)
+			if w.Focused() != help {
+				w.t.Errorf("%s leads from %q to %q", words.KeyExplain, at, w.Focused())
+			}
+			w.does(w.Key(ui.KeyTab, false))
+			if w.Focused() != at {
+				w.t.Errorf("the Tab key leads from the help of %q to %q", at, w.Focused())
+			}
+			been = append(been, help)
+		}
 	}
 	for _, n := range w.Tree().AccessibilityTree() {
 		if slices.Contains(pressedOrTyped, n.Role) && !n.Disabled && !slices.ContainsFunc(been, sameStop(n.WidgetID)) {
@@ -227,6 +258,16 @@ func (w *visit) reachesAll(least int) {
 	if len(been) < least {
 		w.t.Fatalf("the keyboard came to %d places only: %v", len(been), been)
 	}
+}
+
+// helpBeside is the question mark of the setting whose control this is, or the same again
+// for a control of no setting.
+func helpBeside(control string) string {
+	at, _, _ := strings.Cut(control, "::")
+	if at, found := strings.CutPrefix(at, kit.ControlOf("")); found {
+		return kit.HelpOf(at)
+	}
+	return control
 }
 
 // sameStop says that two controls are one stop of the Tab key: the values of a

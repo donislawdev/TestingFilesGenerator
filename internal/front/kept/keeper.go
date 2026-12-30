@@ -26,6 +26,8 @@ type Keeper struct {
 	waiting []edit
 	// writing is the write that runs now, or nil while none does.
 	writing *writing
+	// counted is the last day of work this window has put in the file.
+	counted string
 }
 
 // writing is one write of changes to the file. It has ended when over is closed, and err
@@ -42,7 +44,7 @@ func (w *writing) chosen() []edit {
 	var out []edit
 	for _, e := range w.work {
 		if !e.note {
-			out = append(out, edit{do: e.do})
+			out = append(out, edit{do: e.do, of: e.of})
 		}
 	}
 	return out
@@ -58,6 +60,10 @@ type edit struct {
 	do func(*Kept)
 	// saved hears that the file has it, on the thread of the surface.
 	saved func()
+	// tried is closed once the file has it or was not to be written.
+	tried chan struct{}
+	// of is what the change is about, when it says all there is to say about that.
+	of string
 	// note is a note of the program itself. Nobody misses it, so when the disk refuses it,
 	// it is let go of without a word.
 	note bool
@@ -92,6 +98,21 @@ func (k *Keeper) Change(do func(*Kept)) {
 	k.write()
 }
 
+// Latest is Change for something that is remembered as a whole, such as a set. A change of the
+// same thing that still waits is let go of: the file would hold it for a moment only, and
+// a disk that refuses them would leave more of them here with every run.
+func (k *Keeper) Latest(of string, do func(*Kept)) {
+	do(&k.now)
+	k.waiting = slices.DeleteFunc(k.waiting, func(e edit) bool { return e.of == of })
+	k.waiting = append(k.waiting, edit{do: do, of: of})
+	k.write()
+}
+
+// Leave keeps the set that is on the screen, in place of one the file does not have yet.
+func (k *Keeper) Leave(set string) {
+	k.Latest(memberSet, func(to *Kept) { to.Leave(set) })
+}
+
 // Promise is Change for something a person waits to hear of. saved hears that the file has
 // it, and a file that does not take it is told of even when that is known already.
 func (k *Keeper) Promise(do func(*Kept), saved func()) {
@@ -100,18 +121,30 @@ func (k *Keeper) Promise(do func(*Kept), saved func()) {
 	k.write()
 }
 
-// Ran counts a run that made every file, on the day it was made. ask hears when it is time
-// to ask for support, with the number of days the program was used. That is once in the
-// life of the file, and only after the file says that it happened: a program that stops
-// at this very moment asks never, and not twice.
+// Before is Change for something the file has to say before what comes next is begun. That is
+// begun beside the window, and waits until the file has it or cannot be written.
+func (k *Keeper) Before(do func(*Kept)) (tried <-chan struct{}) {
+	do(&k.now)
+	e := edit{do: do, tried: make(chan struct{})}
+	k.waiting = append(k.waiting, e)
+	k.write()
+	return e.tried
+}
+
+// Worked counts a day on which the program did what somebody asked of it. ask hears when it
+// is time to ask for support, with the number of such days. That is once in the life of the
+// file, and only after the file says that it happened: a program that stops at this very
+// moment asks never, and not twice.
 //
-// The count is in the file alone, because another window counts there as well.
-func (k *Keeper) Ran(day string, ask func(days uint)) {
-	if k.now.SupportAsked {
+// The count is in the file alone, because another window counts there as well. A day this
+// one has put there is not written again.
+func (k *Keeper) Worked(day string, ask func(days uint)) {
+	if k.now.SupportAsked || day == k.counted {
 		return
 	}
 	var days uint
-	k.waiting = append(k.waiting, edit{note: true, do: func(to *Kept) { days = to.Ran(day) }, saved: func() {
+	k.waiting = append(k.waiting, edit{note: true, do: func(to *Kept) { days = to.Worked(day) }, saved: func() {
+		k.counted = day
 		if days > 0 {
 			k.now.SupportAsked = true
 			ask(days)
@@ -128,23 +161,27 @@ func (k *Keeper) write() {
 	k.waiting, k.writing = nil, w
 	jobs.Beside(k.post, func() {
 		defer close(w.over)
-		w.err = change(k.file, w.work)
+		w.err = put(k.file, w.work)
 		k.post(func() { k.wrote(w) })
 	})
+}
+
+// put makes changes in the file, and lets go of whoever waits for that.
+func put(file ownfile.File, work []edit) error {
+	err := change(file, work)
+	for _, e := range work {
+		if e.tried != nil {
+			close(e.tried)
+		}
+	}
+	return err
 }
 
 // wrote hears the end of a write on the thread of the surface.
 func (k *Keeper) wrote(w *writing) {
 	k.writing = nil
 	if w.err != nil {
-		if chosen := w.chosen(); len(chosen) > 0 {
-			k.waiting = append(chosen, k.waiting...)
-			k.told = k.told && !w.promised()
-			k.tell(w.err)
-			return
-		}
-		// Only notes were lost, and what a person chose meanwhile was not tried yet.
-		k.write()
+		k.refused(w)
 		return
 	}
 	k.told = false
@@ -154,6 +191,22 @@ func (k *Keeper) wrote(w *writing) {
 		}
 	}
 	k.write()
+}
+
+// refused hears that the file did not take the changes. What a person chose waits for the next
+// write. That one begins now only for what came meanwhile and was not tried yet, when somebody
+// waits for it or when it is all there is: a disk that refuses is not asked over and over.
+func (k *Keeper) refused(w *writing) {
+	chosen := w.chosen()
+	again := len(chosen) == 0 || slices.ContainsFunc(k.waiting, func(e edit) bool { return e.tried != nil })
+	k.waiting = append(chosen, k.waiting...)
+	if len(chosen) > 0 {
+		k.told = k.told && !w.promised()
+		k.tell(w.err)
+	}
+	if again {
+		k.write()
+	}
 }
 
 func (k *Keeper) tell(err error) {
@@ -186,7 +239,7 @@ func (k *Keeper) Finish() {
 	jobs.Beside(k.post, func() {
 		defer close(last)
 		if left := k.unwritten(); len(left) > 0 {
-			_ = change(k.file, left)
+			_ = put(k.file, left)
 		}
 	})
 	select {

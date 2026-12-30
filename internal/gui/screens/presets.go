@@ -87,9 +87,20 @@ func (p *presets) makes(id string) string {
 	return ""
 }
 
+func iconOfPreset(id string) string { return catalog.IconIn(catalog.Presets(), id) }
+
 // choose shows another preset. What was set in this one stays for when they come back.
 func (p *presets) choose(id string) {
+	left := p.app.resume.of
 	p.set.Choose(id)
+	p.stands("")
+	p.was(nil)
+	p.fresh()
+	p.app.resume.looked(left)
+}
+
+// fresh puts a preset on the screen that was not there before.
+func (p *presets) fresh() {
 	p.listing, p.wrong = false, state.Wrong{}
 	kit.ToTop(scrollPreset)
 	p.outlook.clear()
@@ -97,25 +108,51 @@ func (p *presets) choose(id string) {
 	p.app.again()
 }
 
+// take shows a preset the way it was saved to a file, in place of the one on the screen.
+func (p *presets) take(saved *state.Readymade, says, file string) {
+	chosen := p.set.ID() != ""
+	p.open()
+	was, from := *p.set, p.file
+	p.set.Take(filled(saved, p.folder()))
+	p.stands(file)
+	told := &change{tone: kit.Fine, title: says, body: goesTo(&was, p.set), whole: true}
+	if chosen {
+		told.back = func() {
+			*p.set = was
+			p.stands(from)
+			p.fresh()
+		}
+	}
+	p.was(told)
+	p.fresh()
+}
+
+// toCreate builds a set on this preset, where files of other formats can stand beside its own.
+func (p *presets) toCreate() {
+	p.app.create.take(state.BuildOn(p.set), words.BuiltOn(p.set.RunTitle()), "")
+}
+
 func (p *presets) screen() kit.Element {
 	if p.listing {
 		return p.outlook.table()
 	}
-	head := kit.Subject(kit.Spot(catalog.IconIn(p.shelf.groups, p.set.ID())), p.set.RunTitle(), kit.Hint(p.set.Question()))
+	head := kit.Subject(kit.Spot(iconOfPreset(p.set.ID())), p.set.RunTitle(), kit.Hint(p.set.Question()),
+		kit.Button(kit.Press{Word: words.ToCreate, Icon: "document-create", Tip: words.TipToCreate, Do: p.toCreate}),
+		p.app.sets.saves(p.making), p.app.sets.opens())
 	fit := kit.Column(0, p.form.Cards(p.set.Form(p.wrong))[0], p.notes.Element())
 	finds := kit.Card(kit.Title(words.FindsTitle), kit.Bullets(p.set.Finds()))
 	cards := kit.Column(kit.GapL, fit.Wide(), finds)
 	if p.app.on.Room() == kit.Large {
 		cards = kit.Columns(1, fit, finds)
 	}
-	return p.beside(p.left, kit.Scroll(scrollPreset, kit.Column(kit.GapL, head, cards.Wide()).Wide()))
+	return p.beside(p.left, kit.Scroll(scrollPreset, kit.Column(kit.GapL, kit.Column(0, head, p.slot.Element()).Wide(), cards.Wide()).Wide()))
 }
 
-// said is what a person should know about the values before they make the files.
-func (p *presets) said() kit.Element {
+// said is what a person should know about the values of a preset before they make the files.
+func (m *making) said() kit.Element {
 	var ours, about []string
-	if p.outlook.current && p.outlook.refused == nil {
-		ours, about = p.outlook.settled.Said()
+	if m.outlook.current && m.outlook.refused == nil {
+		ours, about = m.outlook.settled.Said()
 	}
 	var out []kit.Element
 	if len(ours) > 0 {
@@ -128,8 +165,6 @@ func (p *presets) said() kit.Element {
 }
 
 // ---- a change
-
-func (p *presets) touched() { /* nothing is said here about the change before this one */ }
 
 func (p *presets) looked(state.Look) { /* the names are the preset's, and no box shows them */ }
 
@@ -150,5 +185,5 @@ func (p *presets) lead(at string) {
 		p.listing = false
 		p.app.again()
 	}
-	p.app.on.Go(kit.ControlOf(at))
+	p.form.Go(at)
 }

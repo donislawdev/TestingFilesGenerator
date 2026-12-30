@@ -37,9 +37,13 @@ type form struct {
 	number int
 }
 
+func formOf(s *Set, at int, wrong Wrong) form {
+	return form{part: s.Parts[at], at: at, desc: s.Parts[at].descriptor(), wrong: wrong, number: s.Number}
+}
+
 // Form is the settings of the part at a place of the set, as cards.
 func (s *Set) Form(at int, wrong Wrong) []page.Card {
-	f := form{part: s.Parts[at], at: at, desc: s.Parts[at].descriptor(), wrong: wrong, number: s.Number}
+	f := formOf(s, at, wrong)
 	switch {
 	case f.desc.Container == nil:
 		return []page.Card{f.basics(), f.own()}
@@ -184,10 +188,10 @@ func (f form) notes() page.Group {
 }
 
 // takesReason says that the outcome somebody chose can have a rule behind it. A
-// file to be accepted breaks none.
+// file to be accepted breaks none, but a recipe may say which rule it is about.
 func (p *Part) takesReason() bool {
 	outcome := p.Value(recipe.KeyExpected)
-	return outcome != "" && outcome != manifest.OutcomeAccept
+	return outcome != "" && (outcome != manifest.OutcomeAccept || p.values[recipe.KeyExpectedReason] != "")
 }
 
 // ---- the files inside an archive

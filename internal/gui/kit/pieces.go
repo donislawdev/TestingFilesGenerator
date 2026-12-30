@@ -41,6 +41,7 @@ const (
 	underMouse   = "Under the mouse"
 	withKeyboard = "With the keyboard"
 	someFile     = "document-1.pdf"
+	someName     = "PDF document"
 	copying      = "content-copy"
 )
 
@@ -121,7 +122,7 @@ func choicePieces() []piece {
 	list := func() Element { return Pick("Paper", "a4", paper, noPick) }
 	return []piece{
 		{name: "Search", says: "Only over a list longer than a person sees at once.", wide: true, states: []shown{
-			{"Empty", Search("Search formats", "", noPick)}, {"Filled", Search("Search formats", "invoice", noPick)}}},
+			{"Empty", Search("piece-search", "Search formats", "", Searching{noPick, noAnswer, noAnswer})}, {"Filled", Search("piece-searched", "Search formats", "invoice", Searching{noPick, noAnswer, noAnswer})}}},
 		{name: "Filters", says: "Narrow a list down. One of them is on.", states: []shown{{"One on", Filters("a5", paper, noPick)},
 			{"Off", Filters("a5", paper, noPick).Off(true)}}},
 		{name: "List to choose from", says: "For the heading of a screen.", states: append(everyState(list),
@@ -152,8 +153,10 @@ func rowPieces() []piece {
 	aTile := func(title string, favorite bool) Tile {
 		return Tile{ID: title, Sheet: pdf, Title: title, Note: func() string { return "from 3.3 KB" }, Favorite: func() bool { return favorite }}
 	}
+	taken := aTile(someName, false)
+	taken.Next = func() bool { return true }
 	tile := func(name string, favorite bool, s ui.GridItemState) shown {
-		t := aTile("PDF document", favorite)
+		t := aTile(someName, favorite)
 		return shown{name, Element{paint(size.tileWide, size.tile, func(r *ui.Renderer, b ui.Rect) { t.draw(r, b, s) })}}
 	}
 	// Every format, so that a new one is looked at beside the others.
@@ -164,7 +167,7 @@ func rowPieces() []piece {
 	}
 	return []piece{
 		{name: "Tile", says: "One format of the gallery. Its star makes it a favorite.", states: []shown{tile(atRest, false, ui.GridItemState{}), tile(underMouse, false, ui.GridItemState{Hovered: true}),
-			tile(withKeyboard, false, ui.GridItemState{Focused: true}), tile("Favorite", true, ui.GridItemState{}), {"In a grid", Element{Tiles("piece tiles", []Tile{aTile(tooLong, true)}, noPick, noPick).e.
+			tile(withKeyboard, false, ui.GridItemState{Focused: true}), tile("Favorite", true, ui.GridItemState{}), {"Taken by Enter", Element{paint(size.tileWide, size.tile, func(r *ui.Renderer, b ui.Rect) { taken.draw(r, b, ui.GridItemState{}) })}}, {"In a grid", Element{Tiles("piece tiles", []Tile{aTile(tooLong, true)}, noPick, noPick, noAnswer).e.
 				Size(size.tileWide+lane, size.tile+float64(GapM))}}}},
 		{name: "Look", says: "A theme of the window, with a small picture of it.", wide: true, states: []shown{
 			{"One chosen", Looks([]LookTile{{ID: "piece-dark", Name: "Dark", Themes: []*Theme{ThemeNamed("dark")}, Chosen: true}, {ID: "piece-light", Name: "Light", Themes: []*Theme{ThemeNamed("light")}},
@@ -229,7 +232,7 @@ func blockPieces() []piece {
 		{name: "Nothing to show", says: "Why a place is empty, and what to do.", wide: true, states: []shown{{"No files",
 			Element{Nothing("history", "No files yet", "The files you create show up here.", Button(Press{Word: "Choose a format", Rank: Main})).e.Height(ui.Px(300))}}}},
 		{name: "What a form is about", says: "Its picture, its name and what can be done with it.", wide: true, states: []shown{{"With buttons",
-			Subject(SheetOf(catalog.Of("pdf")).Picture(true), "PDF", Hint("PDF document"), Button(Press{Word: "Change format"}), PictureButton("delete", Press{Word: "Remove", Tip: "Remove"}))},
+			Subject(SheetOf(catalog.Of("pdf")).Picture(true), "PDF", Hint(someName), Button(Press{Word: "Change format"}), PictureButton("delete", Press{Word: "Remove", Tip: "Remove"}))},
 			{"No file", Subject(Spot("formats/upload"), "Upload validation", Hint(tooLong+" "+tooLong))}}},
 	}
 }
@@ -296,13 +299,15 @@ func formPieces(on *Surface) []piece {
 	number.Beside, empty.Empty = "1 to 5 000", "automatic"
 	list, row, wrong := field("choice", "Paper", page.Choice, "fast"), field("few", "Compression", page.Few, "fast"), field("wrong", "Size", page.Number, "2 KB")
 	list.Options, row.Options = few, few
+	apart, none := field("several", "Change in", page.Several, "none best"), field("none", "None chosen", page.Few, "different")
+	apart.Options, none.Options, none.Beside = few, few, "Different in each format"
 	wrong.Problem, wrong.Fixes = "A PDF with these settings takes at least 3.3 KB.", []page.Fix{{Label: "Use 3.3 KB", Value: "3.3 KB"}}
 	inRow := page.Group{ID: "piece-row", InRow: true, Drop: "piece-drop", Note: "Take this row out", Fields: []page.Field{field("cell-1", "Format", page.Text, "pdf"), field("cell-2", "How many", page.Number, "3")}}
 	path, paths := field("path", "Archive", page.Path, "C:/Tests/"+someFile), field("paths", "Photos", page.Paths, "")
 	path.Files, path.Long, paths.Files, paths.Folders, paths.Long, paths.Empty = true, true, true, true, true, "One path on each line"
 	form := NewForm(on, noChange, noPick)
 	cards := []page.Card{{ID: "piece", Title: "A card of a form", Says: "A name, its help and its control on one line.", More: "Add a row", MoreAt: "piece-more",
-		Groups: []page.Group{{Fields: []page.Field{number, empty, list, row, field("switch", "Bookmarks", page.Switch, "true"), wrong, long, path, paths}}, inRow,
+		Groups: []page.Group{{Fields: []page.Field{number, empty, list, row, apart, none, field("switch", "Bookmarks", page.Switch, "true"), wrong, long, path, paths}}, inRow,
 			{ID: "piece-closed", Title: "A group that opens", Note: "What is inside, in a few words", Fields: []page.Field{field("inside", "Inside", page.Text, "")}},
 			{ID: "piece-hidden", Title: "A group with less in it", Note: tooLong, Hidden: "2 more settings show when Compression is on.", Fields: []page.Field{field("inside-2", "Inside", page.Text, "")}}}}}
 	return []piece{{name: "Form", says: "Every kind of field.", wide: true, states: []shown{{"In a card", form.Element(cards)}}}}

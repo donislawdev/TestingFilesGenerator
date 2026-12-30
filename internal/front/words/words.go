@@ -63,12 +63,34 @@ const (
 	FormatChanged = "The format is changed"
 )
 
+// The form that changes every format of a set at once.
+const (
+	EveryTitle     = "All formats at once"
+	EveryNote      = "Size, number, damage"
+	EveryBody      = "What you change here changes in several formats at once. What you leave alone stays as it is."
+	EveryWhich     = "Change in"
+	EveryWhichHelp = "The formats that a change goes to. Press one to leave it as it is."
+	TipUndoEvery   = "Gives every format back what it had when you opened this."
+	// Different stands in a narrow box, with DifferentWhere beside it.
+	Different      = "different"
+	DifferentWhere = "in each format"
+	DifferentEach  = "Different in each format"
+)
+
 // HelpWith is what a screen reader calls the question mark beside a name.
 func HelpWith(name string) string { return "Help: " + name }
 
 // SettingsGone names what a change of the format took with it.
 func SettingsGone(format string, names []string) string {
 	return format + " has no such settings, so these are gone: " + Joined(names, 4) + "."
+}
+
+// SearchFound tells a screen reader what a search found and which one Enter picks.
+func SearchFound(n int, first string) string {
+	if n == 1 {
+		return "1 format. Enter picks " + first + "."
+	}
+	return fmt.Sprintf("%d formats. Enter picks %s.", n, first)
 }
 
 // SearchNothing is the title of a search that found no format.
@@ -189,6 +211,9 @@ func FirstName(name string) string { return "like " + name }
 
 // Part is a part of the set in one line: 10 x PDF.
 func Part(count, format string) string { return count + " x " + format }
+
+// NamedPart is the same with the size of the files, under a name somebody gave the part.
+func NamedPart(part, sizes string) string { return part + ", " + sizes }
 
 // Each is the size of the files of a part, under its name. One file has just its size.
 func Each(size string) string { return size + " each" }

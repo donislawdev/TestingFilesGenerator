@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -204,8 +205,8 @@ func FuzzRememberedFile(f *testing.F) {
 	for _, content := range []string{
 		`{"schema":1,"favorites":["pdf"]}`, `{"schema":1}`, `{"schema":1,"favorites":[],"theme":"dark","deep":{"a":[1,2.50,null]}}`,
 		`{"schema":1,"favorites":["pdf","pdf","","a format of tomorrow"]}`, `{"schema":"1"}`, `{"schema":1e0,"favorites":null}`, "{", "",
-		`{"schema":1,"favorites":"pdf","runs":-1,"theme":7,"memory":"lots","folder":"tfg-out","window":{"width":0},"interface_size":"100"}`,
-		`{"schema":1,"runs":99,"days":19,"last_day":"2000-01-01"}`, `{"schema":1,"runs":100,"days":20,"last_day":"2026-12-28","support_asked":true}`,
+		`{"schema":1,"favorites":"pdf","days":-1,"theme":7,"memory":"lots","folder":"tfg-out","window":{"width":0},"interface_size":"100"}`,
+		`{"schema":1,"runs":99,"days":13,"last_day":"2000-01-01"}`, `{"schema":1,"days":14,"last_day":"2026-12-28","support_asked":true}`,
 	} {
 		f.Add(content, []byte{0, 1, 2, 5, 0, 3, 4, 1, 5})
 	}
@@ -219,8 +220,8 @@ func FuzzRememberedFile(f *testing.F) {
 		for _, press := range presses[:min(len(presses), 20)] {
 			at := int(press) % (len(ids) + 1)
 			if at == len(ids) {
-				used.Ran("2026-12-29")
-				r.Ran("2026-12-29", func(uint) { /* what comes of it is the business of the window */ })
+				used.Worked("2026-12-29")
+				r.Worked("2026-12-29", func(uint) { /* what comes of it is the business of the window */ })
 				continue
 			}
 			id := ids[at]
@@ -265,7 +266,7 @@ func FuzzRememberedFile(f *testing.F) {
 			t.Fatal(err)
 		}
 		for _, all := range []map[string]any{before, after} {
-			for _, ours := range []string{"favorites", "runs", "days", "last_day", "support_asked"} {
+			for _, ours := range []string{"favorites", "days", "last_day", "support_asked"} {
 				delete(all, ours)
 			}
 		}
@@ -273,4 +274,60 @@ func FuzzRememberedFile(f *testing.F) {
 			t.Fatalf("beside what is ours was %v and is %v", before, after)
 		}
 	})
+}
+
+// TestAWaitForTheFileEndsWhenTheDiskRefuses waits for a change that came while another one was
+// being written, and the disk refuses that one. Nothing else is changed after it, so nobody
+// but the keeper itself can end the wait.
+func TestAWaitForTheFileEndsWhenTheDiskRefuses(t *testing.T) {
+	folder := filepath.Join(t.TempDir(), "settings")
+	r := remember(t, filepath.Join(folder, kept.FileName))
+	writeOrFail(t, folder, []byte("a file where the folder should be"))
+	r.star("pdf", true)
+	tried := r.Before(func(k *kept.Kept) { k.Opening = 1 })
+	r.until("the end of the wait", func() bool {
+		select {
+		case <-tried:
+			return true
+		default:
+			return false
+		}
+	})
+	if len(r.told) != 1 {
+		t.Errorf("a person was told %d times: %v", len(r.told), r.told)
+	}
+}
+
+// TestADiskThatRefusesKeepsOneSet leaves a set after each of many runs, while the disk takes
+// none of them. A set may be long, so only the last one waits for the disk.
+func TestADiskThatRefusesKeepsOneSet(t *testing.T) {
+	const runs = 50
+	waited := func(leave func(r *remembering, do func(*kept.Kept))) int32 {
+		folder := filepath.Join(t.TempDir(), "settings")
+		r := remember(t, filepath.Join(folder, kept.FileName))
+		writeOrFail(t, folder, []byte("a file where the folder should be"))
+		var made atomic.Int32
+		do := func(k *kept.Kept) {
+			made.Add(1)
+			k.Leave("a set")
+		}
+		for range runs {
+			leave(r, do)
+			(<-r.said)()
+		}
+		if err := os.Remove(folder); err != nil {
+			t.Fatal(err)
+		}
+		made.Store(0)
+		leave(r, do)
+		r.Finish()
+		return made.Load()
+	}
+	if n := waited(func(r *remembering, do func(*kept.Kept)) { r.Latest("set", do) }); n > 3 {
+		t.Errorf("after %d runs without the disk the next one makes %d changes", runs, n)
+	}
+	// The canary: changes that are not about the same thing all wait.
+	if n := waited(func(r *remembering, do func(*kept.Kept)) { r.Change(do) }); n <= runs {
+		t.Fatalf("%d changes waited, and only %d were made", runs, n)
+	}
 }

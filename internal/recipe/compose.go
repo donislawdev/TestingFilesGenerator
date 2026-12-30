@@ -73,7 +73,7 @@ type Document struct {
 // records the preset's own recipe. Anything else is made from a file, and that file is
 // what gets recorded.
 func (d Document) PresetAlone() bool {
-	return d.Extends != "" && len(d.Targets) == 0 && d.Manifest == ""
+	return d.Extends != "" && len(d.Targets) == 0 && d.Manifest == "" && (d.Label == nil || *d.Label)
 }
 
 // TargetDraft is one entry of the targets list, as typed.
