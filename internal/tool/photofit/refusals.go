@@ -55,6 +55,9 @@ func (e *KeepsNoProfileError) Class() tool.Class { return tool.Asked }
 // NotAPhotoError is a file that is no picture this tool knows.
 type NotAPhotoError struct{ Empty bool }
 
+// AboutSetting is the input this is about, so a form marks its box.
+func (e *NotAPhotoError) AboutSetting() string { return InputPhotos }
+
 // Said is the whole refusal, for a window that says it in its own language.
 func (e *NotAPhotoError) Said() core.Said {
 	why := core.Says("photofit.TheContentSays", "the kind of a photo is told by what is in the file, whatever its name says")
@@ -82,6 +85,9 @@ type UnreadableError struct {
 func unreadable(kind picture.Kind, err error) error { return &UnreadableError{Kind: kind, Err: err} }
 
 func (e *UnreadableError) Unwrap() error { return e.Err }
+
+// AboutSetting is the input this is about, so a form marks its box.
+func (e *UnreadableError) AboutSetting() string { return InputPhotos }
 
 // Said is the whole refusal, for a window that says it in its own language.
 func (e *UnreadableError) Said() core.Said {
@@ -117,6 +123,9 @@ func (e *UnreadableError) Class() tool.Class { return tool.Reading }
 
 // ChangedError is a file that was written to while it was read.
 type ChangedError struct{}
+
+// AboutSetting is the input this is about, so a form marks its box.
+func (e *ChangedError) AboutSetting() string { return InputPhotos }
 
 // Said is the whole refusal, for a window that says it in its own language.
 func (e *ChangedError) Said() core.Said {
@@ -176,6 +185,9 @@ func (e *TooSmallError) Class() tool.Class { return tool.Asked }
 // TooLongError is a photo longer than the new file can say.
 type TooLongError struct{ Side int }
 
+// AboutSetting is the input this is about, so a form marks its box.
+func (e *TooLongError) AboutSetting() string { return InputPhotos }
+
 // Said is the whole refusal, for a window that says it in its own language.
 func (e *TooLongError) Said() core.Said {
 	return tool.Said(core.Says("photofit.TooLong", "the photo is %d pixels long", core.A("Side", e.Side)),
@@ -193,6 +205,9 @@ type TooManyPixelsError struct {
 	W, H       int
 	Need, Room int64
 }
+
+// AboutSetting is the input this is about, so a form marks its box.
+func (e *TooManyPixelsError) AboutSetting() string { return InputPhotos }
 
 // Said is the whole refusal, for a window that says it in its own language.
 func (e *TooManyPixelsError) Said() core.Said {
@@ -225,8 +240,12 @@ func (e *NoNameError) Class() tool.Class { return tool.Reading }
 // go, and how many it had written by then.
 type CannotWriteError struct {
 	Written int64
+	Into    string
 	Err     error
 }
+
+// MadeIn is where the copies are that were finished.
+func (e *CannotWriteError) MadeIn() string { return e.Into }
 
 func (e *CannotWriteError) Unwrap() error { return e.Err }
 
@@ -257,8 +276,12 @@ func (e *CannotWriteError) Class() tool.Class {
 // StoppedError is a run somebody stopped, with what it had finished.
 type StoppedError struct {
 	Written int64
+	Into    string
 	Err     error
 }
+
+// MadeIn is where the copies are that were finished.
+func (e *StoppedError) MadeIn() string { return e.Into }
 
 func (e *StoppedError) Unwrap() error { return e.Err }
 

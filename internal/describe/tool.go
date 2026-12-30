@@ -10,9 +10,13 @@ import (
 // use, because a tool setting IS a format.Property - a script that draws a
 // field from one draws it from the others with no new code.
 type Tool struct {
-	ID       string `json:"id"`
-	Question string `json:"question"`
-	Detail   string `json:"detail"`
+	ID string `json:"id"`
+	// Title is what the window calls the tool, and Shows what a run of it can answer
+	// with. Added on 2026-12-29, which widens this output.
+	Title    string   `json:"title"`
+	Question string   `json:"question"`
+	Detail   string   `json:"detail"`
+	Shows    []string `json:"shows"`
 	// Effect is reads for a tool that changes nothing on the disk and writes
 	// for one that adds a file or a folder. Added on 2026-12-22, which widens
 	// this output and changes the meaning of no key in it.
@@ -39,7 +43,7 @@ func ToolOf(d tool.Descriptor) Tool {
 		inputs = append(inputs, ToolInput{Name: in.Name, Kind: string(in.Kind), Many: in.Many, Detail: in.Detail})
 	}
 	return Tool{
-		ID: d.ID, Question: d.Question, Detail: d.Detail, Effect: string(d.Effect),
+		ID: d.ID, Title: d.Title, Question: d.Question, Detail: d.Detail, Shows: d.Shows, Effect: string(d.Effect),
 		Inputs: inputs, Settings: PropertiesOf(d.Settings),
 	}
 }

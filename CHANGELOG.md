@@ -16,7 +16,7 @@ because it turns other people's test suites red.
 
 ### Added
 
-- **A sidebar you can collapse.** The arrows at its foot, or Ctrl+B, leave only
+- **A sidebar you can collapse.** The arrows at its top, or Ctrl+B, leave only
   the pictures, so the rest of the window gets more room. The window remembers
   which way you like it.
 - **Settings in the window.** Choose one of eight themes, a larger or smaller
@@ -56,6 +56,15 @@ because it turns other people's test suites red.
   system should give before anything is written. What the preset assumed because
   you did not say is in a box of its own. The copied command now names the
   preset and only the values you changed.
+- **Tools answer on a screen of their own.** Choose what you want to do on the
+  left, and read what it will show you before you start it. The answer is a
+  summary, or a table where every row leads to its file. When a check fails or a
+  part could not be done, the reasons come first. A tool now runs beside
+  everything else, so you can create files while a large folder is searched for
+  duplicates. `tfg tool show` lists what each tool shows you as well.
+- **Duplicate files are easier to read.** The answer says how many groups of
+  identical files there are and how much space you get back, and in the window a
+  line stands between the groups.
 - **Commands start faster.** The program used to prepare every format each time
   it started, even to print its version. Now it prepares a format when you use
   it, and a command starts in about a fifth less time. The files it makes are

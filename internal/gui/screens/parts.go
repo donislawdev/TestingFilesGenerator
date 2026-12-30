@@ -41,7 +41,7 @@ func (p *parts) head() kit.Element {
 	}
 	of := c.set.Parts[c.part]
 	f := catalog.Of(of.Format)
-	line := kit.Subject(kit.SheetOf(f).Picture(true), f.Upper(), nameInFull(f),
+	line := kit.Subject(kit.SheetOf(f).Picture(true), f.Upper(), kit.Hint(nameInFull(f)),
 		kit.Button(kit.Press{Word: words.PartChange, Icon: "grid", Tip: words.TipChange, Do: p.change}),
 		kit.PictureButton("content-copy", kit.Press{Word: words.PartCopy, Tip: words.TipCopy, Do: p.only(of, p.copy)}),
 		kit.PictureButton("delete", kit.Press{Word: words.PartRemove, Tip: words.TipRemove, Do: p.only(of, p.remove)}))

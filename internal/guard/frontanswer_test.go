@@ -187,6 +187,8 @@ func TestTheSmallestSizeIsOneOfTheWays(t *testing.T) {
 	size := core.TargetAddress(1, recipe.KeySize)
 	set.Put(core.TargetAddress(1, core.KeyProperties+".width"), "400")
 	set.Put(core.TargetAddress(1, core.KeyProperties+".height"), "300")
+	// For one picture the button with its smallest size says it all.
+	set.Put(core.TargetAddress(1, recipe.KeyCount), "2")
 	set.Put(size, "1 B")
 	_, wrong := looked(t, set)
 	fixes := fieldAt(set.Form(0, wrong), size).Fixes

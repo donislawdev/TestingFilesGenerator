@@ -35,12 +35,13 @@ var (
 	keyed = ui.ShownState{Focused: true}
 )
 
-// What a part is called in the states most of them have, and a file to show.
+// What a part is called in the states most of them have, and a file and an icon to show.
 const (
 	atRest       = "At rest"
 	underMouse   = "Under the mouse"
 	withKeyboard = "With the keyboard"
 	someFile     = "document-1.pdf"
+	copying      = "content-copy"
 )
 
 // The parts of the catalogue are there to be looked at, so using them does nothing.
@@ -102,12 +103,12 @@ func buttonPieces() []piece {
 		{name: "Main button", says: "There is one on a screen at most.", states: of(Main, "Create 16 files")},
 		{name: "Button", says: "Every other action.", states: of(Usually, "Preview")},
 		{name: "Button with a picture", says: "An action whose picture everybody knows.",
-			states: everyState(func() Element { return Button(Press{Word: "Copy command", Icon: "content-copy"}) })},
+			states: everyState(func() Element { return Button(Press{Word: "Copy command", Icon: copying}) })},
 		{name: "Small button", says: "An action in a line of text or under a field.", states: of(Inline, "Change")},
 		{name: "Button that deletes", says: "The answer to a question, never a button of a screen.", states: of(Deletes, "Delete 16 files")},
 		{name: "Picture alone", says: "For a place with no room for words. Its tooltip always says what it does.",
 			states: everyState(func() Element {
-				return PictureButton("content-copy", Press{Word: "Make a copy", Tip: "Make a copy", Keys: "Ctrl+D"})
+				return PictureButton(copying, Press{Word: "Make a copy", Tip: "Make a copy", Keys: "Ctrl+D"})
 			})},
 		{name: "Question mark", says: "Holds an explanation. Point at one, or reach it with Tab.", states: []shown{
 			{atRest, help()}, {underMouse, as(help(), over)}, {withKeyboard, as(help(), keyed)},
@@ -170,12 +171,19 @@ func rowPieces() []piece {
 				{ID: "piece-both", Name: "Same as system", Themes: []*Theme{ThemeNamed("dark"), ThemeNamed("light")}}, {ID: "piece-long", Name: tooLong, Themes: []*Theme{ThemeNamed("plum")}, Chosen: true}}, noPick)}}},
 		{name: "Part of a set", says: "A row that is chosen on the left and worked on beside it.", states: append(item(Item{Sheet: pdf, Title: "10 x PDF", Note: "1 MB each"}, Parts),
 			few("Wrong", Parts, Item{Sheet: pdf, Title: "10 x PDF", Note: "Needs a change", Wrong: true}), few("Long", Parts, Item{Sheet: pdf, Title: tooLong, Note: tooLong}))},
-		{name: "Row with a mark", says: "Opens something.", states: item(Item{Icon: "settings", Title: "Content and manifest", Note: "Seed, label, list of files", Opens: true}, Marks)},
+		{name: "Row with a mark", says: "Opens something.", states: append(item(Item{Icon: "settings", Title: "Content and manifest", Note: "Seed, label, list of files", Opens: true}, Marks),
+			few("Name alone", Marks, Item{Icon: "build", Title: "Scan an archive"}))},
 		{name: "File", says: "One file that will be made.", states: []shown{few(atRest, Files, Item{Sheet: pdf, Title: someFile, End: "1 MB"}),
 			few("Long file", Files, Item{Sheet: pdf, Title: tooLong, End: "1023 MB"}), few("No picture", Files, Item{Title: "and 996 more like this"})}},
 		{name: "Kinds of files", says: "One colour for each kind, the same everywhere.", states: sheets},
+		{name: "Lines", says: "A long list of paths or names, which scrolls after a few.", states: []shown{{"Rows", pieceLines()}}},
 		{name: "Table", says: "Files with what is known about each.", wide: true, states: []shown{{"Rows", pieceTable()}}},
 	}
+}
+
+func pieceLines() Element {
+	lines := []string{someFile, "photo-1.jpg", tooLong, "the last one"}
+	return Element{Lines("piece lines", len(lines)-1, len(lines), func(i int) string { return lines[i] }).e.Width(ui.Px(size.set))}
 }
 
 func pieceTable() Element {
@@ -183,7 +191,7 @@ func pieceTable() Element {
 	rows := []TableRow{
 		{Sheet: SheetOf(catalog.Of("pdf")), Cells: []string{someFile, "1 048 576", "", "A correct PDF"}, Mark: Mark{"Accept", Fine}},
 		{Sheet: SheetOf(catalog.Of("jpg")), Cells: []string{"photo-1.jpg", "2 048", "", tooLong}, Mark: Mark{"Reject", Bad}, Chosen: true},
-		{Sheet: SheetOf(catalog.Of("csv")), Cells: []string{tooLong, "0", "", "The rules of the application decide"}, Mark: Mark{"Your rules decide", Careful}},
+		{Sheet: SheetOf(catalog.Of("csv")), Cells: []string{tooLong, "0", "", "The rules of the application decide"}, Mark: Mark{"Your rules decide", Careful}, Begins: true},
 	}
 	for i := range rows {
 		rows[i].MarkIn = 2
@@ -214,14 +222,15 @@ func blockPieces() []piece {
 		{name: "Words with their meaning", says: "What stands on a screen, a key or a button, with a sentence beside it.", wide: true, states: []shown{
 			{"All of them", Meanings(Meaning{Word("Seed"), "Decides what is inside the files."}, Meaning{Word(tooLong), tooLong + ". " + tooLong + ". " + tooLong + "."},
 				Meaning{Keycap("Ctrl+Shift+C"), "Copies the command."}, Meaning{open(), "Opens it in the file manager."})},
+			{"What was found out", Findings(Known{Name: "Entries", Value: "25"}, Known{Name: tooLong, Value: tooLong + ". " + tooLong + ". " + tooLong + ".", Buttons: []Element{PictureButton(copying, Press{Word: "Copy", Tip: "Copy"})}})},
 			{"Bullets", Bullets([]string{"A limit that is off by one", tooLong + ". " + tooLong + ". " + tooLong + "."})},
 			{"After something, and after nothing", Column(0, Hint("Something"), Following(Hint("What follows it")), Following())},
 			{"A paragraph", Paragraph(tooLong + ". " + tooLong + ". " + tooLong + ". " + tooLong + ".")}}},
 		{name: "Nothing to show", says: "Why a place is empty, and what to do.", wide: true, states: []shown{{"No files",
 			Element{Nothing("history", "No files yet", "The files you create show up here.", Button(Press{Word: "Choose a format", Rank: Main})).e.Height(ui.Px(300))}}}},
 		{name: "What a form is about", says: "Its picture, its name and what can be done with it.", wide: true, states: []shown{{"With buttons",
-			Subject(SheetOf(catalog.Of("pdf")).Picture(true), "PDF", "PDF document", Button(Press{Word: "Change format"}), PictureButton("delete", Press{Word: "Remove", Tip: "Remove"}))},
-			{"No file", Subject(Spot("formats/upload"), "Upload validation", tooLong+" "+tooLong)}}},
+			Subject(SheetOf(catalog.Of("pdf")).Picture(true), "PDF", Hint("PDF document"), Button(Press{Word: "Change format"}), PictureButton("delete", Press{Word: "Remove", Tip: "Remove"}))},
+			{"No file", Subject(Spot("formats/upload"), "Upload validation", Hint(tooLong+" "+tooLong))}}},
 	}
 }
 
@@ -248,7 +257,7 @@ func barPieces() []piece {
 		{name: "Mark of the rail", says: "Where a person is in the window.", states: []shown{rail(atRest, ui.ShownState{}, railState{}), rail(underMouse, over, railState{}),
 			rail(withKeyboard, keyed, railState{}), rail("Here", ui.ShownState{}, railState{here: true}), rail("Something runs", ui.ShownState{}, railState{part: 0.41}),
 			rail("Collapsed", ui.ShownState{}, railState{alone: true}), rail("Collapsed, here", ui.ShownState{}, railState{alone: true, here: true, part: 0.41})}},
-		{name: "Foot of the rail", says: "Takes the words of the rail away, and brings them back.", states: []shown{turn(atRest, ui.ShownState{}, false),
+		{name: "Top of the rail", says: "Takes the words of the rail away, and brings them back.", states: []shown{turn(atRest, ui.ShownState{}, false),
 			turn(underMouse, over, false), turn(withKeyboard, keyed, false), turn("Collapsed", ui.ShownState{}, true)}},
 		{name: "Bar", says: "What will happen or what is happening, and the one main action.", wide: true, states: []shown{
 			{"Ready", Bar(Told("16 files, 17.2 MB", folder()), Button(Press{Word: "Create 16 files", Rank: Main}))},
@@ -289,9 +298,11 @@ func formPieces(on *Surface) []piece {
 	list.Options, row.Options = few, few
 	wrong.Problem, wrong.Fixes = "A PDF with these settings takes at least 3.3 KB.", []page.Fix{{Label: "Use 3.3 KB", Value: "3.3 KB"}}
 	inRow := page.Group{ID: "piece-row", InRow: true, Drop: "piece-drop", Note: "Take this row out", Fields: []page.Field{field("cell-1", "Format", page.Text, "pdf"), field("cell-2", "How many", page.Number, "3")}}
+	path, paths := field("path", "Archive", page.Path, "C:/Tests/"+someFile), field("paths", "Photos", page.Paths, "")
+	path.Files, path.Long, paths.Files, paths.Folders, paths.Long, paths.Empty = true, true, true, true, true, "One path on each line"
 	form := NewForm(on, noChange, noPick)
 	cards := []page.Card{{ID: "piece", Title: "A card of a form", Says: "A name, its help and its control on one line.", More: "Add a row", MoreAt: "piece-more",
-		Groups: []page.Group{{Fields: []page.Field{number, empty, list, row, field("switch", "Bookmarks", page.Switch, "true"), wrong, long}}, inRow,
+		Groups: []page.Group{{Fields: []page.Field{number, empty, list, row, field("switch", "Bookmarks", page.Switch, "true"), wrong, long, path, paths}}, inRow,
 			{ID: "piece-closed", Title: "A group that opens", Note: "What is inside, in a few words", Fields: []page.Field{field("inside", "Inside", page.Text, "")}},
 			{ID: "piece-hidden", Title: "A group with less in it", Note: tooLong, Hidden: "2 more settings show when Compression is on.", Fields: []page.Field{field("inside-2", "Inside", page.Text, "")}}}}}
 	return []piece{{name: "Form", says: "Every kind of field.", wide: true, states: []shown{{"In a card", form.Element(cards)}}}}

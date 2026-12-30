@@ -80,9 +80,6 @@ func resultOf(w *work, done []outcome) (tool.Result, error) {
 	data.LeftOut = leftOf(w.found, t)
 	out.Data = data
 	out.Notes = notesOf(w.found, t, data)
-	if out.Folder == "" {
-		out.Folder = w.found.first
-	}
 	if len(data.Photos) == 0 && len(t.failed) == 0 {
 		out.Concluded = noPhotos
 		if len(t.fits)+len(t.small) > 0 {

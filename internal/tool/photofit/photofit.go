@@ -64,9 +64,17 @@ func init() {
 	tool.Register(tool.Descriptor{
 		ID:       ID,
 		Effect:   tool.Writes,
+		Into:     "The copies go beside your photos, or into a new folder when you choose a folder.",
+		Title:    "Shrink photos",
+		Action:   "Shrink the photos",
 		Question: "How do I make a photo small enough to send?",
 		Detail: "Writes a smaller copy of each photo, under the size you set or as small as it goes without a difference you would see. " +
 			"Your photos stay as they are, and nothing leaves this computer.",
+		Shows: []string{
+			"every photo with its size before and after",
+			"how much less there is to send",
+			"photos that are already as small as they go",
+		},
 		Inputs: []tool.Input{{
 			Name: InputPhotos, Kind: tool.FileOrFolder, Many: true,
 			Detail: "One photo or several, or a folder with every folder in it. JPG, PNG, WebP, AVIF, JPEG XL, TIFF, BMP and GIF are read.",
@@ -121,7 +129,7 @@ func declaredNotes() []tool.Note {
 		{ID: noteHidden, Says: "Left out, because they are hidden:"},
 		{ID: noteLinks, Says: "Left out, because they are links or not files, and none is followed:"},
 		{ID: noteCloud, Says: "Left out, because they are only in the cloud and reading one would download it:"},
-		{ID: noteFailed, Says: "Not made smaller:"},
+		{ID: noteFailed, Says: "Not made smaller:", Finding: true},
 		{ID: noteDetails, Says: "The new files hold no location, date or camera details. The originals are as they were."},
 	}
 }
@@ -162,7 +170,7 @@ func run(ctx context.Context, in tool.Request, progress tool.Progress) (tool.Res
 	if err := f.all(ctx, core.SplitPaths(in.Inputs[InputPhotos])); err != nil {
 		return tool.Result{}, err
 	}
-	w := newWork(want, f, progress)
+	w := newWork(want, f, in.Room(), progress)
 	done, err := w.through(ctx)
 	if err != nil {
 		return tool.Result{}, err

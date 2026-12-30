@@ -157,7 +157,7 @@ func TestForgettingTakesTheMemoryLimitOff(t *testing.T) {
 	file, _ := everythingKept(t, nil)
 	w := visitWith(t, t.TempDir(), file, settingsWindow)
 	w.picks(catalog.Of("txt"))
-	w.sees(words.CreateMany(10), true)
+	w.sees(words.CreateMany(1), true)
 	limited := func() bool {
 		had := len(w.desk.copied)
 		w.does(w.Press(text.ButtonCopyCommand()))

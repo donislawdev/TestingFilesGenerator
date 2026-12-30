@@ -29,13 +29,14 @@ func (quiet) copy()    { /* nor a command that would make it */ }
 type places struct {
 	create   *create
 	presets  *presets
+	tools    *tools
 	found    *found
 	help     *help
 	settings *settings
 }
 
 func (p places) named() map[string]place {
-	return map[string]place{words.PlaceCreate: p.create, words.PlacePresets: p.presets, words.PlaceResults: p.found, words.PlaceHelp: p.help, words.PlaceSettings: p.settings}
+	return map[string]place{words.PlaceCreate: p.create, words.PlacePresets: p.presets, words.PlaceTools: p.tools, words.PlaceResults: p.found, words.PlaceHelp: p.help, words.PlaceSettings: p.settings}
 }
 
 // makers are the screens files are made on.
@@ -69,18 +70,29 @@ func (a *App) Keys() []Key {
 		{words.KeyHelp, words.DoesHelp, a.help.toggle},
 		{keyToCreate, words.DoesCreate, a.goTo(words.PlaceCreate)},
 		{keyToPresets, words.DoesPresets, a.presets.open},
+		{keyToTools, words.DoesTools, a.tools.open},
 		{keyToResults, words.DoesResults, a.goTo(words.PlaceResults)},
 		{words.KeySettings, words.DoesSettings, a.settings.open},
 		{words.KeyCollapse, words.DoesCollapse, a.side.collapse},
 		{keyCreate, words.DoesMake, func() { a.open().start() }},
 		{keyPreview, words.DoesPreview, func() { a.open().preview() }},
 		{keyCopy, words.DoesCopy, func() { a.open().copy() }},
-		{keyStop, words.DoesStop, a.work.stop},
+		{keyStop, words.DoesStop, a.stop},
 	}
 	for i, k := range all {
 		all[i].Do = a.unlessAsked(k.Do)
 	}
 	return all
+}
+
+// stop ends what is going. On the screen of tools that is the tool, and never a run of files
+// that nobody sees there.
+func (a *App) stop() {
+	if a.at == words.PlaceTools {
+		a.tools.work.stop()
+		return
+	}
+	a.work.stop()
 }
 
 func (a *App) unlessAsked(do func()) func() {
@@ -100,6 +112,7 @@ type Key struct {
 const (
 	keyToCreate  = "Ctrl+1"
 	keyToPresets = "Ctrl+2"
+	keyToTools   = "Ctrl+3"
 	keyToResults = "Ctrl+4"
 
 	keyCreate  = "Ctrl+Enter"

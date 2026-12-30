@@ -124,10 +124,12 @@ const (
 // iconMake is the picture of making files, the one the rail has for this screen.
 const iconMake = "document-create"
 
-// button is a button of the bar. Where there is little room its picture goes first, or the
+func (b *bar) button(p kit.Press) kit.Element { return inBar(b.m.app.on.Room(), p) }
+
+// inBar is a button of the bar. Where there is little room its picture goes first, or the
 // sentence that says what happens would be cut.
-func (b *bar) button(p kit.Press) kit.Element {
-	if b.m.app.on.Room() == kit.Tight {
+func inBar(room kit.Room, p kit.Press) kit.Element {
+	if room == kit.Tight {
 		p.Icon = ""
 	}
 	return kit.Button(p)
@@ -299,15 +301,16 @@ func (b *bar) copy() {
 	doc, settle := m.of.Document(), m.outlook.settling()
 	jobs.Beside(m.app.on.Post, func() {
 		ready, err := command.For(doc, settle)
-		m.app.on.Post(func() { b.copied(ready, err) })
+		m.app.on.Post(func() { copied(m.app, ready, err) })
 	})
 }
 
-func (b *bar) copied(ready command.Ready, err error) {
-	on := b.m.app.on
+// copied puts a command that was written on the clipboard, or says why there is none.
+func copied(a *App, ready command.Ready, err error) {
+	on := a.on
 	if err != nil {
 		on.Tell(kit.Careful, words.NotCopied, results.Reason(err))
 		return
 	}
-	b.m.app.sys.Copy(ready.Text, func() { on.Tell(kit.Fine, words.Copied, ready.Says) })
+	a.sys.Copy(ready.Text, func() { on.Tell(kit.Fine, words.Copied, ready.Says) })
 }

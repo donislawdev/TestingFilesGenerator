@@ -133,10 +133,10 @@ func Screen(parts ...Element) Element {
 	return Element{col(GapL, in...).Padding(edgeXL, edgeXL-lane, edgeXL, edgeXL).Fill()}
 }
 
-// Subject is what a form is about: its picture, its name and what can be done
-// with it. The buttons go under the name where both do not fit beside each other.
-func Subject(picture Element, name, says string, buttons ...Element) Element {
-	about := row(GapM, picture.e, col(2, say(name, textName, weightHead), hint(says)).Grow(1).Basis(ui.Px(0)))
+// Subject is what a form is about: its picture, its name with a line under it, and what can
+// be done with it. The buttons go under the name where both do not fit beside each other.
+func Subject(picture Element, name string, under Element, buttons ...Element) Element {
+	about := row(GapM, picture.e, col(2, say(name, textName, weightHead), under.e).Grow(1).Basis(ui.Px(0)))
 	return Element{row(GapM, about.Grow(1).Basis(ui.Px(size.set)), row(GapS, bare(buttons)...).NoShrink()).Wrap().Fluid().NoShrink()}
 }
 

@@ -101,7 +101,7 @@ func (p *presets) screen() kit.Element {
 	if p.listing {
 		return p.outlook.table()
 	}
-	head := kit.Subject(kit.Spot(catalog.IconIn(p.shelf.groups, p.set.ID())), p.set.RunTitle(), p.set.Question())
+	head := kit.Subject(kit.Spot(catalog.IconIn(p.shelf.groups, p.set.ID())), p.set.RunTitle(), kit.Hint(p.set.Question()))
 	fit := kit.Column(0, p.form.Cards(p.set.Form(p.wrong))[0], p.notes.Element())
 	finds := kit.Card(kit.Title(words.FindsTitle), kit.Bullets(p.set.Finds()))
 	cards := kit.Column(kit.GapL, fit.Wide(), finds)

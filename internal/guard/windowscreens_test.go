@@ -333,6 +333,8 @@ func TestARunThatIsRefusedLeadsToWhy(t *testing.T) {
 	folder := filepath.Join(t.TempDir(), "a file, not a folder")
 	w := newVisit(t, folder, size{1360, 860, 1})
 	w.picks(catalog.Of("txt"))
+	w.sees(words.OneAccepted, true)
+	w.does(w.Type(howMany, "2"))
 	w.sees(words.AllAccepted, true)
 	writeOrFail(t, folder, []byte("in the way"))
 	w.does(w.Press("make"))

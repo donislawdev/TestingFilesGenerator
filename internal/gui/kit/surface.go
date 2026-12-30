@@ -124,10 +124,10 @@ func (s *Surface) Room() Room { return s.room }
 func (s *Surface) Low() bool  { return s.low }
 
 // barHeight is about what the title bar of a system takes, and aroundMarks is
-// the picture over the marks of the rail with the room around it.
+// the room around the marks of the rail and the button over them.
 const (
 	barHeight   = 32
-	aroundMarks = 74
+	aroundMarks = 3 * edgeS
 )
 
 // Rail says how many marks the whole rail has, and whether it shows the pictures alone.

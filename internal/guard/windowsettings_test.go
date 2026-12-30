@@ -114,7 +114,7 @@ func TestWhatIsChosenIsThereNextTime(t *testing.T) {
 	w.does(w.Type(kit.ControlOf(preferences.KeyMemorySize), "3 GB"))
 	w.does(w.Press(words.PlaceCreate))
 	w.picks(catalog.Of("txt"))
-	w.sees(words.CreateMany(10), true)
+	w.sees(words.CreateMany(1), true)
 	w.desk.folder = folder
 	w.does(w.Press("folder"))
 	stood := kept.Window{Width: 1500, Height: 950, Maximised: true}
@@ -214,10 +214,14 @@ func TestTheMemoryLimitWorksFromTheNextRun(t *testing.T) {
 	inTheFile("Automatic in the file", core.Memory.IsAuto)
 	w.does(w.Type(box, "1 KB"))
 	w.does(w.Press(words.PlaceCreate))
-	w.picks(catalog.Of("avif"))
-	w.does(w.Type(howMany, "20000"))
+	// The plan is weighed for certain after 4096 files, and once more after as many again.
+	// They are few and quick ones, because this shares a machine with the other guards on
+	// CI: 20 000 AVIF files took 31 s there under the race detector, and then 38 s
+	// (2026-12-30).
+	w.picks(catalog.Of("txt"))
+	w.does(w.Type(howMany, "10000"))
 	w.does(w.Type(howLarge, "20 KB"))
-	w.sees(words.CreateMany(20000), true)
+	w.sees(words.CreateMany(10000), true)
 	w.does(w.Press("make"))
 	w.sees(words.SeeWhy, true)
 	w.does(w.Press(words.SeeWhy))
@@ -228,11 +232,12 @@ func TestTheMemoryLimitWorksFromTheNextRun(t *testing.T) {
 	w.does(w.Press(words.PlaceSettings))
 	w.does(w.Press(text.MemoryWayAuto()))
 	w.does(w.Press(words.PlaceCreate))
-	w.sees(words.CreateMany(20000), true)
+	w.sees(words.CreateMany(10000), true)
 	time.Sleep(700 * time.Millisecond) // Two presses closer together are one.
 	w.does(w.Press("make"))
 	w.sees("Creating file ", true)
-	w.does(w.Press("stop"))
+	// Texts may all be there before the button is found.
+	w.hits("Escape")
 	w.idle()
 }
 
@@ -371,13 +376,31 @@ func TestClosingWaitsForAPermission(t *testing.T) {
 	w.staysToSayIt()
 	w.app.AskToClose()
 	w.waits("closed window", func() bool { return w.desk.closed })
+
+	// Files somebody starts in that moment are asked about before the window goes.
+	w = inSettings(t, t.TempDir(), newFile(t), settingsWindow)
+	letGo = keepsWaiting(t, ownfile.At(w.app.Assistants.Path()))
+	w.does(w.Press(kit.ControlOf(preferences.KeyRead)))
+	w.app.AskToClose()
+	w.does(w.Press(words.PlaceCreate))
+	w.makesForLong(1, 0)
+	letGo()
+	w.sees(words.CloseAsk, true)
+	if w.desk.closed {
+		t.Error("the window closed over a run")
+	}
+	w.does(w.Press(words.CloseYes))
+	w.waits("closed window", func() bool { return w.desk.closed })
 }
 
 // TestStoppingARunIsNoAnswerAboutAPermission says yes to stopping the run while a
 // permission is on its way to the disk, which then cannot be saved. The window stays to say
-// so, and makes files again as if nobody had closed it.
+// so, and tools answer and files are made again as if nobody had closed it.
 func TestStoppingARunIsNoAnswerAboutAPermission(t *testing.T) {
 	w := inSettings(t, t.TempDir(), newFile(t), settingsWindow)
+	d := w.opensTool("checksum")
+	w.fills(d, map[string]string{"file": aFileOf(t, "abc")})
+	w.answers()
 	w.does(w.Press(words.PlaceCreate))
 	w.makesForLong(1, 0)
 	w.does(w.Press(words.PlaceSettings))
@@ -386,12 +409,18 @@ func TestStoppingARunIsNoAnswerAboutAPermission(t *testing.T) {
 	w.app.AskToClose()
 	w.sees(words.CloseAsk, true)
 	w.does(w.Press(words.CloseYes))
+	// A tool would not run any more, so what it answered before is not let go of for it.
+	w.opensTool(d.ID)
+	w.hits(keyOfMake)
+	w.sees(words.SeeAnswer, true)
 	w.inTheWayOfPermissions()
 	letGo()
 	w.staysToSayIt()
 
+	w.opensTool(d.ID)
+	w.answers()
+	w.sees(abcSHA256, true)
 	w.does(w.Press(words.PlaceCreate))
-	time.Sleep(700 * time.Millisecond) // Two presses closer together are one.
 	w.does(w.Press("make"))
 	w.sees("Creating file ", true)
 	w.app.AskToClose()

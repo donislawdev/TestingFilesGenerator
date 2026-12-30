@@ -257,7 +257,7 @@ func sizesOf(rows []state.LookRow) func(bytes int64) string {
 func (o *outlook) answer() kit.Element {
 	says, help := o.expected()
 	why := kit.Question(words.ExpectedTitle, help)
-	if says == words.AllAccepted {
+	if help == words.ExpectedAccepted {
 		return kit.Beside(kit.GapS, kit.Good(says).Grow(), why)
 	}
 	files := o.answers()
@@ -293,7 +293,12 @@ func (o *outlook) answers() map[string]int64 {
 func (o *outlook) expected() (says, help string) {
 	files := o.answers()
 	reject, decide := files[manifest.OutcomeReject], files[manifest.OutcomeUnspecified]
+	one := files[manifest.OutcomeAccept]+reject+decide == 1
 	switch {
+	case one && decide == 0 && reject == 0:
+		return words.OneAccepted, words.ExpectedAccepted
+	case one && reject > 0:
+		return words.OneRejected, words.ExpectedOther
 	case reject == 0 && decide == 0:
 		return words.AllAccepted, words.ExpectedAccepted
 	case len(files) == 1 && reject > 0:

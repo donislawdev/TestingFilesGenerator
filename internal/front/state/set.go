@@ -52,7 +52,6 @@ const (
 // asks each of them.
 const (
 	startingSize  = "1 MB"
-	startingCount = "10"
 	startingLeast = "100 KB"
 	startingLimit = "10 MB"
 	rowFormat     = "txt"
@@ -222,7 +221,7 @@ func (p *Part) starting(key string) string {
 	case recipe.KeySize, KeyMost:
 		return startingSize
 	case recipe.KeyCount:
-		return startingCount
+		return countUnsaid
 	case KeyLeast:
 		return startingLeast
 	case recipe.KeyBoundary:
@@ -337,7 +336,7 @@ func insideKey(row int, key string) string {
 }
 
 // plainSize is a size as the register holds it: 8kb.
-var plainSize = regexp.MustCompile("^([0-9]+)(kb|mb|gb)$")
+var plainSize = regexp.MustCompile("^([0-9]+)([kmg]?[bB])$")
 
 // Written is a default of the register as a screen writes it: 8 KB.
 func Written(value string) string {

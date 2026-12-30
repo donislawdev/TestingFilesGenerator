@@ -56,7 +56,7 @@ func (run *kitRun) result(written []string) tool.Result {
 	notes = tool.AppendNote(notes, noteRenamed, p.renamed)
 	notes = appendCount(notes, noteNotJudged, p.notJudged)
 	notes = appendCount(notes, noteSanitized, p.sanitized)
-	return tool.Result{Notes: notes, Data: data}
+	return tool.Result{Notes: notes, Data: data, Folder: run.out}
 }
 
 // runCommand is the line that runs a kit in its folder.

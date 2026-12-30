@@ -174,6 +174,7 @@ func TestARunLeavesWhatItsListSays(t *testing.T) {
 	set := state.NewSet(folder)
 	set.Add("txt")
 	set.Add("pdf")
+	set.Put(core.TargetAddress(1, recipe.KeyCount), "10")
 	set.Put(core.TargetAddress(1, recipe.KeySize), "3 KB")
 	set.Put(core.TargetAddress(1, core.KeyDamage), "zero-head")
 	set.Put(core.TargetAddress(2, recipe.KeyCount), "4")

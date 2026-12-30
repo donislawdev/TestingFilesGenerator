@@ -14,7 +14,9 @@ type exit struct {
 }
 
 // busy tells the frame of the window whether closing it now would stop something.
-func (e *exit) busy() { e.app.sys.Busy(e.app.work.Now() != nil || e.app.settings.allowed.Saving()) }
+func (e *exit) busy() {
+	e.app.sys.Busy(e.app.work.Now() != nil || e.app.tools.work.Now() != nil || e.app.settings.allowed.Saving())
+}
 
 // ask is what closing the window comes to while something runs. Once a person said yes
 // there is nothing more to ask: the window goes when the work has stopped, and no answer
@@ -23,16 +25,22 @@ func (e *exit) ask() {
 	if e.closing || e.leaving {
 		return
 	}
-	now := e.app.work.Now()
-	if now == nil {
+	now, tool := e.app.work.Now(), e.app.tools.work.Now()
+	if now == nil && tool == nil {
 		// A permission is on its way to the disk, which takes a moment.
 		e.leaving = true
 		e.leave()
 		return
 	}
 	ask := kit.Ask{Title: words.CloseAsk, Body: words.CloseBody, Yes: words.CloseYes, No: words.CloseNo, Do: e.close}
-	if now.Deletes {
+	switch {
+	case now == nil:
+		ask.Title, ask.Body, ask.No = words.CloseTool, words.CloseToolBody, words.CloseToolNo
+	case now.Deletes:
 		ask.Title, ask.Body, ask.No = words.CloseDeleting, words.CloseDeletingBody, words.CloseDeletingNo
+	}
+	if now != nil && tool != nil {
+		ask.Body = words.InTurn(ask.Body, words.CloseBothBody)
 	}
 	e.app.on.Ask(ask)
 }
@@ -41,9 +49,10 @@ func (e *exit) ask() {
 // being written is whole or gone and the manifest lists what is there.
 func (e *exit) close() {
 	e.closing = true
-	wait := e.app.work.Close()
+	files, tool := e.app.work.Close(), e.app.tools.work.Close()
 	go func() {
-		wait()
+		files()
+		tool()
 		e.app.on.Post(func() {
 			e.leaving = true
 			e.leave()
@@ -54,7 +63,8 @@ func (e *exit) close() {
 // leave closes the window that was asked to, once no permission is being written, and says
 // whether it did. A permission that could not be saved keeps it open once, because
 // somebody who took one away has to know that it is still given. A yes to stopping the
-// work was no answer to that, so the window goes on as if nobody had closed it.
+// work was no answer to that, so the window goes on as if nobody had closed it. What was
+// started while the permission was being written is asked about like anything that runs.
 func (e *exit) leave() bool {
 	allowed := e.app.settings.allowed
 	if !e.leaving || allowed.Saving() {
@@ -64,8 +74,13 @@ func (e *exit) leave() bool {
 	if allowed.Unheard() {
 		e.closing = false
 		e.app.work.Open()
+		e.app.tools.work.Open()
 		e.app.Go(words.PlaceSettings)
 		e.app.on.Tell(kit.Careful, words.PermissionNotSaved, words.PermissionKeptOpen)
+		return false
+	}
+	if !e.closing && (e.app.work.Now() != nil || e.app.tools.work.Now() != nil) {
+		e.ask()
 		return false
 	}
 	e.app.sys.Close()

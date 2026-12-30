@@ -248,11 +248,24 @@ func Items(name string, kind ItemsKind, most int, rows []Item, pick func(int)) E
 	list := painted(name, len(rows), kind.height(), func(i int) string { return rows[i].spoken() },
 		func(r *ui.Renderer, i int, b ui.Rect, s ui.VirtualRowState) { rows[i].draw(r, b, s, kind) }, pick)
 	if most > 0 {
-		return Element{list.Height(ui.Px(float64(min(len(rows), most)) * kind.height())).NoShrink()}
+		return upTo(most, list, len(rows), kind.height())
 	}
 	// The lane of its scroll bar stands in the edge of the card, so the rows end
 	// where the rest of the card does.
 	return Element{list.Height(ui.Px(float64(len(rows))*kind.height())).MinHeight(ui.Px(kind.height())).Margin(0, -lane, 0, 0)}
+}
+
+// upTo is a list that shows so many rows and scrolls when it has more.
+func upTo(most int, list ui.Element, count int, height float64) Element {
+	return Element{list.Height(ui.Px(float64(min(count, most)) * height)).NoShrink()}
+}
+
+// Lines is a list of single lines, such as paths. It asks for the ones in view, so a list
+// of a million is there as soon as a short one. What at answers from may not change.
+func Lines(name string, most, count int, at func(int) string) Element {
+	return upTo(most, painted(name, count, size.file, at, func(r *ui.Renderer, i int, b ui.Rect, _ ui.VirtualRowState) {
+		Item{Title: at(i)}.drawFile(r, b)
+	}, nil), count, size.file)
 }
 
 // spoken is what a screen reader says for a row.
@@ -292,7 +305,11 @@ func (t Item) drawPart(r *ui.Renderer, b ui.Rect, s ui.VirtualRowState) {
 func (t Item) drawMark(r *ui.Renderer, b ui.Rect, s ui.VirtualRowState) {
 	rowBack(r, b, s, t.Chosen)
 	icon(r, ui.Rect{X: b.X + 12, Y: b.Y + mid(17, sizeIcon), W: sizeIcon, H: sizeIcon}, t.Icon, th.soft)
-	write(r, b.X+42, b.Y+down(8), b.W-66, t.Title, words{textBody, weightLabel, th.ink})
+	title := down(8)
+	if t.Note == "" {
+		title = down(17)
+	}
+	write(r, b.X+42, b.Y+title, b.W-66, t.Title, words{textBody, weightLabel, th.ink})
 	write(r, b.X+42, b.Y+down(27), b.W-66, t.Note, words{textCaption, weightText, th.soft})
 	if t.Opens {
 		opens(r, b)
@@ -354,26 +371,41 @@ type TableRow struct {
 	Mark   Mark
 	MarkIn int
 	Chosen bool
+	// Begins draws a line over the row: something new begins there, in a table where
+	// several rows belong together.
+	Begins bool
 }
 
 const (
 	tableLeft = 54
+	// tableRight is for the arrow of a row that opens.
+	tableRight = 34
 	// leastColumn is the narrowest a column still says anything in. A row that
 	// opens says the rest beside the table.
 	leastColumn = 72
 )
 
-// places is where each column begins and ends.
+// places is where each column begins and ends. One there is no room for is as wide as
+// nothing, and so is every column after it. The first takes the room they leave.
 func places(columns []TableColumn, b ui.Rect) [][2]float64 {
 	out := make([][2]float64, len(columns))
-	at := b.X + tableLeft
+	at, end, last := b.X+tableLeft, b.X+b.W-tableRight, 0
 	for i, c := range columns {
 		w := math.Round(down(math.Max(c.Width.Least, math.Min(c.Width.Most, b.W/textScale*c.Width.Part))))
 		if i == len(columns)-1 {
-			w = b.X + b.W - at - 34
+			w = end - at
 		}
-		out[i] = [2]float64{at, at + w}
+		if i > 0 && (w < leastColumn || at+w > end) {
+			break
+		}
+		out[i], last = [2]float64{at, at + w}, i
 		at += w + gapOfColumns
+	}
+	left := end - out[last][1]
+	out[0][1] += left
+	for i := 1; i <= last; i++ {
+		out[i][0] += left
+		out[i][1] += left
 	}
 	return out
 }
@@ -436,6 +468,9 @@ func (t TableRow) draw(r *ui.Renderer, b ui.Rect, s ui.VirtualRowState, columns 
 			under = th.accentWash
 		}
 		r.Fill(b, th.control, under)
+	}
+	if t.Begins {
+		r.Fill(ui.Rect{X: b.X, Y: b.Y, W: b.W, H: 1}, 0, th.edge())
 	}
 	if s.Focused {
 		r.Border(b, th.control, th.ring(), th.accent)

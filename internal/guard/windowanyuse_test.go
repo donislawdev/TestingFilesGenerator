@@ -165,14 +165,15 @@ func (w *visit) startsTwo() {
 
 // longRun is how many pictures makesForLong begins to make, and longSize how large.
 const (
-	longRun  = 20000
+	longRun  = 2000
 	longSize = 20 << 10
 )
 
 // makesForLong begins a run that is still going when the window has done what a test
 // asks of it. AVIF takes the processor and not the disk, so it gets slower together
 // with the window. 20 000 small texts were all made before Stop could be pressed, where
-// the race detector watched (2026-12-29).
+// the race detector watched (2026-12-29). As many pictures took more than ten seconds
+// there before the first one, and these take 26 s on a fast machine (2026-12-30).
 //
 // It is the part of the set with this number, and beside is how many files the rest make.
 func (w *visit) makesForLong(part int, beside int64) {

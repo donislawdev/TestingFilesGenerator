@@ -49,6 +49,7 @@ const (
 	First    ID = "first"
 	Create   ID = "create"
 	Presets  ID = "presets"
+	Tools    ID = "tools"
 	Results  ID = "results"
 	Tests    ID = "tests"
 	Settings ID = "settings"
@@ -73,6 +74,7 @@ func Topics(keys []Meaning) []Topic {
 		{ID: First, Name: "First steps", Note: "From a format to a test", Page: guide, Parts: firstSteps()},
 		{ID: Create, Name: "Creating files", Note: "Sizes, damage, sets", Page: Website + "/docs/format-settings/", Parts: creating()},
 		{ID: Presets, Name: words.PlacePresets, Note: "Sets that are ready", Page: Website + "/presets/", Parts: readymade()},
+		{ID: Tools, Name: words.PlaceTools, Note: "Files you already have", Page: Website + "/tools/", Parts: working()},
 		{ID: Results, Name: words.PlaceResults, Note: "What each answer means", Page: Website + "/docs/manifest/", Parts: reading()},
 		{ID: Tests, Name: "Files in your tests", Note: "Commands, pytest, npm", Page: Website + "/docs/test-frameworks/", Parts: testing()},
 		{ID: Settings, Name: words.PlaceSettings, Note: "Look, memory, assistants", Page: guide, Parts: settling()},
@@ -127,6 +129,23 @@ func readymade() []Part {
 			"Open " + words.PlacePresets + " and pick a set. The question under its name says what it checks.",
 			"Under " + words.FitTitle + " put in the limits of your own system. A box you leave alone keeps an example value, and the window tells you when that matters.",
 			"Press the button at the bottom, then give the files to your system and compare what it does with " + words.PlaceResults + ".",
+		}},
+	}
+}
+
+func working() []Part {
+	return []Part{
+		{Title: "What a tool is", Says: []string{
+			"A job on files you already have, such as checking whether an archive is safe to unpack. A tool never changes the files you give it. One that writes adds new files, and the line at the bottom says where before you start it.",
+		}},
+		{Title: "Use one", Steps: []string{
+			"Open " + words.PlaceTools + " and pick one. The column beside it says what it shows you.",
+			"Choose the file or the folder, or paste its path. A box for several paths takes one on each line.",
+			"Press the button at the bottom. The answer takes the place of the form, and " + words.BackToForm + " leads back to it.",
+		}},
+		{Title: "While it works", Says: []string{
+			"A tool runs beside everything else, so you can create files meanwhile. One tool works at a time.",
+			"The answer stays until you start the same tool again or close the window. " + words.CopyAll + " takes the whole of it, with every path in full.",
 		}},
 	}
 }

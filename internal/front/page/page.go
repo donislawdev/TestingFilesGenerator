@@ -24,11 +24,15 @@ const (
 	Few
 	// Switch is on or off, and its value is "true" or "false".
 	Switch
+	// Path is a file or a folder of this computer, typed, pasted or chosen.
+	Path
+	// Paths is several of them, one on each line.
+	Paths
 )
 
 // Kinds is every kind there is, for the guard that asks each surface for a
 // control of each.
-func Kinds() []Kind { return []Kind{Text, Number, Choice, Few, Switch} }
+func Kinds() []Kind { return []Kind{Text, Number, Choice, Few, Switch, Path, Paths} }
 
 // Option is one value of a choice and the words for it.
 type Option struct{ Value, Label string }
@@ -55,6 +59,11 @@ type Field struct {
 	// Problem is what is wrong with the value, and Fixes put it right.
 	Problem string
 	Fixes   []Fix
+	// Files and Folders say which of the two a path can lead to, and so what there is to
+	// choose it with.
+	Files, Folders bool
+	// Long is a value that is long by nature, so its box takes the whole row.
+	Long bool
 	// Shapes says that another value of this field changes which fields there
 	// are, so a surface lays the form out again after it.
 	Shapes bool

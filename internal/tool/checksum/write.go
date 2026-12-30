@@ -41,9 +41,16 @@ func init() {
 	tool.Register(tool.Descriptor{
 		ID:       WriteID,
 		Effect:   tool.Writes,
+		Into:     "Adds one file to the folder you choose. Nothing else there changes.",
+		Title:    "Save checksums",
+		Action:   "Save the checksums",
 		Question: "How will I know later that none of these files changed?",
 		Detail: "Writes the checksum of every file in a folder into one file beside them, SHA256SUMS for sha256. " +
 			"Check it later with tfg tool checksum-check, or with sha256sum -c in that folder.",
+		Shows: []string{
+			"the file with the checksums, and how many files are in it",
+			"what was left out, such as links, and why",
+		},
 		Inputs: []tool.Input{{
 			Name: InputFolder, Kind: tool.Folder,
 			Detail: "The folder to list. Every file under it is read, and the checksum file is written into it.",
@@ -140,7 +147,9 @@ func runWrite(ctx context.Context, in tool.Request, progress tool.Progress) (too
 		}
 		return tool.Result{}, err
 	}
-	return writeResult(named, shown, algorithm, plan), nil
+	out := writeResult(named, shown, algorithm, plan)
+	out.Folder = named
+	return out, nil
 }
 
 // followed is a folder with the links on the way to it followed, or as it was

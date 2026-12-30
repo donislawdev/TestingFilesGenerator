@@ -77,6 +77,15 @@ var errClipboard = errors.New("the clipboard did not take the text")
 // asks in. chosen hears it on the window's thread, and hears nothing from a
 // person who changed their mind.
 func (d *desk) AskFolder(title, yes, from string, chosen func(string)) {
+	d.ask(chooser.Question{Kind: chooser.Folder, Title: title, In: from}, yes, chosen)
+}
+
+// AskFile is the same for a file that is there.
+func (d *desk) AskFile(title, yes, from string, chosen func(string)) {
+	d.ask(chooser.Question{Kind: chooser.File, Title: title, In: from}, yes, chosen)
+}
+
+func (d *desk) ask(q chooser.Question, yes string, chosen func(string)) {
 	if d.choosing {
 		return
 	}
@@ -90,21 +99,23 @@ func (d *desk) AskFolder(title, yes, from string, chosen func(string)) {
 	go func() {
 		// Beside the window: a path may name a share that is not there, and the
 		// system can take seconds to say so.
-		path := d.askedFolder(chooser.Question{Kind: chooser.Folder, Title: title, In: core.NearestFolder(from), Parent: d.parent()}, yes)
+		path := d.pathFrom(chooser.Question{Kind: q.Kind, Title: q.Title, In: core.NearestFolder(q.In), Parent: d.parent()}, yes)
 		d.o.Surface.Post(func() { answered(path) })
 	}()
 }
 
-func (d *desk) askedFolder(q chooser.Question, yes string) string {
+// pathFrom is what a person chose, or nothing.
+func (d *desk) pathFrom(q chooser.Question, yes string) string {
 	if got := askTheSystem(q); got.Outcome == chooser.Chosen {
 		return got.Path
 	}
 	// The system showed none, which is Linux without a portal, or macOS, where a panel
 	// is shown from the thread of the window alone and the library goes there by itself.
-	path, err := d.app.Dialog.OpenFile().CanChooseDirectories(true).CanChooseFiles(false).CanCreateDirectories(true).
+	folder := q.Kind == chooser.Folder
+	path, err := d.app.Dialog.OpenFile().CanChooseDirectories(folder).CanChooseFiles(!folder).CanCreateDirectories(folder).
 		SetTitle(q.Title).SetButtonText(yes).SetDirectory(q.In).PromptForSingleSelection()
 	if err != nil && !strings.Contains(err.Error(), changedTheirMind) {
-		d.tell(words.NoFolderChosen, words.ChooserFailed, err)
+		d.tell(words.NothingChosen, words.ChooserFailed, err)
 	}
 	return path
 }

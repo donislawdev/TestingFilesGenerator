@@ -2,7 +2,7 @@ package words
 
 import "fmt"
 
-// The button at the foot of the sidebar.
+// The button at the top of the sidebar.
 const (
 	Collapse    = "Collapse the sidebar"
 	TipCollapse = "Leaves only the pictures of the sidebar, so the rest of the window gets more room."

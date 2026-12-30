@@ -16,6 +16,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/screens"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/ownfile"
+	_ "github.com/donislawdev/TestingFilesGenerator/internal/tool/all" // and every tool in its own
 	"github.com/donislawdev/TestingFilesGenerator/internal/version"
 )
 

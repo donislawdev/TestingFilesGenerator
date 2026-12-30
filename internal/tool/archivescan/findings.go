@@ -3,6 +3,7 @@ package archivescan
 import (
 	"context"
 	"math"
+	"slices"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
@@ -39,40 +40,30 @@ const (
 // declared is every note, in the order a result says them: what the archive
 // is, then everything that makes it unsafe, then what is worth knowing and is
 // harmless on its own.
-var declared = []struct {
-	tool.Note
-	// harmless is a note that does not make an archive unsafe.
-	harmless bool
-}{
-	{tool.Note{ID: noteKind, Says: "Archive:"}, true},
-	{tool.Note{ID: noteEntries, Says: "Entries:"}, true},
-	{tool.Note{ID: notePacked, Says: "Size:"}, true},
-	{tool.Note{ID: noteUnpacked, Says: "Unpacked:"}, true},
-	{tool.Note{ID: noteUnpackedAll, Says: "Unpacked, with the archives inside it:"}, true},
-	{tool.Note{ID: noteLeaves, Says: "Entries that would be written outside the folder:"}, false},
-	{tool.Note{ID: noteLinks, Says: "Links, which a later entry can be written through:"}, false},
-	{tool.Note{ID: noteSpecial, Says: "Entries that are not plain files or folders:"}, false},
-	{tool.Note{ID: noteCollides, Says: "Entries that land on the same file as another on Windows or macOS:"}, false},
-	{tool.Note{ID: noteUnwritable, Says: "Names that Windows, macOS or Linux cannot write as they are:"}, false},
-	{tool.Note{ID: noteTwoNames, Says: "Entries named one way in the list of contents and another at the entry itself:"}, false},
-	{tool.Note{ID: noteOverlapping, Says: "Entries that share their bytes with another, which only an archive built to fill the disk does:"}, false},
-	{tool.Note{ID: noteBomb, Says: "Unpacks to far more than its own size, the way an archive built to fill the disk does:"}, false},
-	{tool.Note{ID: noteLonger, Says: "Entries holding more than the archive says they do:"}, false},
-	{tool.Note{ID: noteOverLimit, Says: "Unpacks to more than the limit given:"}, false},
-	{tool.Note{ID: noteDamaged, Says: "Damaged, so programs that unpack it may disagree on what it holds:"}, false},
-	{tool.Note{ID: noteUnchecked, Says: "Entries whose contents could not be checked:"}, false},
-	{tool.Note{ID: noteStopped, Says: "Reading stopped before the end:"}, false},
-	{tool.Note{ID: noteNested, Says: "Archives inside it, read as well:"}, true},
+var declared = []tool.Note{
+	{ID: noteKind, Says: "Archive:"},
+	{ID: noteEntries, Says: "Entries:"},
+	{ID: notePacked, Says: "Size:"},
+	{ID: noteUnpacked, Says: "Unpacked:"},
+	{ID: noteUnpackedAll, Says: "Unpacked, with the archives inside it:"},
+	{ID: noteLeaves, Says: "Entries that would be written outside the folder:", Finding: true},
+	{ID: noteLinks, Says: "Links, which a later entry can be written through:", Finding: true},
+	{ID: noteSpecial, Says: "Entries that are not plain files or folders:", Finding: true},
+	{ID: noteCollides, Says: "Entries that land on the same file as another on Windows or macOS:", Finding: true},
+	{ID: noteUnwritable, Says: "Names that Windows, macOS or Linux cannot write as they are:", Finding: true},
+	{ID: noteTwoNames, Says: "Entries named one way in the list of contents and another at the entry itself:", Finding: true},
+	{ID: noteOverlapping, Says: "Entries that share their bytes with another, which only an archive built to fill the disk does:", Finding: true},
+	{ID: noteBomb, Says: "Unpacks to far more than its own size, the way an archive built to fill the disk does:", Finding: true},
+	{ID: noteLonger, Says: "Entries holding more than the archive says they do:", Finding: true},
+	{ID: noteOverLimit, Says: "Unpacks to more than the limit given:", Finding: true},
+	{ID: noteDamaged, Says: "Damaged, so programs that unpack it may disagree on what it holds:", Finding: true},
+	{ID: noteUnchecked, Says: "Entries whose contents could not be checked:", Finding: true},
+	{ID: noteStopped, Says: "Reading stopped before the end:", Finding: true},
+	{ID: noteNested, Says: "Archives inside it, read as well:"},
 }
 
 // declaredNotes is what the registry is told.
-func declaredNotes() []tool.Note {
-	out := make([]tool.Note, len(declared))
-	for i, d := range declared {
-		out[i] = d.Note
-	}
-	return out
-}
+func declaredNotes() []tool.Note { return slices.Clone(declared) }
 
 // found is one thing a scan found: the entry it is about, as data, and the
 // words for it when the entry alone does not say it.

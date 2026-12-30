@@ -89,6 +89,13 @@ func (w Wrong) Without(at string) Wrong {
 	return out
 }
 
+// OfBoxes is the same without what is wrong with no box. A tool is looked at only when it
+// starts, so once somebody has changed anything, nobody knows whether that is still so.
+func (w Wrong) OfBoxes() Wrong {
+	w.Loose = nil
+	return w
+}
+
 // boxesOf is the addresses of all the boxes of a form.
 func boxesOf(fields []page.Field) map[string]bool {
 	out := map[string]bool{}

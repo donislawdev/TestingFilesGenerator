@@ -22,8 +22,19 @@ var presets = []Shelf{
 	{"Data import", []Shelved{{"tabular-import", "formats/table"}}},
 }
 
-// Presets is the shelves of presets.
+// tools is every tool, by what a person has in front of them. A guard asks for the row of a
+// new one.
+var tools = []Shelf{
+	{"Checking files", []Shelved{
+		{"archive-scan", "scan"}, {"duplicates", "content-copy"}, {"checksum", "fingerprint"}, {"checksum-write", "document-save"}, {"checksum-check", "verified"},
+	}},
+	{"API testing", []Shelved{{"api-requests", "send"}, {"api-judge", "judged"}}},
+	{"Pictures", []Shelved{{"photo-fit", "photo-size"}}},
+}
+
+// Presets is the shelves of presets, and Tools the shelves of tools.
 func Presets() []Shelf { return slices.Clone(presets) }
+func Tools() []Shelf   { return slices.Clone(tools) }
 
 // IconIn is the mark of a thing on these shelves.
 func IconIn(shelves []Shelf, id string) string {

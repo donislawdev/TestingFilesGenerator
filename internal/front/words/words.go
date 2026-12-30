@@ -158,7 +158,7 @@ var letters = map[string]bool{
 }
 
 // spelled are names of their own, written as their owners write them.
-var spelled = map[string]string{"aspnet": "ASP.NET", "nginx": "nginx", "php": "PHP"}
+var spelled = map[string]string{"aspnet": "ASP.NET", "nginx": "nginx", "php": "PHP", "curl": "curl"}
 
 // Choice is a value of a list as a control shows it: a word starts with a
 // capital, an abbreviation is all capitals, and a token somebody may look up or
@@ -190,7 +190,7 @@ func FirstName(name string) string { return "like " + name }
 // Part is a part of the set in one line: 10 x PDF.
 func Part(count, format string) string { return count + " x " + format }
 
-// Each is the size of the files of a part, under its name.
+// Each is the size of the files of a part, under its name. One file has just its size.
 func Each(size string) string { return size + " each" }
 
 // FromTo is a range of sizes under the name of a part.
@@ -217,9 +217,11 @@ const (
 	WillGetNot       = "The files show here when every setting is right."
 	AllAccepted      = "All should be accepted"
 	AllRejected      = "All should be rejected"
+	OneAccepted      = "It should be accepted"
+	OneRejected      = "It should be rejected"
 	Decides          = "Your rules decide"
 	ExpectedTitle    = "Expected result"
-	ExpectedAccepted = "Your system should accept every one of these files, because none of them is damaged or marked as one to reject. The answer for each file is saved beside the files too, in a list called the manifest, and your test can read it from there."
+	ExpectedAccepted = "Nothing here is damaged or marked as one to reject, so your system should accept it all. The answer for each file is saved beside the files too, in a list called the manifest, and your test can read it from there."
 	ExpectedOther    = "The answer for each file is saved beside the files, in a list called the manifest, and your test can read it from there. In Results you see it for every file, with the reason."
 
 	Preview     = "Show details"
@@ -258,8 +260,8 @@ const (
 
 	BrowserDidNotOpen = "The browser did not open"
 	FolderDidNotOpen  = "The folder did not open"
-	NoFolderChosen    = "No folder was chosen"
-	ChooserFailed     = "The window for choosing a folder did not open, or did not say which folder it was. Try again."
+	NothingChosen     = "Nothing was chosen"
+	ChooserFailed     = "The window where you choose a file or a folder did not open, or did not say what you chose. Try again, or paste the path."
 )
 
 // DidNotOpen says which folder it was and what to look at.

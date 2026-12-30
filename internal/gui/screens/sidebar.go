@@ -5,7 +5,6 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/kept"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
-	"github.com/donislawdev/TestingFilesGenerator/internal/gui/icon"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 )
@@ -19,10 +18,11 @@ type sidebar struct {
 // newSidebar has a mark for every screen. A new screen is a new mark here, and a key of its
 // own in App.Keys.
 func newSidebar(a *App) *sidebar {
-	return &sidebar{a, kit.Rail{Logo: kit.Logo(icon.PNG), Here: func() string { return a.at }, Busy: a.work.busy,
+	return &sidebar{a, kit.Rail{Here: func() string { return a.at }, Busy: a.busy,
 		Upper: []kit.Place{
 			{Icon: iconMake, Name: words.PlaceCreate, Tip: words.TipCreate, Keys: keyToCreate, Go: a.goTo(words.PlaceCreate)},
 			{Icon: "grid", Name: words.PlacePresets, Tip: words.TipPresets, Keys: keyToPresets, Go: a.presets.open},
+			{Icon: "build", Name: words.PlaceTools, Tip: words.TipTools, Keys: keyToTools, Go: a.tools.open},
 			{Icon: "history", Name: words.PlaceResults, Tip: words.TipResults, Keys: keyToResults, Go: a.goTo(words.PlaceResults)},
 		},
 		Lower: []kit.Place{
@@ -32,6 +32,17 @@ func newSidebar(a *App) *sidebar {
 			{Icon: "github", Name: words.PlaceGitHub, Tip: text.DetailGitHub(), Away: true, Go: func() { a.sys.Open(text.RepositoryURL) }},
 		},
 	}}
+}
+
+// busy is how far the work of a place is.
+func (a *App) busy(place string) float64 {
+	switch place {
+	case words.PlaceResults:
+		return a.work.share()
+	case words.PlaceTools:
+		return a.tools.work.share()
+	}
+	return 0
 }
 
 // marks is the sidebar as it is now.

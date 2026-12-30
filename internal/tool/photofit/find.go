@@ -56,9 +56,6 @@ type find struct {
 	tell tool.Progress
 
 	jobs []job
-	// first is the folder of the first thing given, to show when nothing was
-	// made.
-	first string
 	// left out, by why.
 	twice, madeBefore    []string
 	hidden, links, cloud int
@@ -90,9 +87,6 @@ func (f *find) all(ctx context.Context, named []string) error {
 		return err
 	}
 	f.twice = twice
-	if len(places) > 0 {
-		f.first = folderOf(places[0])
-	}
 	for _, p := range places {
 		if !p.Info.IsDir() {
 			f.jobs = append(f.jobs, job{path: p.Named, size: p.Info.Size()})
@@ -104,14 +98,6 @@ func (f *find) all(ctx context.Context, named []string) error {
 	}
 	f.name()
 	return nil
-}
-
-// folderOf is the folder somebody named, or the one the file they named is in.
-func folderOf(p tool.Place) string {
-	if p.Info.IsDir() {
-		return p.Named
-	}
-	return filepath.Dir(p.Named)
 }
 
 // through takes in the photos of a folder.

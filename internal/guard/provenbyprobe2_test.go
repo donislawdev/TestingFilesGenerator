@@ -314,7 +314,7 @@ var probedPart2 = map[string]string{
 
 	"TestAPartPutBackIsStillMade": "asks first that the two parts would share an id. Red on 2026-12-29 with the part put back under the id it had.",
 
-	"TestAnEmptyNumberOfFilesIsOneAndSaysSo": "asks first that a new part has another number of files, or an empty box would change nothing.",
+	"TestAnEmptyNumberOfFilesIsOneAndSaysSo": "asks first that ten files are called ten, or an empty box would change nothing.",
 
 	"TestAWholeFileHoldsWhatItsNameSays": "its own canaries - a PDF called .png and a TAR.GZ called .tar, which must not pass for files that hold what their name says.",
 
@@ -583,4 +583,48 @@ var probedPart2 = map[string]string{
 	"TestAManifestNamesTheRecipeOfItsCommand": "red when the recipe of the preset is named in both cases, and the usual name of the manifest has to save no file",
 
 	"TestASizeIsWrittenInTheUnitItReaches": "red when a size goes to the next unit at 1024 only: 1048525 bytes are 1024.0 KB",
+
+	"TestEveryToolIsOnTheShelfWithAllItsFields": "a setting no form has is asked for as well and has to be missed",
+
+	"TestAToolOfTheWindowAnswersAsTheCommandLineDoes": "two words that are left out of a text have to be named",
+
+	"TestTheTableOfAnAnswerLosesNothing": "the rows are looked for on the disk, and their number is the one of the files that were made",
+
+	"TestARefusalOfAToolStandsAtItsBox": "a refusal about another file may not stand at a box",
+
+	"TestAStoppedToolSaysSo": "the sentence of a finished tool is refused",
+
+	"TestAListOfPathsGrows": "the same path twice has to stay one, and a box for one file has to hold the last",
+
+	"TestAToolIsUsedInTheWindow": "the end of the list may not be on the screen before it is looked for on the clipboard",
+
+	"TestARowOfAnAnswerOpens": "the column beside the table has to be gone once it is closed",
+
+	"TestARefusedToolLeadsToTheBox": "the same box is right after another path",
+
+	"TestAToolWorksBesideTheRest": "a stopped tool may have no answer, and the same one that ends has to have one",
+
+	"TestEveryToolFitsTheWindow": "the canary of the look: a row too wide for its window and two controls in one place",
+
+	"TestTheUsualJobsTakeFewPresses": "a job with one press more has to be counted with it",
+
+	"TestAToolSaysWhereItsNewFilesAre": "a new file in another folder has to be noticed",
+
+	"TestAStoppedToolSaysWhereItsFilesAre": "the folder that is named has to hold a new file",
+
+	"TestACopiedPathLeadsThere": "the screen has to spell the space out that the clipboard keeps",
+
+	"TestAGroupOfRowsHasAnEdge": "a table without groups may not have one",
+
+	"TestARefusalTakesThePlaceOfAnAnswer": "the answer has to be on the screen before the refusal",
+
+	"TestAnAnswerWritesNothingTwice": "the button has to write what the key does not",
+
+	"TestARefusalGoesWithItsCause": "the refusal has to be there before another file is chosen",
+
+	"TestAToolKeepsToTheMemoryOfTheSettings": "the same photo is done with the memory it needs, and beside a run of files that is too little",
+
+	"TestAnAnswerGivenTwiceIsWhyTheCheckFails": "the same answers given once must not fail the check, and with the note about them no reason it is red",
+
+	"TestACopiedPathLeadsToTheSameFile": "the paths have to lead to three different files, and on Linux the one above a link is red when the two dots are taken out",
 }
