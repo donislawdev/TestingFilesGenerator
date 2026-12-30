@@ -41,6 +41,7 @@ const (
 	underMouse   = "Under the mouse"
 	withKeyboard = "With the keyboard"
 	someFile     = "document-1.pdf"
+	someName     = "PDF document"
 	copying      = "content-copy"
 )
 
@@ -152,10 +153,10 @@ func rowPieces() []piece {
 	aTile := func(title string, favorite bool) Tile {
 		return Tile{ID: title, Sheet: pdf, Title: title, Note: func() string { return "from 3.3 KB" }, Favorite: func() bool { return favorite }}
 	}
-	taken := aTile("PDF document", false)
+	taken := aTile(someName, false)
 	taken.Next = func() bool { return true }
 	tile := func(name string, favorite bool, s ui.GridItemState) shown {
-		t := aTile("PDF document", favorite)
+		t := aTile(someName, favorite)
 		return shown{name, Element{paint(size.tileWide, size.tile, func(r *ui.Renderer, b ui.Rect) { t.draw(r, b, s) })}}
 	}
 	// Every format, so that a new one is looked at beside the others.
@@ -231,7 +232,7 @@ func blockPieces() []piece {
 		{name: "Nothing to show", says: "Why a place is empty, and what to do.", wide: true, states: []shown{{"No files",
 			Element{Nothing("history", "No files yet", "The files you create show up here.", Button(Press{Word: "Choose a format", Rank: Main})).e.Height(ui.Px(300))}}}},
 		{name: "What a form is about", says: "Its picture, its name and what can be done with it.", wide: true, states: []shown{{"With buttons",
-			Subject(SheetOf(catalog.Of("pdf")).Picture(true), "PDF", Hint("PDF document"), Button(Press{Word: "Change format"}), PictureButton("delete", Press{Word: "Remove", Tip: "Remove"}))},
+			Subject(SheetOf(catalog.Of("pdf")).Picture(true), "PDF", Hint(someName), Button(Press{Word: "Change format"}), PictureButton("delete", Press{Word: "Remove", Tip: "Remove"}))},
 			{"No file", Subject(Spot("formats/upload"), "Upload validation", Hint(tooLong+" "+tooLong))}}},
 	}
 }

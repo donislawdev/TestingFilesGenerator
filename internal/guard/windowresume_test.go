@@ -225,8 +225,8 @@ func TestALongSetLeavesRoomForTheRest(t *testing.T) {
 		now, err := kept.Read(ownfile.At(path))
 		return err == nil && len(r.told) == 0 && now.Whole == 50+turn && (now.Set == set || now.Set == kept.TooLong)
 	}
-	any := func(piece string, times uint16) bool { return fits(strings.Repeat(piece+"\x01", int(times)/8)) }
-	if err := quick.Check(any, &quick.Config{MaxCount: 30}); err != nil {
+	anyFits := func(piece string, times uint16) bool { return fits(strings.Repeat(piece+"\x01", int(times)/8)) }
+	if err := quick.Check(anyFits, &quick.Config{MaxCount: 30}); err != nil {
 		t.Error(err)
 	}
 	away := 0

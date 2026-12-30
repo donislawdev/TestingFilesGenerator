@@ -272,7 +272,7 @@ func TestASaveBelongsToTheSetThatWasSaved(t *testing.T) {
 	told := w.heard(words.SetSaved(""))
 	w.desk.answer()
 	w.waits("word that the old set was saved", func() bool { return w.heard(words.SetSaved("")) > told })
-	if name := offered(); name == "old.yaml" {
+	if offered() == "old.yaml" {
 		t.Error("the new set is offered the file of the old one")
 	}
 }
