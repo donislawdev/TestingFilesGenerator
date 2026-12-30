@@ -3,6 +3,7 @@
 package saved
 
 import (
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -33,14 +34,32 @@ const about = `# A set of test files, made with Testing Files Generator.
 // there. Any other is a path of this computer, which nobody else has. inside says whether the
 // file holds it.
 //
+// where is the file it went into, which has an ending even when the name was typed without one.
+//
 // It waits for the disk, so it runs beside a screen.
-func Keep(path string, doc recipe.Document) (inside bool, err error) {
+func Keep(path string, doc recipe.Document) (where string, inside bool, err error) {
 	doc.OutDir, inside = under(filepath.Dir(path), doc.OutDir)
 	src, err := recipe.Compose(doc)
 	if err != nil {
-		return false, err
+		return path, false, err
 	}
-	return inside, core.ReplaceFile(path, append([]byte(about), src...))
+	where = named(path)
+	return where, inside, core.ReplaceFile(where, append([]byte(about), src...))
+}
+
+// named is a name with its ending. Not every system adds it, and a chooser that shows saved
+// sets does not show a file without one. A file that is there already is written over only
+// under the name somebody agreed to.
+func named(path string) string {
+	if filepath.Ext(path) != "" || taken(path) || taken(path+Ending) {
+		return path
+	}
+	return path + Ending
+}
+
+func taken(path string) bool {
+	_, err := os.Lstat(path)
+	return err == nil
 }
 
 // under is a folder as somebody in another one would write it, or nothing when it does not
@@ -75,6 +94,10 @@ func Text(doc recipe.Document) (string, error) {
 type Opened struct {
 	Readymade *state.Readymade
 	Set       *state.Set
+	// Elsewhere is a folder on another computer that the file names for its files. It is not
+	// among the settings: looking into it calls that computer, and somebody who only opened a
+	// file has not asked for that.
+	Elsewhere string
 }
 
 // Open reads such a file, or any other recipe, into the boxes of a screen. A folder that is
@@ -87,23 +110,48 @@ func Open(path string) (Opened, error) {
 	if err != nil {
 		return Opened{}, err
 	}
-	return opened(src, filepath.Base(path), func(folder string) string { return filepath.Join(filepath.Dir(path), folder) })
+	home, elsewhere := filepath.Dir(path), ""
+	out, err := opened(src, filepath.Base(path), func(folder string) string {
+		switch {
+		case !filepath.IsAbs(folder):
+			return filepath.Join(home, folder)
+		case away(folder, home):
+			elsewhere = folder
+			return ""
+		}
+		return folder
+	})
+	out.Elsewhere = elsewhere
+	return out, err
+}
+
+// away says that a folder stands on another computer than the one the file is read from. Windows
+// calls such a computer as soon as somebody asks whether the folder is there. Whatever else is no
+// disk with a letter counts as well.
+func away(folder, home string) bool {
+	disk := filepath.VolumeName(filepath.Clean(folder))
+	return len(disk) > len("C:") && !strings.EqualFold(disk, filepath.VolumeName(filepath.Clean(home)))
 }
 
 // OpenText is the same for a set this program keeps as text. Such text stands in no folder,
-// so one that is written from somewhere is none.
+// so one that is written from somewhere is none. Any other is the one the person chose.
 func OpenText(src string) (Opened, error) {
-	return opened([]byte(src), "The set", func(string) string { return "" })
+	return opened([]byte(src), "The set", func(folder string) string {
+		if !filepath.IsAbs(folder) {
+			return ""
+		}
+		return folder
+	})
 }
 
 // opened reads a recipe into the boxes of a screen. name is what its mistakes are told
-// under, and whole makes a whole path of a folder that is written from somewhere.
+// under, and whole is the folder for the files, of the one that is written there.
 func opened(src []byte, name string, whole func(folder string) string) (Opened, error) {
 	doc, err := preset.OpenRecipe(src, name)
 	if err != nil {
 		return Opened{}, err
 	}
-	if doc.OutDir != "" && !filepath.IsAbs(doc.OutDir) {
+	if doc.OutDir != "" {
 		doc.OutDir = whole(doc.OutDir)
 	}
 	out := Opened{}

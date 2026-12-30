@@ -109,7 +109,7 @@ func partOf(t recipe.TargetDraft) *Part {
 	for i, c := range t.Contains {
 		p.values[insideKey(i+1, recipe.KeyFormat)] = c.Format
 		p.values[insideKey(i+1, recipe.KeyCount)] = c.Count
-		p.values[insideKey(i+1, recipe.KeySize)] = c.Size
+		p.values[insideKey(i+1, recipe.KeySize)] = Written(c.Size)
 	}
 	if len(t.Damage) > 0 {
 		p.values[core.KeyDamage] = t.Damage[0].Type
@@ -119,12 +119,12 @@ func partOf(t recipe.TargetDraft) *Part {
 	}
 	switch least, most := ends(t.SizeRange); {
 	case t.SizeRange != "":
-		p.values[KeyWay], p.values[KeyLeast], p.values[KeyMost] = WayRange, least, most
+		p.values[KeyWay], p.values[KeyLeast], p.values[KeyMost] = WayRange, Written(least), Written(most)
 	case t.Boundary != "":
-		p.values[KeyWay], p.values[recipe.KeyBoundary] = WayLimit, t.Boundary
+		p.values[KeyWay], p.values[recipe.KeyBoundary] = WayLimit, Written(t.Boundary)
 	default:
 		// The smallest size there is depends on the settings above.
-		p.put(recipe.KeySize, t.Size)
+		p.put(recipe.KeySize, Written(t.Size))
 	}
 	call(p, t.Name)
 	return p
@@ -221,20 +221,21 @@ func linesOf(doc recipe.Document) []line {
 	return out
 }
 
+// linesOfTarget is the same for one target. Its sizes are written the way a box writes them.
 func linesOfTarget(t recipe.TargetDraft) []line {
-	all := map[string]string{recipe.KeyID: t.ID, recipe.KeyFormat: t.Format, recipe.KeySize: t.Size, recipe.KeyBoundary: t.Boundary,
+	all := map[string]string{recipe.KeyID: t.ID, recipe.KeyFormat: t.Format, recipe.KeySize: Written(t.Size), recipe.KeyBoundary: Written(t.Boundary),
 		recipe.KeyName: t.Name, recipe.KeyGroup: t.Group, recipe.KeyPurpose: t.Purpose, recipe.KeySendAs: t.SendAs,
 		recipe.KeyExpected: t.Expected, recipe.KeyExpectedReason: t.ExpectedReason}
 	if t.Count != countUnsaid {
 		all[recipe.KeyCount] = t.Count
 	}
 	if least, most := ends(t.SizeRange); t.SizeRange != "" {
-		all[recipe.KeySizeRange] = least + "-" + most
+		all[recipe.KeySizeRange] = Written(least) + "-" + Written(most)
 	}
 	for i, c := range t.Contains {
 		all[insideKey(i+1, recipe.KeyFormat)] = c.Format
 		all[insideKey(i+1, recipe.KeyCount)] = c.Count
-		all[insideKey(i+1, recipe.KeySize)] = c.Size
+		all[insideKey(i+1, recipe.KeySize)] = Written(c.Size)
 	}
 	if t.Contains != nil && len(t.Contains) == 0 {
 		all[core.KeyContains] = "[]"

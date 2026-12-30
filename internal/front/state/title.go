@@ -24,9 +24,20 @@ var countUnsaid = strconv.Itoa(recipe.DefaultCount)
 func (s *Set) Title(at int) string {
 	p := s.Parts[at]
 	if hasName(p) {
-		return core.Shown(p.ID)
+		return nameOf(p)
 	}
 	return filesOf(p)
+}
+
+// mostOfName is how much of the name of a part is on the screen. A recipe may give it one of
+// any length, and the window draws every letter it is handed.
+const mostOfName = 60
+
+func nameOf(p *Part) string {
+	if name := []rune(core.Shown(p.ID)); len(name) > mostOfName {
+		return string(name[:mostOfName]) + "..."
+	}
+	return core.Shown(p.ID)
 }
 
 // hasName says that the id of a part is not the one it gets here, from its format.

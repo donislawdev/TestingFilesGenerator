@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strconv"
 	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
@@ -116,13 +117,18 @@ func (s Settled) everyRefusal(ctx context.Context, first error) error {
 	soon, cancel := context.WithTimeout(ctx, lookPatience)
 	defer cancel()
 	var out []error
-	for err := first; err != nil && soon.Err() == nil; {
+	for err, reached := first, -1; err != nil && soon.Err() == nil; {
 		at := placeOf(err)
+		if at >= 0 && at <= reached {
+			// It is about what stands in for a part that was looked at already.
+			break
+		}
 		out = append(out, s.ofAllFiles(soon, at, err))
 		if at < 0 {
 			// It is about no part, so nothing says where to go on.
 			break
 		}
+		reached = at
 		_, err = engine.PlanContext(soon, s.from(at+1), s.Options)
 	}
 	for i, one := range out {
@@ -145,11 +151,12 @@ func (s Settled) ofAllFiles(ctx context.Context, part int, was error) error {
 }
 
 // from is the shortened targets with nothing to refuse before the part at a place. Each of
-// those is one small text file, so the places of the others stay what they were.
+// those is one small text file, so the places of the others stay what they were. It has a
+// name of its own, because the id of a part need not be a name a file can have.
 func (s Settled) from(at int, whole ...int) []engine.Target {
 	out := s.shortened(whole)
 	for i := range out[:at] {
-		out[i] = engine.Target{ID: out[i].ID, Format: rowFormat, Sizes: []int64{plainEnough}}
+		out[i] = engine.Target{ID: out[i].ID, Format: rowFormat, Sizes: []int64{plainEnough}, NameTmpl: "stands-in-for-part-" + strconv.Itoa(i+1) + ".txt"}
 	}
 	return out
 }

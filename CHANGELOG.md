@@ -51,7 +51,7 @@ because it turns other people's test suites red.
   open in the window too. Opening one replaces the set on the screen, and Undo
   brings back the one you had. A recipe the window cannot show is never opened
   in part: it says which line it has no place for.
-- **Start where you left off.** Turn this on in Settings, and the window opens
+- **Start with your last set.** Turn this on in Settings, and the window opens
   with the set you had when you closed it. It is off until you do, because the
   set is written to a file on your computer with everything you typed into it.
 - **Start a new set.** One button, or Ctrl+Shift+N, puts the set on the screen

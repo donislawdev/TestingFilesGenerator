@@ -26,7 +26,7 @@ const (
 // ---- the set the window starts with
 
 const (
-	StartWithLast     = "Start where I left off"
+	StartWithLast     = "Start with my last set"
 	StartWithLastHelp = "When the window opens, it shows the set you had when you closed it. The set is kept in the file below with everything you typed into it, passwords of test files too. Turn this off and it is deleted from there."
 
 	LastSet         = "This is the set you had last time"
@@ -58,7 +58,7 @@ const (
 func PresetWith(n int64) string { return OnePreset + ", " + Files(n) }
 
 // BuiltOn and OneByOne say where the set on the screen is from, beside the way back.
-func BuiltOn(preset string) string { return "Your set starts with the preset " + preset }
+func BuiltOn(preset string) string { return "The preset " + preset + " is in your set" }
 func OneByOne(preset string) string {
 	return "The files of " + preset + " are in your set one by one"
 }
@@ -68,7 +68,7 @@ func OneByOne(preset string) string {
 const (
 	NotOpenedBody = "What is on the screen stays as it was."
 	// NotShownBody is for a recipe that is right and has more in it than the window can show.
-	NotShownBody     = NotOpenedBody + " To make these files, run tfg generate with this file in a terminal."
+	NotShownBody     = "Nothing is wrong with the file. To make its files, run tfg generate with it in a terminal. " + NotOpenedBody
 	NotOpenedAnother = "Choose another file"
 	NotOpenedClose   = "Close"
 	// NotTheSame is a file that comes back as another set, and nobody knows why.
@@ -77,6 +77,21 @@ const (
 
 // NotOpened is a file that is no set the window can show.
 func NotOpened(name string) string { return name + " cannot be opened" }
+
+// NotShown is one the command line takes, with more in it than the window has boxes for.
+func NotShown(name string) string { return "This window cannot show all of " + name }
+
+// GoesTo says that the files go somewhere else than before, because the set names a folder.
+func GoesTo(folder string) string {
+	return "It names a folder, so your files go to " + folder + " now."
+}
+
+// NotCalled is a folder on another computer that a file names, and folder is where the files go
+// in place of it.
+func NotCalled(other, folder string) string {
+	return "It names the folder " + other + " on another computer. The window did not look there, and your files go to " + folder +
+		". To use that folder, choose it with " + Change + "."
+}
 
 // Opened says which file the set on the screen is from, beside the way back.
 func Opened(name string) string { return "Opened " + name }

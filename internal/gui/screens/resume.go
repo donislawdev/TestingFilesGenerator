@@ -41,8 +41,10 @@ func (r *resume) begin() {
 
 func (r *resume) read() {
 	set, on, now := r.app.keep.Now().Set, r.app.on, time.Now().Unix()
-	r.app.keep.Change(func(k *kept.Kept) { k.Opening = now })
+	marked := r.app.keep.Before(func(k *kept.Kept) { k.Opening = now })
 	jobs.Beside(on.Post, func() {
+		// A set that ends the program would do it at every start, had it not been noted first.
+		<-marked
 		got, err := saved.OpenText(set)
 		on.Post(func() { r.opened(got, err) })
 	})

@@ -60,6 +60,8 @@ type edit struct {
 	do func(*Kept)
 	// saved hears that the file has it, on the thread of the surface.
 	saved func()
+	// tried is closed once the file has it or was not to be written.
+	tried chan struct{}
 	// note is a note of the program itself. Nobody misses it, so when the disk refuses it,
 	// it is let go of without a word.
 	note bool
@@ -102,6 +104,16 @@ func (k *Keeper) Promise(do func(*Kept), saved func()) {
 	k.write()
 }
 
+// Before is Change for something the file has to say before what comes next is begun. That is
+// begun beside the window, and waits until the file has it or cannot be written.
+func (k *Keeper) Before(do func(*Kept)) (tried <-chan struct{}) {
+	do(&k.now)
+	e := edit{do: do, tried: make(chan struct{})}
+	k.waiting = append(k.waiting, e)
+	k.write()
+	return e.tried
+}
+
 // Worked counts a day on which the program did what somebody asked of it. ask hears when it
 // is time to ask for support, with the number of such days. That is once in the life of the
 // file, and only after the file says that it happened: a program that stops at this very
@@ -132,9 +144,20 @@ func (k *Keeper) write() {
 	k.waiting, k.writing = nil, w
 	jobs.Beside(k.post, func() {
 		defer close(w.over)
-		w.err = change(k.file, w.work)
+		w.err = put(k.file, w.work)
 		k.post(func() { k.wrote(w) })
 	})
+}
+
+// put makes changes in the file, and lets go of whoever waits for that.
+func put(file ownfile.File, work []edit) error {
+	err := change(file, work)
+	for _, e := range work {
+		if e.tried != nil {
+			close(e.tried)
+		}
+	}
+	return err
 }
 
 // wrote hears the end of a write on the thread of the surface.
@@ -190,7 +213,7 @@ func (k *Keeper) Finish() {
 	jobs.Beside(k.post, func() {
 		defer close(last)
 		if left := k.unwritten(); len(left) > 0 {
-			_ = change(k.file, left)
+			_ = put(k.file, left)
 		}
 	})
 	select {

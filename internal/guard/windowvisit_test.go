@@ -28,8 +28,11 @@ type desk struct {
 	folder, file          string
 	asked                 []screens.Wanted
 	busy, closed          bool
-	app                   *screens.App
-	look                  kept.Look
+	// slow keeps the answer of a person until answer gives it.
+	slow   bool
+	answer func()
+	app    *screens.App
+	look   kept.Look
 }
 
 func (d *desk) Open(url string)                 { d.opened = append(d.opened, url) }
@@ -55,7 +58,10 @@ func (d *desk) AskFor(w screens.Wanted, chosen func(string)) {
 	if w.As == screens.AFolder {
 		path = d.folder
 	}
-	if path != "" {
+	switch {
+	case d.slow:
+		d.answer = func() { chosen(path) }
+	case path != "":
 		chosen(path)
 	}
 }

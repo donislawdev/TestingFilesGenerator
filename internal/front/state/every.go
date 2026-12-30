@@ -3,6 +3,7 @@ package state
 import (
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
@@ -16,7 +17,8 @@ const (
 	// everyPrefix begins the address of a box that stands for the same box of many
 	// parts, such as every.size for targets[1].size and targets[2].size.
 	everyPrefix = "every."
-	// EveryParts is which parts those are, by their ids with a space between them.
+	// EveryParts is which parts those are, by their places in the set with a space between
+	// them. An id may hold a space itself.
 	EveryParts = everyPrefix + "parts"
 	// CardEvery is the card those boxes stand on.
 	CardEvery = "every"
@@ -92,10 +94,10 @@ func (e *Every) put(at, value string) {
 }
 
 // choose leaves out every part but these. Without any there would be nothing to change.
-func (e *Every) choose(ids []string) {
+func (e *Every) choose(places []string) {
 	off := map[*Part]bool{}
-	for _, p := range e.set.Parts {
-		if !slices.Contains(ids, p.ID) {
+	for i, p := range e.set.Parts {
+		if !slices.Contains(places, strconv.Itoa(i)) {
 			off[p] = true
 		}
 	}
@@ -168,12 +170,16 @@ func (e *Every) Form(wrong Wrong) []page.Card {
 func (e *Every) which() page.Field {
 	out := page.Field{At: EveryParts, Name: words.EveryWhich, Help: words.EveryWhichHelp, Kind: page.Several, Long: true, Shapes: true}
 	var on []string
-	for _, p := range e.set.Parts {
+	for i, p := range e.set.Parts {
 		// The second part of PDF files is PDF-2, as its files are called pdf-2.
 		label := catalog.Of(p.Format).Upper() + strings.ToUpper(strings.TrimPrefix(p.ID, p.Format))
-		out.Options = append(out.Options, page.Option{Value: p.ID, Label: label})
+		if hasName(p) {
+			label = nameOf(p)
+		}
+		place := strconv.Itoa(i)
+		out.Options = append(out.Options, page.Option{Value: place, Label: label})
 		if !e.off[p] {
-			on = append(on, p.ID)
+			on = append(on, place)
 		}
 	}
 	out.Value = strings.Join(on, " ")

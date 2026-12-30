@@ -22,7 +22,7 @@ type sets struct {
 	folder string
 	// writing is how many of them are on their way to the disk.
 	writing int
-	// unsaved is why the last one did not get there, until somebody was told.
+	// unsaved is why one of them did not get there, until somebody was told.
 	unsaved error
 	// chosen counts the files somebody chose to open. The one chosen last is shown,
 	// whichever is read first.
@@ -45,55 +45,67 @@ func (p *parts) begins() kit.Element {
 
 // ---- into a file
 
+// draft is the settings of a screen on their way into a file. Others may stand there by the
+// time the disk has them, and turn says which ones they are.
+type draft struct {
+	of   *making
+	doc  recipe.Document
+	turn int
+}
+
 // save asks for a file and puts the settings into it. What is wrong with them is told
 // before that: a set that makes no files could not be opened again.
 func (s *sets) save(m *making) {
 	if !m.here() || m.refused() {
 		return
 	}
-	doc, settle := m.of.Document(), m.outlook.settling()
+	d, settle := draft{of: m, doc: m.of.Document(), turn: m.turn}, m.outlook.settling()
 	if m.outlook.current {
-		s.ask(m, doc)
+		s.ask(d)
 		return
 	}
 	// The rules of a preset take a moment, and nobody has heard yet what they say.
 	jobs.Beside(s.app.on.Post, func() {
 		_, err := settle()
-		s.app.on.Post(func() { s.judged(m, doc, err) })
+		s.app.on.Post(func() { s.judged(d, err) })
 	})
 }
 
 // judged hears what the rules say.
-func (s *sets) judged(m *making, doc recipe.Document, refused error) {
+func (s *sets) judged(d draft, refused error) {
 	if s.unsaved = refused; !s.unheard() {
-		s.ask(m, doc)
+		s.ask(d)
 	}
 }
 
 // ask lets the person say where the file goes, and writes it beside the window.
-func (s *sets) ask(m *making, doc recipe.Document) {
-	name := saved.Name(doc)
-	if m.file != "" {
-		name = filepath.Base(m.file)
+func (s *sets) ask(d draft) {
+	name := saved.Name(d.doc)
+	if d.of.file != "" {
+		name = filepath.Base(d.of.file)
 	}
-	s.app.sys.AskFor(Wanted{As: ANewSet, Title: words.SaveSet, Yes: words.SaveIt, From: s.from(), Name: name}, func(path string) { s.write(m, path, doc) })
+	s.app.sys.AskFor(Wanted{As: ANewSet, Title: words.SaveSet, Yes: words.SaveIt, From: s.from(), Name: name}, func(path string) { s.write(d, path) })
 }
 
-func (s *sets) write(m *making, path string, doc recipe.Document) {
+func (s *sets) write(d draft, path string) {
 	s.writing++
 	s.app.exit.busy()
 	jobs.Beside(s.app.on.Post, func() {
-		inside, err := saved.Keep(path, doc)
-		s.app.on.Post(func() { s.wrote(m, path, inside, err) })
+		where, inside, err := saved.Keep(path, d.doc)
+		s.app.on.Post(func() { s.wrote(d, where, inside, err) })
 	})
 }
 
 // wrote hears that a file is there, or why not. A window that was asked to close meanwhile
 // goes now, and tells by itself of a set that was not saved.
-func (s *sets) wrote(m *making, path string, inside bool, err error) {
+func (s *sets) wrote(d draft, path string, inside bool, err error) {
 	s.writing--
-	if s.unsaved = err; err == nil {
-		m.file, s.folder = path, filepath.Dir(path)
+	if err != nil {
+		s.unsaved = err
+	} else {
+		if s.folder = filepath.Dir(path); d.turn == d.of.turn {
+			d.of.file = path
+		}
 		says := ""
 		if !inside {
 			says = words.SavedNoFolder
@@ -148,8 +160,17 @@ func (s *sets) opened(turn int, path string, got saved.Opened, err error) {
 		s.closed(name, err)
 	case got.Readymade != nil:
 		s.app.presets.take(got.Readymade, words.Opened(name), path)
+		s.app.presets.goesNot(got.Elsewhere)
 	default:
 		s.app.create.take(got.Set, words.Opened(name), path)
+		s.app.create.goesNot(got.Elsewhere)
+	}
+}
+
+// goesNot tells of a folder on another computer that the file named, if it did.
+func (m *making) goesNot(folder string) {
+	if folder != "" {
+		m.adds(words.NotCalled(shortPath(folder), shortPath(m.folder())))
 	}
 }
 
@@ -179,14 +200,14 @@ func reasons(err error) []string {
 // closed says that a file was not opened. A question that waits for its answer stays, and
 // the first reason is told beside it.
 func (s *sets) closed(name string, err error) {
-	why, body := reasons(err), words.NotOpenedBody
+	why, title, body := reasons(err), words.NotOpened(name), words.NotOpenedBody
 	if unshown := (*state.NotShownError)(nil); errors.As(err, &unshown) {
-		body = words.NotShownBody
+		title, body = words.NotShown(name), words.NotShownBody
 	}
 	if s.app.on.Asked() {
-		s.app.on.Tell(kit.Bad, words.NotOpened(name), why[0])
+		s.app.on.Tell(kit.Bad, title, why[0])
 		return
 	}
-	s.app.on.Ask(kit.Ask{Title: words.NotOpened(name), Body: body, About: []kit.Element{kit.Bullets(why)},
+	s.app.on.Ask(kit.Ask{Title: title, Body: body, About: []kit.Element{kit.Bullets(why)},
 		Yes: words.NotOpenedAnother, No: words.NotOpenedClose, Do: s.open})
 }

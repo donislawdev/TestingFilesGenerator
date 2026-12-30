@@ -50,6 +50,12 @@ func (l *lately) was(what *change) {
 	l.slot.Fill()
 }
 
+// adds says one thing more about the last change.
+func (l *lately) adds(body string) {
+	l.last.body = body
+	l.slot.Fill()
+}
+
 // typed hears that a setting got another value.
 func (l *lately) typed() {
 	if l.last != nil && (!l.last.whole || l.last.back == nil) {

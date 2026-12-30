@@ -228,7 +228,7 @@ func FuzzTheFolderOfASavedSet(f *testing.F) {
 		}
 		doc := recipe.Document{OutDir: out, Targets: []recipe.TargetDraft{{ID: "txt", Format: "txt", Count: "1", Size: "10"}}}
 		path := filepath.Join(home, "set.yaml")
-		inside, err := saved.Keep(path, doc)
+		_, inside, err := saved.Keep(path, doc)
 		if err != nil {
 			return // Refused by name, and nothing was written.
 		}
@@ -245,4 +245,57 @@ func FuzzTheFolderOfASavedSet(f *testing.F) {
 			t.Fatalf("%q is outside the folder of the file, and was written into it", out)
 		}
 	})
+}
+
+// TestASaveBelongsToTheSetThatWasSaved puts the set away before the one that is being saved has
+// its file. The next save must not offer the file of the old set for the new one.
+func TestASaveBelongsToTheSetThatWasSaved(t *testing.T) {
+	home := t.TempDir()
+	w := newVisit(t, home, size{1360, 860, 1})
+	w.picks(catalog.Of("txt"))
+	w.sees(words.CreateMany(1), true)
+	offered := func() string {
+		w.hits(words.KeySave)
+		return w.desk.asked[len(w.desk.asked)-1].Name
+	}
+	w.saves(filepath.Join(home, "mine.yaml"))
+	// The canary: a set that stays is offered its own file.
+	w.desk.slow = true
+	if name := offered(); name != "mine.yaml" {
+		t.Fatalf("the set was saved to mine.yaml, and is offered %q", name)
+	}
+	w.desk.file = filepath.Join(home, "old.yaml")
+	w.hits(words.KeySave)
+	w.hits(words.KeyNew)
+	w.picks(catalog.Of("pdf"))
+	w.sees(words.CreateMany(1), true)
+	told := w.heard(words.SetSaved(""))
+	w.desk.answer()
+	w.waits("word that the old set was saved", func() bool { return w.heard(words.SetSaved("")) > told })
+	if name := offered(); name == "old.yaml" {
+		t.Error("the new set is offered the file of the old one")
+	}
+}
+
+// TestASavedSetHasAnEnding saves under names as somebody types them. One without an ending gets
+// it, or a chooser of saved sets would not show the file, and no file is written over that
+// nobody was asked about.
+func TestASavedSetHasAnEnding(t *testing.T) {
+	doc := recipe.Document{Targets: []recipe.TargetDraft{{ID: "txt", Format: "txt", Count: "1", Size: "10"}}}
+	home := t.TempDir()
+	writeOrFail(t, filepath.Join(home, "there.yaml"), []byte("mine"))
+	writeOrFail(t, filepath.Join(home, "plain"), []byte("old"))
+	for typed, want := range map[string]string{"my set": "my set.yaml", "a.yaml": "a.yaml", "a.yml": "a.yml", "notes.txt": "notes.txt", "there": "there", "plain": "plain"} {
+		where, _, err := saved.Keep(filepath.Join(home, typed), doc)
+		if err != nil || where != filepath.Join(home, want) {
+			t.Errorf("%q was saved as %q, %v", typed, where, err)
+			continue
+		}
+		if _, err := saved.Open(where); err != nil {
+			t.Errorf("%q does not open: %v", where, err)
+		}
+	}
+	if kept, err := os.ReadFile(filepath.Join(home, "there.yaml")); err != nil || string(kept) != "mine" {
+		t.Errorf("a file nobody named holds %q now, %v", kept, err)
+	}
 }

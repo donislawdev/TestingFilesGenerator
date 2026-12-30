@@ -3,6 +3,7 @@ package guard
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -10,7 +11,9 @@ import (
 
 	ui "github.com/wailsapp/wails/v3/pkg/fluidui"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/saved"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
@@ -24,7 +27,9 @@ func (w *visit) opens(path string) {
 	w.desk.file = path
 	w.hits(words.KeyOpen)
 	name := filepath.Base(path)
-	w.waits("word about "+name, func() bool { return w.Sees(words.Opened(name)) || w.Sees(words.NotOpened(name)) })
+	w.waits("word about "+name, func() bool {
+		return w.Sees(words.Opened(name)) || w.Sees(words.NotOpened(name)) || w.Sees(words.NotShown(name))
+	})
 }
 
 // aRecipeIn is a file with a recipe in it.
@@ -63,6 +68,9 @@ func TestASavedSetIsOpenedAndTakenBack(t *testing.T) {
 		t.Error("a picture that was added later is still in the set")
 	}
 	w.boxHolds("opening the file", howMany, "7")
+	if w.Sees(words.GoesTo(core.Shown(home))) {
+		t.Error("the files go where they went before, and the window speaks of another folder")
+	}
 	w.does(w.Type(howMany, "8"))
 	w.does(w.Press(words.Undo))
 	w.has("Undo", "7 x TXT, 1 MB each", "9 x PDF, 1 MB each", "1 x PNG, 1 MB")
@@ -85,7 +93,11 @@ func TestASetIsOpenedFromTheFirstScreen(t *testing.T) {
 	w.desk.file = path
 	w.does(w.Press(words.OpenSet))
 	w.sees(words.Opened("mine.yaml"), true)
-	w.has("opening the file", "letters, 2 x TXT, 1kb each")
+	w.has("opening the file", "letters, 2 x TXT, 1 KB each")
+	w.boxHolds("opening the file", howLarge, "1 KB")
+	if out := words.GoesTo(core.Shown(filepath.Join(filepath.Dir(path), "out"))); !w.Sees(out) {
+		t.Errorf("the files go to another folder than before, and the window does not say %q: %v", out, w.names())
+	}
 	if w.Sees(words.Undo) {
 		t.Error("there was no set before, and the window offers to bring it back")
 	}
@@ -144,7 +156,7 @@ func TestAFileThatIsNoSetChangesNothing(t *testing.T) {
 		w.desk.file = path
 		w.hits(words.KeyOpen)
 		w.sees(words.NotOpenedBody, true)
-		if !w.Sees(words.NotOpened(filepath.Base(path))) {
+		if base := filepath.Base(path); !w.Sees(words.NotOpened(base)) && !w.Sees(words.NotShown(base)) {
 			t.Errorf("%s: the question does not name it: %v", name, w.names())
 		}
 		if lines := len(w.names()); lines > 12 {
@@ -325,4 +337,51 @@ func countOfPreset(t *testing.T, id string) int64 {
 		t.Fatal(err)
 	}
 	return n
+}
+
+// TestAFileCallsNoOtherComputer opens files that name a folder on another computer. Windows calls
+// that computer as soon as a program asks whether the folder is there, and may send it the name of
+// the person, so opening a file must not be enough. The computers here are of a name nobody has.
+func TestAFileCallsNoOtherComputer(t *testing.T) {
+	recipeFor := func(folder string) []byte {
+		return []byte("version: 1" + "\n" + "output: {dir: '" + folder + "'}" + "\n" + aSetOfTwo[len("version: 1"+"\n"):])
+	}
+	home, plain := t.TempDir(), t.TempDir()
+	w := newVisit(t, home, size{1360, 860, 1})
+	// The canary: a folder of this computer is taken.
+	w.opens(aRecipeIn(t, "here.yaml", recipeFor(plain)))
+	w.sees(words.GoesTo(core.Shown(plain)), true)
+
+	for i, far := range []string{`\\tfg.invalid\share\out`, `//tfg.invalid/share/out`, `\\?\UNC\tfg.invalid\share\out`, `\\.\pipe\tfg`} {
+		path := aRecipeIn(t, "far-"+itoa(i)+".yaml", recipeFor(far))
+		got, err := saved.Open(path)
+		if err != nil {
+			t.Fatalf("%s: %v", far, err)
+		}
+		folder := got.Set.Value(recipe.KeyOutputDir)
+		if runtime.GOOS != "windows" {
+			// Elsewhere such a name is a folder of this computer like any other.
+			if got.Elsewhere != "" || folder == "" {
+				t.Errorf("%s is a folder here, and the set has %q and %q", far, folder, got.Elsewhere)
+			}
+			continue
+		}
+		if folder != "" || got.Elsewhere != far {
+			t.Fatalf("%s is on another computer, and the set has the folder %q and %q beside it", far, folder, got.Elsewhere)
+		}
+		w.opens(path)
+		w.sees(words.NotCalled(core.Shown(far), core.Shown(plain)), true)
+	}
+
+	// Somebody who opens a file of a share has called that computer already.
+	if runtime.GOOS == "windows" {
+		if _, err := os.Stat(`\\localhost\C$`); err != nil {
+			t.Skipf("this computer has no share to open a file from: %v", err)
+		}
+		share := `\\localhost\` + strings.Replace(filepath.ToSlash(aRecipeIn(t, "shared.yaml", []byte("version: 1\noutput: {dir: ./out}\n"+aSetOfTwo[len("version: 1"+"\n"):]))), ":", "$", 1)
+		got, err := saved.Open(filepath.FromSlash(share))
+		if err != nil || got.Elsewhere != "" || got.Set.Value(recipe.KeyOutputDir) != filepath.Join(filepath.Dir(filepath.FromSlash(share)), "out") {
+			t.Errorf("a file on a share names the folder beside it, and the set has %+v, %v", got, err)
+		}
+	}
 }

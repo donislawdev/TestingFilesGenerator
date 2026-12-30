@@ -135,9 +135,12 @@ func (a *App) limited() {
 
 // into sends the files of every screen to the folder a person chose on one of them.
 func (a *App) into(folder string) {
+	left := a.resume.of
 	for _, m := range a.makers() {
 		m.put(recipe.KeyOutputDir, folder)
 	}
+	// All of them have it, so it does not say which one the person left off with.
+	a.resume.of = left
 	a.keep.Change(func(k *kept.Kept) { k.Into(folder) })
 }
 

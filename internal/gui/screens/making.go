@@ -22,8 +22,10 @@ type making struct {
 	// listing says that the files stand in place of the form, each with all there is to
 	// know about it.
 	listing bool
-	// file is where these settings were saved last, or read from.
+	// file is where these settings were saved last, or read from, and turn counts the
+	// settings that took the place of others.
 	file string
+	turn int
 	// sound are the settings as they last made sense.
 	sound *recipe.Document
 	*lately
@@ -53,6 +55,12 @@ func (m *making) start()   { m.bar.start() }
 func (m *making) preview() { m.outlook.toggle() }
 func (m *making) copy()    { m.bar.copy() }
 func (m *making) save()    { m.app.sets.save(m) }
+
+// stands hears that other settings are on the screen now, and which file they are from.
+func (m *making) stands(file string) {
+	m.file = file
+	m.turn++
+}
 
 // here says that the person looks at the form, so a press means what is on it.
 func (m *making) here() bool { return m.app.at == m.on.name() && m.on.ready() }

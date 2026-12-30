@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/damage"
@@ -13,6 +14,7 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/page"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
+	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
 
@@ -305,4 +307,57 @@ func sizeIn(text string) int64 {
 		return -1
 	}
 	return n
+}
+
+// TestTheIdOfAPartMayBeAnything opens a recipe whose ids are no names a file can have. Each has
+// a name for its files, so the recipe is a right one. What is wrong with one part is told of that
+// part alone, and once, and every part can be left out of a change and taken in again.
+func TestTheIdOfAPartMayBeAnything(t *testing.T) {
+	ids := []string{"docs/invoices", "my invoices", "a: {b}", strings.Repeat("long", 100), "last one"}
+	src := "version: 1\ntargets:\n"
+	for i, id := range ids {
+		src += "  - {id: '" + id + "', format: pdf, size: 9 KB, name: 'n" + itoa(i) + "_{index:04}.pdf'}\n"
+	}
+	doc, err := preset.OpenRecipe([]byte(src), "ids.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	set, err := state.OpenSet(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	set.Put(recipe.KeyOutputDir, t.TempDir())
+	if _, wrong := looked(t, set); wrong.Any() {
+		t.Fatalf("the recipe is a right one, and the window says: %s", everythingWrong(set, wrong))
+	}
+	last := len(ids) - 1
+	set.Put(core.TargetAddress(last+1, recipe.KeySize), "1")
+	began := time.Now()
+	_, wrong := looked(t, set)
+	if !slices.Equal(wrong.Parts, []int{last}) || len(wrong.Loose) > 0 {
+		t.Errorf("the last part is too small, and wrong are %v: %s", wrong.Parts, everythingWrong(set, wrong))
+	}
+	if took := time.Since(began); took > 900*time.Millisecond {
+		t.Errorf("one wrong part was looked at for %v", took)
+	}
+
+	every := state.EveryPart(set)
+	which := func() page.Field { return fieldAt(every.Form(state.Wrong{}), state.EveryParts) }
+	all := strings.Fields(which().Value)
+	if len(all) != len(ids) || len(which().Options) != len(ids) {
+		t.Fatalf("the form is about %q, of %+v", which().Value, which().Options)
+	}
+	for i, id := range ids {
+		if said := which().Options[i].Label; !strings.HasPrefix(id, strings.TrimSuffix(said, "...")) || len(said) > 100 {
+			t.Errorf("the part %q is called %q", id, said)
+		}
+		set.Put(state.EveryParts, strings.Join(slices.Delete(slices.Clone(all), i, i+1), " "))
+		set.Put(inEvery(recipe.KeyCount), itoa(i+3))
+		for j := range ids {
+			if changed := set.Value(core.TargetAddress(j+1, recipe.KeyCount)) == itoa(i+3); changed == (i == j) {
+				t.Errorf("%q was left out, and %q was changed: %v", id, ids[j], changed)
+			}
+		}
+		set.Put(state.EveryParts, strings.Join(all, " "))
+	}
 }

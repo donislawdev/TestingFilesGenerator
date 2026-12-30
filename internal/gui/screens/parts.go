@@ -61,6 +61,10 @@ func (p *parts) choose(back func(), pick func(id string)) {
 }
 
 func (p *parts) first(id string) {
+	if !p.c.empty() {
+		// Somebody who adds to the set has taken it for the one they want.
+		p.c.was(nil)
+	}
 	p.arranged(p.c.set.Add(id))
 	p.c.begin()
 }
@@ -141,7 +145,7 @@ func (p *parts) left(at int) {
 	c := p.c
 	switch {
 	case c.empty():
-		c.file = ""
+		c.stands("")
 		c.changed()
 		p.choose(nil, p.first)
 	case len(c.set.Parts) == 0, at == basePart && c.set.Base != nil:

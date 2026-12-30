@@ -711,4 +711,18 @@ var probedPart2 = map[string]string{
 	"TestTurningItOffDeletesTheSet": "with a window that puts its set back without asking the file it is red",
 
 	"TestANewSetPutsTheOldOneAway": "with the way back taken away when the last format goes it is red",
+
+	"TestAPipeIsNoSet": "with a pipe read like a file it never ends, and beside it a file is opened",
+
+	"TestAnotherFolderLosesNoLastSet": "with the folder counted as work on every screen the set is gone, and after a look at a preset the preset comes back in place of it: red both ways",
+
+	"TestTheLastSetWaitsForItsMark": "with the set read before the file says so it is on the screen while the file is held: red",
+
+	"TestASaveBelongsToTheSetThatWasSaved": "with the file given to whatever set is there by then the new set is offered old.yaml: red",
+
+	"TestASavedSetHasAnEnding": "with no ending added a set called my set is saved under a name no chooser of sets shows: red",
+
+	"TestAFileCallsNoOtherComputer": "with a folder on another computer taken like any other the set holds it: red on Windows",
+
+	"TestTheIdOfAPartMayBeAnything": "with the stand-ins named after the parts the first part is said to be wrong, and with ids for places my invoices is two parts: red both ways",
 }

@@ -241,7 +241,7 @@ func (s *settings) remembered() kit.Element {
 		parts = append(parts, kit.Notice(kit.Careful, words.SettingsUnread, words.SettingsUnreadBody(core.Shown(path), unreadSaid(unread))))
 	}
 	if path != "" {
-		parts = append(parts, kit.Path(core.Shown(path), core.Shown(path)))
+		parts = append(parts, kit.Path(words.KeptIn(core.Shown(path)), core.Shown(path)))
 	}
 	return kit.Column(kit.GapM, append(parts, kit.Row(0, kit.Button(kit.Press{Word: words.ForgetAll, Icon: "delete", Do: func() {
 		s.app.on.Ask(kit.Ask{Title: words.ForgetAsk, Body: words.ForgetBody, Yes: words.ForgetYes, No: words.ForgetNo, Deletes: true, Do: s.forget})

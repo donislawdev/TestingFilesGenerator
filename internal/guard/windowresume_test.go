@@ -307,3 +307,56 @@ func TestANewSetPutsTheOldOneAway(t *testing.T) {
 		t.Errorf("a new part is called %q", s.Title(0))
 	}
 }
+
+// TestAnotherFolderLosesNoLastSet chooses another folder as the last thing before the window is
+// closed. The folder is one for every screen, and the set is still the one that comes back.
+func TestAnotherFolderLosesNoLastSet(t *testing.T) {
+	for name, before := range map[string]func(w *visit){
+		"no preset was opened":   func(*visit) {},
+		"a preset was looked at": func(w *visit) { w.opensPreset("upload-validation"); w.does(w.Press(words.PlaceCreate)) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			file, there := newFile(t), t.TempDir()
+			w := visitWith(t, t.TempDir(), file, size{1360, 860, 1})
+			w.leftOff()
+			w.picks(catalog.Of("txt"))
+			w.does(w.Type(howMany, "3"))
+			w.sees(words.CreateMany(3), true)
+			before(w)
+			w.desk.folder = there
+			w.does(w.Press("folder"))
+			w.app.Finish(nil)
+
+			now := keptIn(t, file)
+			// The canary: the folder did change.
+			if now.Folder != there {
+				t.Fatalf("%s was chosen, and the file holds %q", there, now.Folder)
+			}
+			if !strings.Contains(now.Set, "txt") {
+				t.Fatalf("another folder was chosen last, and the set that is kept is %q", now.Set)
+			}
+			w = visitWith(t, t.TempDir(), file, size{1360, 860, 1})
+			w.sees(words.LastSet, true)
+			w.has("the start", "3 x TXT, 1 MB each")
+			w.sees(filepath.Base(there), true)
+		})
+	}
+}
+
+// TestTheLastSetWaitsForItsMark lets another program hold the file. A set that ends the program
+// is asked about at the next start only when the file says that it was being opened, so nothing
+// of it is read before that.
+func TestTheLastSetWaitsForItsMark(t *testing.T) {
+	file := holdsSet(t, aSetOfTwo, 0)
+	letGo := keepsWaiting(t, file)
+	w := visitWith(t, t.TempDir(), file, size{1360, 860, 1})
+	for range 20 {
+		time.Sleep(20 * time.Millisecond)
+		w.does(w.Settle())
+	}
+	if w.Sees(words.LastSet) {
+		t.Error("the set is on the screen, and the file does not say yet that it is being opened")
+	}
+	letGo()
+	w.sees(words.LastSet, true)
+}

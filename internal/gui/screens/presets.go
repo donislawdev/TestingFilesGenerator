@@ -93,7 +93,7 @@ func iconOfPreset(id string) string { return catalog.IconIn(catalog.Presets(), i
 func (p *presets) choose(id string) {
 	left := p.app.resume.of
 	p.set.Choose(id)
-	p.file = ""
+	p.stands("")
 	p.was(nil)
 	p.fresh()
 	p.app.resume.looked(left)
@@ -114,11 +114,12 @@ func (p *presets) take(saved *state.Readymade, says, file string) {
 	p.open()
 	was, from := *p.set, p.file
 	p.set.Take(filled(saved, p.folder()))
-	p.file = file
-	told := &change{tone: kit.Fine, title: says, whole: true}
+	p.stands(file)
+	told := &change{tone: kit.Fine, title: says, body: goesTo(&was, p.set), whole: true}
 	if chosen {
 		told.back = func() {
-			*p.set, p.file = was, from
+			*p.set = was
+			p.stands(from)
 			p.fresh()
 		}
 	}

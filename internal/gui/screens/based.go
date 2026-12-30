@@ -3,6 +3,7 @@ package screens
 import (
 	"reflect"
 
+	"github.com/donislawdev/TestingFilesGenerator/internal/core"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/jobs"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
@@ -15,11 +16,12 @@ import (
 func (c *create) take(set *state.Set, says, file string) {
 	was, at, from := *c.set, c.part, c.file
 	*c.set = *filled(set, c.folder())
-	c.file = file
-	told := &change{tone: kit.Fine, title: says, whole: true}
+	c.stands(file)
+	told := &change{tone: kit.Fine, title: says, body: goesTo(&was, c.set), whole: true}
 	if len(was.Parts) > 0 || was.Base != nil {
 		told.back = func() {
-			*c.set, c.file = was, from
+			*c.set = was
+			c.stands(from)
 			c.parts.left(at)
 		}
 	}
@@ -33,6 +35,27 @@ func (c *create) take(set *state.Set, says, file string) {
 	if c.app.at != words.PlaceCreate {
 		c.app.Go(words.PlaceCreate)
 	}
+}
+
+// goesTo says where the files go from now on, when that is another folder than before.
+func goesTo(before, now interface{ Value(at string) string }) string {
+	folder := now.Value(recipe.KeyOutputDir)
+	if folder == before.Value(recipe.KeyOutputDir) {
+		return ""
+	}
+	return words.GoesTo(shortPath(folder))
+}
+
+// mostOfPath is how much of a path stands in a sentence. A file may name one that fills the
+// screen.
+const mostOfPath = 120
+
+func shortPath(path string) string {
+	said := []rune(core.Shown(path))
+	if len(said) <= mostOfPath {
+		return string(said)
+	}
+	return string(said[:mostOfPath/2]) + "..." + string(said[len(said)-mostOfPath/2:])
 }
 
 // filled is settings that were read from somewhere, with a folder for the files when they

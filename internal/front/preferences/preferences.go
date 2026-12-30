@@ -56,7 +56,11 @@ func Sizes(look kept.Look, offered []int, beyond bool, letters []int, system int
 // the screen as well.
 func Remembered(resume bool) page.Card {
 	again := page.Field{At: KeyResume, Name: words.StartWithLast, Help: words.StartWithLastHelp, Kind: page.Switch, Value: onOff(resume)}
-	return page.Card{ID: CardRemembered, Title: text.SectionRemembered(), Says: words.RememberedBody, Groups: []page.Group{{Fields: []page.Field{again}}}}
+	says := words.RememberedBody
+	if resume {
+		says = words.RememberedSet
+	}
+	return page.Card{ID: CardRemembered, Title: text.SectionRemembered(), Says: says, Groups: []page.Group{{Fields: []page.Field{again}}}}
 }
 
 // The ways to say how much memory a run may take.
