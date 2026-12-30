@@ -105,9 +105,10 @@ func (b *toolBar) problem(d tool.Descriptor, last *toolrun.Answer) kit.Element {
 		what = words.NeedsChange(text.SettingLabel(at))
 		under = kit.Row(kit.GapS, b.button(kit.Press{Word: words.ShowIt, Rank: kit.Inline, Tip: words.TipShowIt, Do: b.t.lead}))
 	}
-	// What no box stands for may be right by the next try, such as a disk that was full.
+	// What the disk said no to may be right by the next try, such as a file that is there
+	// again. What is wrong with a box itself is not.
 	parts := append([]kit.Element{kit.Bad.Picture(), kit.Told(what, under)}, b.made(last)...)
-	return kit.Bar(append(parts, b.act(d).Off(b.t.wrong.First() != ""))...)
+	return kit.Bar(append(parts, b.act(d).Off(len(d.CheckEach(b.t.box.Request())) > 0))...)
 }
 
 // ---- while a tool runs

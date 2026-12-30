@@ -1,6 +1,10 @@
 package guard
 
 import (
+	"bytes"
+	"errors"
+	"image"
+	"image/jpeg"
 	"os"
 	"path/filepath"
 	"slices"
@@ -15,12 +19,14 @@ import (
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/text"
 	"github.com/donislawdev/TestingFilesGenerator/internal/tool"
+	"github.com/donislawdev/TestingFilesGenerator/internal/tool/photofit"
 )
 
 const (
 	formOfTool  = "scroll-tool"
 	notesOfTool = "scroll-answer-notes"
 	aDoubleTap  = 700 * time.Millisecond
+	keyOfMake   = "Ctrl+Enter"
 )
 
 // opensTool goes to one of them the way a person does.
@@ -198,15 +204,38 @@ func TestARefusedToolLeadsToTheBox(t *testing.T) {
 // TestAToolKeepsToTheMemoryOfTheSettings shrinks a photo with less memory allowed than the
 // photo needs, and with the usual amount. Beside a run of files a tool takes half.
 func TestAToolKeepsToTheMemoryOfTheSettings(t *testing.T) {
-	photo := filepath.Join(photosIn(t), "IMG_1.jpg")
-	for limit, refused := range map[string]bool{"100kb": true, "4gb": false} {
-		file, _ := everythingKept(t, map[string]string{"memory": quoted(limit)})
+	var large bytes.Buffer
+	if err := jpeg.Encode(&large, image.NewGray(image.Rect(0, 0, 4000, 3000)), nil); err != nil {
+		t.Fatal(err)
+	}
+	boxes := map[string]string{"photos": aFileOf(t, large.String()), "limit": "1 MB"}
+	box := filled("photo-fit", boxes)
+	asked := box.Request()
+	asked.Memory = core.MemoryOf(1)
+	var tooLarge *photofit.TooManyPixelsError
+	if _, err := box.Tool().Start(t.Context(), asked, nil); !errors.As(err, &tooLarge) {
+		t.Fatalf("a photo fits in one byte: %v", err)
+	}
+	enough := core.MemoryOf(tooLarge.Need).String()
+	for _, one := range []struct {
+		limit           string
+		beside, refused bool
+	}{{"100kb", false, true}, {enough, false, false}, {enough, true, true}} {
+		file, _ := everythingKept(t, map[string]string{"memory": quoted(one.limit)})
 		w := visitWith(t, t.TempDir(), file, settingsWindow)
+		if one.beside {
+			w.makesForLong(1, 0)
+		}
 		d := w.opensTool("photo-fit")
-		w.fills(d, map[string]string{"photos": photo, "limit": "9 KB"})
+		w.fills(d, boxes)
 		w.does(w.Press("make"))
-		w.sees(words.ShowIt, refused)
-		w.sees(words.BackToForm, !refused)
+		w.sees(words.ShowIt, one.refused)
+		w.sees(words.BackToForm, !one.refused)
+		if one.beside {
+			w.does(w.Press(words.PlaceCreate))
+			w.hits("Escape")
+			w.idle()
+		}
 	}
 	four, err := core.ParseMemory("4gb")
 	if err != nil {
@@ -216,10 +245,16 @@ func TestAToolKeepsToTheMemoryOfTheSettings(t *testing.T) {
 	if alone.Room() != 4<<30 || beside.Room() != 2<<30 || (tool.Request{Memory: core.MemoryOff(), Shared: true}).Room() != 0 {
 		t.Errorf("four gigabytes come to %d alone and to %d beside a run of files", alone.Room(), beside.Room())
 	}
+	for _, least := range []int64{1, 2, 3} {
+		if room := (tool.Request{Memory: core.MemoryOf(least), Shared: true}).Room(); room != 1 {
+			t.Errorf("%d bytes come to %d beside a run of files, and nought would be no limit", least, room)
+		}
+	}
 }
 
 // TestARefusalGoesWithItsCause starts a tool on a file it cannot use. Once another is
-// chosen, nothing says any more that it cannot start.
+// chosen, nothing says any more that it cannot start. The same file can be tried again as
+// well, because it may have been put right where it lies.
 func TestARefusalGoesWithItsCause(t *testing.T) {
 	in := t.TempDir()
 	good := jobsOfTools["photo-fit"].put(t, in)["photos"]
@@ -237,24 +272,40 @@ func TestARefusalGoesWithItsCause(t *testing.T) {
 	w.does(w.Type(box, good))
 	w.sees(words.ShowIt, false)
 	w.sees(words.ToolReady, true)
+
+	w.does(w.Type(box, bad))
+	time.Sleep(aDoubleTap)
+	w.does(w.Press("make"))
+	w.sees(words.ShowIt, true)
+	writeOrFail(t, bad, mustRead(t, filepath.Join(good, "IMG_1.jpg")))
+	time.Sleep(aDoubleTap)
+	w.answers()
+	// What is wrong with a box itself is no better the second time.
+	w.does(w.Press(words.BackToForm))
+	w.does(w.Type(kit.ControlOf("limit"), "many"))
+	w.hits(keyOfMake)
+	w.sees(words.ShowIt, true)
+	if act, err := w.Find("make"); err != nil || !act.Off {
+		t.Errorf("a tool with a wrong setting can be started: %+v (%v)", act, err)
+	}
 }
 
-// aLongFile is one that takes a tool a while, and takes no room on a disk that leaves out
-// what was never written.
-func aLongFile(t *testing.T) string {
+// aLongList is a list of checksums that is checked for as long as a test wants: it names one
+// large file thousands of times, and letGo makes that file empty.
+func aLongList(t *testing.T) (list string, letGo func()) {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "long")
-	f, err := os.Create(path)
-	if err == nil {
-		err = f.Truncate(400 << 20)
+	in := t.TempDir()
+	large := filepath.Join(in, "large")
+	resize := func(bytes int64) {
+		t.Helper()
+		if err := os.Truncate(large, bytes); err != nil {
+			t.Fatal(err)
+		}
 	}
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := f.Close(); err != nil {
-		t.Fatal(err)
-	}
-	return path
+	writeOrFail(t, large, nil)
+	resize(64 << 20)
+	writeOrFail(t, filepath.Join(in, "SHA256SUMS"), []byte(strings.Repeat(abcSHA256+"  large\n", 8000)))
+	return filepath.Join(in, "SHA256SUMS"), func() { resize(0) }
 }
 
 // TestAToolWorksBesideTheRest starts a long one. Another cannot start meanwhile, closing the
@@ -262,8 +313,9 @@ func aLongFile(t *testing.T) string {
 // key they stop things with, or in a message when they went elsewhere.
 func TestAToolWorksBesideTheRest(t *testing.T) {
 	w := newVisit(t, t.TempDir(), size{1360, 860, 1})
-	d := w.opensTool("checksum")
-	w.does(w.Type(kit.ControlOf("file"), aLongFile(t)))
+	d := w.opensTool("checksum-check")
+	list, letGo := aLongList(t)
+	w.does(w.Type(kit.ControlOf("checksum_file"), list))
 	w.does(w.Press("make"))
 	w.sees(words.Stop, true)
 	if act, err := w.Find("make"); err != nil || !act.Off || !w.desk.busy {
@@ -282,6 +334,10 @@ func TestAToolWorksBesideTheRest(t *testing.T) {
 	w.does(w.Press("make"))
 	w.sees(words.Stop, true)
 	w.does(w.Press(words.PlaceCreate))
+	if !w.desk.busy {
+		t.Fatal("the tool has ended before anybody went elsewhere")
+	}
+	letGo()
 	w.idle()
 	if w.heard(d.Title) == 0 {
 		t.Errorf("nobody hears that the tool has ended: %q", w.Heard())

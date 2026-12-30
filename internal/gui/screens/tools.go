@@ -219,7 +219,8 @@ func (t *tools) start() {
 	// Under an answer there is no button that starts the tool, and the key for it would
 	// write the same files a second time.
 	written := t.shows && t.answer() != nil && d.Effect == tool.Writes
-	if t.bar.twice() || t.work.Now() != nil || written || t.refused(asked) {
+	// A window that is closing starts nothing, and would let go of the answer for it.
+	if t.app.exit.closing || t.bar.twice() || t.work.Now() != nil || written || t.refused(asked) {
 		return
 	}
 	asked.Memory, asked.Shared = t.app.keep.Now().MemoryLimit(), t.app.work.Now() != nil

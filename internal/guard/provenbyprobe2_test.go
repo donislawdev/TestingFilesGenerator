@@ -314,7 +314,7 @@ var probedPart2 = map[string]string{
 
 	"TestAPartPutBackIsStillMade": "asks first that the two parts would share an id. Red on 2026-12-29 with the part put back under the id it had.",
 
-	"TestAnEmptyNumberOfFilesIsOneAndSaysSo": "asks first that a new part has another number of files, or an empty box would change nothing.",
+	"TestAnEmptyNumberOfFilesIsOneAndSaysSo": "asks first that ten files are called ten, or an empty box would change nothing.",
 
 	"TestAWholeFileHoldsWhatItsNameSays": "its own canaries - a PDF called .png and a TAR.GZ called .tar, which must not pass for files that hold what their name says.",
 
@@ -622,5 +622,9 @@ var probedPart2 = map[string]string{
 
 	"TestARefusalGoesWithItsCause": "the refusal has to be there before another file is chosen",
 
-	"TestAToolKeepsToTheMemoryOfTheSettings": "the same photo is done where there is memory enough",
+	"TestAToolKeepsToTheMemoryOfTheSettings": "the same photo is done with the memory it needs, and beside a run of files that is too little",
+
+	"TestAnAnswerGivenTwiceIsWhyTheCheckFails": "the same answers given once must not fail the check, and with the note about them no reason it is red",
+
+	"TestACopiedPathLeadsToTheSameFile": "the paths have to lead to three different files, and on Linux the one above a link is red when the two dots are taken out",
 }

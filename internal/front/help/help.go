@@ -136,7 +136,7 @@ func readymade() []Part {
 func working() []Part {
 	return []Part{
 		{Title: "What a tool is", Says: []string{
-			"A job on files you already have, such as checking whether an archive is safe to unpack. A tool never changes the files you give it. One that writes adds new files beside them, and says so before it starts.",
+			"A job on files you already have, such as checking whether an archive is safe to unpack. A tool never changes the files you give it. One that writes adds new files, and the line at the bottom says where before you start it.",
 		}},
 		{Title: "Use one", Steps: []string{
 			"Open " + words.PlaceTools + " and pick one. The column beside it says what it shows you.",

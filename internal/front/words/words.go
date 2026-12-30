@@ -261,7 +261,7 @@ const (
 	BrowserDidNotOpen = "The browser did not open"
 	FolderDidNotOpen  = "The folder did not open"
 	NothingChosen     = "Nothing was chosen"
-	ChooserFailed     = "The window for choosing it did not open, or did not say what was chosen. Try again, or paste the path."
+	ChooserFailed     = "The window where you choose a file or a folder did not open, or did not say what you chose. Try again, or paste the path."
 )
 
 // DidNotOpen says which folder it was and what to look at.

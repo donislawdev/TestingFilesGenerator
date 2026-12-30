@@ -158,9 +158,19 @@ func ThisSystem() commandline.System {
 // The window reads a relative path from the folder it was started in, and a
 // terminal reads it from wherever the person is, so the same words would name
 // two places. Written whole, the line names the one the window would use.
+//
+// Two dots stay as they were written where the folder above a link is not the one the link
+// stands in. Windows takes them out itself before it looks.
 func Absolute(path string) string {
 	if path == "" {
 		return ""
+	}
+	if runtime.GOOS != "windows" && slices.Contains(strings.Split(path, "/"), "..") {
+		here, err := os.Getwd()
+		if err != nil || filepath.IsAbs(path) {
+			return path
+		}
+		return here + "/" + path
 	}
 	whole, err := filepath.Abs(path)
 	if err != nil {

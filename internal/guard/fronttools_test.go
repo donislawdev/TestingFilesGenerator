@@ -252,6 +252,43 @@ func TestAToolOfTheWindowAnswersAsTheCommandLineDoes(t *testing.T) {
 	}
 }
 
+// TestAnAnswerGivenTwiceIsWhyTheCheckFails checks results that name every file twice. No
+// other thing is wrong with them, so that has to stand with the reasons.
+func TestAnAnswerGivenTwiceIsWhyTheCheckFails(t *testing.T) {
+	boxes := jobsOfTools["api-judge"].put(t, t.TempDir())
+	writeOrFail(t, boxes["results"], []byte("tfg\t"+apiID(0)+"\t201\ntfg\t"+apiID(1)+"\t415\n"))
+	if a := answerOf(t, filled("api-judge", boxes)); a.Err != nil || a.Failed {
+		t.Fatalf("the same answers given once fail the check, so given twice they prove nothing: %v", a.Err)
+	}
+	writeOrFail(t, boxes["results"], bytes.Repeat(mustRead(t, boxes["results"]), 2))
+	a := answerOf(t, filled("api-judge", boxes))
+	if wrong := outOfOrder(a, true); !a.Failed || wrong != "" {
+		t.Errorf("two answers for every file: the check fails: %v, and %s", a.Failed, wrong)
+	}
+}
+
+// TestACopiedPathLeadsToTheSameFile writes paths the way a person may. The file behind the
+// path in the copied command has to be the one the window reads, also above a link.
+func TestACopiedPathLeadsToTheSameFile(t *testing.T) {
+	in := t.TempDir()
+	for _, name := range []string{"one.txt", "real/one.txt", "real/sub/one.txt"} {
+		writeInto(t, in, name, name)
+	}
+	plantLink(t, filepath.Join(in, "real", "sub"), filepath.Join(in, "link"))
+	t.Chdir(in)
+	read := map[string]bool{}
+	for _, path := range []string{"one.txt", "./real/one.txt", "real/../one.txt", "link/one.txt", "link/../one.txt", filepath.ToSlash(in) + "/link/../one.txt"} {
+		copied := command.Absolute(path)
+		if !filepath.IsAbs(copied) || string(mustRead(t, copied)) != string(mustRead(t, path)) {
+			t.Errorf("%q is copied as %q", path, copied)
+		}
+		read[string(mustRead(t, path))] = true
+	}
+	if len(read) != 3 {
+		t.Errorf("the paths lead to %v, and there are three files", read)
+	}
+}
+
 // outOfOrder is what is wrong with the reasons of an answer: one that is not all right says
 // them before anything else, and one that is has none. A tool that compares one thing with
 // another has its reason in that sentence.

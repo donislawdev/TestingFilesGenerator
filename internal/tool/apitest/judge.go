@@ -85,7 +85,7 @@ func init() {
 			{ID: noteJudgeSanitized, Says: "Accepted, though whether the name was cleaned up is not something a status shows:"},
 			{ID: noteUnknown, Says: "In the results, but not files of this manifest:"},
 			{ID: noteTwice, Says: "In the results more than once, so none of their answers is judged. Two runs kept in one file do this, " +
-				"and so does an answer of the server that names a file:"},
+				"and so does an answer of the server that names a file:", Finding: true},
 			{ID: noteUnreadable, Says: "Lines that start like a result and cannot be read:"},
 		},
 		Conclusions: []tool.Conclusion{

@@ -183,10 +183,11 @@ type Request struct {
 	Shared bool
 }
 
-// Room is how many bytes a run may hold at once. Nought is no limit.
+// Room is how many bytes a run may hold at once. Nought is no limit, so half of the
+// smallest limit there is stays that limit.
 func (in Request) Room() int64 {
 	room := in.Memory.On(core.MachineMemory).Run
-	if in.Shared {
+	if in.Shared && room > 1 {
 		return room / 2
 	}
 	return room

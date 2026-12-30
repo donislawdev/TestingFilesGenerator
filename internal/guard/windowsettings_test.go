@@ -371,6 +371,21 @@ func TestClosingWaitsForAPermission(t *testing.T) {
 	w.staysToSayIt()
 	w.app.AskToClose()
 	w.waits("closed window", func() bool { return w.desk.closed })
+
+	// Files somebody starts in that moment are asked about before the window goes.
+	w = inSettings(t, t.TempDir(), newFile(t), settingsWindow)
+	letGo = keepsWaiting(t, ownfile.At(w.app.Assistants.Path()))
+	w.does(w.Press(kit.ControlOf(preferences.KeyRead)))
+	w.app.AskToClose()
+	w.does(w.Press(words.PlaceCreate))
+	w.makesForLong(1, 0)
+	letGo()
+	w.sees(words.CloseAsk, true)
+	if w.desk.closed {
+		t.Error("the window closed over a run")
+	}
+	w.does(w.Press(words.CloseYes))
+	w.waits("closed window", func() bool { return w.desk.closed })
 }
 
 // TestStoppingARunIsNoAnswerAboutAPermission says yes to stopping the run while a
@@ -378,6 +393,9 @@ func TestClosingWaitsForAPermission(t *testing.T) {
 // so, and tools answer and files are made again as if nobody had closed it.
 func TestStoppingARunIsNoAnswerAboutAPermission(t *testing.T) {
 	w := inSettings(t, t.TempDir(), newFile(t), settingsWindow)
+	d := w.opensTool("checksum")
+	w.fills(d, map[string]string{"file": aFileOf(t, "abc")})
+	w.answers()
 	w.does(w.Press(words.PlaceCreate))
 	w.makesForLong(1, 0)
 	w.does(w.Press(words.PlaceSettings))
@@ -386,12 +404,15 @@ func TestStoppingARunIsNoAnswerAboutAPermission(t *testing.T) {
 	w.app.AskToClose()
 	w.sees(words.CloseAsk, true)
 	w.does(w.Press(words.CloseYes))
+	// A tool would not run any more, so what it answered before is not let go of for it.
+	w.opensTool(d.ID)
+	w.hits(keyOfMake)
+	w.sees(words.SeeAnswer, true)
 	w.inTheWayOfPermissions()
 	letGo()
 	w.staysToSayIt()
 
-	d := w.opensTool("checksum")
-	w.fills(d, map[string]string{"file": aFileOf(t, "abc")})
+	w.opensTool(d.ID)
 	w.answers()
 	w.sees(abcSHA256, true)
 	w.does(w.Press(words.PlaceCreate))
