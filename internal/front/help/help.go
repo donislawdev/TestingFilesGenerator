@@ -119,6 +119,7 @@ func creating() []Part {
 		{Title: "Keep a set for later", Names: []Meaning{
 			{words.SaveSet, "Writes the settings on the screen to a file. The files you made are not in it, and it makes the same ones again. The command line reads it as a recipe, so your build can use it too."},
 			{words.OpenSet, "Puts a saved set in place of the one on the screen, and " + words.Undo + " brings yours back. It opens recipes you wrote yourself as well. Comments in them are not kept when you save over them."},
+			{words.StartWithLast, "Turn this on in " + words.PlaceSettings + ", and the window opens with the set you had when you closed it."},
 		}},
 		{Title: words.Favorites, Says: []string{"Press the star on a format to add it to " + words.Favorites + ". They stay there after you close the window."}},
 	}

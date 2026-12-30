@@ -133,6 +133,8 @@ func (o *outlook) settling() func() (state.Settled, error) {
 func (o *outlook) took(set state.Settled, refused error) {
 	if o.current, o.refused = true, refused; refused == nil {
 		o.settled, o.sum = set, state.SumOf(set.Targets)
+		doc := o.m.of.Document()
+		o.m.sound = &doc
 	}
 }
 

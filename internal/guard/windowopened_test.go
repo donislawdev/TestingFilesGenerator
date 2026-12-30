@@ -110,7 +110,7 @@ func TestASavedPresetOpensAmongPresets(t *testing.T) {
 	w.does(w.Press(words.PlaceCreate))
 	w.opens(path)
 	w.sees(titleOf("size-boundaries"), true)
-	w.boxHolds("opening the file", limitOfIt, "40kb")
+	w.boxHolds("opening the file", limitOfIt, "40 KB")
 	w.sees(words.CreateMany(3), true)
 	w.opensPreset("upload-validation")
 	w.boxHolds("another preset was opened from a file", limitOfIt, "3 MB")
@@ -162,7 +162,7 @@ func TestAFileThatIsNoSetChangesNothing(t *testing.T) {
 	w.desk.file = sound
 	w.does(w.Press("ask-yes"))
 	w.sees(words.Opened("sound.yaml"), true)
-	w.has("opening a sound file", "1 x PDF, 9kb")
+	w.has("opening a sound file", "1 x PDF, 9 KB")
 }
 
 // TestTheFileChosenLastIsShown chooses two files before the first is read, which takes longer
@@ -253,7 +253,7 @@ func TestASetIsBuiltOnAPreset(t *testing.T) {
 	w.sees(words.BuiltOn(title), true)
 	w.sees(words.CreateMany(3), true)
 	w.has("taking the preset to Create", title+", "+words.PresetWith(3))
-	w.boxHolds("taking the preset to Create", limitOfIt, "40kb")
+	w.boxHolds("taking the preset to Create", limitOfIt, "40 KB")
 
 	w.adds("txt")
 	w.sees(words.CreateMany(4), true)

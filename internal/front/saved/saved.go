@@ -60,6 +60,17 @@ func under(folder, out string) (string, bool) {
 	return "./" + filepath.ToSlash(from), true
 }
 
+// Text is a set as text that opens again. Settings that make no recipe have none, such as a
+// number that is half typed. It asks the rules of a preset, which take a moment.
+func Text(doc recipe.Document) (string, error) {
+	src, err := recipe.Compose(doc)
+	if err != nil {
+		return "", err
+	}
+	_, err = OpenText(string(src))
+	return string(src), err
+}
+
 // Opened is what such a file holds: a preset with what was set in it, or a set.
 type Opened struct {
 	Readymade *state.Readymade
@@ -76,12 +87,24 @@ func Open(path string) (Opened, error) {
 	if err != nil {
 		return Opened{}, err
 	}
-	doc, err := preset.OpenRecipe(src, filepath.Base(path))
+	return opened(src, filepath.Base(path), func(folder string) string { return filepath.Join(filepath.Dir(path), folder) })
+}
+
+// OpenText is the same for a set this program keeps as text. Such text stands in no folder,
+// so one that is written from somewhere is none.
+func OpenText(src string) (Opened, error) {
+	return opened([]byte(src), "The set", func(string) string { return "" })
+}
+
+// opened reads a recipe into the boxes of a screen. name is what its mistakes are told
+// under, and whole makes a whole path of a folder that is written from somewhere.
+func opened(src []byte, name string, whole func(folder string) string) (Opened, error) {
+	doc, err := preset.OpenRecipe(src, name)
 	if err != nil {
 		return Opened{}, err
 	}
 	if doc.OutDir != "" && !filepath.IsAbs(doc.OutDir) {
-		doc.OutDir = filepath.Join(filepath.Dir(path), doc.OutDir)
+		doc.OutDir = whole(doc.OutDir)
 	}
 	out := Opened{}
 	if state.ReadymadeAlone(doc) {

@@ -81,6 +81,7 @@ type App struct {
 	keep    *memo
 	exit    exit
 	sets    sets
+	resume  resume
 	// Assistants is where the permissions of AI assistants are, for a test. Without it
 	// they are in the home folder, where the command line looks for them too.
 	Assistants *assistants.Store
@@ -96,7 +97,7 @@ func New(folder string, remembered ownfile.File) *App {
 	a.here = a.on.Slot(func() kit.Element { return a.open().screen() })
 	a.work = work{jobs.New(a.on.Post, a.moved)}
 	a.keep = newMemo(a.on, remembered)
-	a.support.app, a.exit.app, a.sets.app = a, a, a
+	a.support.app, a.exit.app, a.sets.app, a.resume.app = a, a, a, a
 	if chosen := a.keep.Now().Folder; chosen != "" {
 		folder = chosen
 	}
@@ -105,6 +106,7 @@ func New(folder string, remembered ownfile.File) *App {
 	a.side = newSidebar(a)
 	a.side.fit()
 	a.on.Changed = a.settle
+	a.resume.begin()
 	return a
 }
 
@@ -142,8 +144,11 @@ func (a *App) into(folder string) {
 // AskToClose is what closing the window comes to while something runs, and Finish ends
 // what still goes on once the window is gone. stood is how large the person left it, or
 // nothing when they never changed that.
-func (a *App) AskToClose()               { a.exit.ask() }
-func (a *App) Finish(stood *kept.Window) { a.keep.finish(stood) }
+func (a *App) AskToClose() { a.exit.ask() }
+func (a *App) Finish(stood *kept.Window) {
+	a.resume.leave()
+	a.keep.finish(stood)
+}
 
 // ---- work
 
@@ -198,5 +203,11 @@ func (a *App) settle() {
 	if a.spare != nil {
 		a.spare.Stop()
 	}
-	a.spare = time.AfterFunc(spareAfter, debug.FreeOSMemory)
+	opening := a.resume.opening()
+	a.spare = time.AfterFunc(spareAfter, func() {
+		debug.FreeOSMemory()
+		if opening {
+			a.on.Post(a.resume.stood)
+		}
+	})
 }

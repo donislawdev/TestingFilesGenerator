@@ -28,7 +28,7 @@ func (c *create) take(set *state.Set, says, file string) {
 	if c.set.Base != nil {
 		first = basePart
 	}
-	c.parts.arranged(first)
+	c.parts.left(first)
 	c.was(told)
 	if c.app.at != words.PlaceCreate {
 		c.app.Go(words.PlaceCreate)

@@ -24,6 +24,8 @@ type making struct {
 	listing bool
 	// file is where these settings were saved last, or read from.
 	file string
+	// sound are the settings as they last made sense.
+	sound *recipe.Document
 	*lately
 }
 
@@ -83,6 +85,7 @@ func (m *making) put(at, value string) {
 // changed is a change of the settings: what the bar says about a run is over, and the
 // files are worked out again.
 func (m *making) changed() {
+	m.app.resume.of = m
 	m.bar.forget()
 	m.outlook.ask()
 }

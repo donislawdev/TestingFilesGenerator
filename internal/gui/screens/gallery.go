@@ -36,8 +36,10 @@ type gallery struct {
 	sizes map[string]string
 	// again builds the whole screen once more, with what the search box holds now.
 	again func()
-	// opens is the way to a set that was saved, for somebody who has none on the screen.
-	opens func()
+	// opens is the way to a set that was saved, and lately the way back to the one that was
+	// here, for somebody who has none on the screen.
+	opens  func()
+	lately *kit.Slot
 }
 
 func newGallery(on *kit.Surface, keep *kept.Keeper) *gallery {
@@ -64,14 +66,13 @@ func (g *gallery) look(find, among string) {
 }
 
 func (g *gallery) screen() kit.Element {
-	var side []kit.Element
-	if g.back != nil {
-		side = append(side, kit.Button(kit.Press{Word: words.BackToTheSet, Icon: "arrow-back", Do: g.back}))
-	} else {
-		side = append(side, kit.Button(kit.Press{Word: words.OpenSet, Icon: "folder-open", Tip: words.TipOpenSet, Keys: words.KeyOpen, Do: g.opens}))
+	head := kit.Heading(g.title, g.body, kit.Button(kit.Press{Word: words.BackToTheSet, Icon: "arrow-back", Do: g.back}))
+	if g.back == nil {
+		opens := kit.Button(kit.Press{Word: words.OpenSet, Icon: "folder-open", Tip: words.TipOpenSet, Keys: words.KeyOpen, Do: g.opens})
+		head = kit.Column(0, kit.Heading(g.title, g.body, opens), g.lately.Element()).Wide()
 	}
 	return kit.Screen(
-		kit.Heading(g.title, g.body, side...),
+		head,
 		kit.Column(kit.GapL,
 			kit.Search(kit.SearchBox, words.SearchHint, g.find, kit.Searching{Type: g.typed, Take: g.take, Down: g.down}),
 			g.filters.Element(),

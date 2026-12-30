@@ -84,6 +84,7 @@ func (a *App) Keys() []Key {
 		{keyCreate, words.DoesMake, func() { a.open().start() }},
 		{keyPreview, words.DoesPreview, func() { a.open().preview() }},
 		{keyCopy, words.DoesCopy, func() { a.open().copy() }},
+		{words.KeyNew, words.DoesNew, a.create.parts.anew},
 		{words.KeySave, words.DoesSave, func() { a.open().save() }},
 		{words.KeyOpen, words.DoesOpen, a.sets.open},
 		{keyStop, words.DoesStop, a.stop},

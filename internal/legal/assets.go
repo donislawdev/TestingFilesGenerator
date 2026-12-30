@@ -121,10 +121,10 @@ var assets = []Asset{
 		Name:      "Material Design icons of the window",
 		Package:   ourKit,
 		Module:    ourModule,
-		Files:     []string{"icons/blank.svg", "icons/build.svg", "icons/fingerprint.svg", "icons/judged.svg", "icons/keyboard.svg", "icons/open-in-new.svg", "icons/photo-size.svg", "icons/ruler.svg", "icons/scan.svg", "icons/send.svg", "icons/storage.svg", "icons/translate.svg", "icons/verified.svg"},
+		Files:     []string{"icons/blank.svg", "icons/build.svg", "icons/fingerprint.svg", "icons/judged.svg", "icons/keyboard.svg", "icons/note-add.svg", "icons/open-in-new.svg", "icons/photo-size.svg", "icons/ruler.svg", "icons/scan.svg", "icons/send.svg", "icons/storage.svg", "icons/translate.svg", "icons/verified.svg"},
 		SPDX:      apache,
 		Copyright: "",
-		Note:      "The mark of the tools, from github.com/google/material-design-icons, src/action/build, and hardware/keyboard, action/open_in_new, action/translate, device/storage, action/fingerprint, content/send, action/assignment_turned_in (judged.svg), action/verified_user (verified.svg), action/find_in_page (scan.svg), image/photo_size_select_large (photo-size.svg), editor/insert_drive_file (blank.svg) and image/straighten (ruler.svg) of the same set by way of golang.org/x/exp/shiny. Both licence files are the Apache text without a line of their own.",
+		Note:      "The mark of the tools, from github.com/google/material-design-icons, src/action/build, and hardware/keyboard, action/note_add, action/open_in_new, action/translate, device/storage, action/fingerprint, content/send, action/assignment_turned_in (judged.svg), action/verified_user (verified.svg), action/find_in_page (scan.svg), image/photo_size_select_large (photo-size.svg), editor/insert_drive_file (blank.svg) and image/straighten (ruler.svg) of the same set by way of golang.org/x/exp/shiny. Both licence files are the Apache text without a line of their own.",
 	},
 	{
 		Name:      "Material Design icons of formats",

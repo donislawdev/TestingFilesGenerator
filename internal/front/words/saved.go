@@ -15,8 +15,29 @@ const (
 	TipOpenSet = "Opens a file that was saved here, or any recipe of the command line, in place of the set on the screen."
 	OpenIt     = "Open"
 
+	NewSet      = "Start a new set"
+	TipNewSet   = "Puts this set away and lets you choose a format for another one. The files you made stay on your disk."
+	NewSetBegun = "You started a new set"
+
 	SetNotSaved   = "The set was not saved"
 	SavedNoFolder = "The folder for your files is not part of it, because it is a place on this computer. The window uses the folder you have chosen, and in a terminal you add --out."
+)
+
+// ---- the set the window starts with
+
+const (
+	StartWithLast     = "Start where I left off"
+	StartWithLastHelp = "When the window opens, it shows the set you had when you closed it. The set is kept in the file below with everything you typed into it, passwords of test files too. Turn this off and it is deleted from there."
+
+	LastSet         = "This is the set you had last time"
+	LastSetUnopened = "Your last set cannot be opened"
+	LastSetTooLong  = "Your last set was too long to keep"
+	LastSetToFile   = "Save a set as long as this to a file with " + KeySave + ", and open it from there."
+
+	// LastSetAsk is for a window that ended while it opened that set.
+	LastSetAsk     = "Open your last set?"
+	LastSetAskBody = "The last time this window opened it, the program ended right after. That may have had another reason, so you can try again."
+	LastSetNo      = NewSet
 )
 
 // ---- a set on a preset

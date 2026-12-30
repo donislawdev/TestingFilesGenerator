@@ -697,4 +697,18 @@ var probedPart2 = map[string]string{
 	"TestASetIsBuiltOnAPreset": "with what was set in the preset left out of the set it is red",
 
 	"TestAPresetGoesOutOfASet": "with a button that takes out the parts and leaves the preset it is red",
+
+	"TestTheWindowStartsWithTheLastSet": "with a preset somebody only looked at kept in place of their set it is red",
+
+	"TestASetIsKeptWhenItsFilesAreMade": "with the set written only when the window closes it is red",
+
+	"TestALastSetThatEndedTheProgramIsAskedAbout": "with a window that never says that it stands with the set it is red",
+
+	"TestALastSetNobodyCanOpenIsTold": "with a set that cannot be opened let go of without a word it is red",
+
+	"TestALongSetLeavesRoomForTheRest": "with room for a set as long as the whole file it is red",
+
+	"TestTurningItOffDeletesTheSet": "with a window that puts its set back without asking the file it is red",
+
+	"TestANewSetPutsTheOldOneAway": "with the way back taken away when the last format goes it is red",
 }

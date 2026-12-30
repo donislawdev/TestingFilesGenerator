@@ -91,10 +91,12 @@ func iconOfPreset(id string) string { return catalog.IconIn(catalog.Presets(), i
 
 // choose shows another preset. What was set in this one stays for when they come back.
 func (p *presets) choose(id string) {
+	left := p.app.resume.of
 	p.set.Choose(id)
 	p.file = ""
 	p.was(nil)
 	p.fresh()
+	p.app.resume.looked(left)
 }
 
 // fresh puts a preset on the screen that was not there before.
@@ -108,14 +110,19 @@ func (p *presets) fresh() {
 
 // take shows a preset the way it was saved to a file, in place of the one on the screen.
 func (p *presets) take(saved *state.Readymade, says, file string) {
+	chosen := p.set.ID() != ""
 	p.open()
 	was, from := *p.set, p.file
 	p.set.Take(filled(saved, p.folder()))
 	p.file = file
-	p.was(&change{tone: kit.Fine, title: says, whole: true, back: func() {
-		*p.set, p.file = was, from
-		p.fresh()
-	}})
+	told := &change{tone: kit.Fine, title: says, whole: true}
+	if chosen {
+		told.back = func() {
+			*p.set, p.file = was, from
+			p.fresh()
+		}
+	}
+	p.was(told)
 	p.fresh()
 }
 

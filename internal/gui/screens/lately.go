@@ -9,8 +9,9 @@ import (
 type change struct {
 	tone        kit.Tone
 	title, body string
-	// back takes it back. Without one it is only told.
+	// back takes it back. Without one it is only told, and way may lead on from there.
 	back func()
+	way  *kit.Press
 	// whole says that it put other settings in place of all there were. It can be taken
 	// back after something was typed as well: that a file was the wrong one shows once
 	// somebody looks at it.
@@ -37,6 +38,9 @@ func (l *lately) element() kit.Element {
 	if l.last.back != nil {
 		ways = append(ways, kit.Button(kit.Press{Word: words.Undo, Icon: "content-undo", Do: l.undo}))
 	}
+	if l.last.way != nil {
+		ways = append(ways, kit.Button(*l.last.way))
+	}
 	return kit.Following(kit.Notice(l.last.tone, l.last.title, l.last.body, ways...))
 }
 
@@ -48,7 +52,7 @@ func (l *lately) was(what *change) {
 
 // typed hears that a setting got another value.
 func (l *lately) typed() {
-	if l.last != nil && !l.last.whole {
+	if l.last != nil && (!l.last.whole || l.last.back == nil) {
 		l.was(nil)
 	}
 }

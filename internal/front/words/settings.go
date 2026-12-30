@@ -33,7 +33,7 @@ const (
 	RememberedBody = "For the next time it opens, this window keeps your settings, your favorite formats, the folder you chose for your files and its own size. Nothing leaves this computer."
 	ForgetAll      = "Forget all of it"
 	ForgetAsk      = "Forget what this window remembers?"
-	ForgetBody     = "Your settings and your favorite formats are cleared, and the window looks as it did at first. The files you created stay, and so does what AI assistants may do."
+	ForgetBody     = "Your settings, your favorite formats and the set kept for the next start are cleared, and the window looks as it did at first. The files you created stay, and so does what AI assistants may do."
 	ForgetYes      = "Forget"
 	ForgetNo       = "Keep it"
 	Forgotten      = "Forgotten"

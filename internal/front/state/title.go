@@ -86,11 +86,11 @@ func sizesOf(p *Part) string {
 	return words.Each(sizeSaid(size))
 }
 
-// sizeSaid is a size the way it was typed. A number alone is in bytes, and says
+// sizeSaid is a size the way its box writes it. A number alone is in bytes, and says
 // so here, where the box that explains it is not beside it.
 func sizeSaid(typed string) string {
 	if n, err := strconv.ParseInt(strings.TrimSpace(typed), 10, 64); err == nil {
 		return words.Grouped(n) + " B"
 	}
-	return typed
+	return Written(typed)
 }

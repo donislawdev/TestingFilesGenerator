@@ -2,7 +2,6 @@ package state
 
 import (
 	"maps"
-	"slices"
 	"strconv"
 	"strings"
 
@@ -91,7 +90,7 @@ func (r *Readymade) Put(at, value string) {
 // Document is a recipe that builds on the preset.
 func (r *Readymade) Document() recipe.Document {
 	doc := recipe.Document{Seed: r.value(recipe.KeySeed), OutDir: r.value(recipe.KeyOutputDir), Manifest: r.value(recipe.KeyOutputManifest), Extends: r.id}
-	all := declared(r.preset())
+	sizes := sizesOfPreset(r.id)
 	for name, value := range r.given[r.id] {
 		if value == "" {
 			// An emptied box is one nobody filled in, and the preset says what that means.
@@ -100,12 +99,32 @@ func (r *Readymade) Document() recipe.Document {
 		if doc.With == nil {
 			doc.With = map[string]string{}
 		}
-		if slices.ContainsFunc(all, func(p format.Property) bool { return p.Name == name && p.Kind == format.PropertySize }) {
+		if sizes[name] {
 			value = asInARecipe(value)
 		}
 		doc.With[name] = value
 	}
 	return doc
+}
+
+// sizesOfPreset are the settings of a preset that hold a size.
+func sizesOfPreset(id string) map[string]bool {
+	sizes := map[string]bool{}
+	for _, one := range declared((&Readymade{id: id}).preset()) {
+		sizes[one.Name] = one.Kind == format.PropertySize
+	}
+	return sizes
+}
+
+// asInBoxes is what a recipe sets in a preset, with its sizes the way a box writes them.
+func asInBoxes(id string, with map[string]string) map[string]values {
+	boxes := maps.Clone(values(with))
+	for name, size := range sizesOfPreset(id) {
+		if value, there := boxes[name]; size && there {
+			boxes[name] = Written(value)
+		}
+	}
+	return map[string]values{id: boxes}
 }
 
 // asInARecipe is a size as the register writes it: 8kb. A box says 8 KB, and a preset that

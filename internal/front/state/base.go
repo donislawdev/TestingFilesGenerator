@@ -39,7 +39,7 @@ func (w Wrong) InBase() bool {
 // BuildOn is a set built on a preset the way it is set now, and no files besides.
 func BuildOn(r *Readymade) *Set {
 	doc := r.Document()
-	return &Set{whole: opened(doc), Base: &Readymade{id: doc.Extends, given: map[string]values{doc.Extends: doc.With}}}
+	return &Set{whole: opened(doc), Base: &Readymade{id: doc.Extends, given: asInBoxes(doc.Extends, doc.With)}}
 }
 
 // boxOfBase is the box of the preset a refusal names. The preset calls its settings what

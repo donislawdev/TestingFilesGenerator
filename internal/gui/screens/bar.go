@@ -175,6 +175,7 @@ func (b *bar) begin() {
 	title := m.of.RunTitle()
 	b.last = nil
 	m.was(nil)
+	m.app.resume.made(m)
 	b.mine = m.app.work.Add(title, results.Make(title, m.on.name(), m.outlook.settled))
 	b.slot.Fill()
 }

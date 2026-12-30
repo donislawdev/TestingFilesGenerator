@@ -51,7 +51,7 @@ func OpenSet(doc recipe.Document) (*Set, error) {
 	}
 	s := &Set{whole: opened(doc)}
 	if doc.Extends != "" {
-		s.Base = &Readymade{id: doc.Extends, given: map[string]values{doc.Extends: maps.Clone(doc.With)}}
+		s.Base = &Readymade{id: doc.Extends, given: asInBoxes(doc.Extends, doc.With)}
 	}
 	for _, t := range doc.Targets {
 		s.Parts = append(s.Parts, partOf(t))
@@ -65,7 +65,7 @@ func OpenSet(doc recipe.Document) (*Set, error) {
 
 // OpenReadymade is the same for a preset with what was set in it.
 func OpenReadymade(doc recipe.Document) (*Readymade, error) {
-	r := &Readymade{whole: opened(doc), id: doc.Extends, given: map[string]values{doc.Extends: maps.Clone(doc.With)}}
+	r := &Readymade{whole: opened(doc), id: doc.Extends, given: asInBoxes(doc.Extends, doc.With)}
 	return r, holds(doc, r.Document(), page.Fields(r.Form(Wrong{})))
 }
 

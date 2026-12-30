@@ -18,7 +18,7 @@ type parts struct {
 
 func newParts(c *create) *parts {
 	p := &parts{c: c, gallery: newGallery(c.app.on, c.app.keep.Keeper)}
-	p.gallery.again, p.gallery.opens = c.app.again, c.app.sets.open
+	p.gallery.again, p.gallery.opens, p.gallery.lately = c.app.again, c.app.sets.open, c.slot
 	p.choose(nil, p.first)
 	return p
 }
@@ -127,14 +127,22 @@ func (p *parts) remove() {
 	p.left(at)
 }
 
+// anew puts the whole set away and begins another one, from any screen.
+func (p *parts) anew() {
+	if p.c.empty() {
+		p.more()
+		return
+	}
+	p.c.take(state.NewSet(p.c.folder()), words.NewSetBegun, "")
+}
+
 // left opens what is nearest to a place of the set, or the gallery when nothing is left.
 func (p *parts) left(at int) {
 	c := p.c
 	switch {
 	case c.empty():
 		c.file = ""
-		c.was(nil)
-		c.outlook.ask()
+		c.changed()
 		p.choose(nil, p.first)
 	case len(c.set.Parts) == 0, at == basePart && c.set.Base != nil:
 		p.arranged(basePart)

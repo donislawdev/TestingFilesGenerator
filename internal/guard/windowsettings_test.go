@@ -79,6 +79,9 @@ func TestTheSettingsFitTheWindow(t *testing.T) {
 		if looked < 2 {
 			t.Fatalf("window of %v: the settings were not rolled down, so their end was not looked at", s)
 		}
+		// From the end of the page the keyboard would come to a box from under it, and the
+		// name over the box, with its help, stays out of view then.
+		w.does(w.Roll(scrollOfSettings, -1e6))
 		w.reachesAll(20)
 	}
 	theLookNoticesWhatIsOutOfPlace(t)

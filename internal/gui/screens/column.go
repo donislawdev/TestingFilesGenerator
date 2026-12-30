@@ -38,7 +38,7 @@ func (l *column) element() kit.Element {
 		rows = append(rows, l.row(i))
 	}
 	return kit.SetColumn(columnSet,
-		kit.InSetColumn(kit.Beside(kit.GapXS, kit.Title(words.SetHeading).Grow(), c.app.sets.saves(c.making), c.app.sets.opens())),
+		kit.InSetColumn(kit.Beside(kit.GapXS, kit.Title(words.SetHeading).Grow(), c.parts.begins(), c.app.sets.saves(c.making), c.app.sets.opens())),
 		kit.Items(listParts, kit.Parts, kit.PartsInView(c.app.on), rows, func(at int) {
 			part := at - before
 			if part < 0 {

@@ -38,6 +38,11 @@ func (s *sets) opens() kit.Element {
 	return kit.PictureButton("folder-open", kit.Press{Word: words.OpenSet, Tip: words.TipOpenSet, Keys: words.KeyOpen, Do: s.open})
 }
 
+// begins is the button that puts the set away for a new one.
+func (p *parts) begins() kit.Element {
+	return kit.PictureButton("note-add", kit.Press{Word: words.NewSet, Tip: words.TipNewSet, Keys: words.KeyNew, Do: p.anew})
+}
+
 // ---- into a file
 
 // save asks for a file and puts the settings into it. What is wrong with them is told
