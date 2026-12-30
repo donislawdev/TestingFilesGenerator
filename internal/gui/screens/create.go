@@ -69,6 +69,10 @@ func (c *create) open(part int) {
 	c.app.again()
 }
 
+// begin puts the keyboard where work on a new format begins, which is its size. What stands
+// there is replaced by the next key.
+func (c *create) begin() { c.form.Go(c.set.SizeBox(c.part)) }
+
 // ---- a change in the form
 
 // touched forgets what was said about the change before this one, and the way back from it.
@@ -107,5 +111,5 @@ func (c *create) lead(at string) {
 	if part, _ := state.Position(at); part != c.part || c.listing || c.parts.choosing {
 		c.open(part)
 	}
-	c.app.on.Go(kit.ControlOf(at))
+	c.form.Go(at)
 }

@@ -31,6 +31,8 @@ type Surface struct {
 	// window as it was fitted last.
 	collapsed     bool
 	width, height float64
+	// Keyboard is where what is typed goes.
+	Keyboard *Keyboard
 	// Failed hears of a change of the tree that could not be made. It is a
 	// mistake in this program, so a guard fails on it and a person reads it.
 	Failed func(error)
@@ -51,8 +53,10 @@ const (
 
 // NewSurface is a window that shows what whole builds.
 func NewSurface(whole func() Element) *Surface {
-	return &Surface{whole: whole, room: Usual,
+	s := &Surface{whole: whole, room: Usual,
 		Failed: func(error) { /* the host of the window listens, and a test need not */ }, Changed: func() { /* the same */ }}
+	s.Keyboard = &Keyboard{on: s}
+	return s
 }
 
 // Content is the tree a window begins with.
@@ -65,6 +69,7 @@ func (s *Surface) Content() ui.Element {
 func (s *Surface) Attach(tree *ui.UI) {
 	s.tree = tree
 	tree.SetSkin(face)
+	tree.OnKey, tree.OnEvent = s.Keyboard.typed, s.Keyboard.entered
 	s.door.open(tree)
 }
 
@@ -159,7 +164,7 @@ func (s *Surface) Rebuild() {
 		// The window that was painted until now may have had other letters.
 		clear(fitted)
 		s.put(idHold, idRoot, s.root)
-		was.focus(s.tree)
+		s.Keyboard.giveBack(was)
 		s.Changed()
 	})
 }
@@ -198,37 +203,8 @@ func (s *Surface) noteScrolls() {
 	}
 }
 
-// holder is the control that has the keyboard, before it is built again.
-type holder struct{ id, says string }
-
-func holderIn(tree *ui.UI) holder {
-	if w, there := tree.Lookup(tree.Focused()); there {
-		return holder{w.ID, w.Text}
-	}
-	return holder{}
-}
-
-// focus gives the keyboard back to a control that was built again. One without a
-// name of its own is known by its place, and what stands there now may be another
-// one: it is the same when it says the same.
-func (h holder) focus(tree *ui.UI) {
-	if h.id == "" || tree.Focused() == h.id {
-		return
-	}
-	w, there := tree.Lookup(h.id)
-	if there && (w.Text == h.says || !strings.HasPrefix(h.id, "@")) {
-		tree.RestoreFocus(h.id)
-	}
-}
-
 // Go brings a control into view and gives it the keyboard.
-func (s *Surface) Go(id string) {
-	s.Post(func() {
-		if err := s.tree.Focus(id); err != nil {
-			s.Failed(err)
-		}
-	})
-}
+func (s *Surface) Go(id string) { s.Post(func() { s.Keyboard.stand(id) }) }
 
 // Say tells a screen reader something that changed away from where the person is.
 func (s *Surface) Say(text string) {
@@ -326,7 +302,7 @@ func (p *Slot) now() {
 	}
 	p.other = false
 	p.on.put(p.id, p.id+"-in", p.inner)
-	was.focus(p.on.tree)
+	p.on.Keyboard.giveBack(was)
 }
 
 func (p *Slot) waitForFinger() {

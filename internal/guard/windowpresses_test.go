@@ -2,12 +2,14 @@ package guard
 
 import (
 	"path/filepath"
+	"slices"
 	"testing"
 	"testing/synctest"
 	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
+	"github.com/donislawdev/TestingFilesGenerator/internal/gui/hand"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/kit"
 	"github.com/donislawdev/TestingFilesGenerator/internal/recipe"
 )
@@ -27,9 +29,12 @@ func (w *worker) press(name string) {
 	w.does(w.Settle())
 }
 
+// typed puts a text into a box. The box that has the keyboard already takes no press.
 func (w *worker) typed(at, value string) {
 	w.t.Helper()
-	w.presses++
+	if !slices.ContainsFunc(w.Things(), func(box hand.Thing) bool { return box.ID == w.Focused() && (box.ID == at || box.Name == at) }) {
+		w.presses++
+	}
 	w.does(w.Type(at, value))
 	w.does(w.Settle())
 }
@@ -63,7 +68,7 @@ type usualJob struct {
 // 4, 3, 5, 15, 5, 5, 2, 1 and 3, counted on 2026-12-30. The last two are the price of a
 // form that shows one part at a time.
 var usualJobs = []usualJob{
-	{name: "one PDF of 5 MB", most: 3, do: onePDF},
+	{name: "one PDF of 5 MB", most: 2, do: onePDF},
 	{name: "the same as a DOCX", most: 3, before: func(w *worker) { onePDF(w); w.apart() }, do: func(w *worker) {
 		w.press(words.PartChange)
 		w.format("docx")
@@ -77,7 +82,7 @@ var usualJobs = []usualJob{
 		w.typed(kit.ControlOf("targets[1].properties.pages"), "50")
 		w.creates(1)
 	}},
-	{name: "three formats, each with a size of its own", most: 9, do: func(w *worker) {
+	{name: "three formats, each with a size of its own", most: 6, do: func(w *worker) {
 		w.format("pdf")
 		w.typed(aSize, "2 MB")
 		for _, id := range []string{"jpg", "docx"} {
@@ -105,7 +110,7 @@ var usualJobs = []usualJob{
 		w.press(words.WholeTitle)
 		w.typed(kit.ControlOf(recipe.KeySeed), "7")
 	}},
-	{name: "another size in all three parts", most: 5, before: func(w *worker) {
+	{name: "another size in all three parts", most: 4, before: func(w *worker) {
 		w.format("pdf")
 		for _, id := range []string{"jpg", "docx"} {
 			w.press(words.AddFormat)

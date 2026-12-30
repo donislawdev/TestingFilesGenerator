@@ -7,8 +7,10 @@
 package catalog
 
 import (
+	"cmp"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/format"
 )
@@ -121,6 +123,19 @@ var also = map[string][]string{
 	"jpg": {"jpeg"}, "tiff": {"tif"}, "html": {"htm"}, "yaml": {"yml"}, "md": {"markdown"}, "mp4": {"m4v"}, "targz": {"tgz", "gz"},
 }
 
+// meant are the words people have for a format that none of its names holds. Somebody who
+// looks for a spreadsheet may not know what the format is called.
+var meant = map[string][]string{
+	"txt": {"text"}, "xlsx": {"spreadsheet", "sheet"}, "csv": {"spreadsheet"}, "pptx": {"presentation"},
+	"yaml": {"config"}, "toml": {"config"}, "ini": {"config"}, "env": {"config"}, "log": {"logs"}, "html": {"website"},
+	"wav": {"audio", "music"}, "mp4": {"movie", "film"}, "webm": {"movie", "film"}, "gif": {"animation"},
+	"zip": {"compressed"}, "targz": {"compressed"}, "ics": {"event", "meeting"}, "geojson": {"gps"}, "otlp": {"trace", "traces"},
+	"dicom": {"scan", "xray", "x-ray"}, "fastq": {"dna", "genome"},
+}
+
+// alike are such words for every format of a kind.
+var alike = map[Kind]string{Pictures: "image images"}
+
 // endings is every ending a file of the format is known by, each with its dot and
 // in small letters. The longest comes first: tar.gz is one ending, not a gz after
 // a tar.
@@ -164,22 +179,9 @@ var common = strings.Fields("pdf png jpg docx xlsx csv json zip")
 // Formats is every format in the order a list shows them.
 func Formats() []Format { return slices.Clone(formats) }
 
-// Among is those of the formats that are named, in the order of the names. A name of
-// none of them is a format this program does not have.
+// Among is those of the formats that are named, as they stand.
 func Among(formats []Format, ids []string) []Format {
-	var out []Format
-	for _, id := range ids {
-		if i := slices.IndexFunc(formats, func(f Format) bool { return f.ID == id }); i >= 0 {
-			out = append(out, formats[i])
-		}
-	}
-	return out
-}
-
-// Ahead is all of the formats, with the named ones before the others.
-func Ahead(formats []Format, ids []string) []Format {
-	rest := slices.DeleteFunc(slices.Clone(formats), func(f Format) bool { return slices.Contains(ids, f.ID) })
-	return append(Among(formats, ids), rest...)
+	return slices.DeleteFunc(slices.Clone(formats), func(f Format) bool { return !slices.Contains(ids, f.ID) })
 }
 
 // Of is one format of the list, or a plain one for an id that is not on it.
@@ -236,27 +238,70 @@ func (f Format) with(ending string) Format {
 
 // Find is the formats of a kind that hold every word somebody typed: in the
 // id, the name on the tile, the full name, an ending or the kind. Of every
-// kind when kind is negative, and the most wanted first.
-func Find(words string, kind Kind) []Format {
+// kind when kind is negative.
+//
+// The closest comes first, because that is the one Enter picks: a format that is called
+// what was typed goes before one whose description only mentions it. Between two that are
+// as close, the ones that are named in ahead go first, and then the most wanted.
+func Find(words string, kind Kind, ahead ...string) []Format {
 	wanted := strings.Fields(strings.ToLower(words))
-	var out []Format
+	type found struct {
+		Format
+		far, place int
+	}
+	var all []found
 	for _, f := range formats {
-		if kind >= 0 && f.Kind != kind {
+		if kind >= 0 && f.Kind != kind || !holdsAll(f.searched(), wanted) {
 			continue
 		}
-		if holdsAll(f.searched(), wanted) {
-			out = append(out, f)
+		at := len(ahead) + place(f)
+		if i := slices.Index(ahead, f.ID); i >= 0 {
+			at = i
+		}
+		all = append(all, found{f, f.far(wanted), at})
+	}
+	slices.SortStableFunc(all, func(a, b found) int { return cmp.Or(a.far-b.far, a.place-b.place) })
+	out := make([]Format, len(all))
+	for i, one := range all {
+		out[i] = one.Format
+	}
+	return out
+}
+
+// far is how far a format is from what was typed, where 0 is what it is called.
+func (f Format) far(wanted []string) int {
+	// Formats can share an ending: every JSON-based one has .json. So the name is closer.
+	called, known := []string{f.ID, f.Sheet}, slices.Clone(meant[f.ID])
+	for _, ending := range endings(f.ID) {
+		known = append(known, strings.TrimPrefix(ending, "."))
+	}
+	title := strings.FieldsFunc(strings.ToLower(f.Title+" "+alike[f.Kind]), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) })
+	sum := 0
+	for _, w := range wanted {
+		bare := strings.TrimPrefix(w, ".")
+		begins := func(name string) bool { return strings.HasPrefix(name, bare) }
+		switch {
+		case slices.Contains(called, bare):
+		case slices.Contains(known, bare):
+			sum++
+		case slices.Contains(title, bare):
+			sum += 2
+		case slices.ContainsFunc(called, begins):
+			sum += 3
+		case slices.ContainsFunc(known, begins), slices.ContainsFunc(title, begins):
+			sum += 4
+		default:
+			sum += 5
 		}
 	}
-	slices.SortStableFunc(out, func(a, b Format) int { return place(a) - place(b) })
-	return out
+	return sum
 }
 
 // Every is the kind that stands for all of them in Find.
 const Every Kind = -1
 
 func (f Format) searched() string {
-	all := f.ID + " " + f.Title + " " + f.Sheet + " " + f.Kind.Name()
+	all := strings.Join(append([]string{f.ID, f.Title, f.Sheet, f.Kind.Name(), alike[f.Kind]}, meant[f.ID]...), " ")
 	if d, err := format.Get(f.ID); err == nil {
 		all += " " + d.Name + " " + strings.Join(endings(f.ID), " ")
 	}

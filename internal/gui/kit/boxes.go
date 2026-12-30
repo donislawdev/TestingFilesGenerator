@@ -47,6 +47,8 @@ func HasControl(k page.Kind) bool { return controls[k] != nil }
 func (b *boxes) control(p page.Field) Element {
 	b.held[p.At] = p.Value
 	e := controls[p.Kind](b, p).ID(ControlOf(p.At)).AccessibleName(p.Name).Invalid(p.Problem != "")
+	// Read out with the name, because the Tab key does not come to the question mark.
+	e.Widget.Accessibility.Description = plain(p.Help)
 	// A slot gives a name of its own to what stands in it, and the control has to
 	// keep the one it is looked for by.
 	switch p.Kind {

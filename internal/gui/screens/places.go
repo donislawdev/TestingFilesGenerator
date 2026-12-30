@@ -55,6 +55,9 @@ func (a *App) Go(place string) {
 		}
 	}
 	a.here.Swap()
+	if place == words.PlaceCreate && a.create.parts.choosing {
+		a.create.parts.gallery.search()
+	}
 	a.settle()
 }
 
@@ -68,12 +71,14 @@ func (a *App) again() { a.here.Fill() }
 func (a *App) Keys() []Key {
 	all := []Key{
 		{words.KeyHelp, words.DoesHelp, a.help.toggle},
+		{words.KeyExplain, words.DoesExplain, a.on.Keyboard.Explain},
 		{keyToCreate, words.DoesCreate, a.goTo(words.PlaceCreate)},
 		{keyToPresets, words.DoesPresets, a.presets.open},
 		{keyToTools, words.DoesTools, a.tools.open},
 		{keyToResults, words.DoesResults, a.goTo(words.PlaceResults)},
 		{words.KeySettings, words.DoesSettings, a.settings.open},
 		{words.KeyCollapse, words.DoesCollapse, a.side.collapse},
+		{words.KeyAdd, words.DoesAdd, a.create.parts.more},
 		{keyCreate, words.DoesMake, func() { a.open().start() }},
 		{keyPreview, words.DoesPreview, func() { a.open().preview() }},
 		{keyCopy, words.DoesCopy, func() { a.open().copy() }},
@@ -86,13 +91,16 @@ func (a *App) Keys() []Key {
 }
 
 // stop ends what is going. On the screen of tools that is the tool, and never a run of files
-// that nobody sees there.
+// that nobody sees there. A gallery that is open is in front of the run, so it closes first.
 func (a *App) stop() {
-	if a.at == words.PlaceTools {
+	parts := a.create.parts
+	switch {
+	case a.at == words.PlaceTools:
 		a.tools.work.stop()
-		return
+	case a.at == words.PlaceCreate && parts.choosing && parts.gallery.close():
+	default:
+		a.work.stop()
 	}
-	a.work.stop()
 }
 
 func (a *App) unlessAsked(do func()) func() {

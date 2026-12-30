@@ -121,7 +121,7 @@ func choicePieces() []piece {
 	list := func() Element { return Pick("Paper", "a4", paper, noPick) }
 	return []piece{
 		{name: "Search", says: "Only over a list longer than a person sees at once.", wide: true, states: []shown{
-			{"Empty", Search("Search formats", "", noPick)}, {"Filled", Search("Search formats", "invoice", noPick)}}},
+			{"Empty", Search("piece-search", "Search formats", "", Searching{noPick, noAnswer, noAnswer})}, {"Filled", Search("piece-searched", "Search formats", "invoice", Searching{noPick, noAnswer, noAnswer})}}},
 		{name: "Filters", says: "Narrow a list down. One of them is on.", states: []shown{{"One on", Filters("a5", paper, noPick)},
 			{"Off", Filters("a5", paper, noPick).Off(true)}}},
 		{name: "List to choose from", says: "For the heading of a screen.", states: append(everyState(list),
@@ -152,6 +152,8 @@ func rowPieces() []piece {
 	aTile := func(title string, favorite bool) Tile {
 		return Tile{ID: title, Sheet: pdf, Title: title, Note: func() string { return "from 3.3 KB" }, Favorite: func() bool { return favorite }}
 	}
+	taken := aTile("PDF document", false)
+	taken.Next = func() bool { return true }
 	tile := func(name string, favorite bool, s ui.GridItemState) shown {
 		t := aTile("PDF document", favorite)
 		return shown{name, Element{paint(size.tileWide, size.tile, func(r *ui.Renderer, b ui.Rect) { t.draw(r, b, s) })}}
@@ -164,7 +166,7 @@ func rowPieces() []piece {
 	}
 	return []piece{
 		{name: "Tile", says: "One format of the gallery. Its star makes it a favorite.", states: []shown{tile(atRest, false, ui.GridItemState{}), tile(underMouse, false, ui.GridItemState{Hovered: true}),
-			tile(withKeyboard, false, ui.GridItemState{Focused: true}), tile("Favorite", true, ui.GridItemState{}), {"In a grid", Element{Tiles("piece tiles", []Tile{aTile(tooLong, true)}, noPick, noPick).e.
+			tile(withKeyboard, false, ui.GridItemState{Focused: true}), tile("Favorite", true, ui.GridItemState{}), {"Taken by Enter", Element{paint(size.tileWide, size.tile, func(r *ui.Renderer, b ui.Rect) { taken.draw(r, b, ui.GridItemState{}) })}}, {"In a grid", Element{Tiles("piece tiles", []Tile{aTile(tooLong, true)}, noPick, noPick, noAnswer).e.
 				Size(size.tileWide+lane, size.tile+float64(GapM))}}}},
 		{name: "Look", says: "A theme of the window, with a small picture of it.", wide: true, states: []shown{
 			{"One chosen", Looks([]LookTile{{ID: "piece-dark", Name: "Dark", Themes: []*Theme{ThemeNamed("dark")}, Chosen: true}, {ID: "piece-light", Name: "Light", Themes: []*Theme{ThemeNamed("light")}},

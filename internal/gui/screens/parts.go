@@ -70,11 +70,28 @@ func (p *parts) choose(back func(), pick func(id string)) {
 		}
 	})
 	p.c.app.again()
+	p.gallery.search()
 }
 
-func (p *parts) first(id string) { p.arranged(p.c.set.Add(id)) }
+func (p *parts) first(id string) {
+	p.arranged(p.c.set.Add(id))
+	p.c.begin()
+}
 
 func (p *parts) add() { p.choose(p.back, p.first) }
+
+// more is the key for one more format, which works on every screen. The gallery that is
+// open already only gets the keyboard.
+func (p *parts) more() {
+	if p.c.app.at != words.PlaceCreate {
+		p.c.app.Go(words.PlaceCreate)
+	}
+	if p.choosing {
+		p.gallery.search()
+	} else {
+		p.add()
+	}
+}
 
 func (p *parts) change() {
 	at := p.c.part
@@ -84,6 +101,7 @@ func (p *parts) change() {
 		if len(gone) > 0 {
 			p.says = words.SettingsGone(catalog.Of(id).Upper(), gone)
 		}
+		p.c.begin()
 	})
 }
 

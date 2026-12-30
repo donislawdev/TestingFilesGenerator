@@ -150,5 +150,5 @@ func (p *presets) lead(at string) {
 		p.listing = false
 		p.app.again()
 	}
-	p.app.on.Go(kit.ControlOf(at))
+	p.form.Go(at)
 }

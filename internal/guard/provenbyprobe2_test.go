@@ -627,4 +627,22 @@ var probedPart2 = map[string]string{
 	"TestAnAnswerGivenTwiceIsWhyTheCheckFails": "the same answers given once must not fail the check, and with the note about them no reason it is red",
 
 	"TestACopiedPathLeadsToTheSameFile": "the paths have to lead to three different files, and on Linux the one above a link is red when the two dots are taken out",
+
+	"TestAToolKeepsToTheMemoryOfTheSettings": "the same photo is done where there is memory enough",
+
+	"TestWhatAFormatIsCalledFindsItFirst": "the names that several formats hold are counted and there have to be some, and with the favorites put before the closest one it is red",
+
+	"TestTheWordsPeopleUseFindTheRightFormat": "a word that means nothing has to find nothing, and with the closest one no longer first it is red",
+
+	"TestFilesAreMadeWithoutAMouse": "the files are read from the disk with their sizes, and without the way to the box of the size it is red",
+
+	"TestTypingGoesToTheSearch": "it stops when the keyboard is in the search before the first letter, and with the letters left to the tiles it is red",
+
+	"TestEnterPicksTheTileThatSaysSo": "the format that is a favorite here is not the one that is picked, and with Enter working on an empty search it is red",
+
+	"TestABoxThatIsBuiltAgainKeepsWhatIsTyped": "the same box is gone into with the keyboard and has to start anew then",
+
+	"TestAnotherFormatStartsAtItsSize": "without the way to the box all four ways of giving a size are red",
+
+	"TestEscapeClosesTheGalleryBeforeTheRun": "the run has to be going still before the last press, and with the gallery left out it is red",
 }

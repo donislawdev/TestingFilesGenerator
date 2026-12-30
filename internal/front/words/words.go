@@ -71,6 +71,14 @@ func SettingsGone(format string, names []string) string {
 	return format + " has no such settings, so these are gone: " + Joined(names, 4) + "."
 }
 
+// SearchFound tells a screen reader what a search found and which one Enter picks.
+func SearchFound(n int, first string) string {
+	if n == 1 {
+		return "1 format. Enter picks " + first + "."
+	}
+	return fmt.Sprintf("%d formats. Enter picks %s.", n, first)
+}
+
 // SearchNothing is the title of a search that found no format.
 func SearchNothing(typed string) string {
 	if r := []rune(typed); len(r) > 40 {

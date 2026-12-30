@@ -221,6 +221,9 @@ func (p *Part) boxOf(key string) string {
 	return key
 }
 
+// SizeBox is the address of the box a part is given its size in.
+func (s *Set) SizeBox(at int) string { return core.TargetAddress(at+1, s.Parts[at].sizeBox()) }
+
 func (p *Part) sizeBox() string {
 	switch p.Value(KeyWay) {
 	case WayRange:

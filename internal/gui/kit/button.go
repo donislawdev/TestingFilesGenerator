@@ -261,17 +261,6 @@ const longName = 40
 
 // ---- choices
 
-// Search is a search box. It stands only over a list that is longer than a
-// person sees at once.
-func Search(empty, value string, change func(string)) Element {
-	return Element{ui.NewInputGroup(
-		paint(sizeSearch, size.control, func(r *ui.Renderer, b ui.Rect) {
-			icon(r, ui.Rect{X: b.X + float64(GapM), Y: b.Y + (b.H-sizeIcon)/2, W: sizeIcon, H: sizeIcon}, "search", th.faint)
-		}),
-		ui.NewInput(ui.InputProps{Placeholder: empty, Value: value, OnChange: change}).AccessibleName(empty).Grow(1),
-	).Height(ui.Px(size.control + float64(GapXS))).Fluid().NoShrink()}
-}
-
 // Option is one of a few things to choose from.
 type Option struct{ Value, Label string }
 

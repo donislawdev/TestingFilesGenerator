@@ -98,6 +98,8 @@ func TestANameOfAPartIsNoWordOnAButton(t *testing.T) {
 
 var windowNames = map[string]string{
 	`"at-"`:          partOfTheWindow,
+	`"help-"`:        partOfTheWindow,
+	`"::"`:           partOfTheWindow,
 	`"card-"`:        partOfTheWindow,
 	`"group-"`:       partOfTheWindow,
 	`"scroll-"`:      partOfTheWindow,

@@ -204,7 +204,8 @@ func theLookNoticesWhatIsOutOfPlace(t *testing.T) {
 }
 
 // reachesAll goes round the screen with the Tab key. It has to come to every control, and
-// to this many places at least.
+// to this many places at least. The question mark of a setting is reached from the setting,
+// and the Tab key leads back from there.
 func (w *visit) reachesAll(least int) {
 	w.t.Helper()
 	var been []string
@@ -218,6 +219,17 @@ func (w *visit) reachesAll(least int) {
 		if at != "" && !w.shows(at) {
 			w.t.Errorf("the keyboard is at %q, which is not on the screen", at)
 		}
+		if help := helpBeside(at); help != at && w.shows(help) {
+			w.hits(words.KeyExplain)
+			if w.Focused() != help {
+				w.t.Errorf("%s leads from %q to %q", words.KeyExplain, at, w.Focused())
+			}
+			w.does(w.Key(ui.KeyTab, false))
+			if w.Focused() != at {
+				w.t.Errorf("the Tab key leads from the help of %q to %q", at, w.Focused())
+			}
+			been = append(been, help)
+		}
 	}
 	for _, n := range w.Tree().AccessibilityTree() {
 		if slices.Contains(pressedOrTyped, n.Role) && !n.Disabled && !slices.ContainsFunc(been, sameStop(n.WidgetID)) {
@@ -227,6 +239,16 @@ func (w *visit) reachesAll(least int) {
 	if len(been) < least {
 		w.t.Fatalf("the keyboard came to %d places only: %v", len(been), been)
 	}
+}
+
+// helpBeside is the question mark of the setting whose control this is, or the same again
+// for a control of no setting.
+func helpBeside(control string) string {
+	at, _, _ := strings.Cut(control, "::")
+	if at, found := strings.CutPrefix(at, kit.ControlOf("")); found {
+		return kit.HelpOf(at)
+	}
+	return control
 }
 
 // sameStop says that two controls are one stop of the Tab key: the values of a

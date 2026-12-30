@@ -87,7 +87,7 @@ func Topics(keys []Meaning) []Topic {
 func firstSteps() []Part {
 	return []Part{
 		{Title: "Make your first files", Steps: []string{
-			"Open " + words.PlaceCreate + " and choose a format. Set the size and how many files you need. The question mark beside a setting says what it does.",
+			"Open " + words.PlaceCreate + " and choose a format, or type its name and press Enter. Set the size and how many files you need. The question mark beside a setting says what it does.",
 			"Look at the bar at the bottom. It says how many files you will get, how large they are and which folder they go to. Press the button at its end to create them.",
 			"Open " + words.PlaceResults + ". For every file it says what your system should do: accept it, reject it or clean it first. Give the files to your system and see whether it does.",
 		}},
@@ -200,6 +200,7 @@ func moving() Part {
 	return Part{Title: "Moving around", Keys: []Meaning{
 		{"Tab", "Goes to the next button or field. Shift+Tab goes back."},
 		{"Space, Enter", "Presses the button you are on."},
+		{"A letter, a digit", "Goes to the search box, on a screen that has one. Enter then picks the format with " + words.KeyEnter + " on it."},
 		{"Arrows", "Move through a list, a group of buttons and the formats."},
 		{words.KeyFavorite, "Adds the format you are on to " + words.Favorites + ", or takes it out."},
 	}}

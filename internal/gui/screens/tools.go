@@ -210,7 +210,7 @@ func (t *tools) refuse(err error) {
 
 func (t *tools) lead() {
 	if at := t.wrong.First(); at != "" {
-		t.app.on.Go(kit.ControlOf(at))
+		t.form.Go(at)
 	}
 }
 

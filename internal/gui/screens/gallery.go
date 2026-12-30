@@ -23,8 +23,8 @@ type gallery struct {
 	// first are the favorites as they were when the tiles were last put in order. A
 	// star that is pressed now moves nothing under the mouse.
 	first []string
+	on    *kit.Surface
 	keep  *kept.Keeper
-	say   func(text string)
 	// title, body and back say what the pick is for.
 	title, body string
 	back        func()
@@ -34,12 +34,12 @@ type gallery struct {
 	// sizes is the smallest file of each format, by its id. A tile says nothing of
 	// it until they are worked out.
 	sizes map[string]string
-	// again builds the whole screen once more, which empties the search box.
+	// again builds the whole screen once more, with what the search box holds now.
 	again func()
 }
 
 func newGallery(on *kit.Surface, keep *kept.Keeper) *gallery {
-	g := &gallery{keep: keep, say: on.Say}
+	g := &gallery{on: on, keep: keep}
 	g.filters, g.list = on.Slot(g.kinds), on.Slot(g.found)
 	jobs.Beside(on.Post, func() {
 		sizes := smallest()
@@ -69,7 +69,7 @@ func (g *gallery) screen() kit.Element {
 	return kit.Screen(
 		kit.Heading(g.title, g.body, side...),
 		kit.Column(kit.GapL,
-			kit.Search(words.SearchHint, g.find, func(typed string) { g.narrow(typed, g.among) }),
+			kit.Search(kit.SearchBox, words.SearchHint, g.find, kit.Searching{Type: g.typed, Take: g.take, Down: g.down}),
 			g.filters.Element(),
 		).Wide(),
 		g.list.Tall(),
@@ -79,7 +79,7 @@ func (g *gallery) screen() kit.Element {
 // kinds are the filters. The one of the favorites says how many there are, which is where
 // a person sees that a star did something.
 func (g *gallery) kinds() kit.Element {
-	mine := catalog.Among(catalog.Find("", catalog.Every), g.keep.Now().Favorites)
+	mine := catalog.Among(catalog.Formats(), g.keep.Now().Favorites)
 	kinds := []kit.Option{{Value: "", Label: words.Everything}, {Value: words.Favorites, Label: words.FavoritesOf(len(mine))}}
 	for _, k := range catalog.Kinds() {
 		kinds = append(kinds, kit.Option{Value: k.Name(), Label: k.Name()})
@@ -92,12 +92,62 @@ func (g *gallery) narrow(find, among string) {
 	g.list.Fill()
 }
 
-// formats are the ones the search and the filter let through, the favorites first.
-func (g *gallery) formats() []catalog.Format {
-	if g.among == words.Favorites {
-		return catalog.Among(catalog.Find(g.find, catalog.Every), g.first)
+// ---- the keyboard
+
+// search puts the keyboard in the search box, which is how the gallery is used without a
+// mouse.
+func (g *gallery) search() { g.on.Go(kit.SearchBox) }
+
+// typed hears of every change of the search. The mark on the tile that Enter picks is
+// only seen, so a screen reader is told.
+func (g *gallery) typed(find string) {
+	g.narrow(find, g.among)
+	if formats := g.formats(); len(formats) > 0 && find != "" {
+		g.on.Say(words.SearchFound(len(formats), formats[0].Title))
+	} else if find != "" {
+		g.on.Say(words.SearchNothing(find))
 	}
-	return catalog.Ahead(catalog.Find(g.find, kindNamed(g.among)), g.first)
+}
+
+// take picks the first format that was found. With nothing typed there is none somebody
+// asked for, and a second press of Enter on the button that opened the gallery would
+// pick one.
+func (g *gallery) take() {
+	if formats := g.formats(); g.find != "" && len(formats) > 0 {
+		g.pick(formats[0].ID)
+	}
+}
+
+func (g *gallery) down() {
+	if len(g.formats()) > 0 {
+		g.on.Go(kit.ListOf(words.Formats))
+	}
+}
+
+// close takes back the last thing somebody did here: the search, and then the opening
+// of the gallery. It says whether there was one.
+func (g *gallery) close() bool {
+	switch {
+	case g.find != "":
+		g.look("", g.among)
+		g.again()
+		g.search()
+	case g.back != nil:
+		g.back()
+	default:
+		return false
+	}
+	return true
+}
+
+// formats are the ones the search and the filter let through. Between two that are as
+// close to what was typed, a favorite comes first.
+func (g *gallery) formats() []catalog.Format {
+	all := catalog.Find(g.find, kindNamed(g.among), g.first...)
+	if g.among == words.Favorites {
+		return catalog.Among(all, g.first)
+	}
+	return all
 }
 
 func (g *gallery) found() kit.Element {
@@ -115,7 +165,10 @@ func (g *gallery) found() kit.Element {
 		tiles[i] = kit.Tile{ID: f.ID, Sheet: kit.SheetOf(f), Title: f.Title, Note: func() string { return g.note(f.ID) },
 			Favorite: func() bool { return g.favorite(f.ID) }}
 	}
-	return kit.Tiles(words.Formats, tiles, g.pick, g.star)
+	if g.find != "" {
+		tiles[0].Next = func() bool { return g.on.Keyboard.At(kit.SearchBox) }
+	}
+	return kit.Tiles(words.Formats, tiles, g.pick, g.star, g.on.Keyboard.Search)
 }
 
 func (g *gallery) favorite(id string) bool { return slices.Contains(g.keep.Now().Favorites, id) }
@@ -126,9 +179,9 @@ func (g *gallery) star(id string) {
 	g.keep.Change(func(k *kept.Kept) { k.Favorite(id, on) })
 	g.filters.Fill()
 	if on {
-		g.say(words.FavoriteAdded(title))
+		g.on.Say(words.FavoriteAdded(title))
 	} else {
-		g.say(words.FavoriteRemoved(title))
+		g.on.Say(words.FavoriteRemoved(title))
 	}
 }
 
@@ -142,6 +195,7 @@ func (g *gallery) note(id string) string {
 func (g *gallery) clear() {
 	g.look("", "")
 	g.again()
+	g.search()
 }
 
 func kindNamed(name string) catalog.Kind {

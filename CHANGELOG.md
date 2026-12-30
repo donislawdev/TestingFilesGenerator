@@ -35,6 +35,15 @@ because it turns other people's test suites red.
   the last run made and nobody changed are deleted. If one of them was changed,
   is open in another program on Windows or is locked on a Mac, nothing is
   deleted. Keeping both runs is still what happens if you choose nothing.
+- **Make files without the mouse.** Open the window, type `pdf`, press Enter,
+  type `5 MB` and press Ctrl+Enter. Typing on the list of formats always
+  searches, the closest format comes first, and Enter picks the one marked
+  with that key. Ctrl+N adds another format to the set, Escape goes back a
+  step, Tab goes from box to box, and Shift+F1 explains the setting you are
+  on.
+- **Search for a format in your own words.** Words such as spreadsheet,
+  presentation, music or config now find the format you mean, even when its
+  name does not hold them.
 - **Help inside the window.** Press F1 on any screen to read about that screen:
   first steps, what each answer means, how to use the files in your tests and
   every key. It works without the internet.
