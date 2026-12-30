@@ -15,18 +15,23 @@ import (
 // over it.
 const aroundLimit = "3"
 
-// countUnsaid is how many files a part has when its box is empty, as a recipe that
-// says nothing of it means.
-const countUnsaid = "1"
+// countUnsaid is how many files a part starts with and has when its box is empty: as many
+// as a recipe and the command line make when nobody says.
+var countUnsaid = strconv.Itoa(recipe.DefaultCount)
 
 // Title is a part of the set in a few words: 10 x PDF.
 func (s *Set) Title(at int) string {
 	p := s.Parts[at]
-	count := cmp.Or(strings.TrimSpace(p.Value(recipe.KeyCount)), countUnsaid)
+	count := countOf(p)
 	if p.Value(KeyWay) == WayLimit {
 		count = aroundLimit
 	}
 	return words.Part(count, catalog.Of(p.Format).Upper())
+}
+
+// countOf is how many files the box says, where an empty one is one file.
+func countOf(p *Part) string {
+	return cmp.Or(strings.TrimSpace(p.Value(recipe.KeyCount)), countUnsaid)
 }
 
 // Note is how large its files are, under the title, and whether they are damaged:
@@ -48,10 +53,14 @@ func sizesOf(p *Part) string {
 	case WaySmallest:
 		return words.AsSmall
 	}
-	if size := p.Value(recipe.KeySize); size != "" {
-		return words.Each(sizeSaid(size))
+	size := p.Value(recipe.KeySize)
+	switch {
+	case size == "":
+		return words.FromContents
+	case countOf(p) == countUnsaid:
+		return sizeSaid(size)
 	}
-	return words.FromContents
+	return words.Each(sizeSaid(size))
 }
 
 // sizeSaid is a size the way it was typed. A number alone is in bytes, and says

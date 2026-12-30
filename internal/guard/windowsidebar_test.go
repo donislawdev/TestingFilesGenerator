@@ -33,7 +33,7 @@ func TestTheSidebarCollapses(t *testing.T) {
 		if now := w.widthOf("place-" + words.PlaceCreate); now >= wide {
 			t.Errorf("a mark is %v wide and was %v", now, wide)
 		}
-		w.waits("the list beside the form", func() bool { return strings.Contains(strings.Join(w.names(), "|"), words.WillGet(10)) })
+		w.waits("the list beside the form", func() bool { return strings.Contains(strings.Join(w.names(), "|"), words.WillGet(1)) })
 		for _, said := range outOfPlace(w.Tree(), s) {
 			t.Error(said)
 		}

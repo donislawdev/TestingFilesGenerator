@@ -114,7 +114,7 @@ func TestWhatIsChosenIsThereNextTime(t *testing.T) {
 	w.does(w.Type(kit.ControlOf(preferences.KeyMemorySize), "3 GB"))
 	w.does(w.Press(words.PlaceCreate))
 	w.picks(catalog.Of("txt"))
-	w.sees(words.CreateMany(10), true)
+	w.sees(words.CreateMany(1), true)
 	w.desk.folder = folder
 	w.does(w.Press("folder"))
 	stood := kept.Window{Width: 1500, Height: 950, Maximised: true}

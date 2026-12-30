@@ -215,8 +215,8 @@ func TestAPartPutBackIsStillMade(t *testing.T) {
 	}
 	set.Insert(0, gone)
 	look, wrong := looked(t, set)
-	if wrong.Any() || look.Sum.Files != 20 {
-		t.Errorf("two parts of ten files give %d, refused at %q", look.Sum.Files, everythingWrong(set, wrong))
+	if wrong.Any() || look.Sum.Files != 2 {
+		t.Errorf("two parts of one file give %d, refused at %q", look.Sum.Files, everythingWrong(set, wrong))
 	}
 }
 
@@ -226,8 +226,12 @@ func TestAnEmptyNumberOfFilesIsOneAndSaysSo(t *testing.T) {
 	set := state.NewSet(t.TempDir())
 	set.Add("txt")
 	at := core.TargetAddress(1, recipe.KeyCount)
-	if set.Title(0) == "1 x TXT" {
-		t.Fatal("a new part already has one file, so this cannot tell")
+	if set.Title(0) != "1 x TXT" || set.Note(0) != "1 MB" {
+		t.Errorf("a new part is called %q, %q, and it is one file", set.Title(0), set.Note(0))
+	}
+	set.Put(at, "10")
+	if set.Title(0) != "10 x TXT" || set.Note(0) != "1 MB each" {
+		t.Errorf("ten files are called %q, %q", set.Title(0), set.Note(0))
 	}
 	for _, typed := range []string{"", "  "} {
 		set.Put(at, typed)

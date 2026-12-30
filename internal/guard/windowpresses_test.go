@@ -63,7 +63,7 @@ type usualJob struct {
 // 4, 3, 5, 15, 5, 5, 2, 1 and 3, counted on 2026-12-30. The last two are the price of a
 // form that shows one part at a time.
 var usualJobs = []usualJob{
-	{name: "one PDF of 5 MB", most: 4, do: onePDF},
+	{name: "one PDF of 5 MB", most: 3, do: onePDF},
 	{name: "the same as a DOCX", most: 3, before: func(w *worker) { onePDF(w); w.apart() }, do: func(w *worker) {
 		w.press(words.PartChange)
 		w.format("docx")
@@ -72,10 +72,10 @@ var usualJobs = []usualJob{
 		}
 		w.creates(1)
 	}},
-	{name: "PDF files with 50 pages", most: 3, do: func(w *worker) {
+	{name: "a PDF with 50 pages", most: 3, do: func(w *worker) {
 		w.format("pdf")
 		w.typed(kit.ControlOf("targets[1].properties.pages"), "50")
-		w.creates(10)
+		w.creates(1)
 	}},
 	{name: "three formats, each with a size of its own", most: 9, do: func(w *worker) {
 		w.format("pdf")
@@ -85,7 +85,7 @@ var usualJobs = []usualJob{
 			w.format(id)
 			w.typed(aSize, "3 MB")
 		}
-		w.creates(30)
+		w.creates(3)
 	}},
 	{name: "a preset with a limit of your own", most: 4, do: func(w *worker) {
 		w.press(words.PlacePresets)
@@ -113,7 +113,7 @@ var usualJobs = []usualJob{
 		}
 	}, do: func(w *worker) {
 		w.typed(aSize, "3 MB")
-		for _, row := range []string{"10 x PDF, 1 MB each", "10 x JPG, 1 MB each"} {
+		for _, row := range []string{"1 x PDF, 1 MB", "1 x JPG, 1 MB"} {
 			w.press(row)
 			w.typed(aSize, "3 MB")
 		}
@@ -126,7 +126,6 @@ const aSize = "Exact size"
 func onePDF(w *worker) {
 	w.format("pdf")
 	w.typed(howLarge, "5 MB")
-	w.typed(howMany, "1")
 	w.creates(1)
 }
 
