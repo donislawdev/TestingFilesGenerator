@@ -67,6 +67,8 @@ type Set struct {
 	// Number is what the names of the files get because the folder already holds
 	// some of them. Whoever looked says it, for the example beside the box of names.
 	Number int
+	// every is the form that changes all the parts at once, since it was opened.
+	every *Every
 }
 
 // values is what somebody put into the boxes, by address.
@@ -161,6 +163,10 @@ func (s *Set) Put(at, value string) {
 	switch {
 	case part != nil:
 		part.put(key, value)
+	case strings.HasPrefix(at, everyPrefix):
+		if s.every != nil {
+			s.every.put(at, value)
+		}
 	case !core.AddressNamesATarget(at):
 		s.put(key, value)
 	}

@@ -36,8 +36,11 @@ func newParts(c *create) *parts {
 // head names what the form is about and holds what can be done with it.
 func (p *parts) head() kit.Element {
 	c := p.c
-	if c.part == allParts {
+	switch c.part {
+	case allParts:
 		return kit.Heading(words.WholeTitle, words.WholeBody)
+	case everyPart:
+		return c.every.head()
 	}
 	of := c.set.Parts[c.part]
 	f := catalog.Of(of.Format)

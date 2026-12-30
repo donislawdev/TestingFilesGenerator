@@ -298,13 +298,15 @@ func formPieces(on *Surface) []piece {
 	number.Beside, empty.Empty = "1 to 5 000", "automatic"
 	list, row, wrong := field("choice", "Paper", page.Choice, "fast"), field("few", "Compression", page.Few, "fast"), field("wrong", "Size", page.Number, "2 KB")
 	list.Options, row.Options = few, few
+	apart, none := field("several", "Change in", page.Several, "none best"), field("none", "None chosen", page.Few, "different")
+	apart.Options, none.Options, none.Beside = few, few, "Different in each format"
 	wrong.Problem, wrong.Fixes = "A PDF with these settings takes at least 3.3 KB.", []page.Fix{{Label: "Use 3.3 KB", Value: "3.3 KB"}}
 	inRow := page.Group{ID: "piece-row", InRow: true, Drop: "piece-drop", Note: "Take this row out", Fields: []page.Field{field("cell-1", "Format", page.Text, "pdf"), field("cell-2", "How many", page.Number, "3")}}
 	path, paths := field("path", "Archive", page.Path, "C:/Tests/"+someFile), field("paths", "Photos", page.Paths, "")
 	path.Files, path.Long, paths.Files, paths.Folders, paths.Long, paths.Empty = true, true, true, true, true, "One path on each line"
 	form := NewForm(on, noChange, noPick)
 	cards := []page.Card{{ID: "piece", Title: "A card of a form", Says: "A name, its help and its control on one line.", More: "Add a row", MoreAt: "piece-more",
-		Groups: []page.Group{{Fields: []page.Field{number, empty, list, row, field("switch", "Bookmarks", page.Switch, "true"), wrong, long, path, paths}}, inRow,
+		Groups: []page.Group{{Fields: []page.Field{number, empty, list, row, apart, none, field("switch", "Bookmarks", page.Switch, "true"), wrong, long, path, paths}}, inRow,
 			{ID: "piece-closed", Title: "A group that opens", Note: "What is inside, in a few words", Fields: []page.Field{field("inside", "Inside", page.Text, "")}},
 			{ID: "piece-hidden", Title: "A group with less in it", Note: tooLong, Hidden: "2 more settings show when Compression is on.", Fields: []page.Field{field("inside-2", "Inside", page.Text, "")}}}}}
 	return []piece{{name: "Form", says: "Every kind of field.", wide: true, states: []shown{{"In a card", form.Element(cards)}}}}

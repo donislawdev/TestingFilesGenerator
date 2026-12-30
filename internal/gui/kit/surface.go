@@ -22,10 +22,11 @@ type Surface struct {
 	names int
 	// toasts are the short messages in the corner.
 	toasts *ui.Toaster
-	// room and low are how much fits, see Fit, and marks is how many marks the
+	// room, low and parts are how much fits, see Fit, and marks is how many marks the
 	// rail has.
 	room  Room
 	low   bool
+	parts int
 	marks float64
 	// collapsed says that the rail shows pictures alone, and width and height are the
 	// window as it was fitted last.
@@ -150,9 +151,22 @@ func (s *Surface) Fit(width, height float64) bool {
 	// What a narrow rail leaves is room for the screen.
 	room := RoomFor(width + size.nav - railWidth(s.collapsed))
 	low := height-barHeight < s.marks*placeHeight(s.collapsed)+aroundMarks+size.turn
-	other := room != s.room || low != s.low
-	s.room, s.low = room, low
+	parts := partsIn(height)
+	other := room != s.room || low != s.low || parts != s.parts
+	s.room, s.low, s.parts = room, low, parts
 	return other
+}
+
+// PartsInView is how many parts of a set the window shows before their list is rolled, so
+// that what stands under them is seen as well.
+func PartsInView(s *Surface) int { return s.parts }
+
+func partsIn(height float64) int {
+	title := textStrong * lineHeight * textScale
+	// The title and the button of the list, a line, and the title and the marks under it,
+	// with a gap between every two.
+	taken := edgeXL + 2*title + size.control + marksOfSet*size.mark + 6*float64(GapS) + size.bar
+	return max(leastParts, int((height-barHeight-taken)/size.part))
 }
 
 // Rebuild makes the whole window again: after another theme, size or layout. What

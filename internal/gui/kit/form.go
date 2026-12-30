@@ -52,12 +52,12 @@ const (
 
 // Go brings the control of an address into view and gives it the keyboard, once the form
 // is on the screen as it is asked for now. A row of values takes no keyboard itself, so
-// there it goes to the value that is on.
+// there it goes to the value that is on, or to the first one.
 func (f *Form) Go(at string) {
 	f.on.Post(func() {
 		id := ControlOf(at)
 		if p := f.cards.field(at); p.Kind == page.Few {
-			id += valueOf + marked(p.Value)
+			id += valueOf + append(turnedOn(options(p), p.Value), marked(p.Options[0].Value))[0]
 		}
 		f.on.Keyboard.stand(id)
 	})

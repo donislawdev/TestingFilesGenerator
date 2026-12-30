@@ -17,9 +17,10 @@ const allParts = -1
 type create struct {
 	*making
 	set *state.Set
-	// part is the one whose settings are open, or allParts.
+	// part is the one whose settings are open, allParts or everyPart.
 	part  int
 	parts *parts
+	every *every
 
 	column *column
 	form   *kit.Form
@@ -29,7 +30,7 @@ func newCreate(a *App, set *state.Set) *create {
 	c := &create{set: set}
 	c.making = newMaking(a, state.Of(set), c)
 	c.form = kit.NewForm(a.on, c.put, c.press)
-	c.column, c.parts = newColumn(c), newParts(c)
+	c.column, c.parts, c.every = newColumn(c), newParts(c), newEvery(c)
 	return c
 }
 
@@ -56,8 +57,11 @@ func (c *create) screen() kit.Element {
 }
 
 func (c *create) cards() []page.Card {
-	if c.part == allParts {
+	switch c.part {
+	case allParts:
 		return c.set.Whole(c.wrong)
+	case everyPart:
+		return c.every.cards()
 	}
 	return c.set.Form(c.part, c.wrong)
 }
@@ -100,6 +104,9 @@ func (c *create) show() {
 		c.app.again()
 		return
 	}
+	if c.part == everyPart {
+		c.every.undo.Fill()
+	}
 	c.column.slot.Fill()
 	c.fill()
 }
@@ -108,6 +115,9 @@ func (c *create) show() {
 func (c *create) looked(look state.Look) { c.set.Number = look.Number }
 
 func (c *create) lead(at string) {
+	if c.every.leads(at) {
+		return
+	}
 	if part, _ := state.Position(at); part != c.part || c.listing || c.parts.choosing {
 		c.open(part)
 	}

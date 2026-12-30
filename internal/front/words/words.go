@@ -63,6 +63,20 @@ const (
 	FormatChanged = "The format is changed"
 )
 
+// The form that changes every format of a set at once.
+const (
+	EveryTitle     = "All formats at once"
+	EveryNote      = "Size, number, damage"
+	EveryBody      = "What you change here changes in every format of the set. What you leave alone stays as it is."
+	EveryWhich     = "Change in"
+	EveryWhichHelp = "The formats that a change goes to. Press one to leave it as it is."
+	TipUndoEvery   = "Gives every format back what it had when you opened this."
+	// Different stands in a narrow box, with DifferentWhere beside it.
+	Different      = "different"
+	DifferentWhere = "in each format"
+	DifferentEach  = "Different in each format"
+)
+
 // HelpWith is what a screen reader calls the question mark beside a name.
 func HelpWith(name string) string { return "Help: " + name }
 

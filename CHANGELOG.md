@@ -41,6 +41,13 @@ because it turns other people's test suites red.
   with that key. Ctrl+N adds another format to the set, Escape goes back a
   step, Tab goes from box to box, and Shift+F1 explains the setting you are
   on.
+- **Change all formats of a set at once.** When a set has two formats or more,
+  All formats at once gives them the same size, number of files or damage in
+  one step. You can leave some of them out, and Undo brings back what every
+  format had before.
+- **Every mistake is marked at once.** When several formats of a set cannot be
+  made in the size you typed, all of them are marked, and one button gives them
+  the smallest size that works for each.
 - **Search for a format in your own words.** Words such as spreadsheet,
   presentation, music or config now find the format you mean, even when its
   name does not hold them.

@@ -645,4 +645,18 @@ var probedPart2 = map[string]string{
 	"TestAnotherFormatStartsAtItsSize": "without the way to the box all four ways of giving a size are red",
 
 	"TestEscapeClosesTheGalleryBeforeTheRun": "the run has to be going still before the last press, and with the gallery left out it is red",
+
+	"TestABoxOfAllFormatsSaysWhereTheyDiffer": "equal and different values stand in one table, and with the differences left out it is red",
+
+	"TestOneSmallestSizeIsRightForAllFormats": "at least two of the formats have to need another size, and with the smaller one offered it is red",
+
+	"TestEveryRefusedPartIsToldOfAtOnce": "the engine itself has to tell of one part alone, and with its answer taken as it is the guard is red",
+
+	"TestNoSwitchStandsForManyFormats": "a planted switch has to be found, and a thousand boxes looked at",
+
+	"TestAllFormatsChangeAtOnce": "with the last format turned off, or with an Undo that gives nothing back, it is red",
+
+	"TestARefusalLeadsToTheBoxOfAllFormats": "with the way leading to the part it is red",
+
+	"TestTheFormOfAllFormatsFitsTheWindow": "it presses the row that a longer list of parts would push out of the window, and what is out of place is planted and found",
 }

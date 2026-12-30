@@ -37,9 +37,13 @@ type form struct {
 	number int
 }
 
+func formOf(s *Set, at int, wrong Wrong) form {
+	return form{part: s.Parts[at], at: at, desc: s.Parts[at].descriptor(), wrong: wrong, number: s.Number}
+}
+
 // Form is the settings of the part at a place of the set, as cards.
 func (s *Set) Form(at int, wrong Wrong) []page.Card {
-	f := form{part: s.Parts[at], at: at, desc: s.Parts[at].descriptor(), wrong: wrong, number: s.Number}
+	f := formOf(s, at, wrong)
 	switch {
 	case f.desc.Container == nil:
 		return []page.Card{f.basics(), f.own()}

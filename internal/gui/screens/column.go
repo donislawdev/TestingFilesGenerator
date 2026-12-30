@@ -9,7 +9,6 @@ import (
 )
 
 const (
-	mostParts = 6
 	listParts = "parts"
 	listWhole = "whole"
 	columnSet = "set"
@@ -35,7 +34,7 @@ func (l *column) element() kit.Element {
 	}
 	return kit.SetColumn(columnSet,
 		kit.InSetColumn(kit.Title(words.SetHeading)),
-		kit.Items(listParts, kit.Parts, mostParts, rows, func(at int) {
+		kit.Items(listParts, kit.Parts, kit.PartsInView(c.app.on), rows, func(at int) {
 			// The list may still show a part that has just been taken out.
 			if at != c.part && at < len(c.set.Parts) {
 				c.open(at)
@@ -44,9 +43,21 @@ func (l *column) element() kit.Element {
 		kit.InSetColumn(kit.Button(kit.Press{Word: words.AddFormat, Icon: "content-add", Do: c.parts.add}).Wide()),
 		kit.InSetColumn(kit.Line()),
 		kit.InSetColumn(kit.Title(words.WholeHeading)),
-		kit.Items(listWhole, kit.Marks, 1, []kit.Item{{Icon: "settings", Title: words.WholeTitle, Note: words.WholeNote, Opens: true,
-			Chosen: c.part == allParts, Wrong: c.wrong.InWhole()}}, func(int) { c.open(allParts) }),
+		l.whole(),
 	)
+}
+
+// whole is what holds for more than one part. All the parts at once have a form of their
+// own as soon as there are two.
+func (l *column) whole() kit.Element {
+	c := l.c
+	rows := []kit.Item{{Icon: "settings", Title: words.WholeTitle, Note: words.WholeNote, Opens: true, Chosen: c.part == allParts, Wrong: c.wrong.InWhole()}}
+	open := []func(){func() { c.open(allParts) }}
+	if len(c.set.Parts) > 1 {
+		rows = append(rows, kit.Item{Icon: "ruler", Title: words.EveryTitle, Note: words.EveryNote, Opens: true, Chosen: c.part == everyPart})
+		open = append(open, c.every.open)
+	}
+	return kit.Items(listWhole, kit.Marks, 2, rows, func(at int) { open[at]() })
 }
 
 func (l *column) row(at int) kit.Item {

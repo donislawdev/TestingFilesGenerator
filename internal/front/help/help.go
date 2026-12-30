@@ -110,6 +110,7 @@ func creating() []Part {
 			{words.Damage, words.DamageHelp},
 			{words.GroupExpected, "Say yourself what your system should do with these files, and why. It is saved in the manifest."},
 			{words.AddFormat, "Puts more formats into one set. They are created together and go to the same folder."},
+			{words.EveryTitle, "Gives all the formats of a set the same size, number of files or damage in one step. It is there once a set has two formats."},
 		}},
 		{Title: "When the folder already holds a run", Names: []Meaning{
 			{words.KeepBoth, "The new files get a number in their names. Nothing that is there changes."},

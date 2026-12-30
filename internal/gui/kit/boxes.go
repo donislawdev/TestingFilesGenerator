@@ -1,6 +1,8 @@
 package kit
 
 import (
+	"strings"
+
 	ui "github.com/wailsapp/wails/v3/pkg/fluidui"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/page"
@@ -29,6 +31,9 @@ var controls = map[page.Kind]func(b *boxes, p page.Field) ui.Element{
 	},
 	page.Few: func(b *boxes, p page.Field) ui.Element {
 		return group(p.Value, options(p), false, func(v string) { b.put(p.At, v) })
+	},
+	page.Several: func(b *boxes, p page.Field) ui.Element {
+		return several(strings.Fields(p.Value), options(p), func(on []string) { b.put(p.At, strings.Join(on, " ")) }).Wrap()
 	},
 	page.Switch: func(b *boxes, p page.Field) ui.Element {
 		return ui.NewSwitch(ui.SwitchProps{Checked: p.Value == "true", OnChange: func(on bool) {

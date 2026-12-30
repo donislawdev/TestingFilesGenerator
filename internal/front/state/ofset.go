@@ -34,10 +34,21 @@ func (s ofSet) Named(at string) string {
 	return words.WholeTitle
 }
 
+// behind is the boxes of the parts that a box of the form of all of them stands for.
+func (s ofSet) behind(at string) []string {
+	if s.every == nil {
+		return nil
+	}
+	return s.every.behind(at)
+}
+
 // Forgive takes the box that was changed to be right until it is judged again, and so it
 // takes every box the change took off the screen: nobody could be led to it.
 func (s ofSet) Forgive(w Wrong, at string) Wrong {
 	out := w.Without(at)
+	for _, one := range s.behind(at) {
+		out = out.Without(one)
+	}
 	// A form is made once for each part. An archive can hold a hundred wrong rows,
 	// and this runs with every letter that is typed.
 	forms := map[int]map[string]bool{}

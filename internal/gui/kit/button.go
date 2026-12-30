@@ -2,6 +2,7 @@ package kit
 
 import (
 	"math"
+	"slices"
 	"strings"
 	"time"
 
@@ -297,13 +298,11 @@ func choice(chosen string, options []Option, pick func(string)) ui.Element {
 // group is a row of values with one of them on. The library turns the one that is on
 // off when it is pressed, and then none of them would be, so it is turned on again. It
 // is picked as well: a value nobody chose yet is the person's own from then on.
+//
+// A value that is none of the options leaves all of them off, until one is picked.
 func group(chosen string, options []Option, apart bool, pick func(string)) ui.Element {
 	var row ui.Element
-	in := make([]ui.Choice, len(options))
-	for i, o := range options {
-		in[i] = ui.Choice{Value: marked(o.Value), Text: o.Label}
-	}
-	row = ui.NewToggleGroup(ui.ToggleGroupProps{Options: in, Values: []string{marked(chosen)}, Spaced: apart, Variant: ui.Outline, OnChange: func(on []string) {
+	row = ui.NewToggleGroup(ui.ToggleGroupProps{Options: turns(options), Values: turnedOn(options, chosen), Spaced: apart, Variant: ui.Outline, OnChange: func(on []string) {
 		if len(on) == 0 {
 			turnOn(row, marked(chosen))
 		} else {
@@ -312,6 +311,43 @@ func group(chosen string, options []Option, apart bool, pick func(string)) ui.El
 		pick(chosen)
 	}})
 	return row
+}
+
+// several is a row of values with any number of them on, but never none: the last one that
+// is on stays on when it is pressed.
+func several(on []string, options []Option, pick func([]string)) ui.Element {
+	var row ui.Element
+	row = ui.NewToggleGroup(ui.ToggleGroupProps{Options: turns(options), Values: turnedOn(options, on...), Multiple: true, Spaced: true, Variant: ui.Outline, OnChange: func(now []string) {
+		if len(now) == 0 {
+			turnOn(row, marked(on[0]))
+			return
+		}
+		on = make([]string, len(now))
+		for i, one := range now {
+			on[i] = unmarked(one)
+		}
+		pick(on)
+	}})
+	return row
+}
+
+func turns(options []Option) []ui.Choice {
+	out := make([]ui.Choice, len(options))
+	for i, o := range options {
+		out[i] = ui.Choice{Value: marked(o.Value), Text: o.Label}
+	}
+	return out
+}
+
+// turnedOn is those of the values that are options. The library takes no others.
+func turnedOn(options []Option, values ...string) []string {
+	var out []string
+	for _, o := range options {
+		if slices.Contains(values, o.Value) {
+			out = append(out, marked(o.Value))
+		}
+	}
+	return out
 }
 
 // turnOn leaves one value of a row on.
