@@ -135,6 +135,9 @@ func (s *Set) Insert(at int, p *Part) {
 	s.Parts = slices.Insert(s.Parts, min(at, len(s.Parts)), p)
 }
 
+// secondPart is the number that the second part of a format has in its id. The first has none.
+const secondPart = 2
+
 // freeID is the first of pdf, pdf-2, pdf-3 that no part has.
 func (s *Set) freeID(id string) string {
 	taken := make(map[string]bool, len(s.Parts))
@@ -144,7 +147,7 @@ func (s *Set) freeID(id string) string {
 	if !taken[id] {
 		return id
 	}
-	for n := 2; ; n++ {
+	for n := secondPart; ; n++ {
 		if next := id + "-" + strconv.Itoa(n); !taken[next] {
 			return next
 		}

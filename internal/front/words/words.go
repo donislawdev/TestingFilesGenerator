@@ -67,7 +67,7 @@ const (
 const (
 	EveryTitle     = "All formats at once"
 	EveryNote      = "Size, number, damage"
-	EveryBody      = "What you change here changes in every format of the set. What you leave alone stays as it is."
+	EveryBody      = "What you change here changes in several formats at once. What you leave alone stays as it is."
 	EveryWhich     = "Change in"
 	EveryWhichHelp = "The formats that a change goes to. Press one to leave it as it is."
 	TipUndoEvery   = "Gives every format back what it had when you opened this."

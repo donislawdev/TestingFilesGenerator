@@ -9,6 +9,7 @@ import (
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/catalog"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/saved"
+	"github.com/donislawdev/TestingFilesGenerator/internal/front/state"
 	"github.com/donislawdev/TestingFilesGenerator/internal/front/words"
 	"github.com/donislawdev/TestingFilesGenerator/internal/gui/screens"
 	"github.com/donislawdev/TestingFilesGenerator/internal/preset"
@@ -297,5 +298,38 @@ func TestASavedSetHasAnEnding(t *testing.T) {
 	}
 	if kept, err := os.ReadFile(filepath.Join(home, "there.yaml")); err != nil || string(kept) != "mine" {
 		t.Errorf("a file nobody named holds %q now, %v", kept, err)
+	}
+}
+
+// TestTheFileEndsWithTheSetSavedLast saves two sets to one file, the second one before the first
+// one is written. The first one takes longer, because it is a hundred times as large.
+func TestTheFileEndsWithTheSetSavedLast(t *testing.T) {
+	home := t.TempDir()
+	path := filepath.Join(home, "one.yaml")
+	src := "version: 1\ntargets:\n"
+	for i := range state.MostParts {
+		src += "  - {id: part-" + itoa(i) + ", format: txt, size: 9b, purpose: '" + strings.Repeat("long ", 100) + "'}\n"
+	}
+	large := aRecipeIn(t, "large.yaml", []byte(src))
+	for range 5 {
+		w := newVisit(t, home, size{1360, 860, 1})
+		w.opens(large)
+		w.sees(words.CreateMany(state.MostParts), true)
+		w.desk.slow, w.desk.file = true, path
+		w.hits(words.KeySave)
+		first := w.desk.answer
+		w.hits(words.KeyNew)
+		w.picks(catalog.Of("pdf"))
+		w.sees(words.CreateMany(1), true)
+		w.hits(words.KeySave)
+		told := w.heard(words.SetSaved(""))
+		first()
+		w.desk.answer()
+		w.waits("word of both", func() bool { return w.heard(words.SetSaved("")) == told+2 })
+		written, err := os.ReadFile(path)
+		w.does(err)
+		if read := readBack(t, written); len(read.Recipe.Targets) != 1 {
+			t.Fatalf("the set of one file was saved last, and the file has %d", len(read.Recipe.Targets))
+		}
 	}
 }

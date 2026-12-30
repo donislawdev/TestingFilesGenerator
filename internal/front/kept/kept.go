@@ -143,7 +143,8 @@ func (k *Kept) Start(with bool) {
 }
 
 // Leave takes in the set that is on the screen, for somebody who wants it back. Another
-// window may have heard since that they do not.
+// window may have heard since that they do not. No window has opened this one yet, so what
+// became of the one before says nothing about it.
 func (k *Kept) Leave(set string) {
 	if !k.Resume {
 		return
@@ -151,8 +152,8 @@ func (k *Kept) Leave(set string) {
 	if quoted, err := json.Marshal(set); err != nil || len(quoted) > longestSet {
 		set = TooLong
 	}
-	k.Set = set
-	k.chose(memberSet)
+	k.Set, k.Opening = set, 0
+	k.chose(memberSet, memberOpening)
 }
 
 // Use is how much the program was used until its person was asked for support. Nothing is

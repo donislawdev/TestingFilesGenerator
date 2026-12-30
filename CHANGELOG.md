@@ -45,20 +45,21 @@ because it turns other people's test suites red.
   All formats at once gives them the same size, number of files or damage in
   one step. You can leave some of them out, and Undo brings back what every
   format had before.
-- **Save a set and open it again.** Ctrl+S writes the settings on the screen to
-  a file, and Ctrl+O opens it, on every screen. The file is a recipe, so
-  `tfg generate` makes the same files from it, and recipes you wrote yourself
+- **Save a set and open it again.** Ctrl+S on Create and on Presets writes the
+  settings to a file, and Ctrl+O opens it from any screen. The file is a recipe,
+  so `tfg generate` makes the same files from it, and recipes you wrote yourself
   open in the window too. Opening one replaces the set on the screen, and Undo
   brings back the one you had. A recipe the window cannot show is never opened
   in part: it says which line it has no place for.
 - **Start with your last set.** Turn this on in Settings, and the window opens
   with the set you had when you closed it. It is off until you do, because the
-  set is written to a file on your computer with everything you typed into it.
+  set is written to a file on your computer, with the passwords you gave to test
+  files in it.
 - **Start a new set.** One button, or Ctrl+Shift+N, puts the set on the screen
   away, and Undo brings it back.
 - **Put your own files beside a preset.** Open in Create starts a set with the
-  preset you are looking at. Add other formats to it, or press Change each file
-  to have every file of the preset in your set on its own.
+  preset you are looking at. Add other formats to it, or press Change its files
+  to change or remove the files of the preset itself.
 - **Every mistake is marked at once.** When several formats of a set cannot be
   made in the size you typed, all of them are marked, and one button gives them
   the smallest size that works for each.

@@ -90,6 +90,9 @@ targets:
   - id: least
     format: png
     size: smallest
+    properties:
+      width: 40
+      height: 30
 `)
 }
 

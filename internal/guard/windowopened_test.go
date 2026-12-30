@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 	"testing/synctest"
+	"time"
 
 	ui "github.com/wailsapp/wails/v3/pkg/fluidui"
 
@@ -384,4 +385,59 @@ func TestAFileCallsNoOtherComputer(t *testing.T) {
 			t.Errorf("a file on a share names the folder beside it, and the set has %+v, %v", got, err)
 		}
 	}
+}
+
+// TestASetOnAPresetKeepsWhatToReplace makes the files of a preset, chooses to replace them, and
+// goes on in Create, first with the preset and then with its files. No recipe holds that choice,
+// and somebody who made it is not told anything else on the way.
+func TestASetOnAPresetKeepsWhatToReplace(t *testing.T) {
+	w := newVisit(t, t.TempDir(), size{1360, 860, 1})
+	w.opensPreset("size-boundaries")
+	w.does(w.Type(spreadOfIt, "1B"))
+	w.does(w.Type(limitOfIt, "40 KB"))
+	w.sees(words.CreateMany(3), true)
+	w.does(w.Press("make"))
+	w.sees(words.SeeResults, true)
+	w.does(w.Type(limitOfIt, "50 KB"))
+	w.sees(words.ReplaceLast, true)
+	w.does(w.Press(words.ReplaceLast))
+	w.sees(words.ReplaceWith(3), true)
+	w.does(w.Press(words.ToCreate))
+	w.sees(words.BuiltOn(state.PresetTitle("size-boundaries")), true)
+	w.sees(words.ReplaceWith(3), true)
+	w.does(w.Press(words.EachFile))
+	w.sees(words.OneByOne(state.PresetTitle("size-boundaries")), true)
+	w.sees(words.ReplaceWith(3), true)
+
+	for _, chosen := range []string{state.EarlierKeep, state.EarlierReplace, state.EarlierStop} {
+		preset := state.NewReadymade("out")
+		preset.Choose("size-boundaries")
+		preset.Put(state.KeyEarlier, chosen)
+		if got := state.BuildOn(preset).Value(state.KeyEarlier); got != chosen {
+			t.Errorf("a preset with %q becomes a set with %q", chosen, got)
+		}
+	}
+}
+
+// TestTheFilesOfAPresetComeToTheirOwnSet asks for the files of a preset that takes a while, and
+// opens another set on a preset meanwhile. That one stays as it was saved.
+func TestTheFilesOfAPresetComeToTheirOwnSet(t *testing.T) {
+	other := aRecipeIn(t, "other.yaml", []byte("version: 1\nextends: preset:size-boundaries\ntargets:\n  - {id: beside, format: txt, size: 9b}\n"))
+	w := newVisit(t, t.TempDir(), size{1360, 860, 1})
+	w.opensPreset("pdf-intake")
+	w.does(w.Press(words.ToCreate))
+	w.sees(words.PresetRemove, true)
+	w.does(w.Press(words.EachFile))
+	w.opens(other)
+	for range 60 {
+		time.Sleep(20 * time.Millisecond)
+		w.does(w.Settle())
+	}
+	if !w.Sees(words.PresetRemove) || !w.Sees(words.Opened("other.yaml")) {
+		t.Errorf("nobody asked for the files of that preset, and there is %v", w.names())
+	}
+	// The canary: the files of the first one were still on their way when the other was opened.
+	w.does(w.Press(words.Undo))
+	w.sees(words.BuiltOn(state.PresetTitle("pdf-intake")), false)
+	w.sees(words.PresetRemove, true)
 }

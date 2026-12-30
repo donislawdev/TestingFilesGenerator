@@ -71,7 +71,7 @@ func TestHelpIsAboutTheScreenSomebodyIsOn(t *testing.T) {
 	about(help.Results)
 	// Another topic is a page of the same screen, so the way back is the same.
 	w.does(w.Press("Keyboard"))
-	w.sees("Moving around", true)
+	w.does(w.Reach("scroll-help", "Moving around"))
 	w.hits(words.KeyHelp)
 	w.sees(words.NoFilesYet, true)
 }

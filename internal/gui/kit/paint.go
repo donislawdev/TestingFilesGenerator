@@ -154,7 +154,7 @@ type words struct {
 
 // write puts a line of text in a row, shortened to the width it has.
 func write(r *ui.Renderer, x, y, w float64, s string, as words) {
-	r.Text(ui.Rect{X: x, Y: y, W: w, H: as.size * 1.4 * textScale}, fit(r, s, as.size, as.weight, w), as.size, as.weight, as.ink, false)
+	r.Text(ui.Rect{X: x, Y: y, W: w, H: as.size * paintedLine * textScale}, fit(r, s, as.size, as.weight, w), as.size, as.weight, as.ink, false)
 }
 
 // writeEnd is a line of text that ends at x, for numbers under one another. It

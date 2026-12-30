@@ -98,23 +98,27 @@ func (p *parts) eachFile() {
 	if c.set.Base == nil || c.refused() {
 		return
 	}
-	doc, name := c.set.Document(), c.set.Base.RunTitle()
+	doc, name, turn := c.set.Document(), c.set.Base.RunTitle(), c.turn
 	jobs.Beside(c.app.on.Post, func() {
 		set, err := state.OneByOne(doc)
-		c.app.on.Post(func() { p.apart(doc, name, set, err) })
+		c.app.on.Post(func() { p.apart(turn, doc, name, set, err) })
 	})
 }
 
 // apart takes the files in, or says why they cannot stand there. of is the set they were
-// asked for.
-func (p *parts) apart(of recipe.Document, name string, set *state.Set, err error) {
+// asked for, and turn says which one that was.
+func (p *parts) apart(turn int, of recipe.Document, name string, set *state.Set, err error) {
 	c := p.c
 	switch {
+	case c.turn != turn:
+		// Another set stands there by now, and nobody asked for the files of its preset.
 	case !reflect.DeepEqual(c.set.Document(), of):
 		p.eachFile()
 	case err != nil:
 		c.app.on.Tell(kit.Careful, words.NotEachFile, reasons(err)[0])
 	default:
+		// No recipe says what to do with the files of an earlier run.
+		set.Put(state.KeyEarlier, c.set.Value(state.KeyEarlier))
 		c.take(set, words.OneByOne(name), c.file)
 	}
 }

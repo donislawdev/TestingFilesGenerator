@@ -236,7 +236,9 @@ func (w *visit) reachesAll(least int) {
 		if at != "" && !w.shows(at) {
 			w.t.Errorf("the keyboard is at %q, which is not on the screen", at)
 		}
-		if help := helpBeside(at); help != at && w.shows(help) {
+		// The help may stand over the box and out of view, and the key leads there too.
+		help := helpBeside(at)
+		if _, there := w.Tree().Lookup(help); there && help != at {
 			w.hits(words.KeyExplain)
 			if w.Focused() != help {
 				w.t.Errorf("%s leads from %q to %q", words.KeyExplain, at, w.Focused())

@@ -45,8 +45,9 @@ func hasName(p *Part) bool {
 	rest, ours := strings.CutPrefix(p.ID, p.Format)
 	if ours && rest != "" {
 		number, counted := strings.CutPrefix(rest, "-")
-		_, err := strconv.Atoi(number)
-		ours = counted && err == nil
+		n, err := strconv.Atoi(number)
+		// Another spelling, such as pdf-007, is a name somebody gave.
+		ours = counted && err == nil && n >= secondPart && strconv.Itoa(n) == number
 	}
 	return !ours
 }

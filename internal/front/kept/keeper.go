@@ -44,7 +44,7 @@ func (w *writing) chosen() []edit {
 	var out []edit
 	for _, e := range w.work {
 		if !e.note {
-			out = append(out, edit{do: e.do})
+			out = append(out, edit{do: e.do, of: e.of})
 		}
 	}
 	return out
@@ -62,6 +62,8 @@ type edit struct {
 	saved func()
 	// tried is closed once the file has it or was not to be written.
 	tried chan struct{}
+	// of is what the change is about, when it says all there is to say about that.
+	of string
 	// note is a note of the program itself. Nobody misses it, so when the disk refuses it,
 	// it is let go of without a word.
 	note bool
@@ -94,6 +96,21 @@ func (k *Keeper) Change(do func(*Kept)) {
 	do(&k.now)
 	k.waiting = append(k.waiting, edit{do: do})
 	k.write()
+}
+
+// Latest is Change for something that is remembered as a whole, such as a set. A change of the
+// same thing that still waits is let go of: the file would hold it for a moment only, and
+// a disk that refuses them would leave more of them here with every run.
+func (k *Keeper) Latest(of string, do func(*Kept)) {
+	do(&k.now)
+	k.waiting = slices.DeleteFunc(k.waiting, func(e edit) bool { return e.of == of })
+	k.waiting = append(k.waiting, edit{do: do, of: of})
+	k.write()
+}
+
+// Leave keeps the set that is on the screen, in place of one the file does not have yet.
+func (k *Keeper) Leave(set string) {
+	k.Latest(memberSet, func(to *Kept) { to.Leave(set) })
 }
 
 // Promise is Change for something a person waits to hear of. saved hears that the file has
@@ -164,14 +181,7 @@ func put(file ownfile.File, work []edit) error {
 func (k *Keeper) wrote(w *writing) {
 	k.writing = nil
 	if w.err != nil {
-		if chosen := w.chosen(); len(chosen) > 0 {
-			k.waiting = append(chosen, k.waiting...)
-			k.told = k.told && !w.promised()
-			k.tell(w.err)
-			return
-		}
-		// Only notes were lost, and what a person chose meanwhile was not tried yet.
-		k.write()
+		k.refused(w)
 		return
 	}
 	k.told = false
@@ -181,6 +191,22 @@ func (k *Keeper) wrote(w *writing) {
 		}
 	}
 	k.write()
+}
+
+// refused hears that the file did not take the changes. What a person chose waits for the next
+// write. That one begins now only for what came meanwhile and was not tried yet, when somebody
+// waits for it or when it is all there is: a disk that refuses is not asked over and over.
+func (k *Keeper) refused(w *writing) {
+	chosen := w.chosen()
+	again := len(chosen) == 0 || slices.ContainsFunc(k.waiting, func(e edit) bool { return e.tried != nil })
+	k.waiting = append(chosen, k.waiting...)
+	if len(chosen) > 0 {
+		k.told = k.told && !w.promised()
+		k.tell(w.err)
+	}
+	if again {
+		k.write()
+	}
 }
 
 func (k *Keeper) tell(err error) {

@@ -41,8 +41,10 @@ const (
 	textName    = 20
 	textTitle   = 26
 
-	// lineHeight is how tall a line of letters is, for one of them.
-	lineHeight = 1.5
+	// lineHeight is how tall a line of letters is, for one of them, and paintedLine the
+	// same for a line in something that is painted.
+	lineHeight  = 1.5
+	paintedLine = 1.4
 
 	weightText   = 400
 	weightLabel  = 500

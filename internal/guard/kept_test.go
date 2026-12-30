@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -273,4 +274,60 @@ func FuzzRememberedFile(f *testing.F) {
 			t.Fatalf("beside what is ours was %v and is %v", before, after)
 		}
 	})
+}
+
+// TestAWaitForTheFileEndsWhenTheDiskRefuses waits for a change that came while another one was
+// being written, and the disk refuses that one. Nothing else is changed after it, so nobody
+// but the keeper itself can end the wait.
+func TestAWaitForTheFileEndsWhenTheDiskRefuses(t *testing.T) {
+	folder := filepath.Join(t.TempDir(), "settings")
+	r := remember(t, filepath.Join(folder, kept.FileName))
+	writeOrFail(t, folder, []byte("a file where the folder should be"))
+	r.star("pdf", true)
+	tried := r.Before(func(k *kept.Kept) { k.Opening = 1 })
+	r.until("the end of the wait", func() bool {
+		select {
+		case <-tried:
+			return true
+		default:
+			return false
+		}
+	})
+	if len(r.told) != 1 {
+		t.Errorf("a person was told %d times: %v", len(r.told), r.told)
+	}
+}
+
+// TestADiskThatRefusesKeepsOneSet leaves a set after each of many runs, while the disk takes
+// none of them. A set may be long, so only the last one waits for the disk.
+func TestADiskThatRefusesKeepsOneSet(t *testing.T) {
+	const runs = 50
+	waited := func(leave func(r *remembering, do func(*kept.Kept))) int32 {
+		folder := filepath.Join(t.TempDir(), "settings")
+		r := remember(t, filepath.Join(folder, kept.FileName))
+		writeOrFail(t, folder, []byte("a file where the folder should be"))
+		var made atomic.Int32
+		do := func(k *kept.Kept) {
+			made.Add(1)
+			k.Leave("a set")
+		}
+		for range runs {
+			leave(r, do)
+			(<-r.said)()
+		}
+		if err := os.Remove(folder); err != nil {
+			t.Fatal(err)
+		}
+		made.Store(0)
+		leave(r, do)
+		r.Finish()
+		return made.Load()
+	}
+	if n := waited(func(r *remembering, do func(*kept.Kept)) { r.Latest("set", do) }); n > 3 {
+		t.Errorf("after %d runs without the disk the next one makes %d changes", runs, n)
+	}
+	// The canary: changes that are not about the same thing all wait.
+	if n := waited(func(r *remembering, do func(*kept.Kept)) { r.Change(do) }); n <= runs {
+		t.Fatalf("%d changes waited, and only %d were made", runs, n)
+	}
 }

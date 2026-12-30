@@ -725,4 +725,20 @@ var probedPart2 = map[string]string{
 	"TestAFileCallsNoOtherComputer": "with a folder on another computer taken like any other the set holds it: red on Windows",
 
 	"TestTheIdOfAPartMayBeAnything": "with the stand-ins named after the parts the first part is said to be wrong, and with ids for places my invoices is two parts: red both ways",
+
+	"TestAPartIsCalledByTheNameItWasGiven": "with any number after the format taken for one of ours pdf-007 is called 1 x PDF: red",
+
+	"TestAWaitForTheFileEndsWhenTheDiskRefuses": "without another try for what came meanwhile nobody ends the wait: red after 30 seconds",
+
+	"TestADiskThatRefusesKeepsOneSet": "a canary of its own - changes that are not about the same thing all wait, and it counts them",
+
+	"TestASetThatIsNotWantedStaysAway": "with the mark taken away before the answer the next window opens the set by itself: red",
+
+	"TestTurningItOffStopsTheOpening": "a canary of its own - with the switch left on the set comes, and with the check for the switch gone it comes both times: red",
+
+	"TestTheFileEndsWithTheSetSavedLast": "with nobody waiting for the save before, the second one is refused because the file is being written: red",
+
+	"TestASetOnAPresetKeepsWhatToReplace": "with the choice left behind the button creates files beside the last run: red on both steps",
+
+	"TestTheFilesOfAPresetComeToTheirOwnSet": "a canary of its own - Undo shows that the first set was still waiting for its files, and with the other set not told apart its preset is taken apart: red",
 }

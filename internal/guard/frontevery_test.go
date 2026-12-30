@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/donislawdev/TestingFilesGenerator/internal/core"
@@ -109,8 +110,11 @@ func TestOneSmallestSizeIsRightForAllFormats(t *testing.T) {
 }
 
 // TestEveryRefusedPartIsToldOfAtOnce gives every format a size of one byte. The engine ends
-// at the first part it refuses, and a person has to see all of them.
-func TestEveryRefusedPartIsToldOfAtOnce(t *testing.T) {
+// at the first part it refuses, and a person has to see all of them. They wait a second for
+// that and no longer, so a slow computer tells of fewer: here the clock stands still.
+func TestEveryRefusedPartIsToldOfAtOnce(t *testing.T) { synctest.Test(t, everyRefusedPart) }
+
+func everyRefusedPart(t *testing.T) {
 	set, every := ofFormats(format.IDs()...)
 	set.Put(inEvery(recipe.KeySize), "1")
 	settled, err := set.Settle(maker)
@@ -195,6 +199,7 @@ func FuzzAllFormatsAtOnce(f *testing.F) {
 	f.Add([]byte{0, 1, 0, 1, 0, 0, 4, 0, 9}, []byte{0, 5, 1, 2, 4, 1, 5, 3}, "smallest", "")
 	f.Add([]byte{0, 45, 0, 5, 0, 0, 0, 3, 0}, []byte{1, 1, 5, 2, 2, 0}, "1kb", "different in each")
 	f.Add([]byte{0, 7, 0, 0, 7, 0}, []byte{200, 0, 3, 1}, "pdf", "pdf-2 pdf")
+	f.Add([]byte{0, 1, 0, 0, 1, 0, 0, 1, 0}, []byte{0, 1, 1, 1}, "5 MB", "3")
 	f.Fuzz(func(t *testing.T, moves, presses []byte, one, two string) {
 		formats := format.All()
 		set, twin := state.NewSet("out"), state.NewSet("out")
@@ -222,11 +227,16 @@ func FuzzAllFormatsAtOnce(f *testing.F) {
 			switch {
 			case field.Kind == page.Several:
 				on = idsOf(set, on, presses[1])
-				value = strings.Join(on, " ")
+				value = placesOf(set, on)
 			case len(field.Options) > 0:
 				value = field.Options[int(presses[1])%len(field.Options)].Value
 			}
 			set.Put(field.At, value)
+			if field.Kind == page.Several {
+				if now := fieldAt(every.Form(state.Wrong{}), field.At).Value; now != value {
+					t.Fatalf("the parts %q were chosen, and the form is about %q", value, now)
+				}
+			}
 			if field.Kind != page.Several && value != "different in each" {
 				for i, p := range twin.Parts {
 					if slices.Contains(on, p.ID) {
@@ -244,6 +254,17 @@ func FuzzAllFormatsAtOnce(f *testing.F) {
 			t.Fatalf("after Undo there is\n%+v\nand there was\n%+v", set.Document(), opened)
 		}
 	})
+}
+
+// placesOf is where parts stand in a set, as the form of all formats has it.
+func placesOf(set *state.Set, ids []string) string {
+	var places []string
+	for i, p := range set.Parts {
+		if slices.Contains(ids, p.ID) {
+			places = append(places, itoa(i))
+		}
+	}
+	return strings.Join(places, " ")
 }
 
 // idsOf is the parts of a set that a press leaves on, or the ones that were on before when
@@ -359,5 +380,23 @@ func TestTheIdOfAPartMayBeAnything(t *testing.T) {
 			}
 		}
 		set.Put(state.EveryParts, strings.Join(all, " "))
+	}
+}
+
+// TestAPartIsCalledByTheNameItWasGiven opens parts whose ids are the ones a new part gets, and
+// others that only look like those. The first are called by their files, and the others by the
+// name somebody gave them, or two of them would look the same in the list.
+func TestAPartIsCalledByTheNameItWasGiven(t *testing.T) {
+	for id, given := range map[string]bool{
+		"pdf": false, "pdf-2": false, "pdf-10": false,
+		"pdf-007": true, "pdf-02": true, "pdf-+3": true, "pdf--1": true, "pdf-0": true, "pdf-1": true, "pdf-": true, "pdf-x": true, "txt": true,
+	} {
+		set, err := state.OpenSet(recipe.Document{Targets: []recipe.TargetDraft{{ID: id, Format: "pdf", Count: "1", Size: "9 KB"}}})
+		if err != nil {
+			t.Fatalf("%q: %v", id, err)
+		}
+		if title := set.Title(0); (title == id) != given {
+			t.Errorf("the part %q is called %q", id, title)
+		}
 	}
 }

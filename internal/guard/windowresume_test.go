@@ -345,12 +345,14 @@ func TestAnotherFolderLosesNoLastSet(t *testing.T) {
 
 // TestTheLastSetWaitsForItsMark lets another program hold the file. A set that ends the program
 // is asked about at the next start only when the file says that it was being opened, so nothing
-// of it is read before that.
+// of it is read before that. The file goes on saying so until the window stands with the set,
+// also when somebody makes the window larger in the meantime.
 func TestTheLastSetWaitsForItsMark(t *testing.T) {
 	file := holdsSet(t, aSetOfTwo, 0)
 	letGo := keepsWaiting(t, file)
 	w := visitWith(t, t.TempDir(), file, size{1360, 860, 1})
-	for range 20 {
+	w.app.Surface().Rebuild()
+	for range 100 {
 		time.Sleep(20 * time.Millisecond)
 		w.does(w.Settle())
 	}
@@ -359,4 +361,61 @@ func TestTheLastSetWaitsForItsMark(t *testing.T) {
 	}
 	letGo()
 	w.sees(words.LastSet, true)
+	// What the window has sent to the file by now is there, and it hears of nothing more.
+	time.Sleep(500 * time.Millisecond)
+	if keptIn(t, file).Opening == 0 {
+		t.Error("the set came to the screen just now, and the file says already that the window stood with it")
+	}
+}
+
+// TestASetThatIsNotWantedStaysAway answers no to a set that may have ended the program, and
+// closes the window. The next one asks again and does not open it by itself, until there is
+// another set in its place.
+func TestASetThatIsNotWantedStaysAway(t *testing.T) {
+	file := holdsSet(t, aSetOfTwo, time.Now().Add(-time.Minute).Unix())
+	for range 2 {
+		w := visitWith(t, t.TempDir(), file, size{1360, 860, 1})
+		w.sees(words.LastSetAsk, true)
+		w.does(w.Press(words.LastSetNo))
+		w.sees(words.LastSetAsk, false)
+		w.app.Finish(nil)
+		if now := keptIn(t, file).Last; !strings.Contains(now.Set, "pdf") {
+			t.Fatalf("somebody did not want the set now, and the file holds %+v", now)
+		}
+	}
+	w := visitWith(t, t.TempDir(), file, size{1360, 860, 1})
+	w.sees(words.LastSetAsk, true)
+	w.does(w.Press(words.LastSetNo))
+	w.picks(catalog.Of("txt"))
+	w.app.Finish(nil)
+	w = visitWith(t, t.TempDir(), file, size{1360, 860, 1})
+	w.sees(words.LastSet, true)
+	w.has("the start", "1 x TXT, 1 MB")
+}
+
+// TestTurningItOffStopsTheOpening turns the switch off while the set is still on its way to the
+// screen. Somebody who does not want it back does not get it.
+func TestTurningItOffStopsTheOpening(t *testing.T) {
+	for _, off := range []bool{true, false} {
+		file := holdsSet(t, aSetOfTwo, 0)
+		letGo := keepsWaiting(t, file)
+		w := visitWith(t, t.TempDir(), file, size{1360, 860, 1})
+		if off {
+			w.leftOff()
+		}
+		letGo()
+		if !off {
+			// The canary: the set was on its way.
+			w.sees(words.LastSet, true)
+			continue
+		}
+		w.waits("the switch in the file", func() bool { return !keptIn(t, file).Resume })
+		for range 20 {
+			time.Sleep(20 * time.Millisecond)
+			w.does(w.Settle())
+		}
+		if w.Sees(words.LastSet) || !w.Sees(words.GalleryTitle) {
+			t.Errorf("the switch is off, and the set is there: %v", w.names())
+		}
+	}
 }

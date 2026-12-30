@@ -138,7 +138,7 @@ func readymade() []Part {
 		}},
 		{Title: "Make it your own", Names: []Meaning{
 			{words.ToCreate, "Starts a set with this preset in " + words.PlaceCreate + ". Add files of other formats beside it there."},
-			{words.EachFile, "Is on that screen. It puts the files of the preset into your set one by one, so you can change or remove each of them."},
+			{words.EachFile, "Is on that screen. It puts the files of the preset into your set, so you can change or remove them. Files that are all alike stay together as one part."},
 		}},
 	}
 }

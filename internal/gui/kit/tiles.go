@@ -115,7 +115,7 @@ func (t Tile) draw(r *ui.Renderer, b ui.Rect, s ui.GridItemState) {
 func drawKey(r *ui.Renderer, x, y float64, key string) float64 {
 	as := words{textCaption, weightStrong, th.ink}
 	w, _ := r.Measure(key, as.size, as.weight)
-	frame := ui.Rect{X: x - w - 2*keyEdgeX, Y: y - keyEdgeY, W: w + 2*keyEdgeX, H: down(textCaption*1.4) + 2*keyEdgeY}
+	frame := ui.Rect{X: x - w - 2*keyEdgeX, Y: y - keyEdgeY, W: w + 2*keyEdgeX, H: down(textCaption*paintedLine) + 2*keyEdgeY}
 	fill, edge := th.outlined()
 	r.Fill(frame, corner(cornerSmall), fill)
 	r.Border(frame, corner(cornerSmall), 1, edge)

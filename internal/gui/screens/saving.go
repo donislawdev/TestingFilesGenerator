@@ -20,8 +20,10 @@ type sets struct {
 	app *App
 	// folder is where the last such file stands, which is where the chooser opens.
 	folder string
-	// writing is how many of them are on their way to the disk.
+	// writing is how many of them are on their way to the disk, and turns has them there one
+	// after the other when they go to the same file.
 	writing int
+	turns   jobs.Turns
 	// unsaved is why one of them did not get there, until somebody was told.
 	unsaved error
 	// chosen counts the files somebody chose to open. The one chosen last is shown,
@@ -87,10 +89,12 @@ func (s *sets) ask(d draft) {
 	s.app.sys.AskFor(Wanted{As: ANewSet, Title: words.SaveSet, Yes: words.SaveIt, From: s.from(), Name: name}, func(path string) { s.write(d, path) })
 }
 
+// write waits for the one before it that goes to the same file. The disk may be slower with
+// that one, and the file has to end with what was saved last.
 func (s *sets) write(d draft, path string) {
 	s.writing++
 	s.app.exit.busy()
-	jobs.Beside(s.app.on.Post, func() {
+	s.turns.Beside(s.app.on.Post, path, func() {
 		where, inside, err := saved.Keep(path, d.doc)
 		s.app.on.Post(func() { s.wrote(d, where, inside, err) })
 	})

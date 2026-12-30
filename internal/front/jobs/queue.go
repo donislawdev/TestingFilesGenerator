@@ -9,6 +9,7 @@ package jobs
 import (
 	"context"
 	"fmt"
+	"maps"
 	"runtime/debug"
 	"slices"
 	"time"
@@ -166,6 +167,37 @@ func Beside(post func(func()), do func()) {
 		defer fell(post)
 		do()
 	}()
+}
+
+// Turns does such things as well, and those about the same thing one after another in the
+// order they were asked for. It belongs to the thread of the surface.
+type Turns struct {
+	// last is closed once what was asked for last about a thing has ended.
+	last map[string]chan struct{}
+}
+
+// Beside does something about a thing next to a surface.
+func (t *Turns) Beside(post func(func()), about string, do func()) {
+	maps.DeleteFunc(t.last, func(_ string, over chan struct{}) bool {
+		select {
+		case <-over:
+			return true
+		default:
+			return false
+		}
+	})
+	if t.last == nil {
+		t.last = map[string]chan struct{}{}
+	}
+	before, over := t.last[about], make(chan struct{})
+	t.last[about] = over
+	Beside(post, func() {
+		defer close(over)
+		if before != nil {
+			<-before
+		}
+		do()
+	})
 }
 
 // fell hands a mistake in this program that ended some work to the thread of the

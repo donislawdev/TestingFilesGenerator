@@ -206,10 +206,10 @@ func (a *App) settle() {
 	if a.spare != nil {
 		a.spare.Stop()
 	}
-	opening := a.resume.opening()
+	stands := a.resume.stands()
 	a.spare = time.AfterFunc(spareAfter, func() {
 		debug.FreeOSMemory()
-		if opening {
+		if stands {
 			a.on.Post(a.resume.stood)
 		}
 	})

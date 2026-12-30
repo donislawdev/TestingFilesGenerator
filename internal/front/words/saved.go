@@ -12,7 +12,7 @@ const (
 	EveryFile = "All files"
 
 	OpenSet    = "Open a saved set"
-	TipOpenSet = "Opens a file that was saved here, or any recipe of the command line, in place of the set on the screen."
+	TipOpenSet = "Opens a file that was saved here, or a recipe of the command line, in place of the set on the screen. Nothing changes when the window cannot show all of it."
 	OpenIt     = "Open"
 
 	NewSet      = "Start a new set"
@@ -27,7 +27,7 @@ const (
 
 const (
 	StartWithLast     = "Start with my last set"
-	StartWithLastHelp = "When the window opens, it shows the set you had when you closed it. The set is kept in the file below with everything you typed into it, passwords of test files too. Turn this off and it is deleted from there."
+	StartWithLastHelp = "When the window opens, it shows the set you had when you closed it. The set is kept in the file below, with the passwords of test files in it. A value that was still wrong is not kept, and the set comes back as it was before that. Turn this off and it is deleted from there."
 
 	LastSet         = "This is the set you had last time"
 	LastSetUnopened = "Your last set cannot be opened"
@@ -44,12 +44,12 @@ const (
 
 const (
 	ToCreate    = "Open in Create"
-	TipToCreate = "Starts a set with this preset, where you can add files of other formats or change its files one by one."
+	TipToCreate = "Starts a set with this preset, where you can add files of other formats or change its own files."
 	// OnePreset stands under the name of the preset in a set, until its files are counted.
 	OnePreset     = "Preset"
-	EachFile      = "Change each file"
-	TipEachFile   = "Puts every file of this preset into your set on its own, so you can change or remove each of them."
-	NotEachFile   = "The files cannot be shown one by one"
+	EachFile      = "Change its files"
+	TipEachFile   = "Puts the files of this preset into your set, so you can change or remove them. Files that are all alike stay together."
+	NotEachFile   = "The files of this preset cannot be changed"
 	PresetRemove  = "Remove this preset"
 	TipPresetGone = "Removes the files of this preset from the set. Nothing on your disk is deleted."
 )
@@ -60,7 +60,7 @@ func PresetWith(n int64) string { return OnePreset + ", " + Files(n) }
 // BuiltOn and OneByOne say where the set on the screen is from, beside the way back.
 func BuiltOn(preset string) string { return "The preset " + preset + " is in your set" }
 func OneByOne(preset string) string {
-	return "The files of " + preset + " are in your set one by one"
+	return "You can change the files of " + preset + " now"
 }
 
 // ---- a file that cannot be opened
@@ -99,24 +99,24 @@ func Opened(name string) string { return "Opened " + name }
 // MoreProblems is what the list of reasons has no room for.
 func MoreProblems(n int) string { return "And " + Grouped(int64(n)) + " more." }
 
-// NoPlaceFor is a line of a file that no box of the window can hold. of is the target it is
-// about, as the file calls it.
+// NoPlaceFor is a line of a file that no box of the window can hold. of is the part of the set
+// it is about, as the file calls it.
 func NoPlaceFor(of, setting, value string) string {
 	line := " has no place for the line \"" + setting + ": " + value + "\"."
 	if of == "" {
 		return "The window" + line
 	}
-	return "Target " + of + ": the window" + line
+	return "Part \"" + of + "\": the window" + line
 }
 
-// SeveralDamages is a target whose files are broken in more ways than the window has boxes for.
+// SeveralDamages is a part whose files are broken in more ways than the window has boxes for.
 func SeveralDamages(of string) string {
-	return "Target " + of + " has more than one kind of damage, and the window has room for one."
+	return "Part \"" + of + "\" has more than one kind of damage, and the window has room for one."
 }
 
 // TooManyParts and TooManyInside are a file with more in it than a form can show.
 func TooManyParts(n, most int) string {
-	return "It has " + Grouped(int64(n)) + " targets, and the window shows " + Grouped(int64(most)) + " at most."
+	return "It has " + Grouped(int64(n)) + " parts, and the window shows " + Grouped(int64(most)) + " at most."
 }
 func TooManyInside(n, most int) string {
 	return "It lists " + Grouped(int64(n)) + " kinds of files inside archives, and the window shows " + Grouped(int64(most)) + " at most."

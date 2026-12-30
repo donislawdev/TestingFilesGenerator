@@ -18,6 +18,10 @@ type resume struct {
 	// of is the screen whose settings were changed or made last. What somebody only looked
 	// at is not what they left off with.
 	of *making
+	// marked says that the file holds the mark of this window, which began to open the set,
+	// and reading that the set is not there yet. The mark of a window that ended stays until
+	// somebody opens that set after all, or leaves another one in its place.
+	marked, reading bool
 }
 
 // begin opens the last set beside the window, which does not wait for it. A set that ended
@@ -30,7 +34,6 @@ func (r *resume) begin() {
 	case last.Set == kept.TooLong:
 		on.Post(func() { on.Tell(kit.Careful, words.LastSetTooLong, words.LastSetToFile) })
 	case last.Ended(time.Now()):
-		r.stood()
 		on.Post(func() {
 			on.Ask(kit.Ask{Title: words.LastSetAsk, Body: words.LastSetAskBody, Yes: words.OpenIt, No: words.LastSetNo, Do: r.read})
 		})
@@ -41,20 +44,23 @@ func (r *resume) begin() {
 
 func (r *resume) read() {
 	set, on, now := r.app.keep.Now().Set, r.app.on, time.Now().Unix()
+	r.marked, r.reading = true, true
 	marked := r.app.keep.Before(func(k *kept.Kept) { k.Opening = now })
 	jobs.Beside(on.Post, func() {
 		// A set that ends the program would do it at every start, had it not been noted first.
 		<-marked
 		got, err := saved.OpenText(set)
-		on.Post(func() { r.opened(got, err) })
+		on.Post(func() { r.opened(set, got, err) })
 	})
 }
 
-// opened puts the set on the screen, unless the person has begun with something else.
-func (r *resume) opened(got saved.Opened, err error) {
+// opened puts the set on the screen, unless the person has begun with something else or does
+// not want it any more. set is the text it was read from.
+func (r *resume) opened(set string, got saved.Opened, err error) {
 	a := r.app
+	r.reading = false
 	switch {
-	case r.of != nil || a.at != words.PlaceCreate:
+	case r.of != nil || a.at != words.PlaceCreate || a.keep.Now().Set != set:
 		r.stood()
 	case err != nil:
 		r.stood()
@@ -69,12 +75,13 @@ func (r *resume) opened(got saved.Opened, err error) {
 	a.settle()
 }
 
-// opening says that the last set is being opened, or has just been.
-func (r *resume) opening() bool { return r.app.keep.Now().Opening != 0 }
+// stands says that the set was opened and its mark is still in the file.
+func (r *resume) stands() bool { return r.marked && !r.reading }
 
 // stood hears that the window has stood for a moment with the set in it.
 func (r *resume) stood() {
-	if r.opening() {
+	if r.marked {
+		r.marked = false
 		r.app.keep.Change(func(k *kept.Kept) { k.Opening = 0 })
 	}
 }
@@ -115,7 +122,7 @@ func (r *resume) written(set string, err error) {
 }
 
 func (r *resume) keep(set string) {
-	r.app.keep.Change(func(k *kept.Kept) { k.Leave(set) })
+	r.app.keep.Leave(set)
 }
 
 // leave keeps what is on the screen once the window is gone. A box that holds half a number
